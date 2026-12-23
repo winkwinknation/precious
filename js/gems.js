@@ -116,9 +116,9 @@ function star() { // Thale's own: six long rays under a small table
 export const CUTS = {
   rose: { name: 'Rose cut', mult: 1, tiers: rose, cost: 0, blurb: 'A flat base and a domed crown. Forgiving, with a soft glow.' },
   step: { name: 'Emerald step', mult: 1.4, tiers: () => step(1, .72, 1.075), cost: 0, blurb: 'Long mirrored terraces that show off colour and clarity.' },
-  asscher: { name: 'Asscher', mult: 1.55, tiers: () => step(.88, .88, 1), cost: 220, blurb: 'A square step cut. Concentric windows, deep and quiet.' },
+  asscher: { name: 'Asscher', mult: 1.55, tiers: () => step(.88, .88, 1), cost: 400, blurb: 'A square step cut. Concentric windows, deep and quiet.' },
   oval: { name: 'Oval brilliant', mult: 1.75, tiers: () => brilliant(1, .74), cost: 0, blurb: 'A brilliant drawn long. Fire end to end.' },
-  brilliant: { name: 'Round brilliant', mult: 2, tiers: () => brilliant(), cost: 480, blurb: 'Fifty-eight facets. The brightest cut there is, and the least forgiving.' },
+  brilliant: { name: 'Round brilliant', mult: 2, tiers: () => brilliant(), cost: 1200, blurb: 'Fifty-eight facets. The brightest cut there is, and the least forgiving.' },
   star: { name: 'Thale\u2019s star', mult: 2.35, tiers: star, cost: 0, blurb: 'Six rays under a small table. He drew it once and never cut it.' },
 };
 const cutCache = {};
@@ -259,4 +259,4 @@ export function knock(s, dir, force, r = Math.random) {
 export function shards(s, r = Math.random) { const n = 2 + Math.floor(r() * 2.4), L = []; for (let i = 0; i < n; i++) { const a = r() * TAU, y = r() * 1.6 - .8, q = Math.sqrt(1 - y * y); L.push({ gem: s.gem, col: s.col, ct: Math.max(.2, Math.round(s.ct * (.1 + r() * .13) * 10) / 10), clarity: Math.max(.12, Math.round(s.clarity * (.55 + r() * .25) * 100) / 100), seed: (s.seed * 13 + i * 997) % 9973 + 1, sh: 1, cr: r() < .6 ? 1 : 0, ch: [[q * Math.cos(a), y, q * Math.sin(a), .3 + r() * .14], [-q * Math.sin(a), y * .4, q * Math.cos(a), .16 + r() * .14]].map(c => c.map(v => Math.round(v * 100) / 100)) }); } return L; }
 const NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six']; export const damageText = s => { const a = s.cr || 0, b = s.cut ? 0 : (s.ch || []).length; if (s.sh && !s.cut) return 'A broken shard' + (a ? ', cracked' : ''); return [a ? `${NUM[a]} crack${a > 1 ? 's' : ''}` : '', b ? `${a ? NUM[b].toLowerCase() : NUM[b]} chip${b > 1 ? 's' : ''}` : ''].filter(Boolean).join(', '); };
 const hurt = s => Math.pow(.86, s.cr || 0) * (s.cut ? 1 : Math.pow(.96, (s.ch || []).length) * (s.sh ? .7 : 1));
-export function gemValue(s) { const g = GEMS[s.gem], ct = s.ct, kc = (.62 + .76 * colourOf(s)) * hurt(s); if (!s.cut) return Math.round(g.price * kc * Math.pow(ct, 1.15) * (.35 + .65 * s.clarity) * .28 + 1); return Math.round(g.price * kc * Math.pow(ct, 1.35) * (.4 + .6 * s.clarity) * CUTS[s.cut].mult * (.25 + 1.0 * Math.pow(s.quality, 1.6)) + 1); }
+export function gemValue(s) { const g = GEMS[s.gem], ct = s.ct, kc = (.62 + .76 * colourOf(s)) * hurt(s); if (!s.cut) return Math.round(g.price * kc * Math.pow(ct, 1.15) * (.35 + .65 * s.clarity) * .18 + 1); return Math.round(g.price * kc * Math.pow(ct, 1.35) * (.4 + .6 * s.clarity) * CUTS[s.cut].mult * (.25 + 1.0 * Math.pow(s.quality, 1.6)) + 1); }

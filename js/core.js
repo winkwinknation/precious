@@ -233,29 +233,49 @@ export function studioEnv(top, mid, bot, boxes, size = 256) {
 }
 
 // ---------- input ----------
-export const input = { k: {}, hit: {}, x: 0, y: 0, dx: 0, dy: 0, down: false, rdown: false, press: false, release: false, rpress: false, wheel: 0, locked: false, wantLock: false, sens: 1, invert: false, drag: false };
+export const input = { k: {}, hit: {}, x: 0, y: 0, dx: 0, dy: 0, down: false, rdown: false, press: false, release: false, rpress: false, wheel: 0, locked: false, wantLock: false, sens: 1, invert: false, drag: false, paused: true, lostAt: -1e9 };
 const typing = e => /INPUT|TEXTAREA|SELECT/.test(e.target?.tagName || '');
-addEventListener('keydown', e => { if (typing(e)) return; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault(); if (!e.repeat) input.hit[e.code] = true; input.k[e.code] = true; });
+addEventListener('keydown', e => { if (typing(e)) return; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault(); if (e.code === 'F11' && full.can()) { e.preventDefault(); if (!e.repeat) full.toggle(); return; } if (e.code !== 'Escape') gestureAt = performance.now(); if (!e.repeat) input.hit[e.code] = true; input.k[e.code] = true; });
 addEventListener('keyup', e => { input.k[e.code] = false; });
+for (const n of ['keydown', 'keyup']) addEventListener(n, e => { if (e.code === 'Escape') escAt = n === 'keyup' ? performance.now() + 60 : performance.now() + 1500; }, true); // the browser takes the mouse away again if it is given back before Esc is let go
 addEventListener('blur', () => { input.k = {}; input.down = input.rdown = false; });
 addEventListener('pointermove', e => {
   input.x = e.clientX / innerWidth * 2 - 1; input.y = -(e.clientY / innerHeight * 2 - 1);
-  if (input.locked || input.rdown || input.drag) { input.dx += clamp(e.movementX || 0, -200, 200); input.dy += clamp(e.movementY || 0, -200, 200); }
+  if (away) { away = false; return; } if (input.locked || input.rdown || input.drag || loose()) { input.dx += clamp(e.movementX || 0, -200, 200); input.dy += clamp(e.movementY || 0, -200, 200); }
 });
 canvas.addEventListener('pointerdown', e => {
   input.x = e.clientX / innerWidth * 2 - 1; input.y = -(e.clientY / innerHeight * 2 - 1);
-  if (input.wantLock && !input.locked) { requestLock(); if (!input.lockFailed) return; }
+  gestureAt = performance.now(); if (input.wantLock && !input.locked && !input.paused && e.button === 0) { requestLock(true); if (!input.lockFailed && !input.everLocked) return; }
   if (e.button === 0) { input.down = true; input.press = true; if (input.lockFailed && input.wantLock) input.drag = true; } if (e.button === 2) { input.rdown = true; input.rpress = true; }
 });
 addEventListener('pointerup', e => { if (e.button === 0) { if (input.down) input.release = true; input.down = false; input.drag = false; } if (e.button === 2) input.rdown = false; });
-canvas.addEventListener('contextmenu', e => e.preventDefault());
+// Nothing the mouse does by accident may open the browser's own menu or leave the page, wherever the pointer is.
+addEventListener('contextmenu', e => { if (e.target?.type !== 'text') e.preventDefault(); }, true);
+for (const n of ['mousedown', 'mouseup', 'auxclick']) addEventListener(n, e => { if (e.button && !(e.button === 2 && e.target?.type === 'text')) e.preventDefault(); }, true); // wheel button, right button, back and forward
+document.documentElement.addEventListener('mouseleave', () => { away = true; });
 addEventListener('wheel', e => { input.wheel += Math.sign(e.deltaY); }, { passive: true });
-export function requestLock() {
-  if (!canvas.requestPointerLock) { input.lockFailed = true; return; }
-  try { const p = canvas.requestPointerLock(); p?.catch?.(() => { input.lockFailed = !input.everLocked; }); } catch { input.lockFailed = true; }
+// ---------- holding on to the mouse ----------
+// Esc makes the browser take the mouse back. It then refuses to return it for over a second, and only does so after a key or a click, so
+// the game keeps asking. Until it has the mouse again, ordinary mouse movement turns the view, so play never stops to wait for a click.
+let away = false, gestureAt = -1e9, nextAsk = 0, ours = 0, escAt = -1e9;
+const loose = () => input.wantLock && !input.paused && !input.locked && input.everLocked && !input.lockFailed && document.hasFocus();
+export function requestLock(direct) {
+  const bad = () => { if (direct && !input.everLocked) input.lockFailed = true; }; if (!canvas.requestPointerLock) { input.lockFailed = true; return; }
+  try { const p = canvas.requestPointerLock(); p?.catch?.(bad); } catch { bad(); }
 }
-export function releaseLock() { if (document.pointerLockElement) document.exitPointerLock(); }
-document.addEventListener('pointerlockchange', () => { input.locked = document.pointerLockElement === canvas; if (input.locked) { input.everLocked = true; input.lockFailed = false; } input.onLock?.(input.locked); });
+export function keepLock() { // every frame
+  const c = loose() ? 'none' : ''; if (canvas.style.cursor !== c) canvas.style.cursor = c; const now = performance.now();
+  if (!input.wantLock || input.paused || input.locked || input.lockFailed || now < nextAsk || now < escAt || !document.hasFocus()) return;
+  if (ours > 0) ours--; else if (!(navigator.userActivation ? navigator.userActivation.isActive : now - gestureAt < 1500)) return; nextAsk = now + 200; requestLock();
+}
+export function releaseLock() { if (document.pointerLockElement) { ours = 3; document.exitPointerLock(); } } // let go by the game itself: it may ask again without a click
+document.addEventListener('pointerlockchange', () => {
+  input.locked = document.pointerLockElement === canvas; if (input.locked) { ours = 0; input.everLocked = true; input.lockFailed = false; if (input.paused || !input.wantLock) return releaseLock(); } else if (!ours) input.lostAt = performance.now();
+  input.onLock?.(input.locked, ours > 0);
+});
+// Full screen. There the browser can hand Esc to the game, so it opens and closes the menu and nothing else.
+export const full = { at: -1e9, can: () => !!document.fullscreenEnabled, on: () => !!document.fullscreenElement, toggle() { full.at = performance.now(); try { const p = full.on() ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' }); p?.catch?.(() => { }); } catch { } } };
+document.addEventListener('fullscreenchange', () => { full.at = performance.now(); try { if (full.on()) navigator.keyboard?.lock?.(['Escape'])?.catch?.(() => { }); else navigator.keyboard?.unlock?.(); } catch { } });
 export function endInput() { input.hit = {}; input.dx = input.dy = 0; input.press = input.release = input.rpress = false; input.wheel = 0; }
 
 // ---------- first-person walker ----------

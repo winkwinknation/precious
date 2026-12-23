@@ -6,12 +6,12 @@ import { judge, bestWorst, PRAISE } from './judge.js';
 import { CAST } from './people.js';
 
 let G = null; export const bind = g => { G = g; };
-export const STALL_COST = 220, SHOP_COST = 1800;
+export const STALL_COST = 220, SHOP_COST = 3500;
 export const CIVIC = {
-  fountain: { n: 'The market fountain', cost: 400, d: 'It has been dry since the Hunger Winter. Running water brings people into the square, and people into the square bring purses.' },
-  lamps: { n: 'New lamps', cost: 250, d: 'Better oil and cleaner glass. The streets stay busy two hours later.' },
-  infirmary: { n: "St Orrin's Infirmary", cost: 900, d: 'Half of it has been scaffolding for nine years. Finish the roof and the Commons will not forget it.' },
-  clock: { n: 'The Guild Row clock', cost: 2500, d: 'Stopped at a quarter past four in the morning, nine winters ago. Nobody has said why it matters. Rich customers like a street that works.' },
+  fountain: { n: 'The market fountain', cost: 700, d: 'It has been dry since the Hunger Winter. Running water brings people into the square, and people into the square bring purses.' },
+  lamps: { n: 'New lamps', cost: 450, d: 'Better oil and cleaner glass. The streets stay busy two hours later.' },
+  infirmary: { n: "St Orrin's Infirmary", cost: 1800, d: 'Half of it has been scaffolding for nine years. Finish the roof and the Commons will not forget it.' },
+  clock: { n: 'The Guild Row clock', cost: 5000, d: 'Stopped at a quarter past four in the morning, nine winters ago. Nobody has said why it matters. Rich customers like a street that works.' },
 };
 export const LETTER = ['To the miner who dug at the Old Adit,',
   'You will not know my name. Nine winters ago the roof came down in the Old Adit, and you went in after a stranger with your bare hands. He asked who you were. He did not say who he was, and you were kind enough not to press him.',
@@ -49,7 +49,7 @@ export const QUEST = {
   pendant: { t: 'The colour of the dress', s: 'Make Dame Perpetua a teardrop pendant in yellow gold with an amethyst. You will need a lapidary wheel to cut the stone.', at: () => S.items.some(i => fits(PERPETUA, i)) ? 'perpetua' : 'home', when: () => f().pendant, next: 'grave' },
   grave: { t: 'Flowers for nobody', s: "Visit Osric Thale's grave in St Orrin's Yard, at the east end of the lane.", at: 'grave', when: () => f().page1, next: 'shop' },
   shop: { ch: 'Guild Row', t: 'A door on Guild Row', s: `Buy the empty shop on Guild Row. It costs ${crowns(SHOP_COST)}.`, at: 'shop', when: () => S.own.shop, next: 'standing' },
-  standing: { t: 'Making a name', s: 'Show Ysolde Marchetti a piece worth 500 crowns, or pay for two public works through Tamsin. Either will do. Both is better.', at: 'ysolde', when: () => f().master || Object.keys(S.civic).length >= 2, next: 'pages' },
+  standing: { t: 'Making a name', s: 'Show Ysolde Marchetti a piece worth 700 crowns, or pay for two public works through Tamsin. Either will do. Both is better.', at: 'ysolde', when: () => f().master || Object.keys(S.civic).length >= 2, next: 'pages' },
   pages: { t: 'The torn pages', s: () => `Thale tore pages from his notebook and hid them. ${pagesFound().length} of 5 found. ${['', '', f().page2 ? '' : 'He wrote of watching boats. ', f().page3 ? '' : 'He liked the brass spheres in the palace garden. ', f().page4 ? '' : 'The miners remember him with a pile of stones. '].join('')}`, at: () => !f().page2 ? 'lighthouse' : !f().page3 ? 'sundial' : 'cairn', when: () => pagesFound().length >= 5, next: 'askbox' },
   askbox: { t: 'The sealed box', s: 'Lucian Gaunt has kept a strongbox of Thale\u2019s in his cellar for nine years. Ask him about it.', at: 'gaunt', when: () => f().askbox, next: 'box' },
   box: { t: 'Lot seventeen', s: "Win Osric Thale's strongbox at the auction house. It comes up in every sale until somebody buys it.", at: 'auction', when: () => f().box, next: 'voss' },
@@ -118,7 +118,7 @@ const TALK = {
   },
   ysolde() {
     const back = TALK.ysolde, o = []; f().ysolde = 1; if (S.debt <= 0) o.push({ t: 'Buy patterns, or learn a cut', fn: () => G.trade('ysolde') });
-    if (S.own.shop && !f().master) { const L = S.items.filter(i => itemValue(i) >= 500); o.push({ t: 'Show her a masterpiece', note: L.length ? '' : 'You need a finished piece worth 500 crowns', off: !L.length, fn: () => G.choose('Show her which piece?', L, it => { const J = judge(it); if (J.q < .55) return say('ysolde', `Expensive. ${praise(it)} Expensive is not the same as good. Take it away and come back with something you would be sorry to sell.`, [bye()]); f().master = 1; S.rep.guild += 30; S.rep.renown += 20; chain('ysolde', [`${praise(it)}`, 'I have looked at four hundred masterpieces. Most of them were made to be looked at by me. You made that one to be worn.', 'I have struck off one name in eleven years. Today I am adding one. Keep the piece. You are a goldsmith of this Guild, and you may say so on your sign.'], () => check()); }) }); }
+    if (S.own.shop && !f().master) { const L = S.items.filter(i => itemValue(i) >= 700); o.push({ t: 'Show her a masterpiece', note: L.length ? '' : 'You need a finished piece worth 700 crowns', off: !L.length, fn: () => G.choose('Show her which piece?', L, it => { const J = judge(it); if (J.q < .55) return say('ysolde', `Expensive. ${praise(it)} Expensive is not the same as good. Take it away and come back with something you would be sorry to sell.`, [bye()]); f().master = 1; S.rep.guild += 30; S.rep.renown += 20; chain('ysolde', [`${praise(it)}`, 'I have looked at four hundred masterpieces. Most of them were made to be looked at by me. You made that one to be worn.', 'I have struck off one name in eleven years. Today I am adding one. Keep the piece. You are a goldsmith of this Guild, and you may say so on your sign.'], () => check()); }) }); }
     o.push(topic('ysolde', 'Ask about Thale', f().box ? 'I used a very good pen. I remember thinking that. I should like to have the pen back, and use it again.' : 'He was the finest hand this Guild ever had, and I struck his name off the roll myself. One does not enjoy it. One does it with a good pen.', back)); o.push(topic('ysolde', 'Ask what makes a masterpiece', 'Eight things. The metal, the form, the joints, the finish, the ornament, the setting, the stones, and whether they belong together. Leave one of them out and somebody will know. It may not be the customer. It will be you.', back));
     say('ysolde', f().end ? 'His name is back on the roll. I put it above mine. I am told that is irregular.' : S.debt > 0 ? 'The Guild does not deal with debtors. It is not personal. It is a rule, which is worse.' : f().master ? 'Good morning, goldsmith. I do enjoy saying that to people who have earned it.' : 'You are in Thale\u2019s shop. I hope you will be better than its reputation and nearly as good as its owner.', [...o, bye()]);
   },
