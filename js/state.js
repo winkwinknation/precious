@@ -65,14 +65,17 @@ export function unload() { const got = { ore: {}, gems: 0 }; let r = room('ore')
 
 // ---------- values ----------
 export const metalValue = (comp, g) => { let v = 0; for (const m of MK) v += (comp[m] || 0) * METALS[m].price; return v * g; };
-// Raw rock is the poorest way to sell anything. Melted it fetches about twice as much, and worked into a piece five times and up.
-export const RAW = .22, WORK = 1.7, oreValue = (k, g) => METALS[k].price * g * RAW;
-export const barValue = b => metalValue(b.comp, b.mass) * (.36 + .1 * b.q);
+// Raw rock is the poorest way to sell anything, and the rarer the metal the smaller the share of its price, so a bigger bag never beats the bench.
+export const RAW = { cu: .3, ag: .3, au: .13, pt: .11, ms: .085, eg: .06, dk: .045 }, WORK = 2.4, oreValue = (k, g) => METALS[k].price * g * RAW[k];
+// How much an intricate piece lifts the stones and metal in it. A plain ring: nothing. A tiara: more than half again. A crown: nearly double.
+export const lift = d => 1 + .2 * Math.log2(Math.max(1, DESIGNS[d].base / 40));
+export const barValue = b => MK.reduce((a, m) => a + oreValue(m, (b.comp[m] || 0) * b.mass), 0) * (1.6 + .5 * b.q);
 export const MELEE = 1.6;
 export const stonesValue = it => (it.gems || []).reduce((a, g) => a + gemValue(g), 0);
+// Small stones are off-cuts from the wheel. Set, each is worth about three times what Hesper pays for it loose, and a ring of them round a large stone lifts that stone by up to a quarter.
 export function priceParts(it) { // what a finished piece is worth, and why: stones and metal at their own value, moved up or down by the workmanship, plus the work itself
   const D = DESIGNS[it.design], al = alloy(it.comp), k = (.4 + 1.35 * Math.pow(clamp(it.q), 1.7)) * skipCost(it), match = DESIGNS[it.design].kind === 'Earrings' && it.gems?.length === 2 && it.gems[0].gem === it.gems[1].gem ? 1.2 : 1;
-  const stones = Math.round(stonesValue(it) * (.45 + .8 * k) * match + (it.melee ? meleeSlots(it.design) * 3.2 * k : 0)), metal = Math.round(metalValue(it.comp, D.mass) * (.6 + .55 * k)), work = Math.max(1, Math.round(D.base * WORK * (.5 + .5 * al.grade / 2) * (it.pat ? 1.18 : 1) * k)); return { stones, metal, work, total: Math.max(3, stones + metal + work) };
+  const up = lift(it.design), rare = Math.pow(Math.max(1, metalValue(it.comp, 1) / 4.2), .45), ns = it.melee && !(it.skip || []).includes('melee') ? meleeSlots(it.design) : 0, stones = Math.round(stonesValue(it) * (.5 + .95 * k) * match * up * (1 + Math.min(.25, ns * .015)) + ns * Math.max(3.2, GEMS[it.melee]?.price * .16 || 0) * k * up), metal = Math.round(metalValue(it.comp, D.mass) * (.6 + .55 * k) * up), work = Math.max(1, Math.round(D.base * WORK * rare * (.5 + .5 * al.grade / 2) * (it.pat ? 1.18 : 1) * k)); return { stones, metal, work, total: Math.max(3, stones + metal + work) };
 }
 export const itemValue = it => priceParts(it).total; // fair price of a finished piece
 export const itemName = it => { const D = DESIGNS[it.design], al = alloy(it.comp), g = it.gems?.length ? [...new Set(it.gems.map(x => GEMS[x.gem].name))] : []; const a = al.name.split(',')[0]; return (g.length === 1 ? g[0] + ' ' : g.length > 1 ? 'Jewelled ' : a + ' ') + (g.length ? D.name.toLowerCase() : D.name.toLowerCase()); };
@@ -86,8 +89,9 @@ export const BUYERS = [
   { n: 'A young carter', max: 90, p: 1, say: 'It is for somebody. Never mind who.' }, { n: "A baker's widow", max: 140, p: 1.05, say: 'Something small. I have earned something small.' }, { n: 'A river captain', max: 320, p: .95, say: 'I sail Thursday and she is still not speaking to me.' }, { n: 'A cloth merchant', max: 520, p: 1.05, say: 'I know what things cost, so let us be quick.' }, { n: 'A student of law', max: 70, p: 1, say: 'Is there a price for people who have read about gold?' }, { n: 'A visiting tenor', max: 640, p: 1.2, say: 'It must be seen from the back row.' }, { n: 'A magistrate', max: 900, p: 1.05, say: 'No receipt. It is a surprise.' }, { n: 'A young countess', max: 2600, p: 1.25, say: 'Everyone has rubies. Surprise me.' }, { n: 'A foreign envoy', max: 5200, p: 1.3, say: 'My king collects what your king forgets.' }, { n: 'A retired general', max: 1500, p: 1.1, say: 'Solid. I want it solid.' },
   { n: 'A shipping magnate', max: 16000, p: 1.15, shop: 1, l: [2, 5], pitch: .8, say: 'I own the boat, the harbour and the weather report. Now I want this.' }, { n: 'The palace steward', max: 34000, p: 1.2, shop: 1, l: [4, 7], pitch: .95, say: 'It is for the state rooms. Please do not tell me the price in front of the guard.' }, { n: 'A dowager queen', max: 90000, p: 1.25, shop: 1, l: [7, 3], pitch: 1.2, say: 'I have buried two kings and outlived every jeweller I ever liked. Impress me.' },
 ];
+export const payers = (v, where) => { const ren = S.rep.renown; return BUYERS.filter(b => b.max * (where === 'shop' ? 2.7 : 1.5) * (1 + ren / 120) > v * .8 && (!b.shop || where === 'shop' && v > b.max * .06) && (b.max < 700 || ren > 14 || where === 'shop')); }; // who could afford it there
 export function buyerFor(items, r, where) { // someone walks up and wants one of these
-  if (!items.length) return null; const ren = S.rep.renown; for (let i = 0; i < 12; i++) { const it = items[Math.floor(r() * items.length)], v = itemValue(it), B = BUYERS.filter(b => b.max * (where === 'shop' ? 1.8 : 1) * (1 + ren / 120) > v * .8 && (!b.shop || where === 'shop' && v > b.max * .06) && (b.max < 700 || ren > 14 || where === 'shop')); if (!B.length) continue; const b = B[Math.floor(r() * B.length)]; const top = v * b.p * (1.02 + r() * .3) * (1 + Math.min(.35, ren / 300)); return { b, it, v, top: Math.round(top), offer: Math.round(top * (.62 + r() * .14)), tries: 0 }; } return null;
+  if (!items.length) return null; const ren = S.rep.renown; for (let i = 0; i < 12; i++) { const it = items[Math.floor(r() * items.length)], v = itemValue(it), B = payers(v, where); if (!B.length) continue; const b = B[Math.floor(r() * B.length)]; const top = v * b.p * (1.02 + r() * .3) * (1 + Math.min(.35, ren / 300)); return { b, it, v, top: Math.round(top), offer: Math.round(top * (.62 + r() * .14)), tries: 0 }; } return null;
 }
 const ORDER = [ // what people ask for by name, and when you could make it
   { n: 'silver', c: { ag: 1 }, ok: () => 1, is: c => (c.ag || 0) >= .8 }, { n: 'yellow gold', c: { au: .75, cu: .25 }, ok: () => 1, is: c => (c.au || 0) >= .5 && (c.pt || 0) < .1 && !c.eg && !c.dk && !c.ms }, { n: 'platinum', c: { pt: 1 }, ok: () => S.up.furnace > 0, is: c => (c.pt || 0) >= .8 },
@@ -95,7 +99,7 @@ const ORDER = [ // what people ask for by name, and when you could make it
 ];
 export function commission(r) { // a named order on the board
   const D = Object.values(DESIGNS).filter(d => S.designs.includes(d.id) && d.kind !== 'Crown' && !lacks(d.id)), d = D[Math.floor(r() * D.length)], tier = Math.min(S.permit + 1, S.own.lap ? upv('wheel') : 2), G = Object.keys(GEMS).filter(k => GEMS[k].tier <= tier && GEMS[k].tier >= tier - 3), M = ORDER.filter(m => m.ok()), m = M[Math.floor(r() * M.length)], n = mainSlots(d.id), gem = n ? G[Math.floor(r() * G.length)] : null, q = clamp(.45 + S.rep.renown / 160 + r() * .2, .4, .85), names = ['Orla Fenwick', 'Tobias Crane', 'Madam Ferrante', 'Captain Ruiz', 'Ines Calloway', 'Old Pettibone', 'Sister Agathe', 'Lord Harrowgate', 'Wilhelmina Sands', 'Dario Vance'];
-  const each = gem ? GEMS[gem].price * Math.pow(2.2, 1.35) * (1 + (n - 1) * .7) : 0, base = metalValue(m.c, d.mass) + d.base * WORK * 1.4 + each * 1.5;
+  const each = gem ? GEMS[gem].price * Math.pow(2.2, 1.35) * (1 + (n - 1) * .7) : 0, base = metalValue(m.c, d.mass) * lift(d.id) + d.base * WORK * Math.pow(Math.max(1, metalValue(m.c, 1) / 4.2), .45) * 1.4 + each * 1.7 * lift(d.id);
   return { id: S.id++, who: names[Math.floor(r() * names.length)], design: d.id, metal: m.n, gem, q: Math.round(q * 100) / 100, stone: Math.round(each * 1.4), pay: Math.round(base * (1.1 + r() * .35) * (.75 + .75 * q)), due: S.day + 4 + Math.floor(r() * 4) };
 }
 export const fits = (o, it) => it.design === o.design && (ORDER.find(m => m.n === o.metal) || ORDER[1]).is(it.comp) && (!o.gem || it.gems?.every(g => g.gem === o.gem)) && it.q >= o.q - .005;
