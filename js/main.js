@@ -1,0 +1,20 @@
+// Boot, then one loop for everything.
+import { view, renderFrame, resize, autoScale, renderer } from './core.js';
+import { initGemEnv, gemEnv } from './gems.js';
+import { S, start } from './state.js';
+import { City } from './city.js';
+import { initThumbs, thumbTick, hud, placeTitle } from './ui.js';
+import { startAudio, musicTick } from './audio.js';
+import { G, tick, applySet, useCity } from './game.js';
+import { initCloud } from './cloud.js';
+
+const msg = document.getElementById('bootmsg'), bar = document.getElementById('bootbar'); const LINES = ['Lighting the furnace', 'Laying the cobbles', 'Waking the baker', 'Sharpening the gravers', 'Counting the coins', 'Filling the lamps', 'Weighing the scales', 'Polishing the brass'];
+const step = (k, t) => new Promise(r => { if (t) msg.textContent = t; bar.style.width = Math.round(k * 100) + '%'; setTimeout(r, 24); });
+async function boot() {
+  applySet(); start(null); initCloud(n => G.mode !== 'title' && G.mode && S.slot === n, () => G.menuNews?.()); await step(.04, LINES[0]); try { await Promise.race([Promise.all(['500 40px "Alegreya SC"', '700 40px "Alegreya SC"', '400 20px "Alegreya"', '500 20px "Alegreya"', '400 18px "Alegreya Sans"', '700 18px "Alegreya Sans"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 3500))]); } catch { }
+  const env = initGemEnv(); gemEnv.pm = env.pmrem; initThumbs(env.pmrem); resize(); await step(.1, LINES[1]); G.city = new City({ use: useCity, zone: z => { if (G.mode === 'city' && !G.busy) { hud.sub(''); if (!G.seen?.[z]) { (G.seen ||= {})[z] = 1; placeTitle(z); } } } }); let n = 0; await step(.2, LINES[2]); await G.city.people(async () => { n++; await step(.2 + .78 * Math.min(1, n / 21), LINES[Math.min(LINES.length - 1, 2 + Math.floor(n / 4))]); });
+  await step(1, 'Opening the shutters'); view.scene = G.city.scene; view.camera = G.city.camera; await G.title(); renderer.compile(G.city.scene, G.city.camera); window.__ok = true; document.getElementById('boot').classList.add('off'); setTimeout(() => document.getElementById('boot').remove(), 900);
+  let last = performance.now(), T = 0; const loop = now => { requestAnimationFrame(loop); const raw = Math.max(0, (now - last) / 1000), dt = Math.min(.05, raw); last = now; if (window.__pause) return; T += dt; try { tick(dt); hud.tick(dt); thumbTick(); musicTick(dt); renderFrame(T); autoScale(raw); } catch (e) { if (!loop.err || now - loop.err > 4000) { loop.err = now; console.error(e); } } }; requestAnimationFrame(loop);
+}
+for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => startAudio(), { capture: true }); addEventListener('beforeunload', () => G.save()); document.addEventListener('visibilitychange', () => { if (document.hidden && window.__ok) G.save(); });
+window.__G = G; boot().catch(e => { console.error(e); msg.textContent = 'The game could not start: ' + e.message; });

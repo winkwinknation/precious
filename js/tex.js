@@ -1,0 +1,78 @@
+// Procedural PBR materials, rendered on the GPU once at load.
+import { THREE, renderer, fsMat, fsPass, maxAniso } from './core.js';
+
+const LIB = /*glsl*/`
+precision highp float;
+float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+vec2 h2(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
+float tn(vec2 p,vec2 r){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 a=mod(i,r),b=mod(i+1.,r);return mix(mix(h1(a),h1(vec2(b.x,a.y)),f.x),mix(h1(vec2(a.x,b.y)),h1(b),f.x),f.y);}
+float tf(vec2 u,vec2 r){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*tn(u*r+float(i)*17.,r);r*=2.;a*=.5;}return s;}
+vec2 VM;
+vec4 vor(vec2 p,vec2 r,float j){vec2 n=floor(p),f=fract(p);vec2 mg,mr;float md=8.;vec2 id;
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),o=.5+j*(h2(mod(n+g,r))-.5),q=g+o-f;float d=dot(q,q);if(d<md){md=d;mr=q;mg=g;id=mod(n+g,r);}}
+ float e=8.;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec2 g=mg+vec2(x,y),o=.5+j*(h2(mod(n+g,r))-.5),q=g+o-f;if(dot(mr-q,mr-q)>1e-5)e=min(e,dot(.5*(mr+q),normalize(q-mr)));}
+ VM=mr;return vec4(sqrt(md),e,h1(id+.37),h1(id+5.1));}
+float tilt(vec4 v){float a=v.w*6.283;return dot(VM,vec2(cos(a),sin(a)));}
+vec3 S(float r,float g,float b){return pow(vec3(r,g,b)/255.,vec3(2.2));}
+`;
+// each body writes: c (linear colour), h (height 0..1), r (roughness), a (ao), m (metalness)
+const DEFS = {
+  cobble: { T: 3, n: 5, s: 1024, g: /*glsl*/`vec2 w=vec2(tf(u,vec2(6.)),tf(u+.5,vec2(6.)))*.05;vec4 v=vor((u+w)*vec2(14.,17.),vec2(14.,17.),.72);float e=smoothstep(.02,.2,v.y);
+   float g=tf(u,vec2(40.));h=e*(.72+.28*(1.-v.x*v.x*1.2))*(.8+.2*v.z)+g*.09;c=mix(S(96.,92.,88.),S(142.,134.,122.),v.z);c=mix(c,S(108.,84.,70.),step(.86,v.w)*.6);c*=.7+.6*g;c=mix(S(52.,48.,40.)*(.6+g),c,e);float mo=smoothstep(.52,.68,tf(u+.3,vec2(5.)))*(1.-e*.75);c=mix(c,S(74.,86.,46.),mo*.7);r=mix(.95,.62+.2*g,e);a=mix(.45,1.,e);` },
+  flag: { T: 4, n: 3.2, s: 1024, g: /*glsl*/`vec2 q=u*vec2(4.,6.);float row=floor(q.y);q.x+=h1(vec2(mod(row,6.),3.))*1.+tf(u,vec2(5.))*.03;vec2 id=vec2(mod(floor(q.x),4.),mod(row,6.));vec2 f=fract(q);vec2 d=min(f,1.-f)*vec2(1.,.68);float e=smoothstep(.008,.035,min(d.x,d.y)+(tn(u*90.,vec2(90.))-.5)*.012);
+   float g=tf(u,vec2(24.)),k=h1(id);h=e*(.8+.12*k)+g*.12;c=mix(S(128.,122.,112.),S(168.,160.,144.),k);c*=.72+.55*g;c=mix(S(60.,56.,48.),c,e);r=mix(.95,.58+.25*g,e);a=mix(.5,1.,e);` },
+  ashlar: { T: 3.6, n: 3.4, s: 1024, g: /*glsl*/`vec2 q=u*vec2(4.,8.);float row=floor(q.y);q.x+=mod(row,2.)*.5+(h1(vec2(row,9.))-.5)*.3;vec2 id=vec2(mod(floor(q.x),4.),mod(row,8.));vec2 f=fract(q);vec2 d=min(f,1.-f)*vec2(1.,.5);float e=smoothstep(.006,.03,min(d.x,d.y)+(tn(u*110.,vec2(110.))-.5)*.014);
+   float g=tf(u,vec2(20.)),k=h1(id),p=tf(u+k,vec2(60.));h=e*(.7+.2*k)+g*.16+p*.12;c=mix(S(150.,142.,126.),S(188.,178.,158.),k);c*=.62+.7*g;c=mix(S(112.,104.,92.),c,e);c*=mix(.8,1.,smoothstep(.3,.6,tf(u,vec2(3.))));r=.86;a=mix(.55,1.,e);` },
+  brick: { T: 1.8, n: 3.6, s: 1024, g: /*glsl*/`vec2 q=u*vec2(8.,24.);float row=floor(q.y);q.x+=mod(row,2.)*.5;vec2 id=vec2(mod(floor(q.x),8.),mod(row,24.));vec2 f=fract(q);vec2 d=min(f,1.-f)*vec2(1.,.333);float e=smoothstep(.012,.045,min(d.x,d.y)+(tn(u*120.,vec2(120.))-.5)*.02);
+   float g=tf(u,vec2(30.)),k=h1(id);h=e*(.75+.2*k)+g*.15;c=mix(S(122.,66.,48.),S(164.,98.,70.),k);c=mix(c,S(92.,62.,54.),step(.85,h1(id+4.))*.8);c*=.65+.7*g;c=mix(S(150.,142.,128.)*(.6+g*.6),c,e);r=.9;a=mix(.6,1.,e);` },
+  plaster: { T: 4, n: 1.6, s: 1024, g: /*glsl*/`float g=tf(u,vec2(6.)),p=tf(u,vec2(70.)),st=tf(u*vec2(1.,1.)+.2,vec2(14.,3.));vec4 v=vor((u+vec2(g)*.08)*7.,vec2(7.),1.);float cr=(1.-smoothstep(0.,.012,v.y))*smoothstep(.5,.62,tf(u+.4,vec2(4.)));
+   h=.6+g*.35+p*.14-cr*.4;c=S(226.,218.,202.)*(.72+.3*g+.16*p);c*=mix(.82,1.,smoothstep(.32,.58,st));c*=1.-cr*.5;r=.92;a=1.-cr*.4;` },
+  roof: { T: 2.4, n: 6, s: 1024, g: /*glsl*/`vec2 q=u*vec2(10.,8.);float row=floor(q.y);q.x+=mod(row,2.)*.5;vec2 id=vec2(mod(floor(q.x),10.),mod(row,8.));vec2 f=fract(q);float k=h1(id),k2=h1(id+7.);float g=tf(u,vec2(26.));
+   float yy=f.y-(k2-.5)*.08;float sx=min(f.x,1.-f.x);float round_=smoothstep(0.,.05,sx);float lip=smoothstep(-.02,.05,yy);h=(1.-yy*.72)*round_*(.88+.12*k)*lip+g*.07+(1.-pow(abs(f.x-.5)*2.,2.))*.12;
+   c=mix(S(126.,70.,48.),S(178.,104.,72.),k);c=mix(c,S(96.,74.,62.),step(.8,k2)*.75);c*=.55+.85*g;c*=mix(.45,1.,round_*smoothstep(0.,.12,yy));c=mix(c,S(92.,98.,62.),smoothstep(.56,.72,tf(u+.1,vec2(5.)))*.45);r=.86;a=mix(.45,1.,round_*smoothstep(0.,.14,yy));` },
+  wood: { T: 1.6, n: 2.4, s: 1024, g: /*glsl*/`float n=6.;float x=u.x*n;float id=floor(x);float f=fract(x);float k=h1(vec2(id,2.));float e=smoothstep(0.,.035,min(f,1.-f));vec2 p=vec2(u.x,u.y+k);float gr=tf(p,vec2(60.,2.)),fi=tf(p+.3,vec2(140.,4.));float ring=sin((gr*9.+u.x*20.)*6.283)*.5+.5;
+   h=e*(.7+.12*k)+fi*.22+gr*.12;c=mix(S(92.,62.,38.),S(146.,104.,66.),gr*.7+ring*.18+k*.22-.05);c*=.62+.6*fi;c*=mix(.25,1.,e);r=.68+.2*fi;a=mix(.4,1.,e);` },
+  beam: { T: 1.2, n: 2.6, s: 512, g: /*glsl*/`float gr=tf(u,vec2(26.,2.)),fi=tf(u+.3,vec2(90.,3.));float ck=smoothstep(.62,.7,tf(u+.6,vec2(18.,1.)));h=.6+fi*.3+gr*.2-ck*.4;c=mix(S(58.,40.,28.),S(104.,76.,52.),gr);c*=.6+.7*fi;c*=1.-ck*.55;r=.84;a=1.-ck*.5;` },
+  rock: { T: 3, n: 7, s: 1024, g: /*glsl*/`vec2 w=vec2(tf(u,vec2(5.)),tf(u+.37,vec2(5.)))*.12;vec4 v=vor((u+w)*vec2(5.,7.),vec2(5.,7.),1.);float t1=tilt(v);vec4 v2=vor((u+w*.7)*vec2(13.,17.),vec2(13.,17.),1.);float t2=tilt(v2);vec4 v3=vor((u+w*.4)*41.,vec2(41.),1.);float t3=tilt(v3);float g=tf(u,vec2(8.)),p=tf(u,vec2(50.));
+   h=.45+t1*.34+(v.z-.5)*.16+t2*.17*(.5+g)+(v2.z-.5)*.06+t3*.05+g*.16+p*.10;float cr=(1.-smoothstep(0.,.03,v.y))*smoothstep(.45,.7,v.w)*.5;h-=cr*.14;c=mix(S(78.,74.,72.),S(134.,126.,116.),g*.6+v.z*.25+v2.z*.2);c=mix(c,S(118.,94.,74.),smoothstep(.55,.75,tf(u+.7,vec2(3.)))*.5);c*=.62+.7*p;c*=1.-cr*.4;r=.8+.14*p;a=(1.-cr*.5)*mix(.7,1.,clamp(h+.2,0.,1.));` },
+  grass: { T: 4, n: 3, s: 1024, g: /*glsl*/`float g=tf(u,vec2(8.)),p=tf(u,vec2(90.)),q=tf(u+.4,vec2(60.,160.));h=p*.6+q*.4;c=mix(S(62.,74.,34.),S(112.,118.,58.),p);c=mix(c,S(110.,92.,62.),smoothstep(.5,.72,g)*.75);c*=.55+.8*q;r=.96;a=.6+.4*h;` },
+  soil: { T: 3, n: 3, s: 1024, g: /*glsl*/`float g=tf(u,vec2(7.)),p=tf(u,vec2(60.));vec4 v=vor(u*22.,vec2(22.),1.);float s=step(.8,v.z)*smoothstep(.05,.2,v.y);h=g*.4+p*.35+s*.35;c=mix(S(86.,68.,50.),S(132.,110.,84.),g*.6+p*.4);c=mix(c,S(150.,144.,134.)*(.6+.5*p),s*.8);r=.95;a=.7+.3*h;` },
+  marble: { T: 3, n: .5, s: 1024, g: /*glsl*/`float g=tf(u,vec2(5.));float vn=abs(tf(u+g*.18,vec2(6.))-.5);float l=1.-smoothstep(0.,.035,vn);vec2 q=u*2.;vec2 f=fract(q);float e=smoothstep(.002,.006,min(min(f.x,1.-f.x),min(f.y,1.-f.y)));h=.5+e*.3;c=mix(S(226.,222.,214.),S(196.,190.,182.),g);c=mix(c,S(120.,116.,116.),l*.55);c*=mix(.5,1.,e);r=mix(.6,.16+.1*g,e);a=1.;` },
+  iron: { T: 1, n: 1.6, s: 512, g: /*glsl*/`float g=tf(u,vec2(10.)),p=tf(u,vec2(80.));h=g*.5+p*.3;float rs=smoothstep(.55,.72,tf(u+.2,vec2(7.)));c=mix(S(74.,72.,72.),S(112.,108.,104.),p);c=mix(c,S(104.,62.,40.),rs*.65);m=1.-rs*.7;r=.42+.3*g+rs*.25;a=1.;` },
+  brass: { T: 1, n: .8, s: 512, g: /*glsl*/`float g=tf(u,vec2(8.)),p=tf(u,vec2(6.,120.));h=g*.3+p*.3;c=mix(S(206.,166.,92.),S(160.,118.,60.),smoothstep(.45,.75,g));m=1.;r=.26+.3*g+.1*p;a=1.;` },
+  leather: { T: 1, n: 2.2, s: 512, g: /*glsl*/`vec4 v=vor(u*42.,vec2(42.),1.);float g=tf(u,vec2(5.));h=smoothstep(0.,.3,v.y)*.7+g*.3;c=mix(S(78.,44.,28.),S(118.,72.,46.),g)*(.75+.3*v.z);r=.5+.22*g;a=.6+.4*smoothstep(0.,.2,v.y);` },
+  velvet: { T: 1, n: 1, s: 512, g: /*glsl*/`float p=tf(u,vec2(120.)),g=tf(u,vec2(6.));h=p;c=vec3(.5)*(.7+.4*p+.25*g);r=.95;a=1.;` },
+  cloth: { T: .8, n: 1.6, s: 512, g: /*glsl*/`vec2 q=u*110.;vec2 f=fract(q);float w=mod(floor(q.x)+floor(q.y),2.);float t=w>.5?sin(f.x*3.14):sin(f.y*3.14);float g=tf(u,vec2(7.));h=t*.6+g*.2;c=vec3(.86)*(.72+.22*t+.2*g);r=.94;a=1.;` },
+  bark: { T: 1.4, n: 5, s: 512, g: /*glsl*/`vec4 v=vor(u*vec2(12.,4.)+vec2(tf(u,vec2(6.))*.8,0.),vec2(12.,4.),1.);float p=tf(u,vec2(50.));h=smoothstep(0.,.35,v.y)+p*.3;c=mix(S(64.,50.,38.),S(118.,98.,76.),smoothstep(0.,.4,v.y))*(.6+.8*p);r=.95;a=.5+.5*smoothstep(0.,.3,v.y);` },
+};
+const cache = {};
+export function maps(name) {
+  if (cache[name]) return cache[name];
+  const d = DEFS[name], s = d.s;
+  const body = `void M(vec2 u,out vec3 c,out float h,out float r,out float a,out float m){c=vec3(.5);h=.5;r=.8;a=1.;m=0.;${d.g}}\n`;
+  const mk = (srgb) => { const t = new THREE.WebGLRenderTarget(s, s, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: Math.min(8, maxAniso) }); if (srgb) t.texture.colorSpace = THREE.SRGBColorSpace; return t; };
+  const C = mk(true), N = mk(false), R = mk(false);
+  const run = (code, t) => { const m = fsMat(LIB + body + `void main(){vec3 c;float h,r,a,m;${code}}`, {}); fsPass(m, t); m.dispose(); };
+  run('M(fract(v),c,h,r,a,m);gl_FragColor=vec4(clamp(c,0.,1.),1.);', C);
+  run(`float e=${(1 / s).toFixed(6)};float x1,x0,y1,y0;M(fract(v+vec2(e,0)),c,x1,r,a,m);M(fract(v-vec2(e,0)),c,x0,r,a,m);M(fract(v+vec2(0,e)),c,y1,r,a,m);M(fract(v-vec2(0,e)),c,y0,r,a,m);
+   vec3 n=normalize(vec3(-(x1-x0)*${(d.n * s / 512).toFixed(3)}*4.,-(y1-y0)*${(d.n * s / 512).toFixed(3)}*4.,1.));gl_FragColor=vec4(n*.5+.5,1.);`, N);
+  run('M(fract(v),c,h,r,a,m);gl_FragColor=vec4(a,clamp(r,.04,1.),m,h);', R);
+  renderer.setRenderTarget(null);
+  return cache[name] = { map: C.texture, normalMap: N.texture, orm: R.texture, T: d.T };
+}
+const mats = {};
+// vc: geometry carries vertex colours. rep: texture repeat for geometry whose uv is 0..1
+export function mat(name, o = {}) {
+  const key = name + JSON.stringify(o); if (mats[key]) return mats[key];
+  const t = maps(name); const { vc = true, rep, color = 0xffffff, rough = 1, metal, env = 1, norm = 1, side } = o;
+  const f = x => { if (!rep) return x; const c = x.clone(); c.repeat.set(rep[0], rep[1]); c.needsUpdate = false; return c; };
+  const isM = name === 'iron' || name === 'brass';
+  const m = new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughnessMap: t.orm, aoMap: t.orm, metalnessMap: isM ? t.orm : null, metalness: metal ?? (isM ? 1 : 0), roughness: rough, color, vertexColors: vc, envMapIntensity: env });
+  m.normalScale.set(norm, norm); if (side) m.side = side;
+  if (rep) { // repeat through uv scaling in the shader: render-target textures cannot be cloned
+    m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>\n vec2 rp=vec2(${rep[0].toFixed(3)},${rep[1].toFixed(3)});vMapUv=uv*rp;vNormalMapUv=uv*rp;vRoughnessMapUv=uv*rp;vAoMapUv=uv*rp;${isM ? 'vMetalnessMapUv=uv*rp;' : ''}`); };
+    m.customProgramCacheKey = () => 'rep' + rep.join() + isM; m.map = t.map; m.normalMap = t.normalMap; m.roughnessMap = m.aoMap = t.orm; if (isM) m.metalnessMap = t.orm;
+  }
+  m.userData.T = t.T; return mats[key] = m;
+}
+export const TEX_NAMES = Object.keys(DEFS);

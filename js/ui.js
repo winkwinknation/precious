@@ -1,0 +1,72 @@
+// DOM interface: HUD, crafting overlay, dialogue and panels. All text goes in through textContent.
+import { THREE, renderer, input, releaseLock, clamp, fsMat, fsPass, PI, TAU } from './core.js';
+import { sfx } from './audio.js';
+
+const root = document.getElementById('ui') || document.createElement('div');
+export function el(tag, cls, ...kids) { const e = document.createElement(tag); if (cls) e.className = cls; for (const k of kids.flat(9)) if (k !== null && k !== undefined && k !== false) e.append(k.nodeType ? k : document.createTextNode(k)); return e; }
+export function btn(label, fn, o = {}) { const b = el('button', (o.pri ? 'pri ' : '') + (o.cls || ''), o.key ? el('kbd', '', o.key) : null, label); if (o.note) b.append(el('small', '', o.note)); b.disabled = !!o.off; b.onclick = e => { e.stopPropagation(); b.blur(); sfx('click'); fn(b); }; if (o.code) b.dataset.code = o.code; return b; }
+export const fmt = n => Math.round(n).toLocaleString('en-US');
+export const crowns = n => fmt(n) + (Math.round(n) === 1 ? ' crown' : ' crowns');
+
+// ---------- HUD ----------
+const H = {}; const hudEl = el('div', 'hud off');
+hudEl.append(el('div', 'purse', el('i'), H.money = el('span', '', '0')), H.when = el('div', 'when'), H.goal = el('div', 'goal'), H.comp = el('div', 'compass'), H.dot = el('div', 'dot'), H.prompt = el('div', 'prompt'), H.sub = el('div', 'sub'), H.keys = el('div', 'keys'), H.bag = el('div', 'bag'));
+const toasts = el('div', 'toasts'); const craftEl = el('div', 'craft off'); const top = el('div'); root.append(hudEl, craftEl, toasts, top);
+let mShown = 0, mReal = 0;
+const set = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+export const hud = {
+  show(on) { hudEl.classList.toggle('off', !on); }, money(n, snap) { mReal = n; if (snap) { mShown = n; set(H.money, fmt(n)); } }, when(t) { set(H.when, t); },
+  goal(t, s) { H.goal.replaceChildren(...(t ? [el('b', '', t), el('span', '', s || '')] : [])); },
+  prompt(t, key = 'E') { if (H._p === t + key) return; H._p = t + key; H.prompt.replaceChildren(...(t ? [key ? el('kbd', '', key) : '', t] : [])); },
+  sub(t) { set(H.sub, t || ''); }, dot(on) { H.dot.style.display = on ? '' : 'none'; },
+  keys(list) { const k = JSON.stringify(list || []); if (H._k === k) return; H._k = k; H.keys.replaceChildren(...(list || []).map(([a, b]) => el('div', '', el('kbd', '', a), b))); },
+  bag(d) { if (!d) { H.bag.replaceChildren(); H._b = null; return; } const k = JSON.stringify(d); if (H._b === k) return; H._b = k; const f = el('i'); f.style.width = clamp(d.fill) * 100 + '%'; if (d.fill > .92) f.style.background = 'var(--bad)'; H.bag.replaceChildren(el('div', 'list', d.lines.map(l => el('div', '', l))), el('div', 'meter', f), el('div', '', d.label)); },
+  compass(yaw, marks) { // marks: {a: world angle, t, g}
+    const out = []; const W = H.comp.clientWidth || 300; const put = (a, t, c) => { let d = Math.atan2(Math.sin(a - yaw), Math.cos(a - yaw)); if (Math.abs(d) > 1.25) return; const s = el('span', c, t); s.style.left = (.5 - d / 2.5) * W + 'px'; out.push(s); };
+    [['N', 0], ['W', PI / 2], ['S', PI], ['E', -PI / 2], ['NW', PI / 4], ['SW', PI * .75], ['SE', -PI * .75], ['NE', -PI / 4]].forEach(([t, a]) => put(a, t)); marks.forEach(m => put(m.a, m.t, m.g ? 'g' : 'm')); H.comp.replaceChildren(...out);
+  },
+  tick(dt) { if (mShown !== mReal) { const d = mReal - mShown; mShown = Math.abs(d) < 1 ? mReal : mShown + d * Math.min(1, dt * 5); set(H.money, fmt(mShown)); } }
+};
+export function toast(t, kind = '', ms = 4200) { const e = el('div', 'toast ' + kind, t); toasts.append(e); while (toasts.children.length > 5) toasts.firstChild.remove(); setTimeout(() => e.remove(), ms); }
+export function placeTitle(a, b) { root.querySelectorAll('.title').forEach(x => x.remove()); const e = el('div', 'title', el('b', '', a), el('span', '', b || '')); root.append(e); setTimeout(() => e.remove(), 5000); }
+export function fade(on) { document.getElementById('fade')?.classList.toggle('on', on); return new Promise(r => setTimeout(r, on ? 460 : 60)); }
+
+// ---------- crafting overlay ----------
+const C = {}; let gauges = {};
+export const craft = {
+  show(title, sub, steps) {
+    craftEl.classList.remove('off'); gauges = {}; craftEl.replaceChildren(el('div', 'c-top', C.t = el('h2', '', title), C.s = el('p', '', sub || '')), C.steps = el('div', 'steps', (steps || []).map(s => el('div', '', s))), C.hint = el('div', 'c-hint'), C.g = el('div', 'gauges'), C.b = el('div', 'c-btns')); C.rev = null;
+  },
+  hide() { craftEl.classList.add('off'); craftEl.replaceChildren(); gauges = {}; }, sub(t) { set(C.s, t); }, title(t) { set(C.t, t); },
+  step(i) { [...C.steps.children].forEach((e, k) => e.className = k < i ? 'ok' : k === i ? 'now' : ''); }, steps(list) { C.steps.replaceChildren(...list.map(s => el('div', '', s))); },
+  hint(t) { if (C.hint) set(C.hint, t || ''); },
+  gauge(id, o) { let g = gauges[id]; if (!o) { g?.e.remove(); delete gauges[id]; return; } if (!g) { g = gauges[id] = {}; g.e = el('div', 'gauge', el('label', '', g.l = el('span'), g.v = el('b')), g.bar = el('div', 'g-bar', g.z = el('div', 'z'), g.f = el('div', 'f'), g.n = el('div', 'n'))); C.g.append(g.e); } set(g.l, o.label); set(g.v, o.text || ''); g.f.style.width = clamp(o.v) * 100 + '%'; g.n.style.left = clamp(o.v) * 100 + '%'; if (o.zone) { g.z.style.left = o.zone[0] * 100 + '%'; g.z.style.width = (o.zone[1] - o.zone[0]) * 100 + '%'; g.e.classList.toggle('in', o.v >= o.zone[0] && o.v <= o.zone[1]); } else { g.z.style.width = 0; g.e.classList.remove('in'); } },
+  clear() { Object.values(gauges).forEach(g => g.e.remove()); gauges = {}; C.g?.replaceChildren(); }, extra(node) { C.g.append(node); },
+  buttons(list) { C.b?.replaceChildren(...(list || []).map(b => btn(b.label, b.fn, b))); },
+  flash(t, k = 'good') { craftEl.querySelectorAll('.flash').forEach(x => x.remove()); const e = el('div', 'flash ' + k, t); craftEl.append(e); setTimeout(() => e.remove(), 1100); },
+  reveal(o) { this.clear(); C.b.replaceChildren(); C.hint.textContent = ''; C.steps.replaceChildren(); C.rev?.remove(); craftEl.append(C.rev = el('div', 'reveal', el('h2', '', o.name), el('div', 'q', o.grade), o.bars ? el('div', 'bars', o.bars.map(([n, v]) => { const f = el('i'); f.style.width = Math.round(v * 100) + '%'; if (v < .45) f.className = 'lo'; return el('div', '', el('span', '', n), el('div', 'meter', f), el('b', '', String(Math.round(v * 100)))); })) : null, o.text ? el('p', '', o.text) : null, el('div', 'r-b', o.buttons.map(b => btn(b.label, b.fn, b))))); },
+};
+
+// ---------- modal layers ----------
+let layer = null; export const modal = () => layer;
+function open(node, onClose) { close(true); releaseLock(); layer = { node, onClose }; top.append(node); const f = node.querySelector('button.pri:not(:disabled)'); return node; }
+export function close(silent) { if (!layer) return; const l = layer; layer = null; l.node.remove(); if (!silent) sfx('page'); l.onClose?.(); }
+export function panel(title, sub, body, o = {}) { sfx('page'); const p = el('div', 'panel ' + (o.size || ''), el('header', '', el('h2', '', title, sub ? el('small', '', sub) : null), o.noClose ? null : btn('Close', () => close(), { key: 'Esc' })), el('div', 'body', body)); const s = el('div', 'shade', p); open(s, o.onClose); layer.esc = !o.noClose; layer.refresh = o.refresh; return p; }
+export function talk(name, role, text, opts, o = {}) {
+  const p = el('p'), box = el('div', 'opts'), t = el('div', 'talk', el('h3', '', name, role ? el('small', '', role) : null), p, box); open(t, o.onClose); layer.talk = true; layer.esc = false; let i = 0; const full = text; const show = () => { box.replaceChildren(...opts.map((q, k) => { const b = btn(q.t, q.fn, { key: String(k + 1), off: q.off }); if (q.note) b.append(el('small', '', q.note)); b.dataset.code = 'Digit' + (k + 1); return b; })); };
+  const id = setInterval(() => { if (!t.isConnected) return clearInterval(id); i = Math.min(full.length, i + 3); p.textContent = full.slice(0, i); if (i % 15 < 3) sfx('voice', o.pitch || 1); if (i >= full.length) { clearInterval(id); show(); } }, 24); t.onclick = () => { if (i < full.length) { i = full.length; } }; layer.skip = () => { if (i < full.length) { i = full.length; return true; } }; return t;
+}
+addEventListener('keydown', e => { if (e.repeat || (e.target.type === 'text' && e.code !== 'Escape')) return; if (layer?.talk && (e.code === 'KeyE' || e.code === 'Space')) { if (layer.skip?.()) return; } const scope = layer ? layer.node : craftEl; const b = scope.querySelector(`button[data-code="${e.code}"]:not(:disabled)`); if (b) { e.preventDefault(); b.click(); return; } if (e.code === 'Escape' && layer?.esc) { e.stopImmediatePropagation(); input.hit.Escape = false; close(); } }, true);
+
+// ---------- item pictures ----------
+const tw = 224, th = 176; const tc = { map: {}, q: [] }; let tRT, tRT2, tMat, tScene, tCam;
+export function initThumbs(env) {
+  tRT = new THREE.WebGLRenderTarget(tw, th, { type: THREE.HalfFloatType, samples: 4 }); tRT2 = new THREE.WebGLRenderTarget(tw, th, { depthBuffer: false });
+  tMat = fsMat('uniform sampler2D t;void main(){vec4 c=texture2D(t,v);vec3 x=c.rgb*1.05;x=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);gl_FragColor=vec4(pow(clamp(x,0.,1.),vec3(1./2.2)),c.a);}', { t: { value: tRT.texture } }); tMat.blending = THREE.NoBlending;
+  tScene = new THREE.Scene(); tScene.environment = env; const l = new THREE.DirectionalLight(0xffeedd, 2.5); l.position.set(3, 6, 5); tScene.add(l); tCam = new THREE.PerspectiveCamera(26, tw / th, .1, 100);
+}
+export function thumb(key, make, o = {}) { // returns an <img>
+  const im = new Image(); im.alt = ''; if (tc.map[key]) { im.src = tc.map[key]; return im; } const go = () => { if (!tc.map[key]) { const g = make(); tScene.add(g); g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(g), c = b.getCenter(new THREE.Vector3()), r = b.getSize(new THREE.Vector3()).length() / 2 || 1; tCam.position.set(c.x + r * (o.x ?? .7), c.y + r * (o.y ?? 1.3), c.z + r * 4.1); tCam.lookAt(c); const ac = renderer.getClearAlpha(); renderer.setClearColor(0, 0); renderer.setRenderTarget(tRT); renderer.clear(); renderer.render(tScene, tCam); fsPass(tMat, tRT2); const px = new Uint8Array(tw * th * 4); renderer.readRenderTargetPixels(tRT2, 0, 0, tw, th, px); renderer.setRenderTarget(null); renderer.setClearColor(0, ac); tScene.remove(g); const cv = document.createElement('canvas'); cv.width = tw; cv.height = th; const x = cv.getContext('2d'), d = x.createImageData(tw, th); for (let y = 0; y < th; y++) d.data.set(px.subarray((th - 1 - y) * tw * 4, (th - y) * tw * 4), y * tw * 4); x.putImageData(d, 0, 0); tc.map[key] = cv.toDataURL(); } im.src = tc.map[key]; };
+  tc.q.push(go); return im;
+}
+export function thumbTick() { const t0 = performance.now(); while (tc.q.length && performance.now() - t0 < 9) try { tc.q.shift()(); } catch (e) { console.error(e); } }

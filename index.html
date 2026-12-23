@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Precious</title>
+<meta name="claude:search" content="Precious is a 3D first-person jewellery crafting and trading game. You mine gold, silver and gems, smelt and pour metal, hammer, engrave and polish jewellery, facet gemstones, and rise from a lane workshop to the palace in the mountain city of Caldmere. Dark, warm, realistic look with ray-traced gems. A lapidary, goldsmith and shopkeeper simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;500;700&family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/ui.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="c" tabindex="0"></canvas>
+<div id="ui"></div>
+<div id="fade"></div>
+<div id="boot"><div><h1>Precious</h1><p id="bootmsg">Lighting the furnace</p><div class="bar"><i id="bootbar"></i></div></div></div>
+<script type="module">
+window.addEventListener('error',e=>{const m=document.getElementById('bootmsg');if(m&&!window.__ok)m.textContent='The game could not start: '+e.message;});
+import('./js/main.js').catch(e=>{document.getElementById('bootmsg').textContent='The game could not start: '+e.message;console.error(e);});
+</script>
+</body>
+</html>
