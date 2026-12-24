@@ -52,8 +52,12 @@ const up = e => {
   if (f.r === 'stick') rest(); else if (f.r === 'look') { if (e.type === 'pointerup' && f.far < 11 && e.timeStamp - f.t < 280 && hud.asking()) input.hit.KeyE = true; } else if (f.r === 'tool') { if (late && e.type === 'pointerup') { late = 0; input.down = input.press = true; lift = 2; } else { late = 0; if (input.down) input.release = true; input.down = false; } } else if (f.r === 'two') { for (const g of F.values()) if (g.r === 'two') g.r = 'done'; input.two = false; }
 };
 addEventListener('pointerup', up); addEventListener('pointercancel', up);
+// A tap belongs to the screen that the finger came down on. A round button acts at once and may open a menu under the finger,
+// and on letting go the browser would press whatever lies there by then: "Start cutting", for one.
+const began = new Map(); let first = null; addEventListener('pointerdown', e => { const d = { t: e.target, m: modal(), finger: e.pointerType !== 'mouse' }; began.set(e.pointerId, d); if (e.isPrimary) first = d; }, true); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { const d = began.get(e.pointerId); setTimeout(() => { if (began.get(e.pointerId) === d) began.delete(e.pointerId); }); }, true);
+const through = d => !!d && d.finger && (d.m !== modal() || d.t === canvas || pad.contains(d.t));
 // A second finger on a menu button counts too: browsers only make clicks out of the first.
-let twice = null, at2 = 0; addEventListener('pointerup', e => { if (!input.touch || e.isPrimary || e.pointerType !== 'touch') return; const b = e.target.closest?.('#ui button'); if (!b || b.disabled) return; const o = document.elementFromPoint(e.clientX, e.clientY); if (b !== o && !b.contains(o)) return; b.click(); twice = b; at2 = performance.now(); });
+let twice = null, at2 = 0; addEventListener('pointerup', e => { if (!input.touch || e.isPrimary || e.pointerType !== 'touch' || through(began.get(e.pointerId))) return; const b = e.target.closest?.('#ui button'); if (!b || b.disabled) return; const o = document.elementFromPoint(e.clientX, e.clientY); if (b !== o && !b.contains(o)) return; b.click(); twice = b; at2 = performance.now(); });
 addEventListener('click', e => { if (e.isTrusted && twice && twice.contains(e.target) && performance.now() - at2 < 400) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 for (const n of ['gesturestart', 'gesturechange', 'dblclick']) addEventListener(n, e => { if (input.touch) e.preventDefault(); }, { passive: false });
 addEventListener('touchmove', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
@@ -77,6 +81,7 @@ const sideways = () => { try { screen.orientation?.lock?.('landscape')?.catch?.(
 async function stayAwake() { if (lamp || !navigator.wakeLock || document.hidden) return; try { lamp = await navigator.wakeLock.request('screen'); lamp.addEventListener('release', () => { lamp = null; }); } catch { lamp = null; } }
 export function wide() { want = true; if (!full.can() || full.on() || alone()) { sideways(); return; } full.at = performance.now(); try { document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(sideways, () => { }); } catch { } }
 addEventListener('click', e => { if (!input.touch || !e.isTrusted) return; startAudio(); stayAwake(); if (e.target.closest?.('[data-full]')) want = !full.on(); else if (want && play() && !full.on() && !e.target.closest?.('[data-keep]')) wide(); trap(); }, true);
+addEventListener('click', e => { if (e.detail && through(first) && e.target !== canvas && !pad.contains(e.target)) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); // after the line above, which is about the tap itself and not about what it lands on
 for (const n of ['pointerup', 'touchend']) addEventListener(n, () => { if (input.touch) startAudio(); }, { capture: true, passive: true });
 document.addEventListener('fullscreenchange', () => { if (full.on()) { if (input.touch) sideways(); } else if (input.touch && walking() && want) input.hit.Escape = true; });
 document.addEventListener('visibilitychange', () => { if (!input.touch) return; drop(); hush(document.hidden); if (!document.hidden) stayAwake(); });
