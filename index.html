@@ -7,8 +7,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;500;700&family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/ui.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+<link rel="stylesheet" href="css/ui.css?v=d3373d5f7a">
+<script>window.__build='ad15b31048d7';window.__fresh=fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();const q=new URLSearchParams(location.search);if(/^[0-9a-f]{12}$/.test(v)&&v!==window.__build&&q.get('u')!==v){location.replace('./?u='+v);return new Promise(()=>{});}if(q.has('u'))history.replaceState(null,'','./');}).catch(()=>{});</script>
+<script type="importmap">{"imports":{"./js/auction.js":"./js/auction.js?v=3c0b2621bb","./js/audio.js":"./js/audio.js?v=525e8e8b0b","./js/city.js":"./js/city.js?v=4f489dd296","./js/cloud.js":"./js/cloud.js?v=5e81c67673","./js/core.js":"./js/core.js?v=bbc68cc78d","./js/counter.js":"./js/counter.js?v=6c7d7f47b6","./js/craft_bench.js":"./js/craft_bench.js?v=1b47ca5507","./js/craft_facet.js":"./js/craft_facet.js?v=7371547898","./js/craft_smelt.js":"./js/craft_smelt.js?v=e18d1246d2","./js/customers.js":"./js/customers.js?v=79a4eefede","./js/designs.js":"./js/designs.js?v=d13d01bc9c","./js/designs2.js":"./js/designs2.js?v=0ab09dcc8e","./js/errands.js":"./js/errands.js?v=704b9978ba","./js/events.js":"./js/events.js?v=1aa21de8e4","./js/folk.js":"./js/folk.js?v=9f7e74a6c7","./js/game.js":"./js/game.js?v=36246bd163","./js/gems.js":"./js/gems.js?v=f02c18ced2","./js/guild.js":"./js/guild.js?v=21f8c596d3","./js/judge.js":"./js/judge.js?v=7493bb517b","./js/main.js":"./js/main.js?v=46211396f5","./js/metal.js":"./js/metal.js?v=9468a1feeb","./js/mine.js":"./js/mine.js?v=0b91bc3587","./js/panels.js":"./js/panels.js?v=0c8aa06655","./js/people.js":"./js/people.js?v=d67e62c1cb","./js/piles.js":"./js/piles.js?v=0ce8c2c50d","./js/sdf.js":"./js/sdf.js?v=370682b374","./js/shapes.js":"./js/shapes.js?v=ce6ea5137c","./js/ship.js":"./js/ship.js?v=f166775181","./js/state.js":"./js/state.js?v=cdffb49387","./js/story.js":"./js/story.js?v=53dbe2a75c","./js/tex.js":"./js/tex.js?v=c6e013741b","./js/ui.js":"./js/ui.js?v=43d634cfee","./js/works.js":"./js/works.js?v=f14dbf3213","./js/workshop.js":"./js/workshop.js?v=9c3523f49e","./js/world.js":"./js/world.js?v=21a560d49d","three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 </head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
@@ -17,7 +18,7 @@
 <div id="boot"><div><h1>Precious</h1><p id="bootmsg">Lighting the furnace</p><div class="bar"><i id="bootbar"></i></div></div></div>
 <script type="module">
 window.addEventListener('error',e=>{const m=document.getElementById('bootmsg');if(m&&!window.__ok)m.textContent='The game could not start: '+e.message;});
-import('./js/main.js').catch(e=>{document.getElementById('bootmsg').textContent='The game could not start: '+e.message;console.error(e);});
+Promise.race([window.__fresh,new Promise(r=>setTimeout(r,3000))]).then(()=>import('./js/main.js')).catch(e=>{document.getElementById('bootmsg').textContent='The game could not start: '+e.message;console.error(e);});
 </script>
 </body>
 </html>

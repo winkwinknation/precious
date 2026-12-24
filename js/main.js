@@ -3,7 +3,7 @@ import { view, renderFrame, resize, autoScale, renderer } from './core.js';
 import { initGemEnv, gemEnv } from './gems.js';
 import { S, start } from './state.js';
 import { City } from './city.js';
-import { initThumbs, thumbTick, hud, placeTitle } from './ui.js';
+import { initThumbs, thumbTick, hud, placeTitle, toast } from './ui.js';
 import { startAudio, musicTick } from './audio.js';
 import { G, tick, applySet, useCity } from './game.js';
 import { initCloud } from './cloud.js';
@@ -17,4 +17,6 @@ async function boot() {
   let last = performance.now(), T = 0; const loop = now => { requestAnimationFrame(loop); const raw = Math.max(0, (now - last) / 1000), dt = Math.min(.05, raw); last = now; if (window.__pause) return; T += dt; try { tick(dt); hud.tick(dt); thumbTick(); musicTick(dt); renderFrame(T); autoScale(raw); } catch (e) { if (!loop.err || now - loop.err > 4000) { loop.err = now; console.error(e); } } }; requestAnimationFrame(loop);
 }
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => startAudio(), { capture: true }); addEventListener('beforeunload', e => { G.save(); if (window.__ok && G.mode !== 'title') e.preventDefault(); }); // a stray click or gesture must not close a game in play: the browser asks first document.addEventListener('visibilitychange', () => { if (document.hidden && window.__ok) G.save(); });
+// The public page says which build it is (build-site.ps1 writes it). A tab that has been open since before an update says so, once.
+{ const mine = window.__build; let told = 0, asked = Date.now(); const ask = async () => { if (!mine || told || document.hidden || Date.now() - asked < 300000) return; asked = Date.now(); try { const v = (await (await fetch('version.txt?' + asked, { cache: 'no-store' })).text()).trim(); if (/^[0-9a-f]{12}$/.test(v) && v !== mine) { told = 1; G.save(); toast('There is a new version of the game. Your game is saved. Reload the page to get it.', 'good', 20000); } } catch { } }; setInterval(ask, 60000); addEventListener('visibilitychange', ask); }
 window.__G = G; boot().catch(e => { console.error(e); msg.textContent = 'The game could not start: ' + e.message; });
