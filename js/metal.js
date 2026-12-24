@@ -50,20 +50,30 @@ float pat(vec2 u,int id){ // 0 flat .. 1 cut deep
  if(id==5){vec2 p=vec2(fract(u.x*1.8)-.5,(u.y-.5)*1.15);float a=atan(p.y,p.x),r=length(p);float s=.13+.2*pow(abs(cos(a*2.5)),2.5);float l=smoothstep(s+.02,s-.02,r);vec2 q=vec2(fract(u.x*1.8+.5)-.5,(u.y-.5)*1.15);l=max(l,smoothstep(.07,.04,length(q)));return l*edge;}
  vec2 p=u*vec2(5.,5.);float rw=floor(p.y);p.x+=mod(rw,2.)*.5;vec2 f=fract(p);float d=length(vec2(f.x-.5,f.y));float l=smoothstep(.08,.02,abs(d-.52));return l*edge*.9;}
 `;
+// Crushed stone: every little flake is its own colour, tilt and glint. Used in the jars, in engraved lines, and as a dusting on plain metal.
+const GLIT = /*glsl*/`vec3 gR;float gAA;void glit(vec3 q){q+=.42*sin(q.yzx*1.9+vec3(1.,2.3,4.1));gAA=1.-smoothstep(.45,1.7,length(fwidth(q)));vec3 c=floor(q);gR=fract(sin(vec3(dot(c,vec3(127.1,311.7,74.7)),dot(c,vec3(269.5,183.3,246.1)),dot(c,vec3(113.5,271.9,124.6))))*43758.5453);}
+`;
+export function dustMaterial(col, scale = 230) {
+  const m = new THREE.MeshStandardMaterial({ color: col, metalness: .35, roughness: .35 }); m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOb;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvOb=(modelMatrix*vec4(position,1.)).xyz*${scale.toFixed(1)};`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOb;' + GLIT).replace('#include <roughnessmap_fragment>', 'glit(vOb);float roughnessFactor=.2+.3*gR.z;diffuseColor.rgb*=.8*mix(1.,.45+1.1*gR.y,gAA);').replace('#include <normal_fragment_maps>', 'normal=normalize(normal+(gR-.5)*1.2*gAA);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=(diffuseColor.rgb+.12)*pow(max(0.,dot(normal,normalize(vViewPosition))),40.)*gAA*.6;');
+  }; m.customProgramCacheKey = () => 'dust' + scale; return m;
+}
 export function workMaterial(al, o = {}) {
   const m = new THREE.MeshStandardMaterial({ metalness: 1, roughness: 1, color: new THREE.Color(...al.c), envMapIntensity: o.env || 1, side: o.side || THREE.FrontSide });
-  const u = m.userData.u = { uLump: { value: o.lump ?? .05 }, uLs: { value: o.ls ?? 2.2 }, uPat: { value: o.pat || 0 }, uPd: { value: o.pd ?? .035 }, uHot: { value: 0 }, uDone: { value: o.done ? 1 : 0 }, uFil: { value: o.fil ?? 1 }, uPol: { value: o.pol ?? 1 } };
+  const u = m.userData.u = { uLump: { value: o.lump ?? .05 }, uLs: { value: o.ls ?? 2.2 }, uPat: { value: o.pat || 0 }, uPd: { value: o.pd ?? .035 }, uHot: { value: 0 }, uDone: { value: o.done ? 1 : 0 }, uFil: { value: o.fil ?? 1 }, uPol: { value: o.pol ?? 1 }, uIn: { value: o.inl ? 1 : 0 }, uInC: { value: new THREE.Color(o.inl || 0xffffff) } }; // uIn: the last work channel holds crushed stone, not heat
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 work;varying vec4 vWk;varying vec3 vOb;varying vec2 vPu;uniform float uLump,uLs,uDone,uFil,uPol;' + GLSL_NOISE)
-      .replace('#include <begin_vertex>', `vec3 transformed=vec3(position);vWk=uDone>.5?vec4(uFil,work.y,uPol,0.):work;vOb=position;vPu=uv;transformed+=normal*(pFbm(position*uLs)-.42)*uLump*(1.-vWk.x);`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vWk;varying vec3 vOb;varying vec2 vPu;uniform float uLump,uLs,uPd,uHot;uniform int uPat;float gE;' + GLSL_NOISE + PATTERN_GLSL + `
-     float wH(vec3 p,vec2 q){float raw=1.-vWk.x;float h=raw*uLump*(pFbm(p*uLs*3.)*.5+pFbm(p*uLs*9.)*.22);float sc=vWk.x*(1.-vWk.z);h+=sc*uLump*.045*pNoise(vec3(p.x*9.+p.y*70.,p.y*9.+p.z*70.,p.z*9.+p.x*40.));if(uPat>0)h-=uPd*vWk.y*pat(q,uPat);return h;}`)
-      .replace('#include <roughnessmap_fragment>', `gE=uPat>0?pat(vPu,uPat)*vWk.y:0.;float raw=1.-vWk.x;float nz=pFbm(vOb*uLs*2.5);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 work;varying vec4 vWk;varying vec3 vOb;varying vec2 vPu;uniform float uLump,uLs,uDone,uFil,uPol,uIn;' + GLSL_NOISE)
+      .replace('#include <begin_vertex>', `vec3 transformed=vec3(position);vWk=uDone>.5?vec4(uFil,work.y,uPol,uIn):work;vOb=position;vPu=uv;transformed+=normal*(pFbm(position*uLs)-.42)*uLump*(1.-vWk.x);`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vWk;varying vec3 vOb;varying vec2 vPu;uniform float uLump,uLs,uPd,uHot,uIn;uniform vec3 uInC;uniform int uPat;float gE,gI;' + GLSL_NOISE + PATTERN_GLSL + GLIT + `
+     float wH(vec3 p,vec2 q){float raw=1.-vWk.x;float h=raw*uLump*(pFbm(p*uLs*3.)*.5+pFbm(p*uLs*9.)*.22);float sc=vWk.x*(1.-vWk.z);h+=sc*uLump*.045*pNoise(vec3(p.x*9.+p.y*70.,p.y*9.+p.z*70.,p.z*9.+p.x*40.));if(uPat>0)h-=uPd*vWk.y*pat(q,uPat)*(1.-.9*vWk.w*uIn);return h;}`)
+      .replace('#include <roughnessmap_fragment>', `gE=uPat>0?pat(vPu,uPat)*vWk.y:0.;gI=0.;if(uIn>.5){glit(vOb*19.);gI=vWk.w*(uPat>0?smoothstep(.22,.55,gE):mix(.3,step(gR.x,.36),gAA));gE*=1.-gI;}float raw=1.-vWk.x;float nz=pFbm(vOb*uLs*2.5);
        float roughnessFactor=mix(mix(.4,.62,raw)+(nz-.4)*.25*raw,.075,vWk.z);roughnessFactor=mix(roughnessFactor,.5,gE*.8);
-       vec3 ox=mix(vec3(.16,.13,.12),vec3(.36,.24,.18),nz);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*ox*1.5,raw*(.55+.45*smoothstep(.3,.6,nz)));diffuseColor.rgb*=mix(1.,.3,gE*.85);`)
-      .replace('#include <normal_fragment_maps>', `{vec3 sp=-vViewPosition,sx=dFdx(sp),sy=dFdy(sp);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float de=dot(sx,r1)*faceDirection;float h0=wH(vOb,vPu),hx=wH(vOb+dFdx(vOb),vPu+dFdx(vPu))-h0,hy=wH(vOb+dFdy(vOb),vPu+dFdy(vPu))-h0;vec3 g=sign(de)*(hx*r1+hy*r2);normal=normalize(abs(de)*normal-g);}`)
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=pBlack(max(vWk.w,uHot)*1300.)*(.6+.4*raw);');
+       vec3 ox=mix(vec3(.16,.13,.12),vec3(.36,.24,.18),nz);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*ox*1.5,raw*(.55+.45*smoothstep(.3,.6,nz)));diffuseColor.rgb*=mix(1.,.3,gE*.85);if(uIn>.5){diffuseColor.rgb=mix(diffuseColor.rgb,uInC*mix(1.,.45+1.1*gR.y,gAA),gI);roughnessFactor=mix(roughnessFactor,.16+.3*gR.z,gI);}`)
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=metalness*(1.-gI*.6);')
+      .replace('#include <normal_fragment_maps>', `{vec3 sp=-vViewPosition,sx=dFdx(sp),sy=dFdy(sp);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float de=dot(sx,r1)*faceDirection;float h0=wH(vOb,vPu),hx=wH(vOb+dFdx(vOb),vPu+dFdx(vPu))-h0,hy=wH(vOb+dFdy(vOb),vPu+dFdy(vPu))-h0;vec3 g=sign(de)*(hx*r1+hy*r2);normal=normalize(abs(de)*normal-g);if(gI>0.)normal=normalize(normal+(gR-.5)*1.1*gI*gAA);}`)
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=pBlack(max(uIn>.5?0.:vWk.w,uHot)*1300.)*(.6+.4*raw);if(gI>0.)totalEmissiveRadiance+=(uInC+.1)*pow(max(0.,dot(normal,normalize(vViewPosition))),36.)*gI*gAA*1.1;');
   };
   m.customProgramCacheKey = () => 'work'; return m;
 }

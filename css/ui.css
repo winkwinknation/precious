@@ -121,3 +121,10 @@ img:not([src]){visibility:hidden}
 
 #ui a{pointer-events:auto;color:#8fd6c4}.credits .row{grid-template-columns:minmax(0,1fr)}
 .folk .meter{margin:7px 0 6px}.folk small+small{margin-top:3px}.folk .has{color:#8fd6c4}
+.sweep{border:1px solid var(--line);border-radius:8px;padding:12px 14px 2px;margin-bottom:16px}.sweep h4{margin-top:0}
+.togs{display:grid;gap:9px;margin:10px 0 14px}
+.swatch{display:inline-block;width:15px;height:15px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);flex:none}
+.tabs .swatch{width:12px;height:12px;margin-right:7px;vertical-align:-1px}.dust{display:flex;align-items:center;gap:12px}.dust .swatch{width:20px;height:20px}
+.bookpage{padding:14px 0 18px;border-top:1px solid var(--line)}.bookpage .hrow{margin-bottom:6px}.bookpage h4{margin:0}.bookpage .meter{margin-bottom:12px}.bookpage .cell img{height:84px}.bookpage.full .meter i{background:var(--coin)}.hrow>.v{color:var(--dim)}.bookpage.full .hrow>.v{color:var(--coin)}
+.rows+.note{margin-top:12px}
+.bookpage .cell.inbook{border-color:var(--verd);background:rgba(98,184,164,.13)}.bookpage .cell.inbook small{color:var(--coin)}

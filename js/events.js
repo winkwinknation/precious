@@ -8,16 +8,18 @@ import { CAST } from './people.js';
 import { LEVELS } from './mine.js';
 import { FOLK, TRIN, open, warm, nm, met } from './folk.js';
 import { waiting, SIDE, active } from './errands.js';
+import { shipIn, lastDay } from './ship.js';
 
 let G = null; export const bind = g => { G = g; };
 
 // ---------- the calendar ----------
-const WHEN = { market: d => d % 7 === 6, lantern: d => d % 14 === 10, cup: d => d % 10 === 8, ship: d => d % 6 === 3 };
+const WHEN = { market: d => d % 7 === 6, lantern: d => d % 14 === 10, cup: d => d % 10 === 8, ship: d => d % 6 === 3, magpie: d => shipIn(d) > 0 };
 export const today = (k, d = S.day) => WHEN[k](d), dom = (d = S.day) => (d - 1) % 30 + 1, birthday = (k, d = S.day) => FOLK[k]?.bd === dom(d);
 export const EV = {
   market: { n: 'Market Day', d: () => 'Twice the crowd in the square. Your stall and shop sell faster, and Nettie Marsh takes a quarter off.' },
   lantern: { n: 'Lantern Night', d: () => 'From six o\u2019clock, half the city comes down to the fountain with a light. A present given today means twice as much.' },
   cup: { n: 'The Goldsmiths\u2019 Cup', d: (d = S.day) => `At the Guild Hall, from nine until eight. This time: ${theme(d).n.toLowerCase()}. Speak to Ysolde Marchetti to enter.` },
+  magpie: { n: 'The Magpie is in', d: () => `The trading ship is at the quay, with things that nobody here sells. ${lastDay() ? 'She sails tonight.' : 'She will be here tomorrow as well.'} Ask for Philomena Drake.` },
   ship: { n: 'The Heron is in', d: () => `Captain Venn has twice as many stones in the hold, for a fifth less.${lvOf('soraya') ? '' : ' She only trades with people she knows.'}` },
 };
 
@@ -48,7 +50,7 @@ function enter(it) {
 // ---------- the noticeboard ----------
 export function board() {
   ensure(); const row = (a, b, c) => el('div', 'row', el('div', '', el('b', '', a), b ? el('small', '', b) : null), el('span', 'v', c || ''), el('span')), now = [], soon = []; for (const k in EV) if (today(k)) now.push(row(EV[k].n, EV[k].d(), 'Today')); for (const k in FOLK) if (birthday(k) && open(k) && k !== 'marrow') now.push(row(`${CAST[k].n} has a birthday`, 'A present given on a birthday means three times as much.', 'Today'));
-  for (let i = 1; i < 9; i++) { const d = S.day + i, w = i === 1 ? 'Tomorrow' : `In ${i} days`; for (const k in EV) if (today(k, d)) soon.push(row(EV[k].n, k === 'cup' ? `This time: ${theme(d).n.toLowerCase()}.` : '', w)); for (const k in FOLK) if (birthday(k, d) && open(k) && k !== 'marrow') soon.push(row(`${CAST[k].n} has a birthday`, '', w)); }
+  for (let i = 1; i < 9; i++) { const d = S.day + i, w = i === 1 ? 'Tomorrow' : `In ${i} days`; for (const k in EV) if (today(k, d) && (k !== 'magpie' || (i <= (S.civic.lens ? 3 : 1) && !today(k, d - 1)))) soon.push(row(k === 'magpie' ? 'The Magpie, a trading ship' : EV[k].n, k === 'cup' ? `This time: ${theme(d).n.toLowerCase()}.` : k === 'magpie' ? 'She has been seen from the lighthouse, coming this way.' : '', w)); for (const k in FOLK) if (birthday(k, d) && open(k) && k !== 'marrow') soon.push(row(`${CAST[k].n} has a birthday`, '', w)); }
   const ask = Object.keys(FOLK).filter(k => open(k) && k !== 'marrow' && waiting(k)).map(k => row(CAST[k].n, `${CAST[k].role}. ${FOLK[k].at}.`));
   G.sheet('The noticeboard', `Market Square, day ${S.day}`, () => [now.length ? el('h4', '', 'Today') : null, now.length ? el('div', 'rows', now) : null, el('h4', '', 'What people are wearing'), el('p', '', fashText()), el('h4', '', 'Coming up'), el('div', 'rows', soon), ask.length ? el('h4', '', 'Looking for a goldsmith') : null, ask.length ? el('p', 'note', 'Somebody has pinned up cards for people who would like a word with you.') : null, ask.length ? el('div', 'rows', ask) : null], { size: 'mid' });
 }
@@ -81,7 +83,7 @@ export function street(dt, c) {
   const A = Object.keys(ENC).filter(k => !S.ev.seen.includes(k) && (!ENC[k].only || ENC[k].only())), id = ENC.paid.only() ? 'paid' : A.filter(k => k !== 'paid')[r1(0, A.filter(k => k !== 'paid').length - 1)]; if (!id) { S.ev.seen = []; return; } const e = ENC[id], fit = L.filter(p => !!p.s.f === !!e.f), p = fit[0] || (e.small || e.dog ? L[0] : null); if (!p) return;
   cur = { id, p, t: 40, sc: p.root.scale.x }; if (e.small) p.root.scale.setScalar(cur.sc * .72); p.goal = (q, d) => { q.sp += (0 - q.sp) * Math.min(1, d * 8); q.look = c.camera.position; const r = q.root.position; q.yaw = Math.atan2(w.x - r.x, w.z - r.z); r.y = c.groundAt(r.x, r.z); }; c.spot('enc', () => p.headPos(), 3.4, `Talk to ${e.n.charAt(0).toLowerCase() + e.n.slice(1)}`, 1); toast(e.dog ? 'Somebody nearby is shouting for a dog.' : `${e.n} is trying to catch your eye.`, '', 6000);
 }
-function drop() { const c = G.city; c.unspot('enc'); if (!cur) return; const p = cur.p; p.root.scale.setScalar(cur.sc); p.goal = null; p.look = null; c.next(p); cur = null; }
+function drop() { const c = G.city; c.unspot('enc'); if (!cur) return; const p = cur.p; p.root.scale.setScalar(cur.sc); c.depart(p); cur = null; }
 export const clear = () => { if (cur) drop(); };
 export function meet() { if (!cur) return; const e = ENC[cur.id], p = cur.p, who = { n: e.dog ? 'A man with an empty lead' : e.n, role: '', pitch: P[e.v] || 1 }; cur.on = 1; S.ev.seen.push(cur.id); S.ev.next = S.day + r1(1, 2); const o = { at: () => p.headPos() }, end = t => G.say(who, t, [{ t: 'Goodbye', fn: () => { close(); drop(); G.save(); } }], o); end.who = who; end.o = o; G.say(who, typeof e.t === 'function' ? e.t() : e.t, e.o(end), o); }
 export const leftTalking = () => { if (cur?.on && !document.querySelector('.talk,.panel')) drop(); };
