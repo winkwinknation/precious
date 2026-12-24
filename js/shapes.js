@@ -9,9 +9,9 @@ export function finish(pos, uv, idx, req, seam) { // seam: list of [a,b] duplica
 }
 // Loop of metal. prof(a) -> {w,t,o}: width, thickness, radial offset at angle a (0 = front/top). axis 'z' ring, 'y' crown.
 export function band(R, prof, o = {}) {
-  const { nu = 200, nv = 28, axis = 'z', arc = TAU, rep = 10, pw = .55 } = o, pos = [], uv = [], idx = [], req = [], seam = [], full = arc > TAU - .01;
+  const { nu = 200, nv = 28, axis = 'z', arc = TAU, rep = 10, pw = .55, turn = 0 } = o, pos = [], uv = [], idx = [], req = [], seam = [], full = arc > TAU - .01;
   for (let i = 0; i <= nu; i++) {
-    const a = (i / nu - .5) * arc, p = prof(a), s = Math.sin(a), c = Math.cos(a), cap = full ? 1 : Math.sqrt(clamp((1 - Math.abs(i / nu * 2 - 1)) * nu / 5));
+    const a = (i / nu - .5) * arc, p = prof(a), s = Math.sin(a + turn), c = Math.cos(a + turn), cap = full ? 1 : Math.sqrt(clamp((1 - Math.abs(i / nu * 2 - 1)) * nu / 5));
     for (let j = 0; j <= nv; j++) {
       const f = j / nv * TAU, cf = Math.cos(f), r = R + (p.o || 0) + spow(cf, pw) * p.t / 2 * cap, z = spow(Math.sin(f), pw) * p.w / 2 * cap + (p.z || 0);
       if (axis === 'z') pos.push(r * s, r * c, z); else pos.push(r * s, z, r * c); uv.push(i / nu * rep, cf > .25 ? (z - (p.z || 0)) / p.w + .5 : 0); req.push(cf > .1 ? 1 : 0);

@@ -67,6 +67,8 @@ export function initThumbs(env) {
 }
 export function thumb(key, make, o = {}) { // returns an <img>
   const im = new Image(); im.alt = ''; if (tc.map[key]) { im.src = tc.map[key]; return im; } const go = () => { if (!tc.map[key]) { const g = make(); tScene.add(g); g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(g), c = b.getCenter(new THREE.Vector3()), r = b.getSize(new THREE.Vector3()).length() / 2 || 1; tCam.position.set(c.x + r * (o.x ?? .7), c.y + r * (o.y ?? 1.3), c.z + r * 4.1); tCam.lookAt(c); const ac = renderer.getClearAlpha(); renderer.setClearColor(0, 0); renderer.setRenderTarget(tRT); renderer.clear(); renderer.render(tScene, tCam); fsPass(tMat, tRT2); const px = new Uint8Array(tw * th * 4); renderer.readRenderTargetPixels(tRT2, 0, 0, tw, th, px); renderer.setRenderTarget(null); renderer.setClearColor(0, ac); tScene.remove(g); const cv = document.createElement('canvas'); cv.width = tw; cv.height = th; const x = cv.getContext('2d'), d = x.createImageData(tw, th); for (let y = 0; y < th; y++) d.data.set(px.subarray((th - 1 - y) * tw * 4, (th - y) * tw * 4), y * tw * 4); x.putImageData(d, 0, 0); tc.map[key] = cv.toDataURL(); } im.src = tc.map[key]; };
-  tc.q.push(go); return im;
+  tc.q.push({ go, im, key }); return im;
 }
-export function thumbTick() { const t0 = performance.now(); while (tc.q.length && performance.now() - t0 < 9) try { tc.q.shift()(); } catch (e) { console.error(e); } }
+export function thumbTick() { // what is on the screen comes first, then what is further down, then what has been closed again
+  if (!tc.q.length) return; const t0 = performance.now(), H = innerHeight; tc.q = tc.q.filter(e => { if (tc.map[e.key]) { e.im.src = tc.map[e.key]; return false; } if (!e.im.isConnected) e.n = 2; else { const r = e.im.getBoundingClientRect(); e.n = r.width && r.bottom > 0 && r.top < H ? 0 : 1; } return true; }).sort((a, b) => a.n - b.n); while (tc.q.length && performance.now() - t0 < 9) try { tc.q.shift().go(); } catch (e) { console.error(e); }
+}
