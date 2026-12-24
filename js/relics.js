@@ -1,0 +1,38 @@
+// What there is to stumble on in the mines: coins, old patterns, diaries, and two rare things for each level that nobody sells.
+import { S, DESIGNS, designLock, earn } from './state.js';
+import { DIARY } from './lore.js';
+// A strongbox holds about this many crowns. All the coins in a whole mine come to about nine times as much, two or three minutes of good work at the bench: a bonus, never a living (testmine.js).
+export const UNIT = [8, 34, 130, 200, 310, 560, 1150];
+export const RELICS = {
+  canary: { l: 0, n: 'A brass canary', d: 'It is clockwork, and nobody has ever had to wind it. In the mine, it chirps when something is shut up in the rock nearby, and tells you which way to look.' },
+  mitts: { l: 0, n: 'The first foreman\u2019s gloves', d: 'Very old, and very sure of themselves. When your chisel slips, it does a gem half as much harm.' },
+  frog: { l: 1, n: 'Frogskin boots', d: 'It must have been a very large frog. You move an eighth faster in the mines, and water does not slow you down.' },
+  thin: { l: 1, n: 'A long thin chisel', d: 'Somebody sharpened this every night for forty years. It strikes a quarter faster than yours did.' },
+  black: { l: 2, n: 'An eyeglass of black quartz', d: 'You cannot see anything through it, except what is worth seeing. Gems that are buried in the rock near you glint through it.' },
+  belt: { l: 2, n: 'A belt with forty pockets', d: 'Each of them is exactly the size of one stone. Gems take up half as much room in your mine bag.' },
+  bell: { l: 3, n: 'The drowned bell', d: 'It hung at the bottom of the stair, and it still rings. Hang it over your bench, and orders that you make by name pay a twentieth more.' },
+  comb: { l: 3, n: 'A mother-of-pearl comb', d: 'It turns out that polishing silver and combing hair are nearly the same job. What you make at the bench comes out a little finer.' },
+  fork: { l: 4, n: 'A tuning fork made of glass', d: 'Press T in the mine to strike it. Everything that is hidden nearby answers, and you can see where it is through the rock.' },
+  saw: { l: 4, n: 'A saw as thin as breath', d: 'It wastes almost nothing. Every stone that you cut keeps a twenty-fifth more of its weight.' },
+  salamander: { l: 5, n: 'Salamander tongs', d: 'They like it in the fire. Metal melts a sixth faster in your furnace.' },
+  coal: { l: 5, n: 'A coal that will not go out', d: 'It has been alight for longer than there have been people to look at it. Your torch heats every seam a sixth faster.' },
+  hush: { l: 6, n: 'A hammer that makes no sound', d: 'The rock does not notice it. When your pick hits the rock beside a gem, the gem comes to no harm.' },
+  sky: { l: 6, n: 'A pocketful of night sky', d: 'You keep your hand in that pocket more than you need to. Everything that you make is worth a fiftieth more, and nobody can say why.' },
+};
+export const rel = k => !!S?.rel?.[k], relicsOf = l => Object.keys(RELICS).filter(k => RELICS[k].l === l);
+// What this mine is going to hold. Rare things are rare: about one mine in five, and a little more likely after each visit that turned up nothing.
+export function stock(level) { const left = relicsOf(level).filter(k => !rel(k)), dry = S.dry?.[level] || 0, p = left.length ? Math.min(.55, .2 + .06 * dry) : .1, hit = Math.random() < p, pages = S.dia?.[level] || 0; return { relic: hit && left.length ? left[Math.floor(Math.random() * left.length)] : null, fine: hit && !left.length, page: pages < 3 && Math.random() < .7 ? pages : null, cache: pages === 3 }; }
+// A pattern that nobody has taught you yet, of about the right price for the level.
+const pattern = u => { const L = Object.keys(DESIGNS).filter(d => DESIGNS[d].cost > 0 && !S.designs.includes(d) && !designLock(d) && DESIGNS[d].cost > u * 2 && DESIGNS[d].cost < u * 14); return L[Math.floor(Math.random() * L.length)]; };
+const TOYS = [['candle', 'sweets', 'dog'], ['pipe', 'tea', 'candle'], ['ink', 'novel', 'scarf'], ['wine', 'scarf', 'gloves'], ['gloves', 'wine', 'music'], ['music', 'gloves', 'glass'], ['glass', 'music', 'gloves']];
+// Somebody opened something. Puts what was in it into the save, and says what it was. f: 0 at the way in, 1 at the bottom.
+export function open(kind, level, f, st, names) {
+  const u = UNIT[level] * (.75 + .5 * f), k = { box: 1, iron: 1.9, coffer: 1.2, crate: Math.random() < .5 ? .12 : 0, camp: .25, cache: 4.5 }[kind] || 0, coins = Math.round(u * k * (.75 + Math.random() * .5)), out = { coins, text: [] }; if (coins) { earn(coins); S.stat.found = (S.stat.found || 0) + coins; out.text.push(coins === 1 ? '1 crown' : `${coins.toLocaleString('en-US')} crowns`); }
+  if ((kind === 'iron' && Math.random() < .1) || (kind === 'cache' && Math.random() < .5)) { const d = pattern(UNIT[level]); if (d) { S.designs.push(d); out.text.push(`a folded pattern for a ${DESIGNS[d].name.toLowerCase()}`); } }
+  if ((kind === 'camp' && Math.random() < .45) || (kind === 'crate' && !coins && Math.random() < .3) || (kind === 'box' && Math.random() < .18)) { const t = TOYS[level][Math.floor(Math.random() * 3)]; S.trin[t] = (S.trin[t] || 0) + 1; out.text.push(names[t].n.toLowerCase()); }
+  if (kind === 'coffer' && st.relic) { S.rel = { ...S.rel, [st.relic]: S.day }; S.dry = { ...S.dry, [level]: 0 }; out.relic = RELICS[st.relic]; st.relic = null; st.got = 1; }
+  if (kind === 'camp' && st.page !== null) { S.dia = { ...S.dia, [level]: st.page + 1 }; out.page = { who: DIARY[level].who, n: st.page + 1, p: DIARY[level].p[st.page] }; st.page = null; }
+  if (kind === 'cache') { S.dia = { ...S.dia, [level]: 4 }; st.cache = false; }
+  return out;
+}
+export const leave = (level, st, seen) => { if (!st.got && seen > .15 && relicsOf(level).some(k => !rel(k))) S.dry = { ...S.dry, [level]: (S.dry?.[level] || 0) + 1 }; }; // only a proper look round counts
