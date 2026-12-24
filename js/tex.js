@@ -1,5 +1,6 @@
-// Procedural PBR materials, rendered on the GPU once at load.
-import { THREE, renderer, fsMat, fsPass, maxAniso } from './core.js';
+// Scanned stone, wood and cloth, with materials drawn on the GPU for the rest and for when the scans cannot be fetched.
+import { THREE, renderer, fsMat, fsPass, maxAniso, quality } from './core.js';
+import { pack } from './art.js';
 
 const LIB = /*glsl*/`
 precision highp float;
@@ -46,8 +47,26 @@ const DEFS = {
   bark: { T: 1.4, n: 5, s: 512, g: /*glsl*/`vec4 v=vor(u*vec2(12.,4.)+vec2(tf(u,vec2(6.))*.8,0.),vec2(12.,4.),1.);float p=tf(u,vec2(50.));h=smoothstep(0.,.35,v.y)+p*.3;c=mix(S(64.,50.,38.),S(118.,98.,76.),smoothstep(0.,.4,v.y))*(.6+.8*p);r=.95;a=.5+.5*smoothstep(0.,.3,v.y);` },
 };
 const cache = {};
+// Scans: colour in one picture; the bumps, the shadow in the cracks and the shine side by side in another.
+const LIKE = { rubble: 'ashlar', field: 'ashlar', sand: 'ashlar', plaster2: 'plaster', slate: 'roof', oak: 'wood', door: 'wood', boulder: 'rock', pine: 'bark', damask: 'velvet' };
+export const light = () => quality.id === 'phone' || quality.id === 'low';
+const NM = 'uniform sampler2D t;void main(){vec2 q=vec2(v.x*.5,(1.+2.*v.y)/3.);vec2 n=vec2(texture2D(t,q).r,texture2D(t,q+vec2(.5,0.)).r)*2.-1.;gl_FragColor=vec4(n*.5+.5,sqrt(max(.04,1.-dot(n,n)))*.5+.5,1.);}', RM = 'uniform sampler2D t;void main(){vec2 q=vec2(v.x*.25,v.y/3.);gl_FragColor=vec4(texture2D(t,q).r,max(.04,texture2D(t,q+vec2(.25,0.)).r),0.,1.);}';
+export async function loadTex(on = () => { }) {
+  const p = await pack(light() ? 'tex_s' : 'tex', f => on(f * .5)); if (!p) return false; const s = p.meta.s, L = Object.keys(p.meta.T), A = Math.min(8, maxAniso); let k = 0;
+  const rt = (z, src, code) => { const t = new THREE.WebGLRenderTarget(z, z, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: A }), m = fsMat(code, { t: { value: src } }); fsPass(m, t); m.dispose(); return t.texture; };
+  const one = async n => { const [c, d] = await Promise.all([p.bitmap(n + '_c'), p.bitmap(n + '_d')]); const C = new THREE.Texture(c); C.flipY = false; C.colorSpace = THREE.SRGBColorSpace; C.wrapS = C.wrapT = THREE.RepeatWrapping; C.anisotropy = A; C.needsUpdate = true; renderer.initTexture(C); const D = new THREE.Texture(d); D.flipY = false; D.generateMipmaps = false; D.minFilter = D.magFilter = THREE.NearestFilter; D.needsUpdate = true; const N = rt(s, D, NM), R = rt(s / 2, D, RM); D.dispose(); c.close(); d.close(); cache[n] = { map: C, normalMap: N, orm: R, T: p.meta.T[n], scan: 1 }; on(.5 + .5 * ++k / L.length); };
+  for (let i = 0; i < L.length; i += 4) await Promise.all(L.slice(i, i + 4).map(one)); renderer.setRenderTarget(null); p.drop(); return true;
+}
+// One big sheet that many props share. alpha: leaves and grass, cut out of their cards.
+const AM = 'uniform sampler2D c,t;void main(){vec4 k=texture2D(c,v);gl_FragColor=vec4(k.rgb,texture2D(t,vec2(v.x*.25,v.y/3.)).r);}', MM = 'uniform sampler2D t;void main(){vec2 q=vec2(v.x*.25,v.y/3.);gl_FragColor=vec4(1.,max(.04,texture2D(t,q+vec2(.25,0.)).r),texture2D(t,q).r,1.);}', RA = 'uniform sampler2D t;void main(){gl_FragColor=vec4(1.,max(.04,texture2D(t,vec2(v.x*.25+.25,v.y/3.)).r),0.,1.);}';
+export async function sheet(p) {
+  const { w, h, alpha } = p.meta, [c, d] = await Promise.all([p.bitmap('c'), p.bitmap('d')]), T = (b, near) => { const t = new THREE.Texture(b); t.flipY = false; t.anisotropy = near ? 1 : 4; if (near) { t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.NearestFilter; } t.needsUpdate = true; return t; };
+  const D = T(d, 1), rt = (x, y, code, u, srgb) => { const t = new THREE.WebGLRenderTarget(x, y, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 4 }); if (srgb) t.texture.colorSpace = THREE.SRGBColorSpace; const m = fsMat(code, u); fsPass(m, t); m.dispose(); return t.texture; };
+  let C = T(c, alpha); C.colorSpace = THREE.SRGBColorSpace; if (alpha) { const m = rt(w, h, AM, { c: { value: C }, t: { value: D } }, 1); C.dispose(); C = m; } else renderer.initTexture(C);
+  const N = rt(w, h, NM, { t: { value: D } }), R = rt(w / 2, h / 2, alpha ? RA : MM, { t: { value: D } }); D.dispose(); c.close(); d.close(); renderer.setRenderTarget(null); return { map: C, normalMap: N, orm: R };
+}
 export function maps(name) {
-  if (cache[name]) return cache[name];
+  if (cache[name]) return cache[name]; if (!DEFS[name]) return cache[name] = maps(LIKE[name] || 'plaster');
   const d = DEFS[name], s = d.s;
   const body = `void M(vec2 u,out vec3 c,out float h,out float r,out float a,out float m){c=vec3(.5);h=.5;r=.8;a=1.;m=0.;${d.g}}\n`;
   const mk = (srgb) => { const t = new THREE.WebGLRenderTarget(s, s, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: Math.min(8, maxAniso) }); if (srgb) t.texture.colorSpace = THREE.SRGBColorSpace; return t; };
@@ -69,7 +88,10 @@ export function mat(name, o = {}) {
   const isM = name === 'iron' || name === 'brass';
   const m = new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughnessMap: t.orm, aoMap: t.orm, metalnessMap: isM ? t.orm : null, metalness: metal ?? (isM ? 1 : 0), roughness: rough, color, vertexColors: vc, envMapIntensity: env });
   m.normalScale.set(norm, norm); if (side) m.side = side;
-  if (rep) { // repeat through uv scaling in the shader: render-target textures cannot be cloned
+  if (t.scan) { const big = !light(); // broad light and dark patches, so that the same metre of wall is not seen over and over
+    m.onBeforeCompile = s => { if (rep) s.vertexShader = s.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>\n vec2 rp=vec2(${rep[0].toFixed(3)},${rep[1].toFixed(3)});vMapUv=uv*rp;vNormalMapUv=uv*rp;vRoughnessMapUv=uv*rp;vAoMapUv=uv*rp;`); if (big) s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n{vec2 q=vMapUv*mat2(.137,.071,-.071,.137)+.31;float l0=dot(texture2D(map,q,8.5).rgb,vec3(.3,.6,.1)),l1=dot(texture2D(map,q,2.2).rgb,vec3(.3,.6,.1));diffuseColor.rgb*=clamp(1.+(l1/max(l0,.002)-1.)*.42,.62,1.35);}'); };
+    m.customProgramCacheKey = () => 'scan' + big + (rep ? rep.join() : '');
+  } else if (rep) { // repeat through uv scaling in the shader: render-target textures cannot be cloned
     m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>\n vec2 rp=vec2(${rep[0].toFixed(3)},${rep[1].toFixed(3)});vMapUv=uv*rp;vNormalMapUv=uv*rp;vRoughnessMapUv=uv*rp;vAoMapUv=uv*rp;${isM ? 'vMetalnessMapUv=uv*rp;' : ''}`); };
     m.customProgramCacheKey = () => 'rep' + rep.join() + isM; m.map = t.map; m.normalMap = t.normalMap; m.roughnessMap = m.aoMap = t.orm; if (isM) m.metalnessMap = t.orm;
   }

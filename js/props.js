@@ -1,8 +1,19 @@
 // Soft, turned and worn things for the rooms: bedding, rugs, boots, books, candles. Everything goes into a Builder, so it all merges.
 import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, noise3, quality } from './core.js';
-import { mat } from './tex.js';
+import { mat, sheet, light } from './tex.js';
+import { pack } from './art.js';
 import { MATS, defMat } from './world.js';
 import { lathe } from './designs.js';
+
+// ---------- scanned things ----------
+// Barrels, chairs, tools, fruit: every one is a shape in a pack, and they all wear the same sheet, so they merge like everything else.
+const SHAPE = {};
+export function unpack(p, k) { const s = p.meta.shapes[k], o = p.at(k), n = s.n, P = new Uint16Array(p.buf, o, n * 3), U = new Uint16Array(p.buf, o + n * 6, n * 2), I = s.big ? new Uint32Array(p.buf.slice(o + n * 10, o + n * 10 + s.i * 4)) : new Uint16Array(p.buf, o + n * 10, s.i), N = new Int8Array(p.buf, o + n * 10 + s.i * (s.big ? 4 : 2), n * 3), a = new Float32Array(n * 3), b = new Float32Array(n * 3), c = new Float32Array(n * 2); for (let i = 0; i < n * 3; i++) { const j = i % 3; a[i] = s.lo[j] + P[i] / 65535 * (s.hi[j] - s.lo[j]); b[i] = N[i] / 127; } for (let i = 0; i < n * 2; i++) c[i] = U[i] / 65535; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); g.setAttribute('normal', new THREE.BufferAttribute(b, 3)); g.setAttribute('uv', new THREE.BufferAttribute(c, 2)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.userData = { lo: s.lo, hi: s.hi, w: s.hi[0] - s.lo[0], h: s.hi[1] - s.lo[1], d: s.hi[2] - s.lo[2] }; return g; }
+export async function loadProps() { const p = await pack(light() ? 'props_s' : 'props'); if (!p) return false; for (const k in p.meta.shapes) SHAPE[k] = unpack(p, k); const t = await sheet(p); defMat('prop', new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughnessMap: t.orm, metalnessMap: t.orm, roughness: 1, metalness: 1, vertexColors: true })); p.drop(); return true; }
+export const has = k => !!SHAPE[k], shape = (k, lo) => SHAPE[k + '~'] && (lo || light()) ? SHAPE[k + '~'] : SHAPE[k];
+// Stand a scanned thing somewhere. o: rx ry rz, s (size), c (tint), lo (the light version, for the street). Without the pack, alt() draws the old simple one.
+export function put(b, k, x, y, z, o = {}) { const g = shape(k, o.lo); if (!g) { o.alt?.(); return null; } if (!g.attributes.color) g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3)); b.geo('prop', g, x, y, z, o); return g.userData; }
+export const propMesh = (k, lo) => { const g = shape(k, lo); if (!g) return null; if (!g.attributes.color) g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3)); const m = new THREE.Mesh(g, MATS.prop); m.castShadow = m.receiveShadow = true; return m; };
 
 // ---------- shapes ----------
 // A sheet of points: f(u, v) gives [x, y, z, uv in metres (2), shade or colour]. Faces up when u runs along x and v along z.
@@ -32,8 +43,8 @@ function loft(pts, nu, nv, o = {}) {
 }
 
 // ---------- cloth ----------
-const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
-const tex = (c, srgb) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
+export const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+export const tex = (c, srgb) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
 const RAG = ['#8e3b32', '#34506b', '#b98a3c', '#7d8a63', '#e2d5ba', '#6b4a35', '#a8674c', '#4f6d74', '#c9b48c', '#5b3a44'];
 // Patchwork: every square is a scrap of some other dress or shirt, sewn down by hand.
 function patchwork(nx, ny) {
@@ -94,8 +105,8 @@ export function hangCloak(b, x, y, z, ry, len, wide, c, o = {}) {
 
 // ---------- wood, clay, leather ----------
 // A turned post: rings of [radius, height]
-const turned = (b, x, z, L, c, y = 0) => { const top = L[L.length - 1][1]; b.geo('beam', lathe(L.map(p => [p[0], p[1]]), 18), x, y, z, { c, uvs: [.22, top / 1.2] }); };
-const W = (b, m, w, h, d, x, y, z, o = {}) => { const T = m === 'beam' ? 1.2 : m === 'wood' ? 1.6 : 1; b.geo(m, rbox(w, h, d, o.r ?? .007), x, y, z, { ...o, uvs: [1 / T, 1 / T] }); };
+export const turned = (b, x, z, L, c, y = 0) => { const top = L[L.length - 1][1]; b.geo('beam', lathe(L.map(p => [p[0], p[1]]), 18), x, y, z, { c, uvs: [.22, top / 1.2] }); };
+export const W = (b, m, w, h, d, x, y, z, o = {}) => { const T = m === 'beam' ? 1.2 : m === 'wood' ? 1.6 : 1; b.geo(m, rbox(w, h, d, o.r ?? .007), x, y, z, { ...o, uvs: [1 / T, 1 / T] }); };
 export function book(b, x, y, z, w, d, h, c, o = {}) {
   const M = new THREE.Matrix4().copy(b.m), q = new THREE.Matrix4().compose(V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx || 0, o.ry || 0, o.rz || 0)), V3(1, 1, 1)); b.m.multiply(q); b.nm.setFromMatrix4(b.m);
   for (const s of [0, 1]) b.geo('leather', rbox(w, .005, d, .002, 1), 0, s ? h - .0025 : .0025, 0, { c, uvs: [2, 2] }); b.geo('leather', rbox(.007, h, d, .003, 1), -w / 2 + .002, h / 2, 0, { c: c.map(k => k * .85), uvs: [2, 2] }); for (const e of [-.32, -.1, .12, .34]) b.geo('leather', rbox(.004, h * .96, .006, .0018, 1), -w / 2 - .002, h / 2, e * d, { c: c.map(k => k * 1.1), uvs: [2, 2] });
