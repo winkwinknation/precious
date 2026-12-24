@@ -31,7 +31,8 @@ kbd{font:700 14px/1 var(--sans);display:inline-block;min-width:24px;text-align:c
 .compass span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;font:500 15px/1 var(--sans);color:var(--dim)}
 .compass span.m{top:16px;color:var(--verd);font-weight:700}.compass span.g{top:16px;color:var(--coin);font-weight:700}
 .prompt{position:absolute;left:50%;bottom:17vh;transform:translateX(-50%);font-size:19px;padding:9px 16px;background:rgba(18,12,10,.62);border-radius:5px;white-space:nowrap}
-.prompt:empty,.sub:empty{display:none}
+.prompt:empty,.sub:empty,.find:empty{display:none}
+.find{position:absolute;left:50%;bottom:14.5vh;transform:translateX(-50%);display:flex;align-items:center;gap:13px;font-size:19px;padding:9px 18px;background:rgba(18,12,10,.66);border-radius:5px;white-space:nowrap}.find span{color:#e6d9c5}.szs{display:flex;align-items:center;gap:9px;margin-right:5px}.szs i{display:block;transform:rotate(45deg);border:1px solid rgba(246,236,219,.42);border-radius:2px}.szs i.on{border-color:#fff6e4;box-shadow:0 0 9px rgba(255,246,228,.5)}
 .sub{position:absolute;left:50%;bottom:10vh;transform:translateX(-50%);color:#e6d9c5;font-size:17px;text-align:center;max-width:70vw}
 .dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:rgba(255,248,236,.85);box-shadow:0 0 3px #000}
 .keys{position:absolute;left:24px;bottom:20px;color:var(--dim);font-size:15px;line-height:1.9}

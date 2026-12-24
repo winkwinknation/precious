@@ -10,7 +10,7 @@ export const crowns = n => fmt(n) + (Math.round(n) === 1 ? ' crown' : ' crowns')
 
 // ---------- HUD ----------
 const H = {}; const hudEl = el('div', 'hud off');
-hudEl.append(el('div', 'purse', el('i'), H.money = el('span', '', '0')), H.when = el('div', 'when'), H.goal = el('div', 'goal'), H.comp = el('div', 'compass'), H.dot = el('div', 'dot'), H.prompt = el('div', 'prompt'), H.sub = el('div', 'sub'), H.keys = el('div', 'keys'), H.bag = el('div', 'bag'));
+hudEl.append(el('div', 'purse', el('i'), H.money = el('span', '', '0')), H.when = el('div', 'when'), H.goal = el('div', 'goal'), H.comp = el('div', 'compass'), H.dot = el('div', 'dot'), H.prompt = el('div', 'prompt'), H.find = el('div', 'find'), H.sub = el('div', 'sub'), H.keys = el('div', 'keys'), H.bag = el('div', 'bag'));
 const toasts = el('div', 'toasts'); const craftEl = el('div', 'craft off'); const top = el('div'); root.append(hudEl, craftEl, toasts, top);
 let mShown = 0, mReal = 0;
 const set = (e, t) => { if (e.textContent !== t) e.textContent = t; };
@@ -18,6 +18,8 @@ export const hud = {
   show(on) { hudEl.classList.toggle('off', !on); }, money(n, snap) { mReal = n; if (snap) { mShown = n; set(H.money, fmt(n)); } }, when(t) { set(H.when, t); },
   goal(t, s) { H.goal.replaceChildren(...(t ? [el('b', '', t), el('span', '', s || '')] : [])); },
   prompt(t, key = 'E') { if (H._p === t + key) return; H._p = t + key; H.prompt.replaceChildren(...(t ? [key ? el('kbd', '', key) : '', t] : [])); },
+  // a gem in the rock: five stones from tiny to huge with its own size filled in, its name, and a guess at the weight
+  find(d) { const k = d ? JSON.stringify(d) : ''; if ((H._f || '') === k) return; H._f = k; H.find.replaceChildren(...(d ? [el('div', 'szs', [0, 1, 2, 3, 4].map(i => { const e = el('i', i === d.size ? 'on' : ''); e.style.width = e.style.height = 7 + i * 4 + 'px'; if (i === d.size) e.style.background = d.c; return e; })), el('b', '', d.t), el('span', '', d.s)] : [])); },
   sub(t) { set(H.sub, t || ''); }, dot(on) { H.dot.style.display = on ? '' : 'none'; },
   keys(list) { const k = JSON.stringify(list || []); if (H._k === k) return; H._k = k; H.keys.replaceChildren(...(list || []).map(([a, b]) => el('div', '', el('kbd', '', a), b))); },
   bag(d) { if (!d) { H.bag.replaceChildren(); H._b = null; return; } const k = JSON.stringify(d); if (H._b === k) return; H._b = k; const f = el('i'); f.style.width = clamp(d.fill) * 100 + '%'; if (d.fill > .92) f.style.background = 'var(--bad)'; H.bag.replaceChildren(el('div', 'list', d.lines.map(l => el('div', '', l))), el('div', 'meter', f), el('div', '', d.label)); },
