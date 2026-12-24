@@ -3,8 +3,12 @@ import { THREE, renderer, input, releaseLock, clamp, fsMat, fsPass, PI, TAU } fr
 import { sfx } from './audio.js';
 
 const root = document.getElementById('ui') || document.createElement('div');
-export function el(tag, cls, ...kids) { const e = document.createElement(tag); if (cls) e.className = cls; for (const k of kids.flat(9)) if (k !== null && k !== undefined && k !== false) e.append(k.nodeType ? k : document.createTextNode(k)); return e; }
-export function btn(label, fn, o = {}) { const b = el('button', (o.pri ? 'pri ' : '') + (o.cls || ''), o.key ? el('kbd', '', o.key) : null, label); if (o.note) b.append(el('small', '', o.note)); b.disabled = !!o.off; b.onclick = e => { e.stopPropagation(); b.blur(); sfx('click'); fn(b); }; if (o.code) b.dataset.code = o.code; return b; }
+// The same instructions for a finger as for a mouse and keys.
+const WORDS = [[/Hold the mouse button and follow/, 'Hold your finger just below the scribed line and follow it'], [/follow it the scribed line/, 'follow it'], [/Hold the mouse button/g, 'Hold your finger down'], [/Hold the left (mouse )?button to dig/, 'Hold Dig to dig'], [/A and D turn the piece, W and S tip it(, or hold Shift and move the mouse)?/, 'The stick turns and tips the piece, and so does dragging with two fingers'], [/Scroll, or use W and S, then lock it/, 'Slide your finger up or down to turn it, then lock it'],
+  [/\bClick\b/g, 'Tap'], [/ (Press|press) M to (see|look)/g, ' Tap Map to $2'], [/Press M to/g, 'Tap Map to'], [/Press T in the mine/, 'Tap Fork in the mine'], [/ Q to stop\./, ''], [/Change to the chisel \(2\)/, 'Change to the chisel'], [/Click to look around\. W A S D to walk, Shift to run, E to use things and talk\./, 'Left thumb to walk, and push further to run. Right thumb to look around. Tap to use things and talk.']];
+WORDS.unshift(WORDS.pop()); export const say = t => { if (input.touch && typeof t === 'string' && /lick|mouse|button|W and S|ress |Q to|\(2\)/.test(t)) for (const [a, b] of WORDS) t = t.replace(a, b); return t; };
+export function el(tag, cls, ...kids) { const e = document.createElement(tag); if (cls) e.className = cls; for (const k of kids.flat(9)) if (k !== null && k !== undefined && k !== false) e.append(k.nodeType ? k : document.createTextNode(say(k))); return e; }
+export function btn(label, fn, o = {}) { const b = el('button', (o.pri ? 'pri ' : '') + (o.cls || ''), o.key ? el('kbd', '', o.key) : null, label); if (o.note) b.append(el('small', '', o.note)); b.disabled = !!o.off; b.onclick = e => { e.stopPropagation(); b.blur(); sfx('click'); fn(b); }; if (o.code) b.dataset.code = o.code; if (o.data) b.dataset[o.data] = 1; return b; }
 export const fmt = n => Math.round(n).toLocaleString('en-US');
 export const crowns = n => fmt(n) + (Math.round(n) === 1 ? ' crown' : ' crowns');
 
@@ -13,11 +17,12 @@ const H = {}; const hudEl = el('div', 'hud off');
 hudEl.append(el('div', 'purse', el('i'), H.money = el('span', '', '0')), H.when = el('div', 'when'), H.goal = el('div', 'goal'), H.comp = el('div', 'compass'), H.dot = el('div', 'dot'), H.prompt = el('div', 'prompt'), H.find = el('div', 'find'), H.sub = el('div', 'sub'), H.keys = el('div', 'keys'), H.bag = el('div', 'bag'));
 const toasts = el('div', 'toasts'); const craftEl = el('div', 'craft off'); const top = el('div'); root.append(hudEl, craftEl, toasts, top);
 let mShown = 0, mReal = 0;
-const set = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+const set = (e, t) => { t = say(t); if (e.textContent !== t) e.textContent = t; }; export const under = e => craftEl.after(e);
 export const hud = {
   show(on) { hudEl.classList.toggle('off', !on); }, money(n, snap) { mReal = n; if (snap) { mShown = n; set(H.money, fmt(n)); } }, when(t) { set(H.when, t); },
   goal(t, s) { H.goal.replaceChildren(...(t ? [el('b', '', t), el('span', '', s || '')] : [])); },
-  prompt(t, key = 'E') { if (H._p === t + key) return; H._p = t + key; H.prompt.replaceChildren(...(t ? [key ? el('kbd', '', key) : '', t] : [])); },
+  onPrompt(f) { H.prompt.addEventListener('pointerdown', f); }, asking() { return H._q || ''; },
+  prompt(t, key = 'E') { H._q = t || ''; if (H._p === t + key) return; H._p = t + key; H.prompt.replaceChildren(...(t ? [key ? el('kbd', '', key) : '', t] : [])); },
   // a gem in the rock: five stones from tiny to huge with its own size filled in, its name, and a guess at the weight
   find(d) { const k = d ? JSON.stringify(d) : ''; if ((H._f || '') === k) return; H._f = k; H.find.replaceChildren(...(d ? [el('div', 'szs', [0, 1, 2, 3, 4].map(i => { const e = el('i', i === d.size ? 'on' : ''); e.style.width = e.style.height = 7 + i * 4 + 'px'; if (i === d.size) e.style.background = d.c; return e; })), el('b', '', d.t), el('span', '', d.s)] : [])); },
   sub(t) { set(H.sub, t || ''); }, dot(on) { H.dot.style.display = on ? '' : 'none'; },
@@ -41,7 +46,7 @@ export const craft = {
   },
   hide() { craftEl.classList.add('off'); craftEl.replaceChildren(); gauges = {}; }, sub(t) { set(C.s, t); }, title(t) { set(C.t, t); },
   step(i) { [...C.steps.children].forEach((e, k) => e.className = k < i ? 'ok' : k === i ? 'now' : ''); }, steps(list) { C.steps.replaceChildren(...list.map(s => el('div', '', s))); },
-  hint(t) { if (C.hint) set(C.hint, t || ''); },
+  hint(t) { const h = C.hint; if (!h) return; t = say(t || ''); if (h.textContent === t) return; h.textContent = t; h.style.animation = 'none'; void h.offsetWidth; h.style.animation = ''; },
   gauge(id, o) { let g = gauges[id]; if (!o) { g?.e.remove(); delete gauges[id]; return; } if (!g) { g = gauges[id] = {}; g.e = el('div', 'gauge', el('label', '', g.l = el('span'), g.v = el('b')), g.bar = el('div', 'g-bar', g.z = el('div', 'z'), g.f = el('div', 'f'), g.n = el('div', 'n'))); C.g.append(g.e); } set(g.l, o.label); set(g.v, o.text || ''); g.f.style.width = clamp(o.v) * 100 + '%'; g.n.style.left = clamp(o.v) * 100 + '%'; if (o.zone) { g.z.style.left = o.zone[0] * 100 + '%'; g.z.style.width = (o.zone[1] - o.zone[0]) * 100 + '%'; g.e.classList.toggle('in', o.v >= o.zone[0] && o.v <= o.zone[1]); } else { g.z.style.width = 0; g.e.classList.remove('in'); } },
   clear() { Object.values(gauges).forEach(g => g.e.remove()); gauges = {}; C.g?.replaceChildren(); }, extra(node) { C.g.append(node); },
   buttons(list) { C.b?.replaceChildren(...(list || []).map(b => btn(b.label, b.fn, b))); },

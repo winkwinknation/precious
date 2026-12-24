@@ -129,18 +129,20 @@ void main(){vec2 q=v-.5;vec3 c=texture2D(tC,v).rgb;vec3 b=texture2D(tB,v).rgb;c=
  float g=fract(sin(dot(gl_FragCoord.xy+fract(time)*61.,vec2(12.9898,78.233)))*43758.5453)-.5;c+=g*.014;c*=fadeA;gl_FragColor=vec4(c,1.);}`,
   { tC: U(null), tB: U(null), exposure: U(1), bloom: U(.06), vig: U(.5), time: U(0), sat: U(1.05), fadeA: U(1), tint: U(new THREE.Color(1, 1, 1)) });
 
-export const quality = { level: 'high', scale: 1, ao: true, shadow: 4096, msaa: 4, dof: true };
+export const quality = { id: 'high', level: 'high', pr: 1.5, scale: 1, ao: true, shadow: 4096, msaa: 4, dof: true };
 export const QUALITY = {
   low: { scale: .7, ao: false, shadow: 1024, msaa: 0, dof: false },
   medium: { scale: .85, ao: true, shadow: 2048, msaa: 2, dof: true },
   high: { scale: 1, ao: true, shadow: 4096, msaa: 4, dof: true },
+  phone: { scale: 1, pr: 1.75, ao: false, shadow: 2048, msaa: 2, dof: false, like: 'medium' }, // a small sharp screen, and a chip that must not get hot
 };
+export const setQuality = k => Object.assign(quality, { pr: 1.5 }, QUALITY[k], { id: k, level: QUALITY[k].like || k });
 let W = 0, H = 0, dyn = 1;
 const RT = {};
 const mk = (w, h, o = {}) => new THREE.WebGLRenderTarget(Math.max(1, w | 0), Math.max(1, h | 0), { type: THREE.HalfFloatType, depthBuffer: false, ...o });
 export function resize() {
   const cw = Math.max(320, innerWidth), ch = Math.max(240, innerHeight);
-  const pr = Math.min(devicePixelRatio || 1, 1.5) * quality.scale * dyn;
+  const pr = Math.min(devicePixelRatio || 1, quality.pr || 1.5) * quality.scale * dyn;
   const w = Math.round(cw * pr), h = Math.round(ch * pr);
   if (w === W && h === H && RT.main && RT.main.samples === quality.msaa) return;
   W = w; H = h;
@@ -233,23 +235,26 @@ export function studioEnv(top, mid, bot, boxes, size = 256) {
 }
 
 // ---------- input ----------
-export const input = { k: {}, hit: {}, x: 0, y: 0, dx: 0, dy: 0, down: false, rdown: false, press: false, release: false, rpress: false, wheel: 0, locked: false, wantLock: false, sens: 1, invert: false, drag: false, paused: true, lostAt: -1e9 };
+export const input = { k: {}, hit: {}, x: 0, y: 0, dx: 0, dy: 0, down: false, rdown: false, press: false, release: false, rpress: false, wheel: 0, locked: false, wantLock: false, sens: 1, invert: false, drag: false, paused: true, lostAt: -1e9, touch: false, ax: 0, ay: 0, run: false, two: false, lift: 0, slow: 1, pad: '', dial: 0 }; // ax, ay: the thumb stick. two: a drag with two fingers. lift: how far above the finger a tool is held. pad: what the stick does at the bench. dial: how far a finger has turned the angle since the last frame
+export const fingers = e => e.pointerType === 'touch' || (e.pointerType === 'pen' && input.touch); // touch.js looks after these
 const typing = e => /INPUT|TEXTAREA|SELECT/.test(e.target?.tagName || '');
 addEventListener('keydown', e => { if (typing(e)) return; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault(); if (e.code === 'F11' && full.can()) { e.preventDefault(); if (!e.repeat) full.toggle(); return; } if (e.code !== 'Escape') gestureAt = performance.now(); if (!e.repeat) input.hit[e.code] = true; input.k[e.code] = true; });
 addEventListener('keyup', e => { input.k[e.code] = false; });
 for (const n of ['keydown', 'keyup']) addEventListener(n, e => { if (e.code === 'Escape') escAt = n === 'keyup' ? performance.now() + 60 : performance.now() + 1500; }, true); // the browser takes the mouse away again if it is given back before Esc is let go
 addEventListener('blur', () => { input.k = {}; input.down = input.rdown = false; });
 addEventListener('pointermove', e => {
+  if (fingers(e)) return;
   input.x = e.clientX / innerWidth * 2 - 1; input.y = -(e.clientY / innerHeight * 2 - 1);
   if (input.rdown && !(e.buttons & 2)) input.rdown = false; /* some browsers never say that the right button was let go */
   if (away) { away = false; return; } input.turn = input.rdown || (!input.wantLock && (input.k.ShiftLeft || input.k.ShiftRight)); if (input.locked || input.turn || input.drag || loose()) { input.dx += clamp(e.movementX || 0, -200, 200); input.dy += clamp(e.movementY || 0, -200, 200); }
 });
 canvas.addEventListener('pointerdown', e => {
+  if (fingers(e)) return;
   input.x = e.clientX / innerWidth * 2 - 1; input.y = -(e.clientY / innerHeight * 2 - 1);
   gestureAt = performance.now(); if (input.wantLock && !input.locked && !input.paused && e.button === 0) { requestLock(true); if (!input.lockFailed && !input.everLocked) return; }
   if (e.button === 0) { input.down = true; input.press = true; if (input.lockFailed && input.wantLock) input.drag = true; } if (e.button === 2) { input.rdown = true; input.rpress = true; }
 });
-addEventListener('pointerup', e => { if (e.button === 0) { if (input.down) input.release = true; input.down = false; input.drag = false; } if (e.button === 2) input.rdown = false; });
+addEventListener('pointerup', e => { if (fingers(e)) return; if (e.button === 0) { if (input.down) input.release = true; input.down = false; input.drag = false; } if (e.button === 2) input.rdown = false; });
 // Nothing the mouse does by accident may open the browser's own menu or leave the page, wherever the pointer is.
 addEventListener('contextmenu', e => { if (e.target?.type !== 'text') e.preventDefault(); }, true);
 for (const n of ['mousedown', 'mouseup', 'auxclick']) addEventListener(n, e => { if (e.button && !(e.button === 2 && e.target?.type === 'text')) e.preventDefault(); if (e.button === 2) { input.rAt = performance.now(); if (e.target?.type !== 'text') e.stopImmediatePropagation(); } }, true); // wheel button, right button, back and forward
@@ -260,14 +265,15 @@ addEventListener('wheel', e => { input.wheel += Math.sign(e.deltaY); }, { passiv
 // Esc makes the browser take the mouse back. It then refuses to return it for over a second, and only does so after a key or a click, so
 // the game keeps asking. Until it has the mouse again, ordinary mouse movement turns the view, so play never stops to wait for a click.
 let away = false, gestureAt = -1e9, nextAsk = 0, ours = 0, escAt = -1e9;
-const loose = () => input.wantLock && !input.paused && !input.locked && input.everLocked && !input.lockFailed && document.hasFocus();
+const loose = () => !input.touch && input.wantLock && !input.paused && !input.locked && input.everLocked && !input.lockFailed && document.hasFocus();
 export function requestLock(direct) {
+  if (input.touch) return;
   const bad = () => { if (direct && !input.everLocked) input.lockFailed = true; }; if (!canvas.requestPointerLock) { input.lockFailed = true; return; }
   try { const p = canvas.requestPointerLock(); p?.catch?.(bad); } catch { bad(); }
 }
 export function keepLock() { // every frame
   const c = loose() ? 'none' : ''; if (canvas.style.cursor !== c) canvas.style.cursor = c; const now = performance.now();
-  if (!input.wantLock || input.paused || input.locked || input.lockFailed || now < nextAsk || now < escAt || !document.hasFocus()) return;
+  if (input.touch || !input.wantLock || input.paused || input.locked || input.lockFailed || now < nextAsk || now < escAt || !document.hasFocus()) return;
   if (ours > 0) ours--; else if (!(navigator.userActivation ? navigator.userActivation.isActive : now - gestureAt < 1500)) return; nextAsk = now + 200; requestLock();
 }
 export function releaseLock() { if (document.pointerLockElement) { ours = 3; document.exitPointerLock(); } } // let go by the game itself: it may ask again without a click
@@ -278,7 +284,7 @@ document.addEventListener('pointerlockchange', () => {
 // Full screen. There the browser can hand Esc to the game, so it opens and closes the menu and nothing else.
 export const full = { at: -1e9, can: () => !!document.fullscreenEnabled, on: () => !!document.fullscreenElement, toggle() { full.at = performance.now(); try { const p = full.on() ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' }); p?.catch?.(() => { }); } catch { } } };
 document.addEventListener('fullscreenchange', () => { full.at = performance.now(); try { if (full.on()) navigator.keyboard?.lock?.(['Escape'])?.catch?.(() => { }); else navigator.keyboard?.unlock?.(); } catch { } });
-export function endInput() { input.hit = {}; input.dx = input.dy = 0; input.press = input.release = input.rpress = false; input.wheel = 0; }
+export function endInput() { input.hit = {}; input.dx = input.dy = 0; input.press = input.release = input.rpress = false; input.wheel = input.dial = 0; }
 
 // ---------- first-person walker ----------
 export class Walker {
@@ -288,7 +294,7 @@ export class Walker {
     if (!this.frozen) this.look();
     const k = input.k; let f = 0, s = 0;
     if (!this.frozen) { f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0); s = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0); }
-    const l = Math.hypot(f, s) || 1, sp = (k.ShiftLeft || k.ShiftRight ? this.run : this.speed) * (world.speed || 1);
+    if (!this.frozen && (input.ax || input.ay)) { f = input.ay; s = input.ax; } const l = Math.max(1, Math.hypot(f, s)), sp = (k.ShiftLeft || k.ShiftRight || input.run ? this.run : this.speed) * (world.speed || 1);
     const sx = Math.sin(this.yaw), cx = Math.cos(this.yaw), tx = (-sx * f + cx * s) / l * sp, tz = (-cx * f - sx * s) / l * sp;
     const a = this.ground ? 11 : 3; this.vel.x = damp(this.vel.x, tx, a, dt); this.vel.z = damp(this.vel.z, tz, a, dt);
     this.vel.y -= 16 * dt;

@@ -59,9 +59,10 @@ export function fresh() {
 const KEY = 'precious.save.'; export const slots = { store: null };
 try { localStorage.setItem('precious.t', '1'); localStorage.removeItem('precious.t'); slots.store = localStorage; } catch { slots.store = null; }
 let mem = {}; export const load = n => { try { const t = mem[n] || (slots.store ? slots.store.getItem(KEY + n) : null); if (!t) return null; const s = JSON.parse(t); return s && s.v === 1 ? s : null; } catch { return null; } };
-export function save(n = 'auto') { if (!S) return; S.when = Date.now(); const t = JSON.stringify(S); try { if (slots.store) { slots.store.setItem(KEY + n, t); delete mem[n]; } else mem[n] = t; } catch { mem[n] = t; } save.cloud?.(n, t); }
-export function putRaw(n, t) { try { if (slots.store) slots.store.setItem(KEY + n, t); else mem[n] = t; } catch { mem[n] = t; } }
-export function erase(n) { try { slots.store?.removeItem(KEY + n); } catch { } delete mem[n]; }
+const same = {}; // the text last written. Nothing new means nothing to write, so that two devices never disagree over the time alone
+export function save(n = 'auto') { if (!S || (same[n] && JSON.stringify(S) === same[n])) return; S.when = Date.now(); const t = same[n] = JSON.stringify(S); try { if (slots.store) { slots.store.setItem(KEY + n, t); delete mem[n]; } else mem[n] = t; } catch { mem[n] = t; } save.cloud?.(n, t); }
+export function putRaw(n, t) { delete same[n]; try { if (slots.store) slots.store.setItem(KEY + n, t); else mem[n] = t; } catch { mem[n] = t; } }
+export function erase(n) { delete same[n]; try { slots.store?.removeItem(KEY + n); } catch { } delete mem[n]; }
 export function start(s) { const f = fresh(); S = s ? { ...f, ...s, up: { ...f.up, ...s.up }, st: { ...f.st, ...s.st }, rep: { ...f.rep, ...s.rep }, own: { ...f.own, ...s.own }, stat: { ...f.stat, ...s.stat }, melee: typeof s.melee === 'object' ? s.melee : {}, ore: { ...ores(), ...s.ore }, bag: { gems: s.bag?.gems || [], ore: { ...ores(), ...s.bag?.ore } } } : f; if (s && !s.sv) remodel(s); if (s && !s.folk) befriend(); if (s && !s.hf) { S.hf = 1; if (lvOf('hesper') > 0 && feeK()) S.hf = 2; } S.fit = { stall: 0, shop: 0, ...S.fit }; S.crush = { ...f.crush, ...S.crush }; if (s && s.up?.wheel === undefined && S.permit >= 2) S.up.wheel = 1; { const q = S.q.f, know = c => { if (!S.cuts.includes(c)) S.cuts.push(c); }; if (q.pendant) know('oval'); if ([0, 1, 2, 3, 4].every(i => q['page' + i])) know('star'); } changed('load'); return S; }
 
 // A game from before the storage tree grew longer: the same furniture, under its new number, and the standing with the Guild that they had already earned.

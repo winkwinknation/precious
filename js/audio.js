@@ -55,6 +55,7 @@ function recTick() {
   const mid = L.find(k => TRACKS[k].a && TRACKS[k].a.currentTime > 1), k = mid || L[(turn[area] = (turn[area] ?? -1) + 1) % L.length], T = track(k), a = T.a; clearTimeout(T.off); cur = { k, a }; T.b.gain.cancelScheduledValues(ctx.currentTime); T.b.gain.setValueAtTime(a.currentTime > 1 ? 0 : T.g, ctx.currentTime); T.b.gain.setTargetAtTime(T.g, ctx.currentTime, .8);
   a.play().catch(e => { if (cur?.k !== k) return; cur = null; rest = 4; if (e?.name === 'NotSupportedError') T.bad = 1; });
 }
+export function hush(on) { if (ctx) on ? ctx.suspend?.() : ctx.resume?.(); } // a phone that is put away goes quiet
 document.addEventListener('visibilitychange', () => { if (!cur) return; document.hidden ? cur.a.pause() : cur.a.play().catch(() => { }); });
 // ---------- ambience, and the score for when there are no recordings ----------
 let area = 'none', tAmb = 0, tBar = 0, bar = 0; const SCORE = {
