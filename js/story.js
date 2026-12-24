@@ -1,9 +1,11 @@
 // The story of Osric Thale: quests, everything people say, and everything there is to look at.
-import { S, pay, earn, fits, itemName, itemValue, changed, CUTS } from './state.js';
+import { S, pay, earn, fits, itemName, itemValue, changed, CUTS, houseCut } from './state.js';
 import { crowns, toast } from './ui.js';
 import { sfx } from './audio.js';
 import { judge, bestWorst, PRAISE } from './judge.js';
 import { CAST } from './people.js';
+import * as Folk from './folk.js';
+import * as Events from './events.js';
 
 let G = null; export const bind = g => { G = g; };
 export const STALL_COST = 220, SHOP_COST = 3500;
@@ -71,10 +73,11 @@ export function go(id) { S.q.done.push(S.q.id); S.q.id = id; const q = QUEST[id]
 export const chapters = () => Object.entries(QUEST).filter(([, q]) => q.ch).map(([id, q]) => ({ id, n: q.ch }));
 
 // ---------- talk ----------
-const say = (who, text, opts, o) => G.say(who, text, opts, o);
-function chain(who, lines, end) { let i = 0; const step = () => { const last = i === lines.length - 1, t = lines[i++]; say(who, t, [{ t: last ? 'Goodbye' : 'Go on', fn: () => last ? (G.close(), end?.()) : step() }]); }; step(); }
-const bye = (t = 'Goodbye') => ({ t, fn: () => G.close() });
-const topic = (who, q, a, back) => ({ t: q, fn: () => say(who, a, [{ t: 'Something else', fn: back }, bye()]) });
+// Whatever you can always do with somebody (favours, presents) goes in above their goodbye.
+export const say = (who, text, opts, o) => { const n = opts.length - 1; if (typeof who === 'string' && n > 0 && opts[n].t === 'Goodbye' && !opts.some(q => q.t === 'Something else')) opts = [...opts.slice(0, n), ...Events.options(who), ...Folk.options(who), opts[n]]; return G.say(who, text, opts, o); };
+export function chain(who, lines, end) { let i = 0; const step = () => { const last = i === lines.length - 1, t = lines[i++]; say(who, t, [{ t: last ? 'Goodbye' : 'Go on', fn: () => last ? (G.close(), end?.()) : step() }]); }; step(); }
+export const bye = (t = 'Goodbye') => ({ t, fn: () => G.close() });
+export const topic = (who, q, a, back) => ({ t: q, fn: () => say(who, a, [{ t: 'Something else', fn: back }, bye()]) });
 const giveOpt = (o, label, then) => { const L = S.items.filter(i => fits(o, i)); return L.length ? [{ t: label, fn: () => G.choose('Which one?', L, it => { G.take(it); earn(o.pay); S.stat.sold++; S.orders = S.orders.filter(x => x.story !== o.story); then(it); }) }] : []; };
 const praise = it => { const [b, w, v] = bestWorst(judge(it)); return PRAISE[b][0] + (v < .5 ? ' ' + PRAISE[w][1] : ''); };
 
@@ -124,7 +127,7 @@ const TALK = {
   },
   gaunt() {
     const back = TALK.gaunt; f().gaunt = 1; if (S.q.id === 'askbox') return chain('gaunt', ['Thale\u2019s strongbox! My dear friend. Lot seventeen. It has been lot seventeen for nine years. The bailiffs sent it, the lock beat them, and the reserve beat everybody else.', 'It is sealed, you see, and the seal is a good one, and a certain sort of buyer finds that he would rather not be seen wanting it. I have had offers to lose it. I never lose things. It is practically my only virtue.', 'It goes under the hammer in the next sale, and in every sale after that until somebody carries it out of the door. Bring money.'], () => { f().askbox = 1; S.auc = null; check(); });
-    say('gaunt', ['Everything has a price, and I have the great good fortune to be in the room when people discover it.', 'Never fall in love before the second call. I have seen it ruin dukes.', 'I once sold a man his own hat. He thanked me.'][S.day % 3], [{ t: 'Put something in the next sale', note: 'You set the reserve. The house takes 8%.', fn: () => G.trade('gaunt') }, topic('gaunt', 'Ask how the sale works', 'One sale each day. Five lots, or thereabouts, and yours at the end. You bid, they bid, I shout. When nobody will go higher I bring down the hammer. A bold bid frightens the timid ones out of the room. It also costs more. Such is boldness.', back), bye()]);
+    say('gaunt', ['Everything has a price, and I have the great good fortune to be in the room when people discover it.', 'Never fall in love before the second call. I have seen it ruin dukes.', 'I once sold a man his own hat. He thanked me.'][S.day % 3], [{ t: 'Put something in the next sale', note: `You set the reserve. The house takes ${Math.round(houseCut() * 100)}%`, fn: () => G.trade('gaunt') }, topic('gaunt', 'Ask how the sale works', 'One sale each day. Five lots, or thereabouts, and yours at the end. You bid, they bid, I shout. When nobody will go higher I bring down the hammer. A bold bid frightens the timid ones out of the room. It also costs more. Such is boldness.', back), bye()]);
   },
   voss() {
     const back = TALK.voss, C = S.items.find(isCrown); if (S.q.id === 'voss') return chain('voss', ['That is my seal.', 'So he kept it. Every day for nine years I have wondered whether he had kept it. I would have used it. I suppose that is the difference between us.', 'I had a city with six days of flour in it. The king was dead, the princess was nine years old, and the only thing in Caldmere that anybody outside would give us bread for was sitting on a cushion. I have had nine years to think of a better answer. I have not got one.', 'He should not have carried it. I let him. The candles are mine, if you were wondering. They do not help.', 'Linnet comes of age this winter, and there is no crown to put on her. There is one stone left, if he told me the truth, and he always did, except when he said it was cracked. Find it. Make the thing again, properly. Then bring it up here and do what you think is right with it, and with me.'], () => { f().voss = 1; S.permit = 2; toast('The Regent has given you the freedom of the Deep.', 'good', 6000); check(); });
@@ -137,7 +140,9 @@ const TALK = {
   agathe() { const back = TALK.agathe; f().agathe = 1; say('agathe', S.civic.infirmary ? 'Forty beds, and a roof over every one of them. I counted them twice, for the pleasure of it.' : 'You will have to speak up, there is a hole in the roof and the wind gets in. It gets in the beds as well.', [topic('agathe', 'Ask about Thale', f().box ? 'He never told me, and I never told him I had guessed. We were both very polite about it, right to the end.' : 'He died in there, in the end bed, by the window. He asked for his hands to be washed first. He said they had glass in them. There was no glass.', back), topic('agathe', 'Ask about the infirmary', S.civic.infirmary ? 'There is a brass plate by the door with your name on it. A child has already scratched a dog on it. I have decided to leave it.' : 'Half built, and then the money went where the money goes. If you have any to spare, Tamsin Reeve will see that it turns into slates.', back), bye()]); },
   wick() { const back = TALK.wick; f().wick = 1; say('wick', S.own.stall ? ['I sold a ring to a man who already had nine fingers full. I am a genius.', 'I told a lady it brought out her eyes. She said which one. I did not know what to say to that.', 'If anybody asks, I am eleven. If anybody important asks, I am fourteen.'][S.day % 3] : 'You are new. You have got new boots. I do errands, I mind stalls, I hold horses, and I do not ask questions, except how much.', [topic('wick', 'Ask about minding the stall', S.own.stall || S.own.shop ? 'I will sell whatever you leave on it, but I am rubbish at haggling. They offer and I sort of nod. You will do better if you stand there yourself.' : 'Get one first, and then we can talk about me.', back), topic('wick', 'Ask for gossip', f().pendant ? 'There is a man goes down to Orrin\u2019s Yard at night with candles. Good cloak. Shiny shoes. He walks like his back hurts.' : 'There is five bits of paper in this town that somebody hid. I know because I found one once, and it was boring, so I put it back.', back), bye()]); },
 };
-export function talkTo(k) { (TALK[k] || (() => { }))(); }
+// Somebody with something big to tell you says that first. After that, if you have become closer, they say so.
+const scene = k => { const q = S.q.id, F = f(); return ({ josse: q === 'arrive' || q === 'askband' || (S.own.bench && !F.askband) || (F.askband && !F.band && S.items.some(i => fits(JOSSE, i))), bram: !F.bram, perpetua: q === 'askpendant' || (F.askpendant && !F.pendant && S.items.some(i => fits(PERPETUA, i))), gaunt: q === 'askbox', voss: q === 'voss' })[k]; };
+export function talkTo(k) { const t = TALK[k] || Folk.TALK2[k]; if (!t) return; Folk.hello(k); if (!scene(k) && Folk.due(k)) return Folk.grow(k); t(); }
 void CAST; void CUTS;
 
 // ---------- the ending ----------
@@ -163,5 +168,6 @@ export function look(id) {
     view: () => G.note('The whole of Caldmere', ['From up here it is all roofs and smoke. The lake, the lighthouse, the square, the chapel, the road going out to the mine. You can pick out Tinker\u2019s Lane if you know which chimney to look for.', S.own.furnace ? 'It is the one that is smoking.' : 'It is the one that is not smoking.']),
     portrait: () => G.note('A bare patch on the wall', ['A pale rectangle where a picture hung for years. The nail is still there. It is perfectly straight.', F.pendant ? 'You think that you know whose portrait it was.' : 'Whoever took the picture left the nail. Whoever lived here had hammered it in with great care.']),
     bricked: () => G.note('A bricked-up arch', ['Good stone, badly bricked, and hollow when you knock. There is a cellar room behind it. A goldsmith to two kings would have needed somewhere to keep the gold.', 'If you ever have more coin than will fit in a pair of chests, it would make a strongroom.']),
+    board: () => Events.board(),
   }; const page = (k, t, a, b) => { const n = PAGE_AT[k]; if (!F['page' + n] && F.page1) return G.note(t, a, () => { F['page' + n] = 1; G.page(n, () => pageDone()); }, 'Read the page'); return G.note(t, b); }; T[id]?.();
 }

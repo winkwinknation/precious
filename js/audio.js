@@ -1,15 +1,15 @@
-// All sound is synthesised: one-shots, loops, ambience and a slow generative score.
+// Sound effects and ambience are synthesised. The music is recorded, and streams from music/ one track at a time. If a recording will not load, a slow generated score plays instead.
 import { clamp, RNG } from './core.js';
-let ctx = null, master, sfxBus, musBus, ambBus, verb, noiseBuf; const loops = {}; const rnd = Math.random;
+let ctx = null, master, sfxBus, musBus, ambBus, recBus, verb, noiseBuf; const loops = {}; const rnd = Math.random;
 export const vol = { master: .8, music: .5, sfx: .9 };
 export function startAudio() {
   if (ctx) { ctx.resume?.(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; try { ctx = new AC(); } catch { return; }
   const G = v => { const g = ctx.createGain(); g.gain.value = v; return g; }; const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.connect(ctx.destination);
   master = G(vol.master); master.connect(comp); sfxBus = G(vol.sfx); musBus = G(vol.music); ambBus = G(.8); [sfxBus, musBus, ambBus].forEach(b => b.connect(master));
-  const L = ctx.sampleRate * 2.6, ir = ctx.createBuffer(2, L, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < L; i++) d[i] = (rnd() * 2 - 1) * Math.pow(1 - i / L, 3.2); } verb = ctx.createConvolver(); verb.buffer = ir; const vg = G(.35); verb.connect(vg); vg.connect(master); const ms = G(.55); musBus.connect(ms); ms.connect(verb);
+  const L = ctx.sampleRate * 2.6, ir = ctx.createBuffer(2, L, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < L; i++) d[i] = (rnd() * 2 - 1) * Math.pow(1 - i / L, 3.2); } verb = ctx.createConvolver(); verb.buffer = ir; const vg = G(.35); verb.connect(vg); vg.connect(master); const ms = G(.55); musBus.connect(ms); ms.connect(verb); recBus = G(vol.master * vol.music); recBus.connect(ctx.destination); // recordings go round the compressor and the echo
   noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); { const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1; }
 }
-export function setVol() { if (!ctx) return; master.gain.setTargetAtTime(vol.master, ctx.currentTime, .05); sfxBus.gain.setTargetAtTime(vol.sfx, ctx.currentTime, .05); musBus.gain.setTargetAtTime(vol.music, ctx.currentTime, .05); }
+export function setVol() { if (!ctx) return; master.gain.setTargetAtTime(vol.master, ctx.currentTime, .05); sfxBus.gain.setTargetAtTime(vol.sfx, ctx.currentTime, .05); musBus.gain.setTargetAtTime(vol.music, ctx.currentTime, .05); recBus.gain.setTargetAtTime(vol.master * vol.music, ctx.currentTime, .05); }
 const now = () => ctx.currentTime;
 function tone(f, g, dur, o = {}) { const t = now() + (o.at || 0), s = ctx.createOscillator(), e = ctx.createGain(); s.type = o.type || 'sine'; s.frequency.setValueAtTime(f, t); if (o.to) s.frequency.exponentialRampToValueAtTime(o.to, t + dur); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + (o.att || .002)); e.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(e); e.connect(o.bus || sfxBus); if (o.wet) { const w = ctx.createGain(); w.gain.value = o.wet; e.connect(w); w.connect(verb); } s.start(t); s.stop(t + dur + .05); }
 function noise(f, q, g, dur, o = {}) { const t = now() + (o.at || 0), s = ctx.createBufferSource(), b = ctx.createBiquadFilter(), e = ctx.createGain(); s.buffer = noiseBuf; s.loop = true; b.type = o.type || 'bandpass'; b.frequency.setValueAtTime(f, t); if (o.to) b.frequency.exponentialRampToValueAtTime(o.to, t + dur); b.Q.value = q; e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + (o.att || .002)); e.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(b); b.connect(e); e.connect(o.bus || sfxBus); if (o.wet) { const w = ctx.createGain(); w.gain.value = o.wet; e.connect(w); w.connect(verb); } s.start(t, rnd() * 1.5); s.stop(t + dur + .05); }
@@ -34,17 +34,37 @@ export function loop(n, lv = 0, pitch = 1) {
   l.g.gain.setTargetAtTime(lv * l.d.g, now(), .08); l.b.frequency.setTargetAtTime(l.d.f * pitch, now(), .08); l.o?.frequency.setTargetAtTime(l.d.osc * pitch, now(), .08);
 }
 export function stopLoops(except = []) { for (const k in loops) if (!except.includes(k)) loop(k, 0); }
-// ambience and score
+// ---------- recorded music ----------
+const SB = 'Scott Buckley', BY = 'CC BY 4.0', PD = 'Public domain';
+// g evens out how loud the recordings are. by: who made it. lic: the terms it is shared under.
+export const TRACKS = {
+  signal: { f: 'signal-to-noise', n: 'Signal to Noise', by: SB, lic: BY, g: .56 }, eidolon: { f: 'eidolon', n: 'Eidolon', by: SB, lic: BY, g: .53 }, moonlight: { f: 'moonlight', n: 'Moonlight', by: SB, lic: BY, g: .57 }, dragon: { f: 'a-dragons-lullaby', n: 'A Dragon\u2019s Lullaby (2023 Remaster)', by: SB, lic: BY, g: .51 },
+  cobalt: { f: 'cobalt', n: 'Cobalt', by: SB, lic: BY, g: .86 }, spaces: { f: 'the-spaces-between', n: 'Monomyth \u2013 The Spaces Between', by: SB, lic: BY, g: 1.2 }, shadows: { f: 'shadows-and-dust', n: 'Shadows and Dust', by: SB, lic: BY, g: .6 }, sanctuary: { f: 'sanctuary', n: 'Sanctuary', by: SB, lic: BY, g: .56 },
+  waltza: { f: 'chopin-waltz-a-minor', n: 'Waltz in A minor, B. 150', of: 'Fr\u00e9d\u00e9ric Chopin', by: 'Aya Higuchi', lic: 'CC0', g: 1.17 }, waltzb: { f: 'chopin-waltz-b-minor', n: 'Waltz in B minor, Op. 69 No. 2', of: 'Fr\u00e9d\u00e9ric Chopin', by: 'Olga Gurevich', lic: 'CC0', g: 1.3 }, satie: { f: 'satie-gymnopedie-1', n: 'Gymnop\u00e9die No. 1', of: 'Erik Satie', by: 'Robin Alciatore', lic: PD, g: 2.5 },
+};
+const PLAY = { title: ['signal'], city: ['eidolon', 'waltza'], night: ['moonlight', 'dragon'], craft: ['cobalt', 'waltzb', 'satie'], mine: ['spaces'], deep: ['shadows'], auction: ['sanctuary'] };
+let cur = null, rest = .6, lastT = 0; const turn = {}; export const nowPlaying = () => cur && !cur.a.paused ? TRACKS[cur.k] : null;
+function track(k) { const T = TRACKS[k]; if (T.a) return T; const a = T.a = new Audio(); a.preload = 'auto'; a.src = 'music/' + T.f + '.mp3'; T.b = ctx.createGain(); T.b.gain.value = 0; ctx.createMediaElementSource(a).connect(T.b); T.b.connect(recBus); a.onerror = () => { T.bad = 1; if (cur?.k === k) { cur = null; rest = 0; } }; a.onended = () => { if (cur?.k === k) { cur = null; rest = 9 + rnd() * 16; } a.currentTime = 0; }; return T; } // a breath of silence between tracks
+const heard = () => (PLAY[area] || []).filter(k => !TRACKS[k].bad);
+function drop(s = 1.4) { if (!cur) return; const T = TRACKS[cur.k], a = cur.a; T.b.gain.cancelScheduledValues(ctx.currentTime); T.b.gain.setTargetAtTime(0, ctx.currentTime, s / 3); T.off = setTimeout(() => a.pause(), s * 1000 + 300); cur = null; } // it stays where it was, and carries on from there next time
+function recTick() {
+  const n = performance.now() / 1000, dt = Math.min(2, n - lastT); lastT = n; // real time, so that a slow computer does not wait longer for its music
+  if (cur && !PLAY[area]?.includes(cur.k)) { drop(); rest = 1.1; } if (cur) return; rest -= dt; const L = heard(); if (rest > 0 || !L.length || vol.music * vol.master <= 0) return;
+  const mid = L.find(k => TRACKS[k].a && TRACKS[k].a.currentTime > 1), k = mid || L[(turn[area] = (turn[area] ?? -1) + 1) % L.length], T = track(k), a = T.a; clearTimeout(T.off); cur = { k, a }; T.b.gain.cancelScheduledValues(ctx.currentTime); T.b.gain.setValueAtTime(a.currentTime > 1 ? 0 : T.g, ctx.currentTime); T.b.gain.setTargetAtTime(T.g, ctx.currentTime, .8);
+  a.play().catch(e => { if (cur?.k !== k) return; cur = null; rest = 4; if (e?.name === 'NotSupportedError') T.bad = 1; });
+}
+document.addEventListener('visibilitychange', () => { if (!cur) return; document.hidden ? cur.a.pause() : cur.a.play().catch(() => { }); });
+// ---------- ambience, and the score for when there are no recordings ----------
 let area = 'none', tAmb = 0, tBar = 0, bar = 0; const SCORE = {
   city: { root: 220, ch: [[0, 4, 7, 11], [-3, 0, 4, 7], [5, 9, 12, 16], [-5, 2, 7, 11]], sp: 4.4, dens: .55 }, night: { root: 196, ch: [[0, 3, 7, 10], [-4, 0, 3, 8], [-7, 0, 5, 8], [-2, 2, 5, 10]], sp: 5.6, dens: .35 }, mine: { root: 146.8, ch: [[0, 3, 7, 14], [-2, 5, 8, 12], [-4, 3, 8, 12]], sp: 7.5, dens: .22 }, craft: { root: 174.6, ch: [[0, 7, 11, 16], [2, 5, 9, 12], [-3, 4, 7, 12], [-5, 2, 5, 11]], sp: 5, dens: .5 }, title: { root: 164.8, ch: [[0, 7, 12, 16], [-4, 3, 8, 12], [-7, 0, 5, 9], [-2, 5, 10, 14]], sp: 5.2, dens: .5 },
 };
 export function setArea(a) { if (area === a) return; area = a; tAmb = 0; }
 export function musicTick(dt, o = {}) {
-  if (!ctx || ctx.state !== 'running') return; tAmb -= dt; tBar -= dt; const sc = SCORE[area]; if (sc && tBar <= 0) {
+  if (!ctx || ctx.state !== 'running') return; tAmb -= dt; tBar -= dt; recTick(); const sc = heard().length ? null : SCORE[area === 'deep' ? 'mine' : area === 'auction' ? 'craft' : area]; if (sc && tBar <= 0) {
     tBar = sc.sp; const c = sc.ch[bar++ % sc.ch.length]; if (vol.music > 0) {
       for (const n of c.slice(0, 3)) { const t = now(), f = sc.root * 2 ** (n / 12) / (n === c[0] ? 2 : 1); for (const d of [-3, 3]) { const s = ctx.createOscillator(), g = ctx.createGain(), b = ctx.createBiquadFilter(); s.type = 'triangle'; s.frequency.value = f; s.detune.value = d; b.type = 'lowpass'; b.frequency.value = 900; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.038, t + sc.sp * .4); g.gain.linearRampToValueAtTime(0, t + sc.sp * 1.35); s.connect(b); b.connect(g); g.connect(musBus); s.start(t); s.stop(t + sc.sp * 1.4); } }
       for (let i = 0; i < 8; i++) if (rnd() < sc.dens) { const n = c[Math.floor(rnd() * c.length)] + (rnd() < .5 ? 12 : 0) + (rnd() < .15 ? 12 : 0); tone(sc.root * 2 ** (n / 12), .055 + rnd() * .03, 2.4, { at: i * sc.sp / 8 + rnd() * .03, type: 'triangle', bus: musBus, wet: .4 }); }
     }
   }
-  if (tAmb <= 0) { if (area === 'city') { tAmb = 1.2 + rnd() * 4; const b = 2400 + rnd() * 1800; for (let i = 0; i < 2 + rnd() * 4; i++) tone(b * (1 + rnd() * .2), .016, .09, { at: i * .12, to: b * (1.1 + rnd() * .3), bus: ambBus, wet: .4 }); } else if (area === 'night') { tAmb = .7 + rnd(); for (let i = 0; i < 4; i++) tone(4300, .006, .04, { at: i * .06, bus: ambBus }); } else if (area === 'mine') { tAmb = 1.5 + rnd() * 5; tone(900 + rnd() * 900, .06, .12, { to: 1900, bus: ambBus, wet: 1 }); } else tAmb = 2; }
+  if (tAmb <= 0) { if (area === 'city') { tAmb = 1.2 + rnd() * 4; const b = 2400 + rnd() * 1800; for (let i = 0; i < 2 + rnd() * 4; i++) tone(b * (1 + rnd() * .2), .016, .09, { at: i * .12, to: b * (1.1 + rnd() * .3), bus: ambBus, wet: .4 }); } else if (area === 'night') { tAmb = .7 + rnd(); for (let i = 0; i < 4; i++) tone(4300, .006, .04, { at: i * .06, bus: ambBus }); } else if (area === 'mine' || area === 'deep') { tAmb = 1.5 + rnd() * 5; tone(900 + rnd() * 900, .06, .12, { to: 1900, bus: ambBus, wet: 1 }); } else tAmb = 2; }
 }

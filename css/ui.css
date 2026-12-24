@@ -101,7 +101,7 @@ button small{display:block;color:var(--dim);font-size:14.5px;font-weight:400;mar
 @media(prefers-reduced-motion:reduce){.toast,.title,.flash{animation-duration:.01s;animation-fill-mode:none}}
 .note{color:var(--dim);margin:0 0 12px;max-width:66ch}.warn{color:#ffab93;margin:10px 0 0}.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.acts.wide{margin:0 0 14px}
 .cell.on,.cutrow.on{border-color:var(--verd);background:rgba(98,184,164,.2)}.cell.has{opacity:.62}
-.bigpic img{width:100%;height:210px;object-fit:contain}.meter.big{height:11px;margin-bottom:14px}
+.worth{display:grid;grid-template-columns:auto 1fr;gap:10px;margin:10px 0 14px}.worth>div{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:6px;padding:9px 13px}.worth .to{border-color:var(--verd);background:rgba(98,184,164,.13)}.worth span,.worth small{display:block;color:var(--dim)}.worth b{display:block;font:700 24px/1.2 var(--serif);color:var(--coin)}.bigpic img{width:100%;height:210px;object-fit:contain}.meter.big{height:11px;margin-bottom:14px}
 .row.tall .sl{margin-top:8px;grid-template-columns:70px minmax(120px,1fr) 110px}
 .cutrow{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center;padding:8px 14px 8px 8px;background:rgba(239,230,216,.05);border:1px solid var(--line);border-radius:6px;font-size:16px;width:100%}.cutrow img{width:76px;height:58px;object-fit:contain}.cutrow b{font:500 18px/1.2 var(--serif);display:block}.cutrow small{color:var(--dim);display:block;margin:1px 0 6px;font-size:15px}.cutrow .r{text-align:right}.cutrow .r small{margin:0}.cutrow .v{color:var(--coin);font-weight:700}.cutrow.lock{opacity:.5}
 .letter p{font:400 20px/1.5 var(--serif);margin:0 0 14px;max-width:62ch}.letter.hand p{font-style:italic}.letter .sig{text-align:right}
@@ -118,3 +118,6 @@ img:not([src]){visibility:hidden}
 .strip{grid-auto-columns:212px}.strip .cell{display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:10px;align-content:center;text-align:left;padding:8px}.strip .cell img{width:76px;height:60px;object-fit:contain;grid-row:1/4;align-self:center}.strip .cell b{font-size:16px}.strip .cell small{font-size:14px;line-height:1.2}
 .strip+.cols .bigpic img{height:130px}.strip+.cols .stat{padding-top:4px;padding-bottom:4px}
 .sumrows{max-height:40vh;overflow:auto;scrollbar-color:#5a4a40 transparent}
+
+#ui a{pointer-events:auto;color:#8fd6c4}.credits .row{grid-template-columns:minmax(0,1fr)}
+.folk .meter{margin:7px 0 6px}.folk small+small{margin-top:3px}.folk .has{color:#8fd6c4}
