@@ -68,6 +68,8 @@ function stone(gem, ct, clarity, seed) { if (room('gem') > 0) { S.rough.push({ g
 const val = v => typeof v === 'function' ? v() : v, stepOf = id => typeof S.sq[id] === 'number' ? SIDE[id].steps[S.sq[id]] : null;
 const pool = k => k === 'piece' ? S.items.filter(i => !i.gems?.some(g => g.heart)) : k === 'stone' ? S.stones.filter(s => !s.heart) : S.ingots, worth = (k, x) => k === 'piece' ? itemValue(x) : k === 'stone' ? gemValue(x) : barValue(x);
 export const active = () => Object.keys(SIDE).filter(id => stepOf(id)).map(id => { const p = stepOf(id), d = SIDE[id].teach, n = d && p.take?.[0] === 'piece' && lacks(d); return { id, t: SIDE[id].t, s: val(p.s) + (n ? ` You will need the ${STATION[n].n.toLowerCase()}, from Corwin.` : ''), at: p.at, who: SIDE[id].who }; });
+// the kinds of stone that a favour is waiting for: [kinds that would do, who wants one]
+export const stones = all => Object.keys(SIDE).map(id => stepOf(id)).filter(p => p?.take?.[0] === 'stone').map(p => { const L = all.filter(g => p.take[1]({ gem: g, quality: 1, ct: 3, clarity: .9, cut: 'brilliant' })); return [L.length < all.length ? L : [], p.at]; }).filter(q => q[0].length);
 export const done = () => Object.keys(SIDE).filter(id => S.sq[id] === 'done');
 export const waiting = k => Object.keys(SIDE).find(id => SIDE[id].who === k && S.sq[id] === undefined && SIDE[id].ok()); // somebody with something to ask you
 // What the errands add to a conversation: something new to ask about, or the next step of something you are doing.
