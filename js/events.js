@@ -4,7 +4,7 @@ import { RNG, clamp } from './core.js';
 import { el, btn, crowns, fmt, toast, panel, close } from './ui.js';
 import { sfx } from './audio.js';
 import { judge, bestWorst, PRAISE } from './judge.js';
-import { CAST } from './people.js';
+import { CAST, lookOf, ready } from './people.js';
 import { LEVELS } from './mine.js';
 import { FOLK, TRIN, open, warm, nm, met } from './folk.js';
 import { waiting, SIDE, active } from './errands.js';
@@ -75,16 +75,15 @@ const ENC = {
   paid: { n: 'An old miner', v: 'm', only: () => S.ev.miner && S.day >= S.ev.miner, t: 'There you are! Ten crowns, I said, and ten crowns it is. I had to come down the hill to do it. In the new boots. Look at them!', o: end => [{ t: 'Admire the boots', fn: () => { S.ev.miner = 0; earn(10); put(near(), 4 + Math.random() * 3, .85); end('And this was in the toe of the old ones. I thought that it was my toe. You have it.'); } }] },
   quarrel: { n: 'Two people at once', v: 'f', f: 1, t: 'You are a goldsmith. Tell him. A present ought to be useful. ... And then the other one says: tell her. A present ought to be beautiful.', o: end => [{ t: 'Useful', fn: () => { S.rep.commons += 3; end('HA! ... He is not speaking to me now. I shall buy him a ladle.'); } }, { t: 'Beautiful', fn: () => { S.rep.renown += 3; end('He is going to be unbearable. He is going to buy me something that has to be dusted.'); } }, { t: 'A beautiful ladle', fn: () => { S.rep.commons += 2; S.rep.renown += 3; end('They look at you, and then at each other. It is the longest that they have agreed about anything since the spring.'); } }] },
 };
-const LOOK = { lost: 1, ruby: 1 };
 let cur = null, cool = 25;
 // Now and then, somebody in the crowd has a word for you. Called while you walk about the city.
 export function street(dt, c) {
   if (cur) { cur.t -= dt; if (cur.t < 0 && !cur.on) drop(); return; } if (S.day < (S.ev.next || 0) || S.hour < 8 || S.hour > 20.5 || !S.own.bench) return; cool -= dt; if (cool > 0) return; cool = 1.2; const w = c.w.pos, L = c.crowd.filter(p => { const q = p.root.position, d = Math.hypot(q.x - w.x, q.z - w.z); return d > 2.2 && d < 7.5 && !p.goal && !p.temp && !p.s.guard && p.root.visible; }); if (!L.length) return;
-  const A = Object.keys(ENC).filter(k => !S.ev.seen.includes(k) && (!ENC[k].only || ENC[k].only())), id = ENC.paid.only() ? 'paid' : A.filter(k => k !== 'paid')[r1(0, A.filter(k => k !== 'paid').length - 1)]; if (!id) { S.ev.seen = []; return; } const e = ENC[id], fit = L.filter(p => !!p.s.f === !!e.f), p = fit[0] || (e.small || e.dog ? L[0] : null); if (!p) return;
-  cur = { id, p, t: 40, sc: p.root.scale.x }; if (e.small) p.root.scale.setScalar(cur.sc * .72); p.goal = (q, d) => { q.sp += (0 - q.sp) * Math.min(1, d * 8); q.look = c.camera.position; const r = q.root.position; q.yaw = Math.atan2(w.x - r.x, w.z - r.z); r.y = c.groundAt(r.x, r.z); }; c.spot('enc', () => p.headPos(), 3.4, `Talk to ${e.n.charAt(0).toLowerCase() + e.n.slice(1)}`, 1); toast(e.dog ? 'Somebody nearby is shouting for a dog.' : `${e.n} is trying to catch your eye.`, '', 6000);
+  const A = Object.keys(ENC).filter(k => !S.ev.seen.includes(k) && (!ENC[k].only || ENC[k].only())), id = ENC.paid.only() ? 'paid' : A.filter(k => k !== 'paid')[r1(0, A.filter(k => k !== 'paid').length - 1)]; if (!id) { S.ev.seen = []; return; } const e = ENC[id]; let p; if (e.small) { const s = lookOf(12); if (!ready(s)) return; p = c.appear(s); } /* a real boy, who comes and goes as one */ else p = L.find(p => !!p.s.f === !!e.f); if (!p) return;
+  cur = { id, p, t: 40, child: e.small }; p.goal = (q, d) => { q.sp += (0 - q.sp) * Math.min(1, d * 8); q.look = c.camera.position; const r = q.root.position; q.yaw = Math.atan2(w.x - r.x, w.z - r.z); r.y = c.groundAt(r.x, r.z); }; c.spot('enc', () => p.headPos(), 3.4, `Talk to ${e.dog ? 'a man with an empty lead' : e.n.charAt(0).toLowerCase() + e.n.slice(1)}`, 1); toast(e.dog ? 'Somebody nearby is shouting for a dog.' : `${e.n} is trying to catch your eye.`, '', 6000);
 }
-function drop() { const c = G.city; c.unspot('enc'); if (!cur) return; const p = cur.p; p.root.scale.setScalar(cur.sc); c.depart(p); cur = null; }
+function drop() { const c = G.city; c.unspot('enc'); if (!cur) return; const p = cur.p; c.depart(p); if (cur.child) p.temp = 1; cur = null; }
 export const clear = () => { if (cur) drop(); };
 export function meet() { if (!cur) return; const e = ENC[cur.id], p = cur.p, who = { n: e.dog ? 'A man with an empty lead' : e.n, role: '', pitch: P[e.v] || 1 }; cur.on = 1; S.ev.seen.push(cur.id); S.ev.next = S.day + r1(1, 2); const o = { at: () => p.headPos() }, end = t => G.say(who, t, [{ t: 'Goodbye', fn: () => { close(); drop(); G.save(); } }], o); end.who = who; end.o = o; G.say(who, typeof e.t === 'function' ? e.t() : e.t, e.o(end), o); }
 export const leftTalking = () => { if (cur?.on && !document.querySelector('.talk,.panel')) drop(); };
-void fmt; void LOOK; void SIDE; void active;
+void fmt; void SIDE; void active;

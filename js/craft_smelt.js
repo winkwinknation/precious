@@ -47,12 +47,40 @@ export class Macro {
   dispose() { stopLoops(); ui.hide(); this.scene.traverse(o => { if (o.geometry && o.isMesh && !o.userData.keep) o.geometry.dispose(); }); }
 }
 
+// The wall of the furnace: separate bricks, each cut to a wedge so that it fits its neighbours, with the mortar set back in the joints.
+// Three courses laid along the wall, and one on top laid across it. Made once and kept.
+let RING = null;
+function ringGeo() {
+  const r = RNG(31), P = [], N = [], U = [], C = [], I = [], R0 = 2.7, R1 = 3.5, Rm = 3.1, J = .034, e = .04; let nv = 0;
+  // where to cut a side of half length h: close together at the rounded edges, even in between
+  const cuts = (h, n) => { const k = [-h, -h + e * .35, -h + e]; for (let i = 1; i < n; i++) k.push(lerp(-h + e, h - e, i / n)); return k.concat([h - e, h - e * .35, h]); };
+  const brick = (a0, n, y0, hy, seg) => {
+    const D = TAU / n, half = [Rm * D / 2 - J / 2, hy / 2, (R1 - R0) / 2], K = half.map((h, i) => cuts(h, seg[i])), s = r() * 90, k = r(), jr = (r() - .5) * .028, jy = (r() - .5) * .014, ja = (r() - .5) * .006, uo = r() * 5, vo = r() * 5;
+    const tone = k < .14 ? [.1, .052, .042] : k < .24 ? [.3, .14, .08] : [lerp(.19, .3, r()), lerp(.058, .088, r()), lerp(.03, .046, r())];
+    for (let ax = 0; ax < 3; ax++) for (const sg of [-1, 1]) {
+      const b = (ax + 1) % 3, c = (ax + 2) % 3, B = K[b], Q = K[c], v0 = nv; for (const bv of B) for (const cv of Q) {
+        const p = [0, 0, 0]; p[ax] = sg * half[ax]; p[b] = bv; p[c] = cv; const q = p.map((v, i) => clamp(v, e - half[i], half[i] - e)), d = p.map((v, i) => v - q[i]), l = Math.hypot(...d) || 1, m = d.map(v => v / l), edge = 1 - Math.max(...m.map(Math.abs));
+        const x = q.map((v, i) => v + m[i] * e), rough = noise3(x[0] * 5 + s, x[1] * 5, x[2] * 5), chip = Math.max(0, noise3(x[0] * 3.4 - s, x[1] * 3.4, x[2] * 3.4) - .3) * edge * .16, out = rough * .011 - chip; for (let i = 0; i < 3; i++) x[i] += m[i] * out;
+        const R = Rm + x[2] + jr, th = a0 + ja + x[0] / half[0] * (D / 2 - J / 2 / R), sn = Math.sin(th), cs = Math.cos(th); P.push(sn * R, y0 + hy / 2 + x[1] + jy, cs * R); N.push(m[0] * cs + m[2] * sn, m[1], m[2] * cs - m[0] * sn);
+        U.push((ax === 0 ? x[2] : x[0]) / 1.9 + uo, (ax === 1 ? x[2] : x[1]) / 1.9 + vo); const soot = lerp(.34, 1, smooth(R0 - .05, Rm + .15, R + rough * .22)), g = (.86 + .3 * rough + .22 * edge) * soot * (.8 + .2 * smooth(0, .5, y0 + x[1] + hy / 2)); C.push(tone[0] * g, tone[1] * g, tone[2] * g); nv++;
+      }
+      for (let i = 0; i < B.length - 1; i++) for (let j = 0; j < Q.length - 1; j++) { const o = v0 + i * Q.length + j, w = o + Q.length; sg > 0 ? I.push(o, w, w + 1, o, w + 1, o + 1) : I.push(o, w + 1, w, o, o + 1, w + 1); }
+    }
+  };
+  for (let y = 0; y < 3; y++) for (let i = 0; i < 20; i++) brick((i + y * .5) / 20 * TAU, 20, y * .32, .32 - J, [7, 2, 4]); for (let i = 0; i < 42; i++) brick(i / 42 * TAU, 42, .96, .32 - J, [3, 2, 6]);
+  const g = new THREE.BufferGeometry(), A = (n, a, k) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(a), k)); A('position', P, 3); A('normal', N, 3); A('uv', U, 2); A('color', C, 3); g.setIndex(new THREE.BufferAttribute(new Uint32Array(I), 1)); return g;
+}
+function brickRing(H) {
+  RING ||= [ringGeo(), new THREE.LatheGeometry([[2.74, 0], [2.74, 1.19], [2.76, 1.21], [3.44, 1.21], [3.46, 1.19], [3.46, 0]].map(p => new THREE.Vector2(...p)).reverse(), 96)];
+  add(H, RING[0], mat('plaster', { norm: 1.5 })).userData.keep = 1; add(H, RING[1], mat('soil', { vc: false, rep: [14, 1], color: 0x8c8074, id: 'mortar' })).userData.keep = 1;
+}
+
 export class Smelt extends Macro {
   // o: {grams:{cu,ag,au,pt}, dirt 0..1, furnace:{max, k}, moldCap, stamp, onDone, onCancel}
   constructor(o) {
     super({ fov: 34 }); this.o = o; const al = this.al = alloy(o.grams); this.mass = Object.values(o.grams).reduce((a, b) => a + b, 0); this.phase = 'melt'; this.air = .15; this.fireT = 500; this.over = 0; this.cam([0, 7.4, 5.6], [0, .75, 0], true);
     const s = this.scene, W = this.world = new THREE.Group(); s.add(W); const H = this.hearth = new THREE.Group(); W.add(H);
-    for (let i = 0; i < 18; i++) for (let y = 0; y < 2; y++) { const a = (i + y * .5) / 18 * TAU; add(H, box(1.02, .62, .8), mat('brick', { vc: false, rep: [.6, .35], color: 0xa08878 }), Math.sin(a) * 3.1, .3 + y * .64, Math.cos(a) * 3.1, 0, a); } add(H, cyl(3, 3, .1), M.dark(), 0, .02, 0);
+    brickRing(H); add(H, cyl(3, 3, .1), M.dark(), 0, .02, 0);
     const cg = new THREE.IcosahedronGeometry(.36, 2); { const p = cg.attributes.position; for (let i = 0; i < p.count; i++) { const v = V3().fromBufferAttribute(p, i), k = 1 + .5 * noise3(v.x * 4, v.y * 4, v.z * 4); p.setXYZ(i, v.x * k, v.y * k * .8, v.z * k); } cg.computeVertexNormals(); }
     const cm = this.coalM = std(0x14100e, .95); cm.userData.u = { uF: { value: .2 }, uT: { value: 0 } }; cm.onBeforeCompile = q => { Object.assign(q.uniforms, cm.userData.u); q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(instanceMatrix*vec4(position,1.)).xyz;'); q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;uniform float uF,uT;' + GLSL_NOISE).replace('#include <emissivemap_fragment>', 'float n=pFbm(vW*3.1+vec3(0.,-uT*.25,0.));float n2=pFbm(vW*9.);float g=smoothstep(.72-.26*uF,1.02-.2*uF,n*.8+n2*.55);float up=smoothstep(1.5,.2,vW.y);totalEmissiveRadiance+=pBlack(560.+uF*520.*g+g*120.)*g*(.16+.5*up*uF);'); };
     const N = 230, I = this.coals = new THREE.InstancedMesh(cg, cm, N), r = RNG(4), d = new THREE.Object3D(); for (let i = 0; i < N; i++) { const a = r() * TAU, lay = r(), q = lerp(1.5 + lay * .36, 2.7, r()); d.position.set(Math.sin(a) * q, .2 + lay * .75 * (1.1 - (q - 1.35) * .3), Math.cos(a) * q); d.rotation.set(r() * 6, r() * 6, r() * 6); d.scale.setScalar(.6 + r() * .75); d.updateMatrix(); I.setMatrixAt(i, d.matrix); } I.receiveShadow = true; H.add(I);

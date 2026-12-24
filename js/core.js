@@ -241,7 +241,8 @@ for (const n of ['keydown', 'keyup']) addEventListener(n, e => { if (e.code === 
 addEventListener('blur', () => { input.k = {}; input.down = input.rdown = false; });
 addEventListener('pointermove', e => {
   input.x = e.clientX / innerWidth * 2 - 1; input.y = -(e.clientY / innerHeight * 2 - 1);
-  if (away) { away = false; return; } if (input.locked || input.rdown || input.drag || loose()) { input.dx += clamp(e.movementX || 0, -200, 200); input.dy += clamp(e.movementY || 0, -200, 200); }
+  if (input.rdown && !(e.buttons & 2)) input.rdown = false; /* some browsers never say that the right button was let go */
+  if (away) { away = false; return; } input.turn = input.rdown || (!input.wantLock && (input.k.ShiftLeft || input.k.ShiftRight)); if (input.locked || input.turn || input.drag || loose()) { input.dx += clamp(e.movementX || 0, -200, 200); input.dy += clamp(e.movementY || 0, -200, 200); }
 });
 canvas.addEventListener('pointerdown', e => {
   input.x = e.clientX / innerWidth * 2 - 1; input.y = -(e.clientY / innerHeight * 2 - 1);
@@ -251,7 +252,8 @@ canvas.addEventListener('pointerdown', e => {
 addEventListener('pointerup', e => { if (e.button === 0) { if (input.down) input.release = true; input.down = false; input.drag = false; } if (e.button === 2) input.rdown = false; });
 // Nothing the mouse does by accident may open the browser's own menu or leave the page, wherever the pointer is.
 addEventListener('contextmenu', e => { if (e.target?.type !== 'text') e.preventDefault(); }, true);
-for (const n of ['mousedown', 'mouseup', 'auxclick']) addEventListener(n, e => { if (e.button && !(e.button === 2 && e.target?.type === 'text')) e.preventDefault(); }, true); // wheel button, right button, back and forward
+for (const n of ['mousedown', 'mouseup', 'auxclick']) addEventListener(n, e => { if (e.button && !(e.button === 2 && e.target?.type === 'text')) e.preventDefault(); if (e.button === 2) { input.rAt = performance.now(); if (e.target?.type !== 'text') e.stopImmediatePropagation(); } }, true); // wheel button, right button, back and forward
+addEventListener('mousemove', e => { if (e.buttons & 2 && e.target?.type !== 'text') { input.rAt = performance.now(); e.preventDefault(); e.stopImmediatePropagation(); } }, true); addEventListener('dragstart', e => e.preventDefault(), true); // gesture add-ons listen for these
 document.documentElement.addEventListener('mouseleave', () => { away = true; });
 addEventListener('wheel', e => { input.wheel += Math.sign(e.deltaY); }, { passive: true });
 // ---------- holding on to the mouse ----------
