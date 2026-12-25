@@ -79,9 +79,11 @@ export function maps(name) {
   renderer.setRenderTarget(null);
   return cache[name] = { map: C.texture, normalMap: N.texture, orm: R.texture, T: d.T };
 }
+// A small picture that repeats without a seam. code writes gl_FragColor from vec2 u.
+export const tile = (s, code) => { const rt = new THREE.WebGLRenderTarget(s, s, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: 4 }), m = fsMat(LIB + `void main(){vec2 u=v;${code}}`, {}); fsPass(m, rt); m.dispose(); renderer.setRenderTarget(null); return rt.texture; };
 // ---------- out of doors ----------
 // Four sheets of soft noise in one small picture, for weather: big patches, middling ones, small ones, streaks.
-let NZ = null; const noise = () => { if (NZ) return NZ; const s = 256, rt = new THREE.WebGLRenderTarget(s, s, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping }), m = fsMat(LIB + 'varying vec2 v;void main(){vec2 u=v;gl_FragColor=vec4(tf(u,vec2(4.)),tf(u+.37,vec2(7.)),tf(u+.71,vec2(15.)),tf(u+.13,vec2(9.,30.)));}'.replace('varying vec2 v;', ''), {}); fsPass(m, rt); m.dispose(); renderer.setRenderTarget(null); return NZ = rt.texture; };
+let NZ = null; export const noise = () => { if (NZ) return NZ; const s = 256, rt = new THREE.WebGLRenderTarget(s, s, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping }), m = fsMat(LIB + 'varying vec2 v;void main(){vec2 u=v;gl_FragColor=vec4(tf(u,vec2(4.)),tf(u+.37,vec2(7.)),tf(u+.71,vec2(15.)),tf(u+.13,vec2(9.,30.)));}'.replace('varying vec2 v;', ''), {}); fsPass(m, rt); m.dispose(); renderer.setRenderTarget(null); return NZ = rt.texture; };
 export const WET = { value: .42 }; // how much water stands in the hollows of the street
 const KIND = { cobble: 'ground', flag: 'ground', soil: 'ground', grass: 'ground', roof: 'roof', slate: 'roof', plaster: 'coat', plaster2: 'coat', wood: 'wood', oak: 'wood', beam: 'wood', door: 'wood' };
 const OUT = {
@@ -100,7 +102,11 @@ const OUT = {
   verdi: `vec2 q=vec2(vWP.x+vWP.z,vWP.y);vec4 a=texture2D(uN,q*.09),e=texture2D(uN,q*.4+.2);float st=texture2D(uN,vec2(q.x*.5,q.y*.05)).a,L=clamp(dot(texture2D(map,vMapUv).rgb,vec3(.3,.6,.1))*2.2,.5,1.5);vec3 g=mix(vec3(.1,.2,.17),vec3(.22,.335,.28),a.r);g=mix(g,vec3(.09,.075,.05),smoothstep(.56,.76,st)*.55);g=mix(g,vec3(.32,.5,.43),smoothstep(.6,.75,e.g)*.4);diffuseColor.rgb=g*(.75+.25*L)*vColor;`,
   roof: `vec4 a=texture2D(uN,vWP.xz*.05+vWP.y*.03),e=texture2D(uN,vWP.xz*.23+vWP.y*.11);diffuseColor.rgb*=.66+.62*a.r;diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.6,.6),smoothstep(.5,.7,a.g)*.6);float li=smoothstep(.56,.7,e.g+.1*a.b-.03);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.15,.075),li*.42);float mo=smoothstep(.58,.72,e.r*.6+a.a*.45);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.06,.018),mo*.5);`,
   // trodden dirt, tracks of straw colour, and water in the hollows
-  ground: `vec2 q=vWP.xz;vec4 a=texture2D(uN,q*.021),e=texture2D(uN,q*.093+.4);float cav=1.-texture2D(roughnessMap,vRoughnessMapUv).r;diffuseColor.rgb*=.72+.52*a.r;diffuseColor.rgb*=mix(vec3(1.),vec3(1.1,.98,.8),smoothstep(.4,.7,e.r));float di=smoothstep(.48,.66,e.b*.5+a.g*.55);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.066,.043),di*(.22+.6*cav));float mo=smoothstep(.55,.7,e.g*.7+a.b*.35)*(.15+.85*cav);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.05,.064,.02),mo*.55);
+  ground: `vec2 q=vWP.xz;vec4 a=texture2D(uN,q*.021),e=texture2D(uN,q*.093+.4);
+#ifdef LOOSE
+{vec2 u2=mat2(.62,.785,-.785,.62)*vMapUv*.81+.37;float w=smoothstep(.40,.60,texture2D(uN,q*.13+.7).r);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,u2).rgb*vColor,w);}
+#endif
+float cav=1.-texture2D(roughnessMap,vRoughnessMapUv).r;diffuseColor.rgb*=.72+.52*a.r;diffuseColor.rgb*=mix(vec3(1.),vec3(1.1,.98,.8),smoothstep(.4,.7,e.r));float di=smoothstep(.48,.66,e.b*.5+a.g*.55);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.066,.043),di*(.22+.6*cav));float mo=smoothstep(.55,.7,e.g*.7+a.b*.35)*(.15+.85*cav);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.05,.064,.02),mo*.55);
    float wa=smoothstep(.60,.66,a.g*.62+e.a*.42);gPud=wa*uWet*step(.9,vWN.y);diffuseColor.rgb*=1.-.55*smoothstep(.54,.62,a.g*.62+e.a*.42)*uWet;`,
 };
 // What rain, feet and years do to a wall, a roof or a street. Works from where things stand in the world, so no two yards are alike.
@@ -109,7 +115,7 @@ function outside(m, name, as) {
     s.vertexShader = 'varying vec3 vWP,vWN;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;vWN=normalize(mat3(modelMatrix)*normal);');
     let c = k === 'coat' ? OUT.wall + OUT.coat : OUT[k], f = OUT.head + (k === 'coat' ? 'uniform sampler2D uB;\n' : '') + s.fragmentShader; f = f.replace('#include <color_fragment>', `#include <color_fragment>\n{${c}}`);
     if (k === 'ground' && !low) f = f.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.045,gPud);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,gPud*.97));');
-    s.fragmentShader = f; }; m.customProgramCacheKey = () => key + 'out' + k + low; return m;
+    s.fragmentShader = (name === 'soil' || name === 'grass' ? '#define LOOSE\n' : '') + f; }; m.customProgramCacheKey = () => key + 'out' + k + low + (name === 'soil' || name === 'grass'); return m;
 }
 // Carved limestone. Its grain is taken from where it stands, so nothing turned, bent or curved is ever smeared
 let LIME = null; export function limestone() {
