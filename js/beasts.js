@@ -5,7 +5,7 @@ import { light } from './tex.js';
 import { METALS } from './metal.js';
 import { GEMS, knock, shards } from './gems.js';
 import { toast } from './ui.js';
-import { sfx } from './audio.js';
+import { sfx, setFight } from './audio.js';
 import { Fighter } from './fight.js';
 import * as K from './beastkit.js';
 
@@ -79,7 +79,12 @@ export class Beasts {
       if (awake && b.st !== 'dazed' && (D > 17 || !sees) && b.k !== 'root') { b.lost = (b.lost || 0) + dt; if (b.lost > 3) { b.st = 'roam'; b.t = 0; b.lost = 0; } } else b.lost = 0;
       this[b.k === 'king' ? 'crab' : b.k](b, dt, { D, T, sees, q, k, P }); b.v.g.position.copy(b.p); if (b.fly) b.v.g.position.y += b.fly; if (b.k !== 'root') b.v.g.rotation.y = b.yaw; if (b.jolt > .02) { b.v.g.position.x += Math.sin(t * 90) * .02 * b.jolt; }
     }
-    this.fly(dt); F.near = near; if (F.foe && (F.foe.gone || F.foe.st === 'dead' || F.foe.p.distanceTo(w.pos) > 12)) F.foe = null; if (!F.foe && near) F.foe = this.L.filter(b => !b.gone && !CALM.includes(b.st) && b.st !== 'under').sort((a, b) => a.p.distanceTo(w.pos) - b.p.distanceTo(w.pos))[0] || null; if (near && !this.met) { this.met = 1; this.o.onMeet?.(); }
+    this.fly(dt); F.near = near; if (F.foe && (F.foe.gone || F.foe.st === 'dead' || F.foe.p.distanceTo(w.pos) > 12)) F.foe = null; if (!F.foe && near) F.foe = this.L.filter(b => !b.gone && !CALM.includes(b.st) && b.st !== 'under').sort((a, b) => a.p.distanceTo(w.pos) - b.p.distanceTo(w.pos))[0] || null; if (near && !this.met) { this.met = 1; this.o.onMeet?.(); } this.tune(dt, near);
+  }
+  // The music for a fight. It needs half a second of being watched to begin, and stays for five after the last of them has lost you
+  tune(dt, near) {
+    const t = this.m.t, B = this.boss, big = B && !B.gone && !CALM.includes(B.st), T = this.tn ||= { k: null, on: 0, end: 0 }; T.on = near || big ? T.on + dt : 0; if (T.on > .5 || big) T.end = t + 5;
+    if (T.big && !big) T.end = T.on = 0; T.big = big; const k = this.F.out || t >= T.end ? null : big ? B.k : this.m.hall ? 'brawl' : 'fight'; if (k !== T.k) { T.k = k; setFight(k); }
   }
   turn(b, T, k, dt) { b.yaw += clamp(ang(T - b.yaw), -k * dt, k * dt); }
   roam(b, dt, sp) { if (!b.goal || b.t > b.goalT) { const a = Math.random() * TAU, d = 1.5 + Math.random() * 4; b.goal = V3(b.home.x + Math.cos(a) * d, 0, b.home.z + Math.sin(a) * d); b.goalT = b.t + 2 + Math.random() * 5; b.idle = Math.random() < .4; } const dx = b.goal.x - b.p.x, dz = b.goal.z - b.p.z; if (b.idle || Math.hypot(dx, dz) < .3) { b.amt = damp(b.amt, 0, 6, dt); return; } this.turn(b, Math.atan2(dx, dz) + (b.k === 'crab' ? PI / 2 : 0), 3, dt); if (!this.go(b, dx, dz, sp, dt)) b.goalT = 0; }

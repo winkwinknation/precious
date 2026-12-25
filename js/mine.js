@@ -6,7 +6,7 @@ import { METALS } from './metal.js';
 import { GEMS, roughMesh, roughPlanes, polyhedron, volume, shapeOf, clarityGrade, knock, shards } from './gems.js';
 import { M, add, cyl, box } from './craft_smelt.js';
 import { hud, toast } from './ui.js';
-import { sfx, loop, stopLoops, setArea } from './audio.js';
+import { sfx, loop, stopLoops, setArea, setFight, ready } from './audio.js';
 import { Vox } from './vox.js';
 import { Finds } from './finds.js';
 import { Builder } from './world.js';
@@ -273,8 +273,8 @@ export class Mine {
       else { W.position.set(.27 + bx - cut * (sd > 0 ? .3 : .02) + wind * .05 * sd, -.29 + by - dn * .5 + wind * .07 - cut * .02, -.56 - cut * .16); W.rotation.set(-.5 + wind * .55 - cut * 1.05, .18 + cut * .25 * sd, .3 * (1 - cut) + (cut * .95 - wind * .35) * sd); } aim(this.hW, this.camera); }
     if (this.vShd) { const S = this.vShd, want = F.block ? 1 : 0, low = on || F.near ? .45 : 0; this.sk = damp(this.sk, Math.max(want, low), 14, dt); this.sb = damp(this.sb, want, 18, dt); F.bump = damp(F.bump || 0, 0, 9, dt); S.visible = this.sk > .04 && !ch; const u = this.sb, d = 1 - clamp(this.sk / .45); S.position.set(lerp(-.46, -.17, u) + bx, lerp(-.46, -.34, u) + by - d * .4 - F.bump * .03, lerp(-.56, -.55, u) + F.bump * .08); S.rotation.set(lerp(-.2, -.12, u), lerp(-.55, -.12, u), lerp(.14, .03, u)); aim(this.hS, this.camera); }
   }
-  enter() { resetLook({ exposure: 1.25, bloom: .1, vig: .85, ao: .5, aoRad: .45, fogD: .022, fogH: 0, sat: 1.06 }); look.fogCol.setRGB(.012, .013, .016); look.fogSun.copy(look.fogCol); input.wantLock = true; setArea(this.o.level > 2 ? 'deep' : 'mine'); loop('cave', .5); hud.dot(true); hud.compass(0, []); this.camera.updateMatrixWorld(); }
-  leave() { this.beasts?.leave(); stopLoops(); input.slow = 1; hud.bag(null); hud.keys([]); hud.prompt(''); hud.sub(''); hud.find(null); }
+  enter() { resetLook({ exposure: 1.25, bloom: .1, vig: .85, ao: .5, aoRad: .45, fogD: .022, fogH: 0, sat: 1.06 }); look.fogCol.setRGB(.012, .013, .016); look.fogSun.copy(look.fogCol); input.wantLock = true; setArea(this.L.under ? 'under' : this.o.level > 2 ? 'deep' : 'mine'); if (this.beasts && !this.hall) ready('fight'); loop('cave', .5); hud.dot(true); hud.compass(0, []); this.camera.updateMatrixWorld(); }
+  leave() { this.beasts?.leave(); if (this.beasts) this.beasts.tn = null; setFight(null); stopLoops(); input.slow = 1; hud.bag(null); hud.keys([]); hud.prompt(''); hud.sub(''); hud.find(null); }
   // Height of the ground in one upright line, looked for from just above the knee down. NaN: rock at the knee. -Infinity: nothing to stand on.
   foot(x, y, z) { let a = this.d(x, y + .5, z); if (a > 0) return NaN; for (let q = .4; q > -.75; q -= .1) { const b = this.d(x, y + q, z); if (b > 0) return y + q + .1 * b / (b - a); a = b; } return -Infinity; }
   // The feet rest on the average of a small patch of ground, so lumps and ledges up to the knee are simply walked over. The body only ever pushes sideways.

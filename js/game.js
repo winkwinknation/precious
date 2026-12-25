@@ -71,7 +71,7 @@ G.toShop = async from => {
 };
 // ---------- rooms in the city ----------
 // The last few rooms are kept, so that going in and out is quick; a phone only keeps one.
-G.rooms = new Map(); G.toRoom = (id, from) => to('indoors', () => { let m = G.rooms.get(id); G.rooms.delete(id); m ||= new Indoors(ROOMS[id], { use: useRoom, talking: () => G.city.talking }); G.rooms.set(id, m); while (G.rooms.size > (quality.level === 'high' ? 3 : 1)) { const k = G.rooms.keys().next().value; G.rooms.get(k).free(); G.rooms.delete(k); } return m; }, from).then(() => { if (G.mode === 'indoors') { Town.arrive(id); G.save(); } });
+G.rooms = new Map(); G.toRoom = (id, from) => to('indoors', () => { let m = G.rooms.get(id); G.rooms.delete(id); m ||= new Indoors(ROOMS[id], { id, use: useRoom, talking: () => G.city.talking }); G.rooms.set(id, m); while (G.rooms.size > (quality.level === 'high' ? 3 : 1)) { const k = G.rooms.keys().next().value; G.rooms.get(k).free(); G.rooms.delete(k); } return m; }, from).then(() => { if (G.mode === 'indoors') { Town.arrive(id); G.save(); } });
 G.map = () => P.map(); G.waitFor = async h => { if (G.busy) return; G.busy = true; await fade(true); clock(h); G.city.time(S.hour, true); G.city.folk(true); await fade(false); G.busy = false; }; G.choose2 = (t, L, cb, back) => P.sheet(t, '', () => [L.length ? P.grid(...L.map(i => P.itemCell(i, () => { close(true); cb(i); }))) : el('p', 'note', 'Nothing fits.'), el('div', 'acts', btn('Back', () => { close(true); back(); }))], { size: 'mid' });
 function useRoom(id, room) { if (id === 'out') return G.toCity(room.def.id); if (id.startsWith('npc:')) return Story.talkTo(id.slice(4)); Town.use(id, room); }
 // ---------- the garden ----------

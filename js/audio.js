@@ -1,5 +1,6 @@
 // Sound effects and ambience are synthesised. The music is recorded, and streams from music/ one track at a time. If a recording will not load, a slow generated score plays instead.
 import { clamp, RNG } from './core.js';
+import { TRACKS, PLAY, ride } from './tunes.js';
 let ctx = null, master, sfxBus, musBus, ambBus, recBus, verb, noiseBuf; const loops = {}; const rnd = Math.random;
 export const vol = { master: .8, music: .5, sfx: .9 };
 export function startAudio() {
@@ -45,37 +46,43 @@ export function stopLoops(except = []) { for (const k in loops) if (!except.incl
 // A singing bowl: a few pure tones that swell and beat against each other
 let hm = null; export function hum(lv = 0, f = 174) { if (!ctx) return; if (!hm) { if (lv <= 0) return; hm = [[1, .5], [1.006, .3], [2.71, .16], [5.18, .05]].map(([k, g]) => { const o = ctx.createOscillator(), a = ctx.createGain(), w = ctx.createGain(); a.gain.value = 0; w.gain.value = .7; o.connect(a); a.connect(sfxBus); a.connect(w); w.connect(verb); o.start(); return { k, g, o, a }; }); } for (const h of hm) { h.a.gain.setTargetAtTime(lv * h.g, now(), .12); h.o.frequency.setTargetAtTime(f * h.k, now(), .1); } }
 // ---------- recorded music ----------
-const SB = 'Scott Buckley', BY = 'CC BY 4.0', PD = 'Public domain';
-// g evens out how loud the recordings are. by: who made it. lic: the terms it is shared under.
-export const TRACKS = {
-  signal: { f: 'signal-to-noise', n: 'Signal to Noise', by: SB, lic: BY, g: .56 }, eidolon: { f: 'eidolon', n: 'Eidolon', by: SB, lic: BY, g: .53 }, moonlight: { f: 'moonlight', n: 'Moonlight', by: SB, lic: BY, g: .57 }, dragon: { f: 'a-dragons-lullaby', n: 'A Dragon\u2019s Lullaby (2023 Remaster)', by: SB, lic: BY, g: .51 },
-  cobalt: { f: 'cobalt', n: 'Cobalt', by: SB, lic: BY, g: .86 }, spaces: { f: 'the-spaces-between', n: 'Monomyth \u2013 The Spaces Between', by: SB, lic: BY, g: 1.2 }, shadows: { f: 'shadows-and-dust', n: 'Shadows and Dust', by: SB, lic: BY, g: .6 }, sanctuary: { f: 'sanctuary', n: 'Sanctuary', by: SB, lic: BY, g: .56 },
-  waltza: { f: 'chopin-waltz-a-minor', n: 'Waltz in A minor, B. 150', of: 'Fr\u00e9d\u00e9ric Chopin', by: 'Aya Higuchi', lic: 'CC0', g: 1.17 }, waltzb: { f: 'chopin-waltz-b-minor', n: 'Waltz in B minor, Op. 69 No. 2', of: 'Fr\u00e9d\u00e9ric Chopin', by: 'Olga Gurevich', lic: 'CC0', g: 1.3 }, satie: { f: 'satie-gymnopedie-1', n: 'Gymnop\u00e9die No. 1', of: 'Erik Satie', by: 'Robin Alciatore', lic: PD, g: 2.5 },
-};
-const PLAY = { title: ['signal'], city: ['eidolon', 'waltza'], night: ['moonlight', 'dragon'], craft: ['cobalt', 'waltzb', 'satie'], mine: ['spaces'], deep: ['shadows'], auction: ['sanctuary'] };
-let cur = null, rest = .6, lastT = 0; const turn = {}; export const nowPlaying = () => cur && !cur.a.paused ? TRACKS[cur.k] : null;
-function track(k) { const T = TRACKS[k]; if (T.a) return T; const a = T.a = new Audio(); a.preload = 'auto'; a.src = 'music/' + T.f + '.mp3'; T.b = ctx.createGain(); T.b.gain.value = 0; ctx.createMediaElementSource(a).connect(T.b); T.b.connect(recBus); a.onerror = () => { T.bad = 1; if (cur?.k === k) { cur = null; rest = 0; } }; a.onended = () => { if (cur?.k === k) { cur = null; rest = 9 + rnd() * 16; } a.currentTime = 0; }; return T; } // a breath of silence between tracks
-const heard = () => (PLAY[area] || []).filter(k => !TRACKS[k].bad);
-function drop(s = 1.4) { if (!cur) return; const T = TRACKS[cur.k], a = cur.a; T.b.gain.cancelScheduledValues(ctx.currentTime); T.b.gain.setTargetAtTime(0, ctx.currentTime, s / 3); T.off = setTimeout(() => a.pause(), s * 1000 + 300); cur = null; } // it stays where it was, and carries on from there next time
+// What is played where, and how loud, is in tunes.js. A fight has music of its own (setFight), which comes in at once and gives way again to the music of the place.
+export { TRACKS };
+const BOSS = ['steward', 'cantor', 'smith'], CAVE = ['mine', 'deep', 'under', 'count', 'choir', 'forge', 'below'];
+let cur = null, rest = .6, lastT = 0, fight = null; const turn = {}, shelf = []; export const nowPlaying = () => cur && !cur.a.paused ? TRACKS[cur.k] : null;
+const ok = k => !TRACKS[k].bad, hot = () => !!fight && (PLAY[fight] || []).some(ok), heard = () => (PLAY[hot() ? fight : area] || []).filter(ok);
+// Only a few recordings are kept at hand. The one that has waited longest is let go
+function away(k) { const T = TRACKS[k]; if (!T.a) return; clearTimeout(T.off); T.a.onended = T.a.onerror = null; T.a.pause(); T.a.removeAttribute('src'); T.a.load(); T.b.disconnect(); T.a = T.b = T.r = null; }
+function track(k) {
+  const T = TRACKS[k], i = shelf.indexOf(k); if (i >= 0) shelf.splice(i, 1); shelf.push(k); if (T.a) return T; while (shelf.length > 8) { const q = shelf.findIndex(q => q !== cur?.k && q !== k); away(shelf.splice(q, 1)[0]); }
+  const a = T.a = new Audio(); a.preload = 'auto'; a.src = 'music/' + T.f + '.mp3'; T.b = ctx.createGain(); T.b.gain.value = 0; T.r = ctx.createGain(); T.r.gain.value = ride(T, 0); ctx.createMediaElementSource(a).connect(T.r); T.r.connect(T.b); T.b.connect(recBus); a.onerror = () => { T.bad = 1; if (cur?.k === k) { cur = null; rest = 0; } }; a.onended = () => { if (cur?.k === k) { cur = null; rest = fight ? .2 : 9 + rnd() * 16; } a.currentTime = 0; }; return T; // a breath of silence between tracks
+}
+function drop(s = 1.4) { if (!cur) return; const T = TRACKS[cur.k], a = cur.a; T.b.gain.cancelScheduledValues(ctx.currentTime); T.b.gain.setTargetAtTime(0, ctx.currentTime, s / 3); clearTimeout(T.off); T.off = setTimeout(() => a.pause(), s * 1000 + 300); cur = null; } // it stays where it was, and carries on from there next time
 function recTick() {
   const n = performance.now() / 1000, dt = Math.min(2, n - lastT); lastT = n; // real time, so that a slow computer does not wait longer for its music
-  if (cur && !PLAY[area]?.includes(cur.k)) { drop(); rest = 1.1; } if (cur) return; rest -= dt; const L = heard(); if (rest > 0 || !L.length || vol.music * vol.master <= 0) return;
-  const mid = L.find(k => TRACKS[k].a && TRACKS[k].a.currentTime > 1), k = mid || L[(turn[area] = (turn[area] ?? -1) + 1) % L.length], T = track(k), a = T.a; clearTimeout(T.off); cur = { k, a }; T.b.gain.cancelScheduledValues(ctx.currentTime); T.b.gain.setValueAtTime(a.currentTime > 1 ? 0 : T.g, ctx.currentTime); T.b.gain.setTargetAtTime(T.g, ctx.currentTime, .8);
+  const L = heard(), H = hot(); if (cur && !L.includes(cur.k)) { drop(H ? .7 : 2.4); rest = H ? 0 : 1.1; } if (H && !cur) rest = Math.min(rest, .2);
+  if (cur) { const T = TRACKS[cur.k], g = ride(T, cur.a.currentTime); if (Math.abs(g - (T.rg ?? 1)) > .01) { T.rg = g; T.r.gain.setTargetAtTime(g, ctx.currentTime, .4); } return; }
+  rest -= dt; if (rest > 0 || !L.length || vol.music * vol.master <= 0) return; const key = H ? fight : area, begun = k => TRACKS[k].a && TRACKS[k].a.currentTime > 1;
+  const k = !H && L.find(begun) || L[(turn[key] = (turn[key] ?? Math.floor(rnd() * L.length) - 1) + 1) % L.length], T = track(k), a = T.a; clearTimeout(T.off); if (H && BOSS.includes(key) && begun(k)) a.currentTime = 0; cur = { k, a }; T.rg = null; T.b.gain.cancelScheduledValues(ctx.currentTime); if (!(a.currentTime > 1)) T.b.gain.setValueAtTime(T.g, ctx.currentTime); T.b.gain.setTargetAtTime(T.g, ctx.currentTime, H ? .15 : .8);
   a.play().catch(e => { if (cur?.k !== k) return; cur = null; rest = 4; if (e?.name === 'NotSupportedError') T.bad = 1; });
 }
+// k: 'fight' in the mines, 'brawl' in the old halls, the name of whoever is in charge down there, or null when it is over
+export function setFight(k = null) { const was = fight; fight = k; if (was && !k && !BOSS.includes(was)) ready(was); }
+// Gets the next piece of fight music ready, so that it is there the moment something sees you
+export function ready(k) { if (!ctx || vol.music * vol.master <= 0) return; const L = (PLAY[k] || []).filter(ok); if (!L.length) return; turn[k] ??= Math.floor(rnd() * L.length) - 1; track(L[(turn[k] + 1) % L.length]); }
 export function hush(on) { if (ctx) on ? ctx.suspend?.() : ctx.resume?.(); } // a phone that is put away goes quiet
 document.addEventListener('visibilitychange', () => { if (!cur) return; document.hidden ? cur.a.pause() : cur.a.play().catch(() => { }); });
 // ---------- ambience, and the score for when there are no recordings ----------
 let area = 'none', tAmb = 0, tBar = 0, bar = 0; const SCORE = {
   city: { root: 220, ch: [[0, 4, 7, 11], [-3, 0, 4, 7], [5, 9, 12, 16], [-5, 2, 7, 11]], sp: 4.4, dens: .55 }, night: { root: 196, ch: [[0, 3, 7, 10], [-4, 0, 3, 8], [-7, 0, 5, 8], [-2, 2, 5, 10]], sp: 5.6, dens: .35 }, mine: { root: 146.8, ch: [[0, 3, 7, 14], [-2, 5, 8, 12], [-4, 3, 8, 12]], sp: 7.5, dens: .22 }, craft: { root: 174.6, ch: [[0, 7, 11, 16], [2, 5, 9, 12], [-3, 4, 7, 12], [-5, 2, 5, 11]], sp: 5, dens: .5 }, title: { root: 164.8, ch: [[0, 7, 12, 16], [-4, 3, 8, 12], [-7, 0, 5, 9], [-2, 5, 10, 14]], sp: 5.2, dens: .5 },
 };
-export function setArea(a) { if (area === a) return; area = a; tAmb = 0; }
+export function setArea(a) { fight = null; if (area === a) return; area = a; tAmb = 0; }
 export function musicTick(dt, o = {}) {
-  if (!ctx || ctx.state !== 'running') return; tAmb -= dt; tBar -= dt; recTick(); const sc = heard().length ? null : SCORE[area === 'deep' ? 'mine' : area === 'auction' ? 'craft' : area]; if (sc && tBar <= 0) {
+  if (!ctx || ctx.state !== 'running') return; tAmb -= dt; tBar -= dt; recTick(); const sc = heard().length ? null : SCORE[area] || SCORE[CAVE.includes(area) ? 'mine' : area === 'garden' ? 'city' : area === 'none' ? '' : 'craft']; if (sc && tBar <= 0) {
     tBar = sc.sp; const c = sc.ch[bar++ % sc.ch.length]; if (vol.music > 0) {
       for (const n of c.slice(0, 3)) { const t = now(), f = sc.root * 2 ** (n / 12) / (n === c[0] ? 2 : 1); for (const d of [-3, 3]) { const s = ctx.createOscillator(), g = ctx.createGain(), b = ctx.createBiquadFilter(); s.type = 'triangle'; s.frequency.value = f; s.detune.value = d; b.type = 'lowpass'; b.frequency.value = 900; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.038, t + sc.sp * .4); g.gain.linearRampToValueAtTime(0, t + sc.sp * 1.35); s.connect(b); b.connect(g); g.connect(musBus); s.start(t); s.stop(t + sc.sp * 1.4); } }
       for (let i = 0; i < 8; i++) if (rnd() < sc.dens) { const n = c[Math.floor(rnd() * c.length)] + (rnd() < .5 ? 12 : 0) + (rnd() < .15 ? 12 : 0); tone(sc.root * 2 ** (n / 12), .055 + rnd() * .03, 2.4, { at: i * sc.sp / 8 + rnd() * .03, type: 'triangle', bus: musBus, wet: .4 }); }
     }
   }
-  if (tAmb <= 0) { if (area === 'city') { tAmb = 1.2 + rnd() * 4; const b = 2400 + rnd() * 1800; for (let i = 0; i < 2 + rnd() * 4; i++) tone(b * (1 + rnd() * .2), .016, .09, { at: i * .12, to: b * (1.1 + rnd() * .3), bus: ambBus, wet: .4 }); } else if (area === 'night') { tAmb = .7 + rnd(); for (let i = 0; i < 4; i++) tone(4300, .006, .04, { at: i * .06, bus: ambBus }); } else if (area === 'mine' || area === 'deep') { tAmb = 1.5 + rnd() * 5; tone(900 + rnd() * 900, .06, .12, { to: 1900, bus: ambBus, wet: 1 }); } else tAmb = 2; }
+  if (tAmb <= 0) { if (area === 'city' || area === 'garden') { tAmb = 1.2 + rnd() * 4; const b = 2400 + rnd() * 1800; for (let i = 0; i < 2 + rnd() * 4; i++) tone(b * (1 + rnd() * .2), .016, .09, { at: i * .12, to: b * (1.1 + rnd() * .3), bus: ambBus, wet: .4 }); } else if (area === 'night') { tAmb = .7 + rnd(); for (let i = 0; i < 4; i++) tone(4300, .006, .04, { at: i * .06, bus: ambBus }); } else if (CAVE.includes(area)) { tAmb = 1.5 + rnd() * 5; tone(900 + rnd() * 900, .06, .12, { to: 1900, bus: ambBus, wet: 1 }); } else tAmb = 2; }
 }

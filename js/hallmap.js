@@ -11,7 +11,7 @@ import { flames, rod, W2, inside, mul } from './indoors.js';
 import { wall, townMats } from './town.js';
 import { Fit } from './hallfit.js';
 import { hud } from './ui.js';
-import { loop, setArea } from './audio.js';
+import { loop, setArea, ready } from './audio.js';
 
 const PITCH = 17, CW = 1.15, CS = 2.05, CR = .95, HEAD = CS + CR; // how far apart the rooms are; half the width of a passage, where its vault begins, and how much the vault rises
 const SIDE = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] }, BACK = { n: 's', s: 'n', e: 'w', w: 'e' }, RY = { n: 0, s: PI, e: -PI / 2, w: PI / 2 };
@@ -143,7 +143,7 @@ export class Halls extends Mine {
   fire(x, y, z, s, k) { const p = V3(x, y + s * .55, z); p.k = k; p.col = this.T.col; this.lampP.push(p); this.fires.push({ x, y, z, s, a: this.r() * 9 }); }
   burn() { const F = flames(), M = this.fm = F.m.clone(); M.color.setRGB(...this.T.fire); M.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n{vec4 q=texture2D(map,vMapUv);float g=dot(q.rgb,vec3(.4,.4,.2));diffuseColor.rgb=diffuse*g*mix(vec3(1.),vec3(1.25,1.2,1.15)/max(diffuse.r,max(diffuse.g,diffuse.b))*2.,g*g*.45);}'); }; M.customProgramCacheKey = () => 'hallfire'; for (const f of this.fires) { const g = f.g = new THREE.Group(); g.position.set(f.x, f.y, f.z); for (let i = 0; i < 2; i++) { const m = new THREE.Mesh(F.g, M); m.scale.set(f.s * (.62 + i * .2), f.s * (1.15 - i * .3), 1); m.position.z = i * .01; m.renderOrder = 5; g.add(m); } this.scene.add(g); this.cull.push([g, g.position, 6]); } }
   lights() { const s = this.scene; s.add(new THREE.HemisphereLight(0x56606e, 0x2a1c12, .2)); this.lamps = []; for (let i = 0; i < 5; i++) { const l = new THREE.PointLight(this.T.col, 0, 13, 1.7); s.add(l); this.lamps.push(l); } const h = this.head = new THREE.SpotLight(0xffe6c4, 55, 24, .66, .75, 1.7); h.castShadow = true; h.shadow.mapSize.set(1024, 1024); h.shadow.camera.near = .25; h.shadow.camera.far = 24; h.shadow.bias = -.002; h.shadow.normalBias = .03; this.camera.add(h, h.target); h.position.set(.28, .22, .1); h.target.position.set(0, -.12, -4); this.fill = new THREE.PointLight(0xffd9b0, 1.1, 5, 1.8); this.camera.add(this.fill); }
-  enter() { super.enter(); resetLook({ exposure: 1.3, bloom: .12, vig: .8, ao: .8, aoRad: .6, fogD: .02, fogH: 0, sat: 1.08 }); look.fogCol.setRGB(...this.T.fog); look.fogSun.copy(look.fogCol); setArea('deep'); loop('cave', .38); hud.dot(true); }
+  enter() { super.enter(); resetLook({ exposure: 1.3, bloom: .12, vig: .8, ao: .8, aoRad: .6, fogD: .02, fogH: 0, sat: 1.08 }); look.fogCol.setRGB(...this.T.fog); look.fogSun.copy(look.fogCol); setArea(this.hall.th); ready('brawl'); loop('cave', .38); hud.dot(true); }
 
   // ---------- what stands about ----------
   free(q, x, z, g = 1) { if (Math.abs(x - q.x) > q.hx - .4 || Math.abs(z - q.z) > q.hz - .4) return false; for (const k of 'nsew') for (const h of q.holes[k]) { const d = SIDE[k], hx = d[0] ? q.x + d[0] * q.hx : h.at, hz = d[1] ? q.z + d[1] * q.hz : h.at; if (Math.hypot(hx - x, hz - z) < CW + g + .5) return false; } return !this.posts.some(p => Math.hypot(p.p.x - x, p.p.z - z) < p.r + g) && !(q.things || []).some(p => Math.hypot(p[0] - x, p[1] - z) < p[2] + g); }
