@@ -33,22 +33,14 @@ export function lathe(pts, n = 40, outer = 99) { // [[r,y],...] around Y
 export function tube(pts, r, n = 24, m = 10, closed) { const c = new THREE.CatmullRomCurve3(pts.map(p => p.isVector3 ? p : V3(...p)), closed), g = new THREE.TubeGeometry(c, n, r, m, closed); g.userData.req = new Float32Array(g.attributes.position.count).fill(.5); const uv = g.attributes.uv.array; uv.fill(0); return g; }
 export function xf(g, p = [0, 0, 0], q = null, s = 1) { const m = new THREE.Matrix4().compose(V3(...p), q || new THREE.Quaternion(), typeof s === 'number' ? V3(s, s, s) : V3(...s)); const r = g.userData.req; g.applyMatrix4(m); g.userData.req = r; return g; }
 export function merge(list) {
-  let nv = 0, ni = 0; for (const g of list) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; } const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), U = new Float32Array(nv * 2), R = new Float32Array(nv), I = new Uint32Array(ni), part = new Uint8Array(nv); let v = 0, k = 0;
-  list.forEach((g, gi) => { const c = g.attributes.position.count; P.set(g.attributes.position.array, v * 3); N.set(g.attributes.normal.array, v * 3); if (g.attributes.uv) U.set(g.attributes.uv.array, v * 2); if (g.userData.req) R.set(g.userData.req, v); else R.fill(1, v, v + c); part.fill(gi, v, v + c); if (g.index) for (let i = 0; i < g.index.count; i++) I[k++] = g.index.array[i] + v; else for (let i = 0; i < c; i++) I[k++] = i + v; v += c; });
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.userData.req = R; g.userData.part = part; return g;
+  let nv = 0, ni = 0; for (const g of list) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; } const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), U = new Float32Array(nv * 2), R = new Float32Array(nv), I = new Uint32Array(ni), part = new Uint8Array(nv); let v = 0, k = 0; const holds = []; /* the parts that hold a stone, see setting.js */
+  list.forEach((g, gi) => { const c = g.attributes.position.count; P.set(g.attributes.position.array, v * 3); N.set(g.attributes.normal.array, v * 3); if (g.attributes.uv) U.set(g.attributes.uv.array, v * 2); if (g.userData.req) R.set(g.userData.req, v); else R.fill(1, v, v + c); part.fill(gi, v, v + c); for (const h of g.userData.holds || []) holds.push({ ...h, at: h.at + v }); if (g.index) for (let i = 0; i < g.index.count; i++) I[k++] = g.index.array[i] + v; else for (let i = 0; i < c; i++) I[k++] = i + v; v += c; });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.userData.req = R; g.userData.part = part; g.userData.holds = holds; return g;
 }
 export const Q = (x, y, z) => new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), V3(x, y, z).normalize());
 export const FRONT = Q(0, 0, 1), UP = new THREE.Quaternion();
 export const gauss = (a, w) => Math.exp(-a * a / (w * w));
 
-// A seat for a stone: cone collar. Local: +Y out, girdle at y=0.
-export const collet = (r) => lathe([[r * .5, -r * .95], [r * .62, -r * .95], [r * 1.0, -r * .22], [r * 1.02, -r * .08], [r * .93, -r * .1], [r * .55, -r * .82], [r * .5, -r * .95]], 36, 4);
-export const bezel = (r) => lathe([[r * .8, -r * .8], [r * 1.12, -r * .8], [r * 1.16, -r * .1], [r * 1.1, r * .1], [r * .98, r * .14], [r * .98, -r * .1], [r * .8, -r * .6]], 28, 5);
-export function prongGeo(r, k, thick = .11) {
-  const t = r * thick, y1 = r * .16, tip = r * .42; const b = k * 1.25, L = tip;
-  const pts = [[r * .62, -r * .9, 0], [r * .9, -r * .35, 0], [r * 1.07, 0, 0], [r * 1.09 - Math.sin(b) * L * .32, y1 + Math.cos(b) * L * .35, 0], [r * 1.09 - Math.sin(b) * L * .95, y1 + Math.cos(b * .9) * L * .85, 0]].map(p => V3(...p));
-  const g = tube(pts, t, 18, 8); const s = new THREE.SphereGeometry(t * 1.18, 10, 8); s.translate(pts[4].x, pts[4].y, pts[4].z); return merge([g, s]);
-}
 export const rad = { // outlines
   tear: a => { const y = Math.sin(a), x = Math.cos(a); return 1.75 * (1 + .55 * Math.pow(Math.max(0, y), 6)) * (1 - .06 * x * x); },
   sun: a => 1.9 + .75 * Math.pow(Math.abs(Math.cos(a * 6)), .8) * (Math.cos(a * 6) > 0 ? 1 : .55),

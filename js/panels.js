@@ -25,9 +25,10 @@ import { vol, setVol, sfx, TRACKS, nowPlaying } from './audio.js';
 let G = null; export const bind = g => { G = g; };
 
 // ---------- pictures and small parts ----------
+const big = (ct, full) => Math.max(.5, Math.min(1.06, Math.cbrt((ct || full) / full))); // a heavier stone fills more of its picture
 export const pic = {
-  item: it => thumb('i' + JSON.stringify([it.design, it.comp, it.pat, it.gems?.map(g => [g.gem, g.cut, g.seed]), it.melee, it.skip, it.inl]), () => itemGroup(it)),
-  stone: s => thumb('s' + s.gem + s.cut + s.seed + s.quality, () => stoneMesh(s), { y: 1.8 }), rough: s => thumb('r' + s.gem + s.seed + (s.cr || 0) + (s.ch || []).join('|'), () => roughMesh(s.gem, s.seed, { clarity: s.clarity, col: colourOf(s), ch: s.ch, cr: s.cr }), { y: 1.1 }),
+  item: it => thumb('i' + JSON.stringify([it.design, it.comp, it.pat, it.gems?.map(g => [g.gem, g.cut, g.seed, g.ct]), it.melee, it.skip, it.inl]), () => itemGroup(it)),
+  stone: s => thumb('s' + s.gem + s.cut + s.seed + s.quality, () => stoneMesh(s), { y: 1.8, k: big(s.ct, 5) }), rough: s => thumb('r' + s.gem + s.seed + (s.cr || 0) + (s.ch || []).join('|'), () => roughMesh(s.gem, s.seed, { clarity: s.clarity, col: colourOf(s), ch: s.ch, cr: s.cr }), { y: 1.1, k: big(s.ct, 8) }),
   cut: (s, c) => thumb('c' + s.gem + c + Math.round(colourOf(s) * 5), () => stoneMesh({ gem: s.gem, cut: c, clarity: .95, col: colourOf(s), seed: 3 }), { y: 1.8 }),
   bar: b => thumb('b' + alloy(b.comp).key, () => { const g = new THREE.Group(); new BarStack(g, 1, () => ({ x: 0, y: 0, z: 0 })).set([b]); g.rotation.y = .55; g.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.envMapIntensity = .62; m.material.roughness = .3; m.material.color.setScalar(.92); } }); return g; }, { y: 2.1 }),
   design: d => thumb('d' + d, () => itemGroup({ design: d, comp: { au: .75, cu: .25 }, pat: 0, gems: Array.from({ length: mainSlots(d) }, (_, i) => ({ gem: 'garnet', cut: 'brilliant', clarity: .95, col: .7, seed: i })), melee: 'garnet', skip: [], sc: {} }, { noChain: DESIGNS[d].kind === 'Necklace' })),

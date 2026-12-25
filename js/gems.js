@@ -290,6 +290,7 @@ export function gemGeometry(faces, geo = new THREE.BufferGeometry()) {
   geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); geo.setAttribute('frost', new THREE.Float32BufferAttribute(f, 1));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(p.length / 3 * 2), 2)); geo.computeBoundingSphere(); return geo;
 }
+const faceC = new WeakMap(); export const facesOf = s => { if (!s.planes) return cutFaces(s.cut || 'brilliant'); let f = faceC.get(s); if (!f) faceC.set(s, f = polyhedron(s.planes.map(p => ({ n: [p[0], p[1], p[2]], d: p[3], f: 0 })))); return f; }; // the facets of a finished stone, as it was really cut
 export function setPlanes(mat, faces) { const u = mat.uniforms; let i = 0; for (const f of faces) { if (i >= MAXP) break; u.uPl.value[i++].set(...f.plane.n, f.plane.d); } u.uN.value = i; }
 export function gemMesh(gem, faces, o = {}) {
   const m = gemMaterial(gem, o); setPlanes(m, faces); const me = new THREE.Mesh(gemGeometry(faces), m); me.castShadow = true;
@@ -298,7 +299,7 @@ export function gemMesh(gem, faces, o = {}) {
 const cutGeo = {};
 // A finished stone. stone: {gem, cut, clarity, seed, planes?}; planes keep the player's own facet errors.
 export function stoneMesh(stone, o = {}) {
-  if (stone.planes) { const fs = polyhedron(stone.planes.map(p => ({ n: [p[0], p[1], p[2]], d: p[3], f: 0 }))); return gemMesh(stone.gem, fs, { clarity: stone.clarity, seed: stone.seed % 97, col: colourOf(stone), cr: stone.cr, ...o }); }
+  if (stone.planes) { return gemMesh(stone.gem, facesOf(stone), { clarity: stone.clarity, seed: stone.seed % 97, col: colourOf(stone), cr: stone.cr, ...o }); }
   const c = stone.cut || 'brilliant', m = gemMaterial(stone.gem, { clarity: stone.clarity ?? 1, seed: (stone.seed || 0) % 97, col: colourOf(stone), cr: stone.cr, ...o }); setPlanes(m, cutFaces(c));
   const me = new THREE.Mesh(cutGeo[c] ||= gemGeometry(cutFaces(c)), m); me.castShadow = true; return me;
 }
