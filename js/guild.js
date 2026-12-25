@@ -1,4 +1,5 @@
 // The Guild of Goldsmiths: five ranks, a trial for each, and the pattern book.
+import { gain, XP } from './skills.js';
 import { S, DESIGNS, RANKS, GOOD, itemValue, noteBook, bookOf, onChange, changed } from './state.js';
 import { judge, bestWorst, PRAISE } from './judge.js';
 import { crowns, toast } from './ui.js';
@@ -44,7 +45,7 @@ export function options(back, say, bye) {
   const o = [{ t: S.rank ? `Ask about becoming ${aRank(S.rank + 1)}` : 'Ask about joining the Guild', note: miss.length ? `${NUM[A.length - miss.length].replace(/^./, c => c.toUpperCase())} of ${NUM[A.length]} steps done` : null, fn: () => say(`${RANKS[S.rank + 1]}. ${A.length ? `There are ${NUM[A.length]} things on the list, and you may do them in any order. ${A.map(s => `${s.t}: ${s.ok ? 'done' : s.n > 1 ? `${s.v} of ${s.n}` : 'not yet'}.`).join(' ')} After that, you` : 'You'} bring me ${T.ask}. You keep the piece. I only want to look at it.`, [{ t: 'Something else', fn: back }, bye()]) }];
   o.push({ t: S.rank === 2 ? 'Show her a masterpiece' : 'Show her your work', note: miss.length ? `First, ${left(miss[0])}` : L.length ? `To become ${aRank(S.rank + 1)}` : `She wants ${T.ask}`, off: !!miss.length || !near.length, fn: () => G.choose('Show her which piece?', near, it => { if (!fitsTrial(T, it)) return say(it.q < T.q - .004 ? `${fault(it)} I judge it at ${Math.round(it.q * 100)}, and I need ${Math.round(T.q * 100)}. Take it away, and come back with something that you would be sorry to sell.` : `${praise(it)} But I put it at ${crowns(itemValue(it))}, and this trial wants ${crowns(T.v)}. Better metal, or a better stone.`, [bye()]); raise(it, T); }) }); return o;
 }
-function raise(it, T) { S.rank++; S.tr = {}; S.trOk = null; watch(); if (S.rank === 3) S.q.f.master = 1; S.rep.guild += 10 * S.rank; S.rep.renown += [0, 4, 8, 20, 25, 40][S.rank]; const r = S.rank; G.story.chain('ysolde', [praise(it), ...T.say], () => { sfx('done'); toast(`You are now ${aRank(r)}. ${PERK[r]}.`, 'good', 11000); changed('rank'); G.story.check(); G.save(); }); }
+function raise(it, T) { S.rank++; gain(XP.rank); S.tr = {}; S.trOk = null; watch(); if (S.rank === 3) S.q.f.master = 1; S.rep.guild += 10 * S.rank; S.rep.renown += [0, 4, 8, 20, 25, 40][S.rank]; const r = S.rank; G.story.chain('ysolde', [praise(it), ...T.say], () => { sfx('done'); toast(`You are now ${aRank(r)}. ${PERK[r]}.`, 'good', 11000); changed('rank'); G.story.check(); G.save(); }); }
 // A finished piece goes into the pattern book if it is good enough.
 export function finished(it) {
   if (it.q >= .596) count('good'); const r = noteBook(it); if (!r.first) return; const D = DESIGNS[it.design], b = bookOf(D.kind); toast(`${D.name}: in your pattern book. That is ${b.n} of ${b.L.length} ${KN[D.kind]}.`, 'good', 6000);

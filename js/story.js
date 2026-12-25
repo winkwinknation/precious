@@ -1,6 +1,6 @@
 // The story of Osric Thale: quests, everything people say, and everything there is to look at.
 import { outNow, opens } from './hours.js';
-import { S, pay, earn, fits, itemName, itemValue, changed, CUTS, houseCut } from './state.js';
+import { S, pay, earn, fits, itemName, itemValue, changed, CUTS, houseCut, later } from './state.js';
 import { crowns, toast } from './ui.js';
 import { sfx } from './audio.js';
 import { judge, bestWorst, PRAISE } from './judge.js';
@@ -10,7 +10,7 @@ import * as Events from './events.js';
 import * as Guild from './guild.js';
 
 let G = null; export const bind = g => { G = g; };
-export const STALL_COST = 320, SHOP_COST = 14000;
+export const STALL_COST = 320, SHOP_COST = later(14000);
 export const CIVIC = {
   fountain: { n: 'The market fountain', cost: 2000, d: 'It has been dry since the Hunger Winter. Running water brings people into the square, and people into the square bring purses.' },
   lamps: { n: 'New lamps', cost: 1600, d: 'Better oil and cleaner glass. The streets stay busy two hours later.' },
@@ -20,6 +20,7 @@ export const CIVIC = {
   garden: { n: 'Trees for the market', cost: 70000, d: 'Four of the pink kind, with a bench round each. People who sit down stay longer, and people who stay longer buy things.' },
   column: { n: 'The miners\u2019 column', cost: 300000, d: 'Marble, on Crown Terrace, with a lamp on the top for everybody who did not come back up. The miners would show you where to dig: a sixth more gems, on every level.' },
 };
+for (const k in CIVIC) CIVIC[k].cost = later(CIVIC[k].cost);
 export const LETTER = ['To the miner who dug at the Old Adit,',
   'You will not know my name. Nine winters ago the roof came down in the Old Adit, and you went in after a stranger with your bare hands. He asked who you were. He did not say who he was, and you were kind enough not to press him.',
   'He was Osric Thale. He made crowns for two kings. Then he was struck off the Guild roll for selling the stones out of the last one and setting glass in their place. He died in the debtors\u2019 ward on the ninth of this month.',

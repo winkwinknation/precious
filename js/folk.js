@@ -1,4 +1,5 @@
 // Friendship: what everybody in Caldmere likes, what they say as they get to know you, and what they do for you then.
+import { gain as learnt, XP, sk } from './skills.js';
 import { S, tre, TIER, TIERN, lvOf, CUTS, DESIGNS, GEMS, METALS, MK, alloy, itemName, itemValue, gemValue, barValue, roughValue, changed, room } from './state.js';
 import { clamp } from './core.js';
 import { toast } from './ui.js';
@@ -126,7 +127,7 @@ export function taste(k, t) { const T = tokens(t), F = FOLK[k], has = L => T.fin
 export const worthOf = t => t.kind === 'trin' ? TRIN[t.x].c : t.kind === 'piece' ? itemValue(t.x) : t.kind === 'bar' ? barValue(t.x) : t.kind === 'rough' ? roughValue(t.x) : gemValue(t.x);
 export const nameOf = t => t.kind === 'trin' ? TRIN[t.x].n : t.kind === 'piece' ? itemName(t.x) : t.kind === 'bar' ? alloy(t.x.comp).name + ' bar' : `${t.x.ct.toFixed(1)} ct ${GEMS[t.x.gem].name.toLowerCase()}`;
 // How much a present is worth to them. Something you made yourself counts for most, and more for better work.
-export function gain(k, t) { const s = taste(k, t), f = fk(k), made = t.kind === 'piece' || t.kind === 'stone'; let n = [-4, 4, 8, 14][s]; if (t.kind === 'trin') n = [-3, 3, 7, 12][s]; if (s && made) n += Math.max(0, ((t.kind === 'piece' ? t.x.q : t.x.quality) - .4) * 13) + Math.min(9, Math.log2(1 + worthOf(t) / 50) * 1.8); else if (s && t.kind !== 'trin') n += Math.min(5, Math.log2(1 + worthOf(t) / 40) * 1.4); if (s && f.last === nameOf(t)) n *= .5; if (s && birthday(k)) n *= 3; else if (s && today('lantern')) n *= 2; if (s && tre('cat')) n *= 1.25; return Math.round(n); }
+export function gain(k, t) { const s = taste(k, t), f = fk(k), made = t.kind === 'piece' || t.kind === 'stone'; let n = [-4, 4, 8, 14][s]; if (t.kind === 'trin') n = [-3, 3, 7, 12][s]; if (s && made) n += Math.max(0, ((t.kind === 'piece' ? t.x.q : t.x.quality) - .4) * 13) + Math.min(9, Math.log2(1 + worthOf(t) / 50) * 1.8); else if (s && t.kind !== 'trin') n += Math.min(5, Math.log2(1 + worthOf(t) / 40) * 1.4); if (s && f.last === nameOf(t)) n *= .5; if (s && birthday(k)) n *= 3; else if (s && today('lantern')) n *= 2; if (s && tre('cat')) n *= 1.25; if (s) n *= 1 + .08 * sk('gift'); return Math.round(n); }
 
 export function give(k, t) {
   const f = fk(k), s = taste(k, t), n = gain(k, t), T = tokens(t); f.g = S.day; f.last = nameOf(t); const word = T.find(q => (s === 3 ? FOLK[k].love : s === 2 ? FOLK[k].like : s === 0 ? FOLK[k].hate : []).includes(q)); if (word) { f.know ||= []; if (!f.know.includes(word)) f.know.push(word); }
@@ -135,7 +136,7 @@ export function give(k, t) {
   say(k, bd + FOLK[k].g[3 - s] + (same ? ' You do know that you gave me one of these last time?' : ''), [{ t: 'Go on', fn: () => due(k) ? grow(k) : G.talkTo(k) }]);
 }
 // The next level: they have something to say, and then something changes.
-export function grow(k) { const l = lvOf(k) + 1, F = FOLK[k]; chain(k, F.up[l], () => { const f = fk(k); f.lv = l; sfx('quest'); toast(`${nm(k)} counts you as ${l === 4 ? 'family' : TIERN[l].toLowerCase()} now.`, 'good', 7000); const p = F.perk[l]; if (p) toast(`${nm(k)}: ${p.charAt(0).toLowerCase() + p.slice(1)}.`, 'good', 10000); if (l === 4) toast(`${KEEPN[k]}. You will find it in your workshop.`, 'good', 10000); reward(k, l); S.log?.push(`Day ${S.day}. ${CAST[k].n} counts you as ${l === 4 ? 'family' : TIERN[l].toLowerCase()}.`); G.dirty = true; G.city?.folk?.(); changed('stock'); G.save(); }); }
+export function grow(k) { const l = lvOf(k) + 1, F = FOLK[k]; chain(k, F.up[l], () => { const f = fk(k); f.lv = l; learnt(XP.friend); sfx('quest'); toast(`${nm(k)} counts you as ${l === 4 ? 'family' : TIERN[l].toLowerCase()} now.`, 'good', 7000); const p = F.perk[l]; if (p) toast(`${nm(k)}: ${p.charAt(0).toLowerCase() + p.slice(1)}.`, 'good', 10000); if (l === 4) toast(`${KEEPN[k]}. You will find it in your workshop.`, 'good', 10000); reward(k, l); S.log?.push(`Day ${S.day}. ${CAST[k].n} counts you as ${l === 4 ? 'family' : TIERN[l].toLowerCase()}.`); G.dirty = true; G.city?.folk?.(); changed('stock'); G.save(); }); }
 function reward(k, l) { const cut = c => { if (!S.cuts.includes(c)) { S.cuts.push(c); toast(`You have learned a new cut: ${CUTS[c].name}.`, 'good', 9000); } }, pat = d => { if (!S.designs.includes(d)) { S.designs.push(d); toast(`You can now make: ${DESIGNS[d].name.toLowerCase()}.`, 'good', 9000); } }; ({ josse3: () => pat('lantern'), perpetua2: () => cut('cushion'), linnet2: () => cut('princess'), dorcas3: () => pat('wheatsheaf'), soraya2: () => cut('trillion'), tobit2: () => cut('marquise'), tobit3: () => pat('ship'), odile1: () => cut('pear'), odile3: () => cut('mosaic') })[k + l]?.(); }
 
 // What you can do whenever you talk to somebody. Goes above their goodbye.

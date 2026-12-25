@@ -14,13 +14,15 @@ export const crowns = n => fmt(n) + (Math.round(n) === 1 ? ' crown' : ' crowns')
 
 // ---------- HUD ----------
 const H = {}; const hudEl = el('div', 'hud off');
-hudEl.append(el('div', 'purse', el('i'), H.money = el('span', '', '0')), H.when = el('div', 'when'), H.goal = el('div', 'goal'), H.comp = el('div', 'compass'), H.dot = el('div', 'dot'), H.prompt = el('div', 'prompt'), H.find = el('div', 'find'), H.sub = el('div', 'sub'), H.keys = el('div', 'keys'), H.bag = el('div', 'bag'));
+hudEl.append(el('div', 'purse', el('i'), H.money = el('span', '', '0')), H.when = el('div', 'when'), H.lvl = el('div', 'lvl', H.ln = el('b', '', '1'), el('div', 'meter', H.lf = el('i')), H.lg = el('em'), H.lp = el('u')), H.goal = el('div', 'goal'), H.comp = el('div', 'compass'), H.dot = el('div', 'dot'), H.prompt = el('div', 'prompt'), H.find = el('div', 'find'), H.sub = el('div', 'sub'), H.keys = el('div', 'keys'), H.bag = el('div', 'bag'));
 const toasts = el('div', 'toasts'); const craftEl = el('div', 'craft off'); const top = el('div'); root.append(hudEl, craftEl, toasts, top);
 let mShown = 0, mReal = 0;
 const set = (e, t) => { t = say(t); if (e.textContent !== t) e.textContent = t; }; export const under = e => craftEl.after(e);
 export const hud = {
   show(on) { hudEl.classList.toggle('off', !on); }, money(n, snap) { mReal = n; if (snap) { mShown = n; set(H.money, fmt(n)); } }, when(t) { set(H.when, t); },
   goal(t, s) { H.goal.replaceChildren(...(t ? [el('b', '', t), el('span', '', s || '')] : [])); },
+  // experience: q {l: level, f: how far to the next}, p: points to spend, n: what has just been learned. It fills up while you can see it.
+  level(q, p, n = 0, snap) { H.xl = q.l; H.xf = q.f; H.xg = (H.xg || 0) + n; if (snap || H.xs === undefined) { H.xs = q.l + q.f; H.xg = 0; H.lg.className = ''; } set(H.lp, p > 0 ? `${p} ${p > 1 ? 'points' : 'point'}` : ''); H.xn = 1; }, onLevel(f) { for (const e of ['pointerdown', 'mousedown']) H.lvl.addEventListener(e, q => q.stopPropagation()); H.lvl.addEventListener('click', q => { q.stopPropagation(); f(); }); },
   onPrompt(f) { H.prompt.addEventListener('pointerdown', f); }, asking() { return H._q || ''; },
   prompt(t, key = 'E') { H._q = t || ''; if (H._p === t + key) return; H._p = t + key; H.prompt.replaceChildren(...(t ? [key ? el('kbd', '', key) : '', t] : [])); },
   // a gem in the rock: five stones from tiny to huge with its own size filled in, its name, and a guess at the weight
@@ -32,7 +34,7 @@ export const hud = {
     const out = []; const W = H.comp.clientWidth || 300; const put = (a, t, c) => { let d = Math.atan2(Math.sin(a - yaw), Math.cos(a - yaw)); if (Math.abs(d) > 1.25) return; const s = el('span', c, t); s.style.left = (.5 - d / 2.5) * W + 'px'; out.push(s); };
     [['N', 0], ['W', PI / 2], ['S', PI], ['E', -PI / 2], ['NW', PI / 4], ['SW', PI * .75], ['SE', -PI * .75], ['NE', -PI / 4]].forEach(([t, a]) => put(a, t)); marks.forEach(m => put(m.a, m.t, m.g ? 'g' : 'm')); H.comp.replaceChildren(...out);
   },
-  tick(dt) { if (mShown !== mReal) { const d = mReal - mShown; mShown = Math.abs(d) < 1 ? mReal : mShown + d * Math.min(1, dt * 5); set(H.money, fmt(mShown)); } }
+  tick(dt) { if (H.xn && !hudEl.classList.contains('off')) { const to = H.xl + H.xf, d = to - H.xs, was = Math.floor(H.xs); H.xs = Math.abs(d) < .002 ? to : H.xs + d * Math.min(1, dt * 3) + Math.sign(d) * Math.min(Math.abs(d), dt * .02); const l = Math.floor(H.xs + 1e-6); set(H.ln, String(l)); H.lf.style.width = clamp(H.xs - l) * 100 + '%'; if (l > was && d > 0) { H.lvl.classList.remove('up'); void H.lvl.offsetWidth; H.lvl.classList.add('up'); } if (H.xg >= 1) { H.xt = 1.6; H.xa = (H.lg.className ? H.xa || 0 : 0) + H.xg; H.xg = 0; set(H.lg, '+' + Math.round(H.xa)); H.lg.className = 'on'; } if (H.xt > 0 && (H.xt -= dt) <= 0) H.lg.className = ''; if (H.xs === to && !(H.xt > 0)) H.xn = 0; } if (mShown !== mReal) { const d = mReal - mShown; mShown = Math.abs(d) < 1 ? mReal : mShown + d * Math.min(1, dt * 5); set(H.money, fmt(mShown)); } }
 };
 export function toast(t, kind = '', ms = 4200) { const e = el('div', 'toast ' + kind, t); toasts.append(e); while (toasts.children.length > 5) toasts.firstChild.remove(); setTimeout(() => e.remove(), ms); }
 export function placeTitle(a, b) { root.querySelectorAll('.title').forEach(x => x.remove()); const e = el('div', 'title', el('b', '', a), el('span', '', b || '')); root.append(e); setTimeout(() => e.remove(), 5000); }
@@ -42,10 +44,10 @@ export function fade(on) { document.getElementById('fade')?.classList.toggle('on
 const C = {}; let gauges = {};
 export const craft = {
   show(title, sub, steps) {
-    craftEl.classList.remove('off'); gauges = {}; craftEl.replaceChildren(el('div', 'c-top', C.t = el('h2', '', title), C.s = el('p', '', sub || '')), C.steps = el('div', 'steps', (steps || []).map(s => el('div', '', s))), C.hint = el('div', 'c-hint'), C.g = el('div', 'gauges'), C.b = el('div', 'c-btns')); C.rev = null;
+    craftEl.classList.remove('off'); gauges = {}; craftEl.replaceChildren(el('div', 'c-top', C.t = el('h2', '', title), C.s = el('p', '', sub || '')), C.steps = el('div', title ? 'steps' : 'steps lots', (steps || []).map(s => el('div', '', s))), C.hint = el('div', 'c-hint'), C.g = el('div', 'gauges'), C.b = el('div', 'c-btns')); C.rev = null;
   },
   hide() { craftEl.classList.add('off'); craftEl.replaceChildren(); gauges = {}; }, sub(t) { set(C.s, t); }, title(t) { set(C.t, t); },
-  step(i) { [...C.steps.children].forEach((e, k) => e.className = k < i ? 'ok' : k === i ? 'now' : ''); }, steps(list) { C.steps.replaceChildren(...list.map(s => el('div', '', s))); },
+  step(i) { const L = [...C.steps.children], n = L.length, a = Math.max(0, Math.min(i - 3, n - 11)); L.forEach((e, k) => { e.className = k < i ? 'ok' : k === i ? 'now' : ''; e.style.display = n > 11 && (k < a || k >= a + 11) ? 'none' : ''; }); }, steps(list) { C.steps.replaceChildren(...list.map(s => el('div', '', s))); },
   hint(t) { const h = C.hint; if (!h) return; t = say(t || ''); if (h.textContent === t) return; h.textContent = t; h.style.animation = 'none'; void h.offsetWidth; h.style.animation = ''; },
   gauge(id, o) { let g = gauges[id]; if (!o) { g?.e.remove(); delete gauges[id]; return; } if (!g) { g = gauges[id] = {}; g.e = el('div', 'gauge', el('label', '', g.l = el('span'), g.v = el('b')), g.bar = el('div', 'g-bar', g.z = el('div', 'z'), g.f = el('div', 'f'), g.n = el('div', 'n'))); C.g.append(g.e); } set(g.l, o.label); set(g.v, o.text || ''); g.f.style.width = clamp(o.v) * 100 + '%'; g.n.style.left = clamp(o.v) * 100 + '%'; if (o.zone) { g.z.style.left = o.zone[0] * 100 + '%'; g.z.style.width = (o.zone[1] - o.zone[0]) * 100 + '%'; g.e.classList.toggle('in', o.v >= o.zone[0] && o.v <= o.zone[1]); } else { g.z.style.width = 0; g.e.classList.remove('in'); } },
   clear() { Object.values(gauges).forEach(g => g.e.remove()); gauges = {}; C.g?.replaceChildren(); }, extra(node) { C.g.append(node); },

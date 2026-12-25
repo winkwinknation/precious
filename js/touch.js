@@ -17,8 +17,8 @@ const button = (id, text, on, off, move) => { const b = B[id] = el('div', 'tb tb
   b.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button) return; e.preventDefault(); e.stopPropagation(); if (f !== null) return; f = e.pointerId; try { b.setPointerCapture(f); } catch { } b.classList.add('down'); b._x = e.clientX; b._y = e.clientY; b._t = e.timeStamp; on(e); });
   b.addEventListener('pointermove', e => { if (e.pointerId !== f || !move) return; turn(e.clientX - b._x, e.clientY - b._y, e.timeStamp - b._t); b._x = e.clientX; b._y = e.clientY; b._t = e.timeStamp; }); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.end = () => { if (f === null) return; f = null; b.classList.remove('down'); off?.(); }; return b; };
 const key = c => () => { input.hit[c] = true; };
-const row = el('div', 'tb-top', button('map', 'Map', key('KeyM')), button('ledger', 'Ledger', key('KeyJ')), button('menu', 'Menu', key('Escape')));
-pad.append(stick, row, button('dig', 'Dig', () => { input.down = input.press = true; }, () => { input.down = false; }, true), button('use', 'Use', () => { key('KeyE')(); }, null, true), button('swap', 'Chisel', () => { input.wheel = 1; }), button('lamp', 'Lamp', key('KeyF')), button('fork', 'Fork', key('KeyT')), button('jump', 'Jump', key('Space')), button('stop', 'Stop', key('KeyQ')));
+const row = el('div', 'tb-top', button('skills', 'Skills', key('KeyK')), button('map', 'Map', key('KeyM')), button('ledger', 'Ledger', key('KeyJ')), button('menu', 'Menu', key('Escape')));
+pad.append(stick, row, button('dig', 'Dig', () => { input.down = input.press = true; }, () => { input.down = false; }, true), button('use', 'Use', () => { key('KeyE')(); }, null, true), button('swap', 'Chisel', () => { input.wheel = 1; }), button('lamp', 'Lamp', key('KeyF')), button('fork', 'Fork', key('KeyT')), button('wind', 'Wind', key('KeyG')), button('jump', 'Jump', key('Space')), button('stop', 'Stop', key('KeyQ')));
 under(pad); hud.onPrompt(() => { if (input.touch) input.hit.KeyE = true; });
 const show = (id, on) => { const b = B[id]; if (b._on === on) return; b._on = on; b.classList.toggle('hid', !on); if (!on) b.end(); }, name = (id, t) => { const s = B[id].firstChild; if (s.textContent !== t) s.textContent = t; };
 
@@ -69,8 +69,8 @@ export function touchTick(G) {
   if (lift && !--lift) { input.release = true; input.down = false; } if (late && (late -= G.dt) <= 0) { late = 0; input.down = input.press = true; }
   const w = walking() && !G.busy, k = !w && working() && !G.busy && G.mode !== 'title' && p, now = w ? 'walk' + G.mode : k ? 'work' + p : working() ? 'craft' : 'no'; pad._p = k || '';
   if (now !== was) { if (!(was.startsWith('work') || was === 'craft') || !(now === 'craft' || now.startsWith('work'))) drop(); else for (const [i, f] of F) if (f.r === 'stick') { F.delete(i); rest(); } was = now; pad.className = 'pad' + (w ? ' walk walk' + G.mode : k && k !== 'Angle' ? ' work' : ' off'); stick.lastChild.textContent = k || ''; }
-  if (!w) { for (const id of ['dig', 'use', 'swap', 'lamp', 'fork', 'jump', 'stop']) show(id, false); return; }
-  const mine = G.mode === 'mine', c = G.cur, ask = hud.asking(), sv = !!G.sv; show('dig', mine); show('swap', mine); show('lamp', mine); show('fork', mine && !!c.o?.fork); show('jump', !sv); show('stop', sv); show('use', !!ask && !sv);
+  if (!w) { for (const id of ['dig', 'use', 'swap', 'lamp', 'fork', 'wind', 'jump', 'stop']) show(id, false); return; }
+  const mine = G.mode === 'mine', c = G.cur, ask = hud.asking(), sv = !!G.sv; show('dig', mine); show('swap', mine); show('lamp', mine); show('fork', mine && !!c.o?.fork); show('wind', mine && !!c.K?.('wind')); if (mine) B.wind.classList.toggle('want', c.t > (c.windAt || 0)); show('jump', !sv); show('stop', sv); show('use', !!ask && !sv);
   if (mine) { name('swap', c.tool ? 'Pick' : 'Chisel'); name('dig', c.tool ? 'Chisel' : 'Dig'); B.swap.classList.toggle('want', !c.tool && input.slow < 1); }
   if (ask) { const t = ask.split(' ')[0]; name('use', t.length < 7 && /^[A-Z][a-z]+$/.test(t) && ask.includes(' ') ? t : 'Use'); }
 }

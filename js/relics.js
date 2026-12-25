@@ -1,4 +1,5 @@
 // What there is to stumble on in the mines: coins, old patterns, diaries, and two rare things for each level that nobody sells.
+import { sk } from './skills.js';
 import { S, DESIGNS, CUTS, designLock, earn } from './state.js';
 import { DIARY } from './lore.js';
 // A strongbox holds about this many crowns. All the coins in a whole mine come to about nine times as much, two or three minutes of good work at the bench: a bonus, never a living (testmine.js).
@@ -21,16 +22,16 @@ export const RELICS = {
 };
 export const rel = k => !!S?.rel?.[k], relicsOf = l => Object.keys(RELICS).filter(k => RELICS[k].l === l);
 // What this mine is going to hold. Rare things are rare: about one mine in five, and a little more likely after each visit that turned up nothing.
-export function stock(level) { const left = relicsOf(level).filter(k => !rel(k)), dry = S.dry?.[level] || 0, p = left.length ? Math.min(.55, .2 + .06 * dry) : .1, hit = Math.random() < p, pages = S.dia?.[level] || 0; return { relic: hit && left.length ? left[Math.floor(Math.random() * left.length)] : null, fine: hit && !left.length, page: pages < 3 && Math.random() < .7 ? pages : null, cache: pages === 3 }; }
+export function stock(level) { const left = relicsOf(level).filter(k => !rel(k)), dry = S.dry?.[level] || 0, p = (left.length ? Math.min(.55, .2 + .06 * dry) : .1) + .04 * sk('nose'), hit = Math.random() < p, pages = S.dia?.[level] || 0; return { relic: hit && left.length ? left[Math.floor(Math.random() * left.length)] : null, fine: hit && !left.length, page: pages < 3 && Math.random() < .7 ? pages : null, cache: pages === 3 }; }
 // A pattern that nobody has taught you yet, of about the right price for the level.
 const pattern = u => { const L = Object.keys(DESIGNS).filter(d => DESIGNS[d].cost > 0 && !S.designs.includes(d) && !designLock(d) && DESIGNS[d].cost > u * 2 && DESIGNS[d].cost < u * 14); return L[Math.floor(Math.random() * L.length)]; };
 const TOYS = [['candle', 'sweets', 'dog'], ['pipe', 'tea', 'candle'], ['ink', 'novel', 'scarf'], ['wine', 'scarf', 'gloves'], ['gloves', 'wine', 'music'], ['music', 'gloves', 'glass'], ['glass', 'music', 'gloves']];
 // Some cuts exist only as a drawing that went down the mine with somebody. About one mine in six has one in it, for as long as there are any left to find on that level.
-const SHEET = { box: .012, iron: .045, coffer: .12, camp: .03, cache: .25 }, drawing = (kind, l) => { const L = Object.keys(CUTS).filter(c => CUTS[c].found?.includes(l) && !S.cuts.includes(c)); return L.length && Math.random() < (SHEET[kind] || 0) ? L[Math.floor(Math.random() * L.length)] : null; };
+const SHEET = { vault: .12, box: .012, iron: .045, coffer: .12, camp: .03, cache: .25 }, drawing = (kind, l) => { const L = Object.keys(CUTS).filter(c => CUTS[c].found?.includes(l) && !S.cuts.includes(c)); return L.length && Math.random() < (SHEET[kind] || 0) * (1 + .3 * sk('papers')) ? L[Math.floor(Math.random() * L.length)] : null; };
 // Somebody opened something. Puts what was in it into the save, and says what it was. f: 0 at the way in, 1 at the bottom.
 export function open(kind, level, f, st, names) {
-  const u = UNIT[level] * (.75 + .5 * f), k = { box: 1, iron: 1.9, coffer: 1.2, crate: Math.random() < .5 ? .12 : 0, camp: .25, cache: 4.5 }[kind] || 0, coins = Math.round(u * k * (.75 + Math.random() * .5)), out = { coins, text: [] }; if (coins) { earn(coins); S.stat.found = (S.stat.found || 0) + coins; out.text.push(coins === 1 ? '1 crown' : `${coins.toLocaleString('en-US')} crowns`); }
-  if ((kind === 'iron' && Math.random() < .1) || (kind === 'cache' && Math.random() < .5)) { const d = pattern(UNIT[level]); if (d) { S.designs.push(d); out.text.push(`a folded pattern for a ${DESIGNS[d].name.toLowerCase()}`); } }
+  const u = UNIT[level] * (.75 + .5 * f), k = { box: 1, iron: 1.9, coffer: 1.2, crate: Math.random() < .5 ? .12 : 0, camp: .25, cache: 4.5, vault: 3 }[kind] || 0, coins = Math.round(u * k * (1 + .08 * sk('pocket') + .3 * sk('treasure')) * (.75 + Math.random() * .5)), out = { coins, text: [] }; if (coins) { earn(coins); S.stat.found = (S.stat.found || 0) + coins; out.text.push(coins === 1 ? '1 crown' : `${coins.toLocaleString('en-US')} crowns`); }
+  if ((kind === 'iron' && Math.random() < .1 * (1 + .3 * sk('papers'))) || (kind === 'vault' && Math.random() < .25) || (kind === 'cache' && Math.random() < .5)) { const d = pattern(UNIT[level]); if (d) { S.designs.push(d); out.text.push(`a folded pattern for a ${DESIGNS[d].name.toLowerCase()}`); } }
   if ((kind === 'camp' && Math.random() < .45) || (kind === 'crate' && !coins && Math.random() < .3) || (kind === 'box' && Math.random() < .18)) { const t = TOYS[level][Math.floor(Math.random() * 3)]; S.trin[t] = (S.trin[t] || 0) + 1; out.text.push(names[t].n.toLowerCase()); }
   const dr = !(kind === 'camp' && st.page !== null) && !(kind === 'coffer' && st.relic) && drawing(kind, level); if (dr) { S.cuts.push(dr); out.cut = dr; }
   if (kind === 'coffer' && st.relic) { S.rel = { ...S.rel, [st.relic]: S.day }; S.dry = { ...S.dry, [level]: 0 }; out.relic = RELICS[st.relic]; st.relic = null; st.got = 1; }

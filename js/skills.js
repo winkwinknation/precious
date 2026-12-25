@@ -1,0 +1,205 @@
+// Levels, skill points and the skill tree: what every skill is called, what it needs and what it does. What they do is looked up with sk('name') all over the game; how it looks is in tree.js.
+// Experience is paid for time spent at the work and not for money earned, so there is no best way to grind it, and trying new things pays most.
+import { S, DESIGNS, changed, pay } from './state.js';
+
+// ---------- the eight branches, in the order they stand round the wheel. Neighbours share a skill ----------
+export const BRANCH = {
+  mine: { n: 'Mining', s: 'More ore, and more and better gems', c: '#e0915a', i: 'pick' },
+  roam: { n: 'Exploring', s: 'What is lying about down there', c: '#ecc25c', i: 'lamp' },
+  cut: { n: 'Gem cutting', s: 'The wheel, the angle and the light', c: '#62c4e6', i: 'gem' },
+  fire: { n: 'Metal', s: 'The furnace, the pour and the dust', c: '#f0714e', i: 'flame' },
+  bench: { n: 'Goldsmithing', s: 'Your hands, at the bench', c: '#c79bf0', i: 'hammer' },
+  sell: { n: 'Stall and shop', s: 'Customers, prices and Pip', c: '#63c2a6', i: 'shop' },
+  sale: { n: 'Auctions', s: 'Buying low, and being bid for', c: '#e8688a', i: 'gavel' },
+  folk: { n: 'People', s: 'Renown, friends and orders', c: '#8fb4ff', i: 'heart' },
+};
+export const ORDER = Object.keys(BRANCH), GATE = [0, 3, 7, 12, 17, 22], LINK = 8; // points that a branch needs before each column opens, and what a shared skill needs from both sides
+const one = ['', 'One', 'Two', 'Three'];
+
+// b: branch. c, r: where it stands (column, row). m: how often it can be learned. k: points each time. p: any one of these comes first. d: what it does at rank r.
+// act: something you set off yourself. or: you can only have one of the two. cap: the end of the branch. with: shared with the next branch.
+export const SKILL = {
+  // ---------- mining ----------
+  vein: { b: 'mine', c: 0, r: 1, m: 3, i: 'hill', n: 'Heavy seams', d: r => `Every lump of ore you dig is ${5 * r}% heavier.` },
+  eye: { b: 'mine', c: 0, r: 2, m: 3, i: 'eye', n: 'A good eye', d: r => `${4 * r}% more gems in the rock.` },
+  rhythm: { b: 'mine', c: 1, r: 0, m: 2, p: ['vein'], i: 'pulse', n: 'Steady rhythm', d: r => `Every swing in a row is a little quicker than the last, up to ${10 * r}%.` },
+  glint: { b: 'mine', c: 1, r: 1, m: 2, p: ['vein'], i: 'spark', n: 'Glint', d: r => `Ore glitters in the dark when you come within ${6 * r} metres of it.` },
+  wrist: { b: 'mine', c: 1, r: 3, m: 2, p: ['eye'], i: 'hand', n: 'Steady wrist', d: r => `When the chisel slips, it does ${20 * r}% less damage.` },
+  wind: { b: 'mine', c: 2, r: 0, k: 2, act: 1, p: ['rhythm'], i: 'wind', n: 'Second wind', d: () => 'Ten seconds of digging at twice the speed. It is ready again after a minute and a half.', how: 'In the mine: G, or the Wind button.' },
+  lump: { b: 'mine', c: 2, r: 1, m: 2, p: ['vein', 'glint'], i: 'nugget', n: 'Nuggets', d: r => `One lump of ore in ${r > 1 ? 15 : 30} turns out to be a nugget, four times as heavy.` },
+  carat: { b: 'mine', c: 2, r: 2, m: 3, p: ['eye'], i: 'gem', n: 'The big ones', d: r => `Gems in the rock are ${3 * r}% heavier.` },
+  thick: { b: 'mine', c: 3, r: 1, m: 2, p: ['lump'], i: 'layers', n: 'Follow it in', d: r => `Veins of ore run ${7 * r}% thicker.` },
+  twins: { b: 'mine', c: 3, r: 2, m: 2, p: ['carat'], i: 'twins', n: 'Twins', d: r => `${6 * r} gems in a hundred have a smaller twin right behind them.` },
+  clean: { b: 'mine', c: 3, r: 3, m: 2, p: ['wrist', 'carat'], i: 'drop', n: 'Clear water', d: r => `Gems in the rock are clearer, by ${3 * r} points in a hundred.` },
+  quarry: { b: 'mine', c: 4, r: 1, k: 2, or: 'hunter', p: ['thick'], i: 'cart', n: 'Quarryman', d: () => 'Ore is 20% heavier, and you swing 10% quicker. There are 15% fewer gems.' },
+  hunter: { b: 'mine', c: 4, r: 2, k: 2, or: 'quarry', p: ['twins'], i: 'target', n: 'Gem hunter', d: () => '15% more gems, and every one is 5% heavier. Ore is 20% lighter.' },
+  rare: { b: 'mine', c: 4, r: 3, m: 2, p: ['clean', 'twins'], i: 'who', n: 'Never seen one of those', d: r => `The ${r > 1 ? 'rarest gems of every level turn up much' : 'rarer gems of every level turn up'} more often.` },
+  king: { b: 'mine', c: 5, r: 2, k: 3, cap: 1, p: ['quarry', 'hunter', 'rare'], i: 'crown', n: 'The king stone', d: () => 'At the very bottom of every mine, in the last of the good rock, sits one gem twice as heavy as anything else down there.' },
+  // ---------- exploring ----------
+  legs: { b: 'roam', c: 0, r: 1, m: 3, i: 'boot', n: 'Long legs', d: r => `You walk ${3 * r}% faster, in the mines and in the city.` },
+  pocket: { b: 'roam', c: 0, r: 2, m: 3, i: 'coin', n: 'Light fingers', d: r => `${8 * r}% more coins in everything you open.` },
+  maps: { b: 'roam', c: 1, r: 0, m: 2, p: ['legs'], i: 'map', n: 'Good with maps', d: r => `Your map fills in ${r > 1 ? 'three times' : 'twice'} as far ahead of you.` },
+  hinge: { b: 'roam', c: 1, r: 2, m: 2, p: ['pocket'], i: 'chest', n: 'A nose for hinges', d: r => `${one[r]} more ${r > 1 ? 'strongboxes' : 'strongbox'} in every mine.` },
+  send: { b: 'roam', c: 2, r: 0, k: 2, act: 1, p: ['maps'], i: 'lift', n: 'Send it up', d: () => 'Once on every trip, the cage takes everything in your bag up to your workshop, and you stay down there.', how: 'At any cage in the mine.' },
+  hound: { b: 'roam', c: 2, r: 1, m: 2, p: ['legs', 'hinge'], i: 'geode', n: 'Rock hound', d: r => `${one[r]} more ${r > 1 ? 'stones' : 'stone'} in every geode you crack open in a mine.` },
+  fuse: { b: 'roam', c: 2, r: 3, m: 2, p: ['hinge'], i: 'bomb', n: 'Short fuse', d: r => `${one[r]} more powder ${r > 1 ? 'kegs' : 'keg'} in every mine, and no ore is lost in the blast.` },
+  candle: { b: 'roam', c: 3, r: 1, p: ['hound', 'send'], i: 'candle', n: 'The Lady of the Lamps', d: () => 'There is a shrine in every mine. Light the candle, and you will know which way the nearest find is.' },
+  papers: { b: 'roam', c: 3, r: 2, m: 2, p: ['hinge'], i: 'scroll', n: 'Old papers', d: r => `Lost patterns and drawings of gem cuts turn up ${30 * r}% more often.` },
+  hollow: { b: 'roam', c: 3, r: 3, m: 2, p: ['fuse'], i: 'wall', n: 'An ear for hollow walls', d: r => `Walled-up rooms are ${r > 1 ? 'much' : 'a good deal'} more common.` },
+  delver: { b: 'roam', c: 4, r: 1, k: 2, or: 'treasure', p: ['candle'], i: 'stairs', n: 'Deep diver', d: () => 'On the lower half of every mine, gems are 12% heavier. You run 10% faster.' },
+  treasure: { b: 'roam', c: 4, r: 2, k: 2, or: 'delver', p: ['papers'], i: 'key', n: 'Treasure hunter', d: () => 'Another 30% more coins, and one more iron-bound chest in every mine.' },
+  nose: { b: 'roam', c: 4, r: 3, m: 2, p: ['hollow', 'papers'], i: 'compass', n: 'A feeling about it', d: r => `The things that nobody sells are down there more often: ${4 * r} trips more in every hundred.` },
+  vault: { b: 'roam', c: 5, r: 2, k: 3, cap: 1, p: ['delver', 'treasure', 'nose'], i: 'vault', n: 'The sealed vault', d: () => 'Every mine has a walled-up room, and in it a great chest that nobody has touched: coins, two fine stones, and one very large one.' },
+  // ---------- gem cutting ----------
+  angle: { b: 'cut', c: 0, r: 1, m: 3, i: 'angle', n: 'True eye', d: r => `The angle counts as right from ${15 * r}% further away.` },
+  soft: { b: 'cut', c: 0, r: 2, m: 3, i: 'hand', n: 'Soft hands', d: r => `The green band on the wheel is ${8 * r}% wider.` },
+  crumbs: { b: 'cut', c: 1, r: 0, m: 2, p: ['angle'], i: 'crumbs', n: 'Save the crumbs', d: r => `${25 * r}% more small stones from the off-cuts.` },
+  wet: { b: 'cut', c: 1, r: 1, m: 2, p: ['angle', 'soft'], i: 'drop', n: 'Keep it wet', d: r => `Polishing a stone is ${30 * r}% quicker.` },
+  keep: { b: 'cut', c: 1, r: 2, m: 3, p: ['soft'], i: 'scale', n: 'Waste not', d: r => `Every stone keeps ${1.5 * r}% more of its weight.` },
+  frenzy: { b: 'cut', c: 2, r: 1, m: 3, act: 1, p: ['angle', 'wet'], i: 'bolt', n: 'Facet frenzy', d: r => `Cut three clean facets in a row, and for ${[0, 5, 8, 11][r]} seconds the wheel cuts three times as fast and cannot slip.`, how: 'It starts by itself.' },
+  light: { b: 'cut', c: 2, r: 2, m: 2, p: ['keep'], i: 'sun', n: 'Turn it to the light', d: r => `The colour of a stone comes out ${3 * r} points deeper.` },
+  round: { b: 'cut', c: 2, r: 3, m: 2, p: ['keep'], i: 'crack', n: 'Round the crack', d: r => `Cracks take ${30 * r}% less off the price of a cut stone.` },
+  heart: { b: 'cut', c: 3, r: 0, k: 2, act: 1, p: ['frenzy', 'crumbs'], i: 'book', n: 'By heart', d: () => 'When you have cut eight stones in a style, you can leave the wheel to finish the next one. It comes out at 80.', how: 'On the wheel.' },
+  spark: { b: 'cut', c: 3, r: 1, m: 2, p: ['frenzy'], i: 'spark', n: 'On a roll', d: r => `A clean facet during a frenzy adds ${r > 1 ? 'a second' : 'half a second'} to it.` },
+  fire: { b: 'cut', c: 3, r: 2, m: 3, p: ['light', 'round'], i: 'flame', n: 'The fire inside', d: r => `Stones that you cut at 90 or better are worth ${2 * r}% more.` },
+  spare: { b: 'cut', c: 4, r: 0, m: 2, p: ['heart', 'spark'], i: 'split', n: 'Two for one', d: r => `${8 * r} times in a hundred, there is a second rough stone left over, a third of the weight.` },
+  jewel: { b: 'cut', c: 4, r: 1, k: 2, or: 'boulder', p: ['fire', 'spark'], i: 'small', n: 'Small wonders', d: () => 'Stones that you cut to less than two carats are worth 12% more.' },
+  boulder: { b: 'cut', c: 4, r: 2, k: 2, or: 'jewel', p: ['fire'], i: 'gem', n: 'Big stones', d: () => 'Stones that you cut to four carats or more are worth 8% more.' },
+  sign: { b: 'cut', c: 5, r: 2, k: 3, cap: 1, p: ['jewel', 'boulder', 'spare'], i: 'star', n: 'Signature stone', d: () => 'The first stone you cut at 90 or better every day carries your mark, and is worth 20% more.' },
+  // ---------- metal ----------
+  dross: { b: 'fire', c: 0, r: 1, m: 3, i: 'sieve', n: 'Clean ore', d: r => `${12 * r}% less dirt in everything you melt.` },
+  pour: { b: 'fire', c: 0, r: 2, m: 3, i: 'pour', n: 'Steady stream', d: r => `The green band is ${12 * r}% wider when you pour.` },
+  patient: { b: 'fire', c: 1, r: 1, m: 2, p: ['dross'], i: 'thermo', n: 'A patient fire', d: r => `Overheating does ${25 * r}% less harm.` },
+  sweep: { b: 'fire', c: 1, r: 2, m: 2, p: ['pour'], i: 'broom', n: 'Sweep the floor', d: r => `Whatever you make uses ${6 * r}% less of the bar. You sweep up the filings.` },
+  finer: { b: 'fire', c: 1, r: 3, m: 2, p: ['pour'], i: 'dust', n: 'Finer dust', d: r => `The stone mill gives you ${15 * r}% more crushed stone.` },
+  white: { b: 'fire', c: 2, r: 1, k: 2, act: 1, p: ['patient'], i: 'flame', n: 'White heat', d: () => 'Once in every melt, blow the fire white. The metal melts in seconds, and it cannot overheat while you do it.', how: 'At the furnace: F, or the button.' },
+  bones: { b: 'fire', c: 2, r: 2, m: 3, p: ['sweep', 'patient'], i: 'bars', n: 'Good bones', d: r => `Every bar comes out ${2 * r} points better.` },
+  glitter: { b: 'fire', c: 2, r: 3, m: 3, p: ['finer'], i: 'spark', n: 'Glitter', d: r => `Pieces with crushed stone on them are worth ${2 * r}% more.` },
+  leave: { b: 'fire', c: 3, r: 0, k: 2, act: 1, p: ['white'], i: 'glass', n: 'Let it melt', d: () => 'You can leave a melt to look after itself. The bar comes out at 80.', how: 'At the furnace, once it is lit.' },
+  deepm: { b: 'fire', c: 3, r: 2, m: 2, p: ['bones'], i: 'moon', n: 'Old metals', d: r => `Pieces of moonsilver, embergold or nightsteel are worth ${3 * r}% more.` },
+  humble: { b: 'fire', c: 3, r: 3, m: 3, p: ['glitter', 'bones'], i: 'coins', n: 'Good plain silver', d: r => `Pieces that are mostly silver or copper are worth ${4 * r}% more.` },
+  purist: { b: 'fire', c: 4, r: 1, k: 2, or: 'mixer', p: ['leave', 'deepm'], i: 'ring', n: 'Purist', d: () => 'Pieces made of one metal, nine parts in ten or purer, are worth 6% more.' },
+  mixer: { b: 'fire', c: 4, r: 2, k: 2, or: 'purist', p: ['deepm', 'humble'], i: 'mix', n: 'Alloyist', d: () => 'Pieces made of mixed metals are worth 6% more.' },
+  star: { b: 'fire', c: 5, r: 2, k: 3, cap: 1, p: ['purist', 'mixer'], i: 'meteor', n: 'Star metal', d: () => 'One bar in eight cools with a star in it. It is flawless, and whatever you make from it is worth 15% more.' },
+  // ---------- goldsmithing ----------
+  even: { b: 'bench', c: 0, r: 1, m: 3, i: 'hammer', n: 'An even hand', d: r => `Mistakes at the bench count ${8 * r}% less.` },
+  cover: { b: 'bench', c: 0, r: 2, m: 3, i: 'file', n: 'Nothing missed', d: r => `Filing, engraving and polishing are done once you have covered ${[90, 87, 84, 80][r]}% of the piece, instead of 90%.` },
+  zone: { b: 'bench', c: 1, r: 0, m: 2, p: ['even'], i: 'pulse', n: 'In the zone', d: r => `After a step that you did at 85 or better, the next one goes ${20 * r}% quicker.` },
+  cool: { b: 'bench', c: 1, r: 1, m: 2, p: ['even'], i: 'torch', n: 'Cool head', d: r => `The green band is ${20 * r}% wider when you solder.` },
+  lines: { b: 'bench', c: 1, r: 2, m: 3, p: ['cover'], i: 'swirl', n: 'Deep lines', d: r => `Engraved pieces are worth ${2 * r}% more.` },
+  hot: { b: 'bench', c: 2, r: 0, k: 2, act: 1, p: ['zone', 'cool'], i: 'bolt', n: 'Hot hands', d: () => 'Once on every piece: ten seconds in which you work at three times the speed.', how: 'At the bench: G, or the button.' },
+  fiddly: { b: 'bench', c: 2, r: 2, m: 3, p: ['lines'], i: 'three', n: 'Fiddly work', d: r => `Pieces with three stones or more are worth ${2 * r}% more.` },
+  plain: { b: 'bench', c: 2, r: 3, m: 3, p: ['cover'], i: 'band', n: 'Less is more', d: r => `Pieces without any stones are worth ${4 * r}% more.` },
+  second: { b: 'bench', c: 3, r: 1, m: 2, p: ['cool', 'hot'], i: 'lens', n: 'A second look', d: r => `Before a piece is finished, your weakest step is put right by ${6 * r} points.` },
+  match: { b: 'bench', c: 3, r: 2, m: 2, p: ['fiddly'], i: 'pair', n: 'Matched stones', d: r => `When two stones or more on a piece are all of one kind and one cut, it is worth ${2 * r}% more.` },
+  corner: { b: 'bench', c: 3, r: 3, m: 2, p: ['plain'], i: 'snip', n: 'Cut corners', d: r => `Steps that you skip take ${20 * r}% less off the price.` },
+  slow: { b: 'bench', c: 4, r: 1, k: 2, or: 'line', p: ['second', 'match'], i: 'first', n: 'One at a time', d: () => 'The first piece you finish every day is worth 12% more.' },
+  line: { b: 'bench', c: 4, r: 2, k: 2, or: 'slow', p: ['match', 'corner'], i: 'line', n: 'Production line', d: () => 'A pattern that you have made five times goes 40% quicker at the bench, and is worth 4% more.' },
+  show: { b: 'bench', c: 4, r: 3, m: 2, p: ['match', 'corner'], i: 'crown', n: 'Showpieces', d: r => `Crowns, tiaras and regalia are worth ${3 * r}% more.` },
+  master: { b: 'bench', c: 5, r: 2, k: 3, cap: 1, p: ['slow', 'line', 'show'], i: 'star', n: 'Precious', d: () => 'Pieces judged 91 or better are worth 10% more, and earn you twice the renown.' },
+  // ---------- stall and shop ----------
+  hello: { b: 'sell', c: 0, r: 1, m: 3, i: 'smile', n: 'Good morning', d: r => `The first price a customer offers you is ${3 * r}% higher.` },
+  window: { b: 'sell', c: 0, r: 2, m: 3, i: 'shop', n: 'Dress the window', d: r => `Customers stop ${8 * r}% sooner while you are serving.` },
+  read: { b: 'sell', c: 1, r: 0, m: 2, p: ['hello'], i: 'eye', n: 'Read their face', d: r => r > 1 ? 'You can see the most that a customer will pay, to within a few crowns.' : 'You can see roughly how much a customer will pay.' },
+  again: { b: 'sell', c: 1, r: 1, m: 2, p: ['hello'], i: 'loop', n: 'One more try', d: r => `You can ask a customer for more ${r > 1 ? 'two more times' : 'one more time'} before they give up on you.` },
+  friend: { b: 'sell', c: 1, r: 2, m: 2, p: ['window'], i: 'folk', n: 'They told a friend', d: r => `${12 * r} times in a hundred, somebody else walks straight up after a sale, with 8% more to spend.` },
+  tongue: { b: 'sell', c: 2, r: 0, k: 2, act: 1, p: ['read', 'again'], i: 'speech', n: 'Silver tongue', d: () => 'Once a day, tell a customer what the piece is really worth. They pay 15% more than they ever meant to.', how: 'While you haggle.' },
+  worth: { b: 'sell', c: 2, r: 1, m: 3, p: ['again', 'friend'], i: 'coins', n: 'Worth every penny', d: r => `The most that a customer will pay is ${2 * r}% higher.` },
+  pip: { b: 'sell', c: 2, r: 3, m: 3, p: ['window'], i: 'boy', n: 'Teach the boy', d: r => `Pip gets ${2 * r}% better prices.` },
+  trend: { b: 'sell', c: 3, r: 1, k: 2, p: ['worth'], i: 'graph', n: 'Trendsetter', d: () => 'Sell three of one kind of thing in a day, and that kind is in fashion all the next day as well.' },
+  turn: { b: 'sell', c: 3, r: 2, m: 2, p: ['worth', 'friend'], i: 'door', n: 'No hard feelings', d: r => `When you ask for too much and they walk away, they come back ${r > 1 ? 'every time' : 'half of the time'}, and still take the last price they named.` },
+  feet: { b: 'sell', c: 3, r: 3, m: 2, p: ['pip'], i: 'boot', n: 'Quick feet', d: r => `Pip sells things ${12 * r}% more often.` },
+  coach: { b: 'sell', c: 4, r: 1, k: 2, or: 'pile', p: ['trend', 'turn'], i: 'coach', n: 'Carriage trade', d: () => 'Purses are 15% deeper, so dearer pieces find buyers. Customers take 20% longer to arrive.' },
+  pile: { b: 'sell', c: 4, r: 2, k: 2, or: 'coach', p: ['turn', 'feet'], i: 'pile', n: 'Pile it high', d: () => 'Customers come 40% sooner, to you and to Pip. They pay 3% less.' },
+  maker: { b: 'sell', c: 4, r: 3, m: 2, p: ['feet', 'turn'], i: 'pen', n: 'Remember the name', d: r => `Everything you sell in person earns ${15 * r}% more renown.` },
+  evening: { b: 'sell', c: 5, r: 2, k: 3, cap: 1, act: 1, p: ['coach', 'pile', 'maker'], i: 'lamp', n: 'Open evening', d: () => 'Once a week, light the lamps after closing time. Eight customers come, one straight after another, and each of them pays 8% more.', how: 'At your stall or shop, after it has closed.' },
+  // ---------- auctions ----------
+  home: { b: 'sale', c: 0, r: 1, m: 3, i: 'list', n: 'Do your homework', d: r => ['', 'You know what every lot is really worth.', 'You know what every lot is worth, and how many people in the room still want it.', 'You know what every lot is worth, who still wants it, and about where the last of them will stop.'][r] },
+  write: { b: 'sale', c: 0, r: 2, m: 3, i: 'pen', n: 'Write it up nicely', d: r => `People bid up to ${3 * r}% more for your own lots.` },
+  seat: { b: 'sale', c: 1, r: 0, m: 2, p: ['home'], i: 'chair', n: 'A good seat', d: r => `Bidding on everything that is not yours opens ${15 * r}% lower.` },
+  early: { b: 'sale', c: 1, r: 1, m: 2, p: ['home'], i: 'scroll', n: 'First look at the catalogue', d: r => `${one[r]} more ${r > 1 ? 'lots' : 'lot'} in every sale.` },
+  terms: { b: 'sale', c: 1, r: 2, m: 2, p: ['write'], i: 'part', n: 'House terms', d: r => `The house keeps ${r > 1 ? 'two crowns' : 'one crown'} in a hundred less of what your lots bring in.` },
+  poker: { b: 'sale', c: 2, r: 0, m: 2, p: ['seat'], i: 'card', n: 'Poker face', d: r => `A bold bid frightens off ${r > 1 ? 'half as many people again' : 'a quarter more people'}.` },
+  stare: { b: 'sale', c: 2, r: 1, k: 2, act: 1, p: ['early', 'seat'], i: 'eye', n: 'Cold stare', d: () => 'Once in every sale, look at whoever wants the lot most until they put their paddle down.', how: 'While you bid: G, or the button.' },
+  back: { b: 'sale', c: 2, r: 2, k: 2, act: 1, p: ['terms'], i: 'wink', n: 'A friend in the back row', d: () => 'Once in every sale, an old friend bids against the others for a lot of yours. It goes about a tenth higher.', how: 'While a lot of yours is up: G, or the button.' },
+  net: { b: 'sale', c: 2, r: 3, m: 2, p: ['terms'], i: 'shield', n: 'Never sent home', d: r => `When nobody buys a lot of yours, the house will take it for ${r > 1 ? 75 : 60}% of what it is worth.` },
+  extra: { b: 'sale', c: 3, r: 0, m: 2, p: ['poker', 'stare'], i: 'crumbs', n: 'Thrown in', d: r => `Every stone that you win comes with ${6 * r} small ones of the same kind.` },
+  claim: { b: 'sale', c: 3, r: 1, m: 2, p: ['stare', 'early'], i: 'gem', n: 'Make it yours', d: r => `Cut stones that you win are worth ${4 * r}% more once they are yours.` },
+  crowd: { b: 'sale', c: 3, r: 2, m: 2, p: ['back'], i: 'folk', n: 'A word in the right ear', d: r => `${one[r]} more ${r > 1 ? 'people want' : 'person wants'} each of your own lots.` },
+  taste: { b: 'sale', c: 4, r: 1, k: 2, or: 'fave', p: ['claim', 'extra'], i: 'lens', n: 'The collector', d: () => 'The house saves its rarer lots for you, and you pay 5% less for whatever you win.' },
+  fave: { b: 'sale', c: 4, r: 2, k: 2, or: 'taste', p: ['crowd'], i: 'gavel', n: 'House favourite', d: () => 'Two more lots of your own in every sale, and people bid up to 5% more for them.' },
+  fame: { b: 'sale', c: 4, r: 3, m: 2, p: ['net', 'crowd'], i: 'horn', n: 'Name in the catalogue', d: r => `Every lot of yours that sells earns ${r > 1 ? 'three times' : 'twice'} the renown.` },
+  grand: { b: 'sale', c: 5, r: 2, k: 3, cap: 1, p: ['taste', 'fave', 'fame'], i: 'star', n: 'The grand sale', d: () => 'Every seventh day is a grand sale: four more lots, everybody in the city in the room, and bids up to 15% higher for your own.' },
+  // ---------- people ----------
+  word: { b: 'folk', c: 0, r: 1, m: 3, i: 'horn', n: 'Word gets round', d: r => `Everything you sell earns ${8 * r}% more renown.` },
+  gift: { b: 'folk', c: 0, r: 2, m: 3, i: 'gift', n: 'A thoughtful present', d: r => `Presents count for ${8 * r}% more.` },
+  study: { b: 'folk', c: 1, r: 0, m: 3, p: ['word'], i: 'book', n: 'Quick study', d: r => `${4 * r}% more experience from everything you do.` },
+  board: { b: 'folk', c: 1, r: 1, m: 2, p: ['word'], i: 'list', n: 'Fill the board', d: r => `People bring you orders more often, and your board has room for ${r > 1 ? 'two' : 'one'} more.` },
+  owed: { b: 'folk', c: 1, r: 2, m: 2, p: ['gift'], i: 'shake', n: 'Favours returned', d: r => `A favour counts for ${40 * r}% more with whoever asked for it.` },
+  front: { b: 'folk', c: 2, r: 1, m: 3, p: ['board'], i: 'purse', n: 'Paid up front', d: r => `When you take an order, they give you ${4 * r}% of its price on the spot, on top of the rest.` },
+  other: { b: 'folk', c: 2, r: 2, m: 2, p: ['board', 'owed'], i: 'loop', n: 'Something else, perhaps', d: r => `${r > 1 ? 'Twice' : 'Once'} with every order, you can ask whether they would like something different.` },
+  house: { b: 'folk', c: 2, r: 3, k: 2, act: 1, p: ['owed'], i: 'house', n: 'Open house', d: () => 'Once a week, everybody you know comes round to your workshop, and likes you a little better for it.', how: 'In the ledger, under People.' },
+  wait: { b: 'folk', c: 3, r: 0, m: 2, p: ['study', 'front'], i: 'clock', n: 'They will wait', d: r => `You get ${2 * r} more days for every order.` },
+  better: { b: 'folk', c: 3, r: 1, m: 3, p: ['front'], i: 'star', n: 'Better than they asked', d: r => `When a piece is judged ten points better than an order asked for, they pay ${4 * r}% more.` },
+  trade: { b: 'folk', c: 3, r: 2, m: 2, p: ['other'], i: 'part', n: 'Old customers', d: r => `Tolliver, Ashe and the Guild ask you for ${3 * r}% less.` },
+  court: { b: 'folk', c: 4, r: 1, k: 2, or: 'common', p: ['better'], i: 'crown', n: 'Court jeweller', d: () => 'Orders ask for work five points better, and pay 20% more.' },
+  common: { b: 'folk', c: 4, r: 2, k: 2, or: 'court', p: ['better', 'trade'], i: 'heart', n: 'The people\u2019s goldsmith', d: () => 'Orders ask for work eight points plainer, pay 6% more, and earn twice the renown.' },
+  thanks: { b: 'folk', c: 4, r: 3, m: 2, p: ['house', 'trade'], i: 'letter', n: 'Thank-you notes', d: r => `Every order you hand over makes ${r > 1 ? 'four' : 'two'} of the people you know a little fonder of you.` },
+  known: { b: 'folk', c: 5, r: 2, k: 3, cap: 1, p: ['court', 'common', 'thanks'], i: 'crown', n: 'A household name', d: () => 'Once a week, somebody important sends for you. Their order pays 60% more than it would from anybody else.' },
+  // ---------- shared by two branches ----------
+  both1: { b: 'mine', with: 'roam', k: 2, i: 'chest', n: 'Something sparkling', d: () => 'Every chest and strongbox has one more stone in it.' },
+  both2: { b: 'roam', with: 'cut', k: 2, i: 'lens', n: 'A loupe on a string', d: () => 'Look at a gem in the rock, and you know its exact weight, how clear it is, and the best cut you have for it.' },
+  both3: { b: 'cut', with: 'fire', k: 2, i: 'pair', n: 'Matching tones', d: () => 'Pieces whose stones suit their metal, with 85 or better for harmony, are worth 4% more.' },
+  both4: { b: 'fire', with: 'bench', k: 2, i: 'bars', n: 'My own metal', d: () => 'Pieces made from a bar of 90 or better are worth 4% more.' },
+  both5: { b: 'bench', with: 'sell', k: 2, i: 'speech', n: 'Let me tell you how I made it', d: () => 'When you serve them yourself, customers will pay up to 5% more for a piece judged 85 or better.' },
+  both6: { b: 'sell', with: 'sale', k: 2, i: 'horn', n: 'As seen at Gaunt\u2019s', d: () => 'For two days after a lot of yours sells at auction, customers will pay up to 5% more.' },
+  both7: { b: 'sale', with: 'folk', k: 2, i: 'letter', n: 'Old money', d: () => 'The morning after a lot of yours sells at auction, somebody rich sends you an order.' },
+  both8: { b: 'folk', with: 'mine', k: 2, i: 'pick', n: 'Dug with my own hands', d: () => 'An order set with stones that you dug up yourself pays 8% more.' },
+};
+for (const id in SKILL) { const s = SKILL[id]; s.id = id; s.m ||= 1; s.k ||= 1; s.p ||= []; }
+export const inBranch = b => Object.values(SKILL).filter(s => s.b === b && !s.with), bridges = b => Object.values(SKILL).filter(s => s.with && (s.b === b || s.with === b));
+
+// ---------- what you have ----------
+export const sk = id => S?.sk?.[id] || 0;
+export const spent = b => { let n = 0; for (const id in S.sk) { const s = SKILL[id]; if (s && (!b || s.b === b && !s.with)) n += S.sk[id] * s.k; } return n; };
+export const need = l => 95 + 36 * l; // experience from level l to the next one
+const upTo = l => (l - 1) * (95 + 18 * l); // and from the start to level l
+export const levelOf = x => Math.max(1, Math.floor((-77 + Math.sqrt(77 * 77 + 72 * (95 + (x || 0)))) / 36 + 1e-9)); // upTo(l) <= x, solved for l
+export const level = () => levelOf(S.xp), into = () => { const l = level(); return { l, x: Math.round(S.xp - upTo(l)), n: need(l), f: (S.xp - upTo(l)) / need(l) }; };
+export const pointsAt = (l, rank = 0) => l - 1 + Math.floor(l / 5) + rank; // one for each level, one more for every fifth, and one for each rank in the Guild
+export const points = () => Math.max(0, pointsAt(level(), S.rank || 0) - spent());
+// Why something cannot be learned yet, in words, or '' if it can.
+export function lockOf(id) {
+  const s = SKILL[id], r = sk(id); if (r >= s.m) return 'You know all of it';
+  if (s.with) { const L = [s.b, s.with].filter(b => spent(b) < LINK); if (L.length) return `Needs ${LINK} points in ${L.map(b => BRANCH[b].n).join(' and in ')}`; }
+  else { const g = GATE[s.c]; if (spent(s.b) < g) return `Needs ${g} points in ${BRANCH[s.b].n}. You have ${spent(s.b)}`; if (s.p.length && !s.p.some(sk)) return `Needs ${s.p.map(p => SKILL[p].n).join(' or ')} first`; }
+  if (s.or && sk(s.or)) return `You chose ${SKILL[s.or].n} instead`;
+  return points() < s.k ? s.k > 1 ? `Costs ${s.k} points` : 'You have no points to spend' : '';
+}
+export const canLearn = id => !lockOf(id), open = id => { const s = SKILL[id]; return sk(id) < s.m && !(s.or && sk(s.or)) && (s.with ? spent(s.b) >= LINK && spent(s.with) >= LINK : spent(s.b) >= GATE[s.c] && (!s.p.length || s.p.some(sk))); };
+export function learn(id) { if (lockOf(id)) return false; S.sk[id] = sk(id) + 1; changed('skill'); return true; }
+export const respecCost = () => S.skd.free ? 0 : 60 * level(), respec = () => { if (!pay(respecCost())) return false; S.skd.free = 0; S.sk = {}; changed('skill'); return true; };
+
+// ---------- experience ----------
+let up = null; export const onLevel = f => { up = f; };
+export function gain(n) { if (!S || !(n > 0)) return 0; const a = level(), q = n * (1 + .04 * sk('study')); S.xp += q; const b = level(); up?.(q, a, b); return q; }
+export const XP = {
+  ore: l => .55 * (1 + .2 * l), gem: (t, ct) => 5 + 2 * t + Math.min(8, ct), find: (k, l) => ({ box: 18, iron: 30, cache: 80, vault: 80, coffer: 60, camp: 24, geode: 20, shrine: 10, cart: 12, floor: 12 }[k] || 3) * (1 + .15 * l),
+  melt: q => 20 + 25 * q, cut: (q, t) => 24 + 32 * q + 5 * t, make: (d, q) => (28 + 8 * Math.sqrt(DESIGNS[d].base)) * (.4 + q), sold: v => 6 * Math.log2(1 + Math.max(0, v) / 20),
+  newDesign: 40, page: 60, newCut: 25, order: 35, lot: 12, favour: 45, rank: 160, friend: 30,
+};
+// Games that were begun before there were levels: what you have done already counts, all of it.
+export function catchUp(old) { const t = S.stat, f = Object.values(S.folk || {}).reduce((a, q) => a + (q.lv || 0), 0), m = (S.played || 0) / 60, deeds = t.melted * 30 + t.cut * 40 + t.made * 85 + t.sold * 22 + t.mined / 9 + Object.keys(S.book || {}).length * 70 + (S.rank || 0) * XP.rank + f * XP.friend + Object.values(S.sq || {}).filter(q => q === 'done').length * XP.favour; return old ? Math.round(Math.max(deeds, 24 * m + .008 * m * m)) : 0; }
+
+// ---------- what a finished piece or a cut stone gains from the hands that made it. Baked in, so that starting the tree again takes nothing away from it ----------
+// it: the piece. o: {bar: its bar, n: how many of this pattern you have made, first: the first one today}. Returns [[why, share], ...]
+export function pieceGains(it, o = {}) {
+  const D = DESIGNS[it.design], L = [], add = (id, k) => { if (k > 0) L.push([SKILL[id].n, k]); }, g = it.gems || [], f = it.comp, big = Math.max(...Object.values(f)), sum = Object.values(f).reduce((a, b) => a + b, 0) || 1;
+  if (it.pat && !it.skip?.includes('engrave')) add('lines', .02 * sk('lines')); if (g.length > 2) add('fiddly', .02 * sk('fiddly')); if (!g.length) add('plain', .04 * sk('plain')); if (g.length > 1 && g.every(q => q.gem === g[0].gem && q.cut === g[0].cut)) add('match', .02 * sk('match'));
+  if (['Crown', 'Tiara', 'Regalia'].includes(D.kind)) add('show', .03 * sk('show')); if (it.inl) add('glitter', .02 * sk('glitter')); if (((f.ms || 0) + (f.eg || 0) + (f.dk || 0)) / sum >= .5) add('deepm', .03 * sk('deepm')); if (((f.ag || 0) + (f.cu || 0)) / sum >= .5) add('humble', .04 * sk('humble')); if (big / sum >= .9) add('purist', .06 * sk('purist')); else add('mixer', .06 * sk('mixer'));
+  if (o.first) add('slow', .12 * sk('slow')); if ((o.n || 0) >= 5) add('line', .04 * sk('line')); if (o.bar?.star) add('star', .15); if ((o.bar?.q || 0) >= .895) add('both4', .04 * sk('both4')); if (o.harmony >= .845) add('both3', .04 * sk('both3')); if (it.q >= .905) add('master', .1 * sk('master')); return L;
+}
+export const stoneGains = (s, o = {}) => { const L = [], add = (id, k) => { if (k > 0) L.push([SKILL[id].n, k]); }; if (s.quality >= .895) add('fire', .02 * sk('fire')); if (s.ct < 2) add('jewel', .12 * sk('jewel')); if (s.ct >= 4) add('boulder', .08 * sk('boulder')); if (s.cr && sk('round')) add('round', Math.pow(.86, -s.cr * .3 * sk('round')) - 1); if (o.first && s.quality >= .895) add('sign', .2 * sk('sign')); return L; };
+export const total = L => 1 + L.reduce((a, q) => a + q[1], 0), bake = (x, L) => { const k = Math.round(total(L) * 1000) / 1000; if (k > 1) x.b = k; else delete x.b; return x; };
+// Things that can be done once a day or once a week.
+export const ready = (k, days = 1) => S.day - (S.skd[k] ?? -99) >= days, used = k => { S.skd[k] = S.day; };
