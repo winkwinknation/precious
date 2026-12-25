@@ -98,7 +98,7 @@ void main(){vec2 u=v;
   float k=fogH;float hy=rd.y*k;float I=fogD*exp(-(cam.y-fogBase)*k)*(abs(hy)>1e-4?(1.-exp(-hy*L))/hy:L);
   float f=1.-exp(-I);float s=pow(max(dot(rd,sunDir),0.),6.);c=mix(c,mix(fogCol,fogSun,s),f);}
  if(rayI>0.)c+=texture2D(tR,v).rgb*rayI;
- gl_FragColor=vec4(max(c,0.),1.);}`,
+ if(!(c.r+c.g+c.b<1e5))c=vec3(0.); /* one broken dot must never glow across the picture */ gl_FragColor=vec4(clamp(c,0.,400.),1.);}`,
   { tC: U(null), tD: U(null), tA: U(null), tR: U(null), iVP: U(new THREE.Matrix4()), cam: U(V3()), fogCol: U(new THREE.Color()), fogSun: U(new THREE.Color()), sunDir: U(V3(0, 1, 0)), fogD: U(0), fogH: U(.02), fogBase: U(0), aoOn: U(1), rayI: U(0), time: U(0), haze: U(new THREE.Vector4(.5, .5, .2, .2)), hazeA: U(0) });
 const dofMat = fsMat(/*glsl*/`
 uniform sampler2D tC,tD;uniform vec2 px;uniform float near,far,focus,ap,maxB;
