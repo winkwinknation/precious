@@ -218,6 +218,8 @@ function briolette() { // a drop with no top and no bottom, all covered in littl
   const row = (L, side, s0, y0, s1, y1, name) => { const f = L.map(([a, x, z]) => { const d = (x - cx) * Math.cos(a) + z * Math.sin(a); return F(a, Math.atan((y1 - y0) / (d * (s0 - s1))) / D, side, [cx + (x - cx) * s0, side * y0, z * s0]); }); return { name, ang: Math.round(f.reduce((q, k) => q + k.ang, 0) / f.length * 10) / 10, side, f }; }, half = (side, n) => [row(A, side, 1, .035, .72, .3, `${n}, skirt`), row(B, side, .76, .29, .4, .48, `${n}, belt`), row(A, side, .42, .475, 0, .56, `${n}, cap`)];
   return prune([...half(-1, 'Underside'), { name: 'Girdle', ang: 90, side: 1, girdle: true, f: A.map(([a, x, z]) => F(a, 90, 1, [x, 0, z])) }, ...half(1, 'Top')]);
 }
+function rosewindow() { const at = a => [a, Math.cos(a), Math.sin(a)]; return fancy(ring(12, 0, at), ring(24, .5, at), { H: .82, A: .52, tab: .34, culet: .07, g: .04 }); }
+function firstcut() { const at = a => [a, Math.cos(a), Math.sin(a)]; return fancy(ring(7, 0, at), ring(14, .5, at), { H: .84, A: .5, tab: .5, cx: .1, culet: .08, g: .04 }); }
 function sunwheel() { const at = a => [a, Math.cos(a), Math.sin(a)]; return fancy(ring(9, 0, at), ring(18, .5, at), { H: .8, A: .56, tab: .4, culet: .1, g: .04, star: .5 }); }
 // mult: what a finished carat is worth in this cut. A cut that wastes a lot has to earn more for each carat. The numbers are set so that each cut is the best choice for some stones (testcuts.js).
 export const CUTS = {
@@ -258,6 +260,9 @@ export const CUTS = {
   shield: { name: 'Shield', mult: 2.88, tiers: shield, cost: 0, found: [1, 2, 3], gems: ['ruby', 'spinel', 'nightglass'], like: ['rich', 'big'], blurb: 'It looks like something off a coat of arms. The drawing was signed by a miner.' },
   briolette: { name: 'Briolette', mult: 1.36, tiers: briolette, cost: 0, found: [2, 3, 4], gems: ['aquamarine', 'diamond', 'ametrine', 'moonstone'], like: ['flaw'], blurb: 'A drop with no top and no bottom, covered all over in little triangles. Somebody took the only drawing of it down a mine, and did not come back up.' },
   sunwheel: { name: 'Sunwheel', mult: 2.55, tiers: sunwheel, cost: 0, found: [4, 5, 6], gems: ['cinderheart', 'dawnstone', 'caldmerite', 'whalefire'], like: ['big'], blurb: 'Nine rays. Everybody knows that nine cannot be done, and here it is, drawn on the back of a bill for candles.' },
+  ledger: { name: 'Ledger cut', mult: 1.84, tiers: () => terrace(ngon(12, 1), [[1, -.045], [.76, -.36], [.5, -.6], [0, -.88]], [[1, .045], [.84, .2], [.68, .29]]), cost: 0, hall: 'count', gems: ['iolite', 'zircon', 'spessartine', 'euclase'], like: ['clear', 'small'], blurb: 'Twelve sides, in rows, one under the other, and every row comes out. Somebody checked it.' },
+  rosewindow: { name: 'Rose window', mult: 2.49, tiers: rosewindow, cost: 0, hall: 'choir', gems: ['kunzite', 'morganite', 'rimefire', 'moonstone', 'stillwater'], like: ['pale'], blurb: 'Twelve petals round one small light. It was made to be looked at from a long way down.' },
+  firstcut: { name: 'The First Cut', mult: 2.43, tiers: firstcut, cost: 0, hall: 'forge', gems: ['painite', 'heartstone', 'worldseed', 'blackdiamond', 'musgravite'], like: ['flaw', 'big'], blurb: 'Seven rays, and all of them lean a little to the same side. It is how you know that a person did it.' },
 };
 const cutCache = {};
 export function cutPlanes(cut) { return cutCache[cut] ||= CUTS[cut].tiers().flatMap(t => t.f.map(f => ({ ...planeOf(f), f: 0 }))); }

@@ -129,14 +129,14 @@ export const say = (b, v) => STAT[b].t(pc(v)), pct = pc;
 
 // ---------- what you have on ----------
 export const worn = () => S.worn ||= {}, onYou = it => Object.keys(SLOT).find(s => worn()[s]?.it === it) || '';
-export const settled = q => S.day > q.d || q.it?.en && sk('attune'); // a new piece works at half strength until you have slept with it on, so there is no point in changing for every job
+export const settled = q => S.day > q.d || q.it?.en && sk('attune') || !!hooks.heir?.('lastc'); // a new piece works at half strength until you have slept with it on, so there is no point in changing for every job
 export function suites() { // matching sets: three or more of one metal, or three or more with the same stone
   const M = {}, G = {}; for (const s in worn()) { const it = S.worn[s]?.it; if (!it) continue; const [m, f] = mixOf(it).sort((a, b) => b[1] - a[1])[0] || []; if (f >= .5) M[m] = (M[m] || 0) + 1; for (const g of new Set((it.gems || []).map(q => q.gem))) G[g] = (G[g] || 0) + 1; }
   return { M, G, km: m => 1 + .08 * Math.min(6, Math.max(0, (M[m] || 0) - 2)), kg: g => 1 + .06 * Math.min(6, Math.max(0, (G[g] || 0) - 2)) };
 }
 let memo = null, at = 0; onChange(() => { memo = null; });
 export function sums() { // everything together, before the hour of the day: { bonus: hundredths }
-  if (memo && at === S.day) return memo; at = S.day; const T = {}, st = suites(); for (const s in SLOT) { const q = worn()[s]; if (!q?.it) continue; const k = settled(q) ? 1 : up(.5); for (const p of doing(q.it)) if (STAT[p.b]) T[p.b] = (T[p.b] || 0) + p.v * k * up(p.m ? st.km(p.m) : p.g ? st.kg(p.g) : 1); }
+  if (memo && at === S.day) return memo; at = S.day; const T = {}, st = suites(); for (const s in SLOT) { const q = worn()[s]; if (!q?.it) continue; const k = (settled(q) ? 1 : up(.5)) * (hooks.heir?.('lastc') ? up(1.05) : 1); for (const p of doing(q.it)) if (STAT[p.b]) T[p.b] = (T[p.b] || 0) + p.v * k * up(p.m ? st.km(p.m) : p.g ? st.kg(p.g) : 1); }
   for (const c of [S.tea, S.tea2]) if (c?.d === S.day && STAT[c.b]) T[c.b] = (T[c.b] || 0) + c.v; /* a cup of something from the garden (herbs.js) */ for (const [b, v] of hooks.city()) if (STAT[b]) T[b] = (T[b] || 0) + v; /* supper, books, the museum and the council (townlife.js) */ const e = T.echo ? soft('echo', T.echo) / 100 : 0, R = {}; for (const b in T) R[b] = soft(b, T[b] * (b === 'echo' || b === 'night' ? 1 : up(1 + e))); R.raw = T; return memo = R;
 }
 export const dark = () => S.hour >= 20 || S.hour < 6 || S.hour >= 26;
@@ -146,14 +146,14 @@ bonus.of = b => get(b);
 export const fightLine = () => Object.keys(STAT).filter(b => STAT[b].w === 'fight' && get(b) > .004).map(b => say(b, get(b) * 100).replace(/^You /, 'you ').replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())).join('; ');
 
 export function put(it, s) { // from your shelves on to you. Returns what was there before
-  const i = S.items.indexOf(it); if (i < 0 || !fitsIn(it.design, s)) return null; const was = worn()[s]?.it || null; S.items.splice(i, 1); if (was) S.items.push(was); if (s === 'weapon' && ARMS[it.design]?.w?.two) off('shield'); if (s === 'shield' && ARMS[worn().weapon?.it?.design]?.w?.two) off('weapon'); S.worn[s] = { it, d: S.day }; S.seen.worn = 1; changed('wear'); changed('stock'); return was;
+  const h = it.heir, i = h ? 0 : S.items.indexOf(it); if (i < 0 || !fitsIn(it.design, s)) return null; const was = worn()[s]?.it || null; if (!h) S.items.splice(i, 1); if (was && !was.heir) S.items.push(was); /* heirlooms are never on the shelf, so nothing can be done with them but wearing them (heirs.js) */ if (s === 'weapon' && ARMS[it.design]?.w?.two) off('shield'); if (s === 'shield' && ARMS[worn().weapon?.it?.design]?.w?.two) off('weapon'); S.worn[s] = { it, d: S.day }; S.seen.worn = 1; changed('wear'); changed('stock'); return was;
 }
-export function off(s) { const q = worn()[s]; if (!q?.it) return null; S.items.push(q.it); delete S.worn[s]; changed('wear'); changed('stock'); return q.it; }
+export function off(s) { const q = worn()[s]; if (!q?.it) return null; if (!q.it.heir) S.items.push(q.it); delete S.worn[s]; changed('wear'); changed('stock'); return q.it; }
 // ---------- arms: what they are worth in a fight ----------
 const on = s => { const q = worn()[s]?.it; return q && isArms(q.design) ? q : null; };
 // How hard you hit, how much less you are hurt, and how much of it all you have to carry. half: a piece that you put on today
 export function fighting() {
-  const w = on('weapon'), sh = on('shield'), L = ASLOTS.slice(1).map(on).filter(Boolean), W = w ? ARMS[w.design].w : null, own = i => i.by ? 0 : 1, plate = L.reduce((a, i) => a + plateOf(i) * (1 + .05 * sk('pad') * own(i)), 0), wt = [w, ...L].filter(Boolean).reduce((a, i) => a + weightOf(i), 0) * (1 - .12 * sk('light'));
+  const w = on('weapon'), sh = on('shield'), L = ASLOTS.slice(1).map(on).filter(Boolean), W = w ? ARMS[w.design].w : null, own = i => i.by ? 0 : 1, plate = L.reduce((a, i) => a + plateOf(i) * (1 + .05 * sk('pad') * own(i)), 0), wt = [w, ...L].filter(Boolean).reduce((a, i) => a + weightOf(i), 0) * (1 - .12 * sk('airy'));
   return { w, W, blow: w ? blowOf(w) * (1 + .04 * sk('hone') * own(w)) : 0, plate, less: lessHurt(plate), wt, block: sh ? ARMS[sh.design].block || .5 : 0, sh, body: on('body') };
 }
 // The same in words, for one piece: [[what, how much], ...]

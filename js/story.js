@@ -68,14 +68,15 @@ export const QUEST = {
   cutheart: { t: 'The Heart of Caldmere', s: () => S.up.wheel ? 'Cut the stone at your wheel. There will not be another one.' : 'It is too hard for a copper wheel. Corwin sells a diamond-dust wheel that will cut it.', at: () => S.up.wheel ? 'home' : 'corwin', when: () => S.stones.some(x => x.heart) || S.items.some(i => i.gems?.some(x => x.heart)), next: 'crown' },
   crown: { t: 'The heaviest thing', s: 'Make a crown with the Heart in it. You will need 130 grams of gold or platinum in one bar, and five stones in all.', at: 'home', when: () => S.items.some(isCrown), next: 'choice' },
   choice: { t: 'An empty throne', s: 'Decide who gets the crown: Princess Linnet in the palace garden, Regent Voss on the palace steps, or Tamsin Reeve for the Commons.', at: 'linnet', when: () => f().end, next: 'free' },
-  free: { ch: 'After', t: 'Your name in Caldmere', s: 'There is always another stone. Work, trade, and fill that vault.' },
+  free: { ch: 'After', t: () => after.f()?.t || 'Your name in Caldmere', s: () => after.f()?.s || 'There is always another stone. Work, trade, and fill that vault.', at: () => after.f()?.at },
 };
+export const after = { f: () => null }; // what there is to do when the crown has been given away (halls.js)
 export const isCrown = i => i.design === 'crown' && i.gems?.some(x => x.heart);
 const JOSSE = { story: 'josse', who: 'Josse Bellwether', design: 'band', metal: 'silver', gem: null, q: 0, pay: 45 };
 const PERPETUA = { story: 'perpetua', who: 'Dame Perpetua Lisle', design: 'teardrop', metal: 'yellow gold', gem: 'amethyst', q: .45, pay: 320 };
 const learnCut = c => { if (S.cuts.includes(c)) return; S.cuts.push(c); toast(`You have learned a new cut: ${CUTS[c].name}.`, 'good', 7000); changed('stock'); };
 const pageDone = () => { if (pagesFound().length < 5 || S.cuts.includes('star')) return check(); G.note('The backs of the pages', ['You lay all five pages out in order, and one of them is face down.', 'There is half a line drawn on the back of it. There is part of a line on the back of every one. You push the torn edges together and they make a drawing: a stone from above, six long rays under a small table, with every angle written in.', 'At the bottom, in the same small hand: for the twentieth, if anyone ever finds it.'], () => { learnCut('star'); check(); }, 'Learn the cut'); };
-export const goal = () => { const q = QUEST[S.q.id] || QUEST.free, g = v => typeof v === 'function' ? v() : v; const at = g(q.at), away = CAST[at] && !outNow(at); return { t: q.t, s: g(q.s) + (away ? ` ${CAST[at].n} has gone home, and will be back at ${opens(at)}.` : ''), at }; };
+export const goal = () => { const q = QUEST[S.q.id] || QUEST.free, g = v => typeof v === 'function' ? v() : v; const at = g(q.at), away = CAST[at] && !outNow(at); return { t: g(q.t), s: g(q.s) + (away ? ` ${CAST[at].n} has gone home, and will be back at ${opens(at)}.` : ''), at }; };
 export function check() { const q = QUEST[S.q.id]; if (!q || !q.when || !q.when()) return false; go(q.next); return true; }
 export function go(id) { S.q.done.push(S.q.id); S.q.id = id; const q = QUEST[id]; sfx('quest'); if (id === 'sell3') f().sold0 = S.stat.sold; if (q.ch) G.chapter(q.ch); else toast(q.t, 'good', 5000); if (id === 'crown' && !S.designs.includes('crown')) S.designs.push('crown'); changed('quest'); G.save(); }
 export const chapters = () => Object.entries(QUEST).filter(([, q]) => q.ch).map(([id, q]) => ({ id, n: q.ch }));
