@@ -165,10 +165,12 @@ export const look = {
 };
 export function resetLook(o = {}) { Object.assign(look, { exposure: 1, bloom: .06, vig: .5, sat: 1.05, ao: 1, aoRad: .8, dof: 0, focus: 5, dofMax: 14, fogD: 0, rays: 0, haze: 0 }); look.tint.set(1, 1, 1); Object.assign(look, o); }
 export const view = { scene: null, camera: null };
-const _m = new THREE.Matrix4(), _v = V3();
+const _m = new THREE.Matrix4(), _v = V3(); let shN = 0, shS = null;
 export function renderFrame(time) {
   const { scene, camera } = view; if (!scene) return; uTime.value = time;
   if (camera.aspect !== W / H) { camera.aspect = W / H; camera.updateProjectionMatrix(); }
+  // a small chip draws the shadows afresh every other picture; nobody can tell
+  if (quality.id === 'phone' || quality.level === 'low') { renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = shS !== scene || ++shN % 2 === 0; shS = scene; } else renderer.shadowMap.autoUpdate = true;
   renderer.info.reset();
   renderer.setRenderTarget(RT.main); renderer.render(scene, camera);
   const D = RT.main.depthTexture, C = RT.main.texture;

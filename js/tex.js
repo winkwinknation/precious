@@ -79,6 +79,48 @@ export function maps(name) {
   renderer.setRenderTarget(null);
   return cache[name] = { map: C.texture, normalMap: N.texture, orm: R.texture, T: d.T };
 }
+// ---------- out of doors ----------
+// Four sheets of soft noise in one small picture, for weather: big patches, middling ones, small ones, streaks.
+let NZ = null; const noise = () => { if (NZ) return NZ; const s = 256, rt = new THREE.WebGLRenderTarget(s, s, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping }), m = fsMat(LIB + 'varying vec2 v;void main(){vec2 u=v;gl_FragColor=vec4(tf(u,vec2(4.)),tf(u+.37,vec2(7.)),tf(u+.71,vec2(15.)),tf(u+.13,vec2(9.,30.)));}'.replace('varying vec2 v;', ''), {}); fsPass(m, rt); m.dispose(); renderer.setRenderTarget(null); return NZ = rt.texture; };
+export const WET = { value: .42 }; // how much water stands in the hollows of the street
+const KIND = { cobble: 'ground', flag: 'ground', soil: 'ground', grass: 'ground', roof: 'roof', slate: 'roof', plaster: 'coat', plaster2: 'coat', wood: 'wood', oak: 'wood', beam: 'wood', door: 'wood' };
+const OUT = {
+  head: 'uniform sampler2D uN;uniform float uWet;varying vec3 vWP,vWN;float gPud=0.;float yard(vec3 p){return p.z<-112.?13.:p.z<-30.?6.:p.z>61.8?-1.5:p.x<-62.?smoothstep(-62.,-112.,p.x)*5.:0.;}\n',
+  // grime under the eaves and sills, splashes and moss at the foot
+  wall: `vec2 q=vec2(vWP.x+vWP.z,vWP.y);vec4 a=texture2D(uN,q*.055),e=texture2D(uN,q*.31+.3);float st=texture2D(uN,vec2(q.x*.42,q.y*.05)).a;float h=vWP.y-yard(vWP),ft=1.-smoothstep(0.,.5+1.3*a.g,h);
+   float k=1.-.3*smoothstep(.48,.74,st)*(.4+.6*e.r);k*=.87+.28*a.r;diffuseColor.rgb*=k;diffuseColor.rgb*=mix(vec3(1.),vec3(.6,.57,.48),ft*.75);float mo=smoothstep(.5,.68,e.g+ft*.16-.07+max(vWN.y,0.)*.12)*(ft*.8+max(vWN.y,0.)*.6);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.05,.066,.02)+diffuseColor.rgb*vec3(.3,.42,.16),clamp(mo,0.,1.)*.6);`,
+  // plaster that has come away and shows what the wall is made of
+  coat: `{float w=.5*a.a+.3*e.b+.32*texture2D(uN,q*.13+.6).g;float th=.80-.24*(1.-smoothstep(0.,2.4,h))-.03;float m=smoothstep(th,th+.012,w);float lip=smoothstep(th-.022,th,w)*(1.-m);diffuseColor.rgb*=1.-.4*lip;if(m>0.){vec3 bk=texture2D(uB,vMapUv*1.3).rgb;diffuseColor.rgb=mix(diffuseColor.rgb,bk*(.55+.75*smoothstep(th+.012,th+.07,w)),m);}gPud=m;}`,
+  wood: `vec2 q=vec2(vWP.x+vWP.z,vWP.y);vec4 a=texture2D(uN,q*.21);float h=vWP.y-yard(vWP),ft=1.-smoothstep(0.,.35+.5*a.g,h);diffuseColor.rgb*=.76+.46*a.r;float L=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(L)*vec3(1.1,1.04,.96),.35*a.b);diffuseColor.rgb*=1.-.4*ft;`,
+  // old paint: bare wood where hands, boots and rain have been
+  paint: `vec2 q=vec2(vWP.x+vWP.z,vWP.y);vec4 a=texture2D(uN,q*.21),e=texture2D(uN,vec2(q.x*1.9,q.y*.55));float h=vWP.y-yard(vWP),ft=1.-smoothstep(0.,.5,h);diffuseColor.rgb*=.8+.4*a.r;float L=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(L)+.02,.22*a.b);float w=.5*e.a+.5*e.b+.1*ft;float m=smoothstep(.635,.655,w);diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.35*ft),vec3(.2,.145,.095)*(.6+.8*a.g),m*.85);`,
+  // carved stone: washed by the rain, dark in the streaks and a little green on top
+  stone: `vec2 q=vec2(vWP.x+vWP.z,vWP.y);vec4 a=texture2D(uN,q*.055),e=texture2D(uN,q*.31+.3);float st=texture2D(uN,vec2(q.x*.42,q.y*.05)).a;float h=vWP.y-yard(vWP),ft=1.-smoothstep(0.,.4+.7*a.g,h);diffuseColor.rgb*=(1.-.2*smoothstep(.5,.75,st)*(.5+.5*e.r))*(.88+.22*a.r);diffuseColor.rgb*=mix(vec3(1.),vec3(.7,.67,.58),ft*.7);float mo=smoothstep(.56,.72,e.g+ft*.1)*(ft*.5+max(vWN.y,0.)*.35);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.06,.075,.025)+diffuseColor.rgb*.3,clamp(mo,0.,1.)*.6);`,
+  // copper that has stood in the rain for a hundred years
+  verdi: `vec2 q=vec2(vWP.x+vWP.z,vWP.y);vec4 a=texture2D(uN,q*.09),e=texture2D(uN,q*.4+.2);float st=texture2D(uN,vec2(q.x*.5,q.y*.05)).a,L=clamp(dot(texture2D(map,vMapUv).rgb,vec3(.3,.6,.1))*2.2,.5,1.5);vec3 g=mix(vec3(.1,.2,.17),vec3(.22,.335,.28),a.r);g=mix(g,vec3(.09,.075,.05),smoothstep(.56,.76,st)*.55);g=mix(g,vec3(.32,.5,.43),smoothstep(.6,.75,e.g)*.4);diffuseColor.rgb=g*(.75+.25*L)*vColor;`,
+  roof: `vec4 a=texture2D(uN,vWP.xz*.05+vWP.y*.03),e=texture2D(uN,vWP.xz*.23+vWP.y*.11);diffuseColor.rgb*=.66+.62*a.r;diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.6,.6),smoothstep(.5,.7,a.g)*.6);float li=smoothstep(.56,.7,e.g+.1*a.b-.03);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.15,.075),li*.42);float mo=smoothstep(.58,.72,e.r*.6+a.a*.45);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.06,.018),mo*.5);`,
+  // trodden dirt, tracks of straw colour, and water in the hollows
+  ground: `vec2 q=vWP.xz;vec4 a=texture2D(uN,q*.021),e=texture2D(uN,q*.093+.4);float cav=1.-texture2D(roughnessMap,vRoughnessMapUv).r;diffuseColor.rgb*=.72+.52*a.r;diffuseColor.rgb*=mix(vec3(1.),vec3(1.1,.98,.8),smoothstep(.4,.7,e.r));float di=smoothstep(.48,.66,e.b*.5+a.g*.55);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.066,.043),di*(.22+.6*cav));float mo=smoothstep(.55,.7,e.g*.7+a.b*.35)*(.15+.85*cav);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.05,.064,.02),mo*.55);
+   float wa=smoothstep(.60,.66,a.g*.62+e.a*.42);gPud=wa*uWet*step(.9,vWN.y);diffuseColor.rgb*=1.-.55*smoothstep(.54,.62,a.g*.62+e.a*.42)*uWet;`,
+};
+// What rain, feet and years do to a wall, a roof or a street. Works from where things stand in the world, so no two yards are alike.
+function outside(m, name, as) {
+  const k = as || KIND[name] || 'wall', was = m.onBeforeCompile, key = m.customProgramCacheKey(), low = light(); m.onBeforeCompile = s => { was?.call(m, s); s.uniforms.uN = { value: noise() }; s.uniforms.uWet = WET; if (k === 'coat') s.uniforms.uB = { value: maps(name === 'plaster2' ? 'brick' : 'rubble').map };
+    s.vertexShader = 'varying vec3 vWP,vWN;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;vWN=normalize(mat3(modelMatrix)*normal);');
+    let c = k === 'coat' ? OUT.wall + OUT.coat : OUT[k], f = OUT.head + (k === 'coat' ? 'uniform sampler2D uB;\n' : '') + s.fragmentShader; f = f.replace('#include <color_fragment>', `#include <color_fragment>\n{${c}}`);
+    if (k === 'ground' && !low) f = f.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.045,gPud);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,gPud*.97));');
+    s.fragmentShader = f; }; m.customProgramCacheKey = () => key + 'out' + k + low; return m;
+}
+// Carved limestone. Its grain is taken from where it stands, so nothing turned, bent or curved is ever smeared
+let LIME = null; export function limestone() {
+  if (LIME) return LIME; const low = light(), m = LIME = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .86, vertexColors: true }); m.onBeforeCompile = s => { s.uniforms.uN = { value: noise() }; s.uniforms.uWet = WET; s.vertexShader = 'varying vec3 vWP,vWN;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;vWN=normalize(mat3(modelMatrix)*normal);');
+    s.fragmentShader = OUT.head + 'vec3 gBu=vec3(0.);float gPi=0.;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+{vec3 an=abs(vWN),X=dFdx(vWP),Y=dFdy(vWP);int ax=an.y>.62?1:an.x>an.z?0:2;vec2 w=ax==1?vWP.xz:ax==0?vWP.zy:vWP.xy,wx=ax==1?X.xz:ax==0?X.zy:X.xy,wy=ax==1?Y.xz:ax==0?Y.zy:Y.xy;
+ #define NG(p,k) textureGrad(uN,(p)*k,wx*k,wy*k)
+ vec4 g1=NG(w,.45),g2=NG(w+.37,2.3);float pk=smoothstep(.42,.62,g1.g);float pit=smoothstep(.36,.26,g2.a)*pk;gPi=pit;diffuseColor.rgb*=vec3(.66,.62,.54)*(.72+.56*g1.r)*(.84+.32*g2.g)*(1.-.3*pit);diffuseColor.rgb*=mix(vec3(1.),vec3(1.06,.97,.82),smoothstep(.45,.7,g1.b));
+ ${low ? '' : `float ep=.006,h0=g2.g-pit*.6,hu,hv;{vec4 a=NG(w+vec2(ep,0.)+.37,2.3);hu=a.g-smoothstep(.36,.26,a.a)*.6*pk;a=NG(w+vec2(0.,ep)+.37,2.3);hv=a.g-smoothstep(.36,.26,a.a)*.6*pk;}float fd=clamp(1.2-length(wx)*90.,0.,1.);vec2 d=vec2(h0-hu,h0-hv)*fd*1.1;gBu=ax==1?vec3(d.x,0.,d.y):ax==0?vec3(0.,d.y,d.x):vec3(d,0.);`}
+ ${OUT.stone}}`).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(gBu,0.)).xyz);').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=min(1.,roughnessFactor+gPi*.1);'); }; m.customProgramCacheKey = () => 'lime' + low; m.userData.T = 1; return m;
+}
 const mats = {};
 // vc: geometry carries vertex colours. rep: texture repeat for geometry whose uv is 0..1
 export function mat(name, o = {}) {
@@ -95,6 +137,7 @@ export function mat(name, o = {}) {
     m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>\n vec2 rp=vec2(${rep[0].toFixed(3)},${rep[1].toFixed(3)});vMapUv=uv*rp;vNormalMapUv=uv*rp;vRoughnessMapUv=uv*rp;vAoMapUv=uv*rp;${isM ? 'vMetalnessMapUv=uv*rp;' : ''}`); };
     m.customProgramCacheKey = () => 'rep' + rep.join() + isM; m.map = t.map; m.normalMap = t.normalMap; m.roughnessMap = m.aoMap = t.orm; if (isM) m.metalnessMap = t.orm;
   }
-  m.userData.T = t.T; return mats[key] = m;
+  if (o.paint) { const was = m.onBeforeCompile, k0 = m.customProgramCacheKey(); m.onBeforeCompile = s => { was?.call(m, s); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '{float L=dot(diffuseColor.rgb,vec3(.3,.6,.1))/.115;diffuseColor.rgb=vec3(.62+.38*clamp(L,0.,1.5));}\n#include <color_fragment>'); }; m.customProgramCacheKey = () => k0 + 'pt'; }
+  if (o.out) outside(m, name, o.out === 1 ? 0 : o.out); m.userData.T = t.T; return mats[key] = m;
 }
 export const TEX_NAMES = Object.keys(DEFS);
