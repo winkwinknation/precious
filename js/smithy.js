@@ -10,6 +10,7 @@ import { shell, slabs, beams, chair, mul, W2, rod, inside, lathe, grid, rbox, ca
 import { itemGroup } from './designs.js';
 import { ARMS, armsSlot, isArms } from './arms.js';
 import { S } from './state.js';
+import { valve, mats as brassMats } from './machines.js';
 
 export const U = 8, FLOOR = -4.2; // units to a metre at the anvil, and where the floor is there
 export const AT = { anvil: [0, -.5], forge: [-1.7, -2.62], tub: [1.05, -1.15], wheel: [3.2, -.75] }; // where the work is done, in metres
@@ -39,15 +40,24 @@ function grindstone(b, x, z) { inside(b, x, 0, z, 0, () => { const c = [.56, .42
 
 // ---------- racks: where everything hangs. Each is [x, y, z, turn] ----------
 const NW = -SIZE.d / 2;
-export const HANG = { weapon: [...Array(10)].map((_, i) => [.62 + i * .36, .19, NW + .19, 0]), shield: [...Array(5)].map((_, i) => [.86 + i * .76, 2.36, NW + .12, 0]), stand: [[3.72, -2.0, -.9], [3.86, .95, -1.35], [3.7, 2.35, -2.1]] };
+export const HANG = { weapon: [...Array(10)].map((_, i) => [.62 + i * .36, .19, NW + .19, 0]), shield: [...Array(5)].map((_, i) => [.86 + i * .76, 2.36, NW + .12, 0]), stand: [[3.72, -2.0, -.9], [3.86, .95, -1.35], [-3.92, -1.7, PI / 2 - .3]] };
 function racks(b) { const c = [.6, .44, .33], x0 = .4, x1 = 4.12, L = x1 - x0, m = (x0 + x1) / 2; W2(b, 'oak', L, .05, .3, m, .16, NW + .17, { c }); W2(b, 'oak', L, .13, .03, m, .24, NW + .315, { c: mul(c, 1.1) }); for (const y of [.74]) { W2(b, 'oak', L, .07, .05, m, y, NW + .055, { c: mul(c, 1.1) }); for (const [x] of HANG.weapon) for (const s of [-1, 1]) rod(b, 'oak', [[x + s * .062, y + .01, NW + .07], [x + s * .06, y + .025, NW + .27]], .011, { n: 1, c: mul(c, 1.25) }); } for (const x of [x0 + .03, m, x1 - .03]) W2(b, 'oak', .06, 1.05, .045, x, .55, NW + .03, { c }); for (const [x] of HANG.shield) { b.geo('iron', lathe([[0, 0], [.03, 0], [.03, .01], [.012, .014], [.012, .07], [0, .072]], 12), x, 2.36, NW, { rx: PI / 2 }); } b.solid(m, NW + .17, L, .34);
   for (const [x, z, ry] of HANG.stand) inside(b, x, 0, z, ry, () => { b.geo('oak', lathe([[0, 0], [.27, 0], [.28, .012], [.28, .035], [.25, .05], [0, .05]], 28), 0, 0, 0, { c, uvs: [1, 1] }); b.geo('oak', lathe([[.05, .05], [.05, .07], [.03, .1], [.024, .3], [.032, .5], [.024, .7], [.024, 1.5], [.03, 1.54], [.02, 1.62], [0, 1.62]], 16), 0, 0, -.02, { c: mul(c, 1.1) }); b.geo('oak', lathe([[0, 0], [.022, .01], [.03, .1], [.034, .22], [.03, .34], [.022, .43], [0, .44]], 14), .22, 1.43, -.02, { rz: PI / 2, c: mul(c, 1.15) }); b.geo('oak', grid(16, 12, (u, v) => { const a = u * TAU, t = v * PI; return [Math.sin(a) * Math.sin(t) * .068, 1.7 - Math.cos(t) * .1, Math.cos(a) * Math.sin(t) * .08 - .01, u, v]; }), 0, 0, 0, { c: mul(c, 1.25) }); b.geo('oak', lathe([[0, 0], [.11, 0], [.12, .015], [.12, .035], [0, .035]], 20), .42, .42, .1, { c: mul(c, 1.1) }); for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + .4; rod(b, 'oak', [[.42 + Math.cos(a) * .07, .43, .1 + Math.sin(a) * .07], [.42 + Math.cos(a) * .13, 0, .1 + Math.sin(a) * .13]], .012, { n: 1, c }); } b.solid(0, 0, .5, .5); }); }
 
 // ---------- the room ----------
 export function building(b, I, o = {}) {
-  const { w, d, h } = SIZE, r = RNG(44), lo = light(), c = [.58, .43, .33]; glow(); board();
-  shell(b, I, { w, d, h, wall: 'rubble', wc: [.78, .71, .63], dc: [.3, .23, .18], holes: { w: [{ x: -2.05, y: 0, w: .95, h: 2.05, door: 1, c: [.36, .25, .19] }], s: [{ x: 2.6, y: 0, w: 1.9, h: 2.35, door: 1, two: 1, c: [.34, .3, .24] }, { x: -.1, y: 1.05, w: 1.35, h: 1.15 }, { x: -2.35, y: 1.05, w: 1.35, h: 1.15 }], e: [{ x: .72, y: 1.25, w: 1.2, h: 1.05 }] } });
+  const { w, d, h } = SIZE, r = RNG(44), lo = light(), c = [.58, .43, .33]; glow(); board(); brassMats();
+  shell(b, I, { w, d, h, wall: 'rubble', wc: [.78, .71, .63], dc: [.3, .23, .18], holes: { w: [{ x: -2.05, y: 0, w: .95, h: 2.05, door: 1, c: [.36, .25, .19] }], s: [{ x: 2.6, y: 0, w: 1.9, h: 2.35, door: 1, two: 1, c: [.34, .3, .24] }, { x: -.1, y: 1.05, w: 1.35, h: 1.15 }, { x: -2.35, y: 1.05, w: 1.35, h: 1.15 }], e: [{ x: .72, y: 1.25, w: 1.2, h: 1.05 }, { x: 2.3, y: 0, w: .95, h: 2.05, door: 1, m: 'iron', c: [.36, .36, .38] }] } });
   slabs(b, 'flag', -w / 2, -d / 2, w / 2, d / 2, 0, .62, [.56, .52, .48], [.5, .47, .44], { gap: .005 }); beams(b, w, d, h, { main: 1, gap: 1.25, c: [.27, .2, .15] });
+  // the iron door to the engine room: plates, rivets, two long hinges and a wheel
+  inside(b, w / 2 + .03, 0, 2.3, -PI / 2, () => {
+    const P = [.085, .092, .105], Q = [.13, .138, .155], dot = (x, y, z) => b.geo('cast', new THREE.SphereGeometry(.013, 8, 6), x, y, z, { c: [.24, .25, .27], s: [1, 1, .6] });
+    W2(b, 'cast', .92, 2.02, .05, 0, 1.015, .015, { c: P, r: .008 }); for (const x of [-.415, .415]) W2(b, 'cast', .085, 2.0, .022, x, 1.015, .05, { c: Q, r: .006 }); for (const y of [.07, .72, 1.42, 1.965]) W2(b, 'cast', .75, .085, .022, 0, y, .05, { c: Q, r: .006 });
+    for (let i = 0; i < 15; i++) for (const x of [-.415, .415]) dot(x, .08 + i * .134, .064); for (const y of [.07, .72, 1.42, 1.965]) for (let i = 0; i < 6; i++) dot(-.31 + i * .124, y, .064);
+    for (const y of [.4, 1.7]) { W2(b, 'cast', .52, .06, .02, -.2, y, .072, { c: [.2, .205, .22], r: .006 }); b.geo('cast', new THREE.CylinderGeometry(.026, .026, .17, 14), -.455, y, .075, { c: [.2, .205, .22] }); /* the hinges */ for (const x of [-.34, -.16, .0]) dot(x, y, .083); }
+    b.geo('brass', new THREE.CylinderGeometry(.075, .075, .02, 24), 0, 1.07, .055, { rx: PI / 2 }); b.geo('cast', new THREE.CylinderGeometry(.022, .022, .11, 14), 0, 1.07, .1, { rx: PI / 2, c: [.46, .47, .5] }); valve(b, 0, 1.07, .15, .17, { c: [.42, .09, .065] });
+    W2(b, 'brass', .2, .055, .008, 0, 1.56, .045, { r: .003 });
+  });
   // the forge: a brick table under a hood
   const [fx, fz] = AT.forge, fw = 2.0, fd = 1.2, fy = TOP.forge - .06; inside(b, fx, 0, -d / 2, 0, () => { b.box('brick', 0, 0, fd / 2, fw, fy - .1, fd, { c: [.66, .56, .5], ao: .7, no: 'b' }); W2(b, 'flag', fw + .1, .1, fd + .08, 0, fy - .05, fd / 2 + .03, { c: [.5, .46, .42], r: .02 }); b.box('black', 0, .12, fd - .3, .62, .42, .62, { no: 'b' }); b.box('dark', 0, .12, fd - .02, .6, .44, .05, { no: 'b' }); To.stoneArch?.(b, 'brick', 0, .0, .62, .5, .1, fd + .02, r, .3);
     for (const [x, z, sx, sz] of [[0, .2, .96, .1], [0, 1.02, .96, .1], [-.5, .61, .1, .92], [.5, .61, .1, .92]]) W2(b, 'brick', sx, .11, sz, x, fy + .055, z, { c: [.42, .32, .27], r: .012 }); b.box('black', 0, fy, .61, .9, .03, .72, { no: 'b' });
@@ -71,12 +81,12 @@ export function building(b, I, o = {}) {
   for (let i = 0; i < 9; i++) rod(b, 'iron', [[-.42 + i * .045, .01, -d / 2 + .34 - (i % 3) * .05], [-.46 + i * .05, 1.5 + r() * .5, -d / 2 + .05]], .012 + r() * .006, { n: 1, k: 4 }); put(b, 'barrel', 1.0, 0, d / 2 - .42, { alt: () => { } }); b.solid(1.0, d / 2 - .42, .5, .5); put(b, 'bucket', .52, 0, d / 2 - .5, {}); put(b, 'broom', 4.2, 0, d / 2 - .2, { rz: .1 });
   for (const [x, z] of [[-.2, .2], [2.6, .9]]) if (o.set) { /* the lamps would hang in the way of the work */ } else Room.lantern(b, x, 2.45, z, h - .26); for (const [x, y0] of [[1.9, 2.5], [2.05, 2.7]]) for (let i = 0; i < 9; i++) b.geo('iron', new THREE.TorusGeometry(.017, .0045, 5, 12), x, h - .3 - i * .03, .02, { ry: i % 2 ? PI / 2 : 0, s: [1, 1.4, 1] }), void y0;
 }
-const DOORS = { out: [-3.72, 2.05, -PI / 2], city: [2.6, 2.4, 0], forge: [-1.5, -.75, .12], patterns: [-3.2, -.55, PI / 2], rack: [2.2, -1.9, 0], stand: [2.9, .1, -PI / 2] };
+const DOORS = { out: [-3.72, 2.05, -PI / 2], city: [2.6, 2.4, 0], forge: [-1.5, -.75, .12], patterns: [-3.2, -.55, PI / 2], rack: [2.2, -1.9, 0], stand: [2.9, .1, -PI / 2], engine: [3.6, 2.3, PI / 2 + .35] };
 export const SMITHY = {
   id: 'smithy', n: 'The smithy', at: DOORS.out, from: DOORS, sun: [5, 7.5, 11], hemi: 1.0, hemiN: .42, sunK: 4.6, mood: { exposure: 1.12, bloom: .08, vig: .6, sat: 1.0 }, step: 'stone', noCast: ['embers', 'armbd'],
   build(b, I) {
     building(b, I); const [fx, fz] = AT.forge, y = TOP.forge; I.fire(V3(fx, y + .02, fz), V3(fx, y + .5, fz + .75), 17); I.lamp(-.2, 2.45, .2, 7, { f: 0 }); I.lamp(2.6, 2.45, .9, 7, { f: 0 });
-    I.spot('out', -4.3, 1.2, 2.05, 'Back to the workshop', 2); I.spot('city', 2.6, 1.3, 3.2, 'Out into the lane', 2.1); I.spot('forge', AT.anvil[0], 1.0, AT.anvil[1], 'Work at the forge', 2.2); I.spot('forge2', fx, 1.0, fz + .3, 'Work at the forge', 2.2); I.spot('patterns', -4.36, 1.6, -.55, 'Look through the patterns', 2.3); I.spot('rack', 2.3, 1.2, NW, 'Look at what you have made', 2.5); I.spot('stand', 3.75, 1.35, .95, 'What you wear to fight', 2.2); I.spot('stand1', 3.72, 1.35, -2.0, 'What you wear to fight', 2.0); I.spot('stand2', 3.7, 1.35, 2.35, 'What you wear to fight', 2.0); I.spot('stone', AT.wheel[0], .8, AT.wheel[1], 'The grindstone', 1.7); I.spot('bench', -1.5, .95, 2.9, 'Tools for the smithy', 2.1);
+    I.spot('out', -4.3, 1.2, 2.05, 'Back to the workshop', 2); I.spot('city', 2.6, 1.3, 3.2, 'Out into the lane', 2.1); I.spot('forge', AT.anvil[0], 1.0, AT.anvil[1], 'Work at the forge', 2.2); I.spot('forge2', fx, 1.0, fz + .3, 'Work at the forge', 2.2); I.spot('patterns', -4.36, 1.6, -.55, 'Look through the patterns', 2.3); I.spot('rack', 2.3, 1.2, NW, 'Look at what you have made', 2.5); I.spot('stand', 3.75, 1.35, .95, 'What you wear to fight', 2.2); I.spot('stand1', 3.72, 1.35, -2.0, 'What you wear to fight', 2.0); I.spot('stand2', -3.88, 1.35, -1.7, 'What you wear to fight', 2.0); I.spot('engine', 4.3, 1.2, 2.3, () => S.own.engine ? 'Go through to the engine room' : S.seen.philo ? 'The iron door' : 'An iron door with a wheel on it', 2.1); I.spot('stone', AT.wheel[0], .8, AT.wheel[1], 'The grindstone', 1.7); I.spot('bench', -1.5, .95, 2.9, 'Tools for the smithy', 2.1);
   },
   people(I) { I.who('sunniva', -3.62, .72, 2.0, 'sit', { r: 2.6, turn: 0, when: () => S.hour % 24 < 21 && S.hour % 24 >= 6 }); },
   enter(I) { arrange(I); if (!I.wheel) { I.wheel = wheelMesh(); I.wheel.position.set(AT.wheel[0], TOP.wheel, AT.wheel[1]); I.scene.add(I.wheel); } },

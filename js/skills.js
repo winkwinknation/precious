@@ -12,6 +12,7 @@ export const BRANCH = {
   cut: { n: 'Gem cutting', s: 'The wheel, the angle and the light', c: '#62c4e6', i: 'gem' },
   fire: { n: 'Metal', s: 'The furnace, the pour and the dust', c: '#f0714e', i: 'flame' },
   bench: { n: 'Goldsmithing', s: 'Your hands, at the bench', c: '#c79bf0', i: 'hammer' },
+  gear: { n: 'Machines', s: 'Steam, cards, and a little oil', c: '#d3c79a', i: 'cog' },
   sell: { n: 'Stall and shop', s: 'Customers, prices and Pip', c: '#63c2a6', i: 'shop' },
   sale: { n: 'Auctions', s: 'Buying low, and being bid for', c: '#e8688a', i: 'gavel' },
   folk: { n: 'People', s: 'Renown, friends and orders', c: '#8fb4ff', i: 'heart' },
@@ -20,6 +21,10 @@ export const BRANCH = {
 };
 export const ORDER = Object.keys(BRANCH), GATE = [0, 3, 7, 12, 17, 22], LINK = 8; // points that a branch needs before each column opens, and what a shared skill needs from both sides
 const one = ['', 'One', 'Two', 'Three'];
+// A branch shows once you have begun with that kind of work, and stays for good once there are points in it.
+const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, arms: () => S.own.smithy, gear: () => S.own.engine };
+export const shown = () => ORDER.filter(b => !HAS[b] || HAS[b]() || spent(b) > 0);
+export function opened() { const L = shown(), had = S.skd.br; if (!had) { S.skd.br = L; return []; } const n = L.filter(b => !had.includes(b)); if (n.length) S.skd.br = [...had, ...n]; return n; } // the branches that have come up since the last time
 
 // b: branch. c, r: where it stands (column, row). m: how often it can be learned. k: points each time. p: any one of these comes first. d: what it does at rank r.
 // act: something you set off yourself. or: you can only have one of the two. cap: the end of the branch. with: shared with the next branch.
@@ -208,6 +213,27 @@ export const SKILL = {
   twice: { b: 'arms', c: 5, r: 2, k: 3, cap: 1, p: ['watch', 'court2', 'poise'], i: 'hammer', n: 'Twice forged', d: () => 'The first piece you forge each day goes through the fire twice. It hits or protects 12% better, and is worth 10% more.' },
   both14: { b: 'beast', with: 'arms', k: 2, i: 'claw', n: 'Know where to hit', d: () => 'It takes a sixth less to daze a beast.' },
   both15: { b: 'arms', with: 'cut', k: 2, i: 'pair', n: 'Set in steel', d: () => 'Arms with stones in them are worth 5% more.' },
+  // ---------- the machines (engine.js) ----------
+  gfeed: { b: 'gear', c: 0, r: 1, m: 3, i: 'flame', n: 'Little and often', d: r => `Your boiler burns ${12 * r}% less coal.` },
+  gcard: { b: 'gear', c: 0, r: 2, m: 3, i: 'punch', n: 'Clean holes', d: r => `What your machines make is judged ${r > 1 ? r + ' points' : 'one point'} better.` },
+  gquick: { b: 'gear', c: 1, r: 0, m: 3, p: ['gfeed'], i: 'cog', n: 'Warmed up', d: r => `Every machine works ${7 * r}% faster.` },
+  goil: { b: 'gear', c: 1, r: 1, m: 2, p: ['gfeed'], i: 'oil', n: 'A drop in the right place', d: r => `Oil lasts ${40 * r}% longer.` },
+  gpart: { b: 'gear', c: 1, r: 3, m: 2, p: ['gcard'], i: 'file', n: 'File it twice', d: r => `The parts that you forge for machines turn out ${4 * r} points better.` },
+  gpour: { b: 'gear', c: 2, r: 0, m: 2, p: ['gquick'], i: 'sieve', n: 'Not a crumb', d: r => `The pourer gets ${5 * r} grams more metal out of every hundred grams of ore.` },
+  gsmall: { b: 'gear', c: 2, r: 1, m: 2, p: ['gquick', 'goil'], i: 'gem', n: 'A longer arm', d: r => `The cutter takes stones that are up to ${r > 1 ? 'one carat' : 'half a carat'} heavier.` },
+  gsave: { b: 'gear', c: 2, r: 2, m: 2, p: ['goil', 'gpart'], i: 'broom', n: 'Nothing on the floor', d: r => `One piece in ${r > 1 ? 'five' : 'ten'} from the press costs no metal at all.` },
+  gleaf: { b: 'gear', c: 2, r: 3, m: 2, p: ['gpart'], i: 'leaf', n: 'Gently, now', d: r => `The sprigs that the gardener picks are ${6 * r} points better${r > 1 ? ', and it waters every bed as soon as it has planted it' : ''}.` },
+  gslot: { b: 'gear', c: 3, r: 0, m: 2, p: ['gpour', 'gsmall'], i: 'layers', n: 'Shuffle and deal', d: r => `The pourer, the cutter and the press each have room for ${r > 1 ? 'two more cards' : 'one more card'}.` },
+  gtray: { b: 'gear', c: 3, r: 2, m: 3, p: ['gsmall', 'gsave'], i: 'tray', n: 'Within easy reach', d: r => `${4 * r} more pieces go from the tray every day.` },
+  gpolish: { b: 'gear', c: 3, r: 3, m: 2, p: ['gsave', 'gleaf'], i: 'spark', n: 'A quick rub', d: r => `People pay ${6 * r}% more for what lies on the tray.` },
+  gnight: { b: 'gear', c: 4, r: 1, k: 2, or: 'gday', p: ['gslot', 'gtray'], i: 'moon', n: 'The night shift', d: () => 'Your machines go on working while you sleep, at half the speed, for half as many hours as you have been up.' },
+  gday: { b: 'gear', c: 4, r: 2, k: 2, or: 'gnight', p: ['gslot', 'gtray'], i: 'eye', n: 'Under your eye', d: () => 'For four hours after you have been in the engine room, everything in it runs a third faster.' },
+  gmate: { b: 'gear', c: 4, r: 3, m: 2, p: ['gtray', 'gpolish'], i: 'book', n: 'You can learn from anybody', d: r => `You learn something from what your machines make as well: every day, up to ${60 * r} of what you need for the next level.` },
+  gcap: { b: 'gear', c: 5, r: 2, k: 3, cap: 1, p: ['gnight', 'gday', 'gmate'], i: 'steam', n: 'One more turn of the valve', d: () => 'Your boiler makes one more measure of steam.' },
+  both18: { b: 'bench', with: 'gear', k: 2, i: 'bars', n: 'Good enough to use', d: () => 'When you work with a bar that the pourer made, it counts as 10 points better than it is.' },
+  both19: { b: 'gear', with: 'sell', k: 2, i: 'tray', n: 'And would you like one of these?', d: () => 'On a day when you serve people yourself, eight more pieces go from the tray.' },
+  both20: { b: 'arms', with: 'gear', k: 2, i: 'hammer', n: 'The steam hammer', d: () => 'As long as there is coal in the boiler, your blows at the anvil are 15% stronger.' },
+  both21: { b: 'gear', with: 'green', k: 2, i: 'valve', n: 'Warm pipes', d: () => 'As long as there is coal in the boiler, everything in your garden grows 10% faster.' },
   // ---------- gardening ----------
   thumb: { b: 'green', c: 0, r: 1, m: 3, i: 'leaf', n: 'Green fingers', d: r => `Everything in your garden grows ${6 * r}% faster, and turns out ${3 * r} points better.` },
   hoe: { b: 'green', c: 0, r: 2, m: 2, i: 'fork', n: 'Down on your knees', d: r => `Weeds come up ${30 * r}% less often.` },
@@ -257,7 +283,7 @@ export const SKILL = {
   both11: { b: 'ench', with: 'mine', k: 2, i: 'pick', n: 'It remembers the rock', d: () => 'A piece set only with stones that you dug up yourself can bear 12% more.' },
 };
 for (const id in SKILL) { const s = SKILL[id]; s.id = id; s.m ||= 1; s.k ||= 1; s.p ||= []; }
-export const far = s => { const a = ORDER.indexOf(s.b), b = ORDER.indexOf(s.with), d = Math.abs(a - b); return d !== 1 && d !== ORDER.length - 1; }, /* shared, but the two do not stand next to each other */ inBranch = b => Object.values(SKILL).filter(s => s.b === b && !s.with), bridges = b => Object.values(SKILL).filter(s => s.with && (s.b === b || s.with === b));
+export const far = (s, L = ORDER) => { const a = L.indexOf(s.b), b = L.indexOf(s.with), d = Math.abs(a - b); return d !== 1 && d !== L.length - 1; }, /* shared, but the two do not stand next to each other */ inBranch = b => Object.values(SKILL).filter(s => s.b === b && !s.with), bridges = b => Object.values(SKILL).filter(s => s.with && (s.b === b || s.with === b));
 
 // ---------- what you have ----------
 export const bonus = { of: () => 0 }; // what you wear (wear.js), as a share: sk('w:dig') is .08 for 8%

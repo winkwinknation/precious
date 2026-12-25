@@ -114,7 +114,7 @@ export const ARMS = A, KINDS = ['Weapon', 'Helm', 'Body armour', 'Gauntlets', 'G
 const PLACE = { Weapon: 'weapon', Shield: 'shield', Helm: 'head', 'Body armour': 'body', Gauntlets: 'hands', Greaves: 'feet' }; export const armsSlot = d => A[d] ? PLACE[A[d].kind] : '';
 // Hammered, hardened and ground, black iron is not black any more.
 const toned = new Map(); export const tone = al => { const k = al.f.fe * .92; if (k < .05) return al; let t = toned.get(al.key); if (!t) toned.set(al.key, t = { ...al, key: al.key + '*', c: al.c.map((v, i) => lerp(v, v + ([.62, .625, .64][i] - .35), k)) }); return t; };
-const made = {}; export const parts = d => made[d] ||= A[d].make(); // everything about the shape, worked out once
+const made = {}; export const parts = d => made[d] ||= A[d] ? A[d].make() : { slots: [], ...DESIGNS[d].make() }; // everything about the shape, worked out once. (Parts for machines are in parts.js)
 for (const d in A) { const D = A[d]; Object.assign(D, { id: d, arms: 1, axis: 'p', R: 3, t: .3, ts: .5, cam: 12, blank: 'arms', plain: 1, build: () => { const P = parts(d); return { parts: [...P.parts, ...P.slots.map(s => hold(s))], slots: P.slots, joints: P.joints.map(p => ({ p })) }; }, tone, extra: (g, al, it) => { const P = parts(d); P.tm ||= merge(P.trim.filter(Boolean)); const e = put(g, P.tm, m2(it?.trim ? tone(alloy(it.trim)) : al)); e.userData.trim = 1; P.extra?.(g); } }); Object.defineProperty(DESIGNS, d, { value: D, enumerable: false, configurable: true }); }
 
 // ---------- metals that can be hit ----------

@@ -2,7 +2,8 @@
 import { PI } from './core.js';
 import { TAVERN, LIBRARY } from './rooms1.js';
 import { SMITHY } from './smithy.js';
+import { ENGINE } from './engineroom.js';
 import { MUSEUM, THEATRE, COUNCIL } from './rooms2.js';
 
-export const ROOMS = { smithy: SMITHY, tavern: TAVERN, library: LIBRARY, museum: MUSEUM, theatre: THEATRE, council: COUNCIL };
+export const ROOMS = { smithy: SMITHY, engine: ENGINE, tavern: TAVERN, library: LIBRARY, museum: MUSEUM, theatre: THEATRE, council: COUNCIL };
 Object.assign(TAVERN, { door: [20, 64, PI] }); Object.assign(LIBRARY, { door: [20.2, 42.4, PI] }); Object.assign(MUSEUM, { door: [10.4, -105, PI / 2] }); Object.assign(THEATRE, { door: [-10.4, -105.4, -PI / 2] }); Object.assign(COUNCIL, { door: [0, -168, PI] });

@@ -26,7 +26,7 @@ export function rug(b, x, z, w, d, o = {}) {
   const r = RNG(6), q = new THREE.CylinderGeometry(.0018, .0026, .046, 4), n = Math.round(d * (light() ? 16 : 48)); for (const s of [-1, 1]) for (let i = 0; i < n; i++) { const Z = ((i + .5) / n - .5) * d, X = s * (w / 2 + .019), a = o.ry || 0; b.geo('soft', q, x + X * Math.cos(a) + Z * Math.sin(a), .004, z - X * Math.sin(a) + Z * Math.cos(a), { rz: PI / 2, ry: a + (r() - .5) * .3, c: [.9, .82, .64], uvs: [.05, .05] }); }
 }
 // A bent rod or pipe through points.
-export const rod = (b, m, pts, r, o = {}) => b.geo(m, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => V3(...p)), false, 'catmullrom', o.ten ?? .3), o.n || Math.max(6, pts.length * 5), r, o.k || 7), o.x || 0, o.y || 0, o.z || 0, { rx: o.rx, ry: o.ry, rz: o.rz, c: o.c, uvs: o.uvs || [2, .2], s: o.s });
+export const rod = (b, m, pts, r, o = {}) => b.geo(m, new THREE.TubeGeometry(pts.length < 3 ? new THREE.LineCurve3(V3(...pts[0]), V3(...pts[1])) : new THREE.CatmullRomCurve3(pts.map(p => V3(...p)), false, 'catmullrom', o.ten ?? .3), /* a curve through only two points turns round at one end, and pinches the tube */ o.n || Math.max(6, pts.length * 5), r, o.k || 7), o.x || 0, o.y || 0, o.z || 0, { rx: o.rx, ry: o.ry, rz: o.rz, c: o.c, uvs: o.uvs || [2, .2], s: o.s });
 const at = (b, x, y, z, ry, f, rx = 0, rz = 0) => { const M = b.m.clone(); b.m.multiply(new THREE.Matrix4().compose(V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), V3(1, 1, 1))); b.nm.setFromMatrix4(b.m); f(); b.m.copy(M); b.nm.setFromMatrix4(b.m); };
 export { at as inside };
 

@@ -180,6 +180,7 @@ const NEXT = [
   [() => Nether.nt().lv > 0, 'The iron lid', () => Nether.mayOpen() ? 'Wren Thorne sits on a lid in the mine yard. It has been shut for nine years, and she might open it for you.' : 'Wren Thorne guards an iron lid in the mine yard. She might open it for a Goldsmith, or if old Isaac, in the tavern, speaks up for you.', 'wren'],
   [() => S.gd?.own, 'An empty hook', 'There is a hook in your workshop with a green ribbon on it, and nothing on the hook. Ask Bettany Reeve on Market Square about the garden.', 'bettany'],
   [() => S.own.smithy, 'The door with nine planks', 'Bring some black iron home from under the lid, and then go and listen at the boarded-up door in your workshop.', 'home'],
+  [() => S.own.engine, 'An iron door with a wheel on it', 'There is an iron door in the corner of the smithy. Somebody on the other side of it hums while he works.', 'home'],
   [() => S.own.table, 'A bare stone', 'Something round and heavy used to stand in the glasshouse in your garden. Go and look at the ring that it left.', 'home'],
   [() => Nether.nt().lv > 1, 'More rope', 'Wren Thorne needs more rope to get you down to the Lantern Wood.', 'wren'],
   [() => hl().op.count, 'A door that is on no plan', () => `There is a door without a handle on the second landing under the lid.${brief('count')}`, 'wren'],
