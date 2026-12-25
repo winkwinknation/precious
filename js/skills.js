@@ -208,7 +208,7 @@ const upTo = l => (l - 1) * (95 + 18 * l); // and from the start to level l
 export const levelOf = x => Math.max(1, Math.floor((-77 + Math.sqrt(77 * 77 + 72 * (95 + (x || 0)))) / 36 + 1e-9)); // upTo(l) <= x, solved for l
 export const level = () => levelOf(S.xp), into = () => { const l = level(); return { l, x: Math.round(S.xp - upTo(l)), n: need(l), f: (S.xp - upTo(l)) / need(l) }; };
 export const pointsAt = (l, rank = 0) => l - 1 + Math.floor(l / 5) + rank; // one for each level, one more for every fifth, and one for each rank in the Guild
-export const points = () => Math.max(0, pointsAt(level(), S.rank || 0) - spent());
+export const points = () => Math.max(0, pointsAt(level(), S.rank || 0) + (S.tw?.sp || 0) - spent()); // sp: earned in the rooms of the city (townlife.js)
 // Why something cannot be learned yet, in words, or '' if it can.
 export function lockOf(id) {
   const s = SKILL[id], r = sk(id); if (r >= s.m) return 'You know all of it';

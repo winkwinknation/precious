@@ -1,7 +1,7 @@
 // The window for what you wear: the dress form with everything on it, the eight places, and what it all adds up to. The rules are in wear.js.
 import { V3 } from './core.js';
 import { S, itemName, itemValue, METALS, GEMS } from './state.js';
-import { SLOT, STAT, WHERE, worn, put, off, fitsIn, alone, say, sums, settled, suites, slotOf, get, doing, madeOf, onYou, dark, free } from './wear.js';
+import { SLOT, STAT, WHERE, worn, put, off, fitsIn, alone, say, sums, settled, suites, slotOf, get, doing, madeOf, onYou, dark, free, hooks as wearHooks } from './wear.js';
 import { dummy } from './dummy.js';
 import { el, btn, toast, portrait } from './ui.js';
 import { sfx } from './audio.js';
@@ -15,7 +15,7 @@ const face = () => { const im = portrait('w' + wearKey(), () => dummy(worn()), {
 export const lines = (it, n = 9) => alone(it).slice(0, n).map(([b, v]) => say(b, v));
 export const wearBox = (it, done) => { const s = slotOf(it.design); if (!s) return null; const L = lines(it), on = onYou(it); return el('div', 'wbox', el('b', '', on ? `You are wearing this${settled(S.worn[on]) ? '' : '. It is still getting used to you'}` : 'When you wear it'), L.length ? L.map(t => el('span', '', t)) : el('span', '', 'Nothing that you would notice'), done ? wearBtn(it, done) : null); };
 export const wearBtn = (it, done) => home() && slotOf(it.design) && S.items.includes(it) ? btn('Wear it', () => { const s = free(it.design), was = put(it, s); sfx('set'); toast(`On${was ? `, and ${itemName(was)} is back on the shelf` : ''}. It will take a night to get used to you.`, 'good', 3600); done(); }) : null;
-const total = () => { const R = sums(), out = []; for (const w in WHERE) { const L = Object.keys(STAT).filter(b => STAT[b].w === w && R[b] >= .05); if (L.length) out.push(h4(WHERE[w]), el('div', 'wsum', L.map(b => { const v = get(b) * 100, f = el('i'); f.style.width = Math.round(v / STAT[b].cap * 100) + '%'; return el('div', '', el('span', '', say(b, v)), el('div', 'meter', f)); }))); } return out; };
+const total = () => { const R = sums(), out = []; for (const w in WHERE) { const L = Object.keys(STAT).filter(b => STAT[b].w === w && R[b] >= .05); if (L.length) out.push(h4(WHERE[w]), el('div', 'wsum', L.map(b => { const v = get(b) * 100, f = el('i'); f.style.width = Math.round(v / STAT[b].cap * 100) + '%'; return el('div', '', el('span', '', say(b, v)), el('div', 'meter', f)); }))); } const C = wearHooks.from(); if (C.length) out.push(h4('Not from your jewellery'), el('p', 'note', C.join('. ') + '.')); return out; };
 const setLine = () => { const q = suites(), L = []; for (const m in q.M) if (q.M[m] > 2) L.push(`${q.M[m]} pieces in ${METALS[m].name.toLowerCase()}: what the ${METALS[m].name.toLowerCase()} does is ${Math.round((q.km(m) - 1) * 100)}% stronger.`); for (const g in q.G) if (q.G[g] > 2) L.push(`${q.G[g]} pieces with ${GEMS[g].name.toLowerCase()}: what the stones do is ${Math.round((q.kg(g) - 1) * 100)}% stronger.`); return L.length ? [h4('Matching sets'), ...L.map(t => el('p', 'note', t))] : []; };
 const why = it => { const L = doing(it).filter(p => STAT[p.b]).sort((a, b) => b.v - a.v).slice(0, 4).map(p => `${madeOf(p)}: ${STAT[p.b].n.toLowerCase()}`); return [...new Set(L)].join(', '); };
 

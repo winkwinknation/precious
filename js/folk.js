@@ -26,6 +26,7 @@ export const HAVE = () => Object.keys(TRIN).filter(k => S.trin[k] > 0);
 // ---------- the people ----------
 // bd: birthday, a day of the month. love, like, hate: words that describe a present (see tokens). g: what they say to one they love, like, do not mind, dislike.
 // up: what they say as you reach each level. perk: what each level brings. at: where they are found.
+export const more = {}; // things that you can ask somebody because of a story elsewhere (townlife.js)
 export const FOLK = {
   josse: { bd: 9, at: 'Tinker\u2019s Lane', love: ['tea', 'candle', 'd:band', 'd:candlestick'], like: ['cake', 'cheese', 'scarf', 'sweets', 'm:ag'], hate: ['wine', 'gloves'],
     g: ['Well, now. I shall have to sit down for this, and I do not have a chair.', 'That is kind. I will have it on the round tonight, by the river steps, where nobody can see me enjoying it.', 'You did not have to do that. Nobody ever does, and that is what I like about it.', 'Ah. No. You keep that. I would only spill it, or lose it, or be seen with it.'],
@@ -147,7 +148,7 @@ function reward(k, l) { const cut = c => { if (!S.cuts.includes(c)) { S.cuts.pus
 // What you can do whenever you talk to somebody. Goes above their goodbye.
 export function options(k) {
   if (!open(k)) return []; const f = fk(k), o = Errands.options(k); if (k === 'dorcas' && lvOf(k) > 0 && f.free !== S.day) o.push({ t: 'Take your honey cake', fn: () => { f.free = S.day; S.trin.cake = (S.trin.cake || 0) + 1; say(k, 'Eat it while it is hot. Or give it to somebody. I know what you are like.', [bye()]); } }); if (k === 'nettie' && lvOf(k) > 2 && f.free !== S.day) o.push({ t: 'Ask what is left over from yesterday', fn: () => { f.free = S.day; const L = ['sweets', 'posy', 'cake', 'soap', 'dog', 'cheese', 'candle', 'tea', 'pipe', 'ink', 'novel'], q = L[Math.floor(Math.random() * L.length)]; S.trin[q] = (S.trin[q] || 0) + 1; say(k, `Here. ${TRIN[q].n}. Now, who would like that? Do not tell me. Yes, do.`, [bye()]); } });
-  if (k !== 'nettie' || S.stat.mined > 0) o.push({ t: 'Give a present', note: f.g === S.day ? 'One a day is enough. Come back tomorrow' : birthday(k) ? 'It is their birthday' : today('lantern') ? 'Lantern Night. A present means twice as much' : '', off: f.g === S.day, fn: () => G.present(k) }); return o;
+  o.push(...(more[k]?.() || [])); if (k !== 'nettie' || S.stat.mined > 0) o.push({ t: 'Give a present', note: f.g === S.day ? 'One a day is enough. Come back tomorrow' : birthday(k) ? 'It is their birthday' : today('lantern') ? 'Lantern Night. A present means twice as much' : '', off: f.g === S.day, fn: () => G.present(k) }); return o;
 }
 export function hello(k) { if (!FOLK[k]) return; const f = fk(k); f.met = 1; if (open(k) && f.t !== S.day) { f.t = S.day; warm(k, 2); } }
 

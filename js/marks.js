@@ -9,7 +9,7 @@ import { turn as lathe } from './town.js';
 import * as To from './town.js';
 import * as Sr from './street.js';
 import * as Gr from './green.js';
-import { ground, PLACES, Z } from './city.js';
+import { ground, PLACES, Z } from './city.js'; import { fronts } from './fronts.js';
 import { mass, tall, cone, dome, wallLamp, lampHead, urn, statue, finial, dentils, E, W, ST, CR } from './build.js';
 
 const mul = (c, k) => c.map(v => v * k), pk = (r, a) => a[Math.floor(r() * a.length) % a.length], PALE = [.95, .9, .8];
@@ -34,7 +34,7 @@ export const Marks = {
     const b = this.b, r = this.r, st = ST; roomMats();
     // Thale's workshop
     const ws = this.house(-34, 36.7, 0, 10, 8, { fl: 2, wc: [.98, .9, .74], g: 'rubble', style: 'tim', lat: 0, sh: [.055, .14, .125], door: 3, front: false, tim: [.4, .32, .27], plain: 1, gate: 0, oriel: 0, dc: [.06, .15, .13], out: .5 }); void ws; b.at(-34, 0, 36.7, 0); this.sign('O. THALE, GOLDSMITH', -1.0, 2.74, 4.56, 3.4, { bg: '#3a2c22', fg: '#b89a5c' }); wallLamp(this, 2.75, 1.86, 4.02); this.lamps.push(V3(-31.25, 1.9, 41)); b.at(0, 0, 0); this.spot('home', V3(-30.3, 1.2, 40.9), 2.6, 'Go into the workshop'); PLACES.door[0] = -30.3;
-    this.smithy(); this.halls(); this.church();
+    this.smithy(); this.halls(); this.church(); fronts(this);
     // infirmary and tavern on the quay
     this.house(-30.3, 57.6, 0, 18.4, 8.8, { fl: 2, wc: [1.05, 1.03, .96], g: 'ashlar', style: 'plain', sh: [.14, .18, .2], door: 4, front: false, y: -1.5, sign: "ST ORRIN'S INFIRMARY", fl0: .5, plain: 1, gate: 0 }); this.house(22.2, 57.4, 0, 13.6, 9.2, { fl: 3, wc: [1.0, .82, .52], g: 'rubble', style: 'tim', lat: 3, sh: [.16, .035, .026], door: 2, front: true, y: -1.5, sign: 'THE DROWNED LANTERN', plain: 1, gate: 0, oriel: 0 }); b.at(22.2, -1.5, 57.4, 0); for (const q of [-4.4, -1.9]) { wallLamp(this, q, 1.95, 4.62); } this.lamps.push(V3(19, .7, 62.4)); b.at(0, 0, 0);
     // lighthouse

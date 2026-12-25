@@ -6,6 +6,7 @@ import { grid, rbox, canvas, tex, candle } from './props.js';
 import * as Room from './room.js';
 
 const { W2, rod, inside } = Room, WAL = [.55, .41, .31], MAR = [.95, .9, .82];
+export { mats as saleMats, framed, drape, swag, FL, sconce };
 function mats() {
   Room.roomMats(); if (!MATS.gilt) defMat('gilt', new THREE.MeshStandardMaterial({ color: 0xc89a48, metalness: 1, roughness: .36, vertexColors: true })); if (MATS.damask) return;
   { // silk with a woven pattern: the same flower over and over, half a step down in every second row

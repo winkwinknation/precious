@@ -106,7 +106,7 @@ export function partsOf(it) {
 // What one piece does alone, strongest first: [[bonus, share], ...]
 // The first piece counts for most: the curve starts steeply and flattens out below the ceiling. up() turns "so much stronger" into what goes in at the bottom.
 const BEND = .78; export const up = k => Math.pow(k, 1 / BEND); export const soft = (b, x) => { const s = STAT[b]; return s.cap * (1 - Math.exp(-Math.pow(x * s.u / s.cap, BEND))); };
-export const hooks = { parts: L => L, more: () => null, name: () => '' }; // enchantments change what a piece does (enchant.js)
+export const hooks = { parts: L => L, more: () => null, name: () => '', city: () => [], from: () => [] }; // enchantments change what a piece does (enchant.js)
 export const doing = it => hooks.parts(partsOf(it), it);
 export const alone = it => { const T = {}; for (const p of doing(it)) T[p.b] = (T[p.b] || 0) + p.v; return Object.entries(T).map(([b, x]) => [b, soft(b, x)]).filter(q => q[1] >= .05).sort((a, b) => b[1] / STAT[b[0]].cap - a[1] / STAT[a[0]].cap); };
 export const say = (b, v) => STAT[b].t(pc(v)), pct = pc;
@@ -121,7 +121,7 @@ export function suites() { // matching sets: three or more of one metal, or thre
 let memo = null, at = 0; onChange(() => { memo = null; });
 export function sums() { // everything together, before the hour of the day: { bonus: hundredths }
   if (memo && at === S.day) return memo; at = S.day; const T = {}, st = suites(); for (const s in SLOT) { const q = worn()[s]; if (!q?.it) continue; const k = settled(q) ? 1 : up(.5); for (const p of doing(q.it)) if (STAT[p.b]) T[p.b] = (T[p.b] || 0) + p.v * k * up(p.m ? st.km(p.m) : p.g ? st.kg(p.g) : 1); }
-  for (const c of [S.tea, S.tea2]) if (c?.d === S.day && STAT[c.b]) T[c.b] = (T[c.b] || 0) + c.v; /* a cup of something from the garden (herbs.js) */ const e = T.echo ? soft('echo', T.echo) / 100 : 0, R = {}; for (const b in T) R[b] = soft(b, T[b] * (b === 'echo' || b === 'night' ? 1 : up(1 + e))); R.raw = T; return memo = R;
+  for (const c of [S.tea, S.tea2]) if (c?.d === S.day && STAT[c.b]) T[c.b] = (T[c.b] || 0) + c.v; /* a cup of something from the garden (herbs.js) */ for (const [b, v] of hooks.city()) if (STAT[b]) T[b] = (T[b] || 0) + v; /* supper, books, the museum and the council (townlife.js) */ const e = T.echo ? soft('echo', T.echo) / 100 : 0, R = {}; for (const b in T) R[b] = soft(b, T[b] * (b === 'echo' || b === 'night' ? 1 : up(1 + e))); R.raw = T; return memo = R;
 }
 export const dark = () => S.hour >= 20 || S.hour < 6 || S.hour >= 26;
 export const get = b => { if (!S) return 0; const R = sums(), v = R[b] || 0; return (v && R.night && b !== 'night' && b !== 'echo' && dark() ? Math.min(STAT[b].cap, v * (1 + R.night / 100)) : v) / 100; };

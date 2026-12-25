@@ -1,7 +1,7 @@
 // Everything there is to come across in a mine besides rock: chests, walled-up rooms, geodes, powder kegs, old camps and carts. Where it goes, what it looks like and what it does when you get to it.
 import { THREE, V3, PI, TAU, clamp, lerp, smooth, noise3, pick } from './core.js';
 import { mat } from './tex.js';
-import { METALS } from './metal.js';
+import { METALS } from './metal.js'; import { S } from './state.js';
 import { GEMS, roughMesh } from './gems.js';
 import { M, add, cyl, box } from './craft_smelt.js';
 import { toast } from './ui.js';
@@ -23,7 +23,7 @@ export class Finds {
     this.m = m; this.L = []; this.rich = []; this.seals = []; this.moss = []; const r = m.r, o = m.o, st = o.loot || {}, n = (a, b) => a + Math.floor(r() * (b - a + 1)), mix = L => L.map(x => [r(), x]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
     m.cages = this.cages(); this.ends = mix(m.ends.slice()); const last = m.nF - 1;
     // walled-up rooms, beyond the ends of side ways
-    const K = m.K, vault = K('vault') ? 1 : 0, want = Math.min(3, Math.max(st.cache ? 2 : r() < .7 + .13 * K('hollow') ? r() < .25 + .2 * K('hollow') ? 2 : 1 : 0, vault + (st.cache ? 1 : 0))); for (const e of this.ends.slice()) { if (this.seals.length >= want) break; if (e.f < 1 || e.s.r > 1.9) continue; if (this.seal(e, this.seals.length === 0 || r() < .6)) this.ends.splice(this.ends.indexOf(e), 1); }
+    const K = m.K, vault = K('vault') ? 1 : 0, want = Math.min(3, Math.max(st.cache ? 2 : r() < .7 + .13 * K('hollow') ? r() < .25 + .2 * K('hollow') ? 2 : 1 : 0, vault + (st.cache ? 1 : 0)) + (S.tw?.inn?.rum?.d === S.day && S.tw.inn.rum.l === m.o.level ? 1 : 0)); for (const e of this.ends.slice()) { if (this.seals.length >= want) break; if (e.f < 1 || e.s.r > 1.9) continue; if (this.seal(e, this.seals.length === 0 || r() < .6)) this.ends.splice(this.ends.indexOf(e), 1); }
     const rooms = this.seals.map(q => q.c); let main = st.cache ? 'cache' : null; const rare = st.relic || st.fine ? 'coffer' : null;
     for (const q of this.seals) { let k = 'iron'; if (main) { k = main; main = null; } else if (vault && !this.vault) { k = 'vault'; this.vault = 1; } else if (rare && !this.rare && r() < .65) { k = 'coffer'; this.rare = 1; } this.at(k, q.c.clone().addScaledVector(q.dir, 1), V3(-q.dir.x, 0, -q.dir.z), q.c.y, { sealed: 1, w: q.w }); }
     if (rare && !this.rare) { const E = this.ends.slice().sort((a, b) => b.w - a.w).slice(0, 5); for (const e of mix(E)) if (this.end('coffer', e)) { this.rare = 1; break; } } if (rare && !this.rare) this.some('coffer', 1);
