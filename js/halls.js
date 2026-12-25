@@ -177,7 +177,7 @@ Object.assign(SIDE, {
 });
 // What to look for next, when the story of the crown is over. One thing at a time, and the garden and the smithy have a line of their own
 const NEXT = [
-  [() => Nether.nt().lv > 0, 'The iron lid', () => Nether.mayOpen() ? 'Wren Thorne sits on a lid in the mine yard. It has been shut for nine years, and she might open it for you.' : 'There is an iron lid in the mine yard, and Wren Thorne sits on it. She might open it for a Goldsmith of the Guild, or for a friend of her grandad. Old Isaac Thorne is in the tavern most evenings. Buy him a drink, and ask about the mine.', 'wren'],
+  [() => Nether.nt().lv > 0, 'The iron lid', () => Nether.mayOpen() ? 'Wren Thorne sits on a lid in the mine yard. It has been shut for nine years, and she might open it for you.' : 'Wren Thorne guards an iron lid in the mine yard. She might open it for a Goldsmith, or if old Isaac, in the tavern, speaks up for you.', 'wren'],
   [() => S.gd?.own, 'An empty hook', 'There is a hook in your workshop with a green ribbon on it, and nothing on the hook. Ask Bettany Reeve on Market Square about the garden.', 'bettany'],
   [() => S.own.smithy, 'The door with nine planks', 'Bring some black iron home from under the lid, and then go and listen at the boarded-up door in your workshop.', 'home'],
   [() => S.own.table, 'A bare stone', 'Something round and heavy used to stand in the glasshouse in your garden. Go and look at the ring that it left.', 'home'],

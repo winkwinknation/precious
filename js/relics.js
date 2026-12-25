@@ -1,4 +1,4 @@
-// What there is to stumble on in the mines: coins, old patterns, diaries, and two rare things for each level that nobody sells.
+// What there is to stumble on in the mines: coins, old patterns, diaries, and two or three rare things for each level that nobody sells.
 import { sk } from './skills.js';
 import { S, DESIGNS, CUTS, designLock, earn } from './state.js';
 import { DIARY } from './lore.js';
@@ -14,6 +14,7 @@ export const RELICS = {
   belt: { l: 2, n: 'A belt with forty pockets', d: 'Each of them is exactly the size of one stone. Gems take up half as much room in your mine bag.' },
   bell: { l: 3, n: 'The drowned bell', d: 'It hung at the bottom of the stair, and it still rings. Hang it over your bench, and orders that you make by name pay a twentieth more.' },
   comb: { l: 3, n: 'A mother-of-pearl comb', d: 'It turns out that polishing silver and combing hair are nearly the same job. What you make at the bench comes out a little finer.' },
+  glove: { l: 3, n: 'A glove that remembers', d: 'It belonged to a stone cutter, and it has not forgotten any of it. Whatever you finish by heart at the wheel comes out three points better.' },
   fork: { l: 4, n: 'A tuning fork made of glass', d: 'Press T in the mine to strike it. Everything that is hidden nearby answers, and you can see where it is through the rock.' },
   saw: { l: 4, n: 'A saw as thin as breath', d: 'It wastes almost nothing. Every stone that you cut keeps a twenty-fifth more of its weight.' },
   salamander: { l: 5, n: 'Salamander tongs', d: 'They like it in the fire. Metal melts a sixth faster in your furnace.' },
