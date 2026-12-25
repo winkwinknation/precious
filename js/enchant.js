@@ -1,0 +1,120 @@
+// Enchanting, the rules. What each enchantment does, how several on one piece help or hinder each other, and how much a piece can bear.
+// Six elements stand in a ring. Neighbours help each other, opposites fight, and the ones in between leave each other alone. Every metal and every stone belongs to one of them (wear.js).
+// The table and its windows are in table.js, the work itself in craft_enchant.js.
+import { S, DESIGNS, GEMS, METALS, changed, extra } from './state.js';
+import { STAT, METALW, GEMW, SLOT, slotOf, mixOf, might, hooks, soft, say, partsOf } from './wear.js';
+import { clamp } from './core.js';
+import { EL, RINGOF, dist, PLANT, herbsFor, have, takeHerb, addHerb, reags, addReag, bloom } from './herbs.js';
+export { EL, RINGOF };
+import { sk } from './skills.js';
+
+// ---------- the enchantments ----------
+// e: element (two of them: a paradox, which fights with nothing). t: how deep it goes, 1 to 3. r: the two dusts that it was found with; without one, it is in the thin book that comes with the table.
+// amp(part): how much stronger it makes one thing that the piece does already. b: a bonus of its own, from STAT. d: in words.
+const kin = e => ({ e, t: 1, n: `Kindred ${EL[e].n.toLowerCase()}`, amp: p => p.g && p.e === e ? .45 : 0, d: `Every stone of ${EL[e].n.toLowerCase()} in the piece does much more.` });
+export const ENCH = {
+  kember: kin('ember'), kdawn: kin('dawn'), kroot: kin('root'), ktide: kin('tide'), kmoon: kin('moon'), kstorm: kin('storm'),
+  bars: { e: 'ember', t: 2, r: ['ember', 'ember'], n: 'Forge heart', b: 'bars', d: 'Your bars come out of the mould better.' },
+  morn: { e: 'dawn', t: 2, r: ['dawn', 'dawn'], n: 'Daybreak', b: 'morn', d: 'Until noon, work takes much less of the day.' },
+  ore: { e: 'root', t: 2, r: ['root', 'root'], n: 'Mother lode', b: 'ore', d: 'There is more ore in every vein that you dig.' },
+  choir: { e: 'tide', t: 1, r: ['tide', 'tide'], n: 'Choir', amp: p => p.small || p.dust ? 2 : 0, d: 'Small stones and crushed stone in the piece count for three times as much.' },
+  late: { e: 'moon', t: 2, r: ['moon', 'moon'], n: 'Night shift', b: 'late', d: 'After dark, time passes more slowly for you.' },
+  rush: { e: 'storm', t: 2, r: ['storm', 'storm'], n: 'Afterstorm', b: 'rush', d: 'When a gem comes free, you dig much faster for a while.' },
+  best: { e: 'dawn', t: 2, r: ['ember', 'dawn'], n: 'First light', b: 'best', d: 'The first piece you finish each day turns out better.' },
+  grain: { e: 'root', t: 1, r: ['dawn', 'root'], n: 'Deep grain', amp: p => p.m ? .7 : 0, d: 'The metal of the piece does much more.' },
+  safe: { e: 'tide', t: 2, r: ['root', 'tide'], n: 'Soft water', b: 'safe', d: 'Now and then, a blow that should have damaged a gem does nothing to it at all.' },
+  dream: { e: 'moon', t: 2, r: ['tide', 'moon'], n: 'Dreaming', b: 'dream', d: 'You learn something every night, in your sleep.' },
+  sight: { e: 'moon', t: 3, r: ['moon', 'storm'], n: 'Foresight', b: 'sight', d: 'Gems shimmer through the rock when you come close.' },
+  warm: { e: 'ember', t: 2, r: ['storm', 'ember'], n: 'Never cold', b: 'warm', d: 'The furnace is already hot when you light it.' },
+  mill: { e: 'root', t: 1, r: ['ember', 'root'], n: 'Fine grinding', b: 'mill', d: 'You get more dust out of the stone mill.' },
+  tip: { e: 'dawn', t: 2, r: ['dawn', 'tide'], n: 'Open hand', b: 'tip', d: 'Now and then, a customer leaves a fifth on top of the price.' },
+  wait: { e: 'root', t: 2, r: ['root', 'moon'], n: 'Patience', b: 'wait', d: 'Things that you made some days ago sell for more.' },
+  ship: { e: 'tide', t: 2, r: ['tide', 'storm'], n: 'Fair wind', b: 'ship', d: 'Everything on the Magpie is cheaper for you.' },
+  refund: { e: 'ember', t: 3, r: ['moon', 'ember'], n: 'Banked embers', b: 'refund', d: 'Now and then, a piece needs only half of its metal.' },
+  haste: { e: 'storm', t: 3, r: ['storm', 'dawn'], n: 'Quickening', b: 'haste', d: 'You dig, cut and work faster, all of it.' },
+  steam: { e: ['ember', 'tide'], t: 3, r: ['ember', 'tide'], n: 'Steam', amp: p => p.g ? .32 : 0, d: 'Every stone in the piece does more, whatever it is.' },
+  eclipse: { e: ['dawn', 'moon'], t: 3, r: ['dawn', 'moon'], n: 'Eclipse', b: 'echo', v: 1.6, d: 'Everything else that you wear works better.' },
+  loose: { e: ['root', 'storm'], t: 3, r: ['root', 'storm'], n: 'Fault line', b: 'loose', d: 'Now and then, a gem falls out of the rock at the first touch, unharmed.' },
+};
+for (const id in ENCH) ENCH[id].id = id;
+export const TIERN = ['', 'Shallow', 'Deep', 'Very deep'], elOf = E => Array.isArray(E.e) ? E.e : [E.e], paradox = E => Array.isArray(E.e), elName = E => paradox(E) ? `${EL[E.e[0]].n} and ${EL[E.e[1]].n.toLowerCase()}, a paradox` : EL[E.e].n, colOf = E => EL[elOf(E)[0]].c;
+export const pairOf = (a, b) => Object.values(ENCH).find(E => E.r && (E.r[0] === a && E.r[1] === b || E.r[0] === b && E.r[1] === a));
+export const STARTERS = Object.keys(ENCH).filter(id => !ENCH[id].r);
+// Two that belong together. Nobody tells you: it shows the first time that you put both on one piece.
+export const CHORD = {
+  roast: ['warm', 'bars', 'Slow roast'], bird: ['morn', 'best', 'Early bird'], growth: ['ore', 'grain', 'Old growth'], giant: ['safe', 'loose', 'Gentle giant'], owl: ['late', 'sight', 'Owl eyes'], good: ['tip', 'wait', 'Good things come'], tail: ['rush', 'haste', 'Tailwind'],
+  pool: ['choir', 'ktide', 'Tide pool'], lull: ['dream', 'kmoon', 'Lullaby'], bottle: ['ship', 'dream', 'Message in a bottle'], waste: ['mill', 'refund', 'Waste not'], corona: ['eclipse', 'kdawn', 'Corona'], geyser: ['steam', 'kember', 'Geyser'],
+};
+
+// ---------- what you know ----------
+export const book = () => S.en ||= { k: Object.fromEntries(STARTERS.map(i => [i, 1])), n: {}, ch: {} }, knows = id => !!book().k[id], known = () => Object.keys(ENCH).filter(knows);
+export const LEVELS = [null, { n: 'one circle', slots: 1, deep: 2 }, { n: 'two circles', slots: 2, deep: 3, cost: 70000, rank: 3, d: 'A second ring of brass, let into the slate. A piece can take two enchantments, and the very deep ones open up.' }, { n: 'three circles', slots: 3, deep: 3, cost: 260000, rank: 4, d: 'The third ring. Three enchantments on one piece, if it can bear them.' }];
+export const tableLv = () => S.own.table ? S.up.table || 1 : 0, slotsOf = () => (LEVELS[tableLv()]?.slots || 0) + (tableLv() ? sk('fourth') : 0);
+export const MAST = [3, 7, 14], mastery = id => MAST.filter((n, i) => (book().n[id] || 0) >= (sk('practice') ? [2, 4, 8][i] : n)).length; // how often you have done it: a little stronger each time
+export const dustOf = E => { const n = Math.round([0, 12, 25, 45][E.t] * (1 - .12 * sk('pinch'))); return paradox(E) ? elOf(E).map(e => [e, Math.round(n * .6)]) : [[E.e, n]]; }, tryCost = E => [0, 10, 20, 35][E.t];
+export const dustsIn = e => Object.keys(S.dust).filter(g => GEMW[g]?.[1] === e && S.dust[g] >= 1).sort((a, b) => GEMS[a].price - GEMS[b].price), dustSum = e => Math.floor(dustsIn(e).reduce((a, g) => a + S.dust[g], 0));
+// Takes dust of one element, the cheapest first. Says which stone most of it came from, for its colour.
+export function takeDust(e, n) { let top = null, m = 0; for (const g of dustsIn(e)) { const q = Math.min(n, S.dust[g]); if (q <= 0) break; S.dust[g] = Math.round((S.dust[g] - q) * 10) / 10; if (!(S.dust[g] > 0)) delete S.dust[g]; if (q > m) { m = q; top = g; } n -= q; if (n <= .01) break; } changed('stock'); return top; }
+
+// What is burned for it: sprigs of the elements that it was found with, and they have to be strong enough. More than one kind will do, as long as the element is right
+export const herbNeed = E => { const [a, b] = E.r || [elOf(E)[0], null], n = Math.max(1, [0, 3, 2, 3][E.t] - sk('both10')); return b && b !== a ? [[a, n], [b, n]] : [[a, E.t > 1 ? n * 2 - 1 : n]]; };
+export const herbCount = (e, t) => herbsFor(e, t).reduce((a, h) => a + have(h), 0);
+export function burn(E) { let q = 0, n = 0; const L = []; for (const [e, k] of herbNeed(E)) { let m = k; for (const h of herbsFor(e, E.t)) { const u = Math.min(m, have(h)); if (u > 0) { q += takeHerb(h, u) * u; n += u; m -= u; L.push([h, u]); } if (m <= 0) break; } } if (n && Math.random() < .2 * sk('sprig')) { L.forEach(([h, u]) => addHerb(h, u, q / n)); return { q: q / n, L, back: 1 }; } return { q: n ? q / n : .6, L }; }
+// Two kinds of plant on the coals, to see what they make together. Returns { id } for something new or known, { weak: 1 } when there is something, but the plants are too common for it, or {} for nothing at all
+export const enough = (a, b) => { const E = pairOf(PLANT[a].e, PLANT[b].e); return !!E && !(Math.min(PLANT[a].t, PLANT[b].t) < Math.min(2, E.t) || E.t > 2 && PLANT[a].t + PLANT[b].t < 5); };
+export function attempt(a, b) { const E = pairOf(PLANT[a].e, PLANT[b].e); takeHerb(a, 1); takeHerb(b, 1); if (!E) return {}; const B = book(); (B.t ||= {})[[PLANT[a].e, PLANT[b].e].sort().join('+')] = 1; if (!enough(a, b)) return { weak: E.t, E }; const fresh = !B.k[E.id]; B.k[E.id] = 1; changed('garden'); return { id: E.id, fresh }; }
+export const useReag = r => { if (!reags()[r]) return false; addReag(r, -1); return true; };
+
+// ---------- how they get on with each other ----------
+const nights = it => { const f = Object.fromEntries(mixOf(it)); return clamp((f.dk || 0) * 1.4); };
+export const rel = (A, B, it) => { if (paradox(A) || paradox(B)) return 0; const d = dist(A.e, B.e); return d === 0 ? .1 : d === 1 ? .2 : d === 2 ? 0 : -.35 * (1 - .5 * nights(it)) * (1 - .25 * sk('truce')); };
+export const fitMetal = (E, it) => { const [m] = mixOf(it).sort((a, b) => b[1] - a[1])[0], d = Math.min(...elOf(E).map(e => dist(e, METALW[m].e))); return paradox(E) ? 0 : d === 0 ? .15 : d === 1 ? .05 : d === 3 ? -.15 * (1 - nights(it)) : 0; };
+export const fitStones = (E, it) => { const L = it.gems || []; return L.length ? .15 * L.filter(g => elOf(E).includes(GEMW[g.gem]?.[1])).length / L.length : 0; };
+const CAPM = { cu: 42, ag: 55, au: 60, pt: 75, ms: 90, eg: 98, dk: 122 };
+export const capacity = it => { const D = DESIGNS[it.design], s = SLOT[slotOf(it.design)]; return mixOf(it).reduce((a, [m, f]) => a + CAPM[m] * f, 0) * (.68 + .5 * clamp(it.q)) * clamp(Math.pow(D.mass / (s?.m || 20), .22), .8, 1.25) * (1 + .06 * sk('bear')) * (sk('both11') && it.gems?.length && it.gems.every(g => g.dug) ? 1.12 : 1); };
+const BURD = [0, 22, 32, 45];
+// Everything about the enchantments on one piece. L: [{ id, q }], by default the ones it has.
+export function weave(it, L = it.en || []) {
+  const E = L.map(q => ENCH[q.id]), n = E.length, ch = Object.keys(CHORD).filter(c => CHORD[c].slice(0, 2).every(i => L.some(q => q.id === i))), three = n > 2 && !E.some(paradox) && [[0, 1], [0, 2], [1, 2]].every(([a, b]) => dist(E[a].e, E[b].e) === 2);
+  const g = i => L[i].r, pure = sk('pure') && n > 1 && !E.some(paradox) && E.every(e => e.e === E[0].e); const P = E.map((e, i) => { let k = 1 + fitMetal(e, it) + fitStones(e, it) + .03 * mastery(e.id) + .04 * sk('voice') + (three ? .1 : 0) + (pure ? .12 : 0) + (paradox(e) ? .15 * sk('wild') : 0); E.forEach((o, j) => { if (j !== i) { const v = rel(e, o, it); k += v < 0 && (g(i) === 'pearl' || g(j) === 'pearl') ? v / 2 : v; } }); for (const c of ch) if (CHORD[c].includes(e.id)) k += .25 + .05 * sk('pitch'); return (.45 + .6 * clamp(L[i].q ?? .7)) * Math.max(.3, k) * (it.over ? 1.2 : 1) * (g(i) === 'amber' ? 1.125 : g(i) === 'star' ? 1.25 : 1); });
+  let st = 0; E.forEach((e, i) => { let k = 1; E.forEach((o, j) => { if (j === i) return; if (paradox(e) || paradox(o)) return; const d = dist(e.e, o.e); k += d === 3 ? .4 * (1 - .5 * nights(it)) * (1 - .25 * sk('truce')) * (g(i) === 'pearl' || g(j) === 'pearl' ? .5 : 1) : d === 1 ? -.1 : d === 0 ? -.05 : 0; }); st += BURD[e.t] * (paradox(e) ? 1 - .15 * sk('wild') : 1) * k * (g(i) === 'glowcap' ? .8 : g(i) === 'star' ? 1.3 : 1); }); st *= (three ? .75 : 1) * (1 - .1 * ch.length); const C = capacity(it), load = st / C;
+  return { E, P, ch, three, st, C, load, risk: riskAt(load), most: load > 1.45 };
+}
+export const riskAt = l => l <= 1.0001 ? 0 : clamp((l - 1) * 2 * (1 - .2 * sk('nerve')), .02, .9); // how likely it is to break when it is given more than it can bear
+// The things that a piece does, with its enchantments in them. wear.js asks for this whenever it adds up what you wear.
+hooks.parts = (L, it) => {
+  if (!it.en?.length || !L.length) return L; const W = weave(it), out = L.map(p => ({ ...p })), M = clamp(might(it), .55, 1.7); for (const p of out) { let k = 1; W.E.forEach((E, i) => { if (E.amp) k += E.amp(p) * W.P[i]; }); p.v *= k; }
+  W.E.forEach((E, i) => { if (E.b) out.push({ x: E.id, b: E.b, v: (E.v || 2) * W.P[i] * Math.pow(M, .7), e: elOf(E)[0] }); }); return out;
+};
+hooks.name = id => ENCH[id]?.n || '';
+// What it would do for this piece: [[bonus, before, after]], strongest change first
+export function preview(it, id, q = .8, r) {
+  const a = {}, b = {}, sum = (t, L) => { for (const p of L) t[p.b] = (t[p.b] || 0) + p.v; }, two = { ...it, en: [...(it.en || []), { id, q, r }] }; sum(a, hooks.parts(partsOf(it), it)); sum(b, hooks.parts(partsOf(two), two)); return Object.keys(b).map(k => [k, a[k] ? soft(k, a[k]) : 0, soft(k, b[k])]).filter(x => Math.abs(x[2] - x[1]) > .04).sort((x, y) => (y[2] - y[1]) / STAT[y[0]].cap - (x[2] - x[1]) / STAT[x[0]].cap);
+}
+// A piece with enchantments is worth more, too, but never more than a quarter.
+export const enWorth = it => it.en?.length ? 1 + Math.min(.25, it.en.reduce((a, e) => a + .05 * [0, 1, 1.3, 1.7][ENCH[e.id]?.t || 1] * (.4 + .6 * (e.q ?? .7)), 0) * (1 + .2 * sk('hum')) + .03 * weave(it).ch.length) : 1;
+export const canTake = it => !!slotOf(it.design), roomFor = it => slotsOf() - (it.en?.length || 0);
+// Why this one cannot go on this piece, in words, or ''.
+export function lockOf(it, id) {
+  const E = ENCH[id]; if (it.en?.some(e => e.id === id)) return 'It is on the piece already'; if (roomFor(it) < 1) return slotsOf() > 2 ? 'There is no room for another' : 'Your table has no room for another'; if (E.t > LEVELS[tableLv()].deep) return 'Your table has too few circles for this one';
+  const nh = herbNeed(E).filter(([e, n]) => herbCount(e, E.t) < n); if (nh.length) return `Needs ${nh.map(([e, n]) => `${n} sprigs of ${E.t > 1 ? E.t > 2 ? 'a rare ' : 'an uncommon ' : 'a '}${EL[e].n.toLowerCase()} plant. You have ${herbCount(e, E.t)}`).join(', and ')}`;
+  const no = dustOf(E).filter(([e, n]) => dustSum(e) < n); if (no.length) return `Needs ${no.map(([e, n]) => `${n} carats of ${EL[e].n.toLowerCase()} dust. You have ${dustSum(e)}`).join(', and ')}`; return '';
+}
+export const qName = q => q >= .93 ? 'Flawless' : q >= .82 ? 'Clear' : q >= .66 ? 'Steady' : q >= .45 ? 'Faint' : 'Crooked';
+export const enName = it => it.en?.length ? it.en.map(e => ENCH[e.id].n).join(', ') : '';
+export function put(it, id, q, over, r) { (it.en ||= []).push({ id, q: Math.round(q * 100) / 100, ...(r === 'amber' || r === 'star' || r === 'glowcap' || r === 'pearl' ? { r } : {}) }); if (over) it.over = 1; const B = book(); B.n[id] = (B.n[id] || 0) + 1; const fresh = weave(it).ch.filter(c => !B.ch[c]); fresh.forEach(c => { B.ch[c] = 1; }); changed('wear'); changed('stock'); return fresh; }
+export function quiet(it, id) { it.en = (it.en || []).filter(e => e.id !== id); if (!it.en.length) delete it.en; if (it.over && weave(it).load <= 1) delete it.over; changed('wear'); changed('stock'); }
+export const gemsOf = (e, all) => { const L = Object.keys(GEMW).filter(g => GEMW[g][1] === e && (all || GEMS[g].tier < 6 && !GEMS[g].ship)).map(g => GEMS[g].name.toLowerCase()); return all ? L.join(', ') : L.slice(0, 3).join(', '); };
+export const wrecked = it => { const m = DESIGNS[it.design].mass * .85, t = Object.values(it.comp).reduce((a, b) => a + b, 0) || 1, comp = {}; for (const k in it.comp) if (it.comp[k] > 0) comp[k] = it.comp[k] / t; return { gems: it.gems || [], bar: { comp, mass: Math.round(m * 10) / 10, q: Math.round(Math.max(.3, (it.sc?.ingot ?? .7) * .9) * 100) / 100 } }; };
+
+// ---------- what all this adds to prices and orders (state.js) ----------
+Object.assign(extra, { worth: enWorth, bloom, order: (r, d) => S.own.table && slotOf(d) && r() < .16 ? RINGOF[Math.floor(r() * 6)] : null, fits: (o, it) => !o.en || !!it.en?.some(e => elOf(ENCH[e.id]).includes(o.en)), asks: o => o.en ? `, and something of ${EL[o.en].n.toLowerCase()} in it` : '' });
+
+// ---------- the signs ----------
+// Each element has a mark. A sign is made of the two marks that it was found with, so anybody who can read the marks can read the sign.
+const MARK = {
+  ember: [[[0, -.95], [-.5, -.5], [-.42, .05], [-.1, .3], [-.2, .62], [.06, .98], [.2, .5], [.5, .1], [.46, -.5], [0, -.95]]], dawn: [[[-.85, -.35], [-.6, .25], [0, .5], [.6, .25], [.85, -.35]], [[-.95, -.55], [0, -.6], [.95, -.55]]], root: [[[0, .95], [.04, .3], [-.02, -.1], [-.3, -.5], [-.72, -.85]], [[0, 0], [.3, -.45], [.72, -.85]]],
+  tide: [[[-.95, .28], [-.6, .58], [-.25, .28], [.12, .02], [.5, .28], [.95, .5]], [[-.95, -.4], [-.6, -.1], [-.25, -.4], [.12, -.66], [.5, -.4], [.95, -.18]]], moon: [[[.35, .9], [-.35, .72], [-.72, 0], [-.35, -.72], [.35, -.9], [-.05, -.42], [-.18, 0], [-.05, .42], [.35, .9]]], storm: [[[.3, .95], [-.42, .1], [.1, .06], [-.3, -.95]], [[.55, .42], [.86, .02], [.52, -.4]]],
+};
+export function signOf(id) { const E = ENCH[id], [a, b] = E.r || [E.e, null], out = []; const lay = (m, k, y, f) => m.forEach(s => out.push(s.map(([u, v]) => [u * k * f, v * k * f + y]))); if (!b) lay(MARK[a], .92, 0, 1); else { lay(MARK[a], .56, .43, 1); lay(MARK[b], .56, -.46, a === b ? -1 : 1); } return out; }
+void METALS; void say;

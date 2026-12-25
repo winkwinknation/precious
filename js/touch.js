@@ -70,7 +70,7 @@ export function touchTick(G) {
   const w = walking() && !G.busy, k = !w && working() && !G.busy && G.mode !== 'title' && p, now = w ? 'walk' + G.mode : k ? 'work' + p : working() ? 'craft' : 'no'; pad._p = k || '';
   if (now !== was) { if (!(was.startsWith('work') || was === 'craft') || !(now === 'craft' || now.startsWith('work'))) drop(); else for (const [i, f] of F) if (f.r === 'stick') { F.delete(i); rest(); } was = now; pad.className = 'pad' + (w ? ' walk walk' + G.mode : k && k !== 'Angle' ? ' work' : ' off'); stick.lastChild.textContent = k || ''; }
   if (!w) { for (const id of ['dig', 'use', 'swap', 'lamp', 'fork', 'wind', 'jump', 'stop']) show(id, false); return; }
-  const mine = G.mode === 'mine', c = G.cur, ask = hud.asking(), sv = !!G.sv; show('dig', mine); show('swap', mine); show('lamp', mine); show('fork', mine && !!c.o?.fork); show('wind', mine && !!c.K?.('wind')); if (mine) B.wind.classList.toggle('want', c.t > (c.windAt || 0)); show('jump', !sv); show('stop', sv); show('use', !!ask && !sv);
+  const mine = G.mode === 'mine', c = G.cur, ask = hud.asking(), sv = !!G.sv, wet = G.mode === 'garden' && !!c.canPour?.(); show('dig', mine || wet); if (wet) name('dig', 'Water'); show('swap', mine); show('lamp', mine); show('fork', mine && !!c.o?.fork); show('wind', mine && !!c.K?.('wind')); if (mine) B.wind.classList.toggle('want', c.t > (c.windAt || 0)); show('jump', !sv); show('stop', sv); show('use', !!ask && !sv);
   if (mine) { name('swap', c.tool ? 'Pick' : 'Chisel'); name('dig', c.tool ? 'Chisel' : 'Dig'); B.swap.classList.toggle('want', !c.tool && input.slow < 1); }
   if (ask) { const t = ask.split(' ')[0]; name('use', t.length < 7 && /^[A-Z][a-z]+$/.test(t) && ask.includes(' ') ? t : 'Use'); }
 }

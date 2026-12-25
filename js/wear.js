@@ -4,7 +4,7 @@
 import { S, DESIGNS, GEMS, METALS, MK, alloy, onChange, hardOf, changed } from './state.js';
 import { meleeSlots } from './designs.js';
 import { clamp } from './core.js';
-import { bonus } from './skills.js';
+import { bonus, sk } from './skills.js';
 
 // ---------- the bonuses ----------
 // u: what one plain piece of strength 1 gives, in hundredths. cap: the ceiling. w: where it counts. t: in words
@@ -43,6 +43,24 @@ export const STAT = {
   learn: { u: 1.7, cap: 12, w: 'folk', n: 'Clear head', t: v => `${v}% more experience from everything you do` },
   night: { u: 2, cap: 14, w: 'all', n: 'Night', t: v => `After dark, everything else you wear works ${v}% better` },
   echo: { u: 1.5, cap: 10, w: 'all', n: 'Dawn', t: v => `Everything else you wear works ${v}% better` },
+  // only from enchantments (enchant.js)
+  ore: { u: 2.2, cap: 14, w: 'mine', n: 'Rich veins', t: v => `${v}% more ore from every vein` },
+  safe: { u: 5, cap: 34, w: 'mine', n: 'Soft water', t: v => `${v} times in a hundred, a blow that should have damaged a gem does nothing to it` },
+  loose: { u: 1.8, cap: 12, w: 'mine', n: 'Loose stones', t: v => `${v} gems in a hundred fall out of the rock at the first touch, unharmed` },
+  rush: { u: 8, cap: 50, w: 'mine', n: 'Afterstorm', t: v => `For ten seconds after a gem comes free, you dig ${v}% faster` },
+  sight: { u: .75, cap: 5, w: 'mine', n: 'Foresight', t: v => `Gems shimmer through the rock from ${v} metres away` },
+  bars: { u: .8, cap: 5, w: 'work', n: 'Forge heart', t: v => `Your bars are ${v} points better` },
+  warm: { u: 9, cap: 60, w: 'work', n: 'Never cold', t: v => `The furnace starts out ${v}% of the way to hot` },
+  refund: { u: 2.6, cap: 18, w: 'work', n: 'Banked embers', t: v => `${v} pieces in a hundred need only half of their metal` },
+  best: { u: .55, cap: 4, w: 'work', n: 'First light', t: v => `The first piece you finish each day is judged ${v} points better` },
+  mill: { u: 7, cap: 45, w: 'work', n: 'Fine grinding', t: v => `${v}% more dust from the stone mill` },
+  haste: { u: 1.5, cap: 10, w: 'work', n: 'Quickening', t: v => `You dig, cut and work ${v}% faster` },
+  morn: { u: 6, cap: 40, w: 'work', n: 'Daybreak', t: v => `Until noon, work takes ${v}% less of the day` },
+  late: { u: 5, cap: 32, w: 'all', n: 'Night shift', t: v => `After eight in the evening, time passes ${v}% slower` },
+  tip: { u: 2.6, cap: 18, w: 'trade', n: 'Open hand', t: v => `${v} customers in a hundred add a fifth to the price` },
+  wait: { u: 1.4, cap: 9, w: 'trade', n: 'Patience', t: v => `Pieces that you made three days ago or longer sell for ${v}% more` },
+  ship: { u: 3, cap: 20, w: 'trade', n: 'Fair wind', t: v => `Everything on the Magpie costs ${v}% less` },
+  dream: { u: 1, cap: 6, w: 'folk', n: 'Dreaming', t: v => `Every night after a good day\u2019s work, you learn ${v}% of what the next level needs` },
 };
 export const WHERE = { mine: 'In the mine', work: 'At work', trade: 'Buying and selling', folk: 'Among people', all: 'On everything' };
 
@@ -87,15 +105,15 @@ export function partsOf(it) {
 }
 // What one piece does alone, strongest first: [[bonus, share], ...]
 // The first piece counts for most: the curve starts steeply and flattens out below the ceiling. up() turns "so much stronger" into what goes in at the bottom.
-const BEND = .78; export const up = k => Math.pow(k, 1 / BEND), soft = (b, x) => { const s = STAT[b]; return s.cap * (1 - Math.exp(-Math.pow(x * s.u / s.cap, BEND))); };
-export const hooks = { parts: L => L, more: () => null }; // enchantments change what a piece does (enchant.js)
+const BEND = .78; export const up = k => Math.pow(k, 1 / BEND); export const soft = (b, x) => { const s = STAT[b]; return s.cap * (1 - Math.exp(-Math.pow(x * s.u / s.cap, BEND))); };
+export const hooks = { parts: L => L, more: () => null, name: () => '' }; // enchantments change what a piece does (enchant.js)
 export const doing = it => hooks.parts(partsOf(it), it);
 export const alone = it => { const T = {}; for (const p of doing(it)) T[p.b] = (T[p.b] || 0) + p.v; return Object.entries(T).map(([b, x]) => [b, soft(b, x)]).filter(q => q[1] >= .05).sort((a, b) => b[1] / STAT[b[0]].cap - a[1] / STAT[a[0]].cap); };
 export const say = (b, v) => STAT[b].t(pc(v)), pct = pc;
 
 // ---------- what you have on ----------
 export const worn = () => S.worn ||= {}, onYou = it => Object.keys(SLOT).find(s => worn()[s]?.it === it) || '';
-export const settled = q => S.day > q.d; // a new piece works at half strength until you have slept with it on, so there is no point in changing for every job
+export const settled = q => S.day > q.d || q.it?.en && sk('attune'); // a new piece works at half strength until you have slept with it on, so there is no point in changing for every job
 export function suites() { // matching sets: three or more of one metal, or three or more with the same stone
   const M = {}, G = {}; for (const s in worn()) { const it = S.worn[s]?.it; if (!it) continue; const [m, f] = mixOf(it).sort((a, b) => b[1] - a[1])[0] || []; if (f >= .5) M[m] = (M[m] || 0) + 1; for (const g of new Set((it.gems || []).map(q => q.gem))) G[g] = (G[g] || 0) + 1; }
   return { M, G, km: m => 1 + .08 * Math.max(0, (M[m] || 0) - 2), kg: g => 1 + .06 * Math.max(0, (G[g] || 0) - 2) };
@@ -103,7 +121,7 @@ export function suites() { // matching sets: three or more of one metal, or thre
 let memo = null, at = 0; onChange(() => { memo = null; });
 export function sums() { // everything together, before the hour of the day: { bonus: hundredths }
   if (memo && at === S.day) return memo; at = S.day; const T = {}, st = suites(); for (const s in SLOT) { const q = worn()[s]; if (!q?.it) continue; const k = settled(q) ? 1 : up(.5); for (const p of doing(q.it)) if (STAT[p.b]) T[p.b] = (T[p.b] || 0) + p.v * k * up(p.m ? st.km(p.m) : p.g ? st.kg(p.g) : 1); }
-  const e = T.echo ? soft('echo', T.echo) / 100 : 0, R = {}; for (const b in T) R[b] = soft(b, T[b] * (b === 'echo' || b === 'night' ? 1 : up(1 + e))); R.raw = T; return memo = R;
+  for (const c of [S.tea, S.tea2]) if (c?.d === S.day && STAT[c.b]) T[c.b] = (T[c.b] || 0) + c.v; /* a cup of something from the garden (herbs.js) */ const e = T.echo ? soft('echo', T.echo) / 100 : 0, R = {}; for (const b in T) R[b] = soft(b, T[b] * (b === 'echo' || b === 'night' ? 1 : up(1 + e))); R.raw = T; return memo = R;
 }
 export const dark = () => S.hour >= 20 || S.hour < 6 || S.hour >= 26;
 export const get = b => { if (!S) return 0; const R = sums(), v = R[b] || 0; return (v && R.night && b !== 'night' && b !== 'echo' && dark() ? Math.min(STAT[b].cap, v * (1 + R.night / 100)) : v) / 100; };
@@ -114,5 +132,5 @@ export function put(it, s) { // from your shelves on to you. Returns what was th
 }
 export function off(s) { const q = worn()[s]; if (!q?.it) return null; S.items.push(q.it); delete S.worn[s]; changed('wear'); changed('stock'); return q.it; }
 export const free = d => { const s = slotOf(d); return s === 'ring' ? !worn().ring?.it ? 'ring' : !worn().ring2?.it ? 'ring2' : 'ring' : s; };
-export const madeOf = p => p.m ? METALS[p.m].name : (p.small ? 'Small ' : p.dust ? 'Crushed ' : '') + (p.small || p.dust ? GEMS[p.g].name.toLowerCase() : GEMS[p.g].name);
+export const madeOf = p => p.x ? hooks.name(p.x) : p.m ? METALS[p.m].name : (p.small ? 'Small ' : p.dust ? 'Crushed ' : '') + (p.small || p.dust ? GEMS[p.g].name.toLowerCase() : GEMS[p.g].name);
 export { alloy };

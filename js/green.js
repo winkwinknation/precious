@@ -6,7 +6,7 @@ import { MATS, defMat } from './world.js';
 import { put } from './props.js';
 
 let CELL = null; export const green = () => !!CELL;
-const SOFT = THREE.ShaderChunk.lights_physical_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', 'float dotNL = saturate( dot( geometryNormal, directLight.direction ) * .62 + .38 );').replace('reflectedLight.directSpecular += irradiance *', 'reflectedLight.directSpecular += saturate( dot( geometryNormal, directLight.direction ) ) * directLight.color *');
+export const SOFT = THREE.ShaderChunk.lights_physical_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', 'float dotNL = saturate( dot( geometryNormal, directLight.direction ) * .62 + .38 );').replace('reflectedLight.directSpecular += irradiance *', 'reflectedLight.directSpecular += saturate( dot( geometryNormal, directLight.direction ) ) * directLight.color *');
 // Leaves let light through, so the side turned away from the sun is never black. They move a little in the wind.
 function leafMat(t, sway, freq = 1, bloom = 0) {
   const m = new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughness: .72, alphaTest: .4, side: THREE.DoubleSide, vertexColors: true, envMapIntensity: .75, alphaToCoverage: quality.msaa > 0 }); m.normalScale.set(.7, .7);

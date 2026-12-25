@@ -1,0 +1,104 @@
+// The garden, the rules: what grows, how long it takes, what comes of two plants flowering side by side, and what else goes into an enchantment.
+// Nothing here ever dies. A bed that is left alone grows at less than half the speed and gives poorer sprigs, and then it waits for you.
+// What it looks like is in flora.js (the plants) and garden.js (the place); the windows are in yard.js.
+import { S, changed, pay, later } from './state.js';
+import { clamp } from './core.js';
+import { sk } from './skills.js';
+
+// ---------- the six elements. Neighbours in the ring help each other, opposites fight ----------
+export const EL = {
+  ember: { n: 'Ember', c: '#ff8a4a', s: 'Heat, and the wish to make things' }, dawn: { n: 'Dawn', c: '#ffd884', s: 'Light, luck and good company' }, root: { n: 'Root', c: '#93d06c', s: 'Patience, and everything under the ground' },
+  tide: { n: 'Tide', c: '#5cc4ec', s: 'Water, which finds its own way' }, moon: { n: 'Moon', c: '#bba6ff', s: 'Night, sleep and what you see in it' }, storm: { n: 'Storm', c: '#7ce9dc', s: 'Speed, and no second thoughts' },
+};
+export const RINGOF = Object.keys(EL), dist = (a, b) => { const d = Math.abs(RINGOF.indexOf(a) - RINGOF.indexOf(b)); return Math.min(d, 6 - d); };
+
+// ---------- the plants ----------
+// e: element. t: how strong, 1 to 3. h: hours to grow with water. y: sprigs. p: what a sprig sells for. s: what a seed costs. tea: the bonus of a cup of it (wear.js). x: the two elements that make its seed
+export const PLANT = {
+  marigold: { n: 'Marigold', e: 'ember', t: 1, tea: 'heat', d: 'Bright, cheerful and hard to kill. Every garden in Caldmere starts with these.' },
+  chamomile: { n: 'Chamomile', e: 'dawn', t: 1, tea: 'charm', d: 'It smells of apples, and of being told that everything will be all right.' },
+  comfrey: { n: 'Comfrey', e: 'root', t: 1, tea: 'steady', d: 'Big rough leaves over a root as long as your arm. Bees think the world of it.' },
+  mint: { n: 'Water mint', e: 'tide', t: 1, tea: 'foot', d: 'It wants to be a river bank. A wet corner will do.' },
+  lavender: { n: 'Lavender', e: 'moon', t: 1, tea: 'learn', d: 'Dorcas puts it under pillows. It works, too.' },
+  holly: { n: 'Sea holly', e: 'storm', t: 1, tea: 'dig', d: 'Blue all over, and it bites. It came up the beach by itself.' },
+  lily: { n: 'Ember lily', e: 'ember', t: 2, x: ['ember', 'dawn'], tea: 'spin', d: 'It is warm to the touch. Moths leave it alone, and that tells you something.' },
+  trumpet: { n: 'Saint\u2019s trumpet', e: 'dawn', t: 2, x: ['dawn', 'root'], tea: 'first', d: 'They point at the ground all night, and at sunrise they lift, all of them together.' },
+  mandrake: { n: 'Mandrake', e: 'root', t: 2, x: ['root', 'tide'], tea: 'bag', d: 'It does not scream. It does sigh, a little, when you pick the leaves.' },
+  iris: { n: 'Drowned iris', e: 'tide', t: 2, x: ['tide', 'moon'], tea: 'keep', d: 'It grows on the bottom of the flooded levels, and nobody has told it that this is dry land.' },
+  moonflower: { n: 'Moonflower', e: 'moon', t: 2, x: ['moon', 'storm'], tea: 'lamp', d: 'Shut tight all day. After dark it opens as wide as a saucer, and you could read by it.' },
+  skybell: { n: 'Skybell', e: 'storm', t: 2, x: ['storm', 'ember'], tea: 'swift', d: 'The bells ring just before the weather turns. You feel it more than you hear it.' },
+  cinder: { n: 'Cinder rose', e: 'ember', t: 3, x: ['ember', 'root'], tea: 'mighty', d: 'Black petals with a red edge that creeps, like paper that is about to burn. It never does burn.' },
+  candle: { n: 'King\u2019s candle', e: 'dawn', t: 3, x: ['dawn', 'tide'], tea: 'price', d: 'Taller than Pip. It keeps the day\u2019s light and gives it back slowly until morning.' },
+  heartroot: { n: 'Heartroot', e: 'root', t: 3, x: ['root', 'moon'], tea: 'carat', d: 'The root sits on top of the soil, and if you put your hand on it, it beats. About four times a minute.' },
+  reed: { n: 'Glass reed', e: 'tide', t: 3, x: ['tide', 'storm'], tea: 'clear', d: 'You can see the water going up inside. In a wind it sounds like somebody setting a table.' },
+  sleeper: { n: 'Sleepwalker', e: 'moon', t: 3, x: ['moon', 'ember'], tea: 'luck', d: 'Its head turns to follow you. It means no harm. It is dreaming.' },
+  thunder: { n: 'Thunderhead', e: 'storm', t: 3, x: ['storm', 'dawn'], tea: 'trip', d: 'A purple cloud on a stalk. Do not touch it with anything made of iron.' },
+};
+const T0 = [null, { h: 38, y: 4, p: 5, s: 6 }, { h: 66, y: 4, p: 21, s: 110 }, { h: 112, y: 4, p: 85, s: 1500 }]; for (const k in PLANT) PLANT[k] = { id: k, ...T0[PLANT[k].t], ...PLANT[k] };
+export const plantsOf = (e, t) => Object.values(PLANT).filter(p => (!e || p.e === e) && (!t || p.t >= t)), TN = ['', 'Common', 'Uncommon', 'Rare'];
+
+// ---------- things that help an enchantment along, one at a time. They come from all over the place ----------
+export const REAG = {
+  wax: { n: 'Beeswax', w: 'From a hive in your garden, or from Bettany Reeve', p: 45, d: 'Holds the sign down. You have more time for every step.' },
+  glowcap: { n: 'Glowcap', w: 'Grows in every mine, where it is darkest', p: 30, d: 'Takes some of the weight. The enchantment is a fifth lighter to bear.' },
+  pearl: { n: 'Cave pearl', w: 'From the pools of the Drowned Stair, and now and then in a strongbox', p: 160, d: 'Keeps the peace. Elements that fight do each other half the harm.' },
+  amber: { n: 'Amber', w: 'The Magpie brings it, and the harbour finds it', p: 260, d: 'Something is caught in it. The enchantment is an eighth stronger.' },
+  quick: { n: 'Quicksilver', w: 'From the bottom of the deeper mines', p: 380, d: 'It gives way instead of breaking. A piece with too much on it is only half as likely to break.' },
+  star: { n: 'Star ash', w: 'A few trips in a hundred. Nobody sells it', p: 1500, d: 'A quarter stronger, and a good deal heavier to bear.' },
+};
+
+// ---------- what you have ----------
+export const herbs = () => S.herb ||= {}, seeds = () => S.seed ||= {}, reags = () => S.rg ||= {};
+export const have = h => herbs()[h]?.n || 0, sprigs = () => Object.values(herbs()).reduce((a, h) => a + h.n, 0);
+export function addHerb(h, n, q) { const H = herbs(), o = H[h] || { n: 0, q: 0 }; H[h] = { n: o.n + n, q: Math.round((o.q * o.n + q * n) / (o.n + n) * 100) / 100 }; changed('garden'); }
+export function takeHerb(h, n) { const H = herbs(), o = H[h]; if (!o) return 0; o.n -= n; const q = o.q; if (o.n <= 0) delete H[h]; changed('garden'); return q; }
+export const addSeed = (h, n = 1) => { seeds()[h] = (seeds()[h] || 0) + n; bookG().k[h] = 1; changed('garden'); }, addReag = (r, n = 1) => { reags()[r] = (reags()[r] || 0) + n; if (reags()[r] <= 0) delete reags()[r]; changed('garden'); };
+export const qWord = q => q >= .9 ? 'perfect' : q >= .72 ? 'fresh' : q >= .5 ? 'fair' : 'poor', herbPrice = (h, n = 1) => Math.max(1, Math.round(PLANT[h].p * (.5 + .7 * (herbs()[h]?.q ?? .7)) * n * (1 + .08 * sk('bunch'))));
+// Of one element, strong enough, the weakest first and the poorest last: what a recipe takes when you do not choose yourself
+export const herbsFor = (e, t) => Object.keys(herbs()).filter(h => PLANT[h]?.e === e && PLANT[h].t >= t).sort((a, b) => PLANT[a].t - PLANT[b].t || herbs()[b].q - herbs()[a].q);
+
+// ---------- the garden itself ----------
+export const KEY = 260, BEDS = 4, PER = 4; // four beds of four plots
+export const UPG = {
+  beds: { n: 'Beds', lv: [null, { n: 'One bed' }, { n: 'Two beds', cost: 900 }, { n: 'Three beds', cost: 6500 }, { n: 'Four beds', cost: 32000 }], d: 'Clear another bed: pull the brambles, mend the boards, turn the soil. Four more plots.' },
+  can: { n: 'Watering can', lv: [null, { n: 'A tin can with a dent' }, { n: 'Copper can', cost: 420, d: 'Holds twice as much, and has a proper rose on the spout.' }, { n: 'The long-necked can', cost: 5200, d: 'You never fill it. Nobody knows. It was in the shed.' }] },
+  soil: { n: 'Soil', lv: [null, { n: 'Tired soil' }, { n: 'Compost', cost: 650, d: 'Everything comes out a little better, and faster.' }, { n: 'Black soil', cost: 9000, d: 'Better again, and one more sprig from every plot.' }] },
+  hive: { n: 'Bees', lv: [{ n: 'No bees' }, { n: 'A straw hive', cost: 2400, d: 'Two plants that flower side by side make a new seed twice as often. There is beeswax every third day.' }, { n: 'Three hives', cost: 15000, d: 'New seeds come more often still, and there is wax every day.' }] },
+  frame: { n: 'Glass', lv: [{ n: 'Open beds' }, { n: 'Cold frames', cost: 14000, d: 'Glass over the beds at night. Everything grows a quarter faster.' }] },
+  pipe: { n: 'Pipes', lv: [{ n: 'Carried water' }, { n: 'Clay pipes', cost: 48000, d: 'Laid under the beds from the tank on the roof. The garden waters itself.' }] },
+}; for (const u of Object.values(UPG)) for (const l of u.lv) if (l?.cost) l.cost = later(l.cost);
+export const abs = () => S.day * 24 + S.hour; // hours since the beginning, straight on through the nights
+export const gd = () => S.gd ||= { own: 0, beds: 1, can: 1, soil: 1, hive: 0, frame: 0, pipe: 0, p: [], t: abs(), full: 1, wax: 0, n: 0 }, mine = () => !!S.gd?.own;
+export const bookG = () => S.gb ||= { k: {}, x: {}, g: {} }; // k: seeds that you have had. x: crosses that you have seen. g: how often you have grown each
+export const plots = () => gd().beds * PER, plot = i => gd().p[i] ||= {}, canSize = () => [0, 5, 10, 99][gd().can], gardenUp = (k, cost) => { if (!pay(cost)) return false; gd()[k]++; changed('garden'); return true; };
+export const speed = (p, i) => (p.w > 0 || gd().pipe ? 1 : .42) * (p.d ? .72 : 1) * (1 + .25 * gd().frame) * (1 + .06 * (gd().soil - 1)) * (1 + .06 * sk('thumb')) * (PLANT[p.k]?.t > 1 ? 1 + .12 * sk('exotic') : 1) * (sk('company') && beside(i).some(q => q.k && q.k !== p.k) ? 1.15 : 1);
+const beside = i => [i % PER ? i - 1 : -1, i % PER < PER - 1 ? i + 1 : -1].filter(j => j >= 0 && j < plots()).map(j => plot(j));
+export const crossOf = (a, b) => { const A = PLANT[a], B = PLANT[b]; if (!A || !B || A.t !== B.t || A.t > 2) return null; return Object.values(PLANT).find(p => p.t === A.t + 1 && p.x && (p.x[0] === A.e && p.x[1] === B.e || p.x[0] === B.e && p.x[1] === A.e))?.id || null; };
+export const crossOdds = () => Math.min(.75, .16 * (1 + gd().hive) * (1 + .3 * sk('pollen')));
+// Everything that has happened out there since the last time anybody looked. Returns what is new.
+export function growOn(r = Math.random) {
+  const G = gd(), now = abs(); let h = now - G.t; if (!(h > 0)) { G.t = Math.min(G.t, now); return null; } h = Math.min(h, 24 * 30); let t = now - h; G.t = now; const N = { ripe: 0, cross: 0, wax: 0 }; if (!G.own) return N;
+  while (t < now - 1e-6) {
+    const st = Math.min(1, now - t), morning = Math.floor((t + st - 6) / 24) > Math.floor((t - 6) / 24); t += st;
+    for (let i = 0; i < plots(); i++) { const p = plot(i); if (!p.k) continue; if (p.g < 1) { const P = PLANT[p.k], v = speed(p, i), was = p.g; p.g = Math.min(1, p.g + st * v / P.h); p.n = (p.n || 0) + st; p.c = (p.c || 0) + st * ((p.w > 0 || G.pipe ? .75 : 0) + (p.d ? 0 : .25)); if (p.g >= 1 && was < 1) N.ripe++; } p.w = Math.max(0, (p.w || 0) - st / (22 * (1 + .2 * sk('mulch')))); }
+    if (morning) { for (let i = 0; i < plots(); i++) { const p = plot(i); if (p.k && !p.d && p.g > .12 && p.g < 1 && r() < .2 * (1 - .3 * sk('hoe')) * ((S.folk?.bettany?.lv || 0) > 2 ? .35 : 1)) p.d = 1; if (p.k && p.g >= 1 && !p.x && i % PER < PER - 1 && i + 1 < plots()) { const q = plot(i + 1); if (q.k && q.g >= 1 && !q.x) { const c = crossOf(p.k, q.k); if (c && r() < crossOdds()) { (r() < .5 ? p : q).x = c; N.cross++; } } } } if (G.hive) { G.wx = (G.wx || 0) + (G.hive > 1 ? 1 : 1 / 3); while (G.wx > .99) { G.wx -= 1; G.wax = Math.min(6, (G.wax || 0) + 1); N.wax++; } } }
+  }
+  return N;
+}
+export const qualityOf = p => clamp(.34 + .5 * clamp((p.c || 0) / Math.max(1, p.n || 1)) + .05 * (gd().soil - 1) + .03 * sk('thumb')), dry = p => p.k && p.g < 1 && !(p.w > .02) && !gd().pipe;
+export function sow(i, k) { const L = seeds(); if (!L[k] || plot(i).k) return false; if (--L[k] <= 0) delete L[k]; gd().p[i] = { k, g: sk('sill') ? .25 : 0, w: gd().pipe ? 1 : 0, d: 0, c: 0, n: 0 }; bookG().k[k] = 1; changed('garden'); return true; }
+export function reap(i, r = Math.random) { // everything off one plot. Returns { k, n, q, seed, cross }
+  const p = plot(i), P = PLANT[p.k]; if (!P || p.g < 1) return null; const q = qualityOf(p), out = { k: p.k, q, n: P.y + (gd().soil > 2 ? 1 : 0) + (r() < .25 * sk('armful') ? 1 : 0) + (r() < .25 * sk('armful') ? 1 : 0), seed: r() < [0, .55, .5, .45][P.t] + .1 * sk('saver') ? 1 : 0, cross: p.x || '' };
+  if (P.t < 3 && r() < .18) out.seed++; addHerb(p.k, out.n, q); if (out.seed) addSeed(p.k, out.seed); if (p.x) { out.fresh = !bookG().x[p.x]; bookG().x[p.x] = 1; addSeed(p.x, 1 + (r() < .25 * sk('saver') ? 1 : 0)); } bookG().g[p.k] = (bookG().g[p.k] || 0) + 1; gd().n = (gd().n || 0) + 1; gd().p[i] = sk('ever') ? { k: p.k, g: 0, w: p.w || 0, d: 0, c: 0, n: 0 } : {}; changed('garden'); return out;
+}
+export const dig = i => { gd().p[i] = {}; changed('garden'); }; // turn it over and start again
+
+export const bloom = () => mine() && new Set(gd().p.filter(p => p.k && p.g >= 1).map(p => p.k)).size >= 4 ? 1 : 0; // enough of a show for people to talk about
+
+// ---------- a cup of tea: one a day, and it lasts until you go to bed ----------
+export const tea = () => S.tea?.d === S.day ? S.tea : null, tea2 = () => S.tea2?.d === S.day ? S.tea2 : null, teaV = h => [0, 1.1, 1.7, 2.5][PLANT[h].t] * (.6 + .5 * (herbs()[h]?.q ?? .7)) * (1 + .2 * sk('brew'));
+export const thirsty = h => !tea() || sk('cup2') && !tea2() && tea().h !== h;
+export function drink(h) { if (!thirsty(h) || have(h) < 1) return false; const v = teaV(h); takeHerb(h, 1); S[tea() ? 'tea2' : 'tea'] = { h, b: PLANT[h].tea, v, d: S.day }; changed('wear'); return true; }
+
+// ---------- what Bettany has today ----------
+export function seedStock() { const w = Math.floor(S.day / 4), r = S.rep.renown, L = plantsOf(0, 1).filter(p => p.t === 1).map(p => p.id), D = plantsOf(0, 2).filter(p => p.t === 2).map(p => p.id); if (r >= 25 || S.rank > 1) L.push(D[w % 6]); if ((S.folk?.bettany?.lv || 0) > 1) L.push(D[(w * 5 + 4) % 6]); if (r >= 60 || S.rank > 2) L.push(D[(w * 5 + 2) % 6 === w % 6 ? (w + 3) % 6 : (w * 5 + 2) % 6]); return [...new Set(L)]; }

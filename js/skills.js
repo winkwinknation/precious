@@ -2,7 +2,7 @@
 // Experience is paid for time spent at the work and not for money earned, so there is no best way to grind it, and trying new things pays most.
 import { S, DESIGNS, changed, pay } from './state.js';
 
-// ---------- the eight branches, in the order they stand round the wheel. Neighbours share a skill ----------
+// ---------- the branches, in the order they stand round the wheel. Neighbours share a skill ----------
 export const BRANCH = {
   mine: { n: 'Mining', s: 'More ore, and more and better gems', c: '#e0915a', i: 'pick' },
   roam: { n: 'Exploring', s: 'What is lying about down there', c: '#ecc25c', i: 'lamp' },
@@ -12,6 +12,8 @@ export const BRANCH = {
   sell: { n: 'Stall and shop', s: 'Customers, prices and Pip', c: '#63c2a6', i: 'shop' },
   sale: { n: 'Auctions', s: 'Buying low, and being bid for', c: '#e8688a', i: 'gavel' },
   folk: { n: 'People', s: 'Renown, friends and orders', c: '#8fb4ff', i: 'heart' },
+  green: { n: 'Gardening', s: 'What grows, and what comes of it', c: '#9ccf62', i: 'leaf' },
+  ench: { n: 'Enchanting', s: 'Dust, smoke, and a steady note', c: '#e594e0', i: 'sigil' },
 };
 export const ORDER = Object.keys(BRANCH), GATE = [0, 3, 7, 12, 17, 22], LINK = 8; // points that a branch needs before each column opens, and what a shared skill needs from both sides
 const one = ['', 'One', 'Two', 'Three'];
@@ -146,6 +148,41 @@ export const SKILL = {
   common: { b: 'folk', c: 4, r: 2, k: 2, or: 'court', p: ['better', 'trade'], i: 'heart', n: 'The people\u2019s goldsmith', d: () => 'Orders ask for work eight points plainer, pay 6% more, and earn twice the renown.' },
   thanks: { b: 'folk', c: 4, r: 3, m: 2, p: ['house', 'trade'], i: 'letter', n: 'Thank-you notes', d: r => `Every order you hand over makes ${r > 1 ? 'four' : 'two'} of the people you know a little fonder of you.` },
   known: { b: 'folk', c: 5, r: 2, k: 3, cap: 1, p: ['court', 'common', 'thanks'], i: 'crown', n: 'A household name', d: () => 'Once a week, somebody important sends for you. Their order pays 60% more than it would from anybody else.' },
+  // ---------- gardening ----------
+  thumb: { b: 'green', c: 0, r: 1, m: 3, i: 'leaf', n: 'Green fingers', d: r => `Everything in your garden grows ${6 * r}% faster, and turns out ${3 * r} points better.` },
+  hoe: { b: 'green', c: 0, r: 2, m: 2, i: 'fork', n: 'Down on your knees', d: r => `Weeds come up ${30 * r}% less often.` },
+  mulch: { b: 'green', c: 1, r: 0, m: 2, p: ['thumb'], i: 'drop', n: 'Mulch', d: r => `Water lasts ${20 * r}% longer.` },
+  saver: { b: 'green', c: 1, r: 1, m: 3, p: ['thumb'], i: 'seed', n: 'Seed saver', d: r => `When you pick a plant, you get a seed back ${10 * r} times in a hundred more often.` },
+  bunch: { b: 'green', c: 1, r: 2, m: 3, p: ['hoe'], i: 'purse', n: 'Tied with a ribbon', d: r => `Bettany pays ${8 * r}% more for your sprigs.` },
+  pollen: { b: 'green', c: 2, r: 0, m: 3, p: ['mulch', 'saver'], i: 'bee', n: 'Bees\u2019 errands', d: r => `Two plants side by side make a new seed ${30 * r}% more often.` },
+  armful: { b: 'green', c: 2, r: 1, m: 2, p: ['saver'], i: 'pile', n: 'An armful', d: r => `One time in four, ${r > 1 ? 'and then one time in four again, ' : ''}you pick a sprig more than there should be.` },
+  brew: { b: 'green', c: 2, r: 2, m: 2, p: ['bunch', 'saver'], i: 'cup', n: 'Let it steep', d: r => `Your tea is ${20 * r}% stronger.` },
+  forage: { b: 'green', c: 2, r: 3, m: 2, p: ['bunch'], i: 'glow', n: 'Forager', d: r => `You find glowcaps and other odd things in the mine ${30 * r}% more often.` },
+  company: { b: 'green', c: 3, r: 0, k: 2, p: ['pollen'], i: 'pair', n: 'Good company', d: () => 'A plant grows 15% faster when something different grows right next to it.' },
+  exotic: { b: 'green', c: 3, r: 1, m: 2, p: ['pollen', 'armful'], i: 'sun', n: 'Far from home', d: r => `Uncommon and rare plants grow ${12 * r}% faster.` },
+  flowers: { b: 'green', c: 3, r: 2, m: 2, p: ['armful', 'brew'], i: 'bloom', n: 'A garden worth seeing', d: r => `While four different plants stand in flower in your garden, customers pay ${r}% more for everything.` },
+  cup2: { b: 'green', c: 4, r: 1, k: 2, or: 'sill', p: ['exotic', 'flowers'], i: 'cup', n: 'A second cup', d: () => 'You can drink two different teas in one day.' },
+  sill: { b: 'green', c: 4, r: 2, k: 2, or: 'cup2', p: ['exotic', 'flowers'], i: 'clock', n: 'Raised on the window sill', d: () => 'Everything you plant is a quarter grown already.' },
+  trader: { b: 'green', c: 4, r: 3, m: 2, p: ['flowers', 'forage'], i: 'coins', n: 'A bouquet for the purser', d: r => `Everything on the Magpie costs you ${4 * r}% less.` },
+  ever: { b: 'green', c: 5, r: 2, k: 3, cap: 1, p: ['cup2', 'sill', 'trader'], i: 'loop', n: 'Evergreen', d: () => 'When you pick a plant, it comes up again by itself. You never need a second seed for it.' },
+  // ---------- enchanting ----------
+  hand: { b: 'ench', c: 0, r: 1, m: 3, i: 'hand', n: 'A quiet hand', d: r => `You have ${9 * r}% more room for error in every step at the enchanting table.` },
+  pinch: { b: 'ench', c: 0, r: 2, m: 3, i: 'dust', n: 'A pinch less', d: r => `Enchantments need ${12 * r}% less crushed stone.` },
+  voice: { b: 'ench', c: 1, r: 0, m: 3, p: ['hand'], i: 'bell', n: 'A clear voice', d: r => `Every enchantment on what you wear is ${4 * r} points stronger.` },
+  sprig: { b: 'ench', c: 1, r: 1, m: 2, p: ['hand', 'pinch'], i: 'leaf', n: 'Only the smoke', d: r => `${r > 1 ? 'Two times' : 'One time'} in five, the sprigs do not burn away, and you can use them again.` },
+  bear: { b: 'ench', c: 1, r: 2, m: 3, p: ['pinch'], i: 'scale', n: 'Broad shoulders', d: r => `Every piece can bear ${6 * r}% more.` },
+  pitch: { b: 'ench', c: 2, r: 0, m: 2, p: ['voice'], i: 'wave', n: 'Perfect pitch', d: r => `Two enchantments that belong together help each other ${5 * r} points more.` },
+  truce: { b: 'ench', c: 2, r: 1, m: 2, p: ['voice', 'sprig', 'bear'], i: 'shake', n: 'A truce', d: r => `Elements that fight do each other ${25 * r}% less harm.` },
+  hum: { b: 'ench', c: 2, r: 2, m: 2, p: ['sprig', 'bear'], i: 'purse', n: 'You can almost hear it', d: r => `What an enchantment adds to the price of a piece is ${20 * r}% more.` },
+  nerve: { b: 'ench', c: 2, r: 3, m: 2, p: ['bear'], i: 'shield', n: 'Nerves of steel', d: r => `A piece with too much on it is ${20 * r}% less likely to break.` },
+  smoke: { b: 'ench', c: 3, r: 0, k: 1, p: ['pitch', 'truce'], i: 'eye', n: 'Reading the smoke', d: () => 'Before you burn two plants, you can tell whether they are strong enough to show you anything.' },
+  practice: { b: 'ench', c: 3, r: 1, k: 2, p: ['truce', 'hum'], i: 'first', n: 'Practice', d: () => 'You get better at an enchantment sooner: after two, four and eight times.' },
+  attune: { b: 'ench', c: 3, r: 2, k: 1, p: ['hum'], i: 'bolt', n: 'It knows you', d: () => 'A piece with an enchantment on it does all it can from the moment you put it on.' },
+  salvage: { b: 'ench', c: 3, r: 3, k: 1, p: ['nerve'], i: 'broom', n: 'Sweep it up', d: () => 'When a piece breaks at the table, you get the crushed stone and the sprigs back, too.' },
+  pure: { b: 'ench', c: 4, r: 1, k: 2, or: 'wild', p: ['practice', 'smoke'], i: 'drop', n: 'One voice', d: () => 'When all the enchantments on a piece are of one element, each of them is 12 points stronger.' },
+  wild: { b: 'ench', c: 4, r: 2, k: 2, or: 'pure', p: ['practice', 'attune'], i: 'swirl', n: 'Against the grain', d: () => 'A paradox is 15 points stronger, and 15% lighter to bear.' },
+  still: { b: 'ench', c: 4, r: 3, m: 2, p: ['attune', 'salvage'], i: 'candle', n: 'By candlelight', d: r => `After dark, your enchantments turn out ${2 * r} points better.` },
+  fourth: { b: 'ench', c: 5, r: 2, k: 3, cap: 1, p: ['pure', 'wild', 'still'], i: 'sigil', n: 'One more circle', d: () => 'Every piece has room for one more enchantment than your table allows.' },
   // ---------- shared by two branches ----------
   both1: { b: 'mine', with: 'roam', k: 2, i: 'chest', n: 'Something sparkling', d: () => 'Every chest and strongbox has one more stone in it.' },
   both2: { b: 'roam', with: 'cut', k: 2, i: 'lens', n: 'A loupe on a string', d: () => 'Look at a gem in the rock, and you know its exact weight, how clear it is, and the best cut you have for it.' },
@@ -155,9 +192,12 @@ export const SKILL = {
   both6: { b: 'sell', with: 'sale', k: 2, i: 'horn', n: 'As seen at Gaunt\u2019s', d: () => 'For two days after a lot of yours sells at auction, customers will pay up to 5% more.' },
   both7: { b: 'sale', with: 'folk', k: 2, i: 'letter', n: 'Old money', d: () => 'The morning after a lot of yours sells at auction, somebody rich sends you an order.' },
   both8: { b: 'folk', with: 'mine', k: 2, i: 'pick', n: 'Dug with my own hands', d: () => 'An order set with stones that you dug up yourself pays 8% more.' },
+  both9: { b: 'folk', with: 'green', k: 2, i: 'gift', n: 'With a few flowers', d: () => 'If you have three sprigs of anything, they go along with your present, and it counts for a quarter more.' },
+  both10: { b: 'green', with: 'ench', k: 2, i: 'glow', n: 'From my own garden', d: () => 'An enchantment needs one sprig less of each element.' },
+  both11: { b: 'ench', with: 'mine', k: 2, i: 'pick', n: 'It remembers the rock', d: () => 'A piece set only with stones that you dug up yourself can bear 12% more.' },
 };
 for (const id in SKILL) { const s = SKILL[id]; s.id = id; s.m ||= 1; s.k ||= 1; s.p ||= []; }
-export const inBranch = b => Object.values(SKILL).filter(s => s.b === b && !s.with), bridges = b => Object.values(SKILL).filter(s => s.with && (s.b === b || s.with === b));
+export const far = s => { const a = ORDER.indexOf(s.b), b = ORDER.indexOf(s.with), d = Math.abs(a - b); return d !== 1 && d !== ORDER.length - 1; }, /* shared, but the two do not stand next to each other */ inBranch = b => Object.values(SKILL).filter(s => s.b === b && !s.with), bridges = b => Object.values(SKILL).filter(s => s.with && (s.b === b || s.with === b));
 
 // ---------- what you have ----------
 export const bonus = { of: () => 0 }; // what you wear (wear.js), as a share: sk('w:dig') is .08 for 8%
@@ -187,7 +227,7 @@ export function gain(n) { if (!S || !(n > 0)) return 0; const a = level(), q = n
 export const XP = {
   ore: l => .55 * (1 + .2 * l), gem: (t, ct) => 5 + 2 * t + Math.min(8, ct), find: (k, l) => ({ box: 18, iron: 30, cache: 80, vault: 80, coffer: 60, camp: 24, geode: 20, shrine: 10, cart: 12, floor: 12 }[k] || 3) * (1 + .15 * l),
   melt: q => 20 + 25 * q, cut: (q, t) => 24 + 32 * q + 5 * t, make: (d, q) => (28 + 8 * Math.sqrt(DESIGNS[d].base)) * (.4 + q), sold: v => 6 * Math.log2(1 + Math.max(0, v) / 20),
-  newDesign: 40, page: 60, newCut: 25, order: 35, lot: 12, favour: 45, rank: 160, friend: 30,
+  enchant: (t, q) => (26 + 14 * t) * (.4 + q), newDesign: 40, page: 60, newCut: 25, order: 35, lot: 12, favour: 45, rank: 160, friend: 30,
 };
 // Games that were begun before there were levels: what you have done already counts, all of it.
 export function catchUp(old) { const t = S.stat, f = Object.values(S.folk || {}).reduce((a, q) => a + (q.lv || 0), 0), m = (S.played || 0) / 60, deeds = t.melted * 30 + t.cut * 40 + t.made * 85 + t.sold * 22 + t.mined / 9 + Object.keys(S.book || {}).length * 70 + (S.rank || 0) * XP.rank + f * XP.friend + Object.values(S.sq || {}).filter(q => q === 'done').length * XP.favour; return old ? Math.round(Math.max(deeds, 24 * m + .008 * m * m)) : 0; }

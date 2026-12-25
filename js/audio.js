@@ -29,6 +29,7 @@ const S = {
   snap() { noise(2600, 2, .3, .03); tone(1400, .14, .09, { to: 900 }); }, set() { tone(2400, .1, .3, { wet: .5 }); noise(5200, 3, .12, .03); }, good() { [0, 7, 12].forEach((n, i) => tone(660 * 2 ** (n / 12), .09, .5, { at: i * .05, wet: .5 })); }, bad() { tone(196, .16, .3, { to: 150, type: 'triangle' }); },
   done() { [0, 4, 7, 11, 14, 19].forEach((n, i) => tone(392 * 2 ** (n / 12), .13, 2.2, { at: i * .11, wet: .9, type: 'triangle' })); }, quest() { [0, 5, 9, 12].forEach((n, i) => tone(349 * 2 ** (n / 12), .13, 1.8, { at: i * .16, wet: .8, type: 'triangle' })); }, bell(f = 196) { [1, 2, 2.4, 3, 4.2, 5.4].forEach((k, i) => tone(f * k, .22 / (i + 1), 4 / (i * .5 + 1), { wet: .8 })); },
   step(k = 'stone') { if (k === 'wood') { tone(120 + rnd() * 30, .14, .08, { to: 70 }); noise(600, 1, .07, .05); } else if (k === 'gravel') { noise(1500 + rnd() * 700, .8, .1, .09); noise(3500, 1, .05, .05, { at: .03 }); } else { noise(1000 + rnd() * 500, 1.1, .1, .05); tone(95, .1, .06, { to: 60 }); } },
+  leaf() { for (let i = 0; i < 5; i++) noise(2600 + rnd() * 2600, .9, .05 + rnd() * .07, .07 + rnd() * .06, { at: i * .035 + rnd() * .02 }); }, snip() { noise(5200, 2.4, .2, .03); tone(3100, .05, .07, { at: .015, to: 2300 }); noise(3800, 2, .16, .04, { at: .05 }); }, dig() { noise(700, .8, .34, .16, { to: 300 }); noise(2400, .8, .12, .2, { at: .04 }); tone(110, .16, .1, { to: 60 }); }, ignite() { noise(500, .5, .3, .7, { to: 1800, att: .12, type: 'lowpass' }); for (let i = 0; i < 6; i++) noise(3200 + rnd() * 2000, 2, .1, .03, { at: rnd() * .6 }); }, steam() { S.hiss(.8); },
   file() { noise(2800 + rnd() * 900, 2.4, .13, .1); }, curl() { noise(4800 + rnd() * 900, 3, .06, .07); }, saw() { noise(1900 + rnd() * 300, 3, .13, .07); }, splash() { noise(1400, .8, .25, .2, { to: 500 }); }, door() { noise(400, 1, .25, .12); tone(90, .3, .16, { to: 50 }); }, voice(p = 1) { const f = (115 + rnd() * 45) * p; tone(f, .05, .09, { type: 'sawtooth', to: f * (.85 + rnd() * .3), bus: sfxBus }); noise(900 * p, 4, .05, .07); },
 };
 export function sfx(n, ...a) { if (ctx && ctx.state === 'running') try { S[n]?.(...a); } catch { } }
@@ -38,6 +39,8 @@ export function loop(n, lv = 0, pitch = 1) {
   l.g.gain.setTargetAtTime(lv * l.d.g, now(), .08); l.b.frequency.setTargetAtTime(l.d.f * pitch, now(), .08); l.o?.frequency.setTargetAtTime(l.d.osc * pitch, now(), .08);
 }
 export function stopLoops(except = []) { for (const k in loops) if (!except.includes(k)) loop(k, 0); }
+// A singing bowl: a few pure tones that swell and beat against each other
+let hm = null; export function hum(lv = 0, f = 174) { if (!ctx) return; if (!hm) { if (lv <= 0) return; hm = [[1, .5], [1.006, .3], [2.71, .16], [5.18, .05]].map(([k, g]) => { const o = ctx.createOscillator(), a = ctx.createGain(), w = ctx.createGain(); a.gain.value = 0; w.gain.value = .7; o.connect(a); a.connect(sfxBus); a.connect(w); w.connect(verb); o.start(); return { k, g, o, a }; }); } for (const h of hm) { h.a.gain.setTargetAtTime(lv * h.g, now(), .12); h.o.frequency.setTargetAtTime(f * h.k, now(), .1); } }
 // ---------- recorded music ----------
 const SB = 'Scott Buckley', BY = 'CC BY 4.0', PD = 'Public domain';
 // g evens out how loud the recordings are. by: who made it. lic: the terms it is shared under.
