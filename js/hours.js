@@ -1,6 +1,7 @@
 // Who is about, and when. S.hour runs from 6 in the morning to 30, which is 6 the next morning, and then the next day begins.
 // So "is it late" is always a plain S.hour >= something, before and after midnight.
-import { S } from './state.js';
+import { S, lvOf } from './state.js';
+import { sk } from './skills.js';
 
 const DAY = [7, 20]; // the shops
 export const OUT = { bram: [6, 20], dorcas: [5, 20], agathe: [6, 21], gaunt: [7, 21], bettany: [6, 20], soraya: [7, 21], drake: [7, 21], josse: [6, 23], tobit: [0, 24], wren: [5, 23], marrow: [20, 5] };
@@ -14,3 +15,13 @@ export const opens = k => `${WORD[hoursOf(k)[0] % 12]} in the ${hoursOf(k)[0] < 
 export const opensAt = k => WORD[hoursOf(k)[0] % 12];
 export const untilOpen = k => (hoursOf(k)[0] - S.hour % 24 + 24) % 24;
 export const shopsShut = () => S.hour >= DAY[1] || S.hour < DAY[0];
+
+// ---------- the sales at Gaunt & Daughters ----------
+// One every third day. For somebody with the right skill, every third one of those is a grand sale. A friend of Lucian Gaunt gets a second sale on the same day.
+export const SALE = 3, saleDay = (d = S.day) => d % SALE === 0, grandDay = (d = S.day) => !!sk('grand') && d % (SALE * 3) === 0;
+const been = () => S.auc?.day === S.day ? S.auc.n || 1 : 0; // how many you have sat through today
+export const salesLeft = () => saleDay() && S.hour < OUT.gaunt[1] ? Math.max(0, (lvOf('gaunt') > 2 ? 2 : 1) - been()) : 0;
+export const nextSale = () => salesLeft() ? S.day : (Math.floor(S.day / SALE) + 1) * SALE;
+export const inDays = d => d <= S.day ? 'today' : d === S.day + 1 ? 'tomorrow' : `in ${WORD[d - S.day] || d - S.day} days`;
+// How many lots of your own there is room for in the next sale. The limit is for the whole day, and a second sale has room for two more.
+export const ownLots = () => { const d = nextSale(); return (lvOf('gaunt') > 1 ? 5 : 3) + 2 * sk('fave') + (grandDay(d) ? 3 : 0) + (d === S.day && been() ? 2 - (S.auc.own || 0) : 0); };

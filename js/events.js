@@ -9,7 +9,7 @@ import { CAST, lookOf, ready } from './people.js';
 import { LEVELS } from './mine.js';
 import { FOLK, TRIN, open, warm, nm, met } from './folk.js';
 import { waiting, SIDE, active } from './errands.js';
-import { shipIn, lastDay } from './ship.js';
+import { shipIn, lastDay } from './ship.js'; import { saleDay, grandDay, nextSale, SALE } from './hours.js';
 
 let G = null; export const bind = g => { G = g; };
 
@@ -32,8 +32,11 @@ export const fashName = f => f.t === 'cut' ? `anything with stones in ${theCut(f
 export const fashText = next => { ensure(); return next ? `After that it will be ${fashName(S.fnext)}. You did not hear it from me.` : `Everybody wants ${fashName(S.fash)}, until day ${(S.fash.n + 1) * 5}. They pay ${lvOf('florian') > 1 ? 30 : 20}% more for it, at your stall and in your shop.`; };
 export const richLevel = () => { if (S.rich?.d !== S.day) { const L = [...LEVELS.keys()].filter(i => canGo(i) && S.up.pick >= LEVELS[i].pick); S.rich = { d: S.day, l: L[Math.floor(RNG(S.day * 313 + 7)() * L.length)] || 0 }; } return S.rich.l; };
 
+// The next three sales at Gaunt & Daughters, for the noticeboard and for the door of the auction house.
+export const sales = () => { const C = S.cons?.length || 0; return el('div', 'rows', [0, 1, 2].map(i => { const d = nextSale() + i * SALE, n = d - S.day, w = n > 1 ? `In ${n} days` : n ? 'Tomorrow' : 'Today'; return el('div', 'row', el('div', '', el('b', '', grandDay(d) ? `The grand sale, day ${d}` : `Day ${d}`), el('small', '', [grandDay(d) ? 'Twice as many lots as usual, and the whole city in the room.' : 'From seven in the morning until nine at night.', !i && C ? ` ${C > 1 ? `${C} of the lots are` : 'One of the lots is'} yours.` : ''].join(''))), el('span', 'v', w), el('span')); })); };
+
 // A new morning: what there is to know about it.
-export function morning() { const L = [], f = ensure(); for (const k in EV) if (today(k) && (k !== 'ship' || lvOf('soraya')) && (k !== 'cup' || S.own.bench)) L.push(`${EV[k].n}. ${EV[k].d()}`); for (const k of met()) if (birthday(k)) L.push(`It is ${nm(k)}\u2019s birthday. A present would mean a great deal today.`); if (f && (S.own.stall || S.own.shop)) L.push(`The fashion has changed. ${fashText()}`); return L; }
+export function morning() { const L = [], f = ensure(), C = S.cons?.length || 0; if (saleDay() && (S.q.f.gaunt || S.auc || C)) L.push(`${grandDay() ? 'It is the day of the grand sale' : 'There is a sale'} at Gaunt & Daughters today.${C ? ` ${C > 1 ? `${C} of the lots are` : 'One of the lots is'} yours.` : ''}`); for (const k in EV) if (today(k) && (k !== 'ship' || lvOf('soraya')) && (k !== 'cup' || S.own.bench)) L.push(`${EV[k].n}. ${EV[k].d()}`); for (const k of met()) if (birthday(k)) L.push(`It is ${nm(k)}\u2019s birthday. A present would mean a great deal today.`); if (f && (S.own.stall || S.own.shop)) L.push(`The fashion has changed. ${fashText()}`); return L; }
 
 // ---------- the Goldsmiths' Cup ----------
 const has = (it, m) => (it.comp[m] || 0) >= .5, KIND = k => it => DESIGNS[it.design].kind === k;
@@ -53,7 +56,7 @@ export function board() {
   ensure(); const row = (a, b, c) => el('div', 'row', el('div', '', el('b', '', a), b ? el('small', '', b) : null), el('span', 'v', c || ''), el('span')), now = [], soon = []; for (const k in EV) if (today(k)) now.push(row(EV[k].n, EV[k].d(), 'Today')); for (const k in FOLK) if (birthday(k) && open(k) && k !== 'marrow') now.push(row(`${CAST[k].n} has a birthday`, 'A present given on a birthday means three times as much.', 'Today'));
   for (let i = 1; i < 9; i++) { const d = S.day + i, w = i === 1 ? 'Tomorrow' : `In ${i} days`; for (const k in EV) if (today(k, d) && (k !== 'magpie' || (i <= (S.civic.lens ? 3 : 1) && !today(k, d - 1)))) soon.push(row(k === 'magpie' ? 'The Magpie, a trading ship' : EV[k].n, k === 'cup' ? `This time: ${theme(d).n.toLowerCase()}.` : k === 'magpie' ? 'She has been seen from the lighthouse, coming this way.' : '', w)); for (const k in FOLK) if (birthday(k, d) && open(k) && k !== 'marrow') soon.push(row(`${CAST[k].n} has a birthday`, '', w)); }
   const ask = Object.keys(FOLK).filter(k => open(k) && k !== 'marrow' && waiting(k)).map(k => row(CAST[k].n, `${CAST[k].role}. ${FOLK[k].at}.`));
-  G.sheet('The noticeboard', `Market Square, day ${S.day}`, () => [now.length ? el('h4', '', 'Today') : null, now.length ? el('div', 'rows', now) : null, el('h4', '', 'What people are wearing'), el('p', '', fashText()), el('h4', '', 'Coming up'), el('div', 'rows', soon), ask.length ? el('h4', '', 'Looking for a goldsmith') : null, ask.length ? el('p', 'note', 'Somebody has pinned up cards for people who would like a word with you.') : null, ask.length ? el('div', 'rows', ask) : null], { size: 'mid' });
+  G.sheet('The noticeboard', `Market Square, day ${S.day}`, () => [now.length ? el('h4', '', 'Today') : null, now.length ? el('div', 'rows', now) : null, el('h4', '', 'What people are wearing'), el('p', '', fashText()), el('h4', '', 'Sales at Gaunt & Daughters'), sales(), el('h4', '', 'Coming up'), el('div', 'rows', soon), ask.length ? el('h4', '', 'Looking for a goldsmith') : null, ask.length ? el('p', 'note', 'Somebody has pinned up cards for people who would like a word with you.') : null, ask.length ? el('div', 'rows', ask) : null], { size: 'mid' });
 }
 
 // ---------- people who stop you in the street ----------
