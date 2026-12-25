@@ -8,7 +8,7 @@ import { M, add, cyl, box } from './craft_smelt.js';
 import { Person, CAST, CROWD, GUESTS } from './people.js';
 import { standFor, velvet, BarStack } from './piles.js';
 import { stoneMesh, roughMesh, roughName, clarityGrade, colourGrade, colourOf } from './gems.js';
-import { S, GEMS, CUTS, DESIGNS, UP, alloy, itemValue, itemName, metalValue, gemValue, pay, earn, room, changed, houseCut } from './state.js';
+import { S, GEMS, CUTS, DESIGNS, UP, alloy, itemValue, itemName, metalValue, gemValue, pay, earn, room, changed, houseCut, deepGems, deepMetals } from './state.js';
 import { craft as ui, el, crowns, fmt, toast } from './ui.js';
 import { mainSlots } from './designs.js';
 import { judge, bestWorst, ATTR } from './judge.js';
@@ -25,8 +25,8 @@ const r5 = v => Math.max(5, Math.round(v / 5) * 5);
 export const grandDay = () => !!sk('grand') && S.day % 7 === 0;
 // ---------- the day's lots ----------
 export function makeLots() {
-  const r = RNG(S.day * 4241 + 77 + (S.auc?.day === S.day ? 1313 : 0)), L = [], ren = S.rep.renown, tier = clamp(1 + (ren > 12 ? 1 : 0) + (ren > 45 ? 1 : 0) + (r() < .25 ? 1 : 0), 1, 3) + clamp(S.permit - 2, 0, 4) + (sk('taste') ? 1 : 0), G = Object.keys(GEMS).filter(k => GEMS[k].tier <= tier && GEMS[k].tier >= tier - 4), pick = a => a[Math.floor(r() * a.length)], col = () => Math.round((.35 + r() * .62) * 100) / 100, seed = () => Math.floor(r() * 9000) + 20;
-  const deep = [S.permit > 2 && { ms: 1 }, S.permit > 4 && { eg: 1 }, S.permit > 4 && { eg: .5, au: .5 }, S.permit > 5 && { dk: 1 }].filter(Boolean), mk = {
+  const r = RNG(S.day * 4241 + 77 + (S.auc?.day === S.day ? 1313 : 0)), L = [], ren = S.rep.renown, tier = clamp(1 + (ren > 12 ? 1 : 0) + (ren > 45 ? 1 : 0) + (r() < .25 ? 1 : 0), 1, 3) + clamp(S.permit - 2, 0, 4) + (sk('taste') ? 1 : 0), G = Object.keys(GEMS).filter(k => GEMS[k].tier <= tier && GEMS[k].tier >= tier - 4).concat(deepGems()), pick = a => a[Math.floor(r() * a.length)], col = () => Math.round((.35 + r() * .62) * 100) / 100, seed = () => Math.floor(r() * 9000) + 20;
+  const deep = [S.permit > 2 && { ms: 1 }, S.permit > 4 && { eg: 1 }, S.permit > 4 && { eg: .5, au: .5 }, S.permit > 5 && { dk: 1 }, ...deepMetals().filter(m => m !== 'fe' && m !== 'sn').map(m => ({ [m]: 1 }))].filter(Boolean), mk = {
     rough: () => { const x = { gem: pick(G), ct: Math.round((3 + r() * 7) * 10) / 10, clarity: Math.round((.6 + r() * .38) * 100) / 100, col: col(), seed: seed() }; return { kind: 'rough', x, v: gemValue(x) * 8.7 }; },
     stone: () => { const x = { gem: pick(G), ct: Math.round((1 + r() * 3.6) * 100) / 100, clarity: Math.round((.7 + r() * .28) * 100) / 100, col: col(), seed: seed(), cut: pick(['step', 'asscher', 'oval', 'brilliant', 'rose', 'cushion', 'octagon', 'barrel', 'pear', 'scissor', 'princess', 'lozenge', 'trine', 'fan']), quality: Math.round((.55 + r() * .42) * 100) / 100 }; return { kind: 'stone', x, v: gemValue(x) }; },
     bar: () => { const x = { comp: pick(tier > 1 ? [{ au: 1 }, { au: .75, cu: .25 }, { au: .75, ag: .25 }, { pt: 1 }, ...deep] : [{ ag: 1 }, { au: .75, cu: .25 }, { ag: .925, cu: .075 }]), mass: Math.round(30 + r() * 90), q: Math.round((.7 + r() * .3) * 100) / 100 }; return { kind: 'bar', x, v: metalValue(x.comp, x.mass) * .7 }; },

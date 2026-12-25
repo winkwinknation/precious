@@ -4,6 +4,8 @@ import { SHAPES, shape, shapeName, lump } from './rough.js';
 
 // tint: light that survives one unit of travel. price: crowns per carat (clean, well cut).
 // fx: 1 two colours, 2 play of colour, 3 milky sheen, 4 inner fire, 5 shifting colour, 6 stars inside, 7 sunrise, 8 moving water. t2, t3: further colours. d: a line for the tray.
+// 9 bands, 10 a cat's eye, 11 flecks, 12 drifting sparks, 13 a heartbeat, 14 frost, 15 a slit eye, 16 a growing seed.
+// deep: found only under the iron lid, on that level (0: in no wall at all, the crabs carry it). Their tier is above every ordinary one, so that nothing up here asks for them by accident; hard is the wheel they need.
 export const GEMS = {
   citrine: { name: 'Citrine', ior: 1.55, disp: .013, tint: [.97, .74, .2], price: 5, tier: 1, habit: 'hex', css: '#e8a92e' },
   amethyst: { name: 'Amethyst', ior: 1.55, disp: .013, tint: [.66, .36, .9], price: 6, tier: 1, habit: 'hex', css: '#9a5fd0' },
@@ -34,6 +36,33 @@ export const GEMS = {
   bluediamond: { name: 'Blue diamond', ior: 2.42, disp: .044, tint: [.42, .68, .99], price: 620, tier: 6, habit: 'octa', css: '#8fbdf0', d: 'Ice, with a piece of the sky in it.' },
   nightglass: { name: 'Nightglass', ior: 1.6, disp: .02, tint: [.2, .2, .52], t2: [.8, .9, 1], fx: 6, price: 900, tier: 7, habit: 'slab', css: '#2a2f78', d: 'Hold it up to a dark window. There are stars in it, and they are not ours.' },
   dawnstone: { name: 'Dawnstone', ior: 1.9, disp: .036, tint: [.99, .46, .5], t2: [1, .84, .4], t3: [.52, .78, 1], fx: 7, price: 1150, tier: 7, habit: 'octa', css: '#ffc09a', d: 'A whole sunrise, the size of a thumbnail.' },
+  // The Nethershaft.
+  bloodstone: { name: 'Bloodstone', ior: 1.54, disp: .012, tint: [.1, .3, .2], t2: [.86, .07, .05], fx: 11, price: 38, tier: 11, deep: 1, hard: 2, habit: 'slab', css: '#2c5a44', d: 'Dark green, with red in it, as if something had bled on it once and it had never quite dried.' },
+  tigereye: { name: 'Tiger\u2019s eye', ior: 1.55, disp: .012, tint: [.3, .15, .04], t2: [1, .68, .2], fx: 10, price: 48, tier: 11, deep: 1, hard: 2, habit: 'prism', css: '#b5782a', d: 'A band of gold light that follows you round the room.' },
+  malachite: { name: 'Malachite', ior: 1.68, disp: .012, tint: [.02, .2, .1], t2: [.24, .86, .5], fx: 9, price: 67, tier: 11, deep: 1, hard: 2, habit: 'barrel', css: '#1f9a62', d: 'Ring inside ring inside ring, like a tree. It grew one drip at a time.' },
+  spessartine: { name: 'Spessartine', ior: 1.8, disp: .027, tint: [1, .5, .1], price: 180, tier: 11, deep: 1, hard: 3, habit: 'dodeca', css: '#f28a1c', d: 'A garnet the colour of a very good orange.' },
+  zircon: { name: 'Blue zircon', ior: 1.95, disp: .039, tint: [.36, .8, .97], price: 210, tier: 11, deep: 1, hard: 3, habit: 'octa', css: '#5cc4ec', d: 'The oldest thing in the ground. There are zircons that were here before the sea was.' },
+  lapis: { name: 'Lapis lazuli', ior: 1.5, disp: .012, tint: [.03, .08, .5], t2: [1, .74, .28], fx: 11, price: 74, tier: 12, deep: 2, hard: 3, habit: 'slab', css: '#2340a8', d: 'Painters used to grind it up for the robes of saints. The gold in it is only fool\u2019s gold, and nobody minds.' },
+  iolite: { name: 'Iolite', ior: 1.55, disp: .017, tint: [.3, .3, .82], t2: [.86, .74, .44], fx: 5, price: 130, tier: 12, deep: 2, hard: 3, habit: 'prism', css: '#5a5cc8', d: 'Violet one way and straw the other. You can find the sun with it on a cloudy day.' },
+  chrysoberyl: { name: 'Cat\u2019s eye', ior: 1.75, disp: .015, tint: [.4, .33, .07], t2: [1, .95, .6], fx: 10, price: 215, tier: 12, deep: 2, hard: 4, habit: 'barrel', css: '#c9b04a', d: 'One bright line, straight down the middle. It narrows when you bring a lamp near.' },
+  sphene: { name: 'Sphene', ior: 1.95, disp: .062, tint: [.74, .9, .26], price: 295, tier: 12, deep: 2, hard: 4, habit: 'slab', css: '#b8cf3c', d: 'It throws more colours than a diamond does, and chips if you say something sharp.' },
+  sporelight: { name: 'Sporelight', ior: 1.62, disp: .02, tint: [.24, .7, .62], t2: [.66, 1, .72], fx: 12, price: 430, tier: 12, deep: 2, hard: 4, habit: 'hex', css: '#6fe0b4', d: 'The forest drops them. There are little lights in it, and they are all going up.' },
+  jet: { name: 'Jet', ior: 1.66, disp: .01, tint: [.012, .011, .014], price: 130, tier: 13, deep: 3, hard: 4, habit: 'prism', css: '#2a2830', d: 'It was a tree once. It is the blackest thing you own, and it weighs almost nothing.' },
+  morganite: { name: 'Morganite', ior: 1.58, disp: .014, tint: [.99, .72, .62], price: 310, tier: 13, deep: 3, hard: 4, habit: 'hex', css: '#f4b8a4', d: 'An emerald\u2019s cousin, who was sent to live somewhere warm.' },
+  marrowstone: { name: 'Marrowstone', ior: 1.6, disp: .014, tint: [.96, .9, .76], t2: [1, .5, .3], fx: 3, price: 455, tier: 13, deep: 3, hard: 5, habit: 'barrel', css: '#e8d8b4', d: 'It only grows inside very old bones, and it is always a little warmer than your hand.' },
+  taaffeite: { name: 'Taaffeite', ior: 1.72, disp: .019, tint: [.8, .62, .92], price: 540, tier: 13, deep: 3, hard: 5, habit: 'octa', css: '#c49be0', d: 'For a hundred years people thought that these were spinels. Then somebody looked twice.' },
+  wyrmseye: { name: 'Wyrm\u2019s eye', ior: 1.78, disp: .024, tint: [.5, .3, .02], t2: [1, .78, .1], fx: 15, price: 720, tier: 13, deep: 3, hard: 5, habit: 'dodeca', css: '#e0a020', d: 'Put it down facing the wall if you want to get any sleep.' },
+  kunzite: { name: 'Kunzite', ior: 1.67, disp: .017, tint: [.94, .64, .9], price: 480, tier: 14, deep: 4, hard: 5, habit: 'slab', css: '#e6a8e0', d: 'Pink as the inside of a shell. It glows for a moment after you put the lamp out.' },
+  euclase: { name: 'Euclase', ior: 1.65, disp: .016, tint: [.42, .72, .96], t2: [.94, .98, 1], fx: 1, price: 720, tier: 14, deep: 4, hard: 5, habit: 'prism', css: '#8ac4f0', d: 'Deep water at one end, and ice at the other.' },
+  grandidierite: { name: 'Grandidierite', ior: 1.62, disp: .018, tint: [.1, .74, .68], price: 1070, tier: 14, deep: 4, hard: 6, habit: 'prism', css: '#2cbcae', d: 'So rare that most jewellers think that you have made the name up.' },
+  rimefire: { name: 'Rimefire', ior: 1.84, disp: .04, tint: [.72, .88, .99], t2: [.5, .86, 1], fx: 14, price: 1375, tier: 14, deep: 4, hard: 6, habit: 'hex', css: '#a8dcff', d: 'Frost, growing on the inside. If you hold it to your ear, it creaks.' },
+  stillwater: { name: 'Stillwater', ior: 1.33, disp: .012, tint: [.5, .82, .92], t2: [.86, .97, 1], fx: 8, price: 1630, tier: 14, deep: 4, hard: 6, habit: 'barrel', css: '#9ad8ea', d: 'A drop of the sea that was under the ice. It never froze. It just stopped.' },
+  painite: { name: 'Painite', ior: 1.8, disp: .029, tint: [.72, .14, .06], price: 1255, tier: 15, deep: 5, hard: 7, habit: 'barrel', css: '#a83016', d: 'For fifty years there were two of these in the world. This is not one of them.' },
+  blackdiamond: { name: 'Black diamond', ior: 2.42, disp: .044, tint: [.02, .02, .025], t2: [1, 1, 1], fx: 11, price: 1470, tier: 15, deep: 5, hard: 7, habit: 'octa', css: '#3a3a44', d: 'It fell. Nobody knows from where. It has worn out every wheel that was ever put to it.' },
+  musgravite: { name: 'Musgravite', ior: 1.72, disp: .021, tint: [.52, .46, .62], t2: [.72, .92, .84], fx: 5, price: 1640, tier: 15, deep: 5, hard: 8, habit: 'octa', css: '#8a84a4', d: 'Grey, until you give it time. Then it is every colour that grey is made of.' },
+  heartstone: { name: 'Rootheart', ior: 1.76, disp: .024, tint: [.6, .03, .08], t2: [1, .16, .12], fx: 13, price: 1985, tier: 15, deep: 5, hard: 8, habit: 'dodeca', css: '#e0203a', d: 'It beats. Slowly, about four times a minute. If you leave two of them together, they agree on the time.' },
+  worldseed: { name: 'Worldseed', ior: 1.88, disp: .034, tint: [.5, .9, .62], t2: [.6, 1, .3], t3: [1, .9, .5], fx: 16, price: 2625, tier: 15, deep: 5, hard: 8, habit: 'barrel', css: '#90e070', d: 'There is something in it with one root and two leaves. It has been there since before there was any ground to put it in.' },
+  shellopal: { name: 'Shell opal', ior: 1.46, disp: .012, tint: [.8, .72, .7], t2: [1, 1, 1], fx: 2, price: 150, tier: 11, deep: 0, crab: 1, hard: 3, habit: 'slab', css: '#e8b8c8', d: 'Gem crabs make them, the way that oysters make pearls, and for the same reason: something got in.' },
   // Stones from far away. None of them is found in the mine: the Magpie brings them. hard: the wheel it takes. at: the permit before the purser shows you one.
   fireopal: { name: 'Fire opal', ior: 1.45, disp: .012, tint: [1, .42, .08], price: 30, tier: 9, far: 1, hard: 2, at: 0, habit: 'slab', css: '#ff6a1c', d: 'From the ice coast, of all places. It looks as though it would burn a hole in your pocket.' },
   sunstone: { name: 'Sunstone', ior: 1.54, disp: .013, tint: [.98, .6, .3], t2: [1, .85, .45], fx: 3, price: 66, tier: 9, far: 1, hard: 2, at: 1, habit: 'hex', css: '#f0a050', d: 'Sailors used to steer by it. There is a warm light in it that moves when you do.' },
@@ -303,6 +332,22 @@ void main(){vec3 N=normalize(vN),V=normalize(vP-vC);if(dot(V,N)>0.)N=-N;float c=
  {float k=clamp(vP.x*.55+.5+(pNoise(vP*1.7+uSeed)-.5)*.3,0.,1.);tI=k<.5?mix(uTint,uT2,k*2.):mix(uT2,uT3,k*2.-1.);add_=tI*tI*(.12+.1*pFbm(vP*2.));}
 #elif FX==8
  {vec3 m=vP+refract(V,N,.6)*.3;float w=pFbm(m*1.8+vec3(uTime*.12,uSeed,-uTime*.09));float c3=pow(1.-abs(sin(dot(m,vec3(2.2,3.6,1.3))+w*7.+uTime*.55)),7.),c4=pow(1.-abs(sin(dot(m,vec3(-2.9,2.1,2.4))+w*6.-uTime*.4)),7.);add_=uT2*(c3+c4)*.62;}
+#elif FX==9
+ {vec3 q=vP-vec3(.35,-.55,.2)*(.7+.3*sin(uSeed));float w=length(q*vec3(1.,1.25,1.))+pFbm(vP*1.6+uSeed)*.42;float b=.5+.5*sin(w*27.+pNoise(vP*3.)*2.),b2=.5+.5*sin(w*71.);vec3 k=mix(uTint,uT2*uT2,b*.72+b2*.2);add_=k*(.16+.95*Eb(N,5.));body=.03;}
+#elif FX==10
+ {vec3 fi=normalize(vec3(1.,.12*sin(uSeed),.2*cos(uSeed)));float wv=pFbm(vP*vec3(1.5,16.,16.)+uSeed)-.47;vec3 h=normalize(-V+normalize(vec3(.2,1.,.35)));float a=dot(normalize(h+N*.55+fi*wv*.5),fi);float ln=exp(-a*a*75.),br=exp(-a*a*7.);vec3 k=mix(uTint*uTint*1.6,uT2,br*.45+.12*wv);add_=k*(.12+.55*Eb(N,5.))*(.6+wv*1.3)+uT2*ln*1.5*(.5+wv)*(.3+Eb(N,5.));body=.1;}
+#elif FX==11
+ {float n=pNoise(vP*9.+uSeed),n2=pNoise(vP*23.+uSeed*2.),fk=smoothstep(.7,.76,n)*smoothstep(.3,.5,n2)+smoothstep(.86,.9,n2)*.7;vec3 k=mix(uTint*(.7+.6*pFbm(vP*3.+uSeed)),uT2,clamp(fk,0.,1.));add_=k*(.12+.85*Eb(N,5.))+uT2*fk*pow(Eb(reflect(V,N),3.).g,2.)*.8;body=.12;}
+#elif FX==12
+ {for(int L=0;L<4;L++){float dL=.08+float(L)*.22;vec3 q=(vP+refract(V,N,.62)*dL)*(4.2+float(L)*1.2)+vec3(uSeed,-uTime*(.16+.05*float(L)),uSeed);vec3 id=floor(q);float h=pHash(id+float(L)*3.7);if(h>.5){vec3 o=vec3(pHash(id+2.1),pHash(id+4.3),pHash(id+8.9))*.5+.25;o.x+=.12*sin(uTime*1.3+h*40.);float d=length(fract(q)-o);float tw=.65+.35*sin(uTime*(1.+h)+h*60.);add_+=uT2*(smoothstep(.09,.0,d)*6.+smoothstep(.34,.0,d)*.55)*tw*(1.-float(L)*.16);}}add_+=uTint*uTint*.14*pFbm(vP*2.4+uSeed);body=.8;}
+#elif FX==13
+ {float ph=fract(uTime*.42),pu=exp(-ph*9.)+.7*exp(-abs(ph-.24)*22.);float tc=max(0.,-dot(vP,V));vec3 m=vP+V*tc;float r=length(m*vec3(1.,1.1,1.));float ve=pow(1.-abs(sin(pFbm(m*2.6+uSeed)*13.)),5.);add_=uT2*uT2*(exp(-r*r*7.)*(1.1+3.2*pu)+ve*exp(-r*1.4)*(.25+1.5*pu));body=.9;}
+#elif FX==14
+ {vec3 m=vP+refract(V,N,.55)*.34;float f1=pFbm(m*2.1+uSeed),c3=pow(1.-abs(sin(f1*24.)),8.),c4=pow(1.-abs(sin(dot(m,vec3(5.,3.,-4.))+f1*16.)),14.);float hu=fract(f1*2.3+dot(V,N)*.8);vec3 hc=clamp(abs(fract(hu+vec3(0.,.667,.333))*6.-3.)-1.,0.,1.);add_=(mix(uT2,hc,.35)*c3*.95+vec3(.9,.97,1.)*c4*.7)*(.35+Eb(N,5.))+uT2*.05;}
+#elif FX==15
+ {float tc=max(0.,-dot(vP,V));vec3 m=vP+V*tc;vec3 up=normalize(vec3(.1,1.,.1)),sd=normalize(cross(V,up));vec2 e=vec2(dot(m,sd),dot(m,up));float r=length(e),w=.075+.05*sin(uTime*.35+uSeed);float slit=smoothstep(w+.05,w,abs(e.x)+pow(abs(e.y),2.2)*.22);float an=atan(e.y,e.x),ir=pNoise(vec3(an*7.,r*3.,uSeed))*.7+.4*pNoise(vec3(an*19.,r*2.,uSeed));vec3 k=mix(uT2,vec3(.9,.25,.03),smoothstep(.2,.85,r));add_=k*k*(ir*1.7+.1)*smoothstep(1.05,.25,r)*(1.-slit);body=mix(.5,.02,slit*smoothstep(.75,.6,r));}
+#elif FX==16
+ {float tc=max(0.,-dot(vP,V));vec3 m=vP+V*tc;vec3 up=vec3(0.,1.,0.),sd=normalize(cross(V,up)+1e-4);vec2 e=vec2(dot(m,sd),dot(m,up)+.12);float g=.94+.06*sin(uTime*.9+uSeed);float seed=exp(-dot(e*vec2(9.,6.5),e*vec2(9.,6.5)));float st=smoothstep(.03,.0,abs(e.x-.05*sin(e.y*7.)))*step(0.,e.y)*smoothstep(.42,.36,e.y);vec2 l1=(e-vec2(.13,.4))*mat2(.8,-.6,.6,.8),l2=(e-vec2(-.12,.36))*mat2(.8,.6,-.6,.8);float lf=smoothstep(1.,.75,length(l1/vec2(.17,.075)))+smoothstep(1.,.75,length(l2/vec2(.16,.07)));float rt=0.;for(int i=0;i<5;i++){float k=float(i)-2.;rt+=smoothstep(.022,.0,abs(e.x-k*e.y*-.32-.035*sin(e.y*13.+k*2.)))*step(e.y,0.)*smoothstep(-.62,-.1,e.y);}add_=(uT3*seed*2.6+uT2*(st+lf*.8)*1.3+uT3*rt*.75+uT2*exp(-dot(e,e)*4.)*.35)*g;body=.85;}
 #endif
  float cL=0.,cG=0.;if(uCr>.5){vec3 rd=refract(V,N,1./uIor);for(int i=0;i<3;i++){if(float(i)>=uCr)break;float k=float(i),w=uSeed*1.7+k*2.4;vec3 n=normalize(vec3(sin(w),.5*cos(uSeed*2.3+k*1.9),cos(w*1.3)));float o=.24*sin(uSeed*3.1+k*5.);
    float a=dot(n,vP)-o+(pFbm(vP*4.+k*7.)-.46)*.34;cL=max(cL,smoothstep(.022,.004,abs(a))*smoothstep(.2,.42,pFbm(vP*1.7+k*3.+uSeed)));
@@ -347,7 +392,7 @@ export function meleeMaterial(gem) { return sharedM[gem] ||= (() => { const m = 
 export const meleeGeometry = () => cutGeo.brilliant ||= gemGeometry(cutFaces('brilliant'));
 // ---------- damage ----------
 // How well a gem takes a knock. Above 1 is tough. Diamonds are hard, which is not the same thing: they split.
-const TOUGH = { sapphire: 1.45, ruby: 1.4, padparadscha: 1.4, garnet: 1.2, spinel: 1.25, alexandrite: 1.3, emerald: .72, topaz: .85, tanzanite: .66, blackopal: .6, moonstone: .75, nightglass: .7, aurorite: .8, cinderheart: 1.2 };
+const TOUGH = { sphene: .62, lapis: .8, malachite: .7, kunzite: .66, euclase: .68, jet: .75, morganite: .9, chrysoberyl: 1.4, taaffeite: 1.3, zircon: .85, painite: 1.3, blackdiamond: 1.7, musgravite: 1.35, heartstone: 1.25, rimefire: .75, sapphire: 1.45, ruby: 1.4, padparadscha: 1.4, garnet: 1.2, spinel: 1.25, alexandrite: 1.3, emerald: .72, topaz: .85, tanzanite: .66, blackopal: .6, moonstone: .75, nightglass: .7, aurorite: .8, cinderheart: 1.2 };
 export const toughness = g => TOUGH[g] || 1;
 // A blow. dir: where it landed, in the stone's own space. Changes the stone and says what happened.
 export function knock(s, dir, force, r = Math.random) {

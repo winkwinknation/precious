@@ -4,7 +4,7 @@ import { S, DESIGNS, CUTS, designLock, earn } from './state.js';
 import { DIARY } from './lore.js';
 import { PLANT, addSeed, addReag } from './herbs.js';
 // A strongbox holds about this many crowns. All the coins in a whole mine come to about nine times as much, two or three minutes of good work at the bench: a bonus, never a living (testmine.js).
-export const UNIT = [8, 34, 130, 200, 310, 560, 1150];
+export const UNIT = [8, 34, 130, 200, 310, 560, 1150, 240, 400, 700, 1250, 2300];
 export const RELICS = {
   canary: { l: 0, n: 'A brass canary', d: 'It is clockwork, and nobody has ever had to wind it. In the mine, it chirps when something is shut up in the rock nearby, and tells you which way to look.' },
   mitts: { l: 0, n: 'The first foreman\u2019s gloves', d: 'Very old, and very sure of themselves. When your chisel slips, it does a gem half as much harm.' },
@@ -19,6 +19,16 @@ export const RELICS = {
   salamander: { l: 5, n: 'Salamander tongs', d: 'They like it in the fire. Metal melts a sixth faster in your furnace.' },
   coal: { l: 5, n: 'A coal that will not go out', d: 'It has been alight for longer than there have been people to look at it. Your torch heats every seam a sixth faster.' },
   hush: { l: 6, n: 'A hammer that makes no sound', d: 'The rock does not notice it. When your pick hits the rock beside a gem, the gem comes to no harm.' },
+  plate: { l: 7, n: 'The warden\u2019s breastplate', d: 'Black iron, with a dent over the heart that somebody survived. Whatever hits you hurts a tenth less.' },
+  whistle: { l: 7, n: 'The warden\u2019s whistle', d: 'You cannot hear it. They can, and they do not like it. Beasts notice you from only half as far away.' },
+  jar: { l: 8, n: 'A jar with a wood in it', d: 'Eleven mushrooms, very small, all alight. Your lamp cannot be put out while you carry it, and you find twice as many glowcaps.' },
+  satchel: { l: 8, n: 'A satchel that smells of rain', d: 'Hang it in the garden shed. Everything in your beds grows an eighth faster.' },
+  tooth: { l: 9, n: 'A tooth as long as your arm', d: 'You have had it set into the head of your pick. Beasts feel your blows an eighth more than they did.' },
+  spoon: { l: 9, n: 'A spoon made of old bone', d: 'Medicine tastes no better from it, and works a great deal better. Every salve does half as much again.' },
+  skates: { l: 10, n: 'A pair of bone skates', d: 'You do not even have to put them on. You step aside a quarter further, and you are ready to do it again sooner.' },
+  tear: { l: 10, n: 'A tear that never fell', d: 'It hangs in the air over your wheel, and the light goes through it on the way to your work. Every stone that you cut comes out a little finer.' },
+  second: { l: 11, n: 'A second heartbeat', d: 'You are not sure whose. Once on every trip, when something has knocked you down, you get up again.' },
+  ring: { l: 11, n: 'The first ring', d: 'Somebody made it before there were any tools, and wore it all their life. Everything that you make is worth a fiftieth more, and nobody can say why.' },
   sky: { l: 6, n: 'A pocketful of night sky', d: 'You keep your hand in that pocket more than you need to. Everything that you make is worth a fiftieth more, and nobody can say why.' },
 };
 export const rel = k => !!S?.rel?.[k], relicsOf = l => Object.keys(RELICS).filter(k => RELICS[k].l === l);
@@ -26,7 +36,7 @@ export const rel = k => !!S?.rel?.[k], relicsOf = l => Object.keys(RELICS).filte
 export function stock(level) { const left = relicsOf(level).filter(k => !rel(k)), dry = S.dry?.[level] || 0, p = (left.length ? Math.min(.55, .2 + .06 * dry) : .1) + .04 * sk('nose'), hit = Math.random() < p * (1 + sk('w:luck')), pages = S.dia?.[level] || 0; return { relic: hit && left.length ? left[Math.floor(Math.random() * left.length)] : null, fine: hit && !left.length, page: pages < 3 && Math.random() < .7 ? pages : null, cache: pages === 3 }; }
 // A pattern that nobody has taught you yet, of about the right price for the level.
 const pattern = u => { const L = Object.keys(DESIGNS).filter(d => DESIGNS[d].cost > 0 && !S.designs.includes(d) && !designLock(d) && DESIGNS[d].cost > u * 2 && DESIGNS[d].cost < u * 14); return L[Math.floor(Math.random() * L.length)]; };
-const TOYS = [['candle', 'sweets', 'dog'], ['pipe', 'tea', 'candle'], ['ink', 'novel', 'scarf'], ['wine', 'scarf', 'gloves'], ['gloves', 'wine', 'music'], ['music', 'gloves', 'glass'], ['glass', 'music', 'gloves']];
+const TOYS = [['candle', 'sweets', 'dog'], ['pipe', 'tea', 'candle'], ['ink', 'novel', 'scarf'], ['wine', 'scarf', 'gloves'], ['gloves', 'wine', 'music'], ['music', 'gloves', 'glass'], ['glass', 'music', 'gloves'], ['pipe', 'wine', 'gloves'], ['candle', 'music', 'novel'], ['scarf', 'wine', 'glass'], ['gloves', 'scarf', 'wine'], ['glass', 'music', 'wine']];
 // Some cuts exist only as a drawing that went down the mine with somebody. About one mine in six has one in it, for as long as there are any left to find on that level.
 const SHEET = { vault: .12, box: .012, iron: .045, coffer: .12, camp: .03, cache: .25 }, drawing = (kind, l) => { const L = Object.keys(CUTS).filter(c => CUTS[c].found?.includes(l) && !S.cuts.includes(c)); return L.length && Math.random() < (SHEET[kind] || 0) * (1 + .3 * sk('papers')) * (1 + sk('w:luck')) ? L[Math.floor(Math.random() * L.length)] : null; };
 // Somebody opened something. Puts what was in it into the save, and says what it was. f: 0 at the way in, 1 at the bottom.

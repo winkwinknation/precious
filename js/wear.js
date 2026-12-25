@@ -61,14 +61,21 @@ export const STAT = {
   wait: { u: 1.4, cap: 9, w: 'trade', n: 'Patience', t: v => `Pieces that you made three days ago or longer sell for ${v}% more` },
   ship: { u: 3, cap: 20, w: 'trade', n: 'Fair wind', t: v => `Everything on the Magpie costs ${v}% less` },
   dream: { u: 1, cap: 6, w: 'folk', n: 'Dreaming', t: v => `Every night after a good day\u2019s work, you learn ${v}% of what the next level needs` },
+  life: { u: 7, cap: 45, w: 'fight', n: 'Staying power', t: v => `You can take ${v}% more before you go down` },
+  guard: { u: 4, cap: 26, w: 'fight', n: 'Thick skin', t: v => `Whatever hits you hurts ${v}% less` },
+  edge: { u: 5, cap: 32, w: 'fight', n: 'Hard blows', t: v => `You hit beasts ${v}% harder` },
+  mend: { u: 6, cap: 40, w: 'fight', n: 'Quick healing', t: v => `Salves do ${v}% more for you` },
+  nerve: { u: 5, cap: 32, w: 'fight', n: 'Steady nerve', t: v => `The moment to strike back lasts ${v}% longer` },
+  loot: { u: 5, cap: 32, w: 'fight', n: 'Good pickings', t: v => `Beasts leave ${v}% more behind` },
 };
-export const WHERE = { mine: 'In the mine', work: 'At work', trade: 'Buying and selling', folk: 'Among people', all: 'On everything' };
+export const WHERE = { fight: 'Against beasts', mine: 'In the mine', work: 'At work', trade: 'Buying and selling', folk: 'Among people', all: 'On everything' };
 
 // ---------- metals and stones ----------
 // k: how well the metal carries the bonus of the stones in it. s: how strong its own is. e: its element, which matters for enchanting (enchant.js)
 export const METALW = {
   cu: { b: 'steady', s: .7, k: .75, e: 'root' }, ag: { b: 'charm', s: .85, k: .85, e: 'tide' }, au: { b: 'price', s: 1, k: 1, e: 'dawn' }, pt: { b: 'time', s: 1.15, k: 1.1, e: 'storm' },
   ms: { b: 'luck', s: 1.3, k: 1.2, e: 'moon' }, eg: { b: 'dig', s: 1.55, k: 1.35, e: 'ember' }, dk: { b: 'foot', s: 1.8, k: 1.5, e: 'moon' },
+  fe: { b: 'guard', s: .8, k: .75, e: 'root' }, sn: { b: 'heat', s: .7, k: .7, e: 'tide' }, co: { b: 'lamp', s: 1.1, k: 1.05, e: 'storm' }, mg: { b: 'learn', s: 1.15, k: 1.15, e: 'root' }, bs: { b: 'life', s: 1.35, k: 1.25, e: 'dawn' }, ri: { b: 'nerve', s: 1.6, k: 1.4, e: 'tide' }, he: { b: 'edge', s: 1.95, k: 1.6, e: 'ember' },
 };
 export const GEMW = {
   citrine: ['coin', 'dawn'], amethyst: ['learn', 'moon'], garnet: ['dig', 'ember'], peridot: ['foot', 'root'], smoky: ['keen', 'root'], rosequartz: ['gift', 'dawn'], moonstone: ['lamp', 'moon'],
@@ -77,6 +84,9 @@ export const GEMW = {
   padparadscha: ['fame', 'dawn'], paraiba: ['spin', 'storm'], tidestone: ['bag', 'tide'], aurorite: ['carat', 'dawn'], caldmerite: ['steady', 'root'], reddiamond: ['sale', 'ember'],
   cinderheart: ['dig', 'ember'], bluediamond: ['clear', 'tide'], nightglass: ['night', 'moon'], dawnstone: ['echo', 'dawn'],
   fireopal: ['keep', 'ember'], sunstone: ['first', 'dawn'], benitoite: ['melee', 'tide'], greendiamond: ['pip', 'root'], stormstone: ['mighty', 'storm'], whalefire: ['trip', 'tide'],
+  bloodstone: ['mend', 'ember'], tigereye: ['edge', 'dawn'], malachite: ['guard', 'root'], spessartine: ['heat', 'ember'], zircon: ['swift', 'storm'], lapis: ['learn', 'tide'], iolite: ['trip', 'storm'], chrysoberyl: ['nerve', 'dawn'], sphene: ['melee', 'root'], sporelight: ['lamp', 'root'],
+  jet: ['guard', 'moon'], morganite: ['charm', 'dawn'], marrowstone: ['life', 'dawn'], taaffeite: ['spin', 'moon'], wyrmseye: ['nerve', 'ember'], kunzite: ['gift', 'dawn'], euclase: ['touch', 'tide'], grandidierite: ['wheel', 'tide'], rimefire: ['edge', 'storm'], stillwater: ['steady', 'tide'],
+  painite: ['order', 'ember'], blackdiamond: ['mighty', 'moon'], musgravite: ['carat', 'storm'], heartstone: ['life', 'ember'], worldseed: ['echo', 'root'], shellopal: ['loot', 'tide'],
 };
 const TF = [.9, 1, 1.1, 1.22, 1.36, 1.52, 1.7, 1.9]; // rarer stones do more
 export const gemStat = g => GEMW[g]?.[0], gemPow = g => TF[Math.min(7, hardOf(g))] * (GEMS[g].tier > 8 ? 1.1 : 1);
@@ -126,6 +136,8 @@ export function sums() { // everything together, before the hour of the day: { b
 export const dark = () => S.hour >= 20 || S.hour < 6 || S.hour >= 26;
 export const get = b => { if (!S) return 0; const R = sums(), v = R[b] || 0; return (v && R.night && b !== 'night' && b !== 'echo' && dark() ? Math.min(STAT[b].cap, v * (1 + R.night / 100)) : v) / 100; };
 bonus.of = b => get(b);
+// What you wear against beasts, in one line.
+export const fightLine = () => Object.keys(STAT).filter(b => STAT[b].w === 'fight' && get(b) > .004).map(b => say(b, get(b) * 100).replace(/^You /, 'you ').replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())).join('; ');
 
 export function put(it, s) { // from your shelves on to you. Returns what was there before
   const i = S.items.indexOf(it); if (i < 0 || !fitsIn(it.design, s)) return null; const was = worn()[s]?.it || null; S.items.splice(i, 1); if (was) S.items.push(was); S.worn[s] = { it, d: S.day }; S.seen.worn = 1; changed('wear'); changed('stock'); return was;

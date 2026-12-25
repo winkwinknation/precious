@@ -1,5 +1,5 @@
 // What happens when somebody stops at your stall or your shop and wants to buy. Each kind of customer has a way of going about it (customers.js).
-import { S, GEMS, DESIGNS, itemName, itemValue, gemValue, fashK, inFash, suits, room, roughValue, changed } from './state.js';
+import { S, GEMS, DESIGNS, itemName, itemValue, gemValue, fashK, inFash, suits, room, roughValue, changed, deepGems } from './state.js';
 import { clamp, lerp } from './core.js';
 import { crowns, fmt, close, toast } from './ui.js';
 import { sfx } from './audio.js';
@@ -33,5 +33,5 @@ export function deal(v, G, sold, done) {
   turn(`${open} I will give you ${crowns(o.offer)} for the ${name}.${b.way === 'quick' ? ' That is a fair price, and it is the only one.' : ''}`);
 }
 // A rough stone worth about as much, once it is cut, as the piece they want.
-function swap(v) { const G = Object.keys(GEMS).filter(g => GEMS[g].tier <= Math.min(S.permit + 1, 5) && GEMS[g].tier >= S.permit - 1).sort(() => Math.random() - .5), want = v * 1.12 / 7; for (const gem of G) for (let ct = 2; ct < 10; ct += .3) { const x = { gem, ct: Math.round(ct * 10) / 10, clarity: Math.round((.7 + Math.random() * .25) * 100) / 100, seed: 20 + Math.floor(Math.random() * 9000) }, w = roughValue(x); if (w > want * .85 && w < want * 1.3) return x; } return null; }
+function swap(v) { const G = Object.keys(GEMS).filter(g => GEMS[g].tier <= Math.min(S.permit + 1, 5) && GEMS[g].tier >= S.permit - 1).concat(deepGems()).sort(() => Math.random() - .5), want = v * 1.12 / 7; for (const gem of G) for (let ct = 2; ct < 10; ct += .3) { const x = { gem, ct: Math.round(ct * 10) / 10, clarity: Math.round((.7 + Math.random() * .25) * 100) / 100, seed: 20 + Math.floor(Math.random() * 9000) }, w = roughValue(x); if (w > want * .85 && w < want * 1.3) return x; } return null; }
 void gemValue;

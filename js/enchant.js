@@ -70,7 +70,7 @@ const nights = it => { const f = Object.fromEntries(mixOf(it)); return clamp((f.
 export const rel = (A, B, it) => { if (paradox(A) || paradox(B)) return 0; const d = dist(A.e, B.e); return d === 0 ? .1 : d === 1 ? .2 : d === 2 ? 0 : -.35 * (1 - .5 * nights(it)) * (1 - .25 * sk('truce')); };
 export const fitMetal = (E, it) => { const [m] = mixOf(it).sort((a, b) => b[1] - a[1])[0], d = Math.min(...elOf(E).map(e => dist(e, METALW[m].e))); return paradox(E) ? 0 : d === 0 ? .15 : d === 1 ? .05 : d === 3 ? -.15 * (1 - nights(it)) : 0; };
 export const fitStones = (E, it) => { const L = it.gems || []; return L.length ? .15 * L.filter(g => elOf(E).includes(GEMW[g.gem]?.[1])).length / L.length : 0; };
-const CAPM = { cu: 42, ag: 55, au: 60, pt: 75, ms: 90, eg: 98, dk: 122 };
+const CAPM = { cu: 42, ag: 55, au: 60, pt: 75, ms: 90, eg: 98, dk: 122, sn: 46, fe: 66, co: 82, mg: 88, bs: 104, ri: 112, he: 130 };
 export const capacity = it => { const D = DESIGNS[it.design], s = SLOT[slotOf(it.design)]; return mixOf(it).reduce((a, [m, f]) => a + CAPM[m] * f, 0) * (.68 + .5 * clamp(it.q)) * clamp(Math.pow(D.mass / (s?.m || 20), .22), .8, 1.25) * (1 + .06 * sk('bear')) * (sk('both11') && it.gems?.length && it.gems.every(g => g.dug) ? 1.12 : 1); };
 const BURD = [0, 22, 32, 45];
 // Everything about the enchantments on one piece. L: [{ id, q }], by default the ones it has.

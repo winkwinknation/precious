@@ -6,6 +6,7 @@ import { S, DESIGNS, changed, pay } from './state.js';
 export const BRANCH = {
   mine: { n: 'Mining', s: 'More ore, and more and better gems', c: '#e0915a', i: 'pick' },
   roam: { n: 'Exploring', s: 'What is lying about down there', c: '#ecc25c', i: 'lamp' },
+  beast: { n: 'Under the lid', s: 'For when the rocks have legs', c: '#d8705c', i: 'claw' },
   cut: { n: 'Gem cutting', s: 'The wheel, the angle and the light', c: '#62c4e6', i: 'gem' },
   fire: { n: 'Metal', s: 'The furnace, the pour and the dust', c: '#f0714e', i: 'flame' },
   bench: { n: 'Goldsmithing', s: 'Your hands, at the bench', c: '#c79bf0', i: 'hammer' },
@@ -78,7 +79,7 @@ export const SKILL = {
   bones: { b: 'fire', c: 2, r: 2, m: 3, p: ['sweep', 'patient'], i: 'bars', n: 'Good bones', d: r => `Every bar comes out ${2 * r} points better.` },
   glitter: { b: 'fire', c: 2, r: 3, m: 3, p: ['finer'], i: 'spark', n: 'Glitter', d: r => `Pieces with crushed stone on them are worth ${2 * r}% more.` },
   leave: { b: 'fire', c: 3, r: 0, k: 2, act: 1, p: ['white'], i: 'glass', n: 'Let it melt', d: () => 'You can leave a melt to look after itself. The bar comes out at 80.', how: 'At the furnace, once it is lit.' },
-  deepm: { b: 'fire', c: 3, r: 2, m: 2, p: ['bones'], i: 'moon', n: 'Old metals', d: r => `Pieces of moonsilver, embergold or nightsteel are worth ${3 * r}% more.` },
+  deepm: { b: 'fire', c: 3, r: 2, m: 2, p: ['bones'], i: 'moon', n: 'Old metals', d: r => `Pieces that are mostly moonsilver, or any metal from deeper down than that, are worth ${3 * r}% more.` },
   humble: { b: 'fire', c: 3, r: 3, m: 3, p: ['glitter', 'bones'], i: 'coins', n: 'Good plain silver', d: r => `Pieces that are mostly silver or copper are worth ${4 * r}% more.` },
   purist: { b: 'fire', c: 4, r: 1, k: 2, or: 'mixer', p: ['leave', 'deepm'], i: 'ring', n: 'Purist', d: () => 'Pieces made of one metal, nine parts in ten or purer, are worth 6% more.' },
   mixer: { b: 'fire', c: 4, r: 2, k: 2, or: 'purist', p: ['deepm', 'humble'], i: 'mix', n: 'Alloyist', d: () => 'Pieces made of mixed metals are worth 6% more.' },
@@ -148,6 +149,25 @@ export const SKILL = {
   common: { b: 'folk', c: 4, r: 2, k: 2, or: 'court', p: ['better', 'trade'], i: 'heart', n: 'The people\u2019s goldsmith', d: () => 'Orders ask for work eight points plainer, pay 6% more, and earn twice the renown.' },
   thanks: { b: 'folk', c: 4, r: 3, m: 2, p: ['house', 'trade'], i: 'letter', n: 'Thank-you notes', d: r => `Every order you hand over makes ${r > 1 ? 'four' : 'two'} of the people you know a little fonder of you.` },
   known: { b: 'folk', c: 5, r: 2, k: 3, cap: 1, p: ['court', 'common', 'thanks'], i: 'crown', n: 'A household name', d: () => 'Once a week, somebody important sends for you. Their order pays 60% more than it would from anybody else.' },
+  // ---------- under the iron lid (fight.js, beasts.js) ----------
+  hardy: { b: 'beast', c: 0, r: 1, m: 3, i: 'heart', n: 'Hard to kill', d: r => `You can take ${6 * r}% more before you go down.` },
+  strike: { b: 'beast', c: 0, r: 2, m: 3, i: 'pick', n: 'Put your back into it', d: r => `Your blows do ${5 * r}% more to beasts.` },
+  nimble: { b: 'beast', c: 1, r: 0, m: 2, p: ['hardy'], i: 'wind', n: 'Light on your feet', d: r => `You step aside ${5 * r}% further, and are ready to do it again ${8 * r}% sooner.` },
+  tough: { b: 'beast', c: 1, r: 1, m: 3, p: ['hardy'], i: 'shield', n: 'Thick skin', d: r => `Whatever hits you hurts ${4 * r}% less.` },
+  finish: { b: 'beast', c: 1, r: 2, m: 3, p: ['strike'], i: 'hammer', n: 'While it is down', d: r => `Blows on a dazed beast do ${6 * r}% more.` },
+  pouch: { b: 'beast', c: 2, r: 0, m: 2, p: ['nimble', 'tough'], i: 'purse', n: 'A bigger belt', d: r => `You can carry ${2 * r} more salves.` },
+  eyes: { b: 'beast', c: 2, r: 1, m: 3, p: ['tough', 'nimble'], i: 'eye', n: 'Seen it coming', d: r => `The flash of light before a blow lasts ${6 * r}% longer.` },
+  prise: { b: 'beast', c: 2, r: 2, m: 2, p: ['finish'], i: 'gem', n: 'Like opening an oyster', d: r => `Your chisel has a stone off a crab\u2019s back ${25 * r}% faster.` },
+  spoor: { b: 'beast', c: 2, r: 3, m: 2, p: ['finish'], i: 'target', n: 'Knowing where to look', d: r => `You come across ${10 * r}% more beasts.` },
+  physic: { b: 'beast', c: 3, r: 0, m: 2, p: ['pouch'], i: 'drop', n: 'Rub it in properly', d: r => `Every salve does ${10 * r}% more.` },
+  breath: { b: 'beast', c: 3, r: 1, m: 2, p: ['eyes'], i: 'pulse', n: 'Catch your breath', d: r => `When nothing is after you, you get better by yourself ${25 * r}% faster, and up to ${50 + 10 * r}% of your full strength.` },
+  ringing: { b: 'beast', c: 3, r: 2, m: 2, p: ['eyes', 'prise'], i: 'spark', n: 'Ringing in its ears', d: r => `A dazed beast stays dazed ${10 * r}% longer.` },
+  grit: { b: 'beast', c: 4, r: 1, k: 2, or: 'ghost', p: ['breath', 'physic'], i: 'flame', n: 'Not yet', d: () => 'Once on every trip, there is an even chance that the blow which should have knocked you down does not.' },
+  ghost: { b: 'beast', c: 4, r: 2, k: 2, or: 'grit', p: ['ringing', 'breath'], i: 'glow', n: 'Hard to catch', d: () => 'One blow in eight goes straight past you, all by itself.' },
+  spoils: { b: 'beast', c: 4, r: 3, m: 3, p: ['spoor', 'ringing'], i: 'chest', n: 'Waste not', d: r => `Beasts leave ${6 * r}% more behind them.` },
+  warden: { b: 'beast', c: 5, r: 2, k: 3, cap: 1, p: ['grit', 'ghost', 'spoils'], i: 'claw', n: 'The warden', d: () => 'The crabs have got to know you. On every trip under the lid, one of them is waiting by the cage, with a stone that it does not want.' },
+  both12: { b: 'roam', with: 'beast', k: 2, i: 'lamp', n: 'Quiet boots', d: () => 'Beasts notice you from a quarter less far away.' },
+  both13: { b: 'beast', with: 'cut', k: 2, i: 'lens', n: 'Straight off the shell', d: () => 'Stones that you take from a crab are a little clearer, and a tenth heavier.' },
   // ---------- gardening ----------
   thumb: { b: 'green', c: 0, r: 1, m: 3, i: 'leaf', n: 'Green fingers', d: r => `Everything in your garden grows ${6 * r}% faster, and turns out ${3 * r} points better.` },
   hoe: { b: 'green', c: 0, r: 2, m: 2, i: 'fork', n: 'Down on your knees', d: r => `Weeds come up ${30 * r}% less often.` },
@@ -237,10 +257,10 @@ export function catchUp(old) { const t = S.stat, f = Object.values(S.folk || {})
 export function pieceGains(it, o = {}) {
   const D = DESIGNS[it.design], L = [], add = (id, k) => { if (k > 0) L.push([SKILL[id].n, k]); }, g = it.gems || [], f = it.comp, big = Math.max(...Object.values(f)), sum = Object.values(f).reduce((a, b) => a + b, 0) || 1;
   if (it.pat && !it.skip?.includes('engrave')) add('lines', .02 * sk('lines')); if (g.length > 2) add('fiddly', .02 * sk('fiddly')); if (!g.length) add('plain', .04 * sk('plain')); if (g.length > 1 && g.every(q => q.gem === g[0].gem && q.cut === g[0].cut)) add('match', .02 * sk('match'));
-  if (['Crown', 'Tiara', 'Regalia'].includes(D.kind)) add('show', .03 * sk('show')); if (it.inl) add('glitter', .02 * sk('glitter')); if (((f.ms || 0) + (f.eg || 0) + (f.dk || 0)) / sum >= .5) add('deepm', .03 * sk('deepm')); if (((f.ag || 0) + (f.cu || 0)) / sum >= .5) add('humble', .04 * sk('humble')); if (big / sum >= .9) add('purist', .06 * sk('purist')); else add('mixer', .06 * sk('mixer'));
+  if (['Crown', 'Tiara', 'Regalia'].includes(D.kind)) add('show', .03 * sk('show')); if (it.inl) add('glitter', .02 * sk('glitter')); if (S.rel?.ring) L.push(['The first ring', .02]); if (['ms', 'eg', 'dk', 'co', 'mg', 'bs', 'ri', 'he'].reduce((a, m) => a + (f[m] || 0), 0) / sum >= .5) add('deepm', .03 * sk('deepm')); if (((f.ag || 0) + (f.cu || 0)) / sum >= .5) add('humble', .04 * sk('humble')); if (big / sum >= .9) add('purist', .06 * sk('purist')); else add('mixer', .06 * sk('mixer'));
   if (o.first) add('slow', .12 * sk('slow')); if ((o.n || 0) >= 5) add('line', .04 * sk('line')); if (o.bar?.star) add('star', .15); if ((o.bar?.q || 0) >= .895) add('both4', .04 * sk('both4')); if (o.harmony >= .845) add('both3', .04 * sk('both3')); if (it.q >= .905) add('master', .1 * sk('master')); return L;
 }
-export const stoneGains = (s, o = {}) => { const L = [], add = (id, k) => { if (k > 0) L.push([SKILL[id].n, k]); }; if (s.quality >= .895) add('fire', .02 * sk('fire')); if (s.ct < 2) add('jewel', .12 * sk('jewel')); if (s.ct >= 4) add('boulder', .08 * sk('boulder')); if (s.cr && sk('round')) add('round', Math.pow(.86, -s.cr * .3 * sk('round')) - 1); if (o.first && s.quality >= .895) add('sign', .2 * sk('sign')); return L; };
+export const stoneGains = (s, o = {}) => { const L = [], add = (id, k) => { if (k > 0) L.push([SKILL[id].n, k]); }; if (S.rel?.tear) L.push(['The tear over your wheel', .03]); if (s.quality >= .895) add('fire', .02 * sk('fire')); if (s.ct < 2) add('jewel', .12 * sk('jewel')); if (s.ct >= 4) add('boulder', .08 * sk('boulder')); if (s.cr && sk('round')) add('round', Math.pow(.86, -s.cr * .3 * sk('round')) - 1); if (o.first && s.quality >= .895) add('sign', .2 * sk('sign')); return L; };
 export const total = L => 1 + L.reduce((a, q) => a + q[1], 0), bake = (x, L) => { const k = Math.round(total(L) * 1000) / 1000; if (k > 1) x.b = k; else delete x.b; return x; };
 // Things that can be done once a day or once a week.
 export const ready = (k, days = 1) => S.day - (S.skd[k] ?? -99) >= days, used = k => { S.skd[k] = S.day; };
