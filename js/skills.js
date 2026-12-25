@@ -56,11 +56,11 @@ export const SKILL = {
   crumbs: { b: 'cut', c: 1, r: 0, m: 2, p: ['angle'], i: 'crumbs', n: 'Save the crumbs', d: r => `${25 * r}% more small stones from the off-cuts.` },
   wet: { b: 'cut', c: 1, r: 1, m: 2, p: ['angle', 'soft'], i: 'drop', n: 'Keep it wet', d: r => `Polishing a stone is ${30 * r}% quicker.` },
   keep: { b: 'cut', c: 1, r: 2, m: 3, p: ['soft'], i: 'scale', n: 'Waste not', d: r => `Every stone keeps ${1.5 * r}% more of its weight.` },
-  frenzy: { b: 'cut', c: 2, r: 1, m: 3, act: 1, p: ['angle', 'wet'], i: 'bolt', n: 'Facet frenzy', d: r => `Cut three clean facets in a row, and for ${[0, 5, 8, 11][r]} seconds the wheel cuts three times as fast and cannot slip.`, how: 'It starts by itself.' },
+  frenzy: { b: 'cut', c: 2, r: 1, m: 3, act: 1, p: ['angle', 'wet'], i: 'bolt', n: 'Facet frenzy', d: r => `Cut ten clean facets in a row, and for ${['', 'just over a second', 'a second and a half', 'two seconds'][r]} the wheel cuts three times as fast and cannot slip. Another one on the same stone takes fifteen.`, how: 'It starts by itself.' },
   light: { b: 'cut', c: 2, r: 2, m: 2, p: ['keep'], i: 'sun', n: 'Turn it to the light', d: r => `The colour of a stone comes out ${3 * r} points deeper.` },
   round: { b: 'cut', c: 2, r: 3, m: 2, p: ['keep'], i: 'crack', n: 'Round the crack', d: r => `Cracks take ${30 * r}% less off the price of a cut stone.` },
   heart: { b: 'cut', c: 3, r: 0, k: 2, act: 1, p: ['frenzy', 'crumbs'], i: 'book', n: 'By heart', d: () => 'When you have cut eight stones in a style, you can leave the wheel to finish the next one. It comes out at 80.', how: 'On the wheel.' },
-  spark: { b: 'cut', c: 3, r: 1, m: 2, p: ['frenzy'], i: 'spark', n: 'On a roll', d: r => `A clean facet during a frenzy adds ${r > 1 ? 'a second' : 'half a second'} to it.` },
+  spark: { b: 'cut', c: 3, r: 1, m: 2, p: ['frenzy'], i: 'spark', n: 'On a roll', d: r => `A clean facet during a frenzy makes it a little longer, by up to ${r > 1 ? 'six' : 'three'} tenths of a second.` },
   fire: { b: 'cut', c: 3, r: 2, m: 3, p: ['light', 'round'], i: 'flame', n: 'The fire inside', d: r => `Stones that you cut at 90 or better are worth ${2 * r}% more.` },
   spare: { b: 'cut', c: 4, r: 0, m: 2, p: ['heart', 'spark'], i: 'split', n: 'Two for one', d: r => `${8 * r} times in a hundred, there is a second rough stone left over, a third of the weight.` },
   jewel: { b: 'cut', c: 4, r: 1, k: 2, or: 'boulder', p: ['fire', 'spark'], i: 'small', n: 'Small wonders', d: () => 'Stones that you cut to less than two carats are worth 12% more.' },
@@ -160,7 +160,8 @@ for (const id in SKILL) { const s = SKILL[id]; s.id = id; s.m ||= 1; s.k ||= 1; 
 export const inBranch = b => Object.values(SKILL).filter(s => s.b === b && !s.with), bridges = b => Object.values(SKILL).filter(s => s.with && (s.b === b || s.with === b));
 
 // ---------- what you have ----------
-export const sk = id => S?.sk?.[id] || 0;
+export const bonus = { of: () => 0 }; // what you wear (wear.js), as a share: sk('w:dig') is .08 for 8%
+export const sk = id => id[1] === ':' ? bonus.of(id.slice(2)) : S?.sk?.[id] || 0;
 export const spent = b => { let n = 0; for (const id in S.sk) { const s = SKILL[id]; if (s && (!b || s.b === b && !s.with)) n += S.sk[id] * s.k; } return n; };
 export const need = l => 95 + 36 * l; // experience from level l to the next one
 const upTo = l => (l - 1) * (95 + 18 * l); // and from the start to level l
@@ -182,7 +183,7 @@ export const respecCost = () => S.skd.free ? 0 : 60 * level(), respec = () => { 
 
 // ---------- experience ----------
 let up = null; export const onLevel = f => { up = f; };
-export function gain(n) { if (!S || !(n > 0)) return 0; const a = level(), q = n * (1 + .04 * sk('study')); S.xp += q; const b = level(); up?.(q, a, b); return q; }
+export function gain(n) { if (!S || !(n > 0)) return 0; const a = level(), q = n * (1 + .04 * sk('study')) * (1 + sk('w:learn')); S.xp += q; const b = level(); up?.(q, a, b); return q; }
 export const XP = {
   ore: l => .55 * (1 + .2 * l), gem: (t, ct) => 5 + 2 * t + Math.min(8, ct), find: (k, l) => ({ box: 18, iron: 30, cache: 80, vault: 80, coffer: 60, camp: 24, geode: 20, shrine: 10, cart: 12, floor: 12 }[k] || 3) * (1 + .15 * l),
   melt: q => 20 + 25 * q, cut: (q, t) => 24 + 32 * q + 5 * t, make: (d, q) => (28 + 8 * Math.sqrt(DESIGNS[d].base)) * (.4 + q), sold: v => 6 * Math.log2(1 + Math.max(0, v) / 20),

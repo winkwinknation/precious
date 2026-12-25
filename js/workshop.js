@@ -12,6 +12,7 @@ import { CoinHeap, CoinRain, BarStack, OreHeap, StoneSet, standFor, velvet } fro
 import { KEEPN } from './folk.js';
 import { S, STORE, VAULT, DEEPV, BULLION, MINT, used, held, MK, DEEP, METALS } from './state.js';
 import { hud } from './ui.js';
+import { dummy } from './dummy.js'; import { wearKey } from './dress.js';
 import { sfx, loop, stopLoops, setArea } from './audio.js';
 
 const std = (c, r = .6, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
@@ -73,7 +74,7 @@ export class Workshop {
     // the pale rectangle where a portrait hung
     add(s, new THREE.PlaneGeometry(.82, 1.02), ghost('wall'), -4.982, 1.7, -1.55, 0, PI / 2).castShadow = false; this.spot('portrait', -4.9, 1.6, -1.55, 1.9, 'Look at the bare patch on the wall');
     if (vault) this.buildVault(b); else { b.box('beam', 3.6, 0, -3.97, 1.7, .1, .06, { c: tim }); for (const q of [-1, 1]) b.box('ashlar', 3.6 + q * .82, 0, -3.96, .22, 2.3, .1, { c: [.8, .74, .68] }); b.box('ashlar', 3.6, 2.2, -3.96, 1.86, .25, .1, { c: [.8, .74, .68] }); b.box('brick', 3.6, 0, -3.985, 1.44, 2.2, .04, { c: [.62, .7, .7] }); this.spot('bricked', 3.6, 1.4, -3.8, 2, 'Look at the bricked-up arch'); }
-    const X = []; const sol = (x, z, sx, sz) => X.push({ x, z, hx: sx / 2, hz: sz / 2, y0: -9, y1: 9 }); sol(-5.5, 0, 1, 14); sol(0, 4.5, 14, 1); sol(5.5, 0, 1, 8.7); if (vault) { sol(-1.1, -4.5, 7.95, 1); sol(4.95, -4.5, 1.2, 1); const zm = (this.Z1 - 4.5) / 2, zl = -this.Z1 - 4; sol(.2, zm, 1, zl); sol(9.3, zm, 1, zl); sol(4.6, this.Z1 - .5, 10, 1); sol(2.05, -4.8, 1.6, .75); sol(7.2, -4.3, 4, .7); } else sol(0, -4.5, 14, 1); sol(-4.4, 2.95, 1.05, 1.95); sol(-3.62, 3.72, .36, .4); sol(2.8, 3.62, .72, .72); sol(-4.72, -3, .58, 1.9); sol(4.76, -3.5, .46, .86); sol(-2.06, -3.62, .34, .5); this.solids = new Solids(X, () => 0); { const q = new THREE.Mesh(new THREE.BoxGeometry(12, 1.3, .22), new THREE.MeshStandardMaterial({ color: 0, shadowSide: THREE.FrontSide })); q.position.set(0, .28, 4.24); q.castShadow = true; s.add(q); } this.static = b.build(s); // a thick footing outside, or the sun leaks in along the floor
+    const X = []; const sol = (x, z, sx, sz) => X.push({ x, z, hx: sx / 2, hz: sz / 2, y0: -9, y1: 9 }); sol(-5.5, 0, 1, 14); sol(0, 4.5, 14, 1); sol(5.5, 0, 1, 8.7); if (vault) { sol(-1.1, -4.5, 7.95, 1); sol(4.95, -4.5, 1.2, 1); const zm = (this.Z1 - 4.5) / 2, zl = -this.Z1 - 4; sol(.2, zm, 1, zl); sol(9.3, zm, 1, zl); sol(4.6, this.Z1 - .5, 10, 1); sol(2.05, -4.8, 1.6, .75); sol(7.2, -4.3, 4, .7); } else sol(0, -4.5, 14, 1); sol(-4.4, 2.95, 1.05, 1.95); sol(-3.62, 3.72, .36, .4); sol(-.82, 3.6, .84, .5); sol(2.8, 3.62, .72, .72); sol(-4.72, -3, .58, 1.9); sol(4.76, -3.5, .46, .86); sol(-2.06, -3.62, .34, .5); this.solids = new Solids(X, () => 0); { const q = new THREE.Mesh(new THREE.BoxGeometry(12, 1.3, .22), new THREE.MeshStandardMaterial({ color: 0, shadowSide: THREE.FrontSide })); q.position.set(0, .28, 4.24); q.castShadow = true; s.add(q); } this.static = b.build(s); // a thick footing outside, or the sun leaks in along the floor
     this.spot('door', 1.6, 1.3, 3.95, 2.2, 'Go out to Tinker\'s Lane'); this.spot('bed', -4.35, .7, 2.9, 2.3, 'Sleep until morning'); this.spot('orders', .55, 1.6, 3.9, 2.1, 'Read the order board');
   }
   buildVault(b) {
@@ -212,7 +213,9 @@ export class Workshop {
   }
   piles() { }
   fill(m) { for (const c of this.cont) { const q = Math.min(m, c.cap); c.h.set(q); c.n = q; m -= q; } }
-  refresh(snap) {
+  // the dress form by the south wall, in whatever you wear
+  form() { const k = wearKey(); if (this.formK === k) return; this.formK = k; if (this.formG) this.scene.remove(this.formG); const g = this.formG = dummy(S.worn || {}, { tx: .4, tz: .08 }); g.position.set(-.63, 0, 3.62); g.rotation.y = PI + .06; this.scene.add(g); this.spot('dress', -.72, 1.25, 3.6, 2.2, 'Choose what to wear'); }
+  refresh(snap) { this.form();
     this.fill(this.shown = snap ? Math.min(this.shown, used('coin')) : this.shown); for (const k of MK) this.ores[k].set(S.ore[k]); const bs = [...S.ingots].sort((a, b) => (b.comp.au || 0) - (a.comp.au || 0) || (b.comp.pt || 0) - (a.comp.pt || 0)); this.bars.set(bs); this.fillJars(snap); const cs = [...S.stones].sort((a, b) => b.ct - a.ct); this.stones.set(cs, S.rough, this.cs, this.rs); this.pcs.clear(); S.items.slice(0, this.pSlots.length).forEach((it, i) => { const p = this.pSlots[i], g = standFor(it, { k: 1.3 }); g.position.set(p.x, p.y, p.z); g.rotation.y = p.ry; this.pcs.add(g); });
     this.notes.clear(); S.orders.slice(0, 6).forEach((o, i) => { const n = new THREE.Mesh(new THREE.PlaneGeometry(.2, .26), std([0xe9ddc2, 0xdfd0ae, 0xefe6d2][i % 3], .85)); n.position.set(.8 - (i % 3) * .25, 1.85 - Math.floor(i / 3) * .36, 3.9); n.rotation.set(0, PI, (noise3(o.id * 1.3, 0, 0)) * .15); this.notes.add(n); const l = std(0x4a3a2c, .9); for (let k = 0; k < 5; k++) { const q = new THREE.Mesh(new THREE.PlaneGeometry(.14 - (k % 2) * .03, .008), l); q.position.set(0, .07 - k * .035, .002); n.add(q); } const pin = new THREE.Mesh(new THREE.SphereGeometry(.01, 8, 6), M.brass()); pin.position.set(0, .11, .006); n.add(pin); });
   }
