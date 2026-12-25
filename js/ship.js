@@ -1,5 +1,5 @@
 // The Magpie: a trading ship that puts in every week or so with a hold full of things nobody in Caldmere sells. What she carries follows how far you have got, and it is different every time.
-import { S, GEMS, DESIGNS, METALS, CUTS, tre, itemValue, roughValue, gemValue } from './state.js';
+import { S, GEMS, DESIGNS, METALS, CUTS, tre, itemValue, roughValue, gemValue, deepGems, deepMetals } from './state.js';
 import { RNG } from './core.js';
 import { sk } from './skills.js';
 import { PLANT } from './herbs.js';
@@ -39,6 +39,7 @@ export function hold() {
   for (let i = 0; i < (tre('chart') ? 6 : 3); i++) G.push({ x: stone(any(late), 3, 9, .68), k: 'rough' }); for (let i = 0; i < 2; i++) G.push({ x: stone(next[Math.floor(r() * next.length)], 5, 12, .74), k: 'rough' });
   { const g = r() < .5 ? any(late) : next[Math.floor(r() * next.length)], C = ['oval', 'pear', 'cushion', 'brilliant', 'radiant', 'marquise', 'asscher', 'princess', 'octagon', 'barrel', 'ceylon', 'briolette', 'shield', 'flanders'].filter(c => CUTS[c]); G.push({ x: { ...stone(g, 4, 9, .8), cut: C[Math.floor(r() * C.length)], quality: Math.round(num(.8, .97) * 100) / 100 }, k: 'cut' }); }
   const P = mix(Object.keys(DESIGNS).filter(d => DESIGNS[d].cost > 0 && !S.designs.includes(d) && DESIGNS[d].cost <= SPEND[p] && DESIGNS[d].cost >= SPEND[p] * .06)).slice(0, 2), M = MET[p].map(k => [k, Math.round(CRATE[p] * num(.7, 1.3) / 10) * 10]), K = KINDS.filter(k => S.designs.some(d => DESIGNS[d].kind === k) && k !== was.want?.k), w = K[Math.floor(r() * K.length)] || 'Ring';
+  /* and once you have been under the iron lid, other people's mines turn out to go just as deep */ { const dg = deepGems(), dm = deepMetals(), D = L => L[Math.min(L.length - 1, Math.floor(Math.sqrt(r()) * L.length))]; if (dg.length) for (let i = 0; i < 2; i++) G.push({ x: stone(D(dg), 4, 10, .74), k: 'rough' }); if (dm.length) M.push([D(dm), Math.round(CRATE[p] * num(.5, 1) / 10) * 10]); }
   return S.ship = { n, tre: T, gems: G, metal: M, pats: P, want: { k: w, left: 3 }, seed: seedsAboard(n, p), amb: 1 + (n % 3 ? 0 : 1) };
 }
 // Seeds from the other side of the sea: two uncommon ones, and one that is rare, once you are known well enough.
