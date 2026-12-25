@@ -7,7 +7,7 @@ import { place } from './works.js';
 import * as Folk from './folk.js';
 import * as Events from './events.js';
 import * as Errands from './errands.js';
-import { deal as haggle } from './counter.js';
+import { deal as haggle } from './haggle.js';
 import { City, PLACES, ground, mv } from './city.js';
 import { outNow, opens, untilOpen, shopsShut, KEEPS, salesLeft, nextSale, inDays, saleDay, grandDay } from './hours.js';
 import { Workshop } from './workshop.js';

@@ -40,5 +40,5 @@ export function column() {
 }
 export const COLUMN_LAMP = V3(0, 25.9, -146);
 
-export { magpie, berth, sway, BERTH } from './magpie.js';
+export { magpie, berth, sway, BERTH } from './tradeship.js';
 void GLSL_NOISE; void OAK;
