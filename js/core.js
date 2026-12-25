@@ -92,8 +92,8 @@ uniform sampler2D tC,tD,tA,tR;uniform mat4 iVP;uniform vec3 cam,fogCol,fogSun,su
 void main(){vec2 u=v;
  if(hazeA>0.){vec2 q=(v-haze.xy)/haze.zw;float m=hazeA*exp(-dot(q,q)*1.6);
   u+=m*vec2(sin(v.y*90.-time*9.+sin(v.x*60.)*2.),cos(v.y*70.-time*11.))*.0016;}
- vec3 c=texture2D(tC,u).rgb;float d=texture2D(tD,u).r;
- float ao=mix(1.,.22+.78*texture2D(tA,u).r,aoOn);float lum=dot(c,vec3(.3,.6,.1));c*=mix(ao,1.,smoothstep(1.2,5.,lum));
+ vec4 cc=texture2D(tC,u);vec3 c=cc.rgb;float d=texture2D(tD,u).r;
+ float ao=mix(1.,.22+.78*texture2D(tA,u).r,aoOn*(1.-.8*clamp(cc.a-1.,0.,1.)));float lum=dot(c,vec3(.3,.6,.1));c*=mix(ao,1.,smoothstep(1.2,5.,lum));
  if(fogD>0.&&d<.99999){vec4 w=iVP*vec4(vec3(u,d)*2.-1.,1.);vec3 r=w.xyz/w.w-cam;float L=length(r);vec3 rd=r/L;
   float k=fogH;float hy=rd.y*k;float I=fogD*exp(-(cam.y-fogBase)*k)*(abs(hy)>1e-4?(1.-exp(-hy*L))/hy:L);
   float f=1.-exp(-I);float s=pow(max(dot(rd,sunDir),0.),6.);c=mix(c,mix(fogCol,fogSun,s),f);}
