@@ -1,5 +1,6 @@
 // What is happening in Caldmere: the calendar, what is in fashion, the Goldsmiths' Cup, the noticeboard, and people who stop you in the street.
 import { S, DESIGNS, GEMS, METALS, lvOf, lift, itemValue, itemName, earn, pay, room, changed, known, roughValue } from './state.js';
+import { theCut } from './gems.js';
 import { RNG, clamp } from './core.js';
 import { el, btn, crowns, fmt, toast, panel, close } from './ui.js';
 import { sfx } from './audio.js';
@@ -25,9 +26,9 @@ export const EV = {
 
 // ---------- fashion ----------
 const KN = { Ring: 'rings', Necklace: 'necklaces', Earrings: 'earrings', Brooch: 'brooches', Bracelet: 'bracelets', Hair: 'combs and hairpins' };
-function roll(n, not) { const r = RNG(n * 977 + 5), t = r() < .4 ? 'kind' : r() < .6 ? 'gem' : 'metal', L = t === 'kind' ? ['Ring', 'Necklace', 'Earrings', 'Brooch', 'Ring', 'Necklace', 'Earrings', 'Bracelet', 'Hair'] : t === 'gem' ? Object.keys(GEMS).filter(g => GEMS[g].tier <= Math.min(S.permit + 1, 4) && GEMS[g].tier >= S.permit - 2) : ['ag', 'au', 'ag', 'au', ...(S.up.furnace ? ['pt', 'pt'] : []), ...(known('ms') ? ['ms'] : [])], k = L[Math.floor(r() * L.length)]; return not && not.k === k ? roll(n + 500, not) : { t, k }; }
+function roll(n, not) { const r = RNG(n * 977 + 5), t = S.cuts.length > 4 && r() < .24 ? 'cut' : r() < .4 ? 'kind' : r() < .6 ? 'gem' : 'metal', L = t === 'cut' ? S.cuts : t === 'kind' ? ['Ring', 'Necklace', 'Earrings', 'Brooch', 'Ring', 'Necklace', 'Earrings', 'Bracelet', 'Hair'] : t === 'gem' ? Object.keys(GEMS).filter(g => GEMS[g].tier <= Math.min(S.permit + 1, 4) && GEMS[g].tier >= S.permit - 2) : ['ag', 'au', 'ag', 'au', ...(S.up.furnace ? ['pt', 'pt'] : []), ...(known('ms') ? ['ms'] : [])], k = L[Math.floor(r() * L.length)]; return not && not.k === k ? roll(n + 500, not) : { t, k }; }
 export function ensure() { const n = Math.floor(S.day / 5); if (S.fash?.n === n) return false; const was = S.fash; S.fash = S.fnext?.n === n ? S.fnext : { ...roll(n), n }; S.fnext = { ...roll(n + 1, S.fash), n: n + 1 }; return !!was; }
-export const fashName = f => f.t === 'kind' ? KN[f.k] : f.t === 'gem' ? `anything set with ${GEMS[f.k].name.toLowerCase()}` : `anything made of ${METALS[f.k].name.toLowerCase()}`;
+export const fashName = f => f.t === 'cut' ? `anything with stones in ${theCut(f.k)}` : f.t === 'kind' ? KN[f.k] : f.t === 'gem' ? `anything set with ${GEMS[f.k].name.toLowerCase()}` : `anything made of ${METALS[f.k].name.toLowerCase()}`;
 export const fashText = next => { ensure(); return next ? `After that it will be ${fashName(S.fnext)}. You did not hear it from me.` : `Everybody wants ${fashName(S.fash)}, until day ${(S.fash.n + 1) * 5}. They pay ${lvOf('florian') > 1 ? 30 : 20}% more for it, at your stall and in your shop.`; };
 export const richLevel = () => { if (S.rich?.d !== S.day) { const n = Math.min(S.permit, LEVELS.length - 1) + 1, L = [...Array(n).keys()].filter(i => S.up.pick >= LEVELS[i].pick); S.rich = { d: S.day, l: L[Math.floor(RNG(S.day * 313 + 7)() * L.length)] || 0 }; } return S.rich.l; };
 

@@ -1,6 +1,6 @@
 // Glue: modes, the clock, customers, crafting sessions, the auction, saving and the title screen.
 import { V3, PI, RNG, clamp, lerp, damp, smooth, view, input, endInput, releaseLock, keepLock, full, quality, QUALITY, setQuality, resize } from './core.js'; import { touch } from './touch.js';
-import { S, start, save as store, load, erase, changed, onChange, earn, cap, used, held, room, upv, bagUsed, unload, itemValue, priceParts, itemName, buyerFor, commission, fits, GEMS, METALS, MK, DESIGNS, alloy, upk, lvOf, shutAt, houseCut, CUTS, tre, reach, fitOf, asked, DEEPV, feeK, feeText, autoCrush, crush, dustFor, dig } from './state.js';
+import { S, start, save as store, load, erase, changed, onChange, earn, cap, used, held, room, upv, bagUsed, unload, itemValue, priceParts, itemName, buyerFor, commission, fits, GEMS, METALS, MK, DESIGNS, alloy, upk, lvOf, shutAt, houseCut, CUTS, tre, reach, fitOf, asked, DEEPV, feeK, feeText, autoCrush, crush, dustFor, dig, asks } from './state.js';
 import * as Guild from './guild.js';
 import * as Ship from './ship.js';
 import { place } from './works.js';
@@ -93,6 +93,7 @@ function swap(k, g) { const need = asked(), L = MK.filter(q => !need.has(q) && S
 // Something in the mine has been opened.
 function found(kind, f, level, st) {
   const r = openFind(kind, level, f.w, st, Folk.TRIN), show = (t, p, b) => setTimeout(function go() { if (G.mode !== 'mine') return; if (modal() || G.busy) return void setTimeout(go, 400); document.querySelectorAll('#ui .title').forEach(e => e.remove()); P.note(t, p, null, b); }, 1100);
+  if (r.cut) { sfx('done'); show('A drawing of a cut', ['There is a sheet of oiled paper at the bottom, folded very small.', `Somebody has drawn a stone on it from above, from below and from the side, and written every angle down the margin. ${CUTS[r.cut].blurb}`], 'Learn it'); toast(`You have learned a new cut: ${CUTS[r.cut].name}.`, 'good', 9000); G.save(); }
   if (r.relic) { sfx('done'); const n = relicsOf(level).filter(k => !rel(k)).length; show(r.relic.n, [r.relic.d, n ? 'Nobody sells these. There is one more like it somewhere on this level, on some other day.' : 'Nobody sells these. That was the last one on this level.'], 'Take it with you'); G.save(); }
   if (r.page) { show(`${r.page.who}, page ${r.page.n}`, [...r.page.p, ...(r.page.n > 2 ? [`That is the last page. The next time you are in ${LEVELS[level].name}, look for a wall that does not belong.`] : [])], 'Put it in your ledger'); G.save(); } return r;
 }
@@ -163,7 +164,7 @@ const anyLook = () => { const L = [...CROWD.slice(0, 9), ...GUESTS.filter(s => (
 function sendOff(v) { const q = v.p.root.position, st = v.w === 'stall', s = SPOT[v.w].at, near = Math.hypot(q.x - s[0], q.z - s[1]) < 4, k = (Math.random() - .5) * 1.4; near ? G.city.depart(v.p, st ? q.x + k : s[0] + 1.7, st ? s[1] + 1.7 : q.z + k) : G.city.depart(v.p); }
 function doneWith(v) { sendOff(v); v.p.temp = 1; v.n++; v.st = 'wait'; v.t = (1.5 + Math.random() * 2.5) * (tre('bell') ? .5 : 1) * (S[v.w].length ? 1.9 - .9 * reach(v.w) : 1); clock(.3); }
 const deal = v => haggle(v, G, (it, p, how) => soldIt(it, p, v.w, how || `You sold it to ${v.o.b.n.replace(/^(A|An|Two|The) /, m => m.toLowerCase())}`), () => doneWith(v));
-const want = c => `${DESIGNS[c.design].name.toLowerCase()} in ${c.metal}${c.gem ? `, with ${GEMS[c.gem].name.toLowerCase()}` : ''}`;
+const want = c => `${DESIGNS[c.design].name.toLowerCase()} in ${c.metal}${c.gem ? ', with ' + asks(c) : ''}`;
 function orderTalk(c, at, end) { const g = c.q > .7 ? 'It has to be very good.' : c.q > .55 ? 'It has to be good.' : 'I am not fussy, but I am not blind.'; G.say({ n: c.who, role: 'Has a commission for you', pitch: .8 + (c.id % 5) * .13 }, `Do you take orders? I am after a ${want(c)}. ${g} I would pay ${crowns(c.pay)}, if I had it by day ${c.due}.`, [{ t: 'Take the order', note: `Judged ${Math.round(c.q * 100)} or better`, fn: () => { S.orders.push(c); sfx('page'); toast('The order is on your board.', 'good'); if (G.mode === 'shop') G.shop.refresh(); G.say({ n: c.who, role: '', pitch: 1 }, 'Good. I shall tell people, so please do not make me look foolish.', [{ t: 'Goodbye', fn: () => { close(); end(); } }], { at }); } }, { t: 'Turn it down', fn: () => { close(); end(); } }], { at }); }
 function askOrder(v) { orderTalk(v.c, () => v.p.headPos(), () => doneWith(v)); }
 

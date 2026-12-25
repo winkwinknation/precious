@@ -1,7 +1,7 @@
 // The lapidary: set the angle, lower the stone to the lap, cut every facet for real, then polish.
 import { THREE, V3, PI, TAU, clamp, lerp, smooth, damp, noise3, input, look } from './core.js';
 import { mat } from './tex.js';
-import { GEMS, CUTS, SHAPES, shapeOf, colourOf, colourGrade, clarityGrade, fitCut, roughPlanes, polyhedron, planeOf, support, volume, cutFaces, gemMesh, gemEnvI, gemValue } from './gems.js';
+import { GEMS, CUTS, roughName, colourOf, colourGrade, clarityGrade, fitCut, roughPlanes, polyhedron, planeOf, support, volume, cutFaces, gemMesh, gemEnvI, gemValue } from './gems.js';
 import { Macro, add, cyl, box, M } from './craft_smelt.js'; import { wheelSize } from './setting.js';
 import { lathe } from './designs.js'; import { rbox } from './props.js';
 import { craft as ui, el, crowns } from './ui.js';
@@ -20,7 +20,7 @@ export class Facet extends Macro {
       const R = this.rod = new THREE.Group(); R.scale.set(this.rr / .24, 1 / k, this.rr / .24); this.dop.add(R); add(R, lathe([[0, 0], [.22, 0], [.24, .03], [.24, 3.2], [.3, 3.22], [.3, 3.34], [.26, 3.36]], 28), M.brass()); add(R, lathe([[.26, 3.3], [.42, 3.32], [.46, 3.38], [.46, 4.5], [.4, 4.6]], 32), M.steel()); for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; add(R, box(.05, .5, .05), M.steel(), Math.cos(a) * .46, 3.95, Math.sin(a) * .46, 0, -a, 0).castShadow = false; } add(R, lathe([[.3, 4.5], [.86, 4.52], [.9, 4.56], [.9, 4.7], [.86, 4.74], [.3, 4.76]], 56), M.brass()); add(R, rbox(1.1, 6, 1.1, .1), M.iron(), 0, 7.7, 0); }
     this.grip(-1);
     this.far = 1 + (k > 1 ? .3 : .1) * (k - 1); this.ty = .95 * lerp(1, k, .6); this.frame(true); this.ti = -1; this.lift = 1; this.h = 1; this.side = -1; this.spinG = 0; this.q0 = new THREE.Quaternion(); this.key.position.set(-5, 13, 8); this.key.intensity = 7; this.dofA = 7;
-    ui.show(CUTS[o.cut].name, `${g.name}, ${o.rough.ct.toFixed(1)} carats in the rough. ${SHAPES[shapeOf(o.rough.gem, o.rough.seed)].name}, ${Math.round(this.keep * 100)}% to keep.`, [...this.tiers.map(t => t.name), 'Polish']); this.map = document.createElement('canvas'); this.map.width = this.map.height = 460; this.map.className = 'facetmap'; this.back = [{ label: 'Leave the bench', fn: () => o.onCancel?.(this.cutP.length > 3) }]; this.nextTier();
+    ui.show(CUTS[o.cut].name, `${g.name}, ${o.rough.ct.toFixed(1)} carats in the rough. ${roughName(o.rough)}, ${Math.round(this.keep * 100)}% to keep.`, [...this.tiers.map(t => t.name), 'Polish']); this.map = document.createElement('canvas'); this.map.width = this.map.height = 460; this.map.className = 'facetmap'; this.back = [{ label: 'Leave the bench', fn: () => o.onCancel?.(this.cutP.length > 3) }]; this.nextTier();
   }
   // Where the stone begins under the holder, all the way round, so that the wax always touches it
   grip(side) {

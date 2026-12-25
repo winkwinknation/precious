@@ -24,6 +24,7 @@ function edge(h) { // the outline of the stone at its real size, with the way ou
   for (let i = 0; i < NA; i++) { const p = (i + NA - 1) % NA, n = (i + 1) % NA, ax = X[i] - X[p], az = Z[i] - Z[p], bx = X[n] - X[i], bz = Z[n] - Z[i], la = Math.hypot(ax, az) || 1, lb = Math.hypot(bx, bz) || 1; let x = az / la + bz / lb, z = -ax / la - bx / lb; const l = Math.hypot(x, z) || 1; NX.push(x / l); NZ.push(z / l); M.push(Math.min(1.35, 2 / l)); }
   return h.E = { X, Z, NX, NZ, M };
 }
+const soften = h => h.E1 ||= (E => ({ ...E, X: ease(E.X), Z: ease(E.Z), NX: ease(E.NX), NZ: ease(E.NZ), M: ease(E.M) }))(edge(h)); // the same outline with its corners eased, for a shelf and the small stones on it
 const ease = L => { for (let k = 0; k < 5; k++) L = L.map((v, i) => (L[(i + NA - 1) % NA] + 2 * v + L[(i + 1) % NA]) / 4); return L; };
 // ---------- metal ----------
 // Rows of points from the middle of the base, up the outside, over the edge and down inside. put(scale of the outline, distance out from it, height).
@@ -51,7 +52,7 @@ function make(kind, h, o = {}) {
   if (kind === 'struts') return struts(h);
   if (kind === 'ride') { const g = o.geo.clone(); g.userData = { req: o.geo.userData.req }; if (h.rode) { const d = V3(...o.dir), v = V3(...h.p).sub(V3(...h.p0)).addScaledVector(d, reach(h, d) - h.r0 * 1.15); g.translate(v.x, v.y, v.z); } return g; } // something that hangs from the edge of the stone
   const E0 = edge(h), pos = [], uv = [], idx = [], req = [], seam = [], N = NA + 1; let row = 0, E = E0;
-  KIND[kind](h, (s, d, y, q, soft) => { E = soft ? h.E1 ||= { ...E0, X: ease(E0.X), Z: ease(E0.Z), NX: ease(E0.NX), NZ: ease(E0.NZ), M: ease(E0.M) } : E0; for (let j = 0; j <= NA; j++) { const i = j % NA, e = d * E.M[i]; pos.push(E.X[i] * s + E.NX[i] * e, typeof y === 'function' ? y(i) : y, E.Z[i] * s + E.NZ[i] * e); uv.push(0, 0); req.push(q); } seam.push([row * N, row * N + NA]); row++; }, o);
+  KIND[kind](h, (s, d, y, q, soft) => { E = soft ? soften(h) : E0; for (let j = 0; j <= NA; j++) { const i = j % NA, e = d * E.M[i]; pos.push(E.X[i] * s + E.NX[i] * e, typeof y === 'function' ? y(i) : y, E.Z[i] * s + E.NZ[i] * e); uv.push(0, 0); req.push(q); } seam.push([row * N, row * N + NA]); row++; }, o);
   for (let r = 0; r < row - 1; r++) for (let j = 0; j < NA; j++) { const q = r * N + j; idx.push(q, q + N, q + 1, q + 1, q + N, q + N + 1); }
   const g = finish(pos, uv, idx, req, seam), u = g.userData; g.applyMatrix4(new THREE.Matrix4().compose(V3(...h.p), h.q, V3(1, 1, 1))); g.userData = u; return g;
 }
@@ -68,7 +69,7 @@ function room(b) { // how much larger than drawn a stone may be before it meets 
     const iq = s.q.clone().invert(), v = V3(); let y = -s.r * .95; for (let k = 0; k < P.length; k += 3) { if (skip[k / 3]) continue; v.set(P[k] - s.p[0], P[k + 1] - s.p[1], P[k + 2] - s.p[2]); if (v.lengthSq() > s.r * s.r * 1.2) continue; v.applyQuaternion(iq); if (Math.hypot(v.x, v.z) < s.r * .55 && v.y > y && v.y < s.r * .6) y = v.y; } floor[i] = y; });
   return b.room = { M, floor };
 }
-const DOWN = new Set(['kite', 'trillion', 'penta']), X1 = V3(1, 0, 0), Y1 = V3(0, 1, 0), Z1 = V3(0, 0, 1); void X1;
+const DOWN = new Set(['kite', 'trillion', 'penta', 'trine', 'shield', 'bullet']), X1 = V3(1, 0, 0), Y1 = V3(0, 1, 0), Z1 = V3(0, 0, 1); void X1;
 // The slots of a design with these stones in them. Each main slot comes back with the size (r), place (p) and turn (q) that its stone has there.
 export function fit(b, D, gems = []) {
   const S = b.slots, R = room(b), out = S.map(s => ({ ...s })), V0 = plan('brilliant').vol; let n = 0;
@@ -80,16 +81,18 @@ export function fit(b, D, gems = []) {
   const G = new Map(); out.forEach(h => { if (h.round) { const l = G.get(h.round.of) || []; l.push(h); G.set(h.round.of, l); } }); for (const [i, L] of G) around(out[i], L); return out;
 }
 function around(m, L) { // small stones laid along the outline of the large one
-  const E = edge(m), o = L[0].round, r0 = L[0].r; let r = r0, P, C; for (let t = 0; t < 4; t++) { const w = o.gap * (r / r0) + r; P = E.X.map((x, i) => [x + E.NX[i] * w * E.M[i], E.Z[i] + E.NZ[i] * w * E.M[i]]); C = [0]; for (let i = 0; i < NA; i++) { const a = P[i], b = P[(i + 1) % NA]; C.push(C[i] + Math.hypot(b[0] - a[0], b[1] - a[1])); } r = Math.min(r0 * 1.2, C[NA] / L.length * .46); }
+  const E = soften(m), o = L[0].round, r0 = L[0].r; let r = r0, P, C; for (let t = 0; t < 4; t++) { const w = o.gap * (r / r0) + r; P = E.X.map((x, i) => [x + E.NX[i] * w * E.M[i], E.Z[i] + E.NZ[i] * w * E.M[i]]); C = [0]; for (let i = 0; i < NA; i++) { const a = P[i], b = P[(i + 1) % NA]; C.push(C[i] + Math.hypot(b[0] - a[0], b[1] - a[1])); } r = Math.min(r0 * 1.2, C[NA] / L.length * .46); }
   m.w = r / r0; L.forEach((h, j) => { const d = j / L.length * C[NA]; let i = 0; while (i < NA - 1 && C[i + 1] < d) i++; const f = (d - C[i]) / (C[i + 1] - C[i] || 1), a = P[i], b = P[(i + 1) % NA], n = (i + 1) % NA, nx = lerp(E.NX[i], E.NX[n], f), nz = lerp(E.NZ[i], E.NZ[n], f), v = V3(lerp(a[0], b[0], f), o.y * m.w, lerp(a[1], b[1], f)).applyQuaternion(m.q).add(V3(...m.p)); Object.assign(h, base({ ...h, r }), { p: v.toArray(), q: m.q.clone().multiply(Q(nx * (o.tilt || 0), 1, nz * (o.tilt || 0))), moved: 1 }); });
 }
 // ---------- claws ----------
-const turn = L => L.map(d => d * PI / 180), even = n => [...Array(n)].map((_, i) => (i + .5) / n * TAU), BOX = new Set(['step', 'asscher', 'radiant', 'cushion', 'table', 'princess', 'baguette']);
+const turn = L => L.map(d => d * PI / 180), even = n => [...Array(n)].map((_, i) => (i + .5) / n * TAU), BOX = new Set(['step', 'asscher', 'radiant', 'cushion', 'table', 'princess', 'baguette', 'scissor', 'flanders', 'ceylon', 'sugarloaf']);
 function clawsOf(cut, n, F) { // corners first: a claw belongs where a stone would chip
   if (BOX.has(cut)) { const c = Math.atan2(F.at(PI / 2), F.at(0)), L = [c, PI - c, PI + c, TAU - c]; return (n < 6 ? L : n < 8 ? [...L, PI / 2, PI * 1.5] : [...L, 0, PI / 2, PI, PI * 1.5]).sort((a, b) => a - b); }
   if (cut === 'oval') return even(n).map(t => { const a = Math.atan2(Math.sin(t) * .74, Math.cos(t)); return a < 0 ? a + TAU : a; }).sort((a, b) => a - b);
-  if (cut === 'marquise') return turn(n < 5 ? [0, 90, 180, 270] : n < 8 ? [0, 48, 132, 180, 228, 312] : [0, 35, 90, 145, 180, 215, 270, 325]); if (cut === 'pear') return turn(n < 5 ? [0, 105, 180, 255] : n < 6 ? [0, 78, 145, 215, 282] : [0, 62, 118, 180, 242, 298]);
+  if (cut === 'marquise') return turn(n < 5 ? [0, 90, 180, 270] : n < 8 ? [0, 48, 132, 180, 228, 312] : [0, 35, 90, 145, 180, 215, 270, 325]); if (cut === 'pear' || cut === 'briolette') return turn(n < 5 ? [0, 105, 180, 255] : n < 6 ? [0, 78, 145, 215, 282] : [0, 62, 118, 180, 242, 298]);
   if (cut === 'trillion') return turn(n < 6 ? [0, 120, 240] : [0, 60, 120, 180, 240, 300]); if (cut === 'hexagon') return turn(n < 5 ? [30, 150, 210, 330] : [30, 90, 150, 210, 270, 330]); if (cut === 'penta') return turn([36, 108, 180, 252, 324]); if (cut === 'kite') return turn([0, 100.3, 180, 259.7]);
+  if (cut === 'lozenge') return turn(n < 6 ? [0, 90, 180, 270] : [0, 48, 132, 180, 228, 312]); if (cut === 'trine') return turn(n < 6 ? [0, 120, 240] : [0, 60, 120, 180, 240, 300]); if (cut === 'bullet') return turn(n < 5 ? [0, 153, 207] : [0, 48, 153, 207, 312]); if (cut === 'trapeze') return turn(n < 6 ? [49, 114.7, 245.3, 311] : [0, 49, 114.7, 180, 245.3, 311]);
+  if (cut === 'shield') return turn(n < 5 ? [0, 136.7, 223.3] : [0, 81, 136.7, 223.3, 279]); if (cut === 'fan') return turn(n < 5 ? [46, 180, 314] : [0, 46, 180, 314]); if (cut === 'barrel') return turn(n < 6 ? [22, 158, 202, 338] : [22, 90, 158, 202, 270, 338]);
   if (cut === 'halfmoon') return turn(n < 6 ? [38, 108.8, 251.2, 322] : [0, 55, 108.8, 180, 251.2, 305]); return even(n);
 }
 // One claw, in the space of its slot. a: where round the stone, c: 0 standing open, 1 pushed down over the edge
