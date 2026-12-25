@@ -43,7 +43,10 @@ vec3 pBlack(float T){ // black-body style glow, T in Celsius
 `;
 
 // Bump detail on a wall that faces away from the sun must not catch sunlight: it shows up as rows of white dots.
-THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= smoothstep( 0., .14, dot( nonPerturbedNormal, directLight.direction ) );');
+// And what no light reaches is not worked out at all: a lamp that is off, too far away, or behind the wall.
+THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); { float face = smoothstep( 0., .14, dot( nonPerturbedNormal, directLight.direction ) ); directLight.color *= face; directLight.visible = face > 0.; }').replaceAll('RE_Direct( directLight, geometryPosition', 'if ( directLight.visible ) RE_Direct( directLight, geometryPosition');
+// Lamps without shadows go through one loop. Written out one after another, as Three.js does it, every surface takes half as long again to get ready.
+for (const [N, v] of [['POINT', 'point'], ['SPOT', 'spot']]) { const V = v[0].toUpperCase() + v.slice(1), s = THREE.ShaderChunk.lights_fragment_begin, a = s.indexOf(`i < NUM_${N}_LIGHTS; i ++`), E = '#pragma unroll_loop_end', e = s.indexOf(E, a) + E.length; if (a > 0) THREE.ShaderChunk.lights_fragment_begin = s.slice(0, a) + s.slice(a, e).replace(`NUM_${N}_LIGHTS`, `NUM_${N}_LIGHT_SHADOWS`) + `\n\tfor ( int k = NUM_${N}_LIGHT_SHADOWS; k < NUM_${N}_LIGHTS; k ++ ) { ${v}Light = ${v}Lights[ k ]; get${V}LightInfo( ${v}Light, geometryPosition, directLight ); if ( directLight.visible ) RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight ); }` + s.slice(e); }
 
 export const uTime = { value: 0 }; // seconds, shared by every shader that moves
 
@@ -137,7 +140,7 @@ export const QUALITY = {
   phone: { scale: 1, pr: 1.75, ao: false, shadow: 2048, msaa: 2, dof: false, like: 'medium' }, // a small sharp screen, and a chip that must not get hot
 };
 export const setQuality = k => Object.assign(quality, { pr: 1.5 }, QUALITY[k], { id: k, level: QUALITY[k].like || k });
-let W = 0, H = 0, dyn = 1;
+let W = 0, H = 0, dyn = 1, stale = false;
 const RT = {};
 const mk = (w, h, o = {}) => new THREE.WebGLRenderTarget(Math.max(1, w | 0), Math.max(1, h | 0), { type: THREE.HalfFloatType, depthBuffer: false, ...o });
 export function resize() {
@@ -156,7 +159,7 @@ export function resize() {
   RT.bloom = []; for (let i = 1; i <= 6; i++) RT.bloom.push(mk(w >> i, h >> i));
   if (view.camera) { view.camera.aspect = w / h; view.camera.updateProjectionMatrix(); }
 }
-addEventListener('resize', () => resize());
+addEventListener('resize', () => { stale = true; }); // a new size empties the picture, so it is only ever changed right before one is drawn
 
 // Look settings, overwritten by the active mode.
 export const look = {
@@ -167,7 +170,7 @@ export function resetLook(o = {}) { Object.assign(look, { exposure: 1, bloom: .0
 export const view = { scene: null, camera: null };
 const _m = new THREE.Matrix4(), _v = V3(); let shN = 0, shS = null;
 export function renderFrame(time) {
-  const { scene, camera } = view; if (!scene) return; uTime.value = time;
+  const { scene, camera } = view; if (!scene) return; uTime.value = time; if (stale) { stale = false; resize(); }
   if (camera.aspect !== W / H) { camera.aspect = W / H; camera.updateProjectionMatrix(); }
   // a small chip draws the shadows afresh every other picture; nobody can tell
   if (quality.id === 'phone' || quality.level === 'low') { renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = shS !== scene || ++shN % 2 === 0; shS = scene; } else renderer.shadowMap.autoUpdate = true;
@@ -205,12 +208,38 @@ export function renderFrame(time) {
   const u = finalMat.uniforms; u.tC.value = src.texture; u.tB.value = RT.bloom[0].texture; u.exposure.value = look.exposure; u.bloom.value = look.bloom; u.vig.value = look.vig; u.sat.value = look.sat; u.tint.value.copy(look.tint); u.time.value = time; u.fadeA.value = look.fade;
   fsPass(finalMat, null);
 }
-// Lower the internal resolution if the machine cannot keep up, raise it again if it can.
-let slow = 0, fast = 0;
+// ---------- keeping it smooth ----------
+// Everything in a scene is made ready while the screen is dark: the programs for its surfaces, its shapes and its pictures.
+// Otherwise each of them holds the game up for a moment when it first comes into view. all: also what is out of sight now.
+const wait = ms => new Promise(r => setTimeout(r, ms));
+export async function warm(scene, camera, all) {
+  if (!RT.main || stale) { stale = false; resize(); } pad(scene);
+  try {
+    const was = renderer.getRenderTarget(); renderer.setRenderTarget(RT.main); /* the programs depend on where the picture goes */ const p = renderer.compileAsync(scene, camera); renderer.setRenderTarget(was); await Promise.race([p, wait(9000)]);
+    const F = [], V = []; if (all) scene.traverse(o => { if (o.userData.live && !o.visible) { o.visible = true; V.push(o); } if ((o.isMesh || o.isPoints || o.isLine) && o.frustumCulled) { o.frustumCulled = false; F.push(o); } });
+    const v = { ...view }; view.scene = scene; view.camera = camera; scene.userData.sun?.redraw(); renderer.shadowMap.needsUpdate = true; renderFrame(uTime.value); Object.assign(view, v); for (const o of F) o.frustumCulled = true; for (const o of V) o.visible = false;
+  } catch (e) { console.warn('warm', e); }
+}
+const finish = () => { const gl = renderer.getContext(), b = new Uint8Array(4); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); renderer.setRenderTarget(null); };
+const cost = () => { let b = 1e9; for (let r = 0; r < 2; r++) { renderFrame(uTime.value); finish(); const t = performance.now(); for (let i = 0; i < 3; i++) renderFrame(uTime.value); finish(); b = Math.min(b, (performance.now() - t) / 3); if (b > 45) break; } return b; };
+// While the screen is dark, find out how sharp the picture can be on this machine without losing its rhythm.
+const GOAL = 13.5, fits = new Map(); let calmT = 0, place = '';
+export function fit(key = '') {
+  if (document.hidden || !view.scene) return dyn; const set = d => { dyn = Math.round(d * 50) / 50; stale = false; resize(); }; key += quality.id + innerWidth + 'x' + innerHeight; place = key; calmT = 4; bad = seen = span = runs = 0; if (fits.has(key)) { set(fits.get(key)); return dyn; }
+  set(1); const a = cost(); if (a > GOAL) { set(.7); const k = (a - cost()) / .51, base = a - k; set(clamp(Math.sqrt(Math.max(.05, (GOAL - base) / Math.max(k, .01))), .55, 1)); } fits.set(key, dyn); return dyn;
+}
+// In play it only ever goes down, and only if a good part of the pictures comes late for four seconds on end.
+let bad = 0, seen = 0, span = 0, runs = 0, crawl = 0; const lower = k => { dyn = Math.max(.55, dyn * k); stale = true; calmT = 3; runs = crawl = 0; if (place) fits.set(place, dyn); };
 export function autoScale(dt) {
-  if (document.hidden || dt > .2) return; // a throttled window or a loading hitch says nothing about the machine
-  if (dt > 1 / 38) { slow += dt; fast = 0; } else if (dt < 1 / 55) { fast += dt; slow = Math.max(0, slow - dt * 2); } else { slow = Math.max(0, slow - dt); }
-  if (slow > 2.5 && dyn > .55) { dyn = Math.max(.55, dyn * .86); slow = 0; resize(); } else if (fast > 14 && dyn < 1) { dyn = Math.min(1, dyn * 1.1); fast = 0; resize(); }
+  if (document.hidden) { seen = bad = span = runs = 0; return; } if ((calmT -= dt) > 0) return;
+  if (dt > .2) { if (++crawl > 6 && dyn > .55) lower(.7); return; } crawl = 0; // one long picture is a hitch, and says nothing about the machine; many in a row do
+  seen++; span += dt; if (dt > 1 / 48) bad++; if (span < 2) return; runs = bad / seen > .16 ? runs + 1 : 0; seen = bad = span = 0;
+  if (runs >= 2 && dyn > .55) lower(.85);
+}
+// How long this machine needs for a fixed piece of drawing, in ms. Answers before anything has been loaded.
+export function speed() {
+  const m = fsMat('uniform float k;void main(){vec3 p=vec3(v*7.,k);float s=0.;for(int i=0;i<40;i++){p=abs(p)/max(dot(p,p),.02)-vec3(.71,.62,.53);s+=exp(-3.*abs(dot(p,p)-.4));}gl_FragColor=vec4(s*.03,p.x,p.y,1.);}', { k: U(0) }), t = mk(1024, 1024), run = c => { const a = performance.now(); for (let i = 0; i < c; i++) { m.uniforms.k.value = i * .013; fsPass(m, t); } const gl = renderer.getContext(), b = new Float32Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, b); return (performance.now() - a) / c; };
+  let best = 1e9, c = 2; try { run(1); const end = performance.now() + 160; while (performance.now() < end) { const q = run(c); best = Math.min(best, q); if (q * c < 12 && c < 256) c *= 2; } } catch { best = 0; } m.dispose(); t.dispose(); renderer.setRenderTarget(null); return best;
 }
 
 // ---------- environments (image-based light) ----------
@@ -221,6 +250,11 @@ export function envFromScene(s, size = 256, at) {
   const pm = pmrem.fromCubemap(rt.texture);
   return { cube: rt.texture, pmrem: pm.texture, dispose() { rt.dispose(); pm.dispose(); } };
 }
+// A room takes a picture of itself for its reflections. Until then it reflects a blank one and not none, or all its surfaces would have to be made ready twice.
+let blank = null; export const bare = s => { s.environment = (blank ||= envFromScene(new THREE.Scene(), 128)).pmrem; s.environmentIntensity = 0; };
+// Places with the same number of lamps share what has been made ready, so the ones with fewer get some that are never lit.
+// It is counted again before every entrance, as some lamps only come later, and a lamp that is put up in play takes the place of a spare one.
+export function pad(scene, n = scene.userData.pad || 0) { if (!n) return; scene.userData.pad = n; const L = scene.userData.spare ||= []; let k = 0; scene.traverse(o => { if (o.isPointLight && !L.includes(o)) k++; }); while (L.length > Math.max(0, n - k)) scene.remove(L.pop()); while (L.length < n - k) { const l = new THREE.PointLight(0, 0, .01); L.push(l); scene.add(l); } }
 // Studio boxes: {p:[x,y,z], s:[w,h], c:[r,g,b], i:intensity}
 export function studioEnv(top, mid, bot, boxes, size = 256) {
   const s = new THREE.Scene();

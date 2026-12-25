@@ -1,5 +1,5 @@
 // Osric Thale's workshop in Tinker's Lane: stations that appear as you buy them, and everything you own in plain sight.
-import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, damp, noise3, input, look, resetLook, Walker, Particles, envFromScene, GLSL_NOISE } from './core.js';
+import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, damp, noise3, input, look, resetLook, Walker, Particles, envFromScene, bare, GLSL_NOISE } from './core.js';
 import { mat, light } from './tex.js';
 import { dustMaterial, UNDER } from './metal.js';
 import { GEMS } from './gems.js';
@@ -235,7 +235,9 @@ export class Workshop {
     this.notes.clear(); S.orders.slice(0, 6).forEach((o, i) => { const n = new THREE.Mesh(new THREE.PlaneGeometry(.2, .26), std([0xe9ddc2, 0xdfd0ae, 0xefe6d2][i % 3], .85)); n.position.set(.8 - (i % 3) * .25, 1.85 - Math.floor(i / 3) * .36, 3.9); n.rotation.set(0, PI, (noise3(o.id * 1.3, 0, 0)) * .15); this.notes.add(n); const l = std(0x4a3a2c, .9); for (let k = 0; k < 5; k++) { const q = new THREE.Mesh(new THREE.PlaneGeometry(.14 - (k % 2) * .03, .008), l); q.position.set(0, .07 - k * .035, .002); n.add(q); } const pin = new THREE.Mesh(new THREE.SphereGeometry(.01, 8, 6), M.brass()); pin.position.set(0, .11, .006); n.add(pin); });
   }
   rebuild() { this.stations(); this.refresh(); this.bake(); }
-  bake() { const day = this.pane.color.clone(); this.scene.environment = null; const v = this.vm; void v; this.envR?.dispose(); this.fill(this.shown); this.camera.visible = false; this.envR = envFromScene(this.scene, 128, V3(1.2, 1.5, -.4)); this.scene.environment = this.envR.pmrem; this.scene.environmentIntensity = 1.15; this.camera.visible = true; void day; }
+  // on the way in, the picture for the reflections waits until everything is ready to be drawn
+  bake() { bare(this.scene); this.want = 1; if (this.on) this.photo(); }
+  photo() { this.on = 1; if (!this.want) return; this.want = 0; bare(this.scene); this.envR?.dispose(); this.fill(this.shown); this.camera.visible = false; this.envR = envFromScene(this.scene, 128, V3(1.2, 1.5, -.4)); this.scene.environment = this.envR.pmrem; this.scene.environmentIntensity = 1.15; this.camera.visible = true; }
   time(h) { // set the window light for the hour
     if (h >= 24) h -= 24;
     const d = smooth(5.5, 8, h) * (1 - smooth(18, 20.5, h)), w = smooth(15, 19, h) + 1 - smooth(6, 8.5, h); this.pane.color.setRGB(lerp(.05, 2.4, d) * (1 + w * .3), lerp(.08, 2.6, d), lerp(.18, 3.1, d) * (1 - w * .35)); this.sun.intensity = 420 * d; this.sun.color.setRGB(1, lerp(.86, .6, clamp(w)), lerp(.7, .32, clamp(w))); this.shaft.material.uniforms.i.value = .07 * d; this.hemi.intensity = lerp(.3, 1.25, d); this.lampK = lerp(1.35, .75, d); this.sun.castShadow = d > .02; this.dusk = d < .35;
@@ -248,7 +250,7 @@ export class Workshop {
     this.shaft.material.uniforms.t.value = this.t; this.lampL.forEach(([l, i, f], k) => { const n = noise3(this.t * 5, k * 9, 0); l.intensity = i * (this.lampK || 1) * (.93 + .12 * n); f.scale.set(1.7, 1.7 * (1 + .2 * n), 1.7); }); { const k = this.flame.visible = !!this.dusk; this.flameL.intensity = k ? .85 + .25 * noise3(this.t * 6, 40, 0) : 0; if (k) { this.flame.scale.set(1 + .12 * noise3(this.t * 9, 1, 0), 1 + .22 * noise3(this.t * 7, 2, 0), 1); this.flame.rotation.z = .12 * noise3(this.t * 4, 5, 0); } if (this.benchF) { this.benchF.visible = k; this.benchF.scale.y = 1 + .22 * noise3(this.t * 7, 12, 0); } } this.fire.intensity = this.fireOn ? 4.5 * (.85 + .3 * noise3(this.t * 7, 3, 0)) : 0; if (this.fireOn) { const k = .85 + .3 * noise3(this.t * 3, 0, 0); { const c = this.coalC || [3.4, 1 * k, .18]; this.coal?.material.color.setRGB(c[0] * k * .8, c[1] * k * .8, c[2] * k * .8); this.coals?.material.color.setRGB(...(this.coalC ? [2.2 * k, 2.8 * k, 3 * k] : [1.9 * k, 1.5 * k, 1 * k])); } if (Math.random() < dt * 9) this.sparks.add(-3.4 + (Math.random() - .5) * .4, 1.45, -3.3 + (Math.random() - .5) * .3, (Math.random() - .5) * .15, .6 + Math.random() * .7, .1, { life: .9, size: .012, c: [6, 2.4, .5], drag: .5 }); } loop('fire', this.fireOn ? .12 : 0); if (this.lapW) this.lapW.rotation.y += dt * .4; if (Math.random() < dt * 8) { const x = -2.6 + Math.random() * 2.6, z = 3.6 - Math.random() * 3; this.dust.add(x, .4 + Math.random() * 1.7, z, .02, -.01, .02, { life: 6, size: .008, c: [1, .85, .6], a: .5 * (this.shaft.material.uniforms.i.value * 14), fadeIn: .3 }); } this.turnMill(dt); this.sparks.update(dt); this.dust.update(dt); this.tickGuest?.(dt);
     const h = this.aim(); this.h = h; hud.prompt(h && !w.frozen ? (typeof h.label === 'function' ? h.label() : h.label) : ''); if (h && !w.frozen && (input.hit.KeyE || (input.press && input.locked))) this.o.use(h.id, h); void damp; void TAU; void held; void STORE; void GLSL_NOISE;
   }
-  leave() { S.seen.coin = Math.round(this.shown); stopLoops(); hud.prompt(''); }
+  leave() { this.on = 0; S.seen.coin = Math.round(this.shown); stopLoops(); hud.prompt(''); }
 }
 export const LAP = [0xb8764c, 0x9aa0a4, 0x46688e, 0x322a4c];
 const METALC = { cu: 0xb8623c, ag: 0xcfccc4, au: 0xe0a02c, pt: 0xa8a29a };

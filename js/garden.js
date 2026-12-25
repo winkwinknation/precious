@@ -1,6 +1,6 @@
 // The walled garden behind the workshop: four beds, a water butt, a potting bench, bees, and the old glasshouse where the enchanting table stands.
 // The sky, the sun and the mountains are the city's own, seen from behind the house. What grows and how is in herbs.js.
-import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, damp, noise3, input, look, resetLook, Walker, Particles, quality } from './core.js';
+import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, damp, noise3, input, look, resetLook, Walker, Particles, pad, quality } from './core.js';
 import { mat, light } from './tex.js';
 import { Builder, Solids, MATS } from './world.js';
 import * as Props from './props.js'; const { put } = Props;
@@ -28,7 +28,7 @@ export class Garden {
     this.o = o; const s = this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(66, 1.6, .05, 3400); s.add(this.camera); this.t = 0; this.hot = []; this.r = RNG(17); const c = this.city = o.city;
     this.dome = new THREE.Mesh(c.dome.geometry, c.dome.material); this.dome.frustumCulled = false; this.dome.renderOrder = -10; s.add(this.dome); const land = new THREE.Mesh(c.land.geometry, c.land.material); land.position.set(34, -.9, -26); s.add(land);
     const l = this.sun = new THREE.DirectionalLight(0xffffff, 3); l.castShadow = true; l.shadow.mapSize.set(quality.level === 'high' ? 4096 : 2048, quality.level === 'high' ? 4096 : 2048); Object.assign(l.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 90 }); l.shadow.bias = -.0004; l.shadow.normalBias = .03; l.shadow.intensity = .84; s.add(l, l.target); s.add(this.hemi = new THREE.HemisphereLight(0xaec4e0, 0x5a5a3a, .3));
-    this.lamps = [[-.45, 2.2, 8.5], [1.45, 2.1, -4.5]].map(([x, y, z]) => { const q = new THREE.PointLight(0xffb060, 0, 9, 1.6); q.position.set(x, y, z); s.add(q); return q; });
+    this.lamps = [[-.45, 2.2, 8.5], [1.45, 2.1, -4.5]].map(([x, y, z]) => { const q = new THREE.PointLight(0xffb060, 0, 9, 1.6); q.position.set(x, y, z); s.add(q); return q; }); pad(s, 8);
     this.build(); this.dyn = new THREE.Group(); s.add(this.dyn); this.plants = new THREE.Group(); s.add(this.plants); this.spots = []; this.w = new Walker({ speed: 2.7, run: 4.8, eye: 1.62, r: .27 }); this.w.onStep = () => sfx('step', Math.abs(this.w.pos.x) < 1.3 ? 'stone' : 'gravel'); this.drops = new Particles(s, 420, false); this.fx = new Particles(s, 240, true); this.can(); this.flies(); this.rebuild();
   }
   build() {
@@ -76,7 +76,7 @@ export class Garden {
     if (G.frame) for (let k = 0; k < G.beds; k++) for (const j of [0, 1, 2, 3]) { const [X, Z] = at(k * PER + j), s = X > 0 ? 1 : -1, x = X + s * .72; b.at(x, 0, Z, 0); for (const q of [-.5, .5]) b.box('painted', s * .13, .02, q, .035, .98, .035, { rz: -s * .22, c: [1.1, 1.08, 1] }); for (const y of [.02, .5, .97]) b.box('painted', s * (.13 + (y - .5) * .22) + 0, y, 0, .03, .03, 1.0, { c: [1.1, 1.08, 1] }); b.box('glass', s * .13, .04, 0, .008, .94, .97, { rz: -s * .22 }); } b.at(0, 0, 0, 0);
     if (G.hive) { for (let i = 0; i < (G.hive > 1 ? 3 : 1); i++) { const x = -6.75, z = -2.9 - i * .85; b.box('wood', x, 0, z, .62, .34, .62, { c: [.7, .56, .42] }); const L = []; for (let j = 0; j <= 11; j++) { const t = j / 11, R = .25 * Math.sqrt(Math.max(0, 1 - Math.pow(t, 2.6))); L.push([R, .03 + t * .44]); L.push([R * .97 + .004, .03 + (t + .045) * .44]); } b.geo('rope', lathe(L, 26), x, .33, z, { c: mul([.95, .74, .42], .9 + i * .08) }); b.geo('black', new THREE.CircleGeometry(.035, 14), x + .245, .42, z, { ry: PI / 2 }); } this.spot('hive', -6.6, .7, -2.9 - (G.hive > 1 ? .85 : 0), 2.4, () => gd().wax ? `Take the beeswax, ${gd().wax}` : 'Look at the bees'); }
     if (G.pipe) BX.slice(0, G.beds).forEach(x => { Room.rod(b, 'clay', [[x, .06, ZC + 2.45], [x, .06, 6.2], [this.butt.x + .4, .06, 7.6], [this.butt.x + .2, .3, 8.0]], .045, { c: [1, .6, .42], ten: .1 }); });
-    this.hang(b); b.build(g, { noCast: ['glass'] }); const T = tableModel(S.own.table ? S.up.table || 1 : 0); T.position.copy(TABLE).add(V3(0, .04, -.1)); g.add(T); this.tb = T; this.spot('table', TABLE.x, 1, TABLE.z - .1, 2.4, S.own.table ? 'Go to the enchanting table' : 'Look at the bare stone'); this.sync(true);
+    this.hang(b); b.build(g, { noCast: ['glass'] }); const T = tableModel(S.own.table ? S.up.table || 1 : 0); T.position.copy(TABLE).add(V3(0, .04, -.1)); g.add(T); this.tb = T; pad(this.scene); this.spot('table', TABLE.x, 1, TABLE.z - .1, 2.4, S.own.table ? 'Go to the enchanting table' : 'Look at the bare stone'); this.sync(true);
   }
   // bunches of what you have picked, drying under the glasshouse roof
   hang() { const g = this.bun || (this.bun = new THREE.Group()); if (!g.parent) this.scene.add(g); g.clear(); Object.keys(herbs()).slice(0, light() ? 6 : 14).forEach((k, i) => { const m = new THREE.Mesh(bunchGeo(k), floraMat()); m.rotation.set(PI, i * 1.7, 0); const s = i % 2 ? 1 : -1; m.position.set(s * (.95 + (i % 3) * .05), 2.42, TABLE.z - 1.35 + Math.floor(i / 2) * .42); m.scale.setScalar(PLANT[k].t > 2 ? .8 : 1); m.castShadow = true; g.add(m); }); }

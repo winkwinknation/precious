@@ -1,0 +1,88 @@
+// The screen between two places: a picture of where you are going, its name, and a hint.
+// Everything on it moves by itself (ui.css), so it goes on moving while the next place is being built.
+// The pictures are taken in the game itself: testload.js makes art/at-*.webp.
+import { S } from './state.js';
+import { input } from './core.js';
+import { fade } from './ui.js';
+import { LEVELS } from './mine.js';
+import { ROOMS } from './rooms.js';
+
+const wait = ms => new Promise(r => setTimeout(r, ms)), touch = () => input.touch;
+const part = h => h < 5 ? 'at night' : h < 11.5 ? 'in the morning' : h < 14 ? 'around noon' : h < 18 ? 'in the afternoon' : h < 21.5 ? 'in the evening' : 'at night', dark = h => h < 5.6 || h > 20.4;
+const LIES = { tavern: 'On the quay', library: 'Down the lane from Market Square', museum: 'Guild Row', theatre: 'Guild Row', council: 'In the palace', smithy: 'Next door to your workshop', engine: 'Behind the smithy' };
+
+// at: a room, { level, floor }, { hall, n, f }, or nothing, and then it depends on the mode
+function where(mode, at) {
+  const h = S.hour % 24;
+  if (at?.hall) return ['hall' + at.hall, at.n, `Floor ${at.f}`, 'hall'];
+  if (at?.level !== undefined) { const L = LEVELS[at.level]; return ['mine' + at.level, at.floor ? at.floor : L.name, at.floor ? L.name : L.sub, L.under ? 'under' : 'mine']; }
+  if (ROOMS[at]) return [at, ROOMS[at].n, LIES[at] || '', at];
+  if (mode === 'garden' || at === 'garden') return ['garden', 'Your garden', 'Behind the workshop', 'garden'];
+  if (mode === 'auction') return ['auction', 'Gaunt & Daughters', 'The auction house', 'auction'];
+  if (mode === 'shop' || mode === 'craft') return ['shop', 'Your workshop', 'Tinker\u2019s Lane', 'shop'];
+  return [dark(h) ? 'citynight' : 'city', 'Caldmere', `Day ${S.day}, ${part(h)}`, 'city'];
+}
+
+const HINT = {
+  any: [
+    'The stones in a piece count towards its price, so a good gem makes a ring worth more.',
+    'Friends help you with new patterns, new cuts and lower prices. A present now and then goes a long way.',
+    'You can wear what you make. A new piece works fully from the next day.',
+    'The noticeboard on Market Square shows when the next auction and the next Goldsmiths\u2019 Cup are held.',
+    () => `Everything you do teaches you something. ${touch() ? 'Tap Skills at the top' : 'Press K'} to spend your skill points.`,
+  ],
+  city: [
+    'The compass at the top of the screen shows you where to go next.',
+    () => `${touch() ? 'Open the map' : 'Press M to open the map'} and choose a place that you know, and you will be there right away.`,
+    'Most shops are closed at night. You can wait at the door until they open, or go home and sleep.',
+    'Look at what people are wearing at the moment. It is on the noticeboard, and it sells for more.',
+  ],
+  shop: [
+    'Choose a cut that suits the shape of the rough stone. You lose less weight that way.',
+    'You can sort your stones by price wherever you have to choose one.',
+    'A stone mill turns cheap stones into powder, so they don\u2019t fill up your storage. Corwin sells one.',
+    'Try the steps by hand. A piece that you have made yourself is judged higher than one with skipped steps.',
+  ],
+  mine: [
+    'The further you walk into the mine, the richer the veins are.',
+    'Dig around a gem and not into it. A stone that has been hit can crack, and then it is worth less.',
+    'The larger a gem looks in the rock, the heavier it is.',
+    'The veins and the gems are in different places every time you go down.',
+    'You can leave the mine at any time from the menu. Your bag is unpacked when you get back to your workshop.',
+  ],
+  under: [
+    'A sword slides off a shell. A hammer or a mace works better.',
+    'Lift your shield just before something hits you, and it stops the whole blow.',
+    'You can wear armour that you have forged yourself.',
+  ],
+  hall: [
+    'Wait for the flash of light before a guard strikes, and hit it then.',
+    'One of the guards has a key, and it fits a locked door on the same floor.',
+  ],
+  garden: [
+    'A plant that you have watered grows twice as fast.',
+    'Two plants that flower side by side can make a new kind of seed.',
+  ],
+  tavern: ['Have something to eat here. A good meal helps you until the next day.'],
+  museum: ['Philippa would like one stone of every kind for her collection.'],
+  council: ['The council meets every tenth day, from nine until six.'],
+  auction: ['There is a sale every third day. You can bring your own things for it on any day.'],
+  smithy: ['Take the steel out of the fire at straw yellow for an edge, at purple for a mace, and at blue for armour.'],
+  engine: ['The better the parts are made, the faster your machines run.'],
+};
+let said = '';
+function hint(k) { const own = HINT[k] || [], L = (own.length && Math.random() < .75 ? own : HINT.any).map(t => typeof t === 'function' ? t() : t).filter(t => t !== said || own.length === 1); return said = L[Math.floor(Math.random() * L.length)] || HINT.any[0]; }
+
+const PIC = {}, picture = k => PIC[k] ||= Object.assign(new Image(), { src: `art/at-${k}.webp`, alt: '', draggable: false });
+let box = null, t0 = 0, late = 0;
+const div = (cls, t, tag = 'div') => { const e = document.createElement(tag); if (cls) e.className = cls; if (t) e.textContent = t; return e; };
+async function show(mode, at) {
+  const [k, n, s, h] = where(mode, at), im = picture(k); if (!im.complete) await Promise.race([im.decode().catch(() => { }), wait(350)]);
+  if (!box) { box = div(); box.id = 'load'; document.body.append(box); }
+  const pic = div('ld-pic'), txt = div('ld-txt'); pic.append(im); txt.append(div('', n, 'h2'), div('ld-at', s, 'p'), div('ld-tip', hint(h), 'p')); box.replaceChildren(pic, div('ld-dim'), txt, div('ld-run')); void box.offsetWidth; box.classList.add('on'); t0 = performance.now(); await wait(340);
+}
+// Going somewhere. A bench or a wheel is a step away and only gets the dark screen, unless it takes a while.
+export async function away(mode, at, from) { clearTimeout(late); late = 0; if (mode !== 'craft' && from !== 'craft') return show(mode, at); late = setTimeout(() => { late = 0; show(mode, at); }, 900); await fade(true); }
+export async function arrive() { clearTimeout(late); late = 0; if (box?.classList.contains('on')) { const d = 1050 - (performance.now() - t0); if (d > 0) await wait(d); box.classList.remove('on'); setTimeout(() => { if (!box.classList.contains('on')) box.replaceChildren(); /* so that nothing goes on moving out of sight */ }, 600); } await fade(false); }
+// The pictures that are wanted first, one after the other, once the game is up.
+export async function fetchPictures() { for (const k of ['city', 'shop', 'citynight', 'mine0', 'garden', 'tavern', 'mine1', 'mine2', 'auction', 'library', 'museum', 'theatre']) { await wait(400); await picture(k).decode().catch(() => { }); } }

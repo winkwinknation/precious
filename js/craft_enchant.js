@@ -1,6 +1,6 @@
 // The work at the enchanting table, in five steps: a circle of crushed stone, the sign in the middle of it, smoke over the piece, a note from the bowl, and then three beats to bind it.
 // Everything is ten times as large as in the garden. The rules are in enchant.js, the slab is in table.js.
-import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, damp, noise3, input, look } from './core.js';
+import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, damp, noise3, input, look, pad } from './core.js';
 import { light, mat } from './tex.js';
 import { Macro, add, cyl, box, M } from './craft_smelt.js';
 import { itemGroup, lathe, DESIGNS } from './designs.js';
@@ -21,7 +21,7 @@ export class Enchant extends Macro {
     this.room(); const slab = slabMesh(o.lv || 1, K); slab.position.y = 0; s.add(slab); add(s, lathe([[0, -.62], [SLABR - .16, -.62], [SLABR, -.5], [SLABR, -.12], [SLABR - .07, -.004], [SLABR - .4, -.004]], 120), std(0x2b3135, .55)); add(s, new THREE.TorusGeometry(SLABR - .02, .05, 10, 120), M.brass(), 0, -.2, 0, PI / 2); add(s, lathe([[0, -8], [3.4, -8], [2.2, -5], [2.1, -2.5], [3, -1], [3.6, -.62]], 40), std(0x8f8d86, .85));
     // the piece, waiting above the light
     const g = itemGroup(o.it, { noChain: DESIGNS[o.it.design].kind === 'Necklace' }), B = new THREE.Box3().setFromObject(g), c = B.getCenter(V3()), z = B.getSize(V3()), q = 3.1 / Math.max(z.x, z.y * 1.25, z.z, .001), P = this.piece = new THREE.Group(); g.position.sub(V3(c.x, B.min.y, c.z)); const hold = new THREE.Group(); hold.add(g); hold.scale.setScalar(q); P.add(hold); this.ph0 = z.y * q; P.position.set(0, 12, 0); s.add(P); this.glow = new THREE.PointLight(this.col, 0, 9, 1.5); this.glow.position.set(0, 1.2, 0); s.add(this.glow);
-    this.grains(); this.signs(); this.tools(); this.bowl(); this.beats(); this.S = ['Circle', 'Sign', 'Smoke', 'Note', 'Binding']; ui.show(E.n, itemName(o.it), this.S); ui.buttons([{ label: 'Put it down', key: 'Esc', code: 'Escape', fn: () => { sfx('click'); this.o.onCancel(!!this.began); } }]); this.go('circle', true);
+    this.grains(); this.signs(); this.tools(); this.bowl(); this.beats(); pad(s, 8); this.S = ['Circle', 'Sign', 'Smoke', 'Note', 'Binding']; ui.show(E.n, itemName(o.it), this.S); ui.buttons([{ label: 'Put it down', key: 'Esc', code: 'Escape', fn: () => { sfx('click'); this.o.onCancel(!!this.began); } }]); this.go('circle', true);
   }
   // what is behind the table: the panes, the plants on the staging, a shelf with candles
   room() {
@@ -42,7 +42,7 @@ export class Enchant extends Macro {
       const P = smoothPath(l, 9).map(([x, y]) => V3(x * SIGN, .02, -y * SIGN)), D = []; let d = 0; for (let j = 0; j < P.length; j++) { if (j) d += P[j].distanceTo(P[j - 1]); D.push(d); } const n = Math.max(8, Math.round(d / .09)), Q = []; for (let j = 0, a = 0; j <= n; j++) { const t = j / n * d; while (a < P.length - 2 && D[a + 1] < t) a++; Q.push(P[a].clone().lerp(P[a + 1], clamp((t - D[a]) / Math.max(1e-6, D[a + 1] - D[a])))); }
       const c = E.r && i >= L.length / 2 ? this.cols[1] : this.cols[0], rib = (w, m) => { const g = new THREE.BufferGeometry(), v = new Float32Array(Q.length * 6), ix = []; for (let j = 0; j < Q.length - 1; j++) ix.push(j * 2, j * 2 + 1, j * 2 + 2, j * 2 + 1, j * 2 + 3, j * 2 + 2); g.setAttribute('position', new THREE.BufferAttribute(v, 3)); g.setIndex(ix); const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.userData.w = w; G.add(o); return o; };
       const chalk = rib(.028, new THREE.MeshBasicMaterial({ color: 0xbfb8a8, transparent: true, opacity: .34, side: THREE.DoubleSide, depthWrite: false })), lit = rib(.062, new THREE.MeshBasicMaterial({ color: tone(c).multiplyScalar(2.6), side: THREE.DoubleSide, transparent: true, depthWrite: false })); lit.position.y = .008; lit.geometry.setDrawRange(0, 0); this.lay(chalk, Q, Q.length); return { Q, A: Q.map(q => q.clone()), lit, chalk, j: 0, c, err: 0, n: 0, lifts: 0 }; });
-    this.spark = new THREE.PointLight(this.col, 0, 3, 1.6); this.scene.add(this.spark); this.cur = 0;
+    this.spark = new THREE.PointLight(this.col, 0, 3, 1.6); this.scene.add(this.spark); pad(this.scene); this.cur = 0;
   }
   lay(o, Q, n) { const v = o.geometry.attributes.position, w = o.userData.w; for (let j = 0; j < n; j++) { const a = Q[Math.max(0, j - 1)], b = Q[Math.min(n - 1, j + 1)], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, k = w * (.75 + .35 * Math.sin(j * .7)) * Math.min(1, .35 + Math.min(j, n - 1 - j) * .22); v.setXYZ(j * 2, Q[j].x - dz / l * k, .018, Q[j].z + dx / l * k); v.setXYZ(j * 2 + 1, Q[j].x + dz / l * k, .018, Q[j].z - dx / l * k); } v.needsUpdate = true; }
   tools() {

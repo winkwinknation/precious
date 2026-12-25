@@ -1,6 +1,6 @@
 // Rooms in the city that you can walk into. This file is the frame that they share: walls, windows with the weather of the hour behind them, fires, lamps, people and things to use.
 // The rooms themselves are in rooms1.js and rooms2.js, and what you do there is in inn.js, reading.js, museum.js, stage.js and council.js.
-import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, damp, noise3, input, look, resetLook, Walker, Particles, envFromScene, quality } from './core.js';
+import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, damp, noise3, input, look, resetLook, Walker, Particles, envFromScene, bare, pad, quality } from './core.js';
 import { light } from './tex.js';
 import { Builder, Solids, MATS, defMat } from './world.js';
 import * as Props from './props.js';
@@ -79,7 +79,7 @@ export class Indoors {
     this.def = def; this.o = o; const s = this.scene = new THREE.Scene(); s.background = new THREE.Color(.01, .01, .012); this.camera = new THREE.PerspectiveCamera(64, 1.6, .05, 80); s.add(this.camera); this.t = 0; this.hot = []; this.ppl = {}; this.lamps = []; this.fires = []; this.fl = []; sky(S.hour); Room.roomMats(); if (!MATS.gilt) defMat('gilt', new THREE.MeshStandardMaterial({ color: 0xc89a48, metalness: 1, roughness: .36, vertexColors: true })); if (!MATS.lead) To.townMats?.(new Builder());
     const b = this.b = new Builder(); def.build(b, this); const X = b.boxes; b.build(s, { noCast: ['daysky', 'glass', 'kilim', 'carpet', ...(def.noCast || [])] }); this.solids = new Solids(X, () => 0); const D = Math.max(this.size.w, this.size.d) * .62;
     s.add(this.hemi = new THREE.HemisphereLight(0xb4c4dc, 0x6a4c34, .5)); const l = this.sun = new THREE.DirectionalLight(0xffffff, 3); l.position.set(...def.sun); l.target.position.set(0, 0, 0); l.castShadow = true; const q = quality.level === 'high' ? 2048 : 1024; l.shadow.mapSize.set(q, q); Object.assign(l.shadow.camera, { left: -D, right: D, top: D, bottom: -D, near: .5, far: 60 }); l.shadow.bias = -.0005; l.shadow.normalBias = .02; s.add(l, l.target);
-    this.dust = new Particles(s, 160, true); this.sparks = new Particles(s, 90, true); this.w = new Walker({ speed: 2.5, run: 4.4, eye: 1.62, r: .26 }); this.w.onStep = () => sfx('step', def.step || 'wood'); this.dyn = new THREE.Group(); s.add(this.dyn); def.people?.(this);
+    this.dust = new Particles(s, 160, true); this.sparks = new Particles(s, 90, true); this.w = new Walker({ speed: 2.5, run: 4.4, eye: 1.62, r: .26 }); this.w.onStep = () => sfx('step', def.step || 'wood'); this.dyn = new THREE.Group(); s.add(this.dyn); def.people?.(this); pad(s, 8);
   }
   spot(id, x, y, z, label, r = 2.2) { this.hot = this.hot.filter(h => h.id !== id); this.hot.push({ id, p: V3(x, y, z), r, label }); }
   // somebody who is here. when: () => true or false
@@ -88,8 +88,10 @@ export class Indoors {
   flame(x, y, z, s = 1.7) { const f = Props.FLAME(); f.scale.setScalar(s); f.position.set(x, y - .02, z); this.scene.add(f); this.fl.push({ f, s, i: this.fl.length }); }
   fire(p, q, k) { const l = new THREE.PointLight(0xff9c58, k, 11, 1.5); l.position.copy(q); this.scene.add(l); const F = flameGeo(), L = [...Array(5)].map((_, i) => { const m = new THREE.Mesh(F.g, F.m); m.position.set(p.x + (i - 2) * .075, p.y - .08, p.z + (i % 2 ? .03 : -.03)); m.renderOrder = 4; this.scene.add(m); return m; }); this.fires.push({ l, k, p, L }); }
   enter(from) {
-    resetLook({ exposure: 1.02, bloom: .055, vig: .55, ao: .9, aoRad: .5, sat: 1.05, ...this.def.mood }); look.fogCol.setRGB(0, 0, 0); input.wantLock = true; hud.dot(true); const a = (typeof from === 'string' && this.def.from?.[from]) || this.def.at, w = this.w; w.pos.set(a[0], 0, a[1]); w.yaw = a[2]; w.pitch = -.03; w.vel.set(0, 0, 0); w.frozen = false; this.folk(); this.light(true); setArea(this.o.id || 'shop'); this.def.enter?.(this, from); for (const q in this.ppl) this.ppl[q].p?.update(.5); if (!this.envR || this.envK !== this.nk) { this.envR?.dispose?.(); this.scene.environment = null; this.envR = envFromScene(this.scene, 128, V3(0, Math.min(2, this.size.h * .5), 0)); this.envK = this.nk; } this.scene.environment = this.envR.pmrem; this.scene.environmentIntensity = this.def.env ?? 1;
+    resetLook({ exposure: 1.02, bloom: .055, vig: .55, ao: .9, aoRad: .5, sat: 1.05, ...this.def.mood }); look.fogCol.setRGB(0, 0, 0); input.wantLock = true; hud.dot(true); const a = (typeof from === 'string' && this.def.from?.[from]) || this.def.at, w = this.w; w.pos.set(a[0], 0, a[1]); w.yaw = a[2]; w.pitch = -.03; w.vel.set(0, 0, 0); w.frozen = false; this.folk(); this.light(true); setArea(this.o.id || 'shop'); this.def.enter?.(this, from); for (const q in this.ppl) this.ppl[q].p?.update(.5); if (!this.envR || this.envK !== this.nk) { bare(this.scene); this.want = 1; }
   }
+  // once everything is ready to be drawn
+  photo() { if (!this.want) return; this.want = 0; this.envR?.dispose?.(); this.envR = envFromScene(this.scene, 128, V3(0, Math.min(2, this.size.h * .5), 0)); this.envK = this.nk; this.scene.environment = this.envR.pmrem; this.scene.environmentIntensity = this.def.env ?? 1; }
   leave() { stopLoops(); hud.prompt(''); hud.sub(''); this.def.leave?.(this); }
   dispose() { this.sun.shadow.map?.dispose(); }
   free() { this.dispose(); this.envR?.dispose?.(); for (const q of this.lamps) q.l.shadow?.map?.dispose(); this.scene.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && !o.userData.keep && o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); if (o.isSkinnedMesh) o.skeleton?.dispose?.(); }); }

@@ -9,7 +9,7 @@ import { turn as lathe } from './town.js';
 import * as To from './town.js';
 import * as Sr from './street.js';
 import * as Gr from './green.js';
-import { ground, PLACES, NP, WN, WE, signMat } from './city.js';
+import { ground, PLACES, NP, WN, WE, signMat } from './city.js'; import { ROUND } from './hours.js';
 
 const E = PI / 2, W = -PI / 2, mul = (c, k) => c.map(v => v * k), ST = [.8, .77, .71], CR = [.86, .8, .68], pk = (r, a) => a[Math.floor(r() * a.length) % a.length];
 // ---------- masonry ----------
@@ -37,7 +37,7 @@ const statue = (b, x, y, z, ry, s = 1) => { To.slab(b, x, y, z, .9 * s, .5 * s, 
 // ---------- the town ----------
 export const Build = {
   // May something stand here? Not where people stand or walk, nor in front of a door that opens
-  free(x, z, r) { for (const k in NP) if (Math.hypot(NP[k][0] - x, NP[k][1] - z) < r + 1.05) return false; for (const k in PLACES) if (Math.hypot(PLACES[k][0] - x, PLACES[k][1] - z) < r + 1.4) return false; for (const [i, j] of WE) { const [ax, az] = WN[i], [bx, bz] = WN[j], dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)); if (Math.hypot(ax + dx * t - x, az + dz * t - z) < r + .7) return false; } for (const q of this.b.boxes) { const dx = x - q.x, dz = z - q.z, c = Math.cos(q.a), s = Math.sin(q.a), u = Math.abs(dx * c - dz * s) - q.hx, v = Math.abs(dx * s + dz * c) - q.hz; if (u < .3 && v < .3) return false; } return true; },
+  free(x, z, r) { for (const s of ROUND) if (Math.hypot(s.at[0] - x, s.at[1] - z) < r + .7) return false; for (const k in NP) if (Math.hypot(NP[k][0] - x, NP[k][1] - z) < r + 1.05) return false; for (const k in PLACES) if (Math.hypot(PLACES[k][0] - x, PLACES[k][1] - z) < r + 1.4) return false; for (const [i, j] of WE) { const [ax, az] = WN[i], [bx, bz] = WN[j], dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)); if (Math.hypot(ax + dx * t - x, az + dz * t - z) < r + .7) return false; } for (const q of this.b.boxes) { const dx = x - q.x, dz = z - q.z, c = Math.cos(q.a), s = Math.sin(q.a), u = Math.abs(dx * c - dz * s) - q.hx, v = Math.abs(dx * s + dz * c) - q.hz; if (u < .3 && v < .3) return false; } return true; },
   fl(m, x0, z0, x1, z1, y, c = [1, 1, 1], o = {}) { const n = 14; for (let x = x0; x < x1 - .01; x += n) for (let z = z0; z < z1 - .01; z += n) { const a = Math.min(x1, x + n), e = Math.min(z1, z + n); this.b.quad(m, [x, y, e], [a, y, e], [a, y, z], [x, y, z], { c, ...o }); } },
   streets() {
     const b = this.b.at(0, 0, 0), r = this.r, cob = [1, .92, .88]; this.fl('cobble', -62, -30.9, 72, 52, 0, cob); for (let i = 0; i < 5; i++) b.quad('cobble', [-6, lerp(0, -1.5, (i + 1) / 5), 52 + i * 2 + 2], [6, lerp(0, -1.5, (i + 1) / 5), 54 + i * 2], [6, lerp(0, -1.5, i / 5), 52 + i * 2], [-6, lerp(0, -1.5, i / 5), 52 + i * 2], { c: cob }); for (const [x0, x1] of [[-62, -6], [6, 62]]) for (let a = x0; a < x1; a += 14) b.quad('cobble', [a, -1.5, 62], [a + 14, -1.5, 62], [a + 14, 0, 52], [a, 0, 52], { c: [.9, .84, .8] }); /* the slope goes on under the houses and between them, or you would see the sea there */ this.fl('flag', -62, 61.9, 62, 88, -1.5, [.86, .84, .8]); const deck = (hx, z0, z1, y, c) => { this.fl('flag', -hx, z0, hx, z1 - 14, y, c); this.fl('flag', -hx, z1 - 14, -6, z1, y, c); this.fl('flag', 6, z1 - 14, hx, z1, y, c); }; /* open where the stairs come up */ deck(62, -112.9, -30, 6, [.92, .88, .82]); deck(48, -200, -112, 13, [1.02, .98, .9]);

@@ -10,23 +10,23 @@ export const lastDay = () => shipIn() > 0 && shipIn(S.day + 1) !== shipIn();
 
 // One of each in the whole world. at: the permit you need before the purser thinks of showing it to you.
 export const TREASURE = {
-  whet: { n: 'A whetstone from the sea bed', at: 0, c: 600, d: 'It has been under a mile of water, and it puts an edge on anything. Your pick bites a sixth deeper.' },
-  boots: { n: 'Seven-league boots', at: 0, c: 750, d: 'One and a quarter leagues, if you are being strict about it. You walk a quarter faster in the city.' },
-  bell: { n: 'A brass shop bell', at: 0, c: 950, d: 'Nobody has ever managed to walk past it. Customers come to you sooner while you are serving.' },
-  silk: { n: 'Polishing silk from Sarn', at: 0, c: 1300, d: 'Worn soft by four generations of silversmiths. Your hand tools work a tenth faster.' },
-  cat: { n: 'The ship\u2019s cat', at: 1, c: 2200, d: 'She has resigned, and wishes to live on your bed. People like somebody with a cat, so your presents mean a quarter more.' },
-  oil: { n: 'A jar of whale oil', at: 1, c: 2800, d: 'A fifth more light in your lamp, and the jar never gets any emptier. Do not ask.' },
-  net: { n: 'A net of spider silk', at: 1, c: 4200, d: 'It goes inside your bag. You can carry a sixth more.' },
-  glass: { n: 'Dragon glass', at: 2, c: 8500, d: 'Almost certainly not from a dragon. Line your furnace with it, and metal melts a quarter faster.' },
-  coin: { n: 'A coin with two heads', at: 2, c: 12000, d: 'Leave it on the counter where people can see it. The most that anybody will pay goes up by a twentieth.' },
-  lens: { n: 'A lens ground by monks', at: 2, c: 15000, d: 'It took one of them eleven years. Every stone that you cut comes out a little truer.' },
-  watch: { n: 'A watch that runs slow', at: 3, c: 24000, d: 'It is right, and the day is wrong. Work at the furnace, the wheel and the bench takes up half as much of it.' },
-  survey: { n: 'An old survey of the mine', at: 3, c: 30000, d: 'Whoever drew it did not come back for it. You find a sixth more gems, on every level.' },
-  rug: { n: 'A carpet from Tamar', at: 3, shop: 1, c: 36000, d: 'For the floor of your shop. People stand on it for longer than they mean to, and stretch a tenth further.' },
-  wind: { n: 'A bottle of wind', at: 4, c: 48000, d: 'Uncork it on the quay. The Magpie stays a day longer whenever she calls, and the purser takes a tenth off everything.' },
-  needle: { n: 'A needle that points at gems', at: 4, c: 65000, d: 'It has never once pointed north. In the mine, it shows you the way to the three best stones on the level.' },
-  chart: { n: 'The captain\u2019s own chart', at: 5, c: 120000, d: 'There are islands on it that are not on any other. She brings you twice as many stones from far away.' },
-  fire: { n: 'A pot of first fire', at: 5, c: 150000, d: 'It has been alight since before there were cities. Every bar that you pour comes out finer.' },
+  whet: { n: 'A whetstone from the sea bed', at: 0, c: 600, d: 'Found on the sea bed, and it still sharpens better than anything you can buy here. Your pick bites a sixth deeper.' },
+  boots: { n: 'Seven-league boots', at: 0, c: 750, d: 'Very light boots with good soles. You walk a quarter faster in the city.' },
+  bell: { n: 'A brass shop bell', at: 0, c: 950, d: 'It\u2019s loud and clear, and you can hear it from across the street. Customers come to you sooner while you are serving.' },
+  silk: { n: 'Polishing silk from Sarn', at: 0, c: 1300, d: 'A very fine, soft cloth that silversmiths in Sarn use. Your hand tools work a tenth faster.' },
+  cat: { n: 'The ship\u2019s cat', at: 1, c: 2200, d: 'She caught mice on the Magpie for years, and now she would like a warm bed on land. People like her, so your presents mean a quarter more.' },
+  oil: { n: 'A jar of whale oil', at: 1, c: 2800, d: 'It burns brighter than ordinary lamp oil. A fifth more light in your lamp, and one jar lasts for good.' },
+  net: { n: 'A net of spider silk', at: 1, c: 4200, d: 'It lines the inside of your bag. You can carry a sixth more.' },
+  glass: { n: 'Dragon glass', at: 2, c: 8500, d: 'A black glass that holds heat very well. Line your furnace with it, and metal melts a quarter faster.' },
+  coin: { n: 'A coin with two heads', at: 2, c: 12000, d: 'Put it on the counter, and people can\u2019t help playing with it. The most that anybody will pay goes up by a twentieth.' },
+  lens: { n: 'A lens ground by monks', at: 2, c: 15000, d: 'Ground by hand in a monastery in the south, and very clear. Every stone that you cut comes out a little truer.' },
+  watch: { n: 'A watch that runs slow', at: 3, c: 24000, d: 'With this watch you waste less time. Work at the furnace, the wheel and the bench takes up half as much of the day.' },
+  survey: { n: 'An old survey of the mine', at: 3, c: 30000, d: 'A map of the mine from before the cave-in, with notes in the margins. You find a sixth more gems, on every level.' },
+  rug: { n: 'A carpet from Tamar', at: 3, shop: 1, c: 36000, d: 'For the floor of your shop. People feel at home on it, and they pay up to a tenth more.' },
+  wind: { n: 'A bottle of wind', at: 4, c: 48000, d: 'Sailors believe that it brings good weather. The Magpie stays a day longer whenever she calls, and the purser takes a tenth off everything.' },
+  needle: { n: 'A needle that points at gems', at: 4, c: 65000, d: 'The needle swings towards large stones. In the mine, it shows you the way to the three best ones on the level.' },
+  chart: { n: 'The captain\u2019s own chart', at: 5, c: 120000, d: 'It shows islands that aren\u2019t on any other map. The Magpie brings you twice as many stones from far away.' },
+  fire: { n: 'A pot of first fire', at: 5, c: 150000, d: 'A fire from a temple in the south that never goes out. Every bar that you pour comes out finer.' },
 };
 const SPEND = [1100, 5000, 18000, 45000, 90000, 170000, 1e9], CRATE = [90, 140, 220, 320, 420, 520, 650], MET = [['ag', 'au'], ['au', 'pt'], ['pt', 'ms'], ['ms', 'au'], ['ms', 'eg'], ['eg', 'dk'], ['dk', 'eg']], KINDS = ['Ring', 'Necklace', 'Earrings', 'Brooch', 'Bracelet', 'Hair', 'Tableware', 'Keepsake'];
 
@@ -49,6 +49,6 @@ export const priceOf = { tre: k => Math.round(TREASURE[k].c * off()), gem: l => 
 export const canCarry = v => v <= [900, 3500, 14000, 32000, 80000, 220000, 900000][S.permit]; // what the purser has the coin for
 
 // ---------- the purser ----------
-export const HELLO = ['Mind the rope. Everybody trips on the rope. I have stopped apologising for the rope.', 'Goldsmith! I have been keeping something back for you, and I have had to sit on it twice.', 'We came in on the evening tide. The captain says we leave on a good one, and she is very fussy about what is good.', 'If it is nailed down, it is part of the ship. If it is not, make me an offer.', 'We lost a sail, two hats and the cook. The cook came back.', 'Somebody in Sarn told me that this was a small town with a hole in it. I said, have you seen what comes OUT of the hole?', 'I count everything twice. Once to know, and once to enjoy it.', 'You again! Good. I have had to be polite to a customs man all morning, and I have none left.'];
-export const WHERE = ['Tamar, Sarn, and an island that moved. We are nearly sure that it moved.', 'Nine weeks south. It is so hot there that they do their quarrelling at night.', 'Round the Horn of Ys. You do not go through it. You go round it, and you do not look at it.', 'A place where they pay in salt. I was rich for about a day, and then it rained.', 'Up the ice coast. The people there have forty words for snow, and one of them is a very rude one.', 'I never say. If I said, everybody would go, and then it would be a place like everywhere else.'];
+export const HELLO = ['Welcome aboard! Watch your step, there\u2019s a rope right behind you.', 'Goldsmith! Good, I was hoping you\u2019d come. I\u2019ve kept a few things back for you.', 'We came in on the evening tide. We\u2019ll only stay for a little while, so have a good look around.', 'Have a look at what we\u2019ve got. If you see anything you like, just ask me for the price.', 'What a trip! We lost a sail in the storm, and two of my hats. But the cargo is fine, thank goodness.', 'They\u2019re talking about you in Sarn, did you know that? Somebody there was wearing a ring of yours.', 'One moment, I\u2019m just counting the crates. ... Forty-two. Good, they\u2019re all there. What can I do for you?', 'You again, how nice! I\u2019ve been filling in papers for the customs office all morning. I could do with a break.'];
+export const WHERE = ['From Tamar and Sarn, and then from a small island that wasn\u2019t on our map. We nearly ran into it at night.', 'From the south, nine weeks away. It\u2019s so hot there that people sleep through the day and do their work at night.', 'From round the Horn of Ys. The wind there is terrible. I was sick for four days, and I\u2019ve been at sea for twenty years.', 'From a place where they pay with salt. I had three sacks of it, and then it rained.', 'From up the ice coast. It\u2019s beautiful there, but I couldn\u2019t feel my feet for a month.', 'I\u2019d rather not say. If the other traders hear about it, they\u2019ll all sail there, and the prices will go up.'];
 export const line = L => L[(shipIn() * 5 + 2) % L.length];

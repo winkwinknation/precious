@@ -7,8 +7,8 @@ export const BRANCH = {
   mine: { n: 'Mining', s: 'More ore, and more and better gems', c: '#e0915a', i: 'pick' },
   roam: { n: 'Exploring', s: 'What is lying about down there', c: '#ecc25c', i: 'lamp' },
   beast: { n: 'Under the lid', s: 'For when the rocks have legs', c: '#d8705c', i: 'claw' },
-  hall: { n: 'The old halls', s: 'Doors, keys, and people with nobody in them', c: '#b79a6a', i: 'key' },
-  arms: { n: 'Forging', s: 'Blades, plates, and what you do in them', c: '#a9bccb', i: 'sword' },
+  hall: { n: 'The old halls', s: 'Doors, keys and empty suits of armour', c: '#b79a6a', i: 'key' },
+  arms: { n: 'Forging', s: 'Weapons, armour, and how you fight', c: '#a9bccb', i: 'sword' },
   cut: { n: 'Gem cutting', s: 'The wheel, the angle and the light', c: '#62c4e6', i: 'gem' },
   fire: { n: 'Metal', s: 'The furnace, the pour and the dust', c: '#f0714e', i: 'flame' },
   bench: { n: 'Goldsmithing', s: 'Your hands, at the bench', c: '#c79bf0', i: 'hammer' },
@@ -173,7 +173,7 @@ export const SKILL = {
   grit: { b: 'beast', c: 4, r: 1, k: 2, or: 'ghost', p: ['breath', 'physic'], i: 'flame', n: 'Not yet', d: () => 'Once on every trip, there is an even chance that the blow which should have knocked you down does not.' },
   ghost: { b: 'beast', c: 4, r: 2, k: 2, or: 'grit', p: ['ringing', 'breath'], i: 'glow', n: 'Hard to catch', d: () => 'One blow in eight goes straight past you, all by itself.' },
   spoils: { b: 'beast', c: 4, r: 3, m: 3, p: ['spoor', 'ringing'], i: 'chest', n: 'Waste not', d: r => `Beasts leave ${6 * r}% more behind them.` },
-  warden: { b: 'beast', c: 5, r: 2, k: 3, cap: 1, p: ['grit', 'ghost', 'spoils'], i: 'claw', n: 'The warden', d: () => 'The crabs have got to know you. On every trip under the lid, one of them is waiting by the cage, with a stone that it does not want.' },
+  warden: { b: 'beast', c: 5, r: 2, k: 3, cap: 1, p: ['grit', 'ghost', 'spoils'], i: 'claw', n: 'The warden', d: () => 'One of the crabs has become tame. On every trip under the lid it waits by the cage, and it brings you a stone.' },
   both12: { b: 'roam', with: 'beast', k: 2, i: 'lamp', n: 'Quiet boots', d: () => 'Beasts notice you from a quarter less far away.' },
   both13: { b: 'beast', with: 'cut', k: 2, i: 'lens', n: 'Straight off the shell', d: () => 'Stones that you take from a crab are a little clearer, and a tenth heavier.' },
   // ---------- the old halls (halls.js, husks.js) ----------
@@ -190,7 +190,7 @@ export const SKILL = {
   hnose: { b: 'hall', c: 3, r: 2, m: 3, p: ['hgrip', 'hbreak'], i: 'chest', n: 'A feeling about this one', d: r => `${6 * r} more treasuries in a hundred have an heirloom in them, as long as there are any left.` },
   hold1: { b: 'hall', c: 4, r: 1, k: 2, or: 'hold2', p: ['hgem', 'hmore'], i: 'crown', n: 'It suits you', d: () => 'What the metals and stones in your heirlooms do is 14% stronger.' },
   hold2: { b: 'hall', c: 4, r: 2, k: 2, or: 'hold1', p: ['hmore', 'hnose'], i: 'drop', n: 'One for the stair', d: () => 'The first salve that you use on every floor of the halls costs you nothing.' },
-  hcap: { b: 'hall', c: 5, r: 2, k: 3, cap: 1, p: ['hold1', 'hold2'], i: 'key', n: 'Let that one through', d: () => 'The guards have begun to know you. Each of them takes half as long again over its first blow, and none of them strikes twice in a row.' },
+  hcap: { b: 'hall', c: 5, r: 2, k: 3, cap: 1, p: ['hold1', 'hold2'], i: 'key', n: 'Let that one through', d: () => 'Each guard takes half as long again over its first blow, and none of them strikes twice in a row.' },
   both16: { b: 'beast', with: 'hall', k: 2, i: 'purse', n: 'Ready for the stairs', d: () => 'You can carry two more salves.' },
   both17: { b: 'hall', with: 'arms', k: 2, i: 'shield', n: 'How they were made', d: () => 'Guards in armour hurt you a tenth less.' },
   // ---------- the smithy (craft_forge.js, wear.js) ----------

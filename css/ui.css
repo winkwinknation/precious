@@ -6,8 +6,22 @@ html,body{margin:0;height:100%;background:#0b0807;color:var(--text);font:17px/1.
 #ui button,#ui input,#ui .hit,#ui .panel,#ui select{pointer-events:auto}
 #fade{position:fixed;inset:0;background:#080504;opacity:0;pointer-events:none;transition:opacity .45s}
 #fade.on{opacity:1}
-#boot{position:fixed;inset:0;display:grid;place-items:center;background:#0d0908;text-align:center;transition:opacity .8s;z-index:9}
-#boot.off{opacity:0;pointer-events:none}
+#load{position:fixed;inset:0;overflow:hidden;background:#080504;opacity:0;visibility:hidden;pointer-events:none;z-index:8;transition:opacity .4s,visibility 0s .4s}
+#load.on{opacity:1;visibility:visible;transition:opacity .3s}
+#load .ld-pic{position:absolute;inset:0;animation:drift 16s cubic-bezier(.2,.6,.4,1) both}#load .ld-pic img{width:100%;height:100%;object-fit:cover;display:block}
+@keyframes drift{from{transform:scale(1.07)}to{transform:scale(1)}}
+#load .ld-dim{position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,5,4,.94),rgba(8,5,4,.62) 30%,rgba(8,5,4,.12) 62%,rgba(8,5,4,.3))}
+#load .ld-txt{position:absolute;left:max(6vw,env(safe-area-inset-left));right:max(6vw,env(safe-area-inset-right));bottom:max(8vh,30px);text-shadow:0 1px 6px rgba(0,0,0,.8)}
+#load h2{font:500 clamp(34px,5.2vw,68px)/1.05 var(--sc);color:#f3e8d4;margin:0 0 6px}
+#load .ld-at{margin:0;font-size:clamp(16px,1.5vw,21px);color:#d8cab4}
+#load .ld-tip{margin:clamp(12px,2.6vh,26px) 0 0;max-width:62ch;font-size:clamp(16px,1.35vw,19px);line-height:1.4;color:var(--text)}
+#load .ld-run{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(239,230,216,.1);overflow:hidden}#load .ld-run::after{content:"";position:absolute;inset:0;width:34%;background:var(--verd);animation:ldrun 1.25s ease-in-out infinite}
+@keyframes ldrun{from{transform:translateX(-105%)}to{transform:translateX(300%)}}
+@media (prefers-reduced-motion:reduce){#load .ld-pic{animation:none}}
+#boot{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(rgba(10,7,6,.62),rgba(10,7,6,.8)),url(../art/at-city.webp) center/cover #0d0908;text-align:center;transition:opacity .8s;z-index:9}
+#boot.off{opacity:0;pointer-events:none;transition-delay:.12s}
+#boot>div{transition:opacity .15s}
+#boot.off>div{opacity:0}
 #boot h1{font:500 74px/1 var(--sc);margin:0 0 14px;color:#f3e8d4}
 #boot p{margin:0 0 18px;color:var(--dim)}
 .bar{width:280px;height:3px;background:#2c211d;margin:auto}.bar i{display:block;height:100%;width:0;background:var(--verd)}

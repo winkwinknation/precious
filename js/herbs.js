@@ -7,44 +7,44 @@ import { sk } from './skills.js';
 
 // ---------- the six elements. Neighbours in the ring help each other, opposites fight ----------
 export const EL = {
-  ember: { n: 'Ember', c: '#ff8a4a', s: 'Heat, and the wish to make things' }, dawn: { n: 'Dawn', c: '#ffd884', s: 'Light, luck and good company' }, root: { n: 'Root', c: '#93d06c', s: 'Patience, and everything under the ground' },
-  tide: { n: 'Tide', c: '#5cc4ec', s: 'Water, which finds its own way' }, moon: { n: 'Moon', c: '#bba6ff', s: 'Night, sleep and what you see in it' }, storm: { n: 'Storm', c: '#7ce9dc', s: 'Speed, and no second thoughts' },
+  ember: { n: 'Ember', c: '#ff8a4a', s: 'Heat, courage and hard work' }, dawn: { n: 'Dawn', c: '#ffd884', s: 'Light, luck and good company' }, root: { n: 'Root', c: '#93d06c', s: 'Patience and strength' },
+  tide: { n: 'Tide', c: '#5cc4ec', s: 'Water, health and clear sight' }, moon: { n: 'Moon', c: '#bba6ff', s: 'Night, sleep and dreams' }, storm: { n: 'Storm', c: '#7ce9dc', s: 'Speed and quick decisions' },
 };
 export const RINGOF = Object.keys(EL), dist = (a, b) => { const d = Math.abs(RINGOF.indexOf(a) - RINGOF.indexOf(b)); return Math.min(d, 6 - d); };
 
 // ---------- the plants ----------
 // e: element. t: how strong, 1 to 3. h: hours to grow with water. y: sprigs. p: what a sprig sells for. s: what a seed costs. tea: the bonus of a cup of it (wear.js). x: the two elements that make its seed
 export const PLANT = {
-  marigold: { n: 'Marigold', e: 'ember', t: 1, tea: 'heat', d: 'Bright, cheerful and hard to kill. Every garden in Caldmere starts with these.' },
-  chamomile: { n: 'Chamomile', e: 'dawn', t: 1, tea: 'charm', d: 'It smells of apples, and of being told that everything will be all right.' },
-  comfrey: { n: 'Comfrey', e: 'root', t: 1, tea: 'steady', d: 'Big rough leaves over a root as long as your arm. Bees think the world of it.' },
-  mint: { n: 'Water mint', e: 'tide', t: 1, tea: 'foot', d: 'It wants to be a river bank. A wet corner will do.' },
-  lavender: { n: 'Lavender', e: 'moon', t: 1, tea: 'learn', d: 'Dorcas puts it under pillows. It works, too.' },
-  holly: { n: 'Sea holly', e: 'storm', t: 1, tea: 'dig', d: 'Blue all over, and it bites. It came up the beach by itself.' },
-  lily: { n: 'Ember lily', e: 'ember', t: 2, x: ['ember', 'dawn'], tea: 'spin', d: 'It is warm to the touch. Moths leave it alone, and that tells you something.' },
-  trumpet: { n: 'Saint\u2019s trumpet', e: 'dawn', t: 2, x: ['dawn', 'root'], tea: 'first', d: 'They point at the ground all night, and at sunrise they lift, all of them together.' },
-  mandrake: { n: 'Mandrake', e: 'root', t: 2, x: ['root', 'tide'], tea: 'bag', d: 'It does not scream. It does sigh, a little, when you pick the leaves.' },
-  iris: { n: 'Drowned iris', e: 'tide', t: 2, x: ['tide', 'moon'], tea: 'keep', d: 'It grows on the bottom of the flooded levels, and nobody has told it that this is dry land.' },
-  moonflower: { n: 'Moonflower', e: 'moon', t: 2, x: ['moon', 'storm'], tea: 'lamp', d: 'Shut tight all day. After dark it opens as wide as a saucer, and you could read by it.' },
-  skybell: { n: 'Skybell', e: 'storm', t: 2, x: ['storm', 'ember'], tea: 'swift', d: 'The bells ring just before the weather turns. You feel it more than you hear it.' },
-  cinder: { n: 'Cinder rose', e: 'ember', t: 3, x: ['ember', 'root'], tea: 'mighty', d: 'Black petals with a red edge that creeps, like paper that is about to burn. It never does burn.' },
-  candle: { n: 'King\u2019s candle', e: 'dawn', t: 3, x: ['dawn', 'tide'], tea: 'price', d: 'Taller than Pip. It keeps the day\u2019s light and gives it back slowly until morning.' },
-  heartroot: { n: 'Heartroot', e: 'root', t: 3, x: ['root', 'moon'], tea: 'carat', d: 'The root sits on top of the soil, and if you put your hand on it, it beats. About four times a minute.' },
-  reed: { n: 'Glass reed', e: 'tide', t: 3, x: ['tide', 'storm'], tea: 'clear', d: 'You can see the water going up inside. In a wind it sounds like somebody setting a table.' },
-  sleeper: { n: 'Sleepwalker', e: 'moon', t: 3, x: ['moon', 'ember'], tea: 'luck', d: 'Its head turns to follow you. It means no harm. It is dreaming.' },
-  thunder: { n: 'Thunderhead', e: 'storm', t: 3, x: ['storm', 'dawn'], tea: 'trip', d: 'A purple cloud on a stalk. Do not touch it with anything made of iron.' },
+  marigold: { n: 'Marigold', e: 'ember', t: 1, tea: 'heat', d: 'Bright orange, and easy to grow. Almost every garden in Caldmere has some.' },
+  chamomile: { n: 'Chamomile', e: 'dawn', t: 1, tea: 'charm', d: 'It smells of apples. People here drink it as tea in the evening, to calm down.' },
+  comfrey: { n: 'Comfrey', e: 'root', t: 1, tea: 'steady', d: 'It has big rough leaves and a very long root. Bees love it.' },
+  mint: { n: 'Water mint', e: 'tide', t: 1, tea: 'foot', d: 'It normally grows on river banks, so it needs a lot of water.' },
+  lavender: { n: 'Lavender', e: 'moon', t: 1, tea: 'learn', d: 'Dorcas puts it under her pillow to sleep better, and she says that it helps.' },
+  holly: { n: 'Sea holly', e: 'storm', t: 1, tea: 'dig', d: 'Blue and very prickly. It grows wild on the beach.' },
+  lily: { n: 'Ember lily', e: 'ember', t: 2, x: ['ember', 'dawn'], tea: 'spin', d: 'The petals are warm to the touch. At night they glow a little.' },
+  trumpet: { n: 'Saint\u2019s trumpet', e: 'dawn', t: 2, x: ['dawn', 'root'], tea: 'first', d: 'The flowers hang down all night. When the sun comes up, they lift their heads.' },
+  mandrake: { n: 'Mandrake', e: 'root', t: 2, x: ['root', 'tide'], tea: 'bag', d: 'If you pick the leaves, it makes a noise like a quiet sigh. You get used to it.' },
+  iris: { n: 'Drowned iris', e: 'tide', t: 2, x: ['tide', 'moon'], tea: 'keep', d: 'It comes from the flooded levels of the mine, but it grows on dry land too if you water it well.' },
+  moonflower: { n: 'Moonflower', e: 'moon', t: 2, x: ['moon', 'storm'], tea: 'lamp', d: 'It stays closed all day. After dark it opens as wide as a saucer, and it\u2019s bright enough to read by.' },
+  skybell: { n: 'Skybell', e: 'storm', t: 2, x: ['storm', 'ember'], tea: 'swift', d: 'The flowers ring softly when the weather is about to change.' },
+  cinder: { n: 'Cinder rose', e: 'ember', t: 3, x: ['ember', 'root'], tea: 'mighty', d: 'Black petals with a glowing red edge, like paper that is just catching fire. It doesn\u2019t burn, though.' },
+  candle: { n: 'King\u2019s candle', e: 'dawn', t: 3, x: ['dawn', 'tide'], tea: 'price', d: 'It grows taller than Pip. It stores the daylight, and glows with it until the morning.' },
+  heartroot: { n: 'Heartroot', e: 'root', t: 3, x: ['root', 'moon'], tea: 'carat', d: 'The root lies on top of the soil. If you put your hand on it, you can feel it beating slowly, like a heart.' },
+  reed: { n: 'Glass reed', e: 'tide', t: 3, x: ['tide', 'storm'], tea: 'clear', d: 'The stems are as clear as glass, and you can see the water rising inside them. They tinkle in the wind.' },
+  sleeper: { n: 'Sleepwalker', e: 'moon', t: 3, x: ['moon', 'ember'], tea: 'luck', d: 'Its head slowly turns towards you when you walk past. It\u2019s a bit unsettling, but it\u2019s harmless.' },
+  thunder: { n: 'Thunderhead', e: 'storm', t: 3, x: ['storm', 'dawn'], tea: 'trip', d: 'A purple ball of tiny sparks on a stalk. Don\u2019t touch it with anything made of iron, or you\u2019ll get a shock.' },
 };
 const T0 = [null, { h: 38, y: 4, p: 5, s: 6 }, { h: 66, y: 4, p: 21, s: 110 }, { h: 112, y: 4, p: 85, s: 1500 }]; for (const k in PLANT) PLANT[k] = { id: k, ...T0[PLANT[k].t], ...PLANT[k] };
 export const plantsOf = (e, t) => Object.values(PLANT).filter(p => (!e || p.e === e) && (!t || p.t >= t)), TN = ['', 'Common', 'Uncommon', 'Rare'];
 
 // ---------- things that help an enchantment along, one at a time. They come from all over the place ----------
 export const REAG = {
-  wax: { n: 'Beeswax', w: 'From a hive in your garden, or from Bettany Reeve', p: 45, d: 'Holds the sign down. You have more time for every step.' },
-  glowcap: { n: 'Glowcap', w: 'Grows in every mine, where it is darkest', p: 30, d: 'Takes some of the weight. The enchantment is a fifth lighter to bear.' },
-  pearl: { n: 'Cave pearl', w: 'From the pools of the Drowned Stair, and now and then in a strongbox', p: 160, d: 'Keeps the peace. Elements that fight do each other half the harm.' },
-  amber: { n: 'Amber', w: 'The Magpie brings it, and the harbour finds it', p: 260, d: 'Something is caught in it. The enchantment is an eighth stronger.' },
-  quick: { n: 'Quicksilver', w: 'From the bottom of the deeper mines', p: 380, d: 'It gives way instead of breaking. A piece with too much on it is only half as likely to break.' },
-  star: { n: 'Star ash', w: 'A few trips in a hundred. Nobody sells it', p: 1500, d: 'A quarter stronger, and a good deal heavier to bear.' },
+  wax: { n: 'Beeswax', w: 'From a hive in your garden, or from Bettany Reeve', p: 45, d: 'Holds the sign in place. You have more time for every step.' },
+  glowcap: { n: 'Glowcap', w: 'Grows in every mine, where it is darkest', p: 30, d: 'Makes the enchantment lighter, so it weighs on the piece a fifth less.' },
+  pearl: { n: 'Cave pearl', w: 'From the pools of the Drowned Stair, and now and then in a strongbox', p: 160, d: 'Elements that fight do each other half the harm.' },
+  amber: { n: 'Amber', w: 'The Magpie brings it, and the harbour finds it', p: 260, d: 'There is often a small insect inside. The enchantment is an eighth stronger.' },
+  quick: { n: 'Quicksilver', w: 'From the bottom of the deeper mines', p: 380, d: 'It keeps the metal supple. A piece with too much on it is only half as likely to break.' },
+  star: { n: 'Star ash', w: 'You find it on a few trips in a hundred. Nobody sells it', p: 1500, d: 'The enchantment is a quarter stronger, and a good deal heavier for the piece.' },
 };
 
 // ---------- what you have ----------
@@ -61,7 +61,7 @@ export const herbsFor = (e, t) => Object.keys(herbs()).filter(h => PLANT[h]?.e =
 export const KEY = 260, BEDS = 4, PER = 4; // four beds of four plots
 export const UPG = {
   beds: { n: 'Beds', lv: [null, { n: 'One bed' }, { n: 'Two beds', cost: 900 }, { n: 'Three beds', cost: 6500 }, { n: 'Four beds', cost: 32000 }], d: 'Clear another bed: pull the brambles, mend the boards, turn the soil. Four more plots.' },
-  can: { n: 'Watering can', lv: [null, { n: 'A tin can with a dent' }, { n: 'Copper can', cost: 420, d: 'Holds twice as much, and has a proper rose on the spout.' }, { n: 'The long-necked can', cost: 5200, d: 'You never fill it. Nobody knows. It was in the shed.' }] },
+  can: { n: 'Watering can', lv: [null, { n: 'A tin can with a dent' }, { n: 'Copper can', cost: 420, d: 'Holds twice as much, and has a proper rose on the spout.' }, { n: 'The long-necked can', cost: 5200, d: 'You never have to fill it. You found it in the shed, and you don\u2019t know how it works.' }] },
   soil: { n: 'Soil', lv: [null, { n: 'Tired soil' }, { n: 'Compost', cost: 650, d: 'Everything comes out a little better, and faster.' }, { n: 'Black soil', cost: 9000, d: 'Better again, and one more sprig from every plot.' }] },
   hive: { n: 'Bees', lv: [{ n: 'No bees' }, { n: 'A straw hive', cost: 2400, d: 'Two plants that flower side by side make a new seed twice as often. There is beeswax every third day.' }, { n: 'Three hives', cost: 15000, d: 'New seeds come more often still, and there is wax every day.' }] },
   frame: { n: 'Glass', lv: [{ n: 'Open beds' }, { n: 'Cold frames', cost: 14000, d: 'Glass over the beds at night. Everything grows a quarter faster.' }] },
