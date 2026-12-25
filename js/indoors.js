@@ -72,6 +72,7 @@ export { mul, W2, rod, inside, lathe, grid, rbox, canvas, tex, skyK };
 
 // ---------- the room as a place to be in ----------
 let FM = null; const flameGeo = () => FM ||= (() => { const [c, x] = canvas(64, 128); const g = x.createRadialGradient(32, 92, 2, 32, 80, 52); g.addColorStop(0, 'rgba(255,240,200,1)'); g.addColorStop(.25, 'rgba(255,170,60,.85)'); g.addColorStop(.6, 'rgba(230,70,12,.35)'); g.addColorStop(1, 'rgba(120,20,0,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(32, 2); x.bezierCurveTo(40, 40, 62, 60, 56, 96); x.bezierCurveTo(50, 124, 14, 124, 8, 96); x.bezierCurveTo(2, 64, 26, 44, 32, 2); x.fill(); const t = tex(c, 1); return { g: new THREE.PlaneGeometry(1, 1).translate(0, .5, 0), m: new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(3.2, 2.2, 1.5), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }) }; })();
+export const flames = () => flameGeo();
 export class Indoors {
   // def: { id, n, sub, build(b, I), at: [x, z, yaw], sun: [x, y, z], hemi, mood, people(I), tick(I, dt), enter(I) }. o: { use(id, room), talking() }
   constructor(def, o) {

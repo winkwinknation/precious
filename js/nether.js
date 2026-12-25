@@ -5,7 +5,7 @@ import { LEVELS, under } from './mine.js';
 import { rel } from './relics.js';
 import { FOLK, KEEPN, TALK2, warm } from './folk.js';
 import { OUT, outNow, opens } from './hours.js';
-import { hooks, fightLine } from './wear.js';
+import { hooks, fightLine, fighting } from './wear.js';
 import { say, chain, topic, bye } from './story.js';
 import { el, btn, toast, close, crowns, fmt } from './ui.js';
 import * as P from './panels.js';
@@ -65,9 +65,9 @@ const kingDue = i => { const n = nt(); if (n.kd !== S.day) { n.kd = S.day; n.kl 
 // What the mine needs to know about you, for a fight (see fight.js).
 export const PICK = [6, 7.5, 9, 10.5, 12.5, 15, 18, 21.5];
 export function armed(level) {
-  const n = nt(), king = kingDue(level); return { power: PICK[S.up.pick] * (1 + .5 * (S.wpn || 0)), king, plate: rel('plate'), whistle: rel('whistle'), tooth: rel('tooth'), spoon: rel('spoon'), skates: rel('skates'), second: rel('second'), jar: rel('jar'), salves: () => nt().salve, useSalve: () => { nt().salve--; changed('wear'); }, warden: sk('warden'),
+  const n = nt(), king = kingDue(level); return { power: PICK[S.up.pick], arms: fighting(), king, plate: rel('plate'), whistle: rel('whistle'), tooth: rel('tooth'), spoon: rel('spoon'), skates: rel('skates'), second: rel('second'), jar: rel('jar'), salves: () => nt().salve, useSalve: () => { nt().salve--; changed('wear'); }, warden: sk('warden'),
     snuff: () => { const m = G.cur; if (rel('jar') || m.off) return; m.off = true; m.snuffed = m.t + 7; sfx('swish'); toast('It has put your lamp out! It will be a moment before you can light it again.', 'bad', 3000); },
-    onBeast: (k, how, b) => { const q = nt(), T = 3 + LEVELS[level].eq; q.k[k] = (q.k[k] || 0) + 1; if (how === 'free') { q.free++; S.rep.renown += .2; } gain((({ king: 120, beetle: 34, root: 40, shard: 28, crab: 20, moth: 6 })[k] || 10) * (1 + .12 * T) * (how === 'free' ? 1.35 : 1)); if (k === 'crab' && !S.seen[how === 'free' ? 'freed' : 'killed']) { S.seen[how === 'free' ? 'freed' : 'killed'] = 1; toast(how === 'free' ? 'It looks at you for a moment. Then it goes off sideways, very fast, as if a weight had been taken off it. It has.' : 'It is quite still. The stone is yours. Wren says that you can have the stone without this, if you use your chisel while it is dazed.', '', 8000); } void b; },
+    onBeast: (k, how, b) => { if (k !== 'moth') G.won?.(); const q = nt(), T = 3 + LEVELS[level].eq; q.k[k] = (q.k[k] || 0) + 1; if (how === 'free') { q.free++; S.rep.renown += .2; } gain((({ king: 120, beetle: 34, root: 40, shard: 28, crab: 20, moth: 6 })[k] || 10) * (1 + .12 * T) * (how === 'free' ? 1.35 : 1)); if (k === 'crab' && !S.seen[how === 'free' ? 'freed' : 'killed']) { S.seen[how === 'free' ? 'freed' : 'killed'] = 1; toast(how === 'free' ? 'It looks at you for a moment. Then it goes off sideways, very fast, as if a weight had been taken off it. It has.' : 'It is quite still. The stone is yours. Wren says that you can have the stone without this, if you use your chisel while it is dazed.', '', 8000); } void b; },
     onKing: (q, b) => { const m = G.cur; kingDue(level); nt().kl[level] = false; sfx('done'); m.popCoins(24, q); const c = Math.round([0, 700, 2200, 6000, 14000, 34000][LEVELS[level].under] * (.8 + Math.random() * .5)); earn(c); S.stat.found = (S.stat.found || 0) + c; toast(`There is a nest where it was sitting. Forty years of lost things: ${crowns(c)}.`, 'good', 8000); (S.log ||= []).push(`Day ${S.day}. You met the old king of ${LEVELS[level].name.replace(/^The /, 'the ')}.`); void b; },
     onDaze: () => { }, onMeet: () => { if (!S.seen.beast) { S.seen.beast = 1; toast(`Watch its claws. When the light flashes on them, hit it. ${input() ? 'Tap Step' : 'Press Space'} to step aside.`, '', 10000); } }, onDown: () => carried(level) };
 }

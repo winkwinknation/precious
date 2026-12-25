@@ -3,8 +3,8 @@ import { clamp } from './core.js';
 import { alloy } from './metal.js';
 import { DESIGNS } from './designs.js';
 
-export const ATTR = { metal: 'Metal', form: 'Form', joints: 'Joints', finish: 'Finish', ornament: 'Ornament', setting: 'Setting', stones: 'Stones', harmony: 'Harmony' };
-export const ATTR_WHY = { metal: 'How sound and pure the ingot was', form: 'Forging, and bending or sawing', joints: 'Soldering', finish: 'Filing and polishing', ornament: 'Engraving, and any crushed stone in it', setting: 'How true the stones sit', stones: 'Cut and clarity of the gems', harmony: 'Whether metal, stones and pattern suit each other' };
+export const ATTR = { metal: 'Metal', form: 'Form', temper: 'Temper', edge: 'Edge', fit: 'Fittings', joints: 'Joints', finish: 'Finish', ornament: 'Ornament', setting: 'Setting', stones: 'Stones', harmony: 'Harmony' };
+export const ATTR_WHY = { metal: 'How sound and pure the ingot was', form: 'Forging, and bending or sawing', temper: 'Hardening and tempering', edge: 'Grinding', fit: 'Hilts, straps and rivets', joints: 'Soldering', finish: 'Filing and polishing', ornament: 'Engraving, and any crushed stone in it', setting: 'How true the stones sit', stones: 'Cut and clarity of the gems', harmony: 'Whether metal, stones and pattern suit each other' };
 export const SKIP = { file: .84, engrave: .88, polish: .74, melee: .92 }; // what skipping a step does to the price
 export const SKIP_NAME = { file: 'filing', engrave: 'engraving', polish: 'polishing', melee: 'the small stones' };
 const PAIR = {
@@ -14,7 +14,15 @@ const PAIR = {
 };
 export const family = comp => { const n = alloy(comp).name; return /Night|Dusk|Black|Dark/.test(n) ? 'night' : /Ember|Sunset/.test(n) ? 'ember' : /[Mm]oon|Winter/.test(n) ? 'moon' : /Rose/.test(n) ? 'rose' : /latinum|White/.test(n) ? 'white' : /gold/i.test(n) ? 'yellow' : /ilver/.test(n) ? 'silver' : 'copper'; };
 const SUIT = { 1: ['solitaire', 'halo', 'trilogy', 'drops', 'teardrop'], 2: ['drops', 'teardrop', 'tiara', 'bangle', 'crown', 'brooch'], 3: ['band', 'teardrop', 'bangle'], 4: ['band', 'signet', 'bangle', 'crown'], 5: ['tiara', 'sunburst', 'crown', 'signet'], 6: ['signet', 'bangle', 'brooch'] };
+// Weapons and armour are judged by what makes them good at what they are for.
+const WARM = ['ruby', 'garnet', 'citrine', 'spinel', 'sunstone', 'fireopal', 'tigereye', 'bloodstone', 'spessartine', 'padparadscha', 'cinderheart', 'heartstone', 'painite', 'reddiamond', 'wyrmseye', 'topaz'];
+function judgeArms(it) {
+  const s = it.sc || {}, sk = it.skip || [], al = alloy(it.comp), g = it.gems || [], out = {}, n = v => v ?? .7; out.metal = clamp((s.ingot ?? .6) * .75 + .25 * clamp(al.grade / 2.6)); out.form = n(s.forge); out.temper = n(s.temper); if (s.grind !== undefined) out.edge = n(s.grind); else out.finish = sk.includes('polish') ? .1 : n(s.polish); out.fit = n(s.fit); if (g.length) { out.setting = n(s.set); out.stones = g.reduce((a, x) => a + Math.max(.05, .7 * (x.quality ?? .6) + .3 * x.clarity - .07 * (x.cr || 0)), 0) / g.length; }
+  const tr = it.trim ? alloy(it.trim) : null, warm = tr && tr.c[0] > tr.c[2] * 1.7; let h = .5; if (tr) h += tr.name !== al.name ? .16 : .04; if (g.length) h += .2 * g.filter(x => tr ? WARM.includes(x.gem) === !!warm : (PAIR[family(it.comp)] || []).includes(x.gem)).length / g.length + (new Set(g.map(x => x.gem)).size === 1 ? .1 : .04); out.harmony = clamp(h);
+  const W = { metal: 1, form: 1.4, temper: 1.5, edge: 1.5, finish: 1.3, fit: .9, setting: .9, stones: 1.3, harmony: .9 }; let t = 0, w = 0; for (const k in out) { t += out[k] * W[k]; w += W[k]; } out.q = clamp(t / w); return out;
+}
 export function judge(it) {
+  if (DESIGNS[it.design]?.arms) return judgeArms(it);
   const s = it.sc || {}, sk = it.skip || [], al = alloy(it.comp), g = it.gems || [], out = {}; const av = (...a) => { const b = a.filter(v => v !== undefined && v !== null); return b.length ? b.reduce((x, y) => x + y, 0) / b.length : .6; };
   out.metal = clamp(av(s.ingot ?? it.q ?? .6) * .75 + .25 * clamp(al.grade / 2.6)); out.form = av(s.forge, s.shape, s.shape); out.joints = av(s.solder);
   out.finish = clamp((sk.includes('file') ? .12 : s.file ?? .7) * .4 + (sk.includes('polish') ? .1 : s.polish ?? .7) * .6); if (!DESIGNS[it.design]?.plain) out.ornament = sk.includes('engrave') || !it.pat ? .2 : .4 + .6 * (s.engrave ?? .7); if (it.inl && out.ornament !== undefined) out.ornament = clamp(out.ornament + (it.pat ? .1 : .22) * (s.inlay ?? .8)); // crushed stone pressed into the lines, or dusted over plain metal
@@ -24,5 +32,5 @@ export function judge(it) {
 }
 export const skipCost = it => (it.skip || []).reduce((a, k) => a * (1 - (1 - (SKIP[k] || 1)) * (1 - .2 * (it.cc || 0))), 1); // cc: how well you cut corners
 export const bestWorst = j => { const e = Object.entries(j).filter(x => x[0] !== 'q').sort((a, b) => b[1] - a[1]); return [e[0][0], e[e.length - 1][0], e[e.length - 1][1]]; };
-export const PRAISE = { metal: ['Good clean metal, this.', 'The metal has a flaw in it. I can hear it.'], form: ['The shape is right. You can feel it is right.', 'It is not quite round, is it.'], joints: ['I cannot find the join. I looked.', 'I can see where it was soldered.'], finish: ['Look at that shine.', 'It wants another hour of polishing.'], ornament: ['Somebody took their time over that engraving.', 'It is a little plain.'], setting: ['The stone sits like it grew there.', 'That stone will fall out by spring.'], stones: ['Now that is a stone.', 'The stone is cloudy, or the cutter was.'], harmony: ['It all belongs together.', 'The colours are quarrelling.'] };
+export const PRAISE = { temper: ['Hard where it should be hard. Hear that?', 'Somebody was in a hurry at the barrel.'], edge: ['I have shaved with worse than this.', 'I could sit on that edge.'], fit: ['Nothing rattles. Nothing at all.', 'It rattles.'], metal: ['Good clean metal, this.', 'The metal has a flaw in it. I can hear it.'], form: ['The shape is right. You can feel it is right.', 'It is not quite round, is it.'], joints: ['I cannot find the join. I looked.', 'I can see where it was soldered.'], finish: ['Look at that shine.', 'It wants another hour of polishing.'], ornament: ['Somebody took their time over that engraving.', 'It is a little plain.'], setting: ['The stone sits like it grew there.', 'That stone will fall out by spring.'], stones: ['Now that is a stone.', 'The stone is cloudy, or the cutter was.'], harmony: ['It all belongs together.', 'The colours are quarrelling.'] };
 

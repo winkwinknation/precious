@@ -7,6 +7,7 @@ export const BRANCH = {
   mine: { n: 'Mining', s: 'More ore, and more and better gems', c: '#e0915a', i: 'pick' },
   roam: { n: 'Exploring', s: 'What is lying about down there', c: '#ecc25c', i: 'lamp' },
   beast: { n: 'Under the lid', s: 'For when the rocks have legs', c: '#d8705c', i: 'claw' },
+  arms: { n: 'Forging', s: 'Blades, plates, and what you do in them', c: '#a9bccb', i: 'sword' },
   cut: { n: 'Gem cutting', s: 'The wheel, the angle and the light', c: '#62c4e6', i: 'gem' },
   fire: { n: 'Metal', s: 'The furnace, the pour and the dust', c: '#f0714e', i: 'flame' },
   bench: { n: 'Goldsmithing', s: 'Your hands, at the bench', c: '#c79bf0', i: 'hammer' },
@@ -168,6 +169,26 @@ export const SKILL = {
   warden: { b: 'beast', c: 5, r: 2, k: 3, cap: 1, p: ['grit', 'ghost', 'spoils'], i: 'claw', n: 'The warden', d: () => 'The crabs have got to know you. On every trip under the lid, one of them is waiting by the cage, with a stone that it does not want.' },
   both12: { b: 'roam', with: 'beast', k: 2, i: 'lamp', n: 'Quiet boots', d: () => 'Beasts notice you from a quarter less far away.' },
   both13: { b: 'beast', with: 'cut', k: 2, i: 'lens', n: 'Straight off the shell', d: () => 'Stones that you take from a crab are a little clearer, and a tenth heavier.' },
+  // ---------- the smithy (craft_forge.js, wear.js) ----------
+  coal: { b: 'arms', c: 0, r: 1, m: 3, i: 'flame', n: 'Good coal', d: r => `The work stays hot ${30 * r}% longer on the anvil.` },
+  drive: { b: 'arms', c: 0, r: 2, m: 2, i: 'target', n: 'One tap', d: r => `The ring closes ${16 * r}% more slowly when you drive a pin or a rivet.` },
+  arm: { b: 'arms', c: 1, r: 0, m: 3, p: ['coal'], i: 'anvil', n: 'A smith\u2019s arm', d: r => `Every blow on the anvil moves ${10 * r}% more metal.` },
+  tint: { b: 'arms', c: 1, r: 1, m: 2, p: ['coal'], i: 'thermo', n: 'An eye for colours', d: r => `The green band is ${22 * r}% wider when you harden and temper.` },
+  bevel: { b: 'arms', c: 1, r: 2, m: 2, p: ['drive'], i: 'angle', n: 'Flat on the stone', d: r => `The green band is ${25 * r}% wider at the grindstone.` },
+  fold: { b: 'arms', c: 2, r: 0, m: 3, p: ['arm'], i: 'bars', n: 'Nothing on the floor', d: r => `Everything you forge needs ${4 * r}% less metal.` },
+  stamp: { b: 'arms', c: 2, r: 1, m: 3, p: ['arm', 'tint'], i: 'star', n: 'Forty years of trying', d: r => `Everything you forge is judged ${r} ${r > 1 ? 'points' : 'point'} better.` },
+  hone: { b: 'arms', c: 2, r: 2, m: 3, p: ['bevel', 'tint'], i: 'sword', n: 'It holds its edge', d: r => `Weapons that you made yourself hit ${4 * r}% harder.` },
+  pad: { b: 'arms', c: 2, r: 3, m: 3, p: ['bevel'], i: 'shield', n: 'Room for a good shirt', d: r => `Armour that you made yourself is worth ${5 * r}% more of it.` },
+  mount: { b: 'arms', c: 3, r: 0, m: 2, p: ['fold', 'stamp'], i: 'ring', n: 'Gold where it matters', d: r => `What the metal of the mounts does for you is ${15 * r}% stronger.` },
+  sock: { b: 'arms', c: 3, r: 1, m: 2, p: ['stamp'], i: 'gem', n: 'A stone in the hilt', d: r => `Stones that are set in arms do ${10 * r}% more for you.` },
+  muster: { b: 'arms', c: 3, r: 2, m: 3, p: ['hone'], i: 'scroll', n: 'By appointment', d: r => `Orders for arms pay ${5 * r}% more.` },
+  light: { b: 'arms', c: 3, r: 3, m: 2, p: ['pad'], i: 'wind', n: 'Cut to fit', d: r => `Everything that you wear to fight weighs ${12 * r}% less.` },
+  watch: { b: 'arms', c: 4, r: 1, k: 2, or: 'court2', p: ['mount', 'sock'], i: 'folk', n: 'For people who need it', d: () => 'Arms made mostly of iron or bronze are worth 10% more.' },
+  court2: { b: 'arms', c: 4, r: 2, k: 2, or: 'watch', p: ['muster', 'sock'], i: 'crown', n: 'For people who want it', d: () => 'Arms made mostly of bonesilver, rimesilver, nightsteel or heartiron are worth 8% more.' },
+  poise: { b: 'arms', c: 4, r: 3, m: 2, p: ['light', 'muster'], i: 'bolt', n: 'In good balance', d: r => `You swing whatever you fight with ${4 * r}% faster.` },
+  twice: { b: 'arms', c: 5, r: 2, k: 3, cap: 1, p: ['watch', 'court2', 'poise'], i: 'hammer', n: 'Twice forged', d: () => 'The first piece you forge each day goes through the fire twice. It hits or protects 12% better, and is worth 10% more.' },
+  both14: { b: 'beast', with: 'arms', k: 2, i: 'claw', n: 'Know where to hit', d: () => 'It takes a sixth less to daze a beast.' },
+  both15: { b: 'arms', with: 'cut', k: 2, i: 'pair', n: 'Set in steel', d: () => 'Arms with stones in them are worth 5% more.' },
   // ---------- gardening ----------
   thumb: { b: 'green', c: 0, r: 1, m: 3, i: 'leaf', n: 'Green fingers', d: r => `Everything in your garden grows ${6 * r}% faster, and turns out ${3 * r} points better.` },
   hoe: { b: 'green', c: 0, r: 2, m: 2, i: 'fork', n: 'Down on your knees', d: r => `Weeds come up ${30 * r}% less often.` },
@@ -246,7 +267,7 @@ let up = null; export const onLevel = f => { up = f; };
 export function gain(n) { if (!S || !(n > 0)) return 0; const a = level(), q = n * (1 + .04 * sk('study')) * (1 + sk('w:learn')); S.xp += q; const b = level(); up?.(q, a, b); return q; }
 export const XP = {
   ore: l => .55 * (1 + .2 * l), gem: (t, ct) => 5 + 2 * t + Math.min(8, ct), find: (k, l) => ({ box: 18, iron: 30, cache: 80, vault: 80, coffer: 60, camp: 24, geode: 20, shrine: 10, cart: 12, floor: 12 }[k] || 3) * (1 + .15 * l),
-  melt: q => 20 + 25 * q, cut: (q, t) => 24 + 32 * q + 5 * t, make: (d, q) => (28 + 8 * Math.sqrt(DESIGNS[d].base)) * (.4 + q), sold: v => 6 * Math.log2(1 + Math.max(0, v) / 20),
+  melt: q => 20 + 25 * q, cut: (q, t) => 24 + 32 * q + 5 * t, make: (d, q) => (28 + (DESIGNS[d].arms ? 5.6 : 8) * Math.sqrt(DESIGNS[d].base)) * (.4 + q), sold: v => 6 * Math.log2(1 + Math.max(0, v) / 20),
   enchant: (t, q) => (26 + 14 * t) * (.4 + q), newDesign: 40, page: 60, newCut: 25, order: 35, lot: 12, favour: 45, rank: 160, friend: 30,
 };
 // Games that were begun before there were levels: what you have done already counts, all of it.
@@ -257,6 +278,7 @@ export function catchUp(old) { const t = S.stat, f = Object.values(S.folk || {})
 export function pieceGains(it, o = {}) {
   const D = DESIGNS[it.design], L = [], add = (id, k) => { if (k > 0) L.push([SKILL[id].n, k]); }, g = it.gems || [], f = it.comp, big = Math.max(...Object.values(f)), sum = Object.values(f).reduce((a, b) => a + b, 0) || 1;
   if (it.pat && !it.skip?.includes('engrave')) add('lines', .02 * sk('lines')); if (g.length > 2) add('fiddly', .02 * sk('fiddly')); if (!g.length) add('plain', .04 * sk('plain')); if (g.length > 1 && g.every(q => q.gem === g[0].gem && q.cut === g[0].cut)) add('match', .02 * sk('match'));
+  if (D.arms) { if ((f.fe || 0) + (f.cu || 0) + (f.sn || 0) >= .5 * sum) add('watch', .1 * sk('watch')); if ((f.bs || 0) + (f.ri || 0) + (f.dk || 0) + (f.he || 0) >= .5 * sum) add('court2', .08 * sk('court2')); if (g.length) add('both15', .05 * sk('both15')); if (it.tw) add('twice', .1 * sk('twice')); }
   if (['Crown', 'Tiara', 'Regalia'].includes(D.kind)) add('show', .03 * sk('show')); if (it.inl) add('glitter', .02 * sk('glitter')); if (S.rel?.ring) L.push(['The first ring', .02]); if (['ms', 'eg', 'dk', 'co', 'mg', 'bs', 'ri', 'he'].reduce((a, m) => a + (f[m] || 0), 0) / sum >= .5) add('deepm', .03 * sk('deepm')); if (((f.ag || 0) + (f.cu || 0)) / sum >= .5) add('humble', .04 * sk('humble')); if (big / sum >= .9) add('purist', .06 * sk('purist')); else add('mixer', .06 * sk('mixer'));
   if (o.first) add('slow', .12 * sk('slow')); if ((o.n || 0) >= 5) add('line', .04 * sk('line')); if (o.bar?.star) add('star', .15); if ((o.bar?.q || 0) >= .895) add('both4', .04 * sk('both4')); if (o.harmony >= .845) add('both3', .04 * sk('both3')); if (it.q >= .905) add('master', .1 * sk('master')); return L;
 }

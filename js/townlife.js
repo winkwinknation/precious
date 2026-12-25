@@ -11,6 +11,7 @@ import * as Read from './reading.js';
 import * as Mus from './museum.js';
 import * as Stage from './stage.js';
 import * as Cou from './council.js';
+import * as Smith from './smithing.js';
 
 let G = null; export const bind = g => { G = g; for (const m of [Inn, Read, Mus, Stage, Cou]) m.bind?.(g); };
 export { tw };
@@ -47,10 +48,10 @@ export function door(id) {
   if (openNow(id)) return G.toRoom(id); const k = WHOSE[id], u = untilOpen(k); if (u > 3) return toast(`${KEEPS[k]} is shut until ${opens(k)}.`);
   sheet(KEEPS[k], `Closed until ${opens(k)}`, () => [el('p', 'note', 'Somebody is moving about in there, and there is a light on.'), el('div', 'acts', btn('Wait until it opens', () => { close(true); G.waitFor(u + .02).then(() => G.toRoom(id)); }, { pri: 1, key: 'E', code: 'KeyE' }), btn('Leave it', () => close()))], { size: 'small' });
 }
-export const arrive = id => { const T = tw(); T.been[id] ||= S.day; ({ tavern: Inn, library: Read, museum: Mus, theatre: Stage, council: Cou })[id].arrive?.(G.cur); };
-export const use = (id, room) => ({ tavern: Inn, library: Read, museum: Mus, theatre: Stage, council: Cou })[room.def.id].use(id, room);
+export const arrive = id => { if (id === 'smithy') return; const T = tw(); T.been[id] ||= S.day; ({ tavern: Inn, library: Read, museum: Mus, theatre: Stage, council: Cou })[id].arrive?.(G.cur); };
+export const use = (id, room) => ({ smithy: Smith, tavern: Inn, library: Read, museum: Mus, theatre: Stage, council: Cou })[room.def.id].use(id, room);
 // They put you out at closing time, politely.
-export const tick = () => { const id = G.cur?.def?.id; if (id && !openNow(id) && !G.cur.view && !G.cur.playing) { toast(id === 'tavern' ? 'Roz calls time, and turns the stools up on the tables.' : 'It is closing time. Somebody holds the door for you.', '', 6000); G.cur.o.use('out', G.cur); return true; } };
+export const tick = () => { const id = G.cur?.def?.id; if (id && id !== 'smithy' && !openNow(id) && !G.cur.view && !G.cur.playing) { toast(id === 'tavern' ? 'Roz calls time, and turns the stools up on the tables.' : 'It is closing time. Somebody holds the door for you.', '', 6000); G.cur.o.use('out', G.cur); return true; } };
 
 // ---------- what it all adds up to ----------
 // Everything here goes through the same limits as what you wear, so that it all counts as one (wear.js).

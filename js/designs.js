@@ -44,10 +44,10 @@ export function setStones(group, slots, gems, melee, only) { // gems: finished s
 const matCache = new Map();
 // Finished item: {design, comp, pat, eng, polish, gems, melee}
 export function itemGroup(it, o = {}) {
-  const b = piece(it.design), D = DESIGNS[it.design], al = alloy(it.comp), g = new THREE.Group(); const sk = it.skip || [], fil = sk.includes('file') ? .12 : Math.round(clamp(it.sc?.file ?? 1) * 5) / 5, pol = sk.includes('polish') ? .06 : Math.round(clamp(it.sc?.polish ?? 1) * 5) / 5; const key = al.key + '|' + (it.pat || 0) + '|' + fil + '|' + pol + '|' + (it.inl || '');
+  const b = piece(it.design), D = DESIGNS[it.design], al = D.tone ? D.tone(alloy(it.comp)) : alloy(it.comp), g = new THREE.Group(); const sk = it.skip || [], fil = sk.includes('file') ? .12 : Math.round(clamp(it.sc?.file ?? 1) * 5) / 5, pol = sk.includes('polish') ? .06 : Math.round(clamp(it.sc?.polish ?? 1) * 5) / 5; const key = al.key + '|' + (it.pat || 0) + '|' + fil + '|' + pol + '|' + (it.inl || '');
   let m = matCache.get(key); if (!m) { m = workMaterial(al, { done: 1, pat: it.pat || 0, lump: fil < .5 ? .06 : .015, fil: Math.max(fil, .12), pol, inl: it.inl && GEMS[it.inl].css }); matCache.set(key, m); }
   let geo = b.done; if (!geo) { geo = b.geo.clone(); geo.userData = {}; without(geo, b.geo.userData.holds); addWork(geo, [1, 1, 1, 0]); b.done = geo; } const F = mount(it, b); for (const [q, w] of [[geo, m], [F.H, m], [F.C, m2(al)]]) if (q) { const me = new THREE.Mesh(q, w); me.castShadow = true; me.receiveShadow = w === m; g.add(me); }
   setStones(g, F.S, it.gems || [], it.melee === null ? null : it.melee || 'diamond');
-  D.extra?.(g, al); if (D.chain && !o.noChain) g.add(chainMesh(al, D.chain)); return g;
+  D.extra?.(g, al, it); if (D.chain && !o.noChain) g.add(chainMesh(al, D.chain)); return g;
 }
 const m2c = {}; export const m2 = al => m2c[al.key] ||= shineOf(al); function shineOf(al) { return new THREE.MeshStandardMaterial({ metalness: 1, roughness: .1, color: new THREE.Color(...al.c) }); }

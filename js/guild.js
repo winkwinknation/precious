@@ -1,18 +1,18 @@
 // The Guild of Goldsmiths: five ranks, a trial for each, and the pattern book.
 import { gain, XP } from './skills.js';
-import { S, DESIGNS, RANKS, GOOD, itemValue, noteBook, bookOf, onChange, changed } from './state.js';
+import { S, DESIGNS, RANKS, GOOD, itemValue, noteBook, bookOf, kindsOf, onChange, changed } from './state.js';
 import { judge, bestWorst, PRAISE } from './judge.js';
 import { crowns, toast } from './ui.js';
 import { sfx } from './audio.js';
 
 let G = null; export const bind = g => { G = g; onChange(watch); };
-export const bookN = () => Object.values(S.book).filter(q => q >= GOOD).length;
-const KN = { Ring: 'rings', Necklace: 'necklaces', Earrings: 'earrings', Brooch: 'brooches', Bracelet: 'bracelets', Hair: 'combs and hairpins', Tiara: 'tiaras', Crown: 'crowns', Tableware: 'things for the table', Keepsake: 'keepsakes', Regalia: 'regalia' }; export const kindName = k => KN[k] || k;
+export const bookN = () => Object.keys(DESIGNS).filter(d => (S.book[d] || 0) >= GOOD).length;
+const KN = { Weapon: 'weapons', Helm: 'helms', 'Body armour': 'body armour', Gauntlets: 'gauntlets', Greaves: 'greaves', Shield: 'shields', Ring: 'rings', Necklace: 'necklaces', Earrings: 'earrings', Brooch: 'brooches', Bracelet: 'bracelets', Hair: 'combs and hairpins', Tiara: 'tiaras', Crown: 'crowns', Tableware: 'things for the table', Keepsake: 'keepsakes', Regalia: 'regalia' }; export const kindName = k => KN[k] || k;
 const kind = it => DESIGNS[it.design].kind, praise = it => PRAISE[bestWorst(judge(it))[0]][0], fault = it => PRAISE[bestWorst(judge(it))[1]][1];
 
 // What each rank asks for. First the steps, in any order, and then a piece to show: piece (does this one count?), q (how well judged) and v (how dear).
 // S.tr counts what you have done since you were last raised, so that no rank can be half finished before you start on it.
-const tr = k => S.tr?.[k] || 0, step = (t, v, n, d) => ({ t, v: Math.min(v, n), n, d, ok: v >= n }), book = n => step('Patterns in your book', bookN(), n, `A pattern goes in when you make it well enough to be judged ${Math.round(GOOD * 100)}`), pages = n => step('Kinds of piece mastered', Object.keys(S.full).length, n, 'Every pattern on one page of your book, all judged 70 or better');
+const tr = k => S.tr?.[k] || 0, step = (t, v, n, d) => ({ t, v: Math.min(v, n), n, d, ok: v >= n }), book = n => step('Patterns in your book', bookN(), n, `A pattern goes in when you make it well enough to be judged ${Math.round(GOOD * 100)}`), pages = n => step('Kinds of piece mastered', kindsOf().filter(k => S.full[k]).length, n, 'Every pattern on one page of your book, all judged 70 or better');
 export const TRIAL = [null,
   { ask: 'a ring of your own making, judged 50 or better', q: .5, piece: it => kind(it) === 'Ring', steps: () => [],
     say: ['It is a ring. It goes all the way round. You would be surprised how often I cannot say that.', 'You are an apprentice of this Guild. It comes with a small discount, a great deal of advice, and a chair in the hall that wobbles. The chair is traditional.', 'You will want to know what comes next. Everybody does, and usually before they have sat down. It is a list. You will find it in your ledger, and I do not shorten it for anybody.'] },

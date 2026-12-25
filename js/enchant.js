@@ -2,7 +2,7 @@
 // Six elements stand in a ring. Neighbours help each other, opposites fight, and the ones in between leave each other alone. Every metal and every stone belongs to one of them (wear.js).
 // The table and its windows are in table.js, the work itself in craft_enchant.js.
 import { S, DESIGNS, GEMS, METALS, changed, extra } from './state.js';
-import { STAT, METALW, GEMW, SLOT, slotOf, mixOf, might, hooks, soft, say, partsOf } from './wear.js';
+import { STAT, METALW, GEMW, SLOT, slotOf, mixOf, might, hooks, soft, say, partsOf, doing } from './wear.js';
 import { clamp } from './core.js';
 import { EL, RINGOF, dist, PLANT, herbsFor, have, takeHerb, addHerb, reags, addReag, bloom } from './herbs.js';
 export { EL, RINGOF };
@@ -89,7 +89,7 @@ hooks.parts = (L, it) => {
 hooks.name = id => ENCH[id]?.n || '';
 // What it would do for this piece: [[bonus, before, after]], strongest change first
 export function preview(it, id, q = .8, r) {
-  const a = {}, b = {}, sum = (t, L) => { for (const p of L) t[p.b] = (t[p.b] || 0) + p.v; }, two = { ...it, en: [...(it.en || []), { id, q, r }] }; sum(a, hooks.parts(partsOf(it), it)); sum(b, hooks.parts(partsOf(two), two)); return Object.keys(b).map(k => [k, a[k] ? soft(k, a[k]) : 0, soft(k, b[k])]).filter(x => Math.abs(x[2] - x[1]) > .04).sort((x, y) => (y[2] - y[1]) / STAT[y[0]].cap - (x[2] - x[1]) / STAT[x[0]].cap);
+  const a = {}, b = {}, sum = (t, L) => { for (const p of L) t[p.b] = (t[p.b] || 0) + p.v; }, two = { ...it, en: [...(it.en || []), { id, q, r }] }; sum(a, doing(it)); sum(b, doing(two)); return Object.keys(b).map(k => [k, a[k] ? soft(k, a[k]) : 0, soft(k, b[k])]).filter(x => Math.abs(x[2] - x[1]) > .04).sort((x, y) => (y[2] - y[1]) / STAT[y[0]].cap - (x[2] - x[1]) / STAT[x[0]].cap);
 }
 // A piece with enchantments is worth more, too, but never more than a quarter.
 export const enWorth = it => it.en?.length ? 1 + Math.min(.25, it.en.reduce((a, e) => a + .05 * [0, 1, 1.3, 1.7][ENCH[e.id]?.t || 1] * (.4 + .6 * (e.q ?? .7)), 0) * (1 + .2 * sk('hum')) + .03 * weave(it).ch.length) : 1;

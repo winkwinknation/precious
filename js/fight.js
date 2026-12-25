@@ -8,10 +8,17 @@ let veil = null; const red = k => { if (!veil) { veil = el('div', 'hurt'); docum
 // m: the mine. o: what the game says about you, see armed() in nether.js
 export class Fighter {
   constructor(m, o) { this.m = m; this.o = o; this.max = Math.round(LIFE * (1 + m.K('w:life')) * (1 + .06 * m.K('hardy'))); this.hp = this.max; this.last = -99; this.safe = -9; this.next = 0; this.pain = 0; this.dash = null; this.near = 0; }
-  // What one full blow of the pick does to a beast. ch: with the chisel
-  power(ch) { return (this.o.power || 10) * (1 + this.m.K('w:edge')) * (1 + .05 * this.m.K('strike')) * (this.o.tooth ? 1.125 : 1) * (ch ? .35 : 1); }
+  // What you made for this (wear.js, fighting()), or nothing
+  get arm() { return this.o.arms || null; }
+  get W() { return this.o.arms?.w ? this.o.arms.W : null; }
+  // What one full blow of the weapon, or of the pick, does to a beast. ch: with the chisel
+  power(ch) { return (!ch && this.W ? this.o.arms.blow : this.o.power || 10) * (1 + this.m.K('w:edge')) * (1 + .05 * this.m.K('strike')) * (this.o.tooth ? 1.125 : 1) * (ch ? .35 : 1); }
   hurt(d, from, big = 1) {
     const m = this.m, t = m.t; if (this.out) return false; if (t < this.safe) { this.o.onDodge?.(); return false; } if (m.K('ghost') && Math.random() < .125) { sfx('swish'); toast('It goes straight past you.', 'good', 1800); return false; }
+    const A = this.arm; if (this.block && from) { const p = m.w.pos, dx = from.x - p.x, dz = from.z - p.z, l = Math.hypot(dx, dz) || 1, front = (-Math.sin(m.w.yaw) * dx - Math.cos(m.w.yaw) * dz) / l > .25, held = t - this.blockT; if (front) {
+      if (held < .32 * (1 + m.K('w:nerve'))) { const b = m.beasts?.L.find(q => q.p === from); this.safe = t + .4; this.bump = 1; m.kick = .5; sfx('shell'); sfx('ring2'); m.sparks.add?.(p.x + dx / l * .7, p.y + 1.25, p.z + dz / l * .7, 0, 1, 0, { life: .3, size: .03, c: [7, 5, 2.6] }); if (b && b.st !== 'dead') m.beasts.daze(b, 1); if (!this.told) { this.told = 1; toast('Right on the shield, at the right moment. It is seeing stars.', 'good', 4000); } return false; }
+      d *= 1 - A.block * (held > 3 ? .6 : 1); big *= .35; this.bump = .7; sfx('shell'); } }
+    if (A?.less) d *= 1 - A.less;
     d = Math.max(1, d * (1 - m.K('w:guard')) * (1 - .04 * m.K('tough')) * (this.o.plate ? .9 : 1) * (.88 + Math.random() * .24)); this.hp -= d; this.last = t; this.pain = 1; this.safe = t + .45; m.kick = Math.min(2, .6 + d / 22); sfx('hurt'); const p = m.w.pos; if (from) { const v = V3(p.x - from.x, 0, p.z - from.z); if (v.lengthSq() > 1e-4) { v.normalize().multiplyScalar(5.2 * big); m.w.vel.x += v.x; m.w.vel.z += v.z; } }
     if (this.hp <= 0) { if (this.o.second && !this.up2) { this.up2 = 1; this.hp = this.max * .35; this.safe = t + 2.5; sfx('quest'); toast('Something under your ribs beats twice, hard. You get up.', 'good', 5000); return true; } if (m.K('grit') && !this.up3 && Math.random() < .5) { this.up3 = 1; this.hp = 1 + this.max * .1; this.safe = t + 1.6; toast('Not yet.', 'good', 2600); return true; } this.hp = 0; this.out = 1; m.w.frozen = true; setTimeout(() => this.o.onDown?.(), 700); } return true;
   }
@@ -19,8 +26,8 @@ export class Fighter {
   salve() { const m = this.m, n = this.o.salves?.() || 0; if (this.out || m.t < (this.sat || 0)) return; if (this.hp > this.max - 4) { toast('You do not need it yet.', '', 1800); return; } if (!n) { sfx('tick'); toast('You have no salve left. Wren sells it at the head of the shaft.', 'bad', 3200); return; } this.o.useSalve(); this.sat = m.t + 1.2; this.mend = { t: 0, v: SALVE * (1 + m.K('w:mend')) * (1 + .1 * m.K('physic')) * (this.o.spoon ? 1.5 : 1) }; sfx('leaf'); sfx('good'); }
   // Called before you walk. Near a beast, the jump key takes you a quick step aside instead.
   before(dt) {
-    const m = this.m, w = m.w, t = m.t; if (input.hit.KeyQ) this.salve();
-    if (this.near && input.hit.Space && !w.frozen) { input.hit.Space = false; if (t >= this.next && w.ground) { const k = input.k; let f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0) + (input.ay || 0), s = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0) + (input.ax || 0); if (Math.hypot(f, s) < .2) { f = -1; s = 0; } const l = Math.hypot(f, s), a = Math.sin(w.yaw), c = Math.cos(w.yaw), v = (this.o.skates ? 9.4 : 7.6) * (1 + .05 * m.K('nimble')); this.dash = { x: (-a * f + c * s) / l * v, z: (-c * f - a * s) / l * v, t: .2 }; this.safe = Math.max(this.safe, t + .32); this.next = t + (this.o.skates ? .7 : .95) * (1 - .08 * m.K('nimble')); sfx('swish'); } }
+    const m = this.m, w = m.w, t = m.t, wt = this.arm?.wt || 0; if (input.hit.KeyQ) this.salve(); { const up = !!(this.arm?.block && input.k.KeyC && !w.frozen && !this.dash); if (up && !this.block) { this.blockT = t; sfx('swish'); } this.block = up; m.held = up ? .5 : 1; }
+    if (this.near && input.hit.Space && !w.frozen) { input.hit.Space = false; if (t >= this.next && w.ground) { const k = input.k; let f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0) + (input.ay || 0), s = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0) + (input.ax || 0); if (Math.hypot(f, s) < .2) { f = -1; s = 0; } const l = Math.hypot(f, s), a = Math.sin(w.yaw), c = Math.cos(w.yaw), v = (this.o.skates ? 9.4 : 7.6) * (1 + .05 * m.K('nimble')) * (1 - Math.min(.25, .02 * wt)); /* everything that you are wearing comes along */ this.dash = { x: (-a * f + c * s) / l * v, z: (-c * f - a * s) / l * v, t: .2 }; this.safe = Math.max(this.safe, t + .32); this.next = t + (this.o.skates ? .7 : .95) * (1 - .08 * m.K('nimble')) * (1 + .045 * wt); sfx('swish'); } }
     if (this.dash) { w.vel.x = this.dash.x; w.vel.z = this.dash.z; if ((this.dash.t -= dt) <= 0) this.dash = null; }
   }
   update(dt) {

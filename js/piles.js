@@ -3,7 +3,7 @@ import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, noise3, quality } from '.
 import { METALS, MK, alloy } from './metal.js';
 import { GEMS, meleeMaterial, meleeGeometry, gemMaterial, gemGeometry, setPlanes, polyhedron, roughPlanes, stoneMesh, cutFaces } from './gems.js';
 import { DESIGNS, itemGroup } from './designs.js';
-import { mat } from './tex.js';
+import { mat } from './tex.js'; import { isArms, armsSlot } from './arms.js';
 import { sfx } from './audio.js';
 
 const O = new THREE.Object3D(), C = new THREE.Color();
@@ -97,6 +97,7 @@ export class StoneSet {
   set(cut, rough, cs, rs) { for (const k in this.m) this.m[k].count = 0; const put = (L, slot, ro) => L.forEach((s, i) => { const p = slot(i); if (!p) return; const I = this.kit(s.gem, ro); if (I.count >= 420) return; const z = (ro ? .0105 : .0098) * Math.cbrt(Math.max(.5, s.ct)) * (p.k || 1); O.position.set(p.x, p.y + z * (ro ? .55 : .5), p.z); O.rotation.set(ro ? s.seed % 7 : (noise3(i, 1, 1)) * .25, s.seed % 6, ro ? s.seed % 5 : noise3(i, 3, 1) * .25); O.scale.setScalar(z); O.updateMatrix(); I.setMatrixAt(I.count++, O.matrix); }); put(cut, cs, 0); put(rough, rs, 1); O.scale.setScalar(1); for (const k in this.m) this.m[k].instanceMatrix.needsUpdate = true; }
 }
 export const PSC = { Ring: .0165, Necklace: .024, Earrings: .019, Brooch: .02, Bracelet: .021, Tiara: .029, Crown: .033, Hair: .019, Keepsake: .02, Tableware: .02, Regalia: .026 };
+let oakM = null; const woodM = () => oakM ||= mat('oak', { vc: false, rep: [1, 1], color: 0xa07a52 });
 let vel = null; export const velvet = (c = 0x2a1020) => mat('velvet', { vc: false, rep: [3, 1], color: c });
 // how tall the things that are not worn stand on a shelf, in metres
 const TALL = { thimble: .07, bell: .13, queen: .14, bowl: .075, candlestick: .15, goblet: .145, perfume: .125, casket: .11, apple: .11, nightingale: .1, sceptre: .21, orb: .16, spoon: .15, cufflinks: .05, buckle: .11, mirror: .17, watch: .12, dagger: .2, hairpin: .13, comb: .11 }, BOX = {};
@@ -105,6 +106,9 @@ const boxOf = (id, p) => BOX[id] ||= (() => { p.updateMatrixWorld(true); return 
 export function standFor(it, o = {}) {
   const D = DESIGNS[it.design], g = new THREE.Group(), p = itemGroup(it, { noChain: true }), B = boxOf(it.design, p), H = B.max.y - B.min.y, k = (TALL[it.design] ? TALL[it.design] / H : PSC[D.kind]) * (o.k || 1), v = velvet(o.c), up = D.axis === 'y'; p.scale.setScalar(k);
   const add = (geo, m, x, y, z, rx = 0) => { const e = new THREE.Mesh(geo, m); e.position.set(x, y, z); e.rotation.x = rx; e.castShadow = e.receiveShadow = true; g.add(e); return e; };
+  if (isArms(it.design)) { // as large as life, eight units to a metre. A weapon hangs by its guard from two pegs, a shield leans, and the rest stands on a block
+    const s = 1 / 8, a = armsSlot(it.design), o2 = woodM(); p.scale.setScalar(s); if (a === 'weapon') { p.rotation.z = PI / 2; p.position.set((B.max.y + B.min.y) / 2 * s, .11, -B.min.z * s * .2 + .02); for (const q of [-1, 1]) { const w = Math.min(.3, H * s * .3); add(new THREE.CylinderGeometry(.009, .012, .1, 10), o2, q * w, .05, 0); add(new THREE.BoxGeometry(.05, .014, .09), o2, q * w, .007, 0); } g.userData.long = H * s; }
+    else if (a === 'shield') { p.rotation.x = -.2; p.position.set(0, -B.min.y * s * .98, .02); } else { const w = Math.max(.05, Math.min(.14, (B.max.x - B.min.x) * s * .3)); add(new THREE.CylinderGeometry(w, w * 1.1, .03, 24), o2, 0, .015, 0); add(new THREE.CylinderGeometry(w * .3, w * .34, H * s * .6, 14), o2, 0, H * s * .3, 0); p.position.y = .03 - B.min.y * s; p.rotation.y = .2; } p.traverse(e => { if (e.isMesh) e.castShadow = e.receiveShadow = true; }); g.add(p); return g; }
   if (D.kind === 'Ring' || D.kind === 'Bracelet') { const h = D.R * k; add(new THREE.CylinderGeometry(h * .62, h * .8, .02, 20), v, 0, .01, 0); add(new THREE.CylinderGeometry(h * .34, h * .5, h * 1.1, 16), v, 0, h * .55, 0); p.position.y = h * 1.08 + .012; p.rotation.set(-.28, .45, 0); }
   else if (D.stand === 'neck') { const q = k * .82; p.scale.setScalar(q); add(new THREE.LatheGeometry([[0, -5], [3.7, -5], [3.75, -4.6], [3.3, -3.2], [2.75, -1.6], [2.5, -.2], [2.35, 1.6], [2.1, 2.3], [1.4, 2.65], [0, 2.7]].map(a => new THREE.Vector2(a[0] * q, a[1] * q)), 40), v, 0, 5 * q, 0); p.position.y = 5 * q; }
   else if (D.kind === 'Crown' || D.kind === 'Tiara') { const h = D.R * k, y = .07 + Math.max(0, -B.min.y - .6) * k; add(new THREE.CylinderGeometry(h * .84, h * 1.02, y, 32), v, 0, y / 2, 0); p.position.y = .07 - B.min.y * k; }

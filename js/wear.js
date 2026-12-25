@@ -5,6 +5,7 @@ import { S, DESIGNS, GEMS, METALS, MK, alloy, onChange, hardOf, changed } from '
 import { meleeSlots } from './designs.js';
 import { clamp } from './core.js';
 import { bonus, sk } from './skills.js';
+import { ARMS, isArms, armsSlot, blowOf, plateOf, weightOf, lessHurt } from './arms.js';
 
 // ---------- the bonuses ----------
 // u: what one plain piece of strength 1 gives, in hundredths. cap: the ceiling. w: where it counts. t: in words
@@ -96,20 +97,25 @@ export const gemStat = g => GEMW[g]?.[0], gemPow = g => TF[Math.min(7, hardOf(g)
 export const SLOT = {
   head: { n: 'Head', w: 1.15, m: 45, d: 'A crown, a tiara, a circlet, a comb or a hairpin' }, ears: { n: 'Ears', w: .65, m: 8, d: 'A pair of earrings' }, neck: { n: 'Neck', w: 1, m: 15, d: 'A necklace' }, pin: { n: 'Coat', w: .75, m: 17, d: 'A brooch' },
   wrist: { n: 'Wrist', w: .85, m: 26, d: 'A bracelet, or cufflinks' }, ring: { n: 'Left hand', w: .6, m: 8, d: 'A ring' }, ring2: { n: 'Right hand', w: .6, m: 8, d: 'A ring' }, belt: { n: 'Belt', w: .8, m: 36, d: 'A buckle, a watch, a dagger, a mirror, a scent flask or a thimble' },
+  weapon: { n: 'In your hand', w: .45, m: 190, arms: 1, d: 'A blade, an axe, a spear, or something heavier' }, shield: { n: 'On your arm', w: .4, m: 190, arms: 1, d: 'A shield. It does not go with anything that needs both hands' }, body: { n: 'Body', w: .55, m: 400, arms: 1, d: 'A coat of plates, a cuirass or a harness' }, hands: { n: 'Hands', w: .3, m: 140, arms: 1, d: 'Mittens or gauntlets' }, feet: { n: 'Legs', w: .3, m: 230, arms: 1, d: 'Greaves, with or without shoes' },
 };
+export const ASLOTS = ['weapon', 'shield', 'head', 'body', 'hands', 'feet']; const HELM = { w: .8, m: 220 };
 const KINDW = { Ring: 'ring', Necklace: 'neck', Earrings: 'ears', Bracelet: 'wrist', Brooch: 'pin', Hair: 'head', Tiara: 'head', Crown: 'head' }, ODD = { buckle: 'belt', watch: 'belt', mirror: 'belt', perfume: 'belt', thimble: 'belt', dagger: 'belt', cufflinks: 'wrist' };
-export const slotOf = d => ODD[d] || KINDW[DESIGNS[d].kind] || '', fitsIn = (d, s) => slotOf(d) === (s === 'ring2' ? 'ring' : s);
+export const slotOf = d => ODD[d] || (isArms(d) ? armsSlot(d) : KINDW[DESIGNS[d].kind]) || '', fitsIn = (d, s) => slotOf(d) === (s === 'ring2' ? 'ring' : s);
 
 // ---------- how strong a piece is ----------
 const QF = q => .35 + .85 * Math.pow(clamp(q), 1.5), POW = 1.05;
-export const might = it => { const s = SLOT[slotOf(it.design)], D = DESIGNS[it.design]; return s ? POW * s.w * clamp(Math.pow(D.mass / s.m, .3), .65, 1.3) * QF(it.q) * (1 + .05 * Math.log2(Math.max(1, D.base / 40))) : 0; };
+export const might = it => { const a = slotOf(it.design), D = DESIGNS[it.design], s = a === 'head' && D.arms ? HELM : SLOT[a]; return s ? POW * s.w * clamp(Math.pow(D.mass / s.m, .3), .65, 1.3) * QF(it.q) * (1 + .05 * Math.log2(Math.max(1, D.base / 40))) : 0; };
 export const mixOf = it => { const f = it.comp, t = MK.reduce((a, k) => a + (f[k] || 0), 0) || 1; return MK.filter(k => (f[k] || 0) / t >= .08).map(k => [k, f[k] / t]); };
 const gemF = g => clamp(Math.pow((g.ct || 1) / 1.6, .33), .6, 1.6) * (.5 + .6 * clamp(g.quality ?? g.q ?? .7)) * (.75 + .3 * (g.clarity ?? .8)) * (g.cr || g.sh ? .8 : 1); // a large, clear, well cut stone does more
 // Every separate thing that a piece does: [{ m or g: what does it, b: which bonus, v: how strong, e: its element }]
+// Arms only do things for you underground. Whatever a metal or a stone in them would otherwise do at a counter or a bench turns into what its element does in a fight.
+const ELF = { ember: 'edge', tide: 'mend', dawn: 'life', root: 'guard', storm: 'nerve', moon: 'loot' }, DOWN = ['mine', 'fight', 'all'], down = p => !STAT[p.b] || DOWN.includes(STAT[p.b].w) ? p : { ...p, b: ELF[p.e] || 'guard' };
 export function partsOf(it) {
-  if (!slotOf(it.design)) return []; const M = might(it), mix = mixOf(it), k = mix.reduce((a, [m, f]) => a + METALW[m].k * f, 0), out = [];
+  if (!slotOf(it.design)) return []; const arms = isArms(it.design), M = might(it), mix = mixOf(it), T = arms && it.trim ? mixOf({ comp: it.trim }) : null, k0 = L => L.reduce((a, [m, f]) => a + METALW[m].k * f, 0), k = T ? .7 * k0(mix) + .3 * k0(T) : k0(mix), out = [];
+  if (T) for (const [m, f] of T) out.push({ m, trim: 1, b: METALW[m].b, v: M * .55 * METALW[m].s * Math.pow(f, .8) * (1 + .15 * sk('mount')), e: METALW[m].e });
   for (const [m, f] of mix) out.push({ m, b: METALW[m].b, v: M * .8 * METALW[m].s * Math.pow(f, .8), e: METALW[m].e });
-  const by = {}; for (const g of it.gems || []) if (GEMW[g.gem]) (by[g.gem] ||= []).push(g); const n = Object.keys(by).length; for (const g in by) { const L = by[g]; out.push({ g, n: L.length, b: GEMW[g][0], v: M * k * gemPow(g) * L.reduce((a, q) => a + gemF(q), 0) / L.length * Math.pow(L.length, .2) * Math.pow(n, -.35), e: GEMW[g][1] }); }
+  const by = {}; for (const g of it.gems || []) if (GEMW[g.gem]) (by[g.gem] ||= []).push(g); const n = Object.keys(by).length; for (const g in by) { const L = by[g]; out.push({ g, n: L.length, b: GEMW[g][0], v: M * k * (arms ? 1 + .1 * sk('sock') : 1) * gemPow(g) * L.reduce((a, q) => a + gemF(q), 0) / L.length * Math.pow(L.length, .2) * Math.pow(n, -.35), e: GEMW[g][1] }); }
   const ns = it.melee && GEMW[it.melee] && !(it.skip || []).includes('melee') ? meleeSlots(it.design) : 0; if (ns) out.push({ g: it.melee, small: 1, b: GEMW[it.melee][0], v: M * k * gemPow(it.melee) * .2 * Math.sqrt(Math.min(1, ns / 12)), e: GEMW[it.melee][1] });
   if (it.inl && GEMW[it.inl]) out.push({ g: it.inl, dust: 1, b: GEMW[it.inl][0], v: M * k * gemPow(it.inl) * .14, e: GEMW[it.inl][1] }); return out;
 }
@@ -117,7 +123,7 @@ export function partsOf(it) {
 // The first piece counts for most: the curve starts steeply and flattens out below the ceiling. up() turns "so much stronger" into what goes in at the bottom.
 const BEND = .78; export const up = k => Math.pow(k, 1 / BEND); export const soft = (b, x) => { const s = STAT[b]; return s.cap * (1 - Math.exp(-Math.pow(x * s.u / s.cap, BEND))); };
 export const hooks = { parts: L => L, more: () => null, name: () => '', city: () => [], from: () => [] }; // enchantments change what a piece does (enchant.js)
-export const doing = it => hooks.parts(partsOf(it), it);
+export const doing = it => { const L = hooks.parts(partsOf(it), it); return isArms(it.design) ? L.map(down) : L; };
 export const alone = it => { const T = {}; for (const p of doing(it)) T[p.b] = (T[p.b] || 0) + p.v; return Object.entries(T).map(([b, x]) => [b, soft(b, x)]).filter(q => q[1] >= .05).sort((a, b) => b[1] / STAT[b[0]].cap - a[1] / STAT[a[0]].cap); };
 export const say = (b, v) => STAT[b].t(pc(v)), pct = pc;
 
@@ -126,7 +132,7 @@ export const worn = () => S.worn ||= {}, onYou = it => Object.keys(SLOT).find(s 
 export const settled = q => S.day > q.d || q.it?.en && sk('attune'); // a new piece works at half strength until you have slept with it on, so there is no point in changing for every job
 export function suites() { // matching sets: three or more of one metal, or three or more with the same stone
   const M = {}, G = {}; for (const s in worn()) { const it = S.worn[s]?.it; if (!it) continue; const [m, f] = mixOf(it).sort((a, b) => b[1] - a[1])[0] || []; if (f >= .5) M[m] = (M[m] || 0) + 1; for (const g of new Set((it.gems || []).map(q => q.gem))) G[g] = (G[g] || 0) + 1; }
-  return { M, G, km: m => 1 + .08 * Math.max(0, (M[m] || 0) - 2), kg: g => 1 + .06 * Math.max(0, (G[g] || 0) - 2) };
+  return { M, G, km: m => 1 + .08 * Math.min(6, Math.max(0, (M[m] || 0) - 2)), kg: g => 1 + .06 * Math.min(6, Math.max(0, (G[g] || 0) - 2)) };
 }
 let memo = null, at = 0; onChange(() => { memo = null; });
 export function sums() { // everything together, before the hour of the day: { bonus: hundredths }
@@ -140,9 +146,21 @@ bonus.of = b => get(b);
 export const fightLine = () => Object.keys(STAT).filter(b => STAT[b].w === 'fight' && get(b) > .004).map(b => say(b, get(b) * 100).replace(/^You /, 'you ').replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())).join('; ');
 
 export function put(it, s) { // from your shelves on to you. Returns what was there before
-  const i = S.items.indexOf(it); if (i < 0 || !fitsIn(it.design, s)) return null; const was = worn()[s]?.it || null; S.items.splice(i, 1); if (was) S.items.push(was); S.worn[s] = { it, d: S.day }; S.seen.worn = 1; changed('wear'); changed('stock'); return was;
+  const i = S.items.indexOf(it); if (i < 0 || !fitsIn(it.design, s)) return null; const was = worn()[s]?.it || null; S.items.splice(i, 1); if (was) S.items.push(was); if (s === 'weapon' && ARMS[it.design]?.w?.two) off('shield'); if (s === 'shield' && ARMS[worn().weapon?.it?.design]?.w?.two) off('weapon'); S.worn[s] = { it, d: S.day }; S.seen.worn = 1; changed('wear'); changed('stock'); return was;
 }
 export function off(s) { const q = worn()[s]; if (!q?.it) return null; S.items.push(q.it); delete S.worn[s]; changed('wear'); changed('stock'); return q.it; }
+// ---------- arms: what they are worth in a fight ----------
+const on = s => { const q = worn()[s]?.it; return q && isArms(q.design) ? q : null; };
+// How hard you hit, how much less you are hurt, and how much of it all you have to carry. half: a piece that you put on today
+export function fighting() {
+  const w = on('weapon'), sh = on('shield'), L = ASLOTS.slice(1).map(on).filter(Boolean), W = w ? ARMS[w.design].w : null, own = i => i.by ? 0 : 1, plate = L.reduce((a, i) => a + plateOf(i) * (1 + .05 * sk('pad') * own(i)), 0), wt = [w, ...L].filter(Boolean).reduce((a, i) => a + weightOf(i), 0) * (1 - .12 * sk('light'));
+  return { w, W, blow: w ? blowOf(w) * (1 + .04 * sk('hone') * own(w)) : 0, plate, less: lessHurt(plate), wt, block: sh ? ARMS[sh.design].block || .5 : 0, sh, body: on('body') };
+}
+// The same in words, for one piece: [[what, how much], ...]
+export function armsLines(it) {
+  const D = ARMS[it.design]; if (!D) return []; const L = [], n = v => Math.round(v * 10) / 10; if (D.w) { L.push(['Hits for', String(n(blowOf(it)))], ['Swings', D.w.spd > 1.15 ? 'Fast' : D.w.spd > .92 ? 'As fast as a pick' : D.w.spd > .75 ? 'Slowly' : 'Very slowly']); if (D.w.shell > 1.05) L.push(['Against shells', `${Math.round((D.w.shell - 1) * 100)}% harder`]); else if (D.w.shell < .95) L.push(['Against shells', `${Math.round((1 - D.w.shell) * 100)}% weaker`]); if (D.w.reach > 2.6) L.push(['Reach', 'Long']); if (D.w.stun > 1.1) L.push(['Stuns', D.w.stun > 1.5 ? 'Very easily' : 'Easily']); if (D.w.two) L.push(['Needs', 'Both hands']); }
+  if (D.ap) L.push(['Armour', `${n(plateOf(it))}, or ${Math.round(lessHurt(plateOf(it)) * 100)}% less harm by itself`]); if (D.block) L.push(['Held up', `Stops ${Math.round(D.block * 100)}% of a blow`]); if (D.wt) { const w = weightOf(it); L.push(['Weight', w < .9 ? 'Light' : w < 1.7 ? 'You can feel it' : w < 2.8 ? 'Heavy' : 'Very heavy']); } return L;
+}
 export const free = d => { const s = slotOf(d); return s === 'ring' ? !worn().ring?.it ? 'ring' : !worn().ring2?.it ? 'ring2' : 'ring' : s; };
 export const madeOf = p => p.x ? hooks.name(p.x) : p.m ? METALS[p.m].name : (p.small ? 'Small ' : p.dust ? 'Crushed ' : '') + (p.small || p.dust ? GEMS[p.g].name.toLowerCase() : GEMS[p.g].name);
 export { alloy };
