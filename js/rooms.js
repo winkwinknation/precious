@@ -8,4 +8,4 @@ import { CLOCKROOM } from './clockroom.js';
 import { TOWER } from './towerroom.js';
 
 export const ROOMS = { smithy: SMITHY, engine: ENGINE, tavern: TAVERN, library: LIBRARY, museum: MUSEUM, theatre: THEATRE, council: COUNCIL, clocks: CLOCKROOM, tower: TOWER };
-Object.assign(TAVERN, { door: [20, 64, PI] }); Object.assign(LIBRARY, { door: [20.2, 42.4, PI] }); Object.assign(MUSEUM, { door: [10.4, -105, PI / 2] }); Object.assign(THEATRE, { door: [-10.4, -105.4, -PI / 2] }); Object.assign(COUNCIL, { door: [0, -168, PI] }); Object.assign(CLOCKROOM, { door: [-10.6, -82.8, -PI / 2] }); Object.assign(TOWER, { door: [0, -75.6, PI] });
+Object.assign(TAVERN, { door: [21.07, 64, PI] }); Object.assign(LIBRARY, { door: [20.2, 42.4, PI] }); Object.assign(MUSEUM, { door: [10.4, -105, PI / 2] }); Object.assign(THEATRE, { door: [-10.4, -105.4, -PI / 2] }); Object.assign(COUNCIL, { door: [0, -168, PI] }); Object.assign(CLOCKROOM, { door: [-10.6, -82.8, -PI / 2] }); Object.assign(TOWER, { door: [0, -75.6, PI] });
