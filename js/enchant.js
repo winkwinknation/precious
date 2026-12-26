@@ -7,6 +7,7 @@ import { clamp } from './core.js';
 import { EL, RINGOF, dist, PLANT, herbsFor, have, takeHerb, addHerb, reags, addReag, bloom } from './herbs.js';
 export { EL, RINGOF };
 import { sk } from './skills.js';
+import { egWhat } from './engraving.js';
 
 // ---------- the enchantments ----------
 // e: element (two of them: a paradox, which fights with nothing). t: how deep it goes, 1 to 3. r: the two dusts that it was found with; without one, it is in the thin book that comes with the table.
@@ -142,7 +143,7 @@ export const gemsOf = (e, all) => { const L = Object.keys(GEMW).filter(g => GEMW
 export const wrecked = it => { const m = DESIGNS[it.design].mass * .85, t = Object.values(it.comp).reduce((a, b) => a + b, 0) || 1, comp = {}; for (const k in it.comp) if (it.comp[k] > 0) comp[k] = it.comp[k] / t; return { gems: it.gems || [], bar: { comp, mass: Math.round(m * 10) / 10, q: Math.round(Math.max(.3, (it.sc?.ingot ?? .7) * .9) * 100) / 100 } }; };
 
 // ---------- what all this adds to prices and orders (state.js) ----------
-Object.assign(extra, { worth: enWorth, bloom, order: (r, d) => S.own.table && slotOf(d) && r() < .16 ? RINGOF[Math.floor(r() * 6)] : null, fits: (o, it) => !o.en || !!it.en?.some(e => elOf(ENCH[e.id]).includes(o.en)), asks: o => o.en ? `, and something of ${EL[o.en].n.toLowerCase()} in it` : '' });
+Object.assign(extra, { worth: enWorth, bloom, order: (r, d) => S.own.table && slotOf(d) && r() < .16 ? RINGOF[Math.floor(r() * 6)] : null, fits: (o, it) => !o.en || !!it.en?.some(e => elOf(ENCH[e.id]).includes(o.en)), asks: o => (o.en ? `, and something of ${EL[o.en].n.toLowerCase()} in it` : '') + (o.eg ? `, engraved with ${egWhat(o.eg)}` : '') });
 
 // ---------- the signs ----------
 // Each element has a mark. A sign is made of the two marks that it was found with, so anybody who can read the marks can read the sign.

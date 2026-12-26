@@ -177,10 +177,10 @@ export class Molten {
   sync() {
     if (!this.cells) this.links(); const { h, fl, eta, T, mob, dr, pos, nor, mf, cells, nb } = this, ix = .5 / this.dx, iz = .5 / this.dz;
     for (let c = 0; c < cells.length; c++) { const n = cells[c], k = n * 4; pos[n * 3 + 1] = fl[n] + h[n] + eta[n]; mf[k] = T[n]; mf[k + 1] = 1 - mob[n]; mf[k + 2] = dr[n]; mf[k + 3] = h[n]; }
-    // Where liquid meets a sloping wall its surface runs on, flat, two cells into the wall, which hides the edge. Otherwise the edge climbs the wall in steps.
+    // Where liquid meets a sloping wall its surface runs on, flat, a few cells into the wall (run), which hides the edge. Otherwise the edge climbs the wall in steps.
     const sh = this.sh ||= new Uint8Array(this.N), sl = Math.tan(this.tilt); sh.fill(0);
-    for (let r = 1; r < 3; r++) for (let c = 0; c < cells.length; c++) {
-      const n = cells[c]; if (h[n] >= .02 || sh[n]) continue; let b = -1, y = -9; for (let k = 0; k < 4; k++) { const q = nb[n * 4 + k]; if (q === n || (r === 1 ? h[q] < .02 || mob[q] < .5 : sh[q] !== 1)) continue; const v = pos[q * 3 + 1] + (pos[n * 3] - pos[q * 3]) * sl; if (v > y) { y = v; b = q; } }
+    for (let r = 1; r <= (this.run || 2); r++) for (let c = 0; c < cells.length; c++) {
+      const n = cells[c]; if (h[n] >= .02 || sh[n]) continue; let b = -1, y = -9; for (let k = 0; k < 4; k++) { const q = nb[n * 4 + k]; if (q === n || (r === 1 ? h[q] < .02 || mob[q] < .5 : sh[q] !== r - 1)) continue; const v = pos[q * 3 + 1] + (pos[n * 3] - pos[q * 3]) * sl; if (v > y) { y = v; b = q; } }
       if (b < 0 || fl[n] < y - .004) continue; sh[n] = r; pos[n * 3 + 1] = y; const k = n * 4, j = b * 4; mf[k] = mf[j]; mf[k + 1] = mf[j + 1]; mf[k + 2] = mf[j + 2]; mf[k + 3] = .05;
     }
     for (let c = 0; c < cells.length; c++) { const n = cells[c], k = n * 4, x = -(pos[nb[k + 1] * 3 + 1] - pos[nb[k] * 3 + 1]) * ix, z = -(pos[nb[k + 3] * 3 + 1] - pos[nb[k + 2] * 3 + 1]) * iz, l = 1 / Math.sqrt(x * x + 1 + z * z); nor[n * 3] = x * l; nor[n * 3 + 1] = l; nor[n * 3 + 2] = z * l; }

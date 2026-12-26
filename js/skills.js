@@ -31,6 +31,7 @@ export function opened() { const L = shown(), had = S.skd.br; if (!had) { S.skd.
 // act: something you set off yourself. or: you can only have one of the two. cap: the end of the branch. with: shared with the next branch.
 export const SKILL = {
   // ---------- mining ----------
+  seam: { b: 'mine', c: 0, r: 0, m: 2, i: 'lens', n: 'Knows the rock', d: r => `Point at a seam of ore and you see what is in it${r > 1 ? ', from ten metres away' : ', when you are close enough to dig it'}.` },
   vein: { b: 'mine', c: 0, r: 1, m: 3, i: 'hill', n: 'Heavy seams', d: r => `Every lump of ore you dig is ${5 * r}% heavier.` },
   eye: { b: 'mine', c: 0, r: 2, m: 3, i: 'eye', n: 'A good eye', d: r => `${4 * r}% more gems in the rock.` },
   rhythm: { b: 'mine', c: 1, r: 0, m: 2, p: ['vein'], i: 'pulse', n: 'Steady rhythm', d: r => `Every swing in a row is a little quicker than the last, up to ${10 * r}%.` },
@@ -236,6 +237,7 @@ export const SKILL = {
   both20: { b: 'arms', with: 'gear', k: 2, i: 'hammer', n: 'The steam hammer', d: () => 'As long as there is coal in the boiler, your blows at the anvil are 15% stronger.' },
   both21: { b: 'gear', with: 'green', k: 2, i: 'valve', n: 'Warm pipes', d: () => 'As long as there is coal in the boiler, everything in your garden grows 10% faster.' },
   // ---------- clockwork (clockwork.js, craft_clock.js, craft_brass.js), and the animals (pets.js) ----------
+  kgrave: { b: 'tick', c: 0, r: 0, m: 3, i: 'pen', n: 'A quiet hand', d: r => `When you engrave, you can be ${10 * r}% further off the line. When you colour hands over the lamp, there is ${10 * r}% more time to stop at the right colour.` },
   kmark: { b: 'tick', c: 0, r: 1, m: 3, i: 'cog', n: 'Count the teeth', d: r => `When you cut a wheel, you have ${10 * r}% more room to stop it in the right place.` },
   kzinc: { b: 'tick', c: 0, r: 2, m: 2, i: 'pour', n: 'A steady stir', d: r => `Brass takes ${15 * r}% less calamine, and the right speed for stirring is easier to keep.` },
   kturn: { b: 'tick', c: 1, r: 0, m: 3, p: ['kmark'], i: 'file', n: 'Thin shavings', d: r => `When you turn an arbor, you have ${10 * r}% more room on both sides of the line.` },
