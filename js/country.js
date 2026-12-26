@@ -59,7 +59,12 @@ export class Country {
   floor(x, z) { return this.def.floor ? this.def.floor(x, z) : this.H(x, z); }
   terrain() {
     const D = this.def, n = Math.round(D.seg * (this.lo ? .62 : 1)), W = D.size, C = n + 1, P = new Float32Array(C * C * 3), A = new Float32Array(C * C * 4), I = []; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const k = j * C + i, e = v => { const q = v / n * 2 - 1; return Math.sign(q) * lerp(Math.abs(q), q * q, .35) * W / 2; }, x = e(i), z = e(j), y = D.H(x, z); P.set([x, y, z], k * 3); A.set(D.P(x, z, y), k * 4); if (i < n && j < n) (i + j) % 2 ? I.push(k, k + C, k + 1, k + 1, k + C, k + C + 1) : I.push(k, k + C, k + C + 1, k, k + C + 1, k + 1); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aP', new THREE.BufferAttribute(A, 4)); g.setIndex(I); g.computeVertexNormals(); const m = this.landM = new THREE.Mesh(g, groundMat(D.ground || {})); m.receiveShadow = true; this.scene.add(m);
+    this.gM = { P, C, n, W }; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aP', new THREE.BufferAttribute(A, 4)); g.setIndex(I); g.computeVertexNormals(); const m = this.landM = new THREE.Mesh(g, groundMat(D.ground || {})); m.receiveShadow = true; this.scene.add(m);
+  }
+  // How high the ground is as you see it: its pieces are flat and up to 2 m wide, so it can lie a little above or below H
+  top(x, z) {
+    const { P, C, n, W } = this.gM, e = v => { const u = Math.min(1, Math.abs(v) / (W / 2)), q = (Math.sqrt(.4225 + 1.4 * u) - .65) / .7; return clamp((Math.sign(v) * q + 1) / 2 * n, 0, n - .001); }, i = Math.floor(e(x)), j = Math.floor(e(z)), k = (j * C + i) * 3, X0 = P[k], Z0 = P[k + 2], u = clamp((x - X0) / (P[k + 3] - X0)), v = clamp((z - Z0) / (P[k + C * 3 + 2] - Z0)), a = P[k + 1], b = P[k + 4], c = P[k + C * 3 + 1], d = P[k + C * 3 + 4];
+    return (i + j) % 2 ? u + v < 1 ? a + (b - a) * u + (c - a) * v : d + (c - d) * (1 - u) + (b - d) * (1 - v) : v > u ? a + (c - a) * v + (d - c) * u : a + (b - a) * u + (d - b) * v;
   }
   pond(w) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w.w || this.def.size, w.d || this.def.size, 1, 1).rotateX(-PI / 2), waterMat(w)); m.position.set(w.x || 0, w.y, w.z || 0); m.receiveShadow = true; m.renderOrder = 2; this.scene.add(m); this.water = m; }
   // ---------- trees ----------
