@@ -16,6 +16,7 @@ export const BRANCH = {
   cellar: { n: 'The cellar', s: 'The hammer, the brass mill and the assembler', c: '#c79a86', i: 'anvil' },
   tick: { n: 'Clockwork', s: 'Clocks, brass, and the animals you build', c: '#d9b45a', i: 'watch' },
   sell: { n: 'Stall and shop', s: 'Customers, prices and Pip', c: '#63c2a6', i: 'shop' },
+  crew: { n: 'Your staff', s: 'Finding good people, and keeping them', c: '#7fb7c9', i: 'who' },
   sale: { n: 'Auctions', s: 'Buying low, and being bid for', c: '#e8688a', i: 'gavel' },
   folk: { n: 'People', s: 'Renown, friends and orders', c: '#8fb4ff', i: 'heart' },
   green: { n: 'Gardening', s: 'What grows, and what comes of it', c: '#9ccf62', i: 'leaf' },
@@ -26,7 +27,7 @@ export const BRANCH = {
 export const ORDER = Object.keys(BRANCH), GATE = [0, 3, 7, 12, 17, 22], LINK = 8; // points that a branch needs before each column opens, and what a shared skill needs from both sides
 const one = ['', 'One', 'Two', 'Three'];
 // A branch shows once you have begun with that kind of work, and stays for good once there are points in it.
-const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, arms: () => S.own.smithy, gear: () => S.own.engine, cellar: () => S.own.cellar, tick: () => S.own.clocks, wild: () => S.fo?.hi, wood: () => S.own.wood };
+const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, arms: () => S.own.smithy, gear: () => S.own.engine, cellar: () => S.own.cellar, tick: () => S.own.clocks, wild: () => S.fo?.hi, wood: () => S.own.wood, crew: () => S.crew?.on };
 const noShed = () => !S.own.shed, noWood = () => !S.own.wood, noForest = () => !S.fo?.hi;
 const noClock = () => !S.own.clocks; // for skills that are of no use before you have a place at the clock workshop
 export const shown = () => ORDER.filter(b => !HAS[b] || HAS[b]() || spent(b) > 0);
@@ -131,6 +132,22 @@ export const SKILL = {
   pile: { b: 'sell', c: 4, r: 2, k: 2, or: 'coach', p: ['turn', 'feet'], i: 'pile', n: 'Pile it high', d: () => 'Customers come 40% sooner, to you and to Pip. They pay 3% less.' },
   maker: { b: 'sell', c: 4, r: 3, m: 2, p: ['feet', 'turn'], i: 'pen', n: 'Remember the name', d: r => `Everything you sell in person earns ${15 * r}% more renown.` },
   evening: { b: 'sell', c: 5, r: 2, k: 3, cap: 1, act: 1, p: ['coach', 'pile', 'maker'], i: 'lamp', n: 'Open evening', d: () => 'Once a week, light the lamps after closing time. Eight customers come, one straight after another, and each of them pays 8% more.', how: 'At your stall or shop, after it has closed.' },
+  // ---------- your staff (staff.js) ----------
+  clearn: { b: 'crew', c: 0, r: 0, m: 3, i: 'book', n: 'Show them twice', d: r => `Everybody who works for you learns ${12 * r}% faster.` },
+  cmood: { b: 'crew', c: 0, r: 1, m: 2, i: 'heart', n: 'A good place to work', d: r => `Your staff are happier from day to day, and a bonus or a supper does ${15 * r}% more for them.` },
+  cpay: { b: 'crew', c: 0, r: 2, m: 3, i: 'coins', n: 'A fair agreement', d: r => `Wages are ${5 * r}% lower.` },
+  cteach: { b: 'crew', c: 1, r: 0, m: 3, p: ['clearn'], i: 'hammer', n: 'The way you do it', d: r => `What your staff make is judged ${r > 1 ? r + ' points' : 'one point'} better, and an hour with you teaches them more.` },
+  cfast: { b: 'crew', c: 1, r: 1, m: 3, p: ['clearn', 'cmood'], i: 'hand', n: 'Everything within reach', d: r => `Your staff work ${6 * r}% faster.` },
+  cfind: { b: 'crew', c: 1, r: 2, m: 2, p: ['cmood', 'cpay'], i: 'letter', n: 'People have heard of you', d: r => `There is one more card on the board in the Commons Hall, and the best people who come are ${r > 1 ? 'two levels' : 'one level'} higher.` },
+  csave: { b: 'crew', c: 2, r: 0, m: 2, p: ['cteach'], i: 'bars', n: 'Sweep the bench', d: r => `Your staff need ${5 * r}% less metal, brass and wood.` },
+  cshop: { b: 'crew', c: 2, r: 1, m: 3, p: ['cfast', 'cteach'], i: 'smile', n: 'Say what it is worth', d: r => `People who sell for you get ${r}% better prices.` },
+  cmore: { b: 'crew', c: 2, r: 2, m: 2, p: ['cfind', 'cfast'], i: 'folk', n: 'Room for one more', d: r => `You can have ${r > 1 ? 'two more people' : 'one more person'} working for you.` },
+  cnear: { b: 'crew', c: 3, r: 1, k: 2, p: ['csave', 'cshop', 'cmore'], i: 'eye', n: 'Side by side', d: () => 'Your staff work a quarter faster for two hours after you have been with them.' },
+  cmake: { b: 'crew', c: 4, r: 0, k: 2, or: 'csell', p: ['cnear'], i: 'anvil', n: 'A real workshop', d: () => 'Everybody who makes things for you works 15% faster.' },
+  csell: { b: 'crew', c: 4, r: 2, k: 2, or: 'cmake', p: ['cnear'], i: 'shop', n: 'A real shop', d: () => 'Everybody who sells for you sells 20% more often.' },
+  ccap: { b: 'crew', c: 5, r: 1, k: 3, cap: 1, p: ['cmake', 'csell'], i: 'house', n: 'The house of the Gold Hammer', d: () => 'You can have two more people, and nobody who works for you is ever unhappy for longer than a day.' },
+  both38: { b: 'sell', with: 'crew', k: 2, i: 'speech', n: 'Everybody says good morning', d: () => 'People who sell for you sell a tenth more often.' },
+  both39: { b: 'crew', with: 'folk', k: 2, i: 'gift', n: 'A friend of a friend', d: () => 'It costs you nothing to take somebody on.' },
   // ---------- auctions ----------
   home: { b: 'sale', c: 0, r: 1, m: 3, i: 'list', n: 'Do your homework', d: r => ['', 'You know what every lot is really worth.', 'You know what every lot is worth, and how many people in the room still want it.', 'You know what every lot is worth, who still wants it, and about where the last of them will stop.'][r] },
   write: { b: 'sale', c: 0, r: 2, m: 3, i: 'pen', n: 'Write it up nicely', d: r => `People bid up to ${3 * r}% more for your own lots.` },

@@ -43,7 +43,7 @@ for (const k of ['bram', 'agathe', 'hesper', 'voss', 'ysolde', 'gaunt', 'perpetu
 
 // ---------- doors ----------
 Object.assign(OUT, { roz: [11, 2], barnaby: [8, 20], philippa: [9, 19], ottoline: [10, 23], thorne: [16, 1], pell: [8, 20] }); Object.assign(KEEPS, { roz: 'The Drowned Lantern', barnaby: 'St Orrin\u2019s Library', philippa: 'The museum', ottoline: 'The playhouse', pell: 'The council chamber' });
-export const WHOSE = { tavern: 'roz', library: 'barnaby', museum: 'philippa', theatre: 'ottoline', council: 'pell', clocks: 'henrike', tower: 'henrike' }, openNow = id => id === 'tower' ? !!S.clk?.key : id === 'clocks' && S.own.clocks ? true : outNow(WHOSE[id]);
+export const WHOSE = { commons: 'tamsin', tavern: 'roz', library: 'barnaby', museum: 'philippa', theatre: 'ottoline', council: 'pell', clocks: 'henrike', tower: 'henrike' }, openNow = id => id === 'tower' ? !!S.clk?.key : id === 'clocks' && S.own.clocks ? true : outNow(WHOSE[id]);
 export const doorName = id => { const k = WHOSE[id]; if (id === 'tower') return openNow(id) ? 'Climb the clock tower' : 'The clock tower. The door is locked'; if (id === 'clocks' && S.own.clocks) return 'Go into your clock workshop'; return openNow(id) ? `Go into ${KEEPS[k].replace(/^The /, 'the ')}` : `${KEEPS[k]}. Closed until ${opens(k)}`; };
 export function door(id) {
   if (openNow(id)) return G.toRoom(id, id === 'clocks' || id === 'tower' ? 'city' : undefined); const k = WHOSE[id], u = untilOpen(k); if (id === 'tower') return Clk.lockedTower(); if (u > 3) return toast(`${KEEPS[k]} is shut until ${opens(k)}.`);
@@ -53,7 +53,7 @@ export const annex = {}, extra = []; /* rooms that bring their own rules, like t
 export const arrive = id => { if (annex[id]) return annex[id].arrive(id); if (id === 'smithy') return; if (id === 'joinery') return Joiner.arrive(); if (id === 'engine' || id === 'cellar' || id === 'sawshed') return Works.arrive(id); if (id === 'clocks' || id === 'tower') return Clk.arrive(id); const T = tw(); T.been[id] ||= S.day; ({ tavern: Inn, library: Read, museum: Mus, theatre: Stage, council: Cou })[id].arrive?.(G.cur); };
 export const use = (id, room) => (annex[room.def.id] || { joinery: Joiner, clocks: Clk, tower: Clk, smithy: Smith, engine: Works, cellar: Works, sawshed: Works, tavern: Inn, library: Read, museum: Mus, theatre: Stage, council: Cou })[room.def.id].use(id, room);
 // They put you out at closing time, politely.
-export const tick = () => { const id = G.cur?.def?.id; if (id && !annex[id] && id !== 'smithy' && !(id === 'joinery' && S.own.wood) && id !== 'engine' && id !== 'cellar' && id !== 'sawshed' && id !== 'tower' && !openNow(id) && !G.cur.view && !G.cur.playing) { toast(id === 'tavern' ? 'Roz calls time and starts to put the stools up on the tables.' : 'It is closing time. Somebody holds the door for you.', '', 6000); G.cur.o.use('out', G.cur); return true; } };
+export const tick = () => { const id = G.cur?.def?.id; if (id && (!annex[id] || WHOSE[id]) && id !== 'smithy' && !(id === 'joinery' && S.own.wood) && id !== 'engine' && id !== 'cellar' && id !== 'sawshed' && id !== 'tower' && !openNow(id) && !G.cur.view && !G.cur.playing) { toast(id === 'tavern' ? 'Roz calls time and starts to put the stools up on the tables.' : 'It is closing time. Somebody holds the door for you.', '', 6000); G.cur.o.use('out', G.cur); return true; } };
 
 // ---------- what it all adds up to ----------
 // Everything here goes through the same limits as what you wear, so that it all counts as one (wear.js).

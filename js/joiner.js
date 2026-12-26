@@ -21,7 +21,7 @@ import { Person, lookOf } from './people.js';
 import { input } from './core.js';
 import { heir } from './heirs.js'; import * as Guild from './guild.js';
 
-let G = null; export const bind = g => { G = g; people(); wire(); };
+let G = null; export const bind = g => { G = g; G.woodPage = page; people(); wire(); };
 export const wd = () => { const w = S.wd ||= {}; w.q ??= 0; w.ord ||= []; w.jobs ||= {}; w.fins ||= ['oil']; return w; }, COST = later(45000), off10 = c => lvOf('anselm') > 0 ? Math.round(c * .9 / 10) * 10 : c, own = () => !!S.own.wood;
 export const made = () => S.stat.wood || 0, goodOnes = () => Object.keys(JOINS).filter(k => !JOINS[k].secret && JOINS[k].kind !== 'Job' && (S.book[k] || 0) >= GOOD).length; const point = () => { cityTw().sp = (cityTw().sp || 0) + 1; };
 export const learn = k => { if (S.joins.includes(k)) return 0; S.joins.push(k); return 1; };
@@ -88,6 +88,11 @@ const WOODTALK = () => { const r = Math.max(0, S.fo?.reg ?? 0); return ['Birch a
 const NEEDSAW = k => WOOD[k].hard >= 1.8 ? 2 : WOOD[k].hard >= 1.4 ? 1 : 0, sawLock = k => S.up.wsaw >= NEEDSAW(k) ? '' : `This is too hard for your saw. You need ${NEEDSAW(k) > 1 ? 'the pit saw of blue steel' : 'the frame saw with a new blade'}.`;
 export const batch = () => [6, 10, 16, 24][S.up.wsaw || 0], perLog = () => PERLOG * (1 + .08 * sk('wyield')) + (sk('both33') ? .5 : 0);
 const wpic = k => { const i = el('img', 'wpic'); i.src = boardPic(k); i.alt = ''; return i; }, seen = k => logs(k) || boards(k) || (S.fo?.wk || []).includes?.(k);
+// The page in the ledger. Nothing at all as long as you have never had any wood
+export function page() {
+  const L = WK.filter(k => logs(k) || boards(k)); if (!L.length && !own() && !(S.fo?.st > 0)) return null; if (!L.length) return [P.empty('No logs and no boards at the moment.')];
+  return [el('p', 'note', own() ? `${allBoards()} of ${rackRoom()} boards on the racks.` : 'It lies in the yard next to the joinery.'), P.rows(...L.map(k => { const l = logs(k), b = boards(k), d = damp(k); return P.row(woodN(k), [l ? `${l} ${l === 1 ? 'log' : 'logs'}, judged ${Math.round(logQ(k) * 100)}` : '', b ? `${nBoards(b)}, judged ${Math.round(peek(k, b).q * 100)}${d ? `, and ${d >= b ? 'all of them are' : d === 1 ? 'one of them is' : `${d} of them are`} still damp` : ''}` : ''].filter(Boolean).join('. '), wpic(k)); }))];
+}
 export function rack() {
   P.sheet('Wood', () => `${allBoards()} of ${rackRoom()} boards on the racks`, draw => { const L = WK.filter(k => logs(k)), B = WK.filter(k => boards(k)); return [
     P.h4('Logs in the yard'), L.length ? P.rows(...L.map(k => { const n = Math.min(batch(), logs(k), Math.max(0, Math.floor((rackRoom() - allBoards()) / perLog()))), no = sawLock(k); return P.row(`${woodN(k)}, ${logs(k)} ${logs(k) === 1 ? 'log' : 'logs'}`, `${WOOD[k].d}${no ? ` ${no}` : ''}`, wpic(k), el('span', 'two', btn(n ? `Saw ${n}` : 'No room', () => { close(true); sawLog(k, n); }, { pri: 1, off: !n || !!no }), btn('Sell one', () => { const c = logPrice(k, logQ(k)); sellLogs(k, 1); sfx('coins', 3); changed('stock'); draw(); }, { note: crowns(logPrice(k, logQ(k))) }))); })) : P.empty('No logs. You can cut some in the forest, behind the gate at the end of the lane.'),

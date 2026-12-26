@@ -8,12 +8,13 @@ export async function loadFolk(on) { [K, PX] = await Promise.all([pack('folk', o
 export const SKIN = [0xe2b394, 0xd29b78, 0xb97e59, 0x8d5a3b, 0x5f3b27];
 const lin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }, st = v => Math.round(255 * Math.sqrt(clamp(v)));
 // ---- pictures: drawn once, when somebody first needs them ----
+export const pending = { n: 0 }; // pictures that are still on their way
 const pics = {}, HM = 'uniform sampler2D t;void main(){gl_FragColor=vec4(texture2D(t,vec2(v.x*.5,v.y)).r,texture2D(t,vec2(v.x*.5+.5,v.y)).r,0.,1.);}', CM = 'uniform sampler2D t;void main(){gl_FragColor=vec4(texture2D(t,v).rgb,1.);}', WM = 'void main(){gl_FragColor=vec4(.6,.42,.33,1.);}';
 function pic(k) {
   if (pics[k]) return pics[k]; const lo = light() ? .5 : 1, face = k[0] === 's', w = (face ? 768 : 1024) * lo, h = (face ? 1840 : 1024) * lo;
   const rt = new THREE.WebGLRenderTarget(w, h, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 4, ...(face ? {} : { format: THREE.RGFormat }) }); if (face) rt.texture.colorSpace = THREE.SRGBColorSpace;
   const fill = (code, u) => { const was = renderer.getRenderTarget(), m = fsMat(code, u); fsPass(m, rt); m.dispose(); renderer.setRenderTarget(was); }; fill(face ? WM : 'void main(){gl_FragColor=vec4(.5,0.,0.,1.);}', {});
-  PX.bitmap(k).then(b => { const t = new THREE.Texture(b); t.flipY = false; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; if (face) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; fill(face ? CM : HM, { t: { value: t } }); t.dispose(); b.close(); }).catch(e => console.warn('picture', k, e));
+  pending.n++; PX.bitmap(k).then(b => { const t = new THREE.Texture(b); t.flipY = false; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; if (face) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; fill(face ? CM : HM, { t: { value: t } }); t.dispose(); b.close(); }).catch(e => console.warn('picture', k, e)).then(() => { pending.n--; });
   return pics[k] = rt.texture;
 }
 // ---- the kit ----

@@ -49,7 +49,7 @@ export const TRACKS = {
 // Places first, then the fights: in the mines, in the old halls, and one for each of those who are in charge down there
 export const PLAY = {
   title: ['morning'], city: ['waltza', 'waltz69'], night: ['noct9', 'noct72', 'noct272'], craft: ['aria', 'waltzb', 'satie', 'waltz64', 'sch664'], garden: ['lark1'], auction: ['figaro'],
-  smithy: ['scherzo'], engine: ['amer4'], cellar: ['amer4'], sawshed: ['amer4'], tavern: ['amer3'], library: ['gold13'], museum: ['notturno'], theatre: ['flute'], council: ['lark3'], clocks: ['sch664'], tower: ['gold25'],
+  smithy: ['scherzo'], engine: ['amer4'], cellar: ['amer4'], sawshed: ['amer4'], tavern: ['amer3'], commons: ['waltz69'], library: ['gold13'], museum: ['notturno'], theatre: ['flute'], council: ['lark3'], clocks: ['sch664'], tower: ['gold25'],
   mine: ['steppes', 'rain', 'sch784b'], deep: ['hebrides', 'noct271'], under: ['sch958', 'noct48'], count: ['gold25'], choir: ['aase'], forge: ['sch784a'], below: ['storm3'],
   hollin: ['lark1', 'morning'], wood: ['morning', 'lark3', 'gold13'], mere: ['notturno', 'noct271'], burnt: ['steppes', 'hebrides'], dark: ['sch958', 'aase'], heart: ['gold25', 'flute'], joinery: ['waltz69'], manor: ['aria', 'amer3', 'noct9'],
   fight: ['king', 'storm2'], brawl: ['storm1', 'forty'], steward: ['coriolan'], cantor: ['egmont'], smith: ['brahms'], mill: ['noct271', 'sch784a'], oak: ['aase', 'gold25'], miller: ['egmont'], warden: ['coriolan'],

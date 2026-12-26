@@ -10,7 +10,7 @@ import { REG } from './regions.js';
 
 const wait = ms => new Promise(r => setTimeout(r, ms)), touch = () => input.touch;
 const part = h => h < 5 ? 'at night' : h < 11.5 ? 'in the morning' : h < 14 ? 'around noon' : h < 18 ? 'in the afternoon' : h < 21.5 ? 'in the evening' : 'at night', dark = h => h < 5.6 || h > 20.4;
-const LIES = { tavern: 'On the quay', library: 'Down the lane from Market Square', museum: 'Guild Row', theatre: 'Guild Row', council: 'In the palace', smithy: 'Next door to your workshop', engine: 'Behind the smithy', cellar: 'Under the engine room', clocks: 'Guild Row', tower: 'High above Guild Row', joinery: 'Hollin End', sawshed: 'Behind the joinery' };
+const LIES = { commons: 'Market Square', tavern: 'On the quay', library: 'Down the lane from Market Square', museum: 'Guild Row', theatre: 'Guild Row', council: 'In the palace', smithy: 'Next door to your workshop', engine: 'Behind the smithy', cellar: 'Under the engine room', clocks: 'Guild Row', tower: 'High above Guild Row', joinery: 'Hollin End', sawshed: 'Behind the joinery' };
 
 // at: a room, { level, floor }, { hall, n, f }, or nothing, and then it depends on the mode
 function where(mode, at) {
@@ -77,6 +77,7 @@ const HINT = {
     'A plant that you have watered grows twice as fast.',
     'Two plants that flower side by side can make a new kind of seed.',
   ],
+  commons: ['People who are looking for work hang their cards on the board here.', 'Whoever works for you gets better at it with time. An hour of teaching a day helps a lot.'],
   tavern: ['Have something to eat here. A good meal helps you until the next day.'],
   museum: ['Philippa would like one stone of every kind for her collection.'],
   council: ['The council meets every tenth day, from nine until six.'],
