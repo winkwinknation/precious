@@ -19,7 +19,7 @@ function mats() {
   ARTS.forEach((f, i) => { const t = paint(...f); defMat('art' + i, new THREE.MeshStandardMaterial({ map: t, roughness: .42, vertexColors: true })); });
 }
 // A picture is sketched with plain shapes first, and then painted over in short strokes that take their colour from the sketch.
-function paint(W, H, sd, sketch) {
+export function paint(W, H, sd, sketch) {
   const [a, x] = canvas(W, H); sketch(x, W, H, RNG(sd)); const D = x.getImageData(0, 0, W, H).data, [c, y] = canvas(W, H), r = RNG(sd + 1); y.drawImage(a, 0, 0); y.lineCap = 'round'; for (const [n, w, l] of [[900, 9, 22], [2200, 4.5, 13], [5200, 2.2, 7]].map(q => H > W ? [q[0] * .7, q[1] * .5, q[2] * .5] : q)) for (let i = 0; i < n * (light() ? .5 : 1); i++) { const X = r() * W, Y = r() * H, k = (Math.floor(Y) * W + Math.floor(X)) * 4, j = (r() - .5) * 26, e = noise3(X * .012, Y * .012, sd) * (H > W ? 3 : .8); y.strokeStyle = `rgba(${D[k] + j + 5},${D[k + 1] + j},${D[k + 2] + j - 5},.7)`; y.lineWidth = w * (.5 + r()); y.beginPath(); y.moveTo(X - Math.cos(e) * l / 2, Y - Math.sin(e) * l / 2); y.lineTo(X + Math.cos(e) * l / 2, Y + Math.sin(e) * l / 2); y.stroke(); }
   y.globalCompositeOperation = 'multiply'; y.fillStyle = '#e8cf9c'; y.fillRect(0, 0, W, H); const g = y.createRadialGradient(W / 2, H * .45, W * .2, W / 2, H / 2, W * .8); g.addColorStop(0, '#fff'); g.addColorStop(1, '#7a6a54'); y.fillStyle = g; y.fillRect(0, 0, W, H); return tex(c, 1);
 }
