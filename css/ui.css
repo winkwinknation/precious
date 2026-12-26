@@ -331,14 +331,14 @@ button{font-size:16px;padding:8px 14px;min-height:42px}button small{font-size:13
 
 /* hollows: the board in the Copper Kettle */
 .hboard{display:grid;grid-template-columns:minmax(58px,1fr) 6.6fr minmax(58px,1fr);gap:10px;padding:14px;border-radius:26px;background:linear-gradient(160deg,#5a3521,#3a2013 60%,#4a2b1a);box-shadow:inset 0 2px 0 rgba(255,220,170,.16),0 10px 26px rgba(0,0,0,.45)}
-.hrows{display:grid;gap:10px;align-content:center}.hrow{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.hrows{display:grid;gap:10px;align-content:center}.hrows>.hrow{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .hol{position:relative;aspect-ratio:1;border-radius:50%;padding:0;border:0;background:radial-gradient(circle at 50% 38%,#170c07,#2a1710 62%,#54331f 78%,#6b432a);box-shadow:inset 0 5px 10px rgba(0,0,0,.7);color:inherit;min-width:0}
 .hol.big{aspect-ratio:auto;border-radius:44px;min-height:100%}.hol.big>span{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font:700 14px var(--sans);opacity:.85;transform:translateY(100%)}
 button.hol{cursor:pointer}.hol.ok{outline:2px solid rgba(233,196,134,.55);outline-offset:1px}.hol.ok:hover{outline-color:#ffe2ac}.hol.hot{box-shadow:inset 0 5px 10px rgba(0,0,0,.6),0 0 0 3px #ffd98c}
 .hs{position:absolute;inset:0}.hs i{position:absolute;width:21%;height:21%;margin:-10.5% 0 0 -10.5%;border-radius:46% 54% 50% 50%;box-shadow:0 2px 3px rgba(0,0,0,.6)}.hol.big .hs i{width:22%;height:auto;aspect-ratio:1;margin:-11% 0 0 -11%}
 .hs b{position:absolute;right:-3px;top:-5px;min-width:22px;padding:1px 5px;border-radius:12px;background:#17100c;border:1px solid rgba(233,196,134,.4);font:700 14px var(--sans);text-align:center}.hol.big .hs b{right:auto;left:50%;top:6px;transform:translateX(-50%);font-size:18px}
 .hmsg{min-height:2.6em;margin-top:22px;text-align:center}
-@media (max-height:460px){.hboard{padding:8px;gap:7px;max-width:560px;margin:0 auto;border-radius:20px}.hrows{gap:6px}.hrow{gap:5px}.hol.big{border-radius:30px}.hmsg{margin-top:18px;min-height:0}}
+@media (max-height:460px){.hboard{padding:8px;gap:7px;max-width:560px;margin:0 auto;border-radius:20px}.hrows{gap:6px}.hrows>.hrow{gap:5px}.hol.big{border-radius:30px}.hmsg{margin-top:18px;min-height:0}}
 /* nine coins */
 .ntray,.npan{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:62px;align-items:center;padding:8px;border-radius:14px;background:rgba(0,0,0,.25)}.ntray{margin:12px 0}
 .nscale{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.npan{min-height:86px;background:linear-gradient(#4a3a1c,#2c2110);border-radius:14px 14px 44px 44px;align-content:center}.npan small{flex-basis:100%;text-align:center;opacity:.8;font-size:14px}
