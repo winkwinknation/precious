@@ -232,7 +232,8 @@ G.take = it => { for (const a of [S.items, S.stall, S.shop, S.stand, S.armoury, 
 
 // ---------- dialogue ----------
 G.say = (who, text, opts, o = {}) => { const c = typeof who === 'string' ? CAST[who] : who; talk(c.n, c.role, text, opts, { pitch: c.pitch || 1, onClose: () => { if (G.city) G.city.talking = null; G.face = null; } }); if (typeof who === 'string') { G.city.talking = who; G.face = () => (['indoors', 'hollin', 'forest'].includes(G.mode) ? G.cur.ppl?.[who]?.p : G.city.npc?.[who])?.headPos(); } else if (o.at) G.face = o.at; };
-Object.assign(G, { close, trade: P.trade, choose: P.choose, note: P.note, page: P.page }); G.chapter = n => placeTitle(n, 'A new chapter');
+const OFFT = { home: 'I’ve just locked up for today, and I’d have to go back for the till. Come by in the morning, will you?', in: 'I’m only just on my way to open up. Give me a few minutes, and then you can have whatever you like.' };
+Object.assign(G, { close, trade: k => { const t = G.mode === 'city' && G.city.npc[k]?.trip; return t ? Story.say(k, OFFT[t] || OFFT.in, [Story.bye()]) : P.trade(k); }, choose: P.choose, note: P.note, page: P.page }); G.chapter = n => placeTitle(n, 'A new chapter');
 G.ending = async (end, tr, it, m) => { G.busy = true; await fade(true); S.hour = 11; S.day++; G.city.refresh(); G.city.time(11, true); G.busy = false; Story.check(); await G.toCity('palace'); panel('The Empty Crown', '', el('div', 'letter', Story.endingText(end, tr, it, m).map(t => el('p', '', t)), el('div', 'acts', btn('Go on living here', () => { close(); toast('That\u2019s the end of the story, but you can go on mining, making and selling for as long as you like.', 'good', 12000); }, { pri: 1 }))), { noClose: true, size: 'mid' }); sfx('done'); };
 
 // ---------- the clock, and what sells while you are away ----------
