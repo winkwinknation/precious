@@ -1,8 +1,8 @@
 // The Magpie: a trading ship that puts in every week or so with a hold full of things nobody in Caldmere sells. What she carries follows how far you have got, and it is different every time.
-import { S, GEMS, DESIGNS, METALS, CUTS, tre, itemValue, roughValue, gemValue, deepGems, deepMetals } from './state.js';
+import { S, GEMS, DESIGNS, METALS, CUTS, tre, itemValue, roughValue, gemValue, deepGems, deepMetals, below } from './state.js';
 import { RNG } from './core.js';
 import { sk } from './skills.js';
-import { PLANT } from './herbs.js';
+import { PLANT } from './herbs.js'; import { aboard } from './pets.js';
 
 // Which visit this is, or 0 when the berth is empty. She never keeps quite the same day.
 export function shipIn(d = S.day) { const b = Math.floor(d / 7), a = b * 7 + (b ? Math.floor(RNG(b * 71 + 3)() * 4) : 3), stay = 2 + (S.civic?.lens ? 1 : 0) + (tre('wind') ? 1 : 0); if (d >= a && d < a + stay) return b + 1; if (!b) return 0; const p = b - 1, q = p * 7 + (p ? Math.floor(RNG(p * 71 + 3)() * 4) : 3); return d < q + stay && d >= q ? b : 0; }
@@ -40,11 +40,11 @@ export function hold() {
   { const g = r() < .5 ? any(late) : next[Math.floor(r() * next.length)], C = ['oval', 'pear', 'cushion', 'brilliant', 'radiant', 'marquise', 'asscher', 'princess', 'octagon', 'barrel', 'ceylon', 'briolette', 'shield', 'flanders'].filter(c => CUTS[c]); G.push({ x: { ...stone(g, 4, 9, .8), cut: C[Math.floor(r() * C.length)], quality: Math.round(num(.8, .97) * 100) / 100 }, k: 'cut' }); }
   const P = mix(Object.keys(DESIGNS).filter(d => DESIGNS[d].cost > 0 && !S.designs.includes(d) && DESIGNS[d].cost <= SPEND[p] && DESIGNS[d].cost >= SPEND[p] * .06)).slice(0, 2), M = MET[p].map(k => [k, Math.round(CRATE[p] * num(.7, 1.3) / 10) * 10]), K = KINDS.filter(k => S.designs.some(d => DESIGNS[d].kind === k) && k !== was.want?.k), w = K[Math.floor(r() * K.length)] || 'Ring';
   /* and once you have been under the iron lid, other people's mines turn out to go just as deep */ { const dg = deepGems(), dm = deepMetals(), D = L => L[Math.min(L.length - 1, Math.floor(Math.sqrt(r()) * L.length))]; if (dg.length) for (let i = 0; i < 2; i++) G.push({ x: stone(D(dg), 4, 10, .74), k: 'rough' }); if (dm.length) M.push([D(dm), Math.round(CRATE[p] * num(.5, 1) / 10) * 10]); }
-  return S.ship = { n, tre: T, gems: G, metal: M, pats: P, want: { k: w, left: 3 }, seed: seedsAboard(n, p), amb: 1 + (n % 3 ? 0 : 1) };
+  return S.ship = { n, tre: T, gems: G, metal: M, pats: P, want: { k: w, left: 3 }, seed: seedsAboard(n, p), zoo: aboard(r, p + Math.min(5, below())), amb: 1 + (n % 3 ? 0 : 1) };
 }
 // Seeds from the other side of the sea: two uncommon ones, and one that is rare, once you are known well enough.
 export const seedsAboard = (n, p) => { const U = Object.keys(PLANT).filter(k => PLANT[k].t === 2), W = Object.keys(PLANT).filter(k => PLANT[k].t === 3); return [[U[n % 6], 2], [U[(n * 5 + 3) % 6 === n % 6 ? (n + 1) % 6 : (n * 5 + 3) % 6], 2], ...(p > 1 ? [[W[(n * 5 + 2) % 6], 1]] : [])]; };
-const off = () => (tre('wind') ? .9 : 1) * (1 - sk('w:ship')) * (1 - .04 * sk('trader'));
+export const off = () => (tre('wind') ? .9 : 1) * (1 - sk('w:ship')) * (1 - .04 * sk('trader'));
 export const priceOf = { tre: k => Math.round(TREASURE[k].c * off()), gem: l => Math.max(5, Math.round((l.k === 'cut' ? gemValue(l.x) * 1.05 : roughValue(l.x) * 6.5) * off())), metal: ([k, g]) => Math.ceil(METALS[k].price * g * 1.1 * off()), pat: d => Math.round(DESIGNS[d].cost * .75 * off() / 10) * 10, want: it => Math.round(itemValue(it) * 1.3), seed: k => Math.round(PLANT[k].s * .85 * off()), amb: () => Math.round(260 * off()) };
 export const canCarry = v => v <= [900, 3500, 14000, 32000, 80000, 220000, 900000][S.permit]; // what the purser has the coin for
 

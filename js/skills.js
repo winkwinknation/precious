@@ -13,6 +13,7 @@ export const BRANCH = {
   fire: { n: 'Metal', s: 'The furnace, the pour and the dust', c: '#f0714e', i: 'flame' },
   bench: { n: 'Goldsmithing', s: 'Your hands, at the bench', c: '#c79bf0', i: 'hammer' },
   gear: { n: 'Machines', s: 'Steam, cards, and a little oil', c: '#d3c79a', i: 'cog' },
+  tick: { n: 'Clockwork', s: 'Clocks, brass, and the animals you build', c: '#d9b45a', i: 'watch' },
   sell: { n: 'Stall and shop', s: 'Customers, prices and Pip', c: '#63c2a6', i: 'shop' },
   sale: { n: 'Auctions', s: 'Buying low, and being bid for', c: '#e8688a', i: 'gavel' },
   folk: { n: 'People', s: 'Renown, friends and orders', c: '#8fb4ff', i: 'heart' },
@@ -22,7 +23,7 @@ export const BRANCH = {
 export const ORDER = Object.keys(BRANCH), GATE = [0, 3, 7, 12, 17, 22], LINK = 8; // points that a branch needs before each column opens, and what a shared skill needs from both sides
 const one = ['', 'One', 'Two', 'Three'];
 // A branch shows once you have begun with that kind of work, and stays for good once there are points in it.
-const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, arms: () => S.own.smithy, gear: () => S.own.engine };
+const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, arms: () => S.own.smithy, gear: () => S.own.engine, tick: () => S.own.clocks };
 export const shown = () => ORDER.filter(b => !HAS[b] || HAS[b]() || spent(b) > 0);
 export function opened() { const L = shown(), had = S.skd.br; if (!had) { S.skd.br = L; return []; } const n = L.filter(b => !had.includes(b)); if (n.length) S.skd.br = [...had, ...n]; return n; } // the branches that have come up since the last time
 
@@ -234,6 +235,30 @@ export const SKILL = {
   both19: { b: 'gear', with: 'sell', k: 2, i: 'tray', n: 'And would you like one of these?', d: () => 'On a day when you serve people yourself, eight more pieces go from the tray.' },
   both20: { b: 'arms', with: 'gear', k: 2, i: 'hammer', n: 'The steam hammer', d: () => 'As long as there is coal in the boiler, your blows at the anvil are 15% stronger.' },
   both21: { b: 'gear', with: 'green', k: 2, i: 'valve', n: 'Warm pipes', d: () => 'As long as there is coal in the boiler, everything in your garden grows 10% faster.' },
+  // ---------- clockwork (clockwork.js, craft_clock.js, craft_brass.js), and the animals (pets.js) ----------
+  kmark: { b: 'tick', c: 0, r: 1, m: 3, i: 'cog', n: 'Count the teeth', d: r => `When you cut a wheel, you have ${10 * r}% more room to stop it in the right place.` },
+  kzinc: { b: 'tick', c: 0, r: 2, m: 2, i: 'pour', n: 'A steady stir', d: r => `Brass takes ${15 * r}% less calamine, and the right speed for stirring is easier to keep.` },
+  kturn: { b: 'tick', c: 1, r: 0, m: 3, p: ['kmark'], i: 'file', n: 'Thin shavings', d: r => `When you turn an arbor, you have ${10 * r}% more room on both sides of the line.` },
+  kpot: { b: 'tick', c: 1, r: 1, m: 2, p: ['kmark', 'kzinc'], i: 'layers', n: 'One more sheet', d: r => `Every batch of brass gives you ${r > 1 ? 'two more sheets' : 'one more sheet'}, and you hammer it flat ${10 * r}% faster.` },
+  kpaw: { b: 'tick', c: 1, r: 3, m: 3, p: ['kzinc'], i: 'eye', n: 'Better eyes', d: r => `Your clockwork animals notice things from ${15 * r}% further away.` },
+  kfit: { b: 'tick', c: 2, r: 0, m: 2, p: ['kturn'], i: 'crumbs', n: 'Everything in its place', d: r => `A mistake costs you ${25 * r}% less when you put a train together.` },
+  kear: { b: 'tick', c: 2, r: 1, m: 2, p: ['kturn', 'kpot'], i: 'bell', n: 'Listen first', d: r => `Guessing wrong costs you ${25 * r}% less when you look for what is broken.` },
+  kshelf: { b: 'tick', c: 2, r: 2, m: 2, p: ['kpot', 'kpaw'], i: 'tray', n: 'Another shelf', d: r => `Room for ${6 * r} more clocks, and people bring you ${r > 1 ? 'two more repairs' : 'one more repair'} at a time.` },
+  kbite: { b: 'tick', c: 2, r: 3, m: 3, p: ['kpaw'], i: 'claw', n: 'Stronger springs', d: r => `Your clockwork animals hit ${12 * r}% harder in a fight, and are knocked over less often.` },
+  kbeat: { b: 'tick', c: 3, r: 0, m: 3, p: ['kfit', 'kear'], i: 'pulse', n: 'To the second', d: r => `When you set a clock going, you have ${12 * r}% more room to get it right.` },
+  kfix: { b: 'tick', c: 3, r: 1, m: 3, p: ['kear', 'kshelf'], i: 'coins', n: 'As good as new', d: r => `Repairs pay ${10 * r}% more.` },
+  kcharm: { b: 'tick', c: 3, r: 2, m: 2, p: ['kshelf', 'kbite'], i: 'heart', n: 'May I touch it?', d: r => `While one of your animals is with you, customers that you serve yourself pay ${3 * r}% more.` },
+  kfetch: { b: 'tick', c: 3, r: 3, m: 2, p: ['kbite'], i: 'purse', n: 'Good at finding things', d: r => `Whichever animal is with you, it brings you ${r > 1 ? 'a rough stone from every second trip' : 'a rough stone from every fourth trip'} into the mine.` },
+  kthin: { b: 'tick', c: 4, r: 0, k: 2, p: ['kbeat', 'kfix'], i: 'scale', n: 'Measure twice', d: () => 'Every clock and every animal needs one sheet of brass less, but always at least one.' },
+  kfine: { b: 'tick', c: 4, r: 1, k: 2, or: 'kstar', p: ['kbeat', 'kfix'], i: 'watch', n: 'A name on the dial', d: () => 'Clocks and watches that you make are worth 10% more.' },
+  kstar: { b: 'tick', c: 4, r: 2, k: 2, or: 'kfine', p: ['kfix', 'kcharm'], i: 'moon', n: 'Something to look at', d: () => 'Automata and orreries that you make are worth 14% more.' },
+  kpair: { b: 'tick', c: 4, r: 3, k: 3, p: ['kcharm', 'kfetch'], i: 'pair', n: 'Two at once', d: () => 'Two clockwork animals can come with you instead of one.' },
+  kcap: { b: 'tick', c: 5, r: 2, k: 3, cap: 1, p: ['kthin', 'kfine', 'kstar', 'kpair'], i: 'bell', n: 'On the hour', d: () => 'For ten minutes after the tower clock has struck, people pay 12% more for everything that you sell yourself. The clock in the tower has to be going for this.' },
+  both22: { b: 'gear', with: 'tick', k: 2, i: 'steam', n: 'A belt through the wall', d: () => 'As long as there is coal in the boiler, cutting wheels and turning arbors is 15% easier.' },
+  both23: { b: 'tick', with: 'sell', k: 2, i: 'shop', n: 'Something that moves', d: () => 'With at least one clock on display, your stall and your shop sell an eighth more while you are away.' },
+  both24: { b: 'bench', with: 'tick', k: 2, i: 'gem', n: 'Jewels that tick', d: () => 'Clocks and watches with stones in them are worth 5% more.' },
+  both25: { b: 'beast', with: 'tick', k: 2, i: 'claw', n: 'Not afraid of anything', d: () => 'Your clockwork animals hit a fifth harder under the lid, and get up again twice as fast.' },
+  both26: { b: 'roam', with: 'tick', k: 2, i: 'compass', n: 'Off you go', d: () => 'Your clockwork animals notice things through the rock from a quarter further away.' },
   // ---------- gardening ----------
   thumb: { b: 'green', c: 0, r: 1, m: 3, i: 'leaf', n: 'Green fingers', d: r => `Everything in your garden grows ${6 * r}% faster, and turns out ${3 * r} points better.` },
   hoe: { b: 'green', c: 0, r: 2, m: 2, i: 'fork', n: 'Down on your knees', d: r => `Weeds come up ${30 * r}% less often.` },
@@ -324,6 +349,7 @@ export function pieceGains(it, o = {}) {
   const D = DESIGNS[it.design], L = [], add = (id, k) => { if (k > 0) L.push([SKILL[id].n, k]); }, g = it.gems || [], f = it.comp, big = Math.max(...Object.values(f)), sum = Object.values(f).reduce((a, b) => a + b, 0) || 1;
   if (it.pat && !it.skip?.includes('engrave')) add('lines', .02 * sk('lines')); if (g.length > 2) add('fiddly', .02 * sk('fiddly')); if (!g.length) add('plain', .04 * sk('plain')); if (g.length > 1 && g.every(q => q.gem === g[0].gem && q.cut === g[0].cut)) add('match', .02 * sk('match'));
   if (D.arms) { if ((f.fe || 0) + (f.cu || 0) + (f.sn || 0) >= .5 * sum) add('watch', .1 * sk('watch')); if ((f.bs || 0) + (f.ri || 0) + (f.dk || 0) + (f.he || 0) >= .5 * sum) add('court2', .08 * sk('court2')); if (g.length) add('both15', .05 * sk('both15')); if (it.tw) add('twice', .1 * sk('twice')); }
+  if (D.clk) { if (D.kind === 'Clock' || D.kind === 'Watch') add('kfine', .1 * sk('kfine')); else add('kstar', .14 * sk('kstar')); if (g.length) add('both24', .05 * sk('both24')); }
   if (['Crown', 'Tiara', 'Regalia'].includes(D.kind)) add('show', .03 * sk('show')); if (it.inl) add('glitter', .02 * sk('glitter')); if (S.rel?.ring) L.push(['The first ring', .02]); if (['ms', 'eg', 'dk', 'co', 'mg', 'bs', 'ri', 'he'].reduce((a, m) => a + (f[m] || 0), 0) / sum >= .5) add('deepm', .03 * sk('deepm')); if (((f.ag || 0) + (f.cu || 0)) / sum >= .5) add('humble', .04 * sk('humble')); if (big / sum >= .9) add('purist', .06 * sk('purist')); else add('mixer', .06 * sk('mixer'));
   if (o.first) add('slow', .12 * sk('slow')); if ((o.n || 0) >= 5) add('line', .04 * sk('line')); if (o.bar?.star) add('star', .15); if ((o.bar?.q || 0) >= .895) add('both4', .04 * sk('both4')); if (o.harmony >= .845) add('both3', .04 * sk('both3')); if (it.q >= .905) add('master', .1 * sk('master')); return L;
 }

@@ -2,7 +2,7 @@
 import { sk } from './skills.js';
 import { S, DESIGNS, CUTS, designLock, earn } from './state.js';
 import { DIARY } from './lore.js';
-import { PLANT, addSeed, addReag } from './herbs.js';
+import { PLANT, addSeed, addReag } from './herbs.js'; import { inChest, learn as learnPet, an } from './pets.js';
 // A strongbox holds about this many crowns. All the coins in a whole mine come to about nine times as much, two or three minutes of good work at the bench: a bonus, never a living (testmine.js).
 export const UNIT = [8, 34, 130, 200, 310, 560, 1150, 240, 400, 700, 1250, 2300];
 export const RELICS = {
@@ -50,6 +50,7 @@ export function open(kind, level, f, st, names) {
     const fg = 1 + .3 * sk('forage'), p = { camp: .3, iron: .13, box: .04, vault: .5, cache: 1, coffer: .2 }[kind] || 0; if (Math.random() < p * fg) { const deep = kind === 'cache' || kind === 'vault' || level > 3 && Math.random() < .12 * level, L = Object.keys(PLANT).filter(k => PLANT[k].t === (deep ? 3 : level || Math.random() < .3 ? 2 : 1)), k = L[Math.floor(Math.random() * L.length)]; addSeed(k); out.seed = k; out.text.push(`a paper of seed with \u201c${PLANT[k].n.toLowerCase()}\u201d on it`); }
     if (Math.random() < ({ iron: .035, coffer: .12, vault: .12, cache: .25 }[kind] || 0) * fg) { addReag('star'); out.text.push('a pinch of star ash'); } if (level > 1 && Math.random() < ({ box: .05, iron: .08 }[kind] || 0) * fg) { addReag('pearl'); out.text.push('a cave pearl'); }
   }
+  { const a = inChest(kind, level); if (a && S.own.clocks) { learnPet(a, ' They were folded up very small, and somebody has drawn every single wheel.'); out.text.push(`the drawings for ${an(a)}`); } }
   if (kind === 'coffer' && st.relic) { S.rel = { ...S.rel, [st.relic]: S.day }; S.dry = { ...S.dry, [level]: 0 }; out.relic = RELICS[st.relic]; st.relic = null; st.got = 1; }
   if (kind === 'camp' && st.page !== null) { S.dia = { ...S.dia, [level]: st.page + 1 }; out.page = { who: DIARY[level].who, n: st.page + 1, p: DIARY[level].p[st.page] }; st.page = null; }
   if (kind === 'cache') { S.dia = { ...S.dia, [level]: 4 }; st.cache = false; }

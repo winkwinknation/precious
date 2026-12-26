@@ -68,6 +68,17 @@ export const STAT = {
   mend: { u: 6, cap: 40, w: 'fight', n: 'Quick healing', t: v => `Salves do ${v}% more for you` },
   nerve: { u: 5, cap: 32, w: 'fight', n: 'Steady nerve', t: v => `The moment to strike back lasts ${v}% longer` },
   loot: { u: 5, cap: 32, w: 'fight', n: 'Good pickings', t: v => `Beasts leave ${v}% more behind` },
+  // only for the clockwork animals, and only from enchantments. Each counts for the one animal that it is on (pets.js)
+  pbite: { u: 12.5, cap: 80, w: 'pet', n: 'Sharp teeth', t: v => `It hits ${v}% harder` },
+  pquick: { u: 8, cap: 50, w: 'pet', n: 'Wound tight', t: v => `It strikes ${v}% more often` },
+  psee: { u: 12, cap: 75, w: 'pet', n: 'Wide eyes', t: v => `It notices things from ${v}% further away` },
+  pfirm: { u: 15, cap: 95, w: 'pet', n: 'Sure feet', t: v => `It is knocked over ${v}% less often, and gets up again sooner` },
+  pburn: { u: 19, cap: 120, w: 'pet', n: 'Hot iron', t: v => `Whatever it hits burns for three seconds, for another ${v}% of the blow` },
+  pcold: { u: 11, cap: 70, w: 'pet', n: 'Cold touch', t: v => `Whatever it hits is ${v}% slower for four seconds` },
+  parc: { u: 15, cap: 95, w: 'pet', n: 'Crackle', t: v => `${v} times in a hundred, its blow jumps over to another creature` },
+  pcoin: { u: 90, cap: 500, w: 'pet', n: 'Finders keepers', t: v => { const n = Math.max(1, Math.round(v / 100)); return `It brings you lost coins ${n < 2 ? 'once' : n < 3 ? 'twice' : n + ' times'} on a trip`; } },
+  pstone: { u: 14, cap: 90, w: 'pet', n: 'Good nose', t: v => `On ${v} trips in a hundred, it brings you a gem` },
+  pglow: { u: 15, cap: 95, w: 'pet', n: 'Lantern heart', t: v => `It glows, and the tunnel around you is ${v}% brighter` },
 };
 export const WHERE = { fight: 'Against beasts', mine: 'In the mine', work: 'At work', trade: 'Buying and selling', folk: 'Among people', all: 'On everything' };
 
@@ -95,13 +106,14 @@ export const gemStat = g => GEMW[g]?.[0], gemPow = g => TF[Math.min(7, hardOf(g)
 // ---------- where things are worn ----------
 // w: how much a piece counts there. m: the usual weight in grams
 export const SLOT = {
-  head: { n: 'Head', w: 1.15, m: 45, d: 'A crown, a tiara, a circlet, a comb or a hairpin' }, ears: { n: 'Ears', w: .65, m: 8, d: 'A pair of earrings' }, neck: { n: 'Neck', w: 1, m: 15, d: 'A necklace' }, pin: { n: 'Coat', w: .75, m: 17, d: 'A brooch' },
+  head: { n: 'Head', w: 1.15, m: 45, d: 'A crown, a tiara, a circlet, a comb or a hairpin' }, ears: { n: 'Ears', w: .65, m: 8, d: 'A pair of earrings' }, neck: { n: 'Neck', w: 1, m: 15, d: 'A necklace' }, pin: { n: 'Coat', w: .75, m: 17, d: 'A brooch, or a watch that hangs from one' },
   wrist: { n: 'Wrist', w: .85, m: 26, d: 'A bracelet, or cufflinks' }, ring: { n: 'Left hand', w: .6, m: 8, d: 'A ring' }, ring2: { n: 'Right hand', w: .6, m: 8, d: 'A ring' }, belt: { n: 'Belt', w: .8, m: 36, d: 'A buckle, a watch, a dagger, a mirror, a scent flask or a thimble' },
   weapon: { n: 'In your hand', w: .45, m: 190, arms: 1, d: 'A blade, an axe, a spear, or something heavier' }, shield: { n: 'On your arm', w: .4, m: 190, arms: 1, d: 'A shield. It does not go with anything that needs both hands' }, body: { n: 'Body', w: .55, m: 400, arms: 1, d: 'A coat of plates, a cuirass or a harness' }, hands: { n: 'Hands', w: .3, m: 140, arms: 1, d: 'Mittens or gauntlets' }, feet: { n: 'Legs', w: .3, m: 230, arms: 1, d: 'Greaves, with or without shoes' },
+  pet: { n: 'At your side', w: 0, m: 200, pet: 1, d: 'A clockwork animal that you have built. It goes wherever you go' }, pet2: { n: 'Also at your side', w: 0, m: 200, pet: 1, d: 'There is room for a second one' },
 };
 export const ASLOTS = ['weapon', 'shield', 'head', 'body', 'hands', 'feet']; const HELM = { w: .8, m: 220 };
-const KINDW = { Ring: 'ring', Necklace: 'neck', Earrings: 'ears', Bracelet: 'wrist', Brooch: 'pin', Hair: 'head', Tiara: 'head', Crown: 'head' }, ODD = { buckle: 'belt', watch: 'belt', mirror: 'belt', perfume: 'belt', thimble: 'belt', dagger: 'belt', cufflinks: 'wrist' };
-export const slotOf = d => ODD[d] || (isArms(d) ? armsSlot(d) : KINDW[DESIGNS[d].kind]) || '', fitsIn = (d, s) => slotOf(d) === (s === 'ring2' ? 'ring' : s);
+const KINDW = { Ring: 'ring', Necklace: 'neck', Earrings: 'ears', Bracelet: 'wrist', Brooch: 'pin', Hair: 'head', Tiara: 'head', Crown: 'head', Watch: 'belt', Pet: 'pet' }, ODD = { ringwatch: 'ring', fob: 'pin', buckle: 'belt', watch: 'belt', mirror: 'belt', perfume: 'belt', thimble: 'belt', dagger: 'belt', cufflinks: 'wrist' };
+export const slotOf = d => ODD[d] || (isArms(d) ? armsSlot(d) : KINDW[DESIGNS[d].kind]) || '', fitsIn = (d, s) => slotOf(d) === (s === 'ring2' ? 'ring' : s === 'pet2' ? 'pet' : s);
 
 // ---------- how strong a piece is ----------
 const QF = q => .35 + .85 * Math.pow(clamp(q), 1.5), POW = 1.05;
@@ -112,7 +124,7 @@ const gemF = g => clamp(Math.pow((g.ct || 1) / 1.6, .33), .6, 1.6) * (.5 + .6 * 
 // Arms only do things for you underground. Whatever a metal or a stone in them would otherwise do at a counter or a bench turns into what its element does in a fight.
 const ELF = { ember: 'edge', tide: 'mend', dawn: 'life', root: 'guard', storm: 'nerve', moon: 'loot' }, DOWN = ['mine', 'fight', 'all'], down = p => !STAT[p.b] || DOWN.includes(STAT[p.b].w) ? p : { ...p, b: ELF[p.e] || 'guard' };
 export function partsOf(it) {
-  if (!slotOf(it.design)) return []; const arms = isArms(it.design), M = might(it), mix = mixOf(it), T = arms && it.trim ? mixOf({ comp: it.trim }) : null, k0 = L => L.reduce((a, [m, f]) => a + METALW[m].k * f, 0), k = T ? .7 * k0(mix) + .3 * k0(T) : k0(mix), out = [];
+  if (!slotOf(it.design) || DESIGNS[it.design].pet) return []; const arms = isArms(it.design), M = might(it), mix = mixOf(it), T = arms && it.trim ? mixOf({ comp: it.trim }) : null, k0 = L => L.reduce((a, [m, f]) => a + METALW[m].k * f, 0), k = T ? .7 * k0(mix) + .3 * k0(T) : k0(mix), out = [];
   if (T) for (const [m, f] of T) out.push({ m, trim: 1, b: METALW[m].b, v: M * .55 * METALW[m].s * Math.pow(f, .8) * (1 + .15 * sk('mount')), e: METALW[m].e });
   for (const [m, f] of mix) out.push({ m, b: METALW[m].b, v: M * .8 * METALW[m].s * Math.pow(f, .8), e: METALW[m].e });
   const by = {}; for (const g of it.gems || []) if (GEMW[g.gem]) (by[g.gem] ||= []).push(g); const n = Object.keys(by).length; for (const g in by) { const L = by[g]; out.push({ g, n: L.length, b: GEMW[g][0], v: M * k * (arms ? 1 + .1 * sk('sock') : 1) * gemPow(g) * L.reduce((a, q) => a + gemF(q), 0) / L.length * Math.pow(L.length, .2) * Math.pow(n, -.35), e: GEMW[g][1] }); }
@@ -129,9 +141,9 @@ export const say = (b, v) => STAT[b].t(pc(v)), pct = pc;
 
 // ---------- what you have on ----------
 export const worn = () => S.worn ||= {}, onYou = it => Object.keys(SLOT).find(s => worn()[s]?.it === it) || '';
-export const settled = q => S.day > q.d || q.it?.en && sk('attune') || !!hooks.heir?.('lastc'); // a new piece works at half strength until you have slept with it on, so there is no point in changing for every job
+export const settled = q => S.day > q.d || q.it?.pet || q.it?.en && sk('attune') || !!hooks.heir?.('lastc'); // a new piece works at half strength until you have slept with it on, so there is no point in changing for every job
 export function suites() { // matching sets: three or more of one metal, or three or more with the same stone
-  const M = {}, G = {}; for (const s in worn()) { const it = S.worn[s]?.it; if (!it) continue; const [m, f] = mixOf(it).sort((a, b) => b[1] - a[1])[0] || []; if (f >= .5) M[m] = (M[m] || 0) + 1; for (const g of new Set((it.gems || []).map(q => q.gem))) G[g] = (G[g] || 0) + 1; }
+  const M = {}, G = {}; for (const s in worn()) { const it = S.worn[s]?.it; if (!it || it.pet) continue; const [m, f] = mixOf(it).sort((a, b) => b[1] - a[1])[0] || []; if (f >= .5) M[m] = (M[m] || 0) + 1; for (const g of new Set((it.gems || []).map(q => q.gem))) G[g] = (G[g] || 0) + 1; }
   return { M, G, km: m => 1 + .08 * Math.min(6, Math.max(0, (M[m] || 0) - 2)), kg: g => 1 + .06 * Math.min(6, Math.max(0, (G[g] || 0) - 2)) };
 }
 let memo = null, at = 0; onChange(() => { memo = null; });
@@ -146,9 +158,9 @@ bonus.of = b => get(b);
 export const fightLine = () => Object.keys(STAT).filter(b => STAT[b].w === 'fight' && get(b) > .004).map(b => say(b, get(b) * 100).replace(/^You /, 'you ').replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())).join('; ');
 
 export function put(it, s) { // from your shelves on to you. Returns what was there before
-  const h = it.heir, i = h ? 0 : S.items.indexOf(it); if (i < 0 || !fitsIn(it.design, s)) return null; const was = worn()[s]?.it || null; if (!h) S.items.splice(i, 1); if (was && !was.heir) S.items.push(was); /* heirlooms are never on the shelf, so nothing can be done with them but wearing them (heirs.js) */ if (s === 'weapon' && ARMS[it.design]?.w?.two) off('shield'); if (s === 'shield' && ARMS[worn().weapon?.it?.design]?.w?.two) off('weapon'); S.worn[s] = { it, d: S.day }; S.seen.worn = 1; changed('wear'); changed('stock'); return was;
+  if (it.pet) { if (!fitsIn(it.design, s)) return null; const o = s === 'pet' ? 'pet2' : 'pet', was = worn()[s]?.it || null; if (worn()[o]?.it?.id === it.id) delete S.worn[o]; S.worn[s] = { it, d: S.day }; changed('wear'); return was; } /* the animals have a basket of their own (pets.js) */ const h = it.heir, i = h ? 0 : S.items.indexOf(it); if (i < 0 || !fitsIn(it.design, s)) return null; const was = worn()[s]?.it || null; if (!h) S.items.splice(i, 1); if (was && !was.heir) S.items.push(was); /* heirlooms are never on the shelf, so nothing can be done with them but wearing them (heirs.js) */ if (s === 'weapon' && ARMS[it.design]?.w?.two) off('shield'); if (s === 'shield' && ARMS[worn().weapon?.it?.design]?.w?.two) off('weapon'); S.worn[s] = { it, d: S.day }; S.seen.worn = 1; changed('wear'); changed('stock'); return was;
 }
-export function off(s) { const q = worn()[s]; if (!q?.it) return null; if (!q.it.heir) S.items.push(q.it); delete S.worn[s]; changed('wear'); changed('stock'); return q.it; }
+export function off(s) { const q = worn()[s]; if (!q?.it) return null; if (!q.it.heir && !q.it.pet) S.items.push(q.it); delete S.worn[s]; changed('wear'); changed('stock'); return q.it; }
 // ---------- arms: what they are worth in a fight ----------
 const on = s => { const q = worn()[s]?.it; return q && isArms(q.design) ? q : null; };
 // How hard you hit, how much less you are hurt, and how much of it all you have to carry. half: a piece that you put on today
@@ -161,6 +173,6 @@ export function armsLines(it) {
   const D = ARMS[it.design]; if (!D) return []; const L = [], n = v => Math.round(v * 10) / 10; if (D.w) { L.push(['Hits for', String(n(blowOf(it)))], ['Swings', D.w.spd > 1.15 ? 'Fast' : D.w.spd > .92 ? 'As fast as a pick' : D.w.spd > .75 ? 'Slowly' : 'Very slowly']); if (D.w.shell > 1.05) L.push(['Against shells', `${Math.round((D.w.shell - 1) * 100)}% harder`]); else if (D.w.shell < .95) L.push(['Against shells', `${Math.round((1 - D.w.shell) * 100)}% weaker`]); if (D.w.reach > 2.6) L.push(['Reach', 'Long']); if (D.w.stun > 1.1) L.push(['Stuns', D.w.stun > 1.5 ? 'Very easily' : 'Easily']); if (D.w.two) L.push(['Needs', 'Both hands']); }
   if (D.ap) L.push(['Armour', `${n(plateOf(it))}, or ${Math.round(lessHurt(plateOf(it)) * 100)}% less harm by itself`]); if (D.block) L.push(['Held up', `Stops ${Math.round(D.block * 100)}% of a blow`]); if (D.wt) { const w = weightOf(it); L.push(['Weight', w < .9 ? 'Light' : w < 1.7 ? 'You can feel it' : w < 2.8 ? 'Heavy' : 'Very heavy']); } return L;
 }
-export const free = d => { const s = slotOf(d); return s === 'ring' ? !worn().ring?.it ? 'ring' : !worn().ring2?.it ? 'ring2' : 'ring' : s; };
+export const free = d => { const s = slotOf(d); return s === 'ring' ? !worn().ring?.it ? 'ring' : !worn().ring2?.it ? 'ring2' : 'ring' : s === 'pet' && worn().pet?.it && sk('kpair') && !worn().pet2?.it ? 'pet2' : s; };
 export const madeOf = p => p.x ? hooks.name(p.x) : p.m ? METALS[p.m].name : (p.small ? 'Small ' : p.dust ? 'Crushed ' : '') + (p.small || p.dust ? GEMS[p.g].name.toLowerCase() : GEMS[p.g].name);
 export { alloy };

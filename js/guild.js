@@ -7,7 +7,7 @@ import { sfx } from './audio.js';
 
 let G = null; export const bind = g => { G = g; onChange(watch); };
 export const bookN = () => Object.keys(DESIGNS).filter(d => (S.book[d] || 0) >= GOOD).length;
-const KN = { Weapon: 'weapons', Helm: 'helms', 'Body armour': 'body armour', Gauntlets: 'gauntlets', Greaves: 'greaves', Shield: 'shields', Ring: 'rings', Necklace: 'necklaces', Earrings: 'earrings', Brooch: 'brooches', Bracelet: 'bracelets', Hair: 'combs and hairpins', Tiara: 'tiaras', Crown: 'crowns', Tableware: 'things for the table', Keepsake: 'keepsakes', Regalia: 'regalia' }; export const kindName = k => KN[k] || k;
+const KN = { Weapon: 'weapons', Helm: 'helms', 'Body armour': 'body armour', Gauntlets: 'gauntlets', Greaves: 'greaves', Shield: 'shields', Ring: 'rings', Necklace: 'necklaces', Earrings: 'earrings', Brooch: 'brooches', Bracelet: 'bracelets', Hair: 'combs and hairpins', Tiara: 'tiaras', Crown: 'crowns', Tableware: 'things for the table', Keepsake: 'keepsakes', Regalia: 'regalia', Clock: 'clocks', Watch: 'watches', Automaton: 'automata', Orrery: 'orreries' }; export const kindName = k => KN[k] || k;
 const kind = it => DESIGNS[it.design].kind, praise = it => PRAISE[bestWorst(judge(it))[0]][0], fault = it => PRAISE[bestWorst(judge(it))[1]][1];
 
 // What each rank asks for. First the steps, in any order, and then a piece to show: piece (does this one count?), q (how well judged) and v (how dear).

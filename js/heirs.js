@@ -30,6 +30,6 @@ export function mk(id) { // always exactly the same piece
   const h = HEIR[id]; if (h.own) return S.hl.crown; const k = id.charCodeAt(0) * 7 + id.length, [g, cut, ct, n] = h.g || [], it = { design: h.d, comp: { ...h.c }, pat: 0, gems: Array.from({ length: n || 0 }, (_, i) => ({ gem: g, cut, clarity: .96, col: .92, seed: k + i, ct: i && h.d === 'circlet' ? ct * .5 : ct, quality: .95 })), melee: null, skip: [], sc: {}, q: h.q, heir: id, nm: h.n, by: 'an unknown maker', id: 'h:' + id, day: 0 }; if (h.t) it.trim = { ...h.t }; return it;
 }
 let on = null; onChange(() => { on = null; }); export const heir = id => { if (!S) return false; if (!on) { on = new Set(); for (const s in worn()) { const h = S.worn[s]?.it?.heir; if (h) on.add(h); } } return on.has(id); };
-hooks.own = () => have().filter(id => !Object.values(worn()).some(q => q?.it?.heir === id)).map(mk).filter(Boolean); // the ones that are not on you
+hooks.own = () => have().filter(id => !Object.values(worn()).some(q => q?.it?.heir === id)).map(mk).filter(Boolean).concat((S.pets || []).filter(p => ![worn().pet, worn().pet2].some(q => q?.it?.id === p.id))); // the ones that are not on you, and the animals in the basket
 hooks.heir = heir; hooks.fx = it => HEIR[it.heir]?.fx || '';
 export function mend() { for (const s in S.worn || {}) { const h = S.worn[s]?.it?.heir; if (h && !HEIR[h]?.own) { if (got(h)) S.worn[s].it = mk(h); else delete S.worn[s]; } } } // a saved game keeps a copy: make it the right one again

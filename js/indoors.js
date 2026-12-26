@@ -1,6 +1,7 @@
 // Rooms in the city that you can walk into. This file is the frame that they share: walls, windows with the weather of the hour behind them, fires, lamps, people and things to use.
 // The rooms themselves are in rooms1.js and rooms2.js, and what you do there is in inn.js, reading.js, museum.js, stage.js and council.js.
 import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, damp, noise3, input, look, resetLook, Walker, Particles, envFromScene, bare, pad, quality } from './core.js';
+import { merge } from './shapes.js';
 import { light } from './tex.js';
 import { Builder, Solids, MATS, defMat } from './world.js';
 import * as Props from './props.js';
@@ -17,7 +18,7 @@ export const OAK = [.72, .54, .4], DARK = [.42, .3, .22], STONE = [.92, .87, .78
 
 // ---------- what is outside the windows ----------
 const skyK = h => { h %= 24; return { day: smooth(5.2, 8, h) * (1 - smooth(18.2, 20.6, h)), low: Math.max(smooth(4.6, 6.2, h) * (1 - smooth(6.8, 8.4, h)), smooth(16.8, 18.6, h) * (1 - smooth(19.4, 20.8, h))) }; };
-let SKY = null; function sky(h) {
+let SKY = null; export function sky(h) {
   if (!SKY) { const [c, x] = canvas(1024, 256); SKY = { c, x, t: tex(c, 1), h: -9 }; defMat('daysky', new THREE.MeshBasicMaterial({ map: SKY.t, vertexColors: true })); }
   if (Math.abs(SKY.h - h) < .2) return; SKY.h = h; const { x } = SKY, { day, low } = skyK(h), r = RNG(12), mix = (a, b, t) => a.map((v, i) => lerp(v, b[i], t)), rgb = a => `rgb(${a.map(Math.round)})`, top = mix(mix([12, 17, 38], [104, 150, 204], day), [104, 106, 150], low * .8), bot = mix(mix([30, 38, 66], [214, 228, 234], day), [255, 184, 112], low), g = x.createLinearGradient(0, 0, 0, 190); g.addColorStop(0, rgb(top)); g.addColorStop(1, rgb(bot)); x.fillStyle = g; x.fillRect(0, 0, 1024, 256);
   for (let i = 0; i < 26; i++) { const X = r() * 1024, Y = 14 + r() * 80, w = 40 + r() * 120; for (let k = 0; k < 5; k++) { x.fillStyle = `rgba(${rgb(mix(bot, [255, 255, 255], day * .6)).slice(4, -1)},.09)`; x.beginPath(); x.ellipse(X + (r() - .5) * w, Y + (r() - .5) * 12, w * (.3 + r() * .4), 6 + r() * 10, 0, 0, TAU); x.fill(); } } if (day < .3) for (let i = 0; i < 130; i++) { x.fillStyle = `rgba(230,236,255,${r() * .8 * (1 - day * 3)})`; x.fillRect(r() * 1024, r() * 150, 1.4, 1.4); }
@@ -51,7 +52,13 @@ export function slabs(b, m, x0, z0, x1, z1, y, s, A, B, o = {}) { const r = RNG(
 export function shell(b, I, o) {
   const { w, d, h } = o, W = w / 2, D = d / 2, wm = o.wall || 'plaster', wc = o.wc || [1, .95, .84]; for (const [k, L, x, z, ry] of [['n', w, 0, -D, 0], ['s', w, 0, D, PI], ['w', d, -W, 0, PI / 2], ['e', d, W, 0, -PI / 2]]) inside(b, x, 0, z, ry, () => {
     const H = o.holes?.[k] || []; To.wall(b, wm, -L / 2, L / 2, 0, h, 0, H.map(q => ({ d: .3, ...q })), wc, { lo: .72, hi: .74 }); if (o.dado) dado(b, L, o.dado, H, { c: o.dc }); else W2(b, 'oak', L, .14, .03, 0, .07, .014, { c: o.dc || DARK }); if (o.corn) { for (const [y, p, hh] of [[h - .34, .05, .05], [h - .27, .09, .1], [h - .16, .16, .12], [h - .06, .24, .1]]) W2(b, o.cm || 'dress', L, hh, p, 0, y, p / 2, { c: o.cc || [1, .97, .9], r: .02 }); } for (const q of H) { if (q.door) doorIn(b, q.x, q.w, q.h, q); else if (!q.open) win(b, q.x, q.y, q.w, q.h, q); } });
-  for (const [x, z, sx, sz] of [[0, -D - .25, w + 1, .5], [0, D + .25, w + 1, .5], [-W - .25, 0, .5, d + 1], [W + .25, 0, .5, d + 1]]) b.solid(x, z, sx, sz); I.size = { w, d, h };
+  for (const [x, z, sx, sz] of [[0, -D - .25, w + 1, .5], [0, D + .25, w + 1, .5], [-W - .25, 0, .5, d + 1], [W + .25, 0, .5, d + 1]]) b.solid(x, z, sx, sz); I.size = { w, d, h }; I.outer = { w, d, h, holes: o.holes || {} };
+}
+// The outside of the walls, seen only by the shadows. A wall is a thin sheet, and without this a little sun creeps round its edges and along the panelling as thin bright lines
+function outside({ w, d, h, holes }) {
+  const L = [], off = .07, x = .3; for (const [k, l, X, Z, ry] of [['n', w, 0, -d / 2, 0], ['s', w, 0, d / 2, PI], ['w', d, -w / 2, 0, PI / 2], ['e', d, w / 2, 0, -PI / 2]]) { const s = new THREE.Shape([[-l / 2 - x, -.2], [l / 2 + x, -.2], [l / 2 + x, h + x], [-l / 2 - x, h + x]].map(q => new THREE.Vector2(...q))); for (const q of holes[k] || []) if (!q.door) { const a = q.x - q.w / 2, e = q.x + q.w / 2, t = q.y + q.h; s.holes.push(new THREE.Path([[a, q.y], [a, t], [e, t], [e, q.y]].map(p => new THREE.Vector2(...p)))); } L.push(new THREE.ShapeGeometry(s).translate(0, 0, -off).rotateY(ry).translate(X, 0, Z)); }
+  const r = (a, b, k) => { const s = new THREE.Shape([[-a, -b], [a, -b], [a, b], [-a, b]].map(q => new THREE.Vector2(...q))); s.holes.push(new THREE.Path([[-a + k, -b + k], [-a + k, b - k], [a - k, b - k], [a - k, -b + k]].map(q => new THREE.Vector2(...q)))); return new THREE.ShapeGeometry(s).rotateX(-PI / 2).translate(0, h + off, 0); }; L.push(r(w / 2 + x, d / 2 + x, x + .3));
+  const m = new THREE.Mesh(merge(L), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide })); m.castShadow = true; m.renderOrder = -9; return m;
 }
 // A ceiling of boards on beams. o.main: one thick beam across the middle
 export function beams(b, w, d, h, o = {}) { const c = o.c || DARK, n = Math.round(w / (o.gap || 1.05)); b.quad('wood', [-w / 2, h, -d / 2], [w / 2, h, -d / 2], [w / 2, h, d / 2], [-w / 2, h, d / 2], { c: mul(c, .95), r: 0 }); for (let i = 1; i < n; i++) { const x = -w / 2 + i * w / n; W2(b, 'beam', .13, .17, d, x, h - .085, 0, { c: mul(c, 1.2 + (i % 3) * .08), r: .018 }); } if (o.main) { W2(b, 'beam', w, .26, .24, 0, h - .28, 0, { c: mul(c, 1.35), r: .025 }); for (const x of o.posts || []) { W2(b, 'beam', .2, h - .4, .2, x, (h - .4) / 2, 0, { c: mul(c, 1.3), r: .025 }); for (const s of [-1, 1]) To.timber(b, 'beam', x + s * .08, h - 1.05, x + s * .62, h - .42, .12, -.05, .1, mul(c, 1.3)); b.solid(x, 0, .24, .24); } } }
@@ -77,7 +84,7 @@ export class Indoors {
   // def: { id, n, sub, build(b, I), at: [x, z, yaw], sun: [x, y, z], hemi, mood, people(I), tick(I, dt), enter(I) }. o: { use(id, room), talking() }
   constructor(def, o) {
     this.def = def; this.o = o; const s = this.scene = new THREE.Scene(); s.background = new THREE.Color(.01, .01, .012); this.camera = new THREE.PerspectiveCamera(64, 1.6, .05, 80); s.add(this.camera); this.t = 0; this.hot = []; this.ppl = {}; this.lamps = []; this.fires = []; this.fl = []; sky(S.hour); Room.roomMats(); if (!MATS.gilt) defMat('gilt', new THREE.MeshStandardMaterial({ color: 0xc89a48, metalness: 1, roughness: .36, vertexColors: true })); if (!MATS.lead) To.townMats?.(new Builder());
-    const b = this.b = new Builder(); def.build(b, this); const X = b.boxes; b.build(s, { noCast: ['daysky', 'glass', 'kilim', 'carpet', ...(def.noCast || [])] }); this.solids = new Solids(X, () => 0); const D = Math.max(this.size.w, this.size.d) * .62;
+    const b = this.b = new Builder(); def.build(b, this); const X = b.boxes; b.build(s, { noCast: ['daysky', 'glass', 'kilim', 'carpet', ...(def.noCast || [])] }); if (this.outer) s.add(outside(this.outer)); this.solids = new Solids(X, () => 0); const D = Math.max(this.size.w, this.size.d) * .62;
     s.add(this.hemi = new THREE.HemisphereLight(0xb4c4dc, 0x6a4c34, .5)); const l = this.sun = new THREE.DirectionalLight(0xffffff, 3); l.position.set(...def.sun); l.target.position.set(0, 0, 0); l.castShadow = true; const q = quality.level === 'high' ? 2048 : 1024; l.shadow.mapSize.set(q, q); Object.assign(l.shadow.camera, { left: -D, right: D, top: D, bottom: -D, near: .5, far: 60 }); l.shadow.bias = -.0005; l.shadow.normalBias = .02; s.add(l, l.target);
     this.dust = new Particles(s, 160, true); this.sparks = new Particles(s, 90, true); this.w = new Walker({ speed: 2.5, run: 4.4, eye: 1.62, r: .26 }); this.w.onStep = () => sfx('step', def.step || 'wood'); this.dyn = new THREE.Group(); s.add(this.dyn); def.people?.(this); pad(s, 8);
   }
