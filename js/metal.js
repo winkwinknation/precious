@@ -134,6 +134,8 @@ export class Molten {
     const { nx, nz } = this; const ex = .7 + noise3(sd, 1, 2) * .35, an = sd * 7, ca = Math.cos(an), sa = Math.sin(an); let base = 0; const i0 = Math.round((x + this.sx) / this.dx), j0 = Math.round((z + this.sz) / this.dz), c = j0 * nx + i0; if (this.in[c]) base = this.h[c] * .72;
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const n = j * nx + i; if (!this.in[n]) continue; let px = this.pos[n * 3] - x, pz = this.pos[n * 3 + 2] - z; const qx = (px * ca + pz * sa) / ex, qz = -px * sa + pz * ca; const nn = 1 + fbm3(px * 3 + sd, pz * 3, sd, 3) * .7; const d2 = (qx * qx + qz * qz) / (R * R * nn * nn); if (d2 < 1) { const top = base + Math.sqrt(1 - d2) * R * 1.25 * (1 + fbm3(px * 7, sd, pz * 7, 3) * .35) + this.fl[c] - this.fl[n]; if (top > this.h[n]) { this.h[n] = top; this.T[n] = 20 + sd; } } }
   }
+  // how high the liquid stands, seen from the floor of the vessel
+  get top() { let s = 0, c = 0; for (let n = 0; n < this.N; n++) if (this.in[n] && this.h[n] > .02 && this.mob[n] > .3) { s += this.fl[n] + this.h[n]; c++; } return c ? s / c : 0; }
   volume() { let v = 0; for (let n = 0; n < this.N; n++) if (this.in[n]) v += this.h[n]; return v; }
   pour(x, z, vol, T, rad = .16) { // add liquid at a point
     let W = 0; const L = [], { nx, nz } = this, i0 = Math.max(0, Math.floor((x - rad * 2 + this.sx) / this.dx)), i1 = Math.min(nx - 1, Math.ceil((x + rad * 2 + this.sx) / this.dx)), j0 = Math.max(0, Math.floor((z - rad * 2 + this.sz) / this.dz)), j1 = Math.min(nz - 1, Math.ceil((z + rad * 2 + this.sz) / this.dz));
