@@ -9,7 +9,7 @@ import { ROOMS } from './rooms.js';
 
 const wait = ms => new Promise(r => setTimeout(r, ms)), touch = () => input.touch;
 const part = h => h < 5 ? 'at night' : h < 11.5 ? 'in the morning' : h < 14 ? 'around noon' : h < 18 ? 'in the afternoon' : h < 21.5 ? 'in the evening' : 'at night', dark = h => h < 5.6 || h > 20.4;
-const LIES = { tavern: 'On the quay', library: 'Down the lane from Market Square', museum: 'Guild Row', theatre: 'Guild Row', council: 'In the palace', smithy: 'Next door to your workshop', engine: 'Behind the smithy', clocks: 'Guild Row', tower: 'High above Guild Row' };
+const LIES = { tavern: 'On the quay', library: 'Down the lane from Market Square', museum: 'Guild Row', theatre: 'Guild Row', council: 'In the palace', smithy: 'Next door to your workshop', engine: 'Behind the smithy', cellar: 'Under the engine room', clocks: 'Guild Row', tower: 'High above Guild Row' };
 
 // at: a room, { level, floor }, { hall, n, f }, or nothing, and then it depends on the mode
 function where(mode, at) {
@@ -69,6 +69,7 @@ const HINT = {
   auction: ['There is a sale every third day. You can bring your own things for it on any day.'],
   smithy: ['Take the steel out of the fire at straw yellow for an edge, at purple for a mace, and at blue for armour.'],
   engine: ['The better the parts are made, the faster your machines run.'],
+  cellar: ['The hammer doesn\u2019t take bars that are judged under 60.', 'Sheets from the brass mill are kept apart from the ones that you made yourself.'],
   clocks: ['Better brass makes better wheels. Don\u2019t let it get too hot, or the zinc burns away.', 'If a wheel won\u2019t fit, look at the circles on the plate.', 'A clock that is wound too tight will slip, and a slipped spring is never quite the same.'],
   tower: ['The tower clock can be heard as far as the harbour.'],
 };

@@ -13,6 +13,7 @@ export const BRANCH = {
   fire: { n: 'Metal', s: 'The furnace, the pour and the dust', c: '#f0714e', i: 'flame' },
   bench: { n: 'Goldsmithing', s: 'Your hands, at the bench', c: '#c79bf0', i: 'hammer' },
   gear: { n: 'Machines', s: 'Steam, cards, and a little oil', c: '#d3c79a', i: 'cog' },
+  cellar: { n: 'The cellar', s: 'The hammer, the brass mill and the assembler', c: '#c79a86', i: 'anvil' },
   tick: { n: 'Clockwork', s: 'Clocks, brass, and the animals you build', c: '#d9b45a', i: 'watch' },
   sell: { n: 'Stall and shop', s: 'Customers, prices and Pip', c: '#63c2a6', i: 'shop' },
   sale: { n: 'Auctions', s: 'Buying low, and being bid for', c: '#e8688a', i: 'gavel' },
@@ -23,12 +24,13 @@ export const BRANCH = {
 export const ORDER = Object.keys(BRANCH), GATE = [0, 3, 7, 12, 17, 22], LINK = 8; // points that a branch needs before each column opens, and what a shared skill needs from both sides
 const one = ['', 'One', 'Two', 'Three'];
 // A branch shows once you have begun with that kind of work, and stays for good once there are points in it.
-const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, arms: () => S.own.smithy, gear: () => S.own.engine, tick: () => S.own.clocks };
+const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, arms: () => S.own.smithy, gear: () => S.own.engine, cellar: () => S.own.cellar, tick: () => S.own.clocks };
+const noClock = () => !S.own.clocks; // for skills that are of no use before you have a place at the clock workshop
 export const shown = () => ORDER.filter(b => !HAS[b] || HAS[b]() || spent(b) > 0);
 export function opened() { const L = shown(), had = S.skd.br; if (!had) { S.skd.br = L; return []; } const n = L.filter(b => !had.includes(b)); if (n.length) S.skd.br = [...had, ...n]; return n; } // the branches that have come up since the last time
 
 // b: branch. c, r: where it stands (column, row). m: how often it can be learned. k: points each time. p: any one of these comes first. d: what it does at rank r.
-// act: something you set off yourself. or: you can only have one of the two. cap: the end of the branch. with: shared with the next branch.
+// act: something you set off yourself. or: you can only have one of the two. cap: the end of the branch. with: shared with the next branch. hid: not shown as long as this is so.
 export const SKILL = {
   // ---------- mining ----------
   seam: { b: 'mine', c: 0, r: 0, m: 2, i: 'lens', n: 'Knows the rock', d: r => `Point at a seam of ore and you see what is in it${r > 1 ? ', from ten metres away' : ', when you are close enough to dig it'}.` },
@@ -297,6 +299,25 @@ export const SKILL = {
   wild: { b: 'ench', c: 4, r: 2, k: 2, or: 'pure', p: ['practice', 'attune'], i: 'swirl', n: 'Against the grain', d: () => 'A paradox is 15 points stronger, and 15% lighter to bear.' },
   still: { b: 'ench', c: 4, r: 3, m: 2, p: ['attune', 'salvage'], i: 'candle', n: 'By candlelight', d: r => `After dark, your enchantments turn out ${2 * r} points better.` },
   fourth: { b: 'ench', c: 5, r: 2, k: 3, cap: 1, p: ['pure', 'wild', 'still'], i: 'sigil', n: 'One more circle', d: () => 'Every piece has room for one more enchantment than your table allows.' },
+  // ---------- the cellar under the engine room ----------
+  hblow: { b: 'cellar', c: 0, r: 1, m: 3, i: 'hammer', n: 'Up, and down again', d: r => `The drop hammer works ${8 * r}% faster.` },
+  hroll: { b: 'cellar', c: 0, r: 2, m: 3, i: 'layers', n: 'An even gap', hid: noClock, d: r => `The brass mill needs ${8 * r}% less copper and calamine.` },
+  hhot: { b: 'cellar', c: 1, r: 0, m: 2, p: ['hblow'], i: 'thermo', n: 'Straight from the fire', d: r => `What the drop hammer makes is judged ${2 * r} points better.` },
+  hcoal: { b: 'cellar', c: 1, r: 1, m: 2, p: ['hblow'], i: 'flame', n: 'Warm walls', d: r => `The machines in the cellar burn ${12 * r}% less coal.` },
+  hsheet: { b: 'cellar', c: 1, r: 2, m: 2, p: ['hroll'], i: 'bars', n: 'Rolled twice', hid: noClock, d: r => `Sheets of brass from the mill are judged ${3 * r} points better.` },
+  hhand: { b: 'cellar', c: 1, r: 3, m: 3, p: ['hroll'], i: 'cog', n: 'Small fingers', hid: noClock, d: r => `The assembler works ${8 * r}% faster.` },
+  hcrate: { b: 'cellar', c: 2, r: 0, m: 2, p: ['hhot'], i: 'speech', n: 'A word with the sergeant', d: r => `${one[r]} more ${r > 1 ? 'pieces go' : 'piece goes'} from the crate every day.` },
+  hblank: { b: 'cellar', c: 2, r: 1, m: 2, p: ['hhot', 'hcoal'], i: 'anvil', n: 'And one for me', d: r => `The hammer can rough out ${one[r].toLowerCase()} more of your own pieces every day. It needs the blocks for that.` },
+  hwheel: { b: 'cellar', c: 2, r: 2, m: 2, p: ['hsheet', 'hhand'], i: 'watch', n: 'Count the teeth', hid: noClock, d: r => `The assembler can cut the wheels for ${one[r].toLowerCase()} more of your own clocks every day. It needs the cutting head for that.` },
+  hshelf: { b: 'cellar', c: 2, r: 3, m: 2, p: ['hhand'], i: 'shop', n: 'Something for the window', hid: noClock, d: r => `${one[r]} more ${r > 1 ? 'clocks go' : 'clock goes'} from the shelf every day.` },
+  hkeep: { b: 'cellar', c: 3, r: 0, m: 2, p: ['hcrate'], i: 'shield', n: 'Good enough for a captain', d: r => `The watch and the mining crews pay ${6 * r}% more.` },
+  hslot: { b: 'cellar', c: 3, r: 1, m: 2, p: ['hcrate', 'hblank'], i: 'punch', n: 'A drawer full of cards', d: r => `The hammer and the assembler each have room for ${r > 1 ? 'two more cards' : 'one more card'}.` },
+  hsave: { b: 'cellar', c: 3, r: 2, m: 2, p: ['hwheel'], i: 'broom', n: 'Not one sheet too many', hid: noClock, d: r => `One clock in ${r > 1 ? 'five' : 'ten'} from the assembler needs no brass at all.` },
+  hface: { b: 'cellar', c: 3, r: 3, m: 2, p: ['hshelf'], i: 'smile', n: 'A friendly face', hid: noClock, d: r => `People pay ${6 * r}% more for the clocks on the shelf.` },
+  hfine: { b: 'cellar', c: 4, r: 1, k: 2, or: 'hlean', p: ['hslot', 'hkeep'], i: 'target', n: 'No hurry', d: () => 'What the hammer roughs out for you and the wheels that the assembler cuts for you count as 85, and not as 75.' },
+  hlean: { b: 'cellar', c: 4, r: 2, k: 2, or: 'hfine', p: ['hslot', 'hsave'], i: 'steam', n: 'All on one belt', d: () => 'The machines in the cellar need one measure of steam less between them.' },
+  hjob: { b: 'cellar', c: 4, r: 3, m: 2, p: ['hslot', 'hface'], i: 'spark', n: 'One of its better days', d: r => `One piece in ${r > 1 ? 'five' : 'ten'} from the hammer or the assembler turns out 10 points better.` },
+  hknow: { b: 'cellar', c: 5, r: 2, k: 3, cap: 1, p: ['hfine', 'hlean', 'hjob'], i: 'star', n: 'They know how you work', d: () => 'Everything that the hammer and the assembler make is judged 6 points better.' },
   // ---------- shared by two branches ----------
   both1: { b: 'mine', with: 'roam', k: 2, i: 'chest', n: 'Something sparkling', d: () => 'Every chest and strongbox has one more stone in it.' },
   both2: { b: 'roam', with: 'cut', k: 2, i: 'lens', n: 'A loupe on a string', d: () => 'Look at a gem in the rock, and you know its exact weight, how clear it is, and the best cut you have for it.' },
@@ -308,10 +329,13 @@ export const SKILL = {
   both8: { b: 'folk', with: 'mine', k: 2, i: 'pick', n: 'Dug with my own hands', d: () => 'An order set with stones that you dug up yourself pays 8% more.' },
   both9: { b: 'folk', with: 'green', k: 2, i: 'gift', n: 'With a few flowers', d: () => 'If you have three sprigs of anything, they go along with your present, and it counts for a quarter more.' },
   both10: { b: 'green', with: 'ench', k: 2, i: 'glow', n: 'From my own garden', d: () => 'An enchantment needs one sprig less of each element.' },
+  both27: { b: 'arms', with: 'cellar', k: 2, i: 'hammer', n: 'While the iron is hot', d: () => 'When you have finished a piece at the anvil, the drop hammer works twice as fast for two hours.' },
+  both28: { b: 'cellar', with: 'tick', k: 2, i: 'claw', n: 'All paws on deck', d: () => 'Every clockwork animal that you leave at home helps in the cellar. Each one makes the machines there 3% faster, up to 15%.' },
+  both29: { b: 'gear', with: 'cellar', k: 2, i: 'bars', n: 'Straight down the chute', d: () => 'The hammer and the assembler need a tenth less metal.' },
   both11: { b: 'ench', with: 'mine', k: 2, i: 'pick', n: 'It remembers the rock', d: () => 'A piece set only with stones that you dug up yourself can bear 12% more.' },
 };
 for (const id in SKILL) { const s = SKILL[id]; s.id = id; s.m ||= 1; s.k ||= 1; s.p ||= []; }
-export const far = (s, L = ORDER) => { const a = L.indexOf(s.b), b = L.indexOf(s.with), d = Math.abs(a - b); return d !== 1 && d !== L.length - 1; }, /* shared, but the two do not stand next to each other */ inBranch = b => Object.values(SKILL).filter(s => s.b === b && !s.with), bridges = b => Object.values(SKILL).filter(s => s.with && (s.b === b || s.with === b));
+export const far = (s, L = ORDER) => { const a = L.indexOf(s.b), b = L.indexOf(s.with), d = Math.abs(a - b); return d !== 1 && d !== L.length - 1; }, /* shared, but the two do not stand next to each other */ inBranch = b => Object.values(SKILL).filter(s => s.b === b && !s.with), seenIn = b => inBranch(b).filter(s => !s.hid?.() || sk(s.id)), bridges = b => Object.values(SKILL).filter(s => s.with && (s.b === b || s.with === b));
 
 // ---------- what you have ----------
 export const bonus = { of: () => 0 }; // what you wear (wear.js), as a share: sk('w:dig') is .08 for 8%
@@ -325,13 +349,13 @@ export const pointsAt = (l, rank = 0) => l - 1 + Math.floor(l / 5) + rank; // on
 export const points = () => Math.max(0, pointsAt(level(), S.rank || 0) + (S.tw?.sp || 0) - spent()); // sp: earned in the rooms of the city (townlife.js)
 // Why something cannot be learned yet, in words, or '' if it can.
 export function lockOf(id) {
-  const s = SKILL[id], r = sk(id); if (r >= s.m) return 'You know all of it';
+  const s = SKILL[id], r = sk(id); if (r >= s.m) return 'You know all of it'; if (s.hid?.()) return 'You have no use for this yet';
   if (s.with) { const L = [s.b, s.with].filter(b => spent(b) < LINK); if (L.length) return `Needs ${LINK} points in ${L.map(b => BRANCH[b].n).join(' and in ')}`; }
-  else { const g = GATE[s.c]; if (spent(s.b) < g) return `Needs ${g} points in ${BRANCH[s.b].n}. You have ${spent(s.b)}`; if (s.p.length && !s.p.some(sk)) return `Needs ${s.p.map(p => SKILL[p].n).join(' or ')} first`; }
+  else { const g = GATE[s.c]; if (spent(s.b) < g) return `Needs ${g} points in ${BRANCH[s.b].n}. You have ${spent(s.b)}`; if (s.p.length && !s.p.some(sk)) return `Needs ${s.p.filter(p => !SKILL[p].hid?.()).map(p => SKILL[p].n).join(' or ')} first`; }
   if (s.or && sk(s.or)) return `You chose ${SKILL[s.or].n} instead`;
   return points() < s.k ? s.k > 1 ? `Costs ${s.k} points` : 'You have no points to spend' : '';
 }
-export const canLearn = id => !lockOf(id), open = id => { const s = SKILL[id]; return sk(id) < s.m && !(s.or && sk(s.or)) && (s.with ? spent(s.b) >= LINK && spent(s.with) >= LINK : spent(s.b) >= GATE[s.c] && (!s.p.length || s.p.some(sk))); };
+export const canLearn = id => !lockOf(id), open = id => { const s = SKILL[id]; return sk(id) < s.m && !s.hid?.() && !(s.or && sk(s.or)) && (s.with ? spent(s.b) >= LINK && spent(s.with) >= LINK : spent(s.b) >= GATE[s.c] && (!s.p.length || s.p.some(sk))); };
 export function learn(id) { if (lockOf(id)) return false; S.sk[id] = sk(id) + 1; changed('skill'); return true; }
 export const respecCost = () => S.skd.free ? 0 : 60 * level(), respec = () => { if (!pay(respecCost())) return false; S.skd.free = 0; S.sk = {}; changed('skill'); return true; };
 
