@@ -69,7 +69,7 @@ export const later = c => { if (c <= 5000) return c; const v = c * (1 + .6 * Mat
 for (const T of [...Object.values(UP).map(u => u.lv), ...Object.values(STORE).map(u => u.lv), FIT.stall, FIT.shop]) for (const l of T) if (l.cost) l.cost = later(l.cost);
 PERMIT.forEach((c, i) => { PERMIT[i] = later(c); });
 export const STATION = {
-  furnace: { n: 'Clay furnace', cost: 45, who: 'corwin', d: 'Melt ore into bars. A bar sells for about twice the ore that went into it, and a finished piece for many times more.' },
+  furnace: { n: 'Clay furnace', cost: 30, who: 'corwin', d: 'Melt ore into bars. A bar sells for about twice the ore that went into it, and a finished piece for many times more.' },
   bench: { n: "Goldsmith's bench", cost: 65, who: 'corwin', need: 'furnace', d: 'Anvil, mandrel, saw, torch and files. Turns bars into jewellery.' },
   graver: { n: 'Set of gravers', cost: 140, who: 'corwin', need: 'bench', d: 'Adds engraving. Until you own these, every piece goes out plain.' },
   lap: { n: 'Lapidary wheel', cost: 180, who: 'corwin', need: 'furnace', d: 'Cut your own rough into finished stones. A cut stone is worth several times the rough.' },
@@ -142,6 +142,8 @@ export function unload() { const got = { ore: {}, gems: 0, crushed: 0 }; { const
 export const metalValue = (comp, g) => { let v = 0; for (const m of MK) v += (comp[m] || 0) * METALS[m].price; return v * g; };
 // Raw rock is the poorest way to sell anything, and the rarer the metal the smaller the share of its price, so a bigger bag never beats the bench.
 export const RAW = { cu: .3, ag: .3, au: .13, pt: .11, ms: .085, eg: .06, dk: .045, fe: .2, sn: .22, co: .12, mg: .095, bs: .075, ri: .055, he: .038 }, WORK = 2.4, oreValue = (k, g) => METALS[k].price * g * RAW[k];
+// Before you own a furnace the Assay House pays a bit on top for your first bagful, so that a bag of nothing but copper is always enough for the clay furnace.
+export const NEWG = 160, NEWV = .15, newLeft = () => S.own.furnace ? 0 : Math.max(0, NEWG - (S.q.f.ng || 0)), newPay = g => Math.min(g, newLeft()) * NEWV;
 // How much an intricate piece lifts the stones and metal in it. A plain ring: nothing. A tiara: more than half again. A crown: nearly double.
 export const lift = d => 1 + (isArms(d) ? .16 : .2) * Math.log2(Math.max(1, DESIGNS[d].base / 40));
 const ARMSM = .35; export const TRIM = .15; // the metal in a sword counts for about a third of what it would in a ring, or nobody would ever make anything small. trim: how much of a second metal goes on it, as a share of its weight
