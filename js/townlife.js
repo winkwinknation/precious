@@ -51,7 +51,7 @@ export function door(id) {
 }
 export const annex = {}, extra = []; /* rooms that bring their own rules, like the manor: { arrive, use }. extra: [name, { gives }] */
 export const arrive = id => { if (annex[id]) return annex[id].arrive(id); if (id === 'smithy') return; if (id === 'joinery') return Joiner.arrive(); if (id === 'engine' || id === 'cellar' || id === 'sawshed') return Works.arrive(id); if (id === 'clocks' || id === 'tower') return Clk.arrive(id); const T = tw(); T.been[id] ||= S.day; ({ tavern: Inn, library: Read, museum: Mus, theatre: Stage, council: Cou })[id].arrive?.(G.cur); };
-export const use = (id, room) => (annex[room.def.id] || { joinery: Joiner, clocks: Clk, tower: Clk, smithy: Smith, engine: Works, cellar: Works, sawshed: Works, tavern: Inn, library: Read, museum: Mus, theatre: Stage, council: Cou })[room.def.id].use(id, room);
+export const use = (id, room) => (annex[room.def.id] || { joinery: Joiner, clocks: Clk, tower: Clk, smithy: Smith, engine: Works, cellar: Works, sawshed: Works, tavern: Inn, library: Read, museum: Mus, theatre: Stage, council: Cou }[room.def.id])?.use(id, room);
 // They put you out at closing time, politely.
 export const tick = () => { const id = G.cur?.def?.id; if (id && (!annex[id] || WHOSE[id]) && id !== 'smithy' && !(id === 'joinery' && S.own.wood) && id !== 'engine' && id !== 'cellar' && id !== 'sawshed' && id !== 'tower' && !openNow(id) && !G.cur.view && !G.cur.playing) { toast(id === 'tavern' ? 'Roz calls time and starts to put the stools up on the tables.' : annex[id]?.bye || 'It is closing time. Somebody holds the door for you.', '', 6000); G.cur.o.use('out', G.cur); return true; } };
 
