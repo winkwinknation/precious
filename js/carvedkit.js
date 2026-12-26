@@ -90,7 +90,7 @@ export const ARMS = {
     club: b => { const P = [[0, -.36, 0], [.008, .1, 0], [-.01, .5, .01], [.02, .92, 0]]; b.geo('carved', limb(P, t => lerp(.022, .034, t) + .062 * smooth(.62, .92, t) - .05 * smooth(.95, 1, t), 30, 12), 0, 0, 0, { c: [.40, .33, .26] }); b.geo('carved', new THREE.SphereGeometry(.105, 16, 12), .02, .88, 0, { s: [1, 1.15, 1], c: [.36, .30, .24] }); for (let i = 0; i < 9; i++) { const a = i * 2.4, y = .74 + (i % 4) * .075, d = V3(Math.sin(a), .25, Math.cos(a)); b.geo('carvedp', limb([[d.x * .06, y, d.z * .06], [d.x * .13, y + .02, d.z * .13], [d.x * .19, y + .06, d.z * .19]], t => lerp(.020, .004, t), 8, 6), .02, 0, 0, { c: [0.44, 0.37, 0.28] }); } for (let i = 0; i < 6; i++) leafy(b, .02 + Math.sin(i * 1.1) * .05, 1.0, Math.cos(i * 1.1) * .05, .16, i * 1.1, .8, i % 3 ? [.26, .40, .11] : [.52, .38, .10]); },
   },
 };
-export const PARTS = { oak: carvedOnes, mill: sackMen };
+export const PARTS = { oak: carvedOnes, mill: sackMen }, LAMPS = {}, WHOLE = {}; /* WHOLE: where everything is something else altogether (horror.js) */ // LAMPS: what floats about where it is not a lantern (lodgekit.js)
 // A millstone that rolls. o: the stone, which turns inside a group that only points where it goes
 let RS = null, TH = null; export function rollStone() { mats(); RS ||= own(new THREE.Group(), b => disc(b, .46, .17, { rz: PI / 2 })); const g = new THREE.Group(), o = RS.clone(); g.add(o); g.o = o; return g; }
 // Roots that come up out of the floor, all at once

@@ -26,6 +26,9 @@ export const HEIR = {
   dusk: { hall: 'below', d: 'dagger', c: { dk: .7, he: .3 }, g: ['blackdiamond', 'marquise', 3, 1], q: .96, n: 'A Quiet Word', s: 'The blade is quite dull and dark. Even next to a lamp you can hardly see it.', fx: 'If something hasn\u2019t noticed you yet, your blow does four times as much.' },
   longn: { hall: 'below', d: 'torc', c: { dk: .6, ms: .4 }, g: ['worldseed', 'cushion', 4, 1], q: .96, n: 'The Other Way Round', s: 'Both ends look the same, so you can hold it either way round.', fx: 'Once on every trip, a blow that should have knocked you out knocks out whoever struck it.' },
   ...WHEIR,
+  lid: { hall: 'lodge', d: 'signet', c: { ag: .7, ms: .3 }, g: ['blackdiamond', 'rose', 3.2, 1], q: .92, n: 'The Shut Eye', s: 'The stone is cut so badly that hardly any light gets out of it. Somebody did that on purpose.', fx: 'Whatever lives underground only notices you when you are half as far away from it.' },
+  carrow: { hall: 'lodge', d: 'clasp', c: { cu: .7, ag: .3 }, g: ['topaz', 'cushion', 3, 1], q: .92, n: 'Hob Carrow\u2019s Badge', s: 'A foreman\u2019s badge with a small lamp on it. On the back there are eight names.', fx: 'Nothing can put out the lamp on your head, and it shines a quarter further.' },
+  pupil: { hall: 'lodge', d: 'teardrop', c: { pt: .6, ms: .4 }, g: ['blackdiamond', 'pear', 5, 1], q: .96, n: 'The Lodger\u2019s Pupil', s: 'It is only a stone now. You have looked at it for a long time, to make sure.', fx: 'The first stone that you cut yourself each day is judged three points better.' },
 };
 export const HALLOF = h => Object.keys(HEIR).filter(k => HEIR[k].hall === h), have = () => Object.keys(S.hl?.own || {}), got = id => !!S.hl?.own?.[id];
 export function mk(id) { // always exactly the same piece

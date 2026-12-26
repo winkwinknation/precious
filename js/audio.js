@@ -24,6 +24,12 @@ const S = {
   chop(v = 1) { noise(1250, 1.4, .42 * v, .05); tone(196 + rnd() * 26, .42 * v, .1, { to: 92 }); noise(3600, 1.2, .2 * v, .035); tone(610 + rnd() * 80, .1 * v, .07, { wet: .35 }); noise(900, .8, .1 * v, .3, { at: .05, wet: .5 }); }, chop0(v = 1) { noise(800, 1.2, .28 * v, .05); tone(150 + rnd() * 20, .34 * v, .09, { to: 80 }); },
   timber(v = 1) { noise(170, .5, 1 * v, .9, { to: 50, type: 'lowpass', wet: .5 }); tone(70, .8 * v, .7, { to: 30, wet: .4 }); for (let i = 0; i < 14; i++) noise(900 + rnd() * 2600, 1.2, .16 * v * rnd() + .04, .07, { at: rnd() * .7, wet: .4 }); }, saw(v = 1, up = 0) { noise(up ? 1500 : 2100, .9, .16 * v, .17, { to: up ? 2100 : 1400 }); noise(620, 1.4, .1 * v, .15); }, shave(v = 1) { noise(2700, .7, .13 * v, .22, { to: 3600 }); noise(900, 1, .06 * v, .2); }, knock(v = 1) { tone(300 + rnd() * 40, .3 * v, .09, { to: 170 }); noise(1100, 1.4, .2 * v, .045); }, growl(v = 1) { tone(92, .26 * v, .55, { to: 58, type: 'sawtooth', wet: .25 }); noise(260, 1.2, .3 * v, .5, { to: 140, wet: .2 }); }, croak(v = 1) { for (let i = 0; i < 3; i++) tone(118 - i * 9, .24 * v, .13, { at: i * .11, to: 88, type: 'square', wet: .3 }); }, bellow(v = 1) { tone(150, .34 * v, 1.5, { to: 96, type: 'sawtooth', wet: .7 }); tone(226, .16 * v, 1.3, { to: 150, type: 'sawtooth', wet: .7 }); noise(420, .8, .22 * v, 1.2, { to: 200, wet: .6 }); }, owl(v = 1) { tone(392, .12 * v, .32, { to: 370, wet: .8 }); tone(392, .14 * v, .7, { at: .55, to: 350, wet: .8 }); }, pluck2(v = 1) { noise(1900, 1.2, .16 * v, .07); noise(900, 1, .12 * v, .1, { at: .04 }); },
  flap(v = 1) { for (let i = 0; i < 4; i++) noise(520, .8, .14 * v, .07, { at: i * .09 }); },
+  squelch(v = 1) { noise(420, 2.2, .5 * v, .16, { to: 140, wet: .35 }); noise(1500, 4, .20 * v, .09, { at: .05, to: 500, wet: .3 }); tone(120, .22 * v, .18, { to: 48 }); },
+  slither(v = 1) { noise(520, 1.4, .10 * v, .34, { to: 260, att: .12, wet: .4 }); noise(1900, 5, .035 * v, .20, { at: .08, to: 900, att: .06, wet: .4 }); },
+  gurgle(v = 1) { const n = 6 + Math.floor(rnd() * 4); for (let i = 0; i < n; i++) { const f = 70 + rnd() * 90; tone(f, .20 * v, .09 + rnd() * .05, { at: i * .075 + rnd() * .03, to: f * 1.9, wet: .5 }); noise(300 + rnd() * 500, 3, .10 * v, .07, { at: i * .075, wet: .5 }); } tone(52, .22 * v, .9, { to: 40, type: 'sawtooth', att: .15, wet: .6 }); },
+  gnash(v = 1) { for (let i = 0; i < 5; i++) { noise(2600 + rnd() * 1600, 4, .20 * v, .035, { at: i * .055 + rnd() * .02, wet: .4 }); tone(900 + rnd() * 500, .05 * v, .04, { at: i * .055, to: 500, wet: .4 }); } noise(260, 1.4, .30 * v, .14, { at: .02, to: 120 }); },
+  shriek(v = 1) { tone(410, .16 * v, 1.3, { to: 150, type: 'sawtooth', att: .05, wet: .85 }); tone(437, .14 * v, 1.2, { to: 171, type: 'sawtooth', att: .08, wet: .85 }); noise(1700, 2.2, .34 * v, 1.1, { to: 600, att: .06, wet: .8 }); tone(74, .30 * v, 1.4, { to: 41, type: 'sawtooth', att: .1, wet: .6 }); },
+  heart(v = 1) { tone(60, .5 * v, .16, { to: 40 }); tone(54, .36 * v, .2, { at: .24, to: 36 }); }, whisper(v = 1) { const n = 6 + Math.floor(rnd() * 5); for (let i = 0; i < n; i++) noise(1500 + rnd() * 2900, 5, .09 * v, .10 + rnd() * .14, { at: i * .13 + rnd() * .06, att: .04, wet: .9 }); }, groan(v = 1) { tone(48, .3 * v, 2.8, { to: 38, type: 'sawtooth', att: .7, wet: .8 }); noise(180, 1.5, .26 * v, 2.6, { to: 85, att: .6, wet: .7 }); }, tap9(v = 1) { for (let i = 0; i < 9; i++) noise(1500, 3, .16 * v * (.5 + i / 16), .04, { at: i * .42, wet: .9 }); }, lid(v = 1) { noise(900, 1.5, .18 * v, .09, { to: 300, wet: .4 }); tone(160, .1 * v, .08, { to: 90 }); }, snuff(v = 1) { noise(700, .9, .24 * v, .35, { to: 200, wet: .5 }); tone(210, .07 * v, .4, { to: 120, wet: .6 }); },
   crack() { noise(5200, 2, .5, .05, { wet: .6 }); tone(3900, .16, .12, { to: 2100, wet: .6 }); },
   gem() { [0, 4, 7, 12, 16].forEach((n, i) => tone(1046 * 2 ** (n / 12), .1, .9, { at: i * .055, wet: .8 })); }, coin() { tone(4100 + rnd() * 900, .1, .16); tone(6200 + rnd() * 900, .07, .22, { at: .01 }); noise(7000, 2, .06, .03); }, coins(n = 8) { for (let i = 0; i < n; i++) { const t = rnd() * .5; tone(3800 + rnd() * 1600, .07, .16, { at: t }); tone(6000 + rnd() * 1600, .05, .2, { at: t + .01 }); } },
   hiss(d = 1.6) { noise(4200, .5, .5, d, { to: 1400, type: 'highpass', att: .02 }); noise(900, .6, .25, d * .7, { to: 300 }); }, tick() { noise(3000, 3, .16, .025); }, click() { tone(720, .06, .06); noise(2600, 2, .08, .025); }, page() { noise(2400, .7, .12, .16, { to: 5200, att: .04 }); },
@@ -51,9 +57,9 @@ let hm = null; export function hum(lv = 0, f = 174) { if (!ctx) return; if (!hm)
 // ---------- recorded music ----------
 // What is played where, and how loud, is in tunes.js. A fight has music of its own (setFight), which comes in at once and gives way again to the music of the place.
 export { TRACKS };
-const BOSS = ['steward', 'cantor', 'smith', 'miller', 'warden'], CAVE = ['mine', 'deep', 'under', 'count', 'choir', 'forge', 'below', 'mill', 'oak'];
+const BOSS = ['steward', 'cantor', 'smith', 'miller', 'warden', 'lodger'], CAVE = ['mine', 'deep', 'under', 'count', 'choir', 'forge', 'below', 'mill', 'oak', 'lodge'];
 let cur = null, rest = .6, lastT = 0, fight = null; const turn = {}, shelf = []; export const nowPlaying = () => cur && !cur.a.paused ? TRACKS[cur.k] : null;
-const ok = k => !TRACKS[k].bad, hot = () => !!fight && (PLAY[fight] || []).some(ok), heard = () => (PLAY[hot() ? fight : area] || []).filter(ok);
+const ok = k => !TRACKS[k].bad, hot = () => !!fight && (PLAY[fight] || []).some(ok), heard = () => (PLAY[hot() ? fight : mood || area] || []).filter(ok);
 // Only a few recordings are kept at hand. The one that has waited longest is let go
 function away(k) { const T = TRACKS[k]; if (!T.a) return; clearTimeout(T.off); T.a.onended = T.a.onerror = null; T.a.pause(); T.a.removeAttribute('src'); T.a.load(); T.b.disconnect(); T.a = T.b = T.r = null; }
 function track(k) {
@@ -65,7 +71,7 @@ function recTick() {
   const n = performance.now() / 1000, dt = Math.min(2, n - lastT); lastT = n; // real time, so that a slow computer does not wait longer for its music
   const L = heard(), H = hot(); if (cur && !L.includes(cur.k)) { drop(H ? .7 : 2.4); rest = H ? 0 : 1.1; } if (H && !cur) rest = Math.min(rest, .2);
   if (cur) { const T = TRACKS[cur.k], g = ride(T, cur.a.currentTime); if (Math.abs(g - (T.rg ?? 1)) > .01) { T.rg = g; T.r.gain.setTargetAtTime(g, ctx.currentTime, .4); } return; }
-  rest -= dt; if (rest > 0 || !L.length || vol.music * vol.master <= 0) return; const key = H ? fight : area, begun = k => TRACKS[k].a && TRACKS[k].a.currentTime > 1;
+  rest -= dt; if (rest > 0 || !L.length || vol.music * vol.master <= 0) return; const key = H ? fight : mood || area, begun = k => TRACKS[k].a && TRACKS[k].a.currentTime > 1;
   const k = !H && L.find(begun) || L[(turn[key] = (turn[key] ?? Math.floor(rnd() * L.length) - 1) + 1) % L.length], T = track(k), a = T.a; clearTimeout(T.off); if (H && BOSS.includes(key) && begun(k)) a.currentTime = 0; cur = { k, a }; T.rg = null; T.b.gain.cancelScheduledValues(ctx.currentTime); if (!(a.currentTime > 1)) T.b.gain.setValueAtTime(T.g, ctx.currentTime); T.b.gain.setTargetAtTime(T.g, ctx.currentTime, H ? .15 : .8);
   a.play().catch(e => { if (cur?.k !== k) return; cur = null; rest = 4; if (e?.name === 'NotSupportedError') T.bad = 1; });
 }
@@ -76,10 +82,11 @@ export function ready(k) { if (!ctx || vol.music * vol.master <= 0) return; cons
 export function hush(on) { if (ctx) on ? ctx.suspend?.() : ctx.resume?.(); } // a phone that is put away goes quiet
 document.addEventListener('visibilitychange', () => { if (!cur) return; document.hidden ? cur.a.pause() : cur.a.play().catch(() => { }); });
 // ---------- ambience, and the score for when there are no recordings ----------
+let mood = null; export const setMood = k => { mood = PLAY[k] ? k : null; }; // something is going on here that has its own music (cases.js)
 let area = 'none', tAmb = 0, tBar = 0, bar = 0; const SCORE = {
   city: { root: 220, ch: [[0, 4, 7, 11], [-3, 0, 4, 7], [5, 9, 12, 16], [-5, 2, 7, 11]], sp: 4.4, dens: .55 }, night: { root: 196, ch: [[0, 3, 7, 10], [-4, 0, 3, 8], [-7, 0, 5, 8], [-2, 2, 5, 10]], sp: 5.6, dens: .35 }, mine: { root: 146.8, ch: [[0, 3, 7, 14], [-2, 5, 8, 12], [-4, 3, 8, 12]], sp: 7.5, dens: .22 }, craft: { root: 174.6, ch: [[0, 7, 11, 16], [2, 5, 9, 12], [-3, 4, 7, 12], [-5, 2, 5, 11]], sp: 5, dens: .5 }, title: { root: 164.8, ch: [[0, 7, 12, 16], [-4, 3, 8, 12], [-7, 0, 5, 9], [-2, 5, 10, 14]], sp: 5.2, dens: .5 },
 };
-export function setArea(a) { fight = null; if (area === a) return; area = a; tAmb = 0; }
+export function setArea(a) { fight = null; if (area === a) return; area = a; mood = null; tAmb = 0; }
 export function musicTick(dt, o = {}) {
   if (!ctx || ctx.state !== 'running') return; tAmb -= dt; tBar -= dt; recTick(); const sc = heard().length ? null : SCORE[area] || SCORE[CAVE.includes(area) ? 'mine' : area === 'garden' ? 'city' : area === 'none' ? '' : 'craft']; if (sc && tBar <= 0) {
     tBar = sc.sp; const c = sc.ch[bar++ % sc.ch.length]; if (vol.music > 0) {

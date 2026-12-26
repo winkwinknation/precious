@@ -7,7 +7,7 @@ import { lathe } from './designs.js';
 import { rod, W2, mul } from './indoors.js';
 import { star } from './beastkit.js';
 import { LOOK as BOX } from './pit.js';
-import { PARTS, ARMS } from './carvedkit.js';
+import { PARTS, ARMS, LAMPS, WHOLE } from './carvedkit.js';
 
 const own = (g, f) => { const b = new Builder(); f(b); b.build(g); g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return g; };
 // a: the plates. t: their edges. in: what is under them. eye: the light inside
@@ -18,6 +18,7 @@ export const MAKE = {
   below: { a: 'iron', ca: [.7, .66, .95], t: 'silver', ct: [.8, .78, 1], cl: [.14, .06, .26], eye: [3.2, 1.9, 7], css: 0xb48cff },
   mill: { a: 'iron', ca: [.8, .66, .56], t: 'iron', ct: [.95, .72, .58], cl: [.3, .3, .22], eye: [1.6, 5.2, 2.3], css: 0x8cf0a4, y: .168, z: .140, w: .046 },
   oak: { a: 'carved', ca: [.8, .72, .6], t: 'carvedp', ct: [.8, .66, .46], cl: [.08, .13, .04], eye: [6, 4.4, .9], css: 0xffd060, y: .163, z: .1, w: .038 },
+  lodge: { a: 'nglass', ca: [1, 1, 1], t: 'nglass', ct: [1.1, 1, 1.2], cl: [.08, .07, .09], eye: [3.0, .42, .20], css: 0xd0503a }, // nothing down there wears armour: see horror.js
 };
 const trim = th => { const M = MAKE[th]; return MATS[M.t] || M.t === 'brass' ? M.t : 'bronze'; };
 // A shell through rings of [height, half width, half depth, how far forward], open at both ends. e: how square it is. a0, a1: which part of the way round (0 is the front)
@@ -32,7 +33,7 @@ const haze = {}; const mist = th => haze[th] ||= (() => { const m = star().clone
 // ---------- the parts, once for each hall ----------
 const KIT = {};
 function parts(th, boss) {
-  const key = th + (boss ? '!' : ''); if (KIT[key]) return KIT[key]; if (PARTS[th]) { const K = KIT[key] = PARTS[th](boss), M = MAKE[th], e = new THREE.Group(); for (const s of [-1, 1]) { const q = new THREE.Mesh(new THREE.CircleGeometry(.0125, 12), eyeM(th)); q.position.set(s * M.w, M.y, M.z); q.scale.y = .72; e.add(q); } K.head.add(e); const f = new THREE.Sprite(mist(th)); f.scale.setScalar(.40); f.position.set(0, M.y, M.z + .04); K.head.add(f); return K; } if (!MATS.bronze) defMat('bronze', new THREE.MeshStandardMaterial({ color: 0x9a7440, metalness: 1, roughness: .42, vertexColors: true })); const M = MAKE[th], A = M.a, c = M.ca, T = trim(th), t = M.ct, dk = [.05, .045, .04], K = KIT[key] = {}, G = f => own(new THREE.Group(), f);
+  const key = th + (boss ? '!' : ''); if (KIT[key]) return KIT[key]; if (PARTS[th]) { const K = KIT[key] = PARTS[th](boss), M = MAKE[th], e = new THREE.Group(); for (const s of [-1, 1]) { const q = new THREE.Mesh(new THREE.CircleGeometry(.0125, 12), eyeM(th)); q.position.set(s * M.w, M.y, M.z); q.scale.y = .72; e.add(q); } if (!M.one) K.head.add(e); const f = new THREE.Sprite(mist(th)); f.scale.setScalar(.40); f.position.set(0, boss && M.yb || M.y, M.z + .04); K.head.add(f); return K; } if (!MATS.bronze) defMat('bronze', new THREE.MeshStandardMaterial({ color: 0x9a7440, metalness: 1, roughness: .42, vertexColors: true })); const M = MAKE[th], A = M.a, c = M.ca, T = trim(th), t = M.ct, dk = [.05, .045, .04], K = KIT[key] = {}, G = f => own(new THREE.Group(), f);
   // the chest: a ridged breastplate over three hoops that slide into each other, and a high collar
   K.chest = G(b => {
     b.geo(A, shell([[.2, .168, .122], [.28, .19, .148, .012], [.38, .212, .162, .014], [.47, .212, .148, .004], [.535, .17, .118, -.004], [.565, .115, .096, 0]], { soft: 1, ridge: .016, n: 30 }), 0, 0, 0, { c }); for (let i = 0; i < 3; i++) { const y = .02 + i * .065; b.geo(A, shell([[y - .012, .168 + i * .004, .122], [y + .07, .152 + i * .006, .112 + i * .003]], { n: 26 }), 0, 0, 0, { c: mul(c, .82 + i * .06) }); edge(b, T, t, [y - .012, .169 + i * .004, .123], .0045); }
@@ -71,17 +72,20 @@ function weapon(k, th) {
   });
 }
 // A whole one. w: sword, mace, spear, or for the big ones: mace, bell, hammer
+const keyMesh = () => { const k = own(new THREE.Group(), b => { b.geo('bronze', new THREE.TorusGeometry(.03, .007, 7, 20), 0, 0, 0, { c: [1.5, 1.3, .9] }); W2(b, 'bronze', .012, .11, .01, 0, -.085, 0, { r: .003, c: [1.5, 1.3, .9] }); for (const y of [-.12, -.095]) W2(b, 'bronze', .035, .012, .008, .018, y, 0, { r: .003, c: [1.5, 1.3, .9] }); }), f = new THREE.Sprite(star().clone()); f.material.depthTest = true; f.material.color.setRGB(5, 3.6, 1.2); f.scale.setScalar(.2); k.add(f); k.f = f; return k; };
 export function husk(th, w, o = {}) {
+  if (WHOLE[th]) { const v = WHOLE[th].husk(w, o); if (o.key) v.hang(keyMesh()); return v; }
   const K = parts(th, o.boss), g = new THREE.Group(), J = {}, put = (n, par, x, y, z, proto) => { const j = J[n] = new THREE.Group(); j.position.set(x, y, z); par.add(j); if (proto) { const c = proto.clone(); j.add(c); j.shape = c; } return j; };
   const B = put('body', g, 0, .98, 0, K.hips), C = put('chest', B, 0, .02, 0, K.chest); put('head', C, 0, .6, 0, K.head); for (const s of [-1, 1]) { const n = s > 0 ? 'R' : 'L', S = put('sh' + n, C, -s * .235, .47, 0), U = K.upper.clone(); if (s > 0) U.scale.x = -1; S.add(U); S.shape = U; const E = put('el' + n, S, 0, -.3, 0), F = K.fore.clone(); if (s < 0) F.scale.x = -1; E.add(F); E.shape = F; put('ha' + n, E, 0, -.3, 0); const H = put('hi' + n, B, -s * .1, -.04, 0, K.thigh); put('kn' + n, H, 0, -.44, 0, K.shin); } // he looks along +z, so that his right hand is at -x
   const wp = weapon(w, th).clone(); J.haR.add(wp); J.wp = wp; if (o.shield) { const s = weapon('shield', th).clone(); J.haL.add(s); s.position.set(.03, 0, .07); J.sd = s; }
   if (o.cape) { const c = own(new THREE.Group(), b => b.geo('soft', grid(14, 16, (u, v) => { const x = (u - .5) * (.42 + .3 * v), f = .025 * Math.sin(u * 19) * (.3 + v); return [-x, .52 - v * 1.22 + (v > .93 ? .04 * Math.sin(u * 31) : 0), -.15 - .1 * v + f - .05 * Math.cos((u - .5) * PI), u * 2, v * 4, .5 + .5 * (1 - v)]; }, { exact: 1 }), 0, 0, 0, { c: MAKE[th].cl })); C.add(c); J.cape = c; const c2 = own(new THREE.Group(), b => b.geo('soft', grid(14, 16, (u, v) => { const x = (u - .5) * (.42 + .3 * v), f = .025 * Math.sin(u * 19) * (.3 + v); return [-x, .52 - v * 1.22 + (v > .93 ? .04 * Math.sin(u * 31) : 0), -.145 - .1 * v + f - .05 * Math.cos((u - .5) * PI), u * 2, v * 4, .3]; }, { exact: 1, flip: 1 }), 0, 0, 0, { c: MAKE[th].cl })); c.add(c2); }
-  if (o.key) { const k = own(new THREE.Group(), b => { b.geo('bronze', new THREE.TorusGeometry(.03, .007, 7, 20), 0, 0, 0, { c: [1.5, 1.3, .9] }); W2(b, 'bronze', .012, .11, .01, 0, -.085, 0, { r: .003, c: [1.5, 1.3, .9] }); for (const y of [-.12, -.095]) W2(b, 'bronze', .035, .012, .008, .018, y, 0, { r: .003, c: [1.5, 1.3, .9] }); }); k.position.set(.17, -.1, .1); B.add(k); J.key = k; const f = new THREE.Sprite(star().clone()); f.material.depthTest = true; f.material.color.setRGB(5, 3.6, 1.2); f.scale.setScalar(.2); k.add(f); J.keyS = f; }
+  if (o.key) { const k = keyMesh(); k.position.set(.17, -.1, .1); B.add(k); J.key = k; J.keyS = k.f; }
   const gl = new THREE.Sprite(star()); gl.scale.setScalar(0); gl.position.set(0, 1.7, .4); g.add(gl); g.scale.setScalar(o.s || 1); return { g, J, gl, w, kind: 'husk', th };
 }
 const E = (j, x, y = 0, z = 0) => j.rotation.set(x, y, z);
 // How it stands. All of these run from 0 to 1. ph: where it is in its walk; amt: how much it is walking; up: how far it has woken; rdy: weapon in front; wind: drawn back; cut: how far through the blow; low: sunk after a blow; dz: seeing stars; grd: shield up. style: slash, smash, thrust, sweep, bash
 export function poseHusk(b, o) {
+  if (b.move) return b.pose(o);
   const { ph = 0, amt = 0, up = 1, rdy = 0, wind = 0, cut = 0, low = 0, dz = 0, grd = 0, style = 'slash', t = 0 } = o, J = b.J, s = Math.sin(ph), c = Math.cos(ph), br = Math.sin(t * 1.5) * .02, zz = Math.sin(t * 5.2) * .16 * dz, dn = 1 - up, two = ['hammer', 'bell', 'spear', 'stone', 'club'].includes(b.w);
   J.body.position.y = .98 - .03 * Math.abs(c) * amt - .14 * low - .1 * dz - .04 * wind - .12 * cut * (style === 'smash' ? 1 : .4) - .05 * dn; E(J.body, .06 * amt + .1 * low + .05 * dn, (style === 'sweep' ? .7 : .35) * (wind - cut * 1.5) * (style === 'thrust' ? .8 : 1), zz * .4 + .03 * s * amt);
   E(J.chest, .04 + br + .1 * rdy - .22 * wind + (style === 'smash' ? .62 : .3) * cut + .42 * low + .5 * dz + .24 * dn, .12 * s * amt + (style === 'sweep' ? .6 : .28) * (wind - cut * 1.6), zz); E(J.head, -.05 - .2 * rdy * .3 + .3 * low + .55 * dz + .5 * dn - .1 * cut, -.2 * (wind - cut), zz * 1.8 + .12 * dn);
@@ -107,8 +111,9 @@ export function burst(b, dir, scene, out = []) {
 }
 // ---------- the lantern: nobody lit it, and nobody is carrying it ----------
 let LAN = {}; export function lamp(th) {
-  const M = MAKE[th], T = trim(th), g = new THREE.Group(), p = LAN[th] ||= own(new THREE.Group(), b => { const n = 6; for (let i = 0; i < n; i++) { const a = i / n * TAU, x = Math.sin(a) * .15, z = Math.cos(a) * .15; rod(b, T, [[x, -.2, z], [x * 1.12, 0, z * 1.12], [x, .2, z]], .012, { c: M.ct }); } for (const y of [-.2, .2]) b.geo(T, new THREE.TorusGeometry(.15, .016, 7, 24), 0, y, 0, { rx: PI / 2, c: M.ct }); b.geo(M.a, lathe([[.17, .2], [.175, .22], [.1, .3], [.05, .34], [.045, .38], [0, .39]], 18), 0, 0, 0, { c: M.ca }); b.geo(M.a, lathe([[0, -.34], [.03, -.33], [.05, -.28], [.16, -.22], [.165, -.2]], 18), 0, 0, 0, { c: M.ca }); b.geo(T, new THREE.TorusGeometry(.055, .01, 7, 20), 0, .44, 0, { c: M.ct }); for (let i = 0; i < 5; i++) b.geo('iron', new THREE.TorusGeometry(.022, .006, 5, 10), 0, .5 + i * .036, 0, { ry: i % 2 ? PI / 2 : 0, s: [.7, 1.1, 1] }); });
-  g.add(p.clone()); const core = new THREE.Mesh(new THREE.SphereGeometry(.085, 14, 10), eyeM(th)); g.add(core); const li = new THREE.Sprite(star().clone()); li.material.depthTest = true; li.material.color.setRGB(...M.eye.map(v => v * .5)); li.scale.setScalar(1); g.add(li); const gl = new THREE.Sprite(star()); gl.scale.setScalar(0); gl.position.y = .1; g.add(gl); return { g, core, li, gl, kind: 'lamp', th };
+  if (WHOLE[th]) return WHOLE[th].lamp();
+  const M = MAKE[th], T = trim(th), g = new THREE.Group(), p = LAN[th] ||= LAMPS[th]?.() || own(new THREE.Group(), b => { const n = 6; for (let i = 0; i < n; i++) { const a = i / n * TAU, x = Math.sin(a) * .15, z = Math.cos(a) * .15; rod(b, T, [[x, -.2, z], [x * 1.12, 0, z * 1.12], [x, .2, z]], .012, { c: M.ct }); } for (const y of [-.2, .2]) b.geo(T, new THREE.TorusGeometry(.15, .016, 7, 24), 0, y, 0, { rx: PI / 2, c: M.ct }); b.geo(M.a, lathe([[.17, .2], [.175, .22], [.1, .3], [.05, .34], [.045, .38], [0, .39]], 18), 0, 0, 0, { c: M.ca }); b.geo(M.a, lathe([[0, -.34], [.03, -.33], [.05, -.28], [.16, -.22], [.165, -.2]], 18), 0, 0, 0, { c: M.ca }); b.geo(T, new THREE.TorusGeometry(.055, .01, 7, 20), 0, .44, 0, { c: M.ct }); for (let i = 0; i < 5; i++) b.geo('iron', new THREE.TorusGeometry(.022, .006, 5, 10), 0, .5 + i * .036, 0, { ry: i % 2 ? PI / 2 : 0, s: [.7, 1.1, 1] }); });
+  g.add(p.clone()); const core = LAMPS[th] ? new THREE.Group() : new THREE.Mesh(new THREE.SphereGeometry(.085, 14, 10), eyeM(th)); g.add(core); const li = new THREE.Sprite(star().clone()); li.material.depthTest = true; li.material.color.setRGB(...M.eye.map(v => v * .5)); li.scale.setScalar(1); g.add(li); const gl = new THREE.Sprite(star()); gl.scale.setScalar(0); gl.position.y = .1; g.add(gl); return { g, core, li, gl, kind: 'lamp', th };
 }
 export const fireball = th => { const g = new THREE.Group(), c = new THREE.Mesh(new THREE.IcosahedronGeometry(.075, 1), eyeM(th)); g.add(c); const s = new THREE.Sprite(star().clone()); s.material.depthTest = true; s.material.color.setRGB(...MAKE[th].eye.map(v => v * .7)); s.scale.setScalar(.7); g.add(s); return g; };
 // ---------- the chest that is not one ----------

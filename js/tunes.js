@@ -6,6 +6,7 @@ import { clamp } from './core.js';
 const CH = 'Fr\u00e9d\u00e9ric Chopin', SCH = 'Franz Schubert', ME = 'Felix Mendelssohn', MO = 'Wolfgang Amadeus Mozart', BE = 'Ludwig van Beethoven', GR = 'Edvard Grieg', DV = 'Anton\u00edn Dvo\u0159\u00e1k', BO = 'Alexander Borodin', HA = 'Joseph Haydn', BA = 'Johann Sebastian Bach';
 const CN = 'the Czech National Symphony Orchestra', MQ = 'the Musopen String Quartet', PP = 'Paul Pitman', KI = 'Kimiko Ishizaka';
 const c = (f, n, g, v) => ({ f: 'chopin-' + f, n, of: CH, src: 'c', lic: 'CC0', g, v }), k = (f, of, n, by, g, v) => ({ f, n, of, by, src: 'k', lic: 'PD', g, v }), b = (f, n, g, v) => ({ f: 'bach-goldberg-' + f, n, of: BA, by: KI, src: 'g', lic: 'CC0', g, v });
+const mu = (f, n, lic, g, v) => ({ f: 'mussorgsky-' + f, n, of: 'Modest Mussorgsky', by: 'the Skidmore College Orchestra', src: 'w', lic, g, v });
 export const TRACKS = {
   waltza: { f: 'chopin-waltz-a-minor', n: 'Waltz in A minor, B. 150', of: CH, by: 'Aya Higuchi', src: 'w', lic: 'CC0', g: 1.19, v: 'onmnnmlmlonmpp' },
   waltzb: { f: 'chopin-waltz-b-minor', n: 'Waltz in B minor, Op. 69 No. 2', of: CH, by: 'Olga Gurevich', src: 'w', lic: 'CC0', g: 1.57, v: 'onoomlnnmlnnmlllnnmlnn' },
@@ -45,6 +46,9 @@ export const TRACKS = {
   coriolan: k('beethoven-coriolan', BE, 'Coriolan Overture', CN, .9, 'noppnklosnnqnkmnplousponmnlopnoqnklmpotonllmnrvvqq'),
   egmont: k('beethoven-egmont', BE, 'Egmont Overture', CN, .76, 'splmmopmnoqrrqqssqmmomnpmmnrovumklnklllll'),
   brahms: k('brahms-symphony-1', 'Johannes Brahms', 'Symphony No. 1 in C minor, first movement', CN, 1.63, 'klllsrtqovqklntvxmmmnlnmllprqrnrqrrtnmlllnqpqpmmmllnrsusrolkkkklmmmrrsppqrusommlmlqoptoqmnn'),
+  // the dark ones: for the cases, the locked house, and the level without a name
+  bald: mu('bald-mountain', 'Night on Bald Mountain', 'PD', 1.06, 'qolnnpnlonuvtmoomlrplmpsrspolmnnqlnlklplllllrollljxywvuvxwuvstwwtvwxuttyuu'), gnomus: mu('gnomus', 'Gnomus, from Pictures at an Exhibition', 'CC0', 1.6, 'slmsnpoonommnqtni'), castle: mu('old-castle', 'The Old Castle, from Pictures at an Exhibition', 'CC0', 9, 'opnnonnonnllnomkmlpmklloolonn'), catacombs: mu('catacombs', 'Catacombs, from Pictures at an Exhibition', 'CC0', 1.8, 'pnmtmmqokpqq'), mortuis: mu('cum-mortuis', 'With the Dead in a Dead Language, from Pictures at an Exhibition', 'CC0', 12, 'pnmommllmnll'), baba: mu('baba-yaga', 'The Hut of Baba Yaga, from Pictures at an Exhibition', 'CC0', 1.41, 'nnlmmplxyyxttwpolmmnrn'),
+  sch959: k('schubert-d959-andantino', SCH, 'Sonata in A major, D. 959, Andantino', PP, .65, 'rqrqqrporrqqprrporrpmmnlllkijinmqoprspqqqqppnqqqlprqqtt'), diss: k('mozart-dissonance-1', MO, 'String Quartet No. 19, \u201cDissonance\u201d, first movement', MQ, 1, 'slpnpomlopnrnmnlnmnmmmlmnlomlmlmlmnnkmnnmnmmlomokkqq'), malin: k('beethoven-malinconia', BE, 'String Quartet No. 6, \u201cLa Malinconia\u201d', MQ, 1.4, 'qqvtqqpqlmrpqplkmooollnmnlmmmmmnmkknrnnonolllnnokk'), pathet: k('tchaikovsky-pathetique-4', 'Pyotr Tchaikovsky', 'Symphony No. 6, \u201cPath\u00e9tique\u201d, last movement', CN, 1.8, 'qqspnqtrpstrptuxqopqmmlmmljkmopqpsupoqookjkjjmnrtstxpoorrrtrss'),
 };
 // Places first, then the fights: in the mines, in the old halls, and one for each of those who are in charge down there
 export const PLAY = {
@@ -53,6 +57,7 @@ export const PLAY = {
   mine: ['steppes', 'rain', 'sch784b'], deep: ['hebrides', 'noct271'], under: ['sch958', 'noct48'], count: ['gold25'], choir: ['aase'], forge: ['sch784a'], below: ['storm3'],
   hollin: ['lark1', 'morning'], wood: ['morning', 'lark3', 'gold13'], mere: ['notturno', 'noct271'], burnt: ['steppes', 'hebrides'], dark: ['sch958', 'aase'], heart: ['gold25', 'flute'], joinery: ['waltz69'], manor: ['aria', 'amer3', 'noct9'],
   fight: ['king', 'storm2'], brawl: ['storm1', 'forty'], steward: ['coriolan'], cantor: ['egmont'], smith: ['brahms'], mill: ['noct271', 'sch784a'], oak: ['aase', 'gold25'], miller: ['egmont'], warden: ['coriolan'],
+  lodge: ['catacombs', 'mortuis'], hunted: ['gnomus', 'baba'], lodger: ['bald'], after9: ['pathet'], locked: ['castle'], observ: ['sch959', 'diss'], sleepers: ['malin', 'mortuis'],
 };
 // How far the hand has turned the volume, t seconds in
 export function ride(T, t) { const v = T.v; if (!v) return 1; const u = clamp(t / 10 - .5, 0, v.length - 1), i = Math.floor(u), a = v.charCodeAt(i) - 109, z = i + 1 < v.length ? v.charCodeAt(i + 1) - 109 : a; return 10 ** ((a + (z - a) * (u - i)) / 20); }
