@@ -9,7 +9,7 @@ import { sfx } from './audio.js';
 
 const X0 = -62, X1 = 62, Z0 = -70, Z1 = 86, K = 5.4, FY = HOUSE.z + 18.5, TAU = Math.PI * 2;
 // The rooms that lie out here
-export const outHere = G => G.mode === 'hollin' ? 1 : /^(joinery|sawshed|m(hall|kitchen|study|dining|gallery|bed|attic|garden))$/.test(G.cur?.def?.id || '') ? G.cur.def.id : 0;
+export const outHere = G => G.mode === 'hollin' ? 1 : /^(joinery|sawshed|m(hall|kitchen|study|dining|gallery|bed|attic|garden|suite|nurs))$/.test(G.cur?.def?.id || '') ? G.cur.def.id : 0;
 export const knownLane = () => (S.fo?.st || 0) > 0;
 const LIVES = { gerda: 'lodge', anselm: 'joinery', manor: 'manor' };
 

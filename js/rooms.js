@@ -7,7 +7,7 @@ import { CELLAR } from './cellar.js';
 import { MUSEUM, THEATRE, COUNCIL } from './rooms2.js';
 import { CLOCKROOM } from './clockroom.js';
 import { TOWER } from './towerroom.js';
-import { JOINERY } from './joinery.js'; import { SAWSHED } from './sawshed.js'; import { MANOR } from './manorrooms.js';
+import { JOINERY } from './joinery.js'; import { SAWSHED } from './sawshed.js'; import { MANOR } from './manorrooms.js'; import './familyrooms.js';
 
 import { COMMONS } from './rooms3.js';
 export const ROOMS = { commons: COMMONS, smithy: SMITHY, engine: ENGINE, cellar: CELLAR, tavern: TAVERN, library: LIBRARY, museum: MUSEUM, theatre: THEATRE, council: COUNCIL, clocks: CLOCKROOM, tower: TOWER, joinery: JOINERY, sawshed: SAWSHED, ...MANOR };

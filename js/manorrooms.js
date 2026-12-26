@@ -175,9 +175,9 @@ const MD = room('mdining', 'The dining room', {
 });
 
 // ---------- 5 the gallery upstairs ----------
-const GAL = { s: [-4.5, -1.5, 1.5, 4.5].map(x => ({ x, y: .85, w: 1.3, h: 2.1, c: HOL })), n: [{ x: 1.7, y: 0, w: 1.05, h: 2.15, door: 1, c: DARK }], e: [{ x: .4, y: 0, w: 1.05, h: 2.15, door: 1, c: DARK }] };
+const GAL = { w: [{ x: -1.25, y: 0, w: 1.05, h: 2.15, door: 1, c: DARK }], s: [-4.5, -1.5, 1.5, 4.5].map(x => ({ x, y: .85, w: 1.3, h: 2.1, c: HOL })), n: [{ x: 1.7, y: 0, w: 1.05, h: 2.15, door: 1, c: DARK }], e: [{ x: .4, y: 0, w: 1.05, h: 2.15, door: 1, c: DARK }] };
 const MG = room('mgallery', 'The gallery', {
-  at: [-5.0, .9, -PI / 2], from: { mhall: [-4.6, .9, -PI / 2], mbed: [1.7, -1.3, PI], mattic: [5.0, .4, PI / 2] }, sun: [3, 10, 9],
+  at: [-5.0, .9, -PI / 2], from: { mhall: [-4.6, .9, -PI / 2], mbed: [1.7, -1.3, PI], mattic: [5.0, .4, PI / 2], msuite: [-5.3, 1.25, -PI / 2] }, sun: [3, 10, 9],
   build(b, I) {
     const w = 12.4, d = 4.6, h = 3.6, rl = fx('grail'), rf = fx('groof'), fr = fx('gframe'), gl = fx('glass'); shell(b, I, { w, d, h, wall: fr ? 'damask' : 'plaster', wc: fr ? [.36, .5, .44] : [.72, .67, .58], corn: 1, cm: 'dress', cc: fr ? LIGHTW : [.7, .66, .6], dado: fr ? .85 : 0, dc: fr ? HOL : GREY, holes: GAL }); if (rl) boards(b, 'oak', -6.2, -2.3, 6.2, 2.3, 0, mul(HOL, 1.08), { w: .18, seed: 17 }); else oldFloor(b, w, d, [[4.4, -1.4, .6, .42]], { seed: 17 }); panes(b, w, d, GAL, gl, 12);
     // a ceiling with a long roof light in it
@@ -189,7 +189,7 @@ const MG = room('mgallery', 'The gallery', {
     for (const x of [-2.2, -.1, 2.9, 4.7]) { const z = x > 2 ? 1.75 : 1.75; if (fr) { b.geo('marble', lathe([[.24, 0], [.24, .08], [.19, .11], [.17, .16], [.17, .86], [.2, .9], [.24, .93], [.24, 1.0], [0, 1.0]], 32), x, 0, z, { c: STONE }); b.solid(x, z, .46, .46); } }
     I.lamp(-2.8, 2.5, 0, 7, { f: 0, day: .4, r: 8 }); I.lamp(3, 2.5, 0, 7, { f: 0, day: .4, r: 8 }); for (const x of [-3.0, 2.55]) inside(b, x, 0, -2.3, 0, () => { W2(b, 'brass', .1, .22, .02, 0, 2.0, .012, { r: .008 }); rod(b, 'brass', [[0, 1.96, .02], [0, 1.92, .1], [0, 1.99, .16]], .008); b.geo('page', new THREE.CylinderGeometry(.013, .014, .12, 10), 0, 2.06, .16, { c: [1, .95, .82] }); const p = b.world(0, 2.14, .16); I.flame(p.x, p.y, p.z, 1.3); });
     [-2.2, -.1, 2.9, 4.7].forEach((x, i) => slot(I, 'gal' + (i + 1), 'top', x, 1.0, 1.75, PI)); slot(I, 'gal5', 'wall', .4, 1.9, -2.3, 0); slot(I, 'gal6', 'chest', -1.2, 0, -2.3, 0, { wall: 1 });
-    I.spot('out:mhall', -3.7, .9, -.5, 'Go down to the hall', 2); I.spot('to:mbed', 1.7, 1.3, -2.2, 'Go into the bedroom'); I.spot('to:mattic', 6.1, 1.3, .4, 'Up to the attic');
+    I.spot('out:mhall', -3.7, .9, -.5, 'Go down to the hall', 2); I.spot('to:mbed', 1.7, 1.3, -2.2, 'Go into the bedroom'); I.spot('to:mattic', 6.1, 1.3, .4, 'Up to the attic'); I.spot('wing', -6.1, 1.3, 1.25, () => hooks.wing?.() ? 'Go into the large bedroom' : 'Try the door at the end');
   },
 });
 
@@ -252,4 +252,6 @@ const doorIn2 = (b, ok) => { b.box('black', 0, 0, .002, 1.6, 2.5, .004, { no: 'n
 
 dim(MA, 'abeam', 2.3, 1.6); dim(MH, 'hlight', 2.1, 3.1);
 export const MANOR = { mhall: MH, mkitchen: MK2, mstudy: MS, mdining: MD, mgallery: MG, mbed: MB, mattic: MA, mgarden: MW };
+// for the two rooms at the end of the gallery (familyrooms.js)
+export const kit = { oldFloor, panes, worn, corners, litter, rubble, sheeted, hearth, slot, room, panels, battens, wheelLight, hookOnly, web, stain, GREY, ASH, HOL, LIGHTW, finished };
 void books; void chair; void win; void clamp; void TAU;

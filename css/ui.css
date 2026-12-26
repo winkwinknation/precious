@@ -63,7 +63,7 @@ kbd{font:700 14px/1 var(--sans);display:inline-block;min-width:24px;text-align:c
 .talk{position:absolute;left:50%;bottom:4vh;transform:translateX(-50%);width:min(760px,92vw);background:var(--panel);border-radius:8px;padding:20px 24px;pointer-events:auto}
 .talk h3{margin:0 0 6px;font:500 23px/1.1 var(--serif)}.talk h3 small{font:400 16px var(--sans);color:var(--dim);margin-left:8px}
 .talk p{margin:0 0 14px;font:400 20px/1.42 var(--serif);min-height:56px}
-.talk .opts{display:grid;gap:7px}.talk .opts button{width:100%}.talk .opts small{color:var(--dim);display:block;font-size:15px;margin-top:2px}
+.talk.told p{font-style:italic}.talk.told h3{font-size:19px;color:var(--dim)}.love{color:#e08a90}.talk .opts{display:grid;gap:7px}.talk .opts button{width:100%}.talk .opts small{color:var(--dim);display:block;font-size:15px;margin-top:2px}
 /* panels */
 .shade{position:absolute;inset:0;z-index:2;background:rgba(8,5,4,.55);display:grid;place-items:center;pointer-events:auto}
 .panel{background:var(--panel);border-radius:9px;width:min(1080px,95vw);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 70px #000a;user-select:none}
