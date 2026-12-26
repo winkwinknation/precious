@@ -124,7 +124,7 @@ const FT = { kind: (it, k) => DESIGNS[it.design].kind === k, gem: (it, k) => !!i
 
 export const tre = k => !!S?.tre?.[k], hardOf = g => GEMS[g].hard || GEMS[g].tier; // tre: a curiosity bought from the trading ship (ship.js). hardOf: the wheel a stone needs
 export const upv = k => UP[k].lv[S.up[k]].v, upk = k => UP[k].lv[S.up[k]];
-export const cap = k => STORE[k].lv[S.st[k]].v;
+export const cap = k => k !== 'coin' && S.mn?.at ? Math.round(STORE[k].lv[S.st[k]].v * (1 + S.mn.at)) : STORE[k].lv[S.st[k]].v; /* at: the attic of Hollin House (manor.js) */
 export const used = k => k === 'coin' ? Math.min(S.money, cap('coin')) : k === 'ingot' ? S.ingots.length : k === 'ore' ? MK.reduce((a, m) => a + S.ore[m], 0) : k === 'gem' ? S.rough.length + S.stones.length : goldIn(S.items).length;
 export const held = () => Math.max(0, Math.floor(S.money - cap('coin'))); // coin kept at the Assay House
 // What Hesper takes each night for looking after coin you have no room for. Friends pay less; nobody pays once there is no bigger vault left to buy.

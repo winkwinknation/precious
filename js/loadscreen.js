@@ -17,9 +17,9 @@ function where(mode, at) {
   const h = S.hour % 24;
   if (at?.hall) return ['hall' + at.hall, at.n, `Floor ${at.f}`, 'hall'];
   if (at?.level !== undefined) { const L = LEVELS[at.level]; return ['mine' + at.level, at.floor ? at.floor : L.name, at.floor ? L.name : L.sub, L.under ? 'under' : 'mine']; }
-  if (ROOMS[at]) return [at, ROOMS[at].n, LIES[at] || '', at];
+  if (ROOMS[at]?.manor) return [at + (S.mn?.done?.[at] ? '2' : ''), ROOMS[at].n, at === 'mhall' ? 'Hollin End' : 'Hollin House', 'manor']; if (ROOMS[at]) return [at, ROOMS[at].n, LIES[at] || '', at];
   if (at?.wood !== undefined) { const R = REG[at.wood]; return ['wood' + at.wood, R.n, `Day ${S.day}, ${part(h)}`, 'wood']; }
-  if (mode === 'hollin') return ['hollin', 'Hollin End', 'Outside the city wall', 'hollin'];
+  if (mode === 'hollin') return [S?.mn?.done?.out ? 'hollin2' : 'hollin', 'Hollin End', 'Outside the city wall', 'hollin'];
   if (mode === 'garden' || at === 'garden') return ['garden', 'Your garden', 'Behind the workshop', 'garden'];
   if (mode === 'auction') return ['auction', 'Gaunt & Daughters', 'The auction house', 'auction'];
   if (mode === 'shop' || mode === 'craft') return ['shop', 'Your workshop', 'Tinker\u2019s Lane', 'shop'];
@@ -87,6 +87,7 @@ const HINT = {
   clocks: ['Better brass makes better wheels. Don\u2019t let it get too hot, or the zinc burns away.', 'If a wheel won\u2019t fit, look at the circles on the plate.', 'A clock that is wound too tight will slip, and a slipped spring is never quite the same.'],
   sawshed: ['The frame saw makes more shavings than it burns.', 'The copying lathe only takes dry boards.'],
   joinery: ['Dry boards of good quality make a better piece. Damp ones warp.', 'Dark wood looks good next to light wood, and stones look good in both.', 'Draw the gouge down over the wood. Upwards tears the grain.', 'Big furniture is sold in the front room, and everything small in your shop as well.'],
+  manor: ['The slate in each room says what is still broken and what you need for it.', 'Everything that stands in a finished room does something for you, and better pieces do more.', 'A room is more comfortable the more of its places are filled, and the better the things in it are.', 'If everything wooden in a room is made of the same wood, it does a little more.', 'The better the bed, the further you get with your work in the morning.', 'You can always swap a piece for a better one. The old one goes back to your stock.'],
   tower: ['The tower clock can be heard as far as the harbour.'],
 };
 let said = '';

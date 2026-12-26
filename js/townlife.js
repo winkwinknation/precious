@@ -49,16 +49,17 @@ export function door(id) {
   if (openNow(id)) return G.toRoom(id, id === 'clocks' || id === 'tower' ? 'city' : undefined); const k = WHOSE[id], u = untilOpen(k); if (id === 'tower') return Clk.lockedTower(); if (u > 3) return toast(`${KEEPS[k]} is shut until ${opens(k)}.`);
   sheet(KEEPS[k], `Closed until ${opens(k)}`, () => [el('p', 'note', 'There is a light on, and you can hear somebody moving around inside.'), el('div', 'acts', btn('Wait until it opens', () => { close(true); G.waitFor(u + .02).then(() => G.toRoom(id)); }, { pri: 1, key: 'E', code: 'KeyE' }), btn('Leave it', () => close()))], { size: 'small' });
 }
-export const arrive = id => { if (id === 'smithy') return; if (id === 'joinery') return Joiner.arrive(); if (id === 'engine' || id === 'cellar' || id === 'sawshed') return Works.arrive(id); if (id === 'clocks' || id === 'tower') return Clk.arrive(id); const T = tw(); T.been[id] ||= S.day; ({ tavern: Inn, library: Read, museum: Mus, theatre: Stage, council: Cou })[id].arrive?.(G.cur); };
-export const use = (id, room) => ({ joinery: Joiner, clocks: Clk, tower: Clk, smithy: Smith, engine: Works, cellar: Works, sawshed: Works, tavern: Inn, library: Read, museum: Mus, theatre: Stage, council: Cou })[room.def.id].use(id, room);
+export const annex = {}, extra = []; /* rooms that bring their own rules, like the manor: { arrive, use }. extra: [name, { gives }] */
+export const arrive = id => { if (annex[id]) return annex[id].arrive(id); if (id === 'smithy') return; if (id === 'joinery') return Joiner.arrive(); if (id === 'engine' || id === 'cellar' || id === 'sawshed') return Works.arrive(id); if (id === 'clocks' || id === 'tower') return Clk.arrive(id); const T = tw(); T.been[id] ||= S.day; ({ tavern: Inn, library: Read, museum: Mus, theatre: Stage, council: Cou })[id].arrive?.(G.cur); };
+export const use = (id, room) => (annex[room.def.id] || { joinery: Joiner, clocks: Clk, tower: Clk, smithy: Smith, engine: Works, cellar: Works, sawshed: Works, tavern: Inn, library: Read, museum: Mus, theatre: Stage, council: Cou })[room.def.id].use(id, room);
 // They put you out at closing time, politely.
-export const tick = () => { const id = G.cur?.def?.id; if (id && id !== 'smithy' && !(id === 'joinery' && S.own.wood) && id !== 'engine' && id !== 'cellar' && id !== 'sawshed' && id !== 'tower' && !openNow(id) && !G.cur.view && !G.cur.playing) { toast(id === 'tavern' ? 'Roz calls time and starts to put the stools up on the tables.' : 'It is closing time. Somebody holds the door for you.', '', 6000); G.cur.o.use('out', G.cur); return true; } };
+export const tick = () => { const id = G.cur?.def?.id; if (id && !annex[id] && id !== 'smithy' && !(id === 'joinery' && S.own.wood) && id !== 'engine' && id !== 'cellar' && id !== 'sawshed' && id !== 'tower' && !openNow(id) && !G.cur.view && !G.cur.playing) { toast(id === 'tavern' ? 'Roz calls time and starts to put the stools up on the tables.' : 'It is closing time. Somebody holds the door for you.', '', 6000); G.cur.o.use('out', G.cur); return true; } };
 
 // ---------- what it all adds up to ----------
 // Everything here goes through the same limits as what you wear, so that it all counts as one (wear.js).
 hooks.from = () => gives().map(([n, L]) => `${n}: ${[...new Set(L.map(q => STAT[q[0]]?.n?.toLowerCase()).filter(Boolean))].slice(0, 6).join(', ')}${new Set(L.map(q => q[0])).size > 6 ? ', and more' : ''}`);
-hooks.city = () => [Inn, Read, Mus, Stage, Cou].flatMap(m => m.gives?.() || []);
-export const gives = () => [['Supper', Inn], ['What you have read', Read], ['The museum', Mus], ['The playhouse', Stage], ['Laws of the city', Cou]].map(([n, m]) => [n, m.gives?.() || []]).filter(q => q[1].length);
+hooks.city = () => [Inn, Read, Mus, Stage, Cou, ...extra.map(e => e[1])].flatMap(m => m.gives?.() || []);
+export const gives = () => [['Supper', Inn], ['What you have read', Read], ['The museum', Mus], ['The playhouse', Stage], ['Laws of the city', Cou], ...extra].map(([n, m]) => [n, m.gives?.() || []]).filter(q => q[1].length);
 export function morning(L, tot) { for (const m of [Inn, Read, Mus, Stage, Cou]) m.morning?.(L); if (lawOn('tax') && tot > 0) { const c = Math.round(tot * .04); S.money -= c; L.push(`The Luxury Tax took ${crowns(c)} out of yesterday.`); } changed('wear'); }
 export const toll = () => { if (!lawOn('toll')) return; const c = Math.min(S.money, [2, 4, 20, 60, 180, 500][Math.min(5, S.rank || 0)]); S.money -= c; if (c) toast(`The toll at the Miners\u2019 Gate came to ${crowns(c)}.`, '', 5000); };
 void hud; void lvOf; void TALK2;
