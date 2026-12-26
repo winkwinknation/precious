@@ -44,6 +44,8 @@ function loft(pts, nu, nv, o = {}) {
 
 // ---------- cloth ----------
 export const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+// Paints on a sheet of its own and blurs that once. Never set a blur and then paint many shapes: each of them is blurred by itself, and thousands of those bring a browser down.
+let SHEET = null; export const soft = (x, px, draw) => { const p = 12, w = x.canvas.width + p * 2, h = x.canvas.height + p * 2; if (!SHEET || SHEET[0].width !== w || SHEET[0].height !== h) SHEET = canvas(w, h); const [c, y] = SHEET; y.setTransform(1, 0, 0, 1, 0, 0); y.clearRect(0, 0, w, h); y.setTransform(1, 0, 0, 1, p, p); draw(y); x.save(); x.filter = `blur(${px}px)`; x.drawImage(c, -p, -p); x.restore(); };
 export const tex = (c, srgb) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
 const RAG = ['#8e3b32', '#34506b', '#b98a3c', '#7d8a63', '#e2d5ba', '#6b4a35', '#a8674c', '#4f6d74', '#c9b48c', '#5b3a44'];
 // Patchwork: every square is a scrap of some other dress or shirt, sewn down by hand.
