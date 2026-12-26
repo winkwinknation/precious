@@ -13,7 +13,7 @@ const nail = (x, y, z, r = .06) => ball(x, y, z, r, 12, [1, 1, .6]), ring = (n, 
 export const TEETH = 16; const tooth = a => { const t = ((a / TAU * TEETH) % 1 + 1) % 1; return smooth(.33, .17, Math.abs(t - .5)); }, cogR = a => 1.32 + .24 * tooth(a);
 
 const A = {
-  dome: { name: 'Boiler end', n2: 'boiler ends', mass: 240, base: 900, blurb: 'The round end of a boiler. It has to hold all of the pressure.', make() {
+  bend: { name: 'Boiler end', n2: 'boiler ends', mass: 240, base: 900, blurb: 'The round end of a boiler. It has to hold all of the pressure.', make() {
     const R = 1.62, F = (u, v) => { const a = u * TAU, k = Math.max(.0006, 1 - v), r = R * k, z = .82 * Math.pow(Math.max(0, 1 - Math.pow(k / .84, 2.3)), .62); return [Math.cos(a) * r, Math.sin(a) * r, z]; };
     return { W: disc(R, F, 72, 26), parts: [sheet(F, 72, 30, .07, { closed: 1 }), ...ring(18, 1.49, .02, .062), ...ring(10, .47, .845, .032, .2)], joints: [[1.05, 1.05, .06], [-1.05, 1.05, .06], [1.05, -1.05, .06], [-1.05, -1.05, .06]], trim: [hoop(R - .02, .062, [0, 0, 0], UP, 84, 10), hoop(.4, .055, [0, 0, .84], UP, 48, 10), xf(turned([[0, 0], [.33, 0], [.34, .03], [.3, .07], [.12, .1], [.1, .16], [0, .17]], 36), [0, 0, .82], FRONT)] };
   } },
@@ -31,5 +31,5 @@ const A = {
 };
 export const PARTS = A, isPart = d => !!A[d], partName = (d, n = 1) => n > 1 ? A[d].n2 : A[d].name.toLowerCase();
 
-for (const d in A) { const D = A[d]; Object.assign(D, { id: d, part: 1, arms: 1, kind: D.kind || 'Part', axis: 'p', R: 3, t: .3, ts: .5, cam: 12, blank: 'arms', plain: 1, build: () => { const P = parts(d); return { parts: P.parts, slots: [], joints: P.joints.map(p => ({ p })) }; }, tone, extra: (g, al, it) => { const P = parts(d); P.tm ||= merge(P.trim); const e = put(g, P.tm, m2(alloy(it?.trim || { cu: .7, sn: .3 }))); e.userData.trim = 1; } }); Object.defineProperty(DESIGNS, d, { value: D, enumerable: false, configurable: true }); }
+for (const d in A) { const D = A[d]; if (Object.hasOwn(DESIGNS, d)) console.error('Two patterns share the name', d); Object.assign(D, { id: d, part: 1, arms: 1, kind: D.kind || 'Part', axis: 'p', R: 3, t: .3, ts: .5, cam: 12, blank: 'arms', plain: 1, build: () => { const P = parts(d); return { parts: P.parts, slots: [], joints: P.joints.map(p => ({ p })) }; }, tone, extra: (g, al, it) => { const P = parts(d); P.tm ||= merge(P.trim); const e = put(g, P.tm, m2(alloy(it?.trim || { cu: .7, sn: .3 }))); e.userData.trim = 1; } }); Object.defineProperty(DESIGNS, d, { value: D, enumerable: false, configurable: true }); }
 void V3;

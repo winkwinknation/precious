@@ -168,7 +168,7 @@ function run1(L, h, t) { for (const { e, m } of L) { const a0 = m.a0 || 0; if (m
 export const runClock = (g, h, t) => { if (g.userData.run) run1(g.userData.run, h, t); };
 const cylZ = (r, l, p) => xf(lathe([[0, 0], [r * .94, 0], [r, .03], [r, l - .03], [r * .94, l], [0, l]], 28), [p[0], p[1], p[2] - l / 2], FRONT);
 // Everything that is made at the clock bench goes through here, the animals (petrig.js) as well
-export function register(d, D) { REG[d] = D; Object.assign(D, { id: d, clk: 1, axis: 'p', R: 3, t: .3, ts: .62, cam: D.cam || ({ Watch: 10.5 })[D.kind] || 13, blank: 'clock', plain: 1, rank: D.rank || 0, build: () => { const P = cparts(d); return { parts: [...P.parts, ...P.slots.filter(s => s.main && s.orb === undefined).map(s => hold(s))], slots: P.slots, joints: [] }; }, extra: (g, al, it) => dress(g, d, al, it?.trim, it) }); Object.defineProperty(DESIGNS, d, { value: D, enumerable: false, configurable: true }); }
+export function register(d, D) { REG[d] = D; Object.assign(D, { id: d, clk: 1, axis: 'p', R: 3, t: .3, ts: .62, cam: D.cam || ({ Watch: 10.5 })[D.kind] || 13, blank: 'clock', plain: 1, rank: D.rank || 0, build: () => { const P = cparts(d); return { parts: [...P.parts, ...P.slots.filter(s => s.main && s.orb === undefined).map(s => hold(s))], slots: P.slots, joints: [] }; }, extra: (g, al, it) => dress(g, d, al, it?.trim, it) }); if (Object.hasOwn(DESIGNS, d)) console.error('Two patterns share the name', d); Object.defineProperty(DESIGNS, d, { value: D, enumerable: false, configurable: true }); }
 for (const d in A) register(d, A[d]);
 // ---------- what goes into the tower ----------
 // Never in a book and never for sale: only shown while you work on the clock in the tower (clockwork.js)
