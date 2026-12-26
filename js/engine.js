@@ -11,6 +11,7 @@ import { hardness } from './arms.js';
 import { brassFor, dialOf, handsOf, DIALS, SHAPES } from './clocks.js';
 import { sk, gain, XP } from './skills.js';
 import * as H from './herbs.js';
+import { CASE } from './joins.js';
 import { WOOD, WK, PERLOG, logs, logQ, takeLogs, addBoards, boards, dry as dryOf, useBoards, allBoards, room as rackMax, kiln, woodN } from './timber.js';
 
 export const ROOMC = 60000, CELLC = 60000, SHEDC = 30000; // what the engine room, the cellar and the saw shed cost
@@ -153,8 +154,8 @@ const JOB = {
   },
   asm() {
     const m = mc('asm'), E = eng(), C = m.c; if (!C.length) return 'It has no card in it'; if (E.shelf.length >= OUT.shelf.max()) return 'The shelf is full'; let why = 'It has no bars for the cases'; m.i = (m.i || 0) % C.length;
-    for (let j = 0; j < C.length; j++) { const d = C[(m.i + j) % C.length], D = DESIGNS[d], need = brassFor(d), g = D.mass * thin(), bar = S.ingots.filter(b => mine1(m, b) && b.mass >= g && (!m.met || nameOf(b.comp) === m.met)).sort((a, b) => a.mass - b.mass)[0]; if (!bar) continue; if (E.brass.n < need) { why = 'It is waiting for brass from the mill'; continue; }
-      return { do() { m.i = (m.i + j + 1) % C.length; const bq = E.brass.q; if (!(Math.random() < .1 * sk('hsave'))) E.brass.n -= need; const it = { design: d, comp: { ...bar.comp }, gems: [], skip: [], q: r3(qual('asm', E.card.asm[d]) * .75 + bq * .15 + bar.q * .1 + lucky()), mm: 1, id: S.id++, day: S.day }; eat(bar, g * 1.05); if (has('paint')) { const any = L => L[Math.floor(Math.random() * L.length)]; if (dialOf(d)) { it.dl = any(Object.keys(DIALS)); it.ar = Math.random() < .5; } if (handsOf(d)) it.hs = any(Object.keys(SHAPES)); } E.shelf.push(it); learn(XP.make(d, it.q)); return `a ${D.name.toLowerCase()}`; } }; } return why;
+    for (let j = 0; j < C.length; j++) { const d = C[(m.i + j) % C.length], D = DESIGNS[d], need = brassFor(d), g = D.mass * thin(), bar = S.ingots.filter(b => mine1(m, b) && b.mass >= g && (!m.met || nameOf(b.comp) === m.met)).sort((a, b) => a.mass - b.mass)[0]; if (!bar) continue; if (E.brass.n < need) { why = 'It is waiting for brass from the mill'; continue; } const box = CASE[d]?.plain || 0; if (S.money < box) { why = 'There is no money for a wooden case from the joiner'; continue; }
+      return { do() { m.i = (m.i + j + 1) % C.length; if (box) { S.money -= box; changed('money'); } const bq = E.brass.q; if (!(Math.random() < .1 * sk('hsave'))) E.brass.n -= need; const it = { design: d, comp: { ...bar.comp }, gems: [], skip: [], q: r3(qual('asm', E.card.asm[d]) * .75 + bq * .15 + bar.q * .1 + lucky()), mm: 1, id: S.id++, day: S.day }; eat(bar, g * 1.05); if (has('paint')) { const any = L => L[Math.floor(Math.random() * L.length)]; if (dialOf(d)) { it.dl = any(Object.keys(DIALS)); it.ar = Math.random() < .5; } if (handsOf(d)) it.hs = any(Object.keys(SHAPES)); } E.shelf.push(it); learn(XP.make(d, it.q)); return `a ${D.name.toLowerCase()}`; } }; } return why;
   },
   till() {
     if (!H.mine()) return 'You have no garden for it to work in'; H.growOn(); const n = H.plots(); let wait = 0;
