@@ -282,7 +282,7 @@ addEventListener('pointermove', e => {
   if (fingers(e)) return;
   input.x = e.clientX / innerWidth * 2 - 1; input.y = -(e.clientY / innerHeight * 2 - 1);
   if (input.rdown && !(e.buttons & 2)) input.rdown = false; /* some browsers never say that the right button was let go */
-  if (away) { away = false; return; } input.turn = input.rdown || (!input.wantLock && (input.k.ShiftLeft || input.k.ShiftRight)); if (input.locked || input.turn || input.drag || loose()) { input.dx += clamp(e.movementX || 0, -200, 200); input.dy += clamp(e.movementY || 0, -200, 200); }
+  if (away) { away = false; return; } input.turn = input.rdown || (!input.wantLock && (input.k.ShiftLeft || input.k.ShiftRight)); if (input.locked || input.turn || input.drag || loose() || (input.down && !input.wantLock)) { input.dx += clamp(e.movementX || 0, -200, 200); input.dy += clamp(e.movementY || 0, -200, 200); }
 });
 canvas.addEventListener('pointerdown', e => {
   if (fingers(e)) return;

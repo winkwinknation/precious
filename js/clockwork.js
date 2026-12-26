@@ -163,6 +163,8 @@ function works() {
 }
 
 // ---------- every morning, and when you come in ----------
+// On a phone the graver and the regulator did not follow the finger until 25 December 2026, so clocks and animals made there got next to nothing for those two steps. They count as well as the steps that did work. Returns how many were put right
+export function mendTouch() { const c = clk(); if (c.kt) return 0; c.kt = 1; let n = 0; for (const it of [...(S.items || []), ...(S.stall || []), ...(S.shop || []), ...(S.pets || [])]) { const s = it?.sc; if (!CLOCKS[it?.design] || !s || typeof s.arbor !== 'number' || s.arbor > .25) continue; try { const a = judge(it).q, v = Math.max(.7, ((s.wheels ?? .7) + (s.train ?? .7)) / 2); s.arbor = Math.round(v * 1000) / 1000; if (typeof s.beat === 'number' && s.beat < .35) s.beat = s.arbor; const q = Math.min(1, it.q + Math.max(0, judge(it).q - a)); it.q = Math.round(q * 1000) / 1000; n++; } catch { } } return n; }
 export function morning(L) { if (!S.own.clocks) return; const c = clk(); if (lvOf('henrike') > 3 && c.jobs.length) { const j = c.jobs.shift(), p = Math.round(payOf(j) * .8); c.fixed = (c.fixed || 0) + 1; earn(p); L.push(`Henrike has repaired a clock for ${j.who}. That\u2019s ${crowns(p)} for you.`); } refill(L); Pets.morning(L); }
 export function arrive(id) { if (id === 'clocks' && S.own.clocks && !clk().jobs.length && clk().jd !== S.day) { clk().jd = S.day; if (!clk().fixed) refill(); } }
 const hers = () => toast('This is Henrike Tack\u2019s workshop. Talk to her if you would like to work here.', '', 5000);

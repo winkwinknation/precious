@@ -132,6 +132,7 @@ const slab = (b, x, y, z, w, h, d, c = [.9, .84, .72], m = 'dress') => LO() ? b.
 export { slab };
 // The frame, the leaf and the step of a door whose hole wall() has left at x, y, w, h, face at z.
 export function doorway(b, K, x, y, w, h, z, o = {}) {
+  window.__doors?.push([b.world(x, 0, z), b.world(x, 0, z + 1), (b.o?.y || 0) + y, w, h]); // only there for a test (testseat.js, covered)
   const r = K.r, d = o.d ?? .24, c = o.c || pk(r, DOORS), stone = o.stone ?? K.g !== 'wood', arch = o.arch || 0, fan = o.fan && h > 2.3 ? h - 2.12 : 0; if (o.two) for (const s of [-1, 1]) leaf(b, K, x + s * w / 4, y, w / 2 - .008, h - fan, z - d + .03, c, { ...o, side: -s }); else leaf(b, K, x, y, w - .02, h - fan, z - d + .03, c, o); if (fan) { pane(b, x, y + h - fan + .05, z - d + .01, w, fan - .05, 1, 1, r()); b.box('painted', x, y + h - fan, z - d + .03, w, .06, .07, { c: mul(c, .9) }); }
   if (stone) { if (arch) stoneArch(b, o.m || 'dress', x, y, w, h, arch, z + (o.az || 0), r, o.k || 1); else stoneFrame(b, o.m || 'dress', x, y, w, h, z, o.sc || [1, .97, .9], { B: o.B || .17, p: o.p, sill: 0, hood: o.hood, key: o.key }); } else { for (const s of [-1, 1]) timber(b, 'beam', x + s * (w / 2 + .08), y, x + s * (w / 2 + .08), y + h + .02, .17, z - .03, .11, K.tim); timber(b, 'beam', x - w / 2 - .22, y + h + .08, x + w / 2 + .22, y + h + .08, .2, z - .03, .14, K.tim, { ends: 1 }); }
   if (o.step !== 0) { slab(b, x, y - .1, z + .16, w + .5, .13, .62, mul([.86, .8, .68], .9 + r() * .2)); if (o.step === 2) slab(b, x, y - .2, z + .42, w + .9, .13, .66); }

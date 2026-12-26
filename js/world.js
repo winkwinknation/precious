@@ -1,5 +1,5 @@
 // Static world building: merged, world-scaled geometry with baked shading, plus collision.
-import { THREE, V3, clamp } from './core.js';
+import { THREE, V3, TAU, clamp } from './core.js';
 import { mat } from './tex.js';
 
 const _v = V3(), _n = V3();
@@ -33,6 +33,7 @@ export class Builder {
   cyl(m, x, y, z, r0, r1, h, n = 12, o = {}) { const T = o.T || TILE(m), A = i => i / n * Math.PI * 2 + (o.turn || 0); for (let i = 0; i < n; i++) { const a = A(i), b = A(i + 1), p = (q, r, yy) => [x + Math.cos(q) * r, yy, z + Math.sin(q) * r]; if (o.under) this.quad(m, [x, y, z], p(a, r0, y), p(b, r0, y), p(b, r0, y), { ...o, ao: .7 }); if (o.flat) this.quad(m, p(b, r0, y), p(a, r0, y), p(a, r1, y + h), p(b, r1, y + h), o); else this.smooth(m, [p(b, r0, y), p(a, r0, y), p(a, r1, y + h), p(b, r1, y + h)], [b, a, a, b].map(q => [Math.cos(q), (r0 - r1) / h, Math.sin(q)]), [[(i + 1) / n * 6.28 * r0 / T, y / T], [i / n * 6.28 * r0 / T, y / T], [i / n * 6.28 * r0 / T, (y + h) / T], [(i + 1) / n * 6.28 * r0 / T, (y + h) / T]], o); if (!o.nocap) this.quad(o.top || m, [x, y + h, z], p(b, r1, y + h), p(a, r1, y + h), p(a, r1, y + h), o); } return this; }
   smooth(m, P, N, UV, o = {}) { const p0 = _v.set(...P[0]).applyMatrix4(this.m), B = this.buf(m, p0.x, p0.z), s = B.p.length / 3, c = o.c || [1, 1, 1], ao = o.ao ?? 1; P.forEach((q, i) => { _v.set(...q).applyMatrix4(this.m); B.p.push(_v.x, _v.y, _v.z); _n.set(...N[i]).applyMatrix3(this.nm).normalize(); B.n.push(_n.x, _n.y, _n.z); B.u.push(...UV[i]); const k = i < 2 ? ao : 1, w = o.cs ? o.cs[i] : c; B.c.push(w[0] * k, w[1] * k, w[2] * k); }); B.i.push(s, s + 1, s + 2, s, s + 2, s + 3); return this; }
   geo(m, g, x = 0, y = 0, z = 0, o = {}) { // merge any geometry
+    if (g.type === 'LatheGeometry' && GRAIN.has(m)) g = sawn(g, m, o.uvs, o.round);
     const M = new THREE.Matrix4().compose(V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx || 0, o.ry || 0, o.rz || 0)), typeof o.s === 'object' ? V3(...o.s) : V3(o.s || 1, o.s || 1, o.s || 1)).premultiply(this.m), N = new THREE.Matrix3().getNormalMatrix(M), P = g.attributes.position, Q = g.attributes.normal, U = g.attributes.uv; _v.set(0, 0, 0).applyMatrix4(M); const B = this.buf(m, _v.x, _v.z), s = B.p.length / 3, c = o.c || [1, 1, 1], uv = o.uvs || [1, 1], uo = o.uo || 0, C = g.attributes.color;
     for (let i = 0; i < P.count; i++) { _v.fromBufferAttribute(P, i).applyMatrix4(M); B.p.push(_v.x, _v.y, _v.z); _n.fromBufferAttribute(Q, i).applyMatrix3(N).normalize(); B.n.push(_n.x, _n.y, _n.z); B.u.push(U ? U.getX(i) * uv[0] + uo : 0, U ? U.getY(i) * uv[1] + uo * 2.7 : 0); const k = C ? [C.getX(i), C.getY(i), C.getZ(i)] : [1, 1, 1]; B.c.push(c[0] * k[0], c[1] * k[1], c[2] * k[2]); } if (g.index) for (let i = 0; i < g.index.count; i++) B.i.push(g.index.getX(i) + s); else for (let i = 0; i < P.count; i++) B.i.push(i + s); return this;
   }
@@ -50,6 +51,16 @@ export class Builder {
 export const MATS = {}; // extra named materials: name -> material
 export const defMat = (n, m, T = 1) => { MATS[n] = m; m.userData.T = T; return m; };
 const TILE = m => (MATS[m] || mat(m)).userData.T || 1;
+// Wood on something turned on a lathe. Its grain runs up the legs, but on every flat part it used to run to the middle from all sides, like a fan: a flat part is sawn from a board, so there it goes straight across.
+// The edge of a thin disc has it running round. round: all of it runs round, for a rim made of curved pieces.
+const GRAIN = new Set(['oak', 'wood', 'beam', 'painted']);
+export function sawn(g, m, uv = [1, 1], round = 0) {
+  const P = g.attributes.position, Q = g.attributes.normal, U = g.attributes.uv, X = g.index, T = TILE(m), n = X ? X.count : P.count, a = V3(), b = V3(), c = V3(), e = V3(), f = V3(); let R = 0, y0 = 1e9, y1 = -1e9; for (let i = 0; i < P.count; i++) { R = Math.max(R, Math.hypot(P.getX(i), P.getZ(i))); y0 = Math.min(y0, P.getY(i)); y1 = Math.max(y1, P.getY(i)); } if (R < .05) return g;
+  const thin = round || y1 - y0 < R * .5, pos = [], nor = [], tex = [], idx = [], had = new Map(), ph = g.parameters?.phiLength ?? TAU;
+  const put = (i, kind) => { const k = i * 3 + kind, h = had.get(k); if (h !== undefined) return h; const x = P.getX(i), y = P.getY(i), z = P.getZ(i), s = pos.length / 3; pos.push(x, y, z); nor.push(Q.getX(i), Q.getY(i), Q.getZ(i)); if (kind === 1) tex.push(x / T / uv[0], z / T / uv[1]); else if (kind === 2) { const w = (Math.hypot(x, z) + y) / T, l = U.getX(i) * ph * R / T; if (m === 'oak') tex.push(l / uv[0], w / uv[1]); else tex.push(w / uv[0], l / uv[1]); } /* the grain of oak lies along u, that of the others along v */ else tex.push(U.getX(i), U.getY(i)); had.set(k, s); return s; };
+  for (let i = 0; i < n; i += 3) { const A = [0, 1, 2].map(k => X ? X.getX(i + k) : i + k); a.fromBufferAttribute(P, A[0]); b.fromBufferAttribute(P, A[1]); c.fromBufferAttribute(P, A[2]); e.subVectors(b, a); f.subVectors(c, a); e.cross(f); const L = e.length(); if (L < 1e-12) continue; const flat = Math.abs(e.y) / L > .72 && Math.max(Math.hypot(a.x, a.z), Math.hypot(b.x, b.z), Math.hypot(c.x, c.z)) > .04; for (const k of A) idx.push(put(k, round ? 2 : flat ? 1 : thin ? 2 : 0)); }
+  const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); o.setAttribute('uv', new THREE.Float32BufferAttribute(tex, 2)); o.setIndex(idx); return o;
+}
 
 // Collision against oriented boxes hashed on a grid.
 export class Solids {

@@ -45,7 +45,7 @@ canvas.addEventListener('pointerdown', e => {
 addEventListener('pointermove', e => {
   if (!fingers(e)) return; const f = F.get(e.pointerId); if (!f) { if (e.pointerType === 'pen' && !e.buttons && working()) spot(e); return; }
   const dx = e.clientX - f.lx, dy = e.clientY - f.ly, ms = e.timeStamp - f.lt; f.lx = e.clientX; f.ly = e.clientY; f.lt = e.timeStamp; f.far = Math.max(f.far, Math.hypot(e.clientX - f.x, e.clientY - f.y));
-  if (f.r === 'stick') lean(f, e); else if (f.r === 'look') turn(dx, dy, ms); else if (f.r === 'dial') input.dial -= dy * clamp(.03 + Math.abs(dy) / Math.max(4, ms) * .05, .03, .085); else if (f.r === 'tool') spot(e); else if (f.r === 'two') { input.dx += dx * .75; input.dy += dy * .75; }
+  if (f.r === 'stick') lean(f, e); else if (f.r === 'look') turn(dx, dy, ms); else if (f.r === 'dial') input.dial -= dy * clamp(.03 + Math.abs(dy) / Math.max(4, ms) * .05, .03, .085); else if (f.r === 'tool') { spot(e); input.dx += dx; input.dy += dy; /* some steps go by how far the finger slides */ } else if (f.r === 'two') { input.dx += dx * .75; input.dy += dy * .75; }
 });
 const up = e => {
   if (!fingers(e)) return; const f = F.get(e.pointerId); F.delete(e.pointerId); if (!f) return;
@@ -72,7 +72,7 @@ export function touchTick(G) {
   if (!w) { for (const id of ['dig', 'use', 'swap', 'lamp', 'fork', 'wind', 'jump', 'stop', 'salve', 'shield']) show(id, false); return; }
   const mine = G.mode === 'mine', c = G.cur, ask = hud.asking(), sv = !!G.sv, wet = G.mode === 'garden' && !!c.canPour?.(); show('dig', mine || wet); if (wet) name('dig', 'Water'); show('swap', mine); show('lamp', mine); show('fork', mine && !!c.o?.fork); show('salve', mine && !!c.beasts); show('shield', mine && !!c.vShd && !c.tool); if (mine && c.beasts) { const f = c.beasts.F, t = f.near ? 'Step' : 'Jump'; if (B.jump.textContent !== t) B.jump.textContent = t; B.salve.classList.toggle('want', f.hp < f.max * .4 && (f.o.salves?.() || 0) > 0); } else if (B.jump.textContent !== 'Jump') B.jump.textContent = 'Jump'; show('wind', mine && !!c.K?.('wind')); if (mine) B.wind.classList.toggle('want', c.t > (c.windAt || 0)); show('jump', !sv); show('stop', sv); show('use', !!ask && !sv);
   if (mine) { name('swap', c.tool ? 'Pick' : 'Chisel'); name('dig', c.tool ? 'Chisel' : c.wOn ? 'Strike' : 'Dig'); B.swap.classList.toggle('want', !c.tool && input.slow < 1); }
-  if (ask) { const t = ask.split(' ')[0]; name('use', t.length < 7 && /^[A-Z][a-z]+$/.test(t) && ask.includes(' ') ? t : 'Use'); }
+  if (ask) { const t = ask.split(' ')[0]; name('use', /^(The|An?|Your|Some|No|This|That|Old|St) |\. /.test(ask) ? 'Look' : t.length < 7 && /^[A-Z][a-z]+$/.test(t) && ask.includes(' ') ? t : 'Use'); /* a prompt that only says what something is: "The clock tower. The door is locked" */ }
 }
 
 // ---------- full screen, the right way round, and awake ----------
