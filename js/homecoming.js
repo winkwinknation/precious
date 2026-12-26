@@ -113,9 +113,10 @@ const VOSS = () => !!S.q?.f?.voss, GUESTS = {
 const POSE = { sunniva: 'fold', anselm: 'hips', henrike: 'behind', philo: 'clasp', gerda: 'fold', voss: 'clasp', tamsin: 'clasp', roz: 'hips', josse: 'behind', agathe: 'clasp', wilm: 'behind', dorcas: 'clasp' };
 // The long table is set up where your own table stands, and what was there is carried out for the evening
 function laid(I) {
-  if (I.fst) { I.scene.remove(I.fst); I.fst = null; if (I.fsS) I.fsS.off = 1; } if (!partyOn()) return; const g = I.fst = feast(), X = -.1, Z = .75; g.position.set(X, 0, Z); I.scene.add(g); I.fsS = I.solids.add({ x: X, z: Z, hx: 1.5, hz: .46, a: 0, y0: 0, y1: .8 });
+  if (I.fst) { I.scene.remove(I.fst); I.fst = null; if (I.fsS) I.fsS.off = 1; } if (!partyOn() && !hall.on?.()) return; const g = I.fst = feast(), X = -.1, Z = .75; g.position.set(X, 0, Z); I.scene.add(g); I.fsS = I.solids.add({ x: X, z: Z, hx: 1.5, hz: .46, a: 0, y0: 0, y1: .8 });
   for (const c of I.mnG?.children || []) if (c.position.y < .1 && Math.abs(c.position.x - X) < 2.1 && Math.abs(c.position.z - Z) < 1.15) c.visible = false; for (const s of I.mnS || []) if (Math.abs(s.x - X) < 2.1 && Math.abs(s.z - Z) < 1.15) s.off = 1;
 }
+export const hall = {}; // hall.on(): the table is also laid for a wedding (wedding.js)
 const partyOn = () => S.mn?.eve === S.day && !S.mn.fin && !S.mn.eveEnd, invited = k => GUESTS[k] && (!GUESTS[k][4] || GUESTS[k][4]()) && (k !== 'wilm' || f().wilm) && (S.folk?.[k]?.met || ['sunniva', 'gerda', 'anselm'].includes(k));
 export const miss = () => { // what is still missing before you can invite them
   const L = []; if (!Manor.allDone()) { L.push('The whole house has to be finished first.'); return L; } if (sq('weighty') !== 'done') L.push('Talk to Tamsin Reeve about the names on the wall.'); if (sq('wfour') !== 'done') L.push('Talk to Sunniva Garrow about the four who built the house.'); if (!S.mn.put?.din1) L.push('Put a table into the dining room.'); return L;

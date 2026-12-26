@@ -29,7 +29,7 @@ export const fill = (t, k) => { const f = CAST[k]?.f, W = { n: WHOM[k]?.n || nm(
 
 // ---------- what each of them does for you ----------
 export const PERK = { corwin: ['swift', 'steady'], florian: ['charm', 'price'], barnaby: ['learn', 'luck'], anselm: ['touch', 'time'], bram: ['dig', 'bag'], tamsin: ['first', 'order'], soraya: ['carat', 'bid'], henrike: ['wheel', 'night'], philippa: ['fame', 'clear'], roz: ['trip', 'tip'], hesper: ['keep', 'sale'] };
-const force = k => X[hearts(k)] * (by(k)?.st === 'home' ? 1.2 : 1);
+const force = k => X[hearts(k)] * (S.love?.wed?.k === k ? 1.45 : by(k)?.st === 'home' ? 1.2 : 1);
 export const gives = () => sweet().flatMap(k => PERK[k].map(s => [s, force(k)]));
 export const perkText = (k, x = force(k)) => PERK[k].map(s => sayStat(s, soft(s, x))).join('. ') + '.';
 // What the one who lives with you leaves on the table, every third morning. Small things: r is your rank, from 0 to 4.
@@ -46,7 +46,7 @@ const G3 = (a, r) => a[Math.min(r, a.length - 1)], TREAT = {
   roz: () => { S.trin.cake = (S.trin.cake || 0) + 1; S.trin.cheese = (S.trin.cheese || 0) + 1; return 'Roz has packed you a cake and a cheese. \u201cFor you, or for somebody you like,\u201d says the note.'; },
   hesper: r => { const c = Math.round(Math.min(G3([60, 150, 400, 900, 1800], r), 20 + S.money * .008)); earn(c); return `Hesper has put some of your money to work, and there are ${crowns(c)} more than there were.`; },
 };
-export function morning(L) { const k = partner(), q = k && by(k); if (!q || S.day < (q.gd || 0)) return; q.gd = S.day + 3; const t = TREAT[k](S.rank || 0); if (t) { L.push(t); changed('stock'); } }
+export function morning(L) { const k = partner(), q = k && by(k); if (!q || S.day < (q.gd || 0)) return; q.gd = S.day + (S.love.wed ? 2 : 3); const t = TREAT[k](S.rank || 0); if (t) { L.push(t); changed('stock'); } }
 
 // ---------- asking ----------
 const MAX = 3, alone = () => !S.love?.on;
@@ -146,7 +146,7 @@ export function active() {
   const L = []; for (const k of sweet()) { const q = by(k); if (q.st === 'steady' && q.h > 4) { const no = lacks(); L.push({ t: fill('A home for two', k), s: no ? fill(`{n} would like to live with you. ${no}`, k) : fill('The room is ready. Make a ring that is judged 80 or better, and ask {n} to live with you.', k) }); } } return L;
 }
 export function line(k) { // under a name in the list of people
-  const q = by(k); if (!WHOM[k]) return null; if (going(q)) return el('small', 'has love', `${heartsOf(q.h)} ${q.st === 'home' ? 'Lives with you at Hollin House.' : q.st === 'steady' ? 'You are together.' : `You are going out${q.last === S.day ? '' : '. You could do something together today'}.`} ${perkText(k)}`);
+  const q = by(k); if (!WHOM[k]) return null; if (going(q)) return el('small', 'has love', `${heartsOf(q.h)} ${S.love.wed?.k === k ? 'Married to you.' : q.st === 'home' ? `${S.love.eng ? 'You are engaged. ' : ''}Lives with you at Hollin House.` : q.st === 'steady' ? 'You are together.' : `You are going out${q.last === S.day ? '' : '. You could do something together today'}.`} ${perkText(k)}`);
   if (!alone() || q?.st === 'told') return null; const l = lvOf(k); return l < 1 ? null : el('small', '', l < 3 ? fill('Once {he} is a close friend, you could ask {him} to go out with you.', k) : fill(`You could ask {him} to go out with you. ${up1(perkText(k, X[1]))}`, k));
 }
 export const inside = () => !!D;
