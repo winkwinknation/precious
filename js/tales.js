@@ -10,6 +10,7 @@ import { sfx } from './audio.js';
 import { hook } from './townrooms.js';
 import { LAMPROOM } from './rooms5.js';
 import * as Town from './townlife.js';
+import * as Pets from './pets.js';
 
 import { THREE, RNG } from './core.js';
 import { bunchGeo, floraMat } from './flora.js';
@@ -77,6 +78,17 @@ Object.assign(SIDE, {
       { at: 'henrike', s: 'Talk to Henrike Tack.', opt: 'Ask how she feels',
         back: ['I slept until nine. I’ve never done that before. I didn’t even wake up when it struck.', 'I’ve been keeping things the way he left them. The coat, the cup, the drawer with the letters. This morning I washed the cup, and I had my tea out of it.', 'I’d like to give you something. It’s not only from me, Tobit has put something in as well, and so has the Regent. He came in with his watch, and he paid the normal price.'], then: () => { paid(5)(); clk().br.n += 0; S.rep.renown += 6; toast('The turning light: at night you see further and walk faster, and time underground passes more slowly.', 'good', 8000); changed('wear'); end('hlight'); } },
     ], warm: { henrike: 60, tobit: 50, voss: 10 }, rep: { commons: 6, renown: 6, guild: 3 } },
+
+  // ---------- the notebook, for the animals of the forest ----------
+  notebook: {
+    who: 'gerda', t: 'The man with the notebook', ok: () => !!S.own.clocks && (S.schem || []).includes('cat') && (S.fo?.reg ?? -1) >= 0 && (S.fo?.q || 0) >= 1, opt: 'Ask who used to sit in the old hide',
+    ask: ['That was Tack, the clockmaker. He came every autumn, for a week. He sat in there with a notebook and didn’t move for hours. The birds sat down on his hat.', 'He never shot anything. He drew them. A squirrel, a woodpecker, a hare, and an old badger that used to steal my lunch. Then he drew them all again, with wheels inside.', 'One autumn he left the notebook here, because it was raining, and he never came back for it. The first page is all I’ve got left. Take it to his daughter, she should have it.'],
+    steps: [
+      { at: 'henrike', s: 'Take the page from Matthias Tack’s notebook to Henrike, in the clock workshop.', opt: 'Show her the page from the forest',
+        back: ['Where did you get that? That’s his handwriting. “Squirrel. Buried eleven nuts and forgot nine. The wheels should do the same.”', 'He always said that he was visiting a customer. For a week, every autumn. He came home with leaves in his collar.', 'I’ve worked out the wheels for you, here, on the back. It isn’t difficult. It’s only very small. But where’s the rest? There must have been more pages.'], then: () => Pets.learn('squirrel') },
+      { at: 'gerda', s: 'Ask Gerda Holt where the other pages of the notebook are.', opt: 'Ask where the other pages are',
+        back: ['Well. The roof of the hide came off in a storm, and the wind took the notebook with it. For weeks there was paper hanging in the trees.', 'My foresters picked up what they could find and put it wherever there was a dry box. I couldn’t tell you which one. There are chests out there that nobody has opened in ten years.', 'So keep your eyes open. The badger will be the furthest in. He always was.'], then: () => { end('notebook'); } },
+    ], warm: { gerda: 25, henrike: 20 }, rep: { commons: 1 } },
 
   // ---------- the man in bed six ----------
   bedsix: {
