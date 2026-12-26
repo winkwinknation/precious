@@ -322,6 +322,14 @@ export const full = { at: -1e9, can: () => !!document.fullscreenEnabled, on: () 
 document.addEventListener('fullscreenchange', () => { full.at = performance.now(); try { if (full.on()) navigator.keyboard?.lock?.(['Escape'])?.catch?.(() => { }); else navigator.keyboard?.unlock?.(); } catch { } });
 export function endInput() { input.hit = {}; input.dx = input.dy = 0; input.press = input.release = input.rpress = false; input.wheel = input.dial = 0; }
 
+// ---------- right in front of you ----------
+// A prompt hangs on one point. Up close the thing is wider than that: with your nose against a gate its middle is far off to the side of what you see, or over your head. So when you look straight at none of them, the nearest thing in front of you counts.
+// hot: [{ p, r, label, id, gate }], c: the camera, d: which way it looks. gate: [nx, nz, half], for one as wide as a cart: which way it leads, and half its width
+const DOORS = /^(out$|out:|to:|room:|home$|door$|shop$|auction$|armoury$|lighthouse$|garden$|smithy$|joinery$|manor$|city$|gate$)/;
+export function upClose(hot, c, d) {
+  const f = Math.hypot(d.x, d.z), o = c.position; if (f < .05) return null; let best = null, bs = .72; for (const h of hot) { if (h.who?.trip) continue; const p = typeof h.p === 'function' ? h.p() : h.p, x = p.x - o.x, z = p.z - o.z, w = h.who || h.npc ? .3 : DOORS.test(h.id) ? 1 : .55, l = Math.hypot(x, z); if (h.gate) { const [a, b, W] = h.gate, q = x * a + z * b, k = (d.x * a + d.z * b) / f * (q < 0 ? -1 : 1), s = .72 + .28 * k - Math.abs(q) * .05; if (Math.abs(q) < 2.1 && Math.abs(x * b - z * a) < W && k > .4 && Math.abs(p.y - o.y) < 2.2 && s > bs && (typeof h.label === 'function' ? h.label() : h.label)) { bs = s; best = h; } continue; } if (l > w + 1 || l > h.r || Math.abs(p.y - o.y) > 1.7) continue; const t = (x * d.x + z * d.z) / f; if (t < 0 && (l > .4 || w >= 1)) continue; /* not with your back to a door, but well on a spot that you stand on */ const s = (l < .3 ? 1 : Math.cos(Math.max(0, Math.acos(clamp(t / l, -1, 1)) - Math.asin(Math.min(.95, w / l))))) - l * .12; if (s > bs && (typeof h.label === 'function' ? h.label() : h.label)) { bs = s; best = h; } } return best;
+}
+
 // ---------- first-person walker ----------
 export class Walker {
   constructor(o = {}) { this.pos = V3(); this.vel = V3(); this.yaw = 0; this.pitch = 0; this.eye = o.eye || 1.68; this.r = o.r || .32; this.speed = o.speed || 3.4; this.run = o.run || 6.2; this.bob = 0; this.bobAmt = 0; this.step = 0; this.ground = true; this.onStep = null; this.frozen = false; }

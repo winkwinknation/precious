@@ -1,6 +1,6 @@
 // The walled garden behind the workshop: four beds, a water butt, a potting bench, bees, and the old glasshouse where the enchanting table stands.
 // The sky, the sun and the mountains are the city's own, seen from behind the house. What grows and how is in herbs.js.
-import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, damp, noise3, input, look, resetLook, Walker, Particles, pad, quality } from './core.js';
+import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, damp, noise3, input, look, resetLook, Walker, Particles, pad, quality, upClose } from './core.js';
 import { mat, light } from './tex.js';
 import { Builder, Solids, MATS } from './world.js';
 import * as Props from './props.js'; const { put } = Props;
@@ -98,7 +98,7 @@ export class Garden {
   light(force) {
     const c = this.city; c.time(S.hour, force); this.nightK = c.nightK; const l = this.sun; l.color.copy(c.sun.color); l.intensity = c.sun.intensity; l.position.copy(c.ld).multiplyScalar(40); l.target.position.set(0, 0, 0); this.hemi.intensity = c.hemi.intensity + 1.25 * (1 - this.nightK); this.scene.environment = c.scene.environment; this.scene.environmentIntensity = c.scene.environmentIntensity; uGlow.value = this.nightK; c.su.t.value = this.t; }
   collide(w) { this.solids.collide(w); }
-  aim() { const c = this.camera, d = V3(0, 0, -1).applyQuaternion(c.quaternion); let best = null, bs = .72; for (const h of this.hot) { const v = h.p.clone().sub(c.position), l = v.length(); if (l > h.r + .3) continue; const s = v.dot(d) / l - l * .03; if (s > bs) { bs = s; best = h; } } return best; }
+  aim() { const c = this.camera, d = V3(0, 0, -1).applyQuaternion(c.quaternion); let best = null, bs = .72; for (const h of this.hot) { const v = h.p.clone().sub(c.position), l = v.length(); if (l > h.r + .3) continue; const s = v.dot(d) / l - l * .03; if (s > bs) { bs = s; best = h; } } return best || upClose(this.hot, c, d); }
   update(dt) {
     this.t += dt; const w = this.w, C = this.camera; w.update(dt, this); w.apply(C); C.updateMatrixWorld(); this.light(); this.dome.position.copy(C.position); for (const [i, l] of this.lamps.entries()) l.intensity = this.nightK * 9 * (.92 + .12 * noise3(this.t * 5, i * 9, 0)); this.gt = (this.gt || 0) - dt; if (this.gt < 0) { this.gt = 1; const N = growOn(); if (N?.wax) this.o.changed?.(); this.sync(); }
     // water: hold the button and it falls where you look
