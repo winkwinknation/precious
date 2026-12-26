@@ -5,7 +5,7 @@ import { LEVELS, under } from './mine.js';
 import { rel } from './relics.js';
 import { FOLK, KEEPN, TALK2, warm } from './folk.js';
 import { OUT, outNow, opens } from './hours.js';
-import { hooks, fightLine, fighting } from './wear.js';
+import { hooks, fightLine, fighting, ASLOTS, fitsIn } from './wear.js'; import { dressAtLid } from './dress.js'; import { DESIGNS } from './designs.js';
 import { say, chain, topic, bye } from './story.js';
 import { el, btn, toast, close, crowns, fmt } from './ui.js';
 import * as P from './panels.js'; import { heir } from './heirs.js';
@@ -56,10 +56,22 @@ const input = () => document.documentElement.classList.contains('touch') || docu
 export const label = () => isOpen() ? 'Go down the Nethershaft' : mayOpen() ? 'The iron lid. Talk to Wren Thorne' : 'An iron lid, chained shut';
 export function lidUse() { if (isOpen()) return shaftSheet(); if (outNow('wren')) return G.story.talkTo('wren'); P.note('An iron lid', ['A heavy iron lid, as wide as a cart, with a thick chain across it.', `It feels warm when you put your hand on it. Somebody has left a folding chair next to it. Whoever sits there will be back at ${opens('wren')}.`]); }
 let W = null; export const wire = w => { W = w; }; // from game.js: { go, wanted, an, deep }
+// ---------- what you own to fight with, and are not wearing ----------
+const mine = () => [...S.items, ...(hooks.own?.() || [])], idle = s => S.worn?.[s] ? null : mine().find(i => fitsIn(i.design, s)), its = i => (DESIGNS[i.design]?.name || 'weapon').toLowerCase();
+const anyArms = () => ASLOTS.some(s => S.worn?.[s] || idle(s));
+function gearRow() {
+  const w = idle('weapon'), rest = ASLOTS.filter(s => s !== 'weapon' && idle(s)); if (!w && !rest.length) return null;
+  return el('div', 'rows', el('div', 'row', el('div', '', el('b', '', w ? `You aren\u2019t wearing your ${its(w)}` : 'You have armour that you aren\u2019t wearing'), el('small', 'want', w ? 'Put it on here before you go down. It comes out by itself when something attacks you.' : 'Put it on here before you go down.')), el('span'), btn('Put it on', () => dressAtLid(() => shaftSheet()), { pri: 1 })));
+}
+export function gearHint() { // once you are down there
+  const w = idle('weapon'), on = S.worn?.weapon?.it, say = t => setTimeout(() => G.mode === 'mine' && toast(t, '', 10000), 4000);
+  if (w && (S.seen.nosword || 0) < 3) { S.seen.nosword = (S.seen.nosword || 0) + 1; say(`You aren\u2019t wearing your ${its(w)}, so you will have to fight with your pick. You can put it on at the iron lid before you go down.`); }
+  else if (on && !S.seen.sword) { S.seen.sword = 1; say(`Keep your pick in your hand. When something attacks, your ${its(on)} comes out by itself, and you ${input() ? 'tap Strike' : 'use the left mouse button'} to swing it.`); }
+}
 let page = 0; export function shaftSheet(halls) {
   if (halls !== undefined) page = halls;
   const n = nt(), want = W.wanted(); P.sheet('The Nethershaft', 'There are dangerous creatures here. Watch for the flash of light before they strike', draw => { const old = ext.rows(), tab = old.length ? el('div', 'tabs', btn('The mine', () => { page = 0; draw(); }, { cls: page ? '' : 'on' }), btn('The old halls', () => { page = 1; draw(); }, { cls: page ? 'on' : '' })) : null, fight = fightLine(), L = LEVELS.map((l, i) => { if (!l.under || l.under > n.lv + 1) return null; const ok = n.lv >= l.under, pk = S.up.pick >= l.pick, king = ok && kingDue(i) && lvOf('wren') > 1; return el('div', 'row', el('div', '', el('b', '', l.name), el('small', '', l.sub + '.'), el('small', '', `Metal: ${l.ore.map(o => METALS[o[0]].name.toLowerCase()).join(', ')}`), el('small', '', `Gems: ${l.gems.map(g => GEMS[g[0]].name.toLowerCase()).join(', ')}`), alsoIn() ? el('small', '', alsoIn()) : null, ...want.filter(([g]) => l.gems.some(q => q[0] === g)).slice(0, 3).map(([g, who]) => el('small', 'want', `${who} is waiting for ${W.an(g)}. There is some here on every floor.`)), king ? el('small', 'want', 'Wren has heard something very big on the bottom floor.') : null, ok && pk ? el('small', 'has', W.deep(i)) : null, !ok ? el('small', 'warn', 'The rope does not reach. Wren sells more.') : !pk ? el('small', 'warn', 'The rock is too hard for your pick. Bram sells better ones.') : null), el('span'), btn('Go down', () => W.go(i), { pri: 1, off: !ok || !pk })); });
-    return [tab, el('p', 'note', `You carry ${n.salve} of ${maxSalve()} salves.${fight ? ` What you wear gives you: ${fight}.` : ' Nothing that you wear helps against beasts yet. Some of the metals and stones down here do.'}`), ...(page && old.length ? old : [el('div', 'rows', ...L.filter(Boolean))]), el('div', 'acts', btn('Rope and salves', () => shop()))]; }, { size: 'mid' });
+    return [tab, el('p', 'note', `You carry ${n.salve} of ${maxSalve()} salves.${fight ? ` What you wear gives you: ${fight}.` : ' Nothing that you wear helps against beasts yet. Some of the metals and stones down here do.'}`), gearRow(), ...(page && old.length ? old : [el('div', 'rows', ...L.filter(Boolean))]), el('div', 'acts', btn('Rope and salves', () => shop()), anyArms() ? btn('What you wear to fight', () => dressAtLid(() => shaftSheet())) : null)]; }, { size: 'mid' });
 }
 // Whether the old one is at home on this level: decided in the morning, so that Wren can tell you.
 const kingDue = i => { const n = nt(); if (n.kd !== S.day) { n.kd = S.day; n.kl = {}; } return n.kl[i] ??= Math.random() < .24; };
@@ -99,4 +111,4 @@ export function heartUse(m) {
 const was = hooks.city; hooks.city = () => [...(was?.() || []), ...(S.nt?.shown ? [['clear', 4], ['luck', 3]] : [])];
 export function morning(L) { if (mayOpen() && !isOpen() && !S.seen.lidword) { S.seen.lidword = 1; L.push('There is a note under your door, in big square letters: \u201cPLEASE COME TO THE IRON LID IN THE MINE YARD. I THINK I CAN OPEN IT FOR YOU NOW. WREN THORNE.\u201d'); } }
 // The first time that you step out of the cage.
-export function arrive() { if (F().tally && !S.seen.hung) { S.seen.hung = 1; sfx('set'); toast('You hang Isaac Thorne\u2019s tally, number seven, on the board before you get into the cage. It shows Wren that you are down there. When you come up, you take it off again.', 'good', 11000); } }
+export function arrive() { gearHint(); if (F().tally && !S.seen.hung) { S.seen.hung = 1; sfx('set'); toast('You hang Isaac Thorne\u2019s tally, number seven, on the board before you get into the cage. It shows Wren that you are down there. When you come up, you take it off again.', 'good', 11000); } }
