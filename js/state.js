@@ -47,6 +47,8 @@ Object.assign(FIT, {
   armoury: [{ n: 'Two racks and a bell', slots: 10, max: 28000, k: 2.6 }, { n: 'Oak stands and lamps', slots: 12, max: 48000, k: 2.9, cost: 160000, d: 'Room for twelve, with stands so that a knight can look at the armour from all sides.' }, { n: 'The hall of shields', slots: 16, max: 90000, k: 3.2, cost: 420000, d: 'Room for sixteen. Quartermasters come to buy for whole companies.' }, { n: 'The great armoury', slots: 20, max: 200000, k: 3.5, cost: 900000, d: 'Room for twenty. The best armoury in the country, with buyers from abroad.' }],
 });
 export const PLACES2 = ['stall', 'shop', 'stand', 'armoury'], forArms = w => w === 'stand' || w === 'armoury', armsIn = L => L.filter(i => isArms(i.design)), notArms = L => L.filter(i => !isArms(i.design)), RACKS = 24, armsRoom = () => RACKS - armsIn(S.items).length, SHELVES = 24, clocksIn = L => L.filter(i => isClock(i.design)), clockRoom = () => SHELVES + 6 * sk('kshelf') - clocksIn(S.items).length, sellsIn = (it, w) => isArms(it.design) === forArms(w);
+// What you also find on every level, but only once you have a use for it: ore for brass, and coal for the boiler
+export const alsoIn = () => { const L = [S.own.clocks && 'calamine (the pink zinc ore)', S.own.engine && 'coal'].filter(Boolean); return L.length ? `Also: ${L.join(', ')}` : ''; };
 export const wName = w => ({ stall: 'stall', shop: 'shop', stand: 'stand', armoury: 'armoury' })[w];
 export const fitOf = w => FIT[w][S.fit?.[w] || 0];
 export const RANKS = ['Not in the Guild', 'Apprentice', 'Journeyman', 'Goldsmith of the Guild', 'Warden of the Guild', 'Grand master'];
