@@ -1,5 +1,6 @@
 // What is written on the walls of the old halls. One wall on each floor, in order, however often you go.
-export const WALLS = {
+import { WWALLS } from './deepwood.js';
+export const WALLS = { ...WWALLS,
   count: [
     { t: 'The first wall', p: ['WE KEEP TWO BOOKS. IN ONE WE WRITE DOWN WHAT WE TAKE FROM THE MOUNTAIN. IN THE OTHER WE WRITE DOWN WHAT WE GIVE BACK.', 'Below this there are two long columns of small marks. The right one, for what they gave back, is the longer of the two.', 'Somebody has drawn a small smiling face underneath.'] },
     { t: 'The second wall', p: ['WE GAVE A CUP FOR THE COPPER AND A COMB FOR THE SILVER. FOR THE RED STONES WE GAVE A NECKLACE. WE CARRIED IT DOWN WITH LAMPS, AND THE CHILDREN WERE ALLOWED TO STAY UP LATE.', 'THE NEXT YEAR WE FOUND MORE RED STONES THAN EVER BEFORE, AND ALL OF THEM CLOSE TO THE STAIRS.'] },

@@ -52,7 +52,7 @@ export const PLAY = {
   smithy: ['scherzo'], engine: ['amer4'], cellar: ['amer4'], sawshed: ['amer4'], tavern: ['amer3'], library: ['gold13'], museum: ['notturno'], theatre: ['flute'], council: ['lark3'], clocks: ['sch664'], tower: ['gold25'],
   mine: ['steppes', 'rain', 'sch784b'], deep: ['hebrides', 'noct271'], under: ['sch958', 'noct48'], count: ['gold25'], choir: ['aase'], forge: ['sch784a'], below: ['storm3'],
   hollin: ['lark1', 'morning'], wood: ['morning', 'lark3', 'gold13'], mere: ['notturno', 'noct271'], burnt: ['steppes', 'hebrides'], dark: ['sch958', 'aase'], heart: ['gold25', 'flute'], joinery: ['waltz69'], manor: ['aria', 'amer3', 'noct9'],
-  fight: ['king', 'storm2'], brawl: ['storm1', 'forty'], steward: ['coriolan'], cantor: ['egmont'], smith: ['brahms'],
+  fight: ['king', 'storm2'], brawl: ['storm1', 'forty'], steward: ['coriolan'], cantor: ['egmont'], smith: ['brahms'], mill: ['noct271', 'sch784a'], oak: ['aase', 'gold25'], miller: ['egmont'], warden: ['coriolan'],
 };
 // How far the hand has turned the volume, t seconds in
 export function ride(T, t) { const v = T.v; if (!v) return 1; const u = clamp(t / 10 - .5, 0, v.length - 1), i = Math.floor(u), a = v.charCodeAt(i) - 109, z = i + 1 < v.length ? v.charCodeAt(i + 1) - 109 : a; return 10 ** ((a + (z - a) * (u - i)) / 20); }

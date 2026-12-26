@@ -61,7 +61,8 @@ const FIG = {
   // A lion's foot under a table, 1 high, and a carved shell
   paw: { box: [-.40, .40, 0, 1, -.34, .52], k: .06, tex: cuts(10, .006), eyes: [], add: [c([0, 1.0, -.08], [0, .52, -.02], .26, .19), c([0, .52, -.02], [0, .24, .06], .19, .17), e([0, .16, .10], [.28, .15, .24]), ...both(c([.072, .23, .20], [.082, .11, .37], .080, .070), c([.20, .20, .13], [.235, .10, .27], .076, .066))], cut: both(c([.082, .06, .43], [.084, .045, .47], .018, .012)) },
 };
-export const eyesOf = id => FIG[id].eyes;
+export { c as cone, e as egg, d as drum, both };
+export const eyesOf = id => FIG[id].eyes, addFig = (id, f) => { FIG[id] = f; };
 // A whole figure, one unit high (the stag and the horse a little more), standing on y = 0
 const whole = {}; export function figure(id) { const key = id + light(); if (whole[key]) return whole[key]; const L = [carve(id), ...(FIG[id].more?.() || [])]; let nv = 0, ni = 0; for (const g of L) { nv += g.attributes.position.count; ni += g.index.count; } const P = new Float32Array(nv * 3), N = P.slice(), T = new Uint32Array(ni); let a = 0, b = 0; for (const g of L) { P.set(g.attributes.position.array, a * 3); N.set(g.attributes.normal.array, a * 3); const q = g.index.array; for (let i = 0; i < q.length; i++) T[b + i] = q[i] + a; a += g.attributes.position.count; b += q.length; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(nv * 2), 2)); g.setIndex(new THREE.BufferAttribute(T, 1)); return whole[key] = g; }
 // A fan-shaped shell, one unit wide, lying against the plane z = 0 with its hinge at the bottom

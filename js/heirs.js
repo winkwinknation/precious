@@ -1,6 +1,7 @@
 // The heirlooms of the old halls: finished pieces that nobody can make any more. There is one of each. They cannot be sold or enchanted, a good piece of your own is as strong as they are, and each of them does one thing that nothing else does.
 import { S, onChange } from './state.js';
 import { hooks, worn } from './wear.js';
+import { WHEIR } from './deepwood.js';
 
 // hall: where it lies. d: which pattern. c: metals. t: the metal of the mounts (arms). g: stones, all alike. n: how many. q: how good
 export const HEIR = {
@@ -13,7 +14,7 @@ export const HEIR = {
   even: { hall: 'choir', d: 'chandelier', c: { ms: .7, ag: .3 }, g: ['taaffeite', 'pear', 2.6, 2], q: .93, n: 'Evensong', s: 'If you turn your head quickly, you can hear four quiet notes. It\u2019s the beginning of a hymn that the choir still sings.', fx: 'When you block a blow at the right moment, everything else that stands near you staggers as well.' },
   breath: { hall: 'choir', d: 'lampdrop', c: { ms: .6, bs: .4 }, g: ['euclase', 'oval', 4.4, 1], q: .93, n: 'A Held Breath', s: 'There is a tiny bubble of air inside the stone. It belonged to the last singer who stayed in the halls.', fx: 'Once on every floor, when you are nearly beaten, everything but you slows down for four seconds.' },
   note: { hall: 'choir', d: 'charm', c: { ag: .5, bs: .5 }, g: ['morganite', 'pear', 2, 1], q: .93, n: 'The Seven Notes', s: 'Seven little bells. The choir used them to find the right note before they began to sing.', fx: 'There is one more stone in every iron chest, wherever you find it.' },
-  weed: { hall: 'choir', d: 'comb', c: { bs: .7, ag: .3 }, g: ['grandidierite', 'marquise', 2, 1], q: .93, n: 'It always feels a little damp, and it smells of the sea, although the sea has never been anywhere near these halls.', s: 'It is always a little damp. It smells of the sea, and the sea was never here.', fx: 'Every other tin of salve that you use stays full.' },
+  weed: { hall: 'choir', d: 'comb', c: { bs: .7, ag: .3 }, g: ['grandidierite', 'marquise', 2, 1], q: .93, n: 'The Sea Comb', s: 'It is always a little damp, and it smells of the sea, although the sea has never been anywhere near these halls.', fx: 'Every other tin of salve that you use stays full.' },
   pave: { hall: 'choir', d: 'heater', c: { bs: .75, fe: .25 }, t: { ms: 1 }, g: ['kunzite', 'cushion', 4, 1], q: .93, n: 'The Choir Door', s: 'It was made from a small door of the choir. The keyhole is still there.', fx: 'If you block a blow with it at the last moment, you get eight of your life back.' },
   deepb: { hall: 'choir', d: 'sabatons', c: { bs: .6, fe: .4 }, t: { ag: 1 }, g: ['rimefire', 'rose', 2, 1], q: .93, n: 'Boots for Deep Water', s: 'They look heavy, but you hardly feel them once you are wearing them.', fx: 'You can step aside twice, one straight after the other.' },
   hands: { hall: 'forge', d: 'gaunts', c: { he: .5, fe: .5 }, t: { eg: 1 }, g: ['painite', 'rose', 2, 1], q: .95, n: 'The First Hands', s: 'The gloves of the First Smith. The leather is burnt, but the seams have held for all these years.', fx: 'Whatever you hit goes on burning, for a quarter as much again.' },
@@ -24,6 +25,7 @@ export const HEIR = {
   lastc: { hall: 'forge', d: 'crown', own: 1, n: 'The Finished Crown', s: 'The First Smith began this crown, and you finished it.', fx: 'Everything that you wear is a twentieth stronger, and all of it works from the first day.' },
   dusk: { hall: 'below', d: 'dagger', c: { dk: .7, he: .3 }, g: ['blackdiamond', 'marquise', 3, 1], q: .96, n: 'A Quiet Word', s: 'The blade is quite dull and dark. Even next to a lamp you can hardly see it.', fx: 'If something hasn\u2019t noticed you yet, your blow does four times as much.' },
   longn: { hall: 'below', d: 'torc', c: { dk: .6, ms: .4 }, g: ['worldseed', 'cushion', 4, 1], q: .96, n: 'The Other Way Round', s: 'Both ends look the same, so you can hold it either way round.', fx: 'Once on every trip, a blow that should have knocked you out knocks out whoever struck it.' },
+  ...WHEIR,
 };
 export const HALLOF = h => Object.keys(HEIR).filter(k => HEIR[k].hall === h), have = () => Object.keys(S.hl?.own || {}), got = id => !!S.hl?.own?.[id];
 export function mk(id) { // always exactly the same piece

@@ -51,7 +51,7 @@ let hm = null; export function hum(lv = 0, f = 174) { if (!ctx) return; if (!hm)
 // ---------- recorded music ----------
 // What is played where, and how loud, is in tunes.js. A fight has music of its own (setFight), which comes in at once and gives way again to the music of the place.
 export { TRACKS };
-const BOSS = ['steward', 'cantor', 'smith'], CAVE = ['mine', 'deep', 'under', 'count', 'choir', 'forge', 'below'];
+const BOSS = ['steward', 'cantor', 'smith', 'miller', 'warden'], CAVE = ['mine', 'deep', 'under', 'count', 'choir', 'forge', 'below', 'mill', 'oak'];
 let cur = null, rest = .6, lastT = 0, fight = null; const turn = {}, shelf = []; export const nowPlaying = () => cur && !cur.a.paused ? TRACKS[cur.k] : null;
 const ok = k => !TRACKS[k].bad, hot = () => !!fight && (PLAY[fight] || []).some(ok), heard = () => (PLAY[hot() ? fight : area] || []).filter(ok);
 // Only a few recordings are kept at hand. The one that has waited longest is let go

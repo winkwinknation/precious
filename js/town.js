@@ -122,7 +122,7 @@ export function surfWin(b, K, x, y, z, w, h, o = {}) {
 }
 // ---------- doors ----------
 export function leaf(b, K, x, y, w, h, z, c, o = {}) {
-  const m = 'painted', r = K.r; if (LO()) b.box(m, x, y, z - .03, w, h, .06, { c, no: 'nb' });
+  const m = o.dm || 'painted', r = K.r; if (LO()) b.box(m, x, y, z - .03, w, h, .06, { c, no: 'nb' });
   else if (o.panel) { b.box(m, x, y, z - .045, w, h, .06, { c: mul(c, .8), no: 'nb' }); const R = Math.max(3, Math.round(h / .72)), s = .1, cols = w > .8 ? 2 : 1; for (let i = 0; i <= cols; i++) b.box(m, x + (i / cols - .5) * (w - s), y, z - .02, s, h, .05, { c, no: 'nb' }); for (let j = 0; j <= R; j++) b.box(m, x, y + (h - s) * j / R, z - .021, w, s * (j ? 1 : 1.6), .049, { c, no: 'n', r: 1 }); for (let i = 0; i < cols; i++) for (let j = 0; j < R; j++) { const pw = (w - s) / cols - s - .05, ph = (h - s) / R - s - .05; b.geo(m, rbox(pw, ph, .04, .016, 1), x + (i + .5 - cols / 2) * (w - s) / cols, y + (h - s) * (j + .5) / R + s * .55, z - .018, { c: mul(c, .95), uvs: [.6, .6] }); } }
   else { b.box(m, x, y, z - .045, w, h, .03, { c: mul(c, .3), no: 'nbt' }); const n = Math.max(3, Math.round(w / .19)); for (let i = 0; i < n; i++) b.geo(m, rbox(w / n - .006, h, .05, .01, 1), x + (i + .5 - n / 2) * w / n, y + h / 2, z - .025, { c: mul(c, .9 + (i * 5 % 3) * .06), uvs: [.62, .62] }); }
   if (LO()) return; const sd = o.side || 1; if (!o.panel || o.strap) for (const q of [.2, .78]) { const X = x - sd * (w / 2 - w * .36), Y = y + h * q; b.geo('iron', rbox(w * .72, .055, .014, .005, 1), X, Y, z + .004, {}); b.geo('iron', new THREE.SphereGeometry(.05, 10, 6), x + sd * w * .23, Y, z + .002, { s: [1, 1, .2] }); }

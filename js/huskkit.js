@@ -7,6 +7,7 @@ import { lathe } from './designs.js';
 import { rod, W2, mul } from './indoors.js';
 import { star } from './beastkit.js';
 import { LOOK as BOX } from './pit.js';
+import { PARTS, ARMS } from './carvedkit.js';
 
 const own = (g, f) => { const b = new Builder(); f(b); b.build(g); g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return g; };
 // a: the plates. t: their edges. in: what is under them. eye: the light inside
@@ -15,6 +16,8 @@ export const MAKE = {
   choir: { a: 'verdi', ca: [.78, 1.05, 1.0], t: 'bronze', ct: [.95, .9, .8], cl: [.06, .2, .3], eye: [.7, 4.2, 5], css: 0x6fe8ff },
   forge: { a: 'iron', ca: [.62, .5, .48], t: 'copper', ct: [.9, .6, .5], cl: [.16, .05, .03], eye: [8, 2.2, .4], css: 0xff6a20 },
   below: { a: 'iron', ca: [.7, .66, .95], t: 'silver', ct: [.8, .78, 1], cl: [.14, .06, .26], eye: [3.2, 1.9, 7], css: 0xb48cff },
+  mill: { a: 'iron', ca: [.8, .66, .56], t: 'iron', ct: [.95, .72, .58], cl: [.3, .3, .22], eye: [1.6, 5.2, 2.3], css: 0x8cf0a4, y: .168, z: .140, w: .046 },
+  oak: { a: 'carved', ca: [.8, .72, .6], t: 'carvedp', ct: [.8, .66, .46], cl: [.08, .13, .04], eye: [6, 4.4, .9], css: 0xffd060, y: .163, z: .1, w: .038 },
 };
 const trim = th => { const M = MAKE[th]; return MATS[M.t] || M.t === 'brass' ? M.t : 'bronze'; };
 // A shell through rings of [height, half width, half depth, how far forward], open at both ends. e: how square it is. a0, a1: which part of the way round (0 is the front)
@@ -29,7 +32,7 @@ const haze = {}; const mist = th => haze[th] ||= (() => { const m = star().clone
 // ---------- the parts, once for each hall ----------
 const KIT = {};
 function parts(th, boss) {
-  const key = th + (boss ? '!' : ''); if (KIT[key]) return KIT[key]; if (!MATS.bronze) defMat('bronze', new THREE.MeshStandardMaterial({ color: 0x9a7440, metalness: 1, roughness: .42, vertexColors: true })); const M = MAKE[th], A = M.a, c = M.ca, T = trim(th), t = M.ct, dk = [.05, .045, .04], K = KIT[key] = {}, G = f => own(new THREE.Group(), f);
+  const key = th + (boss ? '!' : ''); if (KIT[key]) return KIT[key]; if (PARTS[th]) { const K = KIT[key] = PARTS[th](boss), M = MAKE[th], e = new THREE.Group(); for (const s of [-1, 1]) { const q = new THREE.Mesh(new THREE.CircleGeometry(.0125, 12), eyeM(th)); q.position.set(s * M.w, M.y, M.z); q.scale.y = .72; e.add(q); } K.head.add(e); const f = new THREE.Sprite(mist(th)); f.scale.setScalar(.40); f.position.set(0, M.y, M.z + .04); K.head.add(f); return K; } if (!MATS.bronze) defMat('bronze', new THREE.MeshStandardMaterial({ color: 0x9a7440, metalness: 1, roughness: .42, vertexColors: true })); const M = MAKE[th], A = M.a, c = M.ca, T = trim(th), t = M.ct, dk = [.05, .045, .04], K = KIT[key] = {}, G = f => own(new THREE.Group(), f);
   // the chest: a ridged breastplate over three hoops that slide into each other, and a high collar
   K.chest = G(b => {
     b.geo(A, shell([[.2, .168, .122], [.28, .19, .148, .012], [.38, .212, .162, .014], [.47, .212, .148, .004], [.535, .17, .118, -.004], [.565, .115, .096, 0]], { soft: 1, ridge: .016, n: 30 }), 0, 0, 0, { c }); for (let i = 0; i < 3; i++) { const y = .02 + i * .065; b.geo(A, shell([[y - .012, .168 + i * .004, .122], [y + .07, .152 + i * .006, .112 + i * .003]], { n: 26 }), 0, 0, 0, { c: mul(c, .82 + i * .06) }); edge(b, T, t, [y - .012, .169 + i * .004, .123], .0045); }
@@ -57,7 +60,7 @@ function parts(th, boss) {
 // What they hold. The hand is at the origin, and the thing points up
 const ARM = {};
 function weapon(k, th) {
-  const key = k + th; if (ARM[key]) return ARM[key]; const M = MAKE[th], T = trim(th), t = M.ct, A = M.a, c = M.ca, blade = [.62, .6, .6], G = f => own(new THREE.Group(), f), grip = (b, a, e, r = .015) => { b.geo('iron', new THREE.CylinderGeometry(r, r, e - a, 10), 0, (a + e) / 2, 0, { c: [.2, .11, .07], uvs: [1, 3] }); for (let y = a + .02; y < e; y += .035) b.geo(T, new THREE.TorusGeometry(r, .002, 4, 12), 0, y, 0, { rx: PI / 2 + .3, c: t }); };
+  const key = k + th; if (ARM[key]) return ARM[key]; if (ARMS[th]?.[k]) return ARM[key] = own(new THREE.Group(), ARMS[th][k]); const M = MAKE[th], T = trim(th), t = M.ct, A = M.a, c = M.ca, blade = [.62, .6, .6], G = f => own(new THREE.Group(), f), grip = (b, a, e, r = .015) => { b.geo('iron', new THREE.CylinderGeometry(r, r, e - a, 10), 0, (a + e) / 2, 0, { c: [.2, .11, .07], uvs: [1, 3] }); for (let y = a + .02; y < e; y += .035) b.geo(T, new THREE.TorusGeometry(r, .002, 4, 12), 0, y, 0, { rx: PI / 2 + .3, c: t }); };
   return ARM[key] = G(b => {
     if (k === 'sword') { grip(b, -.1, .07); b.geo(T, new THREE.TorusGeometry(.05, .011, 7, 20), 0, -.14, 0, { c: t }); W2(b, T, .24, .026, .034, 0, .085, 0, { r: .008, c: t }); for (const s of [-1, 1]) b.geo(T, new THREE.SphereGeometry(.018, 10, 8), s * .125, .085, 0, { c: t }); b.geo('steel', grid(4, 10, (u, v) => { const w = .034 * (1 - .15 * v) * (v > .86 ? Math.max(.02, (1 - v) / .14) : 1), q = u * 4, X = [0, 1, 0, -1, 0][q], Z = [1, 0, -1, 0, 1][q]; return [-X * w, .095 + v * .85, Z * .0065, u, v]; }, { exact: 1 }).toNonIndexed(), 0, 0, 0, { c: blade }); }
     else if (k === 'mace') { grip(b, -.14, .14, .016); b.geo('iron', new THREE.CylinderGeometry(.013, .015, .42, 10), 0, .35, 0, { c: [.6, .55, .5] }); b.geo(T, new THREE.SphereGeometry(.026, 12, 9), 0, -.155, 0, { c: t }); b.geo(A, new THREE.SphereGeometry(.05, 14, 10), 0, .6, 0, { c }); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; b.geo('iron', grid(1, 6, (u, v) => { const w = .05 + .052 * Math.sin(v * PI) ; return [w * u, .5 + v * .2, 0, u, v]; }, { exact: 1 }), 0, 0, 0, { ry: a, c: [1, .95, .9] }); b.geo('iron', grid(1, 6, (u, v) => { const w = .05 + .052 * Math.sin(v * PI); return [w * u, .5 + v * .2, .004, u, v]; }, { exact: 1, flip: 1 }), 0, 0, 0, { ry: a, c: [1, .95, .9] }); } b.geo(T, new THREE.ConeGeometry(.018, .06, 8), 0, .67, 0, { c: t }); }
@@ -79,7 +82,7 @@ export function husk(th, w, o = {}) {
 const E = (j, x, y = 0, z = 0) => j.rotation.set(x, y, z);
 // How it stands. All of these run from 0 to 1. ph: where it is in its walk; amt: how much it is walking; up: how far it has woken; rdy: weapon in front; wind: drawn back; cut: how far through the blow; low: sunk after a blow; dz: seeing stars; grd: shield up. style: slash, smash, thrust, sweep, bash
 export function poseHusk(b, o) {
-  const { ph = 0, amt = 0, up = 1, rdy = 0, wind = 0, cut = 0, low = 0, dz = 0, grd = 0, style = 'slash', t = 0 } = o, J = b.J, s = Math.sin(ph), c = Math.cos(ph), br = Math.sin(t * 1.5) * .02, zz = Math.sin(t * 5.2) * .16 * dz, dn = 1 - up, two = b.w === 'hammer' || b.w === 'bell' || b.w === 'spear';
+  const { ph = 0, amt = 0, up = 1, rdy = 0, wind = 0, cut = 0, low = 0, dz = 0, grd = 0, style = 'slash', t = 0 } = o, J = b.J, s = Math.sin(ph), c = Math.cos(ph), br = Math.sin(t * 1.5) * .02, zz = Math.sin(t * 5.2) * .16 * dz, dn = 1 - up, two = ['hammer', 'bell', 'spear', 'stone', 'club'].includes(b.w);
   J.body.position.y = .98 - .03 * Math.abs(c) * amt - .14 * low - .1 * dz - .04 * wind - .12 * cut * (style === 'smash' ? 1 : .4) - .05 * dn; E(J.body, .06 * amt + .1 * low + .05 * dn, (style === 'sweep' ? .7 : .35) * (wind - cut * 1.5) * (style === 'thrust' ? .8 : 1), zz * .4 + .03 * s * amt);
   E(J.chest, .04 + br + .1 * rdy - .22 * wind + (style === 'smash' ? .62 : .3) * cut + .42 * low + .5 * dz + .24 * dn, .12 * s * amt + (style === 'sweep' ? .6 : .28) * (wind - cut * 1.6), zz); E(J.head, -.05 - .2 * rdy * .3 + .3 * low + .55 * dz + .5 * dn - .1 * cut, -.2 * (wind - cut), zz * 1.8 + .12 * dn);
   // legs

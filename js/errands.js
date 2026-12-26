@@ -72,10 +72,10 @@ export const active = () => Object.keys(SIDE).filter(id => stepOf(id)).map(id =>
 // the kinds of stone that a favour is waiting for: [kinds that would do, who wants one]
 export const stones = all => Object.keys(SIDE).map(id => stepOf(id)).filter(p => p?.take?.[0] === 'stone').map(p => { const L = all.filter(g => p.take[1]({ gem: g, quality: 1, ct: 3, clarity: .9, cut: 'brilliant' })); return [L.length < all.length ? L : [], p.at]; }).filter(q => q[0].length);
 export const done = () => Object.keys(SIDE).filter(id => S.sq[id] === 'done');
-export const waiting = k => Object.keys(SIDE).find(id => SIDE[id].who === k && S.sq[id] === undefined && SIDE[id].ok()); // somebody with something to ask you
+export const waiting = k => { const L = Object.keys(SIDE).filter(id => SIDE[id].who === k && S.sq[id] === undefined && SIDE[id].ok()); return L.find(id => SIDE[id].first) || L[0]; }; // somebody with something to ask you
 // What the errands add to a conversation: something new to ask about, or the next step of something you are doing.
 export function options(k) {
-  const o = [], w = waiting(k); for (const id in SIDE) { const p = stepOf(id); if (!p || p.at !== k) continue; const [kind, ok] = p.take || p.show || [], L = kind ? pool(kind).filter(ok) : null; o.push({ id, t: p.opt, note: L && !L.length ? val(p.need) : '', off: !!L && !L.length, fn: () => L ? G.pick(p.show ? 'Which one will you show?' : 'Which one?', kind, L, x => step(id, x)) : step(id) }); }
+  const o = [], w = waiting(k); for (const id in SIDE) { const p = stepOf(id); if (!p || p.at !== k) continue; if (p.wait?.()) { o.push({ id, t: p.opt, note: val(p.need) || '', off: true, fn: () => { } }); continue; } const [kind, ok] = p.take || p.show || [], L = kind ? pool(kind).filter(ok) : null; o.push({ id, t: p.opt, note: L && !L.length ? val(p.need) : '', off: !!L && !L.length, fn: () => L ? G.pick(p.show ? 'Which one will you show?' : 'Which one?', kind, L, x => step(id, x)) : step(id) }); }
   if (w) o.push({ id: w, t: SIDE[w].opt, fn: () => ask(w) }); return o;
 }
 function tell(who, lines, last) { let i = 0; const go = () => { const t = lines[i++], end = i >= lines.length; say(who, t, end ? last : [{ t: 'Go on', fn: go }]); }; go(); }
