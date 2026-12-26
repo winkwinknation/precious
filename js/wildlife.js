@@ -47,7 +47,7 @@ export const armed = F => {
 };
 export function swing(F, dt) {
   const B = F.beasts, Q = B.F, W = Q.W, w = F.w, K = F.K, dur = .52 / (W?.spd || 1) * (1 - .04 * K('poise')) / (1 + K('w:haste')); F.fs = Math.min(9, F.fs + dt); const dn = input.down && !w.frozen && !Q.block && !Q.out && (input.locked || input.lockFailed || input.touch || F.force), on = Q.near > 0 || F.t < (F.wT || 0);
-  if (dn && F.fs > dur && Q.near) { F.fs = 0; F.did = 0; F.beat++; F.wT = F.t + 2.5; if (!W) F.fell.sw = 0; sfx('swish'); }
+  if (dn && F.fs > dur && Q.near) { F.fs = 0; F.did = 0; F.beat++; F.wT = F.t + 2.5; if (!W) F.fell.strike(); sfx('swish'); }
   if (!F.did && F.fs > dur * .42) { F.did = 1; if (F.fs < dur + .1) { const c = F.camera, d = (F._sd ||= V3()).set(0, 0, -1).applyQuaternion(c.quaternion), h = B.aim(c.position, d, W?.reach || 2.35); if (h) { F.wT = F.t + 2.5; B.strike(h, 0); } } }
   const f = clamp(F.fs / dur), bx = Math.cos(w.bob) * .012 * w.bobAmt, by = Math.abs(Math.sin(w.bob)) * .014 * w.bobAmt; F.pk = 0; Mine.prototype.armUp.call(F, dt, false, f < .42 ? smooth(0, .42, f) : 1 - smooth(.42, 1, f), f, bx, by); return on;
 }

@@ -14,7 +14,7 @@ import { FLOORS } from './lore.js';
 import * as Pit from './pit.js';
 import * as Under from './under.js';
 import { Beasts } from './beasts.js';
-import { hand, aim, pickaxe, chisel, hammer, inHand, straps } from './hands.js'; import { itemGroup } from './designs.js';
+import { hand, aim, pickaxe, chisel, hammer, inHand, straps, LEAD, nearSide } from './hands.js'; import { itemGroup } from './designs.js';
 
 const R = .3, NX = 512, NY = 224, NZ = 512, CH = 16, FH = 9; // the grid in cells of R metres, the size of one piece of the surface, and how far one floor is below the last
 // How big a gem looks in the rock: its weight decides that and nothing else, and it is drawn as the very stone that you take home. All of them are far
@@ -266,7 +266,7 @@ export class Mine {
   // The weapon and the shield that you brought, if you brought any
   arming(v) {
     const A = this.o.fight?.arms; if (!A || !this.L.under) return; const D = { seax: [-.095, 0], sword: [-.105, 0], sabre: [-.1, 0], axe: [-.12, 0], mace: [-.13, 0], hammer: [-.13, 0], spear: [-.02, 2], greatsword: [-.07, 1] };
-    if (A.w) { const [gy, k] = D[A.w.design] || [-.1, 0], P = this.vWpn = new THREE.Group(), m = inHand(itemGroup(A.w, {})); m.scale.multiplyScalar(1 / 8); m.position.y = -gy; P.add(m); v.add(P); this.wk = 0; this.wKind = k; this.hW = [hand('r', P, [0, 0, 0], k === 2 ? [.4, -.42, .3] : [.42, -.5, .06])]; if (k) this.hW.push(hand('l', P, [0, k === 2 ? .42 : -.17, 0], k === 2 ? [-.3, -.5, .1] : [-.2, -.6, .04])); }
+    if (A.w) { const [gy, k] = D[A.w.design] || [-.1, 0], P = this.vWpn = new THREE.Group(), m = inHand(itemGroup(A.w, {})); m.scale.multiplyScalar(1 / 8); m.position.y = -gy; P.add(m); v.add(P); this.wk = 0; this.wKind = k; this.wM = m; this.wL = LEAD[A.w.design]; if (this.wL?.[0]) nearSide(m); this.hW = [hand('r', P, [0, 0, 0], k === 2 ? [.4, -.42, .3] : [.42, -.5, .06])]; if (k) this.hW.push(hand('l', P, [0, k === 2 ? .42 : -.17, 0], k === 2 ? [-.3, -.5, .1] : [-.2, -.6, .04])); }
     if (A.sh) { const P = this.vShd = new THREE.Group(), m = inHand(itemGroup(A.sh, {})); m.scale.multiplyScalar(1 / 8); m.rotation.y = PI; P.add(m); v.add(P); const q = new THREE.Group(); q.position.set(.02, .02, .045); q.rotation.z = PI / 2; if (A.sh.design !== 'round') { const s = new THREE.Group(); s.position.set(0, .02, A.sh.design === 'heater' ? .012 : .004); straps(s, A.sh.design === 'heater' ? .4 : .26); P.add(s); } P.add(q); this.hS = [hand('l', q, [0, 0, 0], [-.42, -.5, .1])]; this.sk = 0; this.sb = 0; }
   }
   // Which of the two is up: the pick, or what you brought against claws. dt: how long since the last time
@@ -274,7 +274,7 @@ export class Mine {
     const F = this.beasts?.F; if (!F) return; if (this.pk) { /* digging with the pick although something is awake: until it comes close */ if (F.near) this.pkT = this.t + 4; if (this.close < 5 || this.t > this.pkT) this.pk = 0; } const on = this.wOn = !!this.vWpn && !ch && !this.pk && (F.near || this.t < (this.wT || 0)) ? 1 : 0; if (on !== this.wWas) { this.wWas = on; if (this.vWpn) sfx(on ? 'swish' : 'tick'); }
     if (this.vWpn) { this.wk = damp(this.wk, on, 11, dt); const W = this.vWpn, u = this.wk, dn = 1 - smooth(.35, 1, u), k = this.wKind, wind = f < 1 ? (f < .25 ? smooth(0, .25, f) : 1 - smooth(.25, .45, f)) : 0, cut = f < 1 ? smooth(.2, .45, f) * (1 - smooth(.5, 1, f)) : 0, sd = (this.beat || 0) % 2 && k !== 2 ? -1 : 1; W.visible = u > .35; this.vPick.visible = !ch && u <= .35; this.vPick.position.y -= .5 * smooth(0, .35, u);
       if (k === 2) { W.position.set(.2 + bx, -.25 + by - dn * .5, -.32 + wind * .16 - cut * .5); W.rotation.set(-1.42 + cut * .06, .1 - cut * .06, 0); }
-      else { W.position.set(.27 + bx - cut * (sd > 0 ? .3 : .02) + wind * .05 * sd, -.29 + by - dn * .5 + wind * .07 - cut * .02, -.56 - cut * .16); W.rotation.set(-.5 + wind * .55 - cut * 1.05, .18 + cut * .25 * sd, .3 * (1 - cut) + (cut * .95 - wind * .35) * sd); } aim(this.hW, this.camera); }
+      else { W.position.set(.27 + bx - cut * (sd > 0 ? .3 : .02) + wind * .05 * sd, -.29 + by - dn * .5 + wind * .07 - cut * .02, -.56 - cut * .16); W.rotation.set(-.5 + wind * .55 - cut * 1.05, .18 + cut * .25 * sd, .3 * (1 - cut) + (cut * .95 - wind * .35) * sd); } if (this.wL) this.wM.rotation.y = lerp(this.wL[0], this.wL[sd > 0 ? 1 : 2], smooth(0, .9, wind + cut)) * PI / 180; /* the edge goes first */ aim(this.hW, this.camera); }
     if (this.vShd) { const S = this.vShd, want = F.block ? 1 : 0, low = on || F.near ? .45 : 0; this.sk = damp(this.sk, Math.max(want, low), 14, dt); this.sb = damp(this.sb, want, 18, dt); F.bump = damp(F.bump || 0, 0, 9, dt); S.visible = this.sk > .04 && !ch; const u = this.sb, d = 1 - clamp(this.sk / .45); S.position.set(lerp(-.46, -.17, u) + bx, lerp(-.46, -.34, u) + by - d * .4 - F.bump * .03, lerp(-.56, -.55, u) + F.bump * .08); S.rotation.set(lerp(-.2, -.12, u), lerp(-.55, -.12, u), lerp(.14, .03, u)); aim(this.hS, this.camera); }
   }
   enter() { resetLook({ exposure: 1.25, bloom: .1, vig: .85, ao: .5, aoRad: .45, fogD: .022, fogH: 0, sat: 1.06 }); look.fogCol.setRGB(.012, .013, .016); look.fogSun.copy(look.fogCol); input.wantLock = true; setArea(this.L.under ? 'under' : this.o.level > 2 ? 'deep' : 'mine'); if (this.beasts && !this.hall) ready('fight'); loop('cave', .5); hud.dot(true); hud.compass(0, []); this.camera.updateMatrixWorld(); }

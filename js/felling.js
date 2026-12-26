@@ -9,11 +9,14 @@ import { MATS } from './world.js';
 import { hud, toast } from './ui.js';
 import { sfx } from './audio.js';
 import { light } from './tex.js';
-import { inHand, hand, aim as aimHands } from './hands.js';
+import { inHand, hand, aim as aimHands, nearSide, heldAt } from './hands.js';
 import { itemGroup } from './designs.js';
 
 const NA = 60, NY = 30, Y0 = .22, Y1 = 1.28, HM = .74, ang = a => Math.atan2(Math.sin(a), Math.cos(a));
 const glow = (c, a) => new THREE.MeshBasicMaterial({ color: new THREE.Color(...c), transparent: true, opacity: a, depthTest: false, depthWrite: false, side: THREE.DoubleSide, fog: false });
+
+// Where the axe is, seen from your eyes: p the upper hand, q which way the edge and the haft point
+const AT = { rest: { p: V3(.27, -.30, -.55), q: heldAt([-.5, 0, -.87], [-.26, .935, -.24]) }, up: { p: V3(.34, -.20, -.52), q: heldAt([-.6, .1, -.8], [.42, .86, -.05]) }, tree: { p: V3(.22, -.21, -.74), q: heldAt([-.72, -.66, 0], [-.27, .36, -.9]) }, log: { p: V3(.16, -.20, -.72), q: heldAt([-.15, -1, 0], [-.2, .28, -.94]) } };
 
 export class Felling {
   // F: the forest. o: { axe: what the axe can do, see axeOf() in woodland.js, K(skill), onLogs(tree, n, q), onTry(tree) }
@@ -21,11 +24,15 @@ export class Felling {
     this.F = F; this.o = o; this.cur = null; this.lying = []; this.ch = 0; this.sw = 1; this.cool = 0; this.beat = 0; const g = this.ui = new THREE.Group(); g.visible = false; F.scene.add(g); this.r0 = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 40), glow([1.6, 1.35, .7], .85)); this.r1 = new THREE.Mesh(new THREE.RingGeometry(.93, 1, 48), glow([2.4, 2.2, 1.6], .9)); this.dot = new THREE.Mesh(new THREE.CircleGeometry(.13, 20), glow([2.2, 1.7, .8], .9)); g.add(this.r0, this.r1, this.dot); g.traverse(e => { e.renderOrder = 20; }); this.hold();
   }
   // ---------- the axe in your hands ----------
-  hold() { const v = this.vm = new THREE.Group(); this.F.camera.add(v); v.position.set(.02, -.05, .02); const P = this.P = new THREE.Group(); v.add(P); const m = inHand(itemGroup(this.o.axe.it, {})); m.scale.multiplyScalar(1 / 8); m.position.y = .12; P.add(m); this.hands = [hand('r', P, [0, .02, 0], [.42, -.5, .06]), hand('l', P, [0, -.2, 0], [-.2, -.6, .04])]; v.traverse(e => { e.castShadow = false; e.receiveShadow = false; e.frustumCulled = false; }); this.up = 0; }
+  hold() { const v = this.vm = new THREE.Group(); this.F.camera.add(v); v.position.set(.02, -.05, .02); const P = this.P = new THREE.Group(); v.add(P); const m = inHand(itemGroup(this.o.axe.it, {})); m.scale.multiplyScalar(1 / 8); m.position.y = .12; nearSide(m); P.add(m); this.hands = [hand('r', P, [0, .02, 0], [.42, -.5, .06]), hand('l', P, [0, -.2, 0], [-.2, -.6, .04])]; v.traverse(e => { e.castShadow = false; e.receiveShadow = false; e.frustumCulled = false; }); this.up = 0; }
   pose(dt, show) {
-    this.up = damp(this.up, show ? 1 : 0, 9, dt); this.P.visible = this.up > .03; const w = this.F.w, b = w.bobAmt, bx = Math.cos(w.bob) * .012 * b, by = -Math.abs(Math.sin(w.bob)) * .014 * b, l = smooth(0, 1, this.lift || 0), s = this.sw, hit = s < 1 ? Math.sin(Math.min(1, s * 2.6) * PI / 2) * (1 - smooth(.45, 1, s)) : 0, sd = this.low ? 1 : 0; void sd;
-    this.P.position.set(.27 + bx + l * .10 - hit * .34, -.30 + by - (1 - this.up) * .6 + l * .16 - hit * .04, -.55 + l * .12 - hit * .26); this.P.rotation.set(-.35 + l * .75 - hit * .62, .35 + l * .35 + hit * .55, .28 - l * .85 + hit * 1.32); aimHands(this.hands, this.F.camera);
+    this.up = damp(this.up, show ? 1 : 0, 9, dt); this.P.visible = this.up > .03; const w = this.F.w, b = w.bobAmt, bx = Math.cos(w.bob) * .012 * b, by = -Math.abs(Math.sin(w.bob)) * .014 * b, l = smooth(0, 1, this.lift || 0), s = this.sw, p = this.P.position, q = this.P.quaternion;
+    // from the shoulder into the wood, a moment there, and back
+    const go = (A, B, k) => { p.lerpVectors(A.p, B.p, k); q.slerpQuaternions(A.q, B.q, k); }; if (s >= 1) go(AT.rest, AT.up, l); else if (s < 0) go(AT.rest, AT.up, (this.l0 || 0) * smooth(-.3, 0, s)); else { const H = this.low ? AT.log : AT.tree, k = Math.min(1, s / .26), b = smooth(.44, 1, s), f = this._f ||= { p: V3(), q: new THREE.Quaternion() }, g = this._g ||= { p: V3(), q: new THREE.Quaternion() }; go(AT.rest, AT.up, l); g.p.copy(p); g.q.copy(q); go(AT.rest, AT.up, smooth(0, 1, this.l0 || 0)); f.p.copy(p); f.q.copy(q); go(f, H, k * k); f.p.copy(p); f.q.copy(q); go(f, g, b); }
+    p.x += bx; p.y += by - (1 - this.up) * .6; aimHands(this.hands, this.F.camera);
   }
+  // A blow at something that is not a tree
+  strike() { this.sw = -.3; this.l0 = .75; this.low = 0; }
   // ---------- which tree ----------
   ray() { const c = this.F.camera, d = this._d ||= V3(); d.set(0, 0, -1).applyQuaternion(c.quaternion); return { o: c.position, d }; }
   // Where the look meets an upright trunk: { t, y, a } or null
@@ -55,7 +62,7 @@ export class Felling {
   blow(T, L, h, m, pw) {
     const F = this.F, ax = this.o.axe, o = V3(); this.sw = 0; this.beat++; if (L) return this.buck(L, m, pw);
     const W = WOOD[T.k], C = this.cur?.T === T ? this.cur : this.open(T); if (this.cur !== C) this.cur = C; const front = C.st === 0; if (front && C.face === null) { C.face = Math.atan2(F.w.pos.x - T.x, F.w.pos.z - T.z); }
-    const A = front ? C.face : C.face + PI, off = Math.abs(ang(h.a - A)); if (!front && off > 1.05) { sfx('dull'); toast('Go round to the other side of the tree first. It falls towards the notch, so don\u2019t stand there.', '', 4200); this.sw = 1; return; } if (front && off > 1.1) { if (C.d1 < .12) C.face = h.a; }
+    const A = front ? C.face : C.face + PI, off = Math.abs(ang(h.a - A)); if (!front && off > 1.05) { sfx('dull'); toast('Go round to the other side of the tree first. It falls towards the notch, so don\u2019t stand there.', '', 4200); this.sw = 1; this.lift = this.l0; return; } if (front && off > 1.1) { if (C.d1 < .12) C.face = h.a; }
     const acc = clamp(1.25 - (Math.abs(h.y - C.my) + off * T.r * .7) / .22), good = pw * (.45 + .55 * acc), D = 2 * C.R, nn = this.strokes(T), st = (front ? .36 * D : .5 * D) / (front ? nn[0] : nn[1]) * (.35 + .85 * good) * (good > .9 ? 1.18 : 1); C.n++; C.sum += good; if (front) C.d1 += st; else C.d2 += st; const v = clamp(st / (D * .12), .4, 1.2);
     sfx(good > .55 ? 'chop' : 'chop0', v); this.carve(C, A, front ? HM - .02 : HM + .06, front ? C.d1 : C.d2, front ? .95 : .5, front ? .45 : .9); C.my = (front ? HM : HM + .05) + (this.beat % 2 ? 1 : -.7) * clamp(.05 + (front ? C.d1 : C.d2) * .35, .05, .16); C.shk = .012 + .012 * good; F.kick = .35;
     o.set(T.x + Math.sin(h.a) * T.r, T.y + h.y, T.z + Math.cos(h.a) * T.r); this.chips(o, h.a, W, 9 + Math.round(good * 12)); if (good > .9) { sfx('tick'); this.praise = 1; } if (Math.random() < .7) F.leafFall?.(T, 3 + good * 5);
@@ -96,7 +103,7 @@ export class Felling {
     const canA = this.o.active?.() !== false, f = canA && !F.w.frozen ? this.find() : null; this.at = f; const dn = input.down && (input.locked || input.lockFailed || input.touch || this.force), T = f?.T, no = T && this.o.can(T); this.pose(dt, canA ? f || this.near() : this.F.axeOut?.());
     if (f && !no) {
       if (dn && this.cool <= 0 && this.sw > .55) { if (!this.on) { this.on = 1; this.ch = 0; } this.ch += dt; } const rate = .62 * (1 + .1 * (this.o.K?.('axeease') || 0)), c = this.ch / rate, k = c < 1 ? c : 1 - Math.min(.55, (c - 1) * .8), ok = clamp(1 - Math.max(0, Math.abs(k - 1) - (this.o.tol || 0)) * 2.1); this.lift = this.on ? Math.min(1, c * 1.3) : damp(this.lift || 0, 0, 12, dt);
-      if (this.on && !dn) { this.on = 0; this.lift = 0; const pw = c < .3 ? .22 : ok; this.cool = .12; this.blow(T, f.L, f.h, f.m, pw); if (pw > .92 && !this.said) { this.said = 1; } } this.ring(f, this.on ? k : 0, ok);
+      if (this.on && !dn) { this.on = 0; this.l0 = this.lift; this.low = !!f.L; this.lift = 0; const pw = c < .3 ? .22 : ok; this.cool = .12; this.blow(T, f.L, f.h, f.m, pw); if (pw > .92 && !this.said) { this.said = 1; } } this.ring(f, this.on ? k : 0, ok);
     } else { this.on = 0; this.ch = 0; this.lift = damp(this.lift || 0, 0, 10, dt); this.ui.visible = false; if (no && dn && !this.wasDn) { sfx('dull'); toast(no, 'bad', 4200); } } this.wasDn = dn; this.hint(f, no);
   }
   near() { const p = this.F.w.pos; return this.F.marked.some(T => !T.gone || this.cur?.T === T ? Math.hypot(T.x - p.x, T.z - p.z) < 4.2 : false) || this.lying.some(L => !L.done && L.C.g.getWorldPosition(this._v ||= V3()).distanceTo(p) < 7); }
