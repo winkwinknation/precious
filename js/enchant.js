@@ -35,6 +35,16 @@ export const ENCH = {
   steam: { e: ['ember', 'tide'], t: 3, r: ['ember', 'tide'], n: 'Steam', amp: p => p.g ? .32 : 0, d: 'Every stone in the piece does more, whatever it is.' },
   eclipse: { e: ['dawn', 'moon'], t: 3, r: ['dawn', 'moon'], n: 'Eclipse', b: 'echo', v: 1.6, d: 'Everything else that you wear works better.' },
   loose: { e: ['root', 'storm'], t: 3, r: ['root', 'storm'], n: 'Fault line', b: 'loose', d: 'Now and then, a gem falls out of the rock at the first touch, unharmed.' },
+  // Only for watches. The three without r come with the first watch; the others show themselves when you burn the two plants while you are wearing one
+  wspring: { wt: 1, e: 'ember', t: 1, n: 'Strong spring', amp: p => p.cw ? 1.2 : 0, d: 'The clockwork of the watch does much more for you.' },
+  wnoon: { wt: 1, e: 'dawn', t: 1, n: 'High noon', b: 'noon', d: 'Around noon, customers pay more.' },
+  wwake: { wt: 1, e: 'moon', t: 1, n: 'Early alarm', b: 'wake', d: 'You wake up earlier, and just as rested.' },
+  wrhythm: { wt: 1, e: 'root', t: 2, r: ['root', 'root'], n: 'In step', b: 'rhythm', d: 'Every piece of work makes the next one that day quicker.' },
+  wopen: { wt: 1, e: 'dawn', t: 2, r: ['dawn', 'root'], n: 'Long evening', b: 'open', d: 'You can serve customers for longer in the evening.' },
+  wstep: { wt: 1, e: 'storm', t: 2, r: ['storm', 'storm'], n: 'Half a second', b: 'step', d: 'In a fight, you can step aside again sooner.' },
+  wstill: { wt: 1, e: 'tide', t: 2, r: ['tide', 'moon'], n: 'Held breath', b: 'still', d: 'Now and then, when something hits you, everything around you slows down.' },
+  wagain: { wt: 1, e: 'storm', t: 3, r: ['storm', 'ember'], n: 'Wound back', b: 'again', d: 'Now and then, something that only works once a day works a second time.' },
+  wthird: { wt: 1, e: ['dawn', 'moon'], t: 3, r: ['dawn', 'moon'], n: 'Thirteenth hour', b: 'thirteen', v: 3, d: 'Your first work each day takes much less time.' },
   // For the clockwork animals (pets.js), and for nothing else. The three without r come with the first animal; the others show themselves when you burn the two plants with an animal beside you
   pbite: { pet: 1, e: 'ember', t: 1, n: 'Sharp teeth', b: 'pbite', d: 'It hits a good deal harder.' },
   psee: { pet: 1, e: 'moon', t: 1, n: 'Wide eyes', b: 'psee', only: ['cat', 'beetle', 'owl', 'hound'], d: 'It notices things from further away.' },
@@ -54,19 +64,21 @@ export const ENCH = {
 };
 for (const id in ENCH) ENCH[id].id = id;
 export const TIERN = ['', 'Shallow', 'Deep', 'Very deep'], elOf = E => Array.isArray(E.e) ? E.e : [E.e], paradox = E => Array.isArray(E.e), elName = E => paradox(E) ? `${EL[E.e[0]].n} and ${EL[E.e[1]].n.toLowerCase()}, a paradox` : EL[E.e].n, colOf = E => EL[elOf(E)[0]].c;
-const pairIn = (a, b, pet) => Object.values(ENCH).find(E => !!E.pet === pet && E.r && (E.r[0] === a && E.r[1] === b || E.r[0] === b && E.r[1] === a));
-export const pairOf = (a, b) => pairIn(a, b, false), petPair = (a, b) => pairIn(a, b, true);
-export const STARTERS = Object.keys(ENCH).filter(id => !ENCH[id].r && !ENCH[id].pet);
+const sort = E => E.pet ? 'p' : E.wt ? 'w' : '', pairIn = (a, b, k) => Object.values(ENCH).find(E => sort(E) === k && E.r && (E.r[0] === a && E.r[1] === b || E.r[0] === b && E.r[1] === a));
+export const pairOf = (a, b) => pairIn(a, b, ''), petPair = (a, b) => pairIn(a, b, 'p'), watchPair = (a, b) => pairIn(a, b, 'w');
+export const STARTERS = Object.keys(ENCH).filter(id => !ENCH[id].r && !sort(ENCH[id]));
+// Have you ever had a watch, and are you wearing one?
+export const isWatch = it => slotOf(it.design) === 'watch', ticking = () => !!S.worn?.watch?.it, watches = () => !!(S.seen.hadw ||= ticking() || S.items.some(isWatch) ? 1 : 0);
 // Is there an animal at all, and is one of them with you?
-export const animals = () => !!S.pets?.length, beside = () => !!(S.worn?.pet?.it || S.worn?.pet2?.it), shown = () => Object.values(ENCH).filter(E => !E.pet || animals());
+export const animals = () => !!S.pets?.length, beside = () => !!(S.worn?.pet?.it || S.worn?.pet2?.it), shown = () => Object.values(ENCH).filter(E => E.pet ? animals() : !E.wt || watches());
 // Two that belong together. Nobody tells you: it shows the first time that you put both on one piece.
 export const CHORD = {
   roast: ['warm', 'bars', 'Slow roast'], bird: ['morn', 'best', 'Early bird'], growth: ['ore', 'grain', 'Old growth'], giant: ['safe', 'loose', 'Gentle giant'], owl: ['late', 'sight', 'Owl eyes'], good: ['tip', 'wait', 'Good things come'], tail: ['rush', 'haste', 'Tailwind'],
-  pool: ['choir', 'ktide', 'Tide pool'], lull: ['dream', 'kmoon', 'Lullaby'], bottle: ['ship', 'dream', 'Message in a bottle'], waste: ['mill', 'refund', 'Waste not'], terrier: ['pbite', 'pquick', 'Terrier'], nightw: ['psee', 'pglow', 'Night watch'], firew: ['pburn', 'parc', 'Fireworks'], snowb: ['pcold', 'pfirm', 'Winter coat'], magpie: ['pcoin', 'pstone', 'Magpie'], friend: ['pwarm', 'pear', 'Best friends'], mascot: ['pluck', 'pheel', 'Mascot'], corona: ['eclipse', 'kdawn', 'Corona'], geyser: ['steam', 'kember', 'Geyser'],
+  pool: ['choir', 'ktide', 'Tide pool'], lull: ['dream', 'kmoon', 'Lullaby'], bottle: ['ship', 'dream', 'Message in a bottle'], waste: ['mill', 'refund', 'Waste not'], terrier: ['pbite', 'pquick', 'Terrier'], nightw: ['psee', 'pglow', 'Night watch'], firew: ['pburn', 'parc', 'Fireworks'], snowb: ['pcold', 'pfirm', 'Winter coat'], magpie: ['pcoin', 'pstone', 'Magpie'], friend: ['pwarm', 'pear', 'Best friends'], mascot: ['pluck', 'pheel', 'Mascot'], overw: ['wspring', 'haste', 'Overwound'], borrow: ['wagain', 'wthird', 'Borrowed time'], nick: ['wstep', 'wstill', 'In the nick of time'], lunch: ['wnoon', 'tip', 'Lunch break'], market: ['wopen', 'late', 'Night market'], crack: ['wwake', 'morn', 'Crack of dawn'], corona: ['eclipse', 'kdawn', 'Corona'], geyser: ['steam', 'kember', 'Geyser'],
 };
 
 // ---------- what you know ----------
-export const book = () => S.en ||= { k: Object.fromEntries(STARTERS.map(i => [i, 1])), n: {}, ch: {} }, knows = id => !!book().k[id] || !!ENCH[id].pet && !ENCH[id].r && animals(), known = () => Object.keys(ENCH).filter(knows), forIt = it => known().filter(id => !!ENCH[id].pet === !!it.pet);
+export const book = () => S.en ||= { k: Object.fromEntries(STARTERS.map(i => [i, 1])), n: {}, ch: {} }, knows = id => !!book().k[id] || !ENCH[id].r && (ENCH[id].pet ? animals() : !!ENCH[id].wt && watches()), known = () => Object.keys(ENCH).filter(knows), forIt = it => known().filter(id => !!ENCH[id].pet === !!it.pet && (!ENCH[id].wt || isWatch(it)));
 export const LEVELS = [null, { n: 'one circle', slots: 1, deep: 2 }, { n: 'two circles', slots: 2, deep: 3, cost: 70000, rank: 3, d: 'A second ring of brass, let into the slate. A piece can take two enchantments, and the very deep ones open up.' }, { n: 'three circles', slots: 3, deep: 3, cost: 260000, rank: 4, d: 'The third ring. Three enchantments on one piece, if it can bear them.' }];
 export const tableLv = () => S.own.table ? S.up.table || 1 : 0, slotsOf = () => (LEVELS[tableLv()]?.slots || 0) + (tableLv() ? sk('fourth') : 0);
 export const MAST = [3, 7, 14], mastery = id => MAST.filter((n, i) => (book().n[id] || 0) >= (sk('practice') ? [2, 4, 8][i] : n)).length; // how often you have done it: a little stronger each time
@@ -81,9 +93,9 @@ export const herbCount = (e, t) => herbsFor(e, t).reduce((a, h) => a + have(h), 
 export function burn(E) { let q = 0, n = 0; const L = []; for (const [e, k] of herbNeed(E)) { let m = k; for (const h of herbsFor(e, E.t)) { const u = Math.min(m, have(h)); if (u > 0) { q += takeHerb(h, u) * u; n += u; m -= u; L.push([h, u]); } if (m <= 0) break; } } if (n && Math.random() < .2 * sk('sprig')) { L.forEach(([h, u]) => addHerb(h, u, q / n)); return { q: q / n, L, back: 1 }; } return { q: n ? q / n : .6, L }; }
 // Two kinds of plant on the coals, to see what they make together. Returns { id } for something new or known, { weak: 1 } when there is something, but the plants are too common for it, or {} for nothing at all
 const strong = (E, a, b) => !!E && !(Math.min(PLANT[a].t, PLANT[b].t) < Math.min(2, E.t) || E.t > 2 && PLANT[a].t + PLANT[b].t < 5);
-export const enough = (a, b) => strong(pairOf(PLANT[a].e, PLANT[b].e), a, b), petNew = (a, b) => { const E = animals() && petPair(PLANT[a].e, PLANT[b].e); return E && !knows(E.id) ? E : null; };
-// With an animal beside you, the same two plants can show you a second sign, which is meant for it. o.pet: { id, fresh }, or { weak }
-export function attempt(a, b) { const E = pairOf(PLANT[a].e, PLANT[b].e), X = beside() ? petPair(PLANT[a].e, PLANT[b].e) : null; takeHerb(a, 1); takeHerb(b, 1); if (!E) return {}; const B = book(), o = {}; (B.t ||= {})[[PLANT[a].e, PLANT[b].e].sort().join('+')] = 1; if (X) { if (strong(X, a, b)) { o.pet = { id: X.id, fresh: !knows(X.id) }; B.k[X.id] = 1; } else o.pet = { weak: X.t }; } if (!strong(E, a, b)) return { weak: E.t, E, ...o }; const fresh = !B.k[E.id]; B.k[E.id] = 1; changed('garden'); return { id: E.id, fresh, ...o }; }
+export const enough = (a, b) => strong(pairOf(PLANT[a].e, PLANT[b].e), a, b), petNew = (a, b) => { const E = animals() && petPair(PLANT[a].e, PLANT[b].e); return E && !knows(E.id) ? E : null; }, watchNew = (a, b) => { const E = watches() && watchPair(PLANT[a].e, PLANT[b].e); return E && !knows(E.id) ? E : null; };
+// With an animal beside you, the same two plants can show you a second sign, which is meant for it. o.pet: { id, fresh }, or { weak }. The same goes for a watch that you are wearing: o.watch
+export function attempt(a, b) { const E = pairOf(PLANT[a].e, PLANT[b].e), X = beside() ? petPair(PLANT[a].e, PLANT[b].e) : null, T = ticking() ? watchPair(PLANT[a].e, PLANT[b].e) : null; takeHerb(a, 1); takeHerb(b, 1); if (!E) return {}; const B = book(), o = {}; (B.t ||= {})[[PLANT[a].e, PLANT[b].e].sort().join('+')] = 1; if (X) { if (strong(X, a, b)) { o.pet = { id: X.id, fresh: !knows(X.id) }; B.k[X.id] = 1; } else o.pet = { weak: X.t }; } if (T) { if (strong(T, a, b)) { o.watch = { id: T.id, fresh: !knows(T.id) }; B.k[T.id] = 1; } else o.watch = { weak: T.t }; } if (!strong(E, a, b)) return { weak: E.t, E, ...o }; const fresh = !B.k[E.id]; B.k[E.id] = 1; changed('garden'); return { id: E.id, fresh, ...o }; }
 export const useReag = r => { if (!reags()[r]) return false; addReag(r, -1); return true; };
 
 // ---------- how they get on with each other ----------

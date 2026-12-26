@@ -1,4 +1,4 @@
-// The window for what you wear: the dress form with everything on it, the eight places, and what it all adds up to. The rules are in wear.js.
+// The window for what you wear: the dress form with everything on it, the places for it, and what it all adds up to. The rules are in wear.js.
 import { V3 } from './core.js';
 import { S, itemName, itemValue, METALS, GEMS, DESIGNS } from './state.js'; import { sk } from './skills.js';
 import { SLOT, STAT, WHERE, ASLOTS, armsLines, fighting, worn, put, off, fitsIn, alone, say, sums, settled, suites, slotOf, get, doing, madeOf, onYou, dark, free, hooks as wearHooks } from './wear.js';
@@ -8,7 +8,7 @@ import { sfx } from './audio.js';
 import { sheet, pic, empty, h4 } from './panels.js';
 
 import { THREE } from './core.js'; import { mat } from './tex.js'; import { isArms } from './arms.js'; import { armsMesh, dressStand, LOW } from './smithy.js';
-let at = '', mode = 0; const order1 = Object.keys(SLOT).filter(s => !SLOT[s].arms), ord = () => mode ? ASLOTS : order1.filter(s => !SLOT[s].pet || worn()[s] || S.pets?.length && (s === 'pet' || sk('kpair'))), home = s => SLOT[s]?.pet ? G.mode !== 'mine' : G.mode === 'indoors' && G.cur?.def?.id === 'clocks' || G.mode === 'shop' || G.mode === 'indoors' && G.cur?.def?.id === 'smithy'; let G = { mode: '' }; export const bindDress = g => { G = g; };
+let at = '', mode = 0; const order1 = Object.keys(SLOT).filter(s => !SLOT[s].arms), ord = () => mode ? ASLOTS : order1.filter(s => s === 'watch' ? worn()[s] || S.own.clocks || all().some(i => fitsIn(i.design, s)) : !SLOT[s].pet || worn()[s] || S.pets?.length && (s === 'pet' || sk('kpair'))), home = s => SLOT[s]?.pet ? G.mode !== 'mine' : G.mode === 'indoors' && G.cur?.def?.id === 'clocks' || G.mode === 'shop' || G.mode === 'indoors' && G.cur?.def?.id === 'smithy'; let G = { mode: '' }; export const bindDress = g => { G = g; };
 export const wearKey = (L = order1) => JSON.stringify(L.map(s => { const i = worn()[s]?.it; return i ? [i.design, i.comp, i.trim, i.pat, i.gems?.map(g => [g.gem, g.cut, g.seed, g.ct]), i.melee, i.skip, i.inl, i.en] : 0; }));
 const bt = (cls, fn, ...kids) => { const b = el('button', cls, ...kids); b.onclick = e => { e.stopPropagation(); fn(); }; return b; };
 const face = () => { const im = portrait('w' + wearKey(), () => dummy(worn()), { from: V3(.12, 1.55, 2.95), to: V3(-.2, 1.35, 0), fov: 25 }); im.className = 'wface'; im.alt = 'Everything that you are wearing, on the dress form'; return im; };

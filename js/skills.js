@@ -240,10 +240,11 @@ export const SKILL = {
   kzinc: { b: 'tick', c: 0, r: 2, m: 2, i: 'pour', n: 'A steady stir', d: r => `Brass takes ${15 * r}% less calamine, and the right speed for stirring is easier to keep.` },
   kturn: { b: 'tick', c: 1, r: 0, m: 3, p: ['kmark'], i: 'file', n: 'Thin shavings', d: r => `When you turn an arbor, you have ${10 * r}% more room on both sides of the line.` },
   kpot: { b: 'tick', c: 1, r: 1, m: 2, p: ['kmark', 'kzinc'], i: 'layers', n: 'One more sheet', d: r => `Every batch of brass gives you ${r > 1 ? 'two more sheets' : 'one more sheet'}, and you hammer it flat ${10 * r}% faster.` },
+  kwear: { b: 'tick', c: 1, r: 2, m: 2, p: ['kmark', 'kzinc'], i: 'watch', n: 'Always on time', d: r => `What the clockwork does in the watch that you are wearing is ${15 * r}% stronger.` },
   kpaw: { b: 'tick', c: 1, r: 3, m: 3, p: ['kzinc'], i: 'eye', n: 'Better eyes', d: r => `Your clockwork animals notice things from ${15 * r}% further away.` },
   kfit: { b: 'tick', c: 2, r: 0, m: 2, p: ['kturn'], i: 'crumbs', n: 'Everything in its place', d: r => `A mistake costs you ${25 * r}% less when you put a train together.` },
   kear: { b: 'tick', c: 2, r: 1, m: 2, p: ['kturn', 'kpot'], i: 'bell', n: 'Listen first', d: r => `Guessing wrong costs you ${25 * r}% less when you look for what is broken.` },
-  kshelf: { b: 'tick', c: 2, r: 2, m: 2, p: ['kpot', 'kpaw'], i: 'tray', n: 'Another shelf', d: r => `Room for ${6 * r} more clocks, and people bring you ${r > 1 ? 'two more repairs' : 'one more repair'} at a time.` },
+  kshelf: { b: 'tick', c: 2, r: 2, m: 2, p: ['kpot', 'kwear', 'kpaw'], i: 'tray', n: 'Another shelf', d: r => `Room for ${6 * r} more clocks, and people bring you ${r > 1 ? 'two more repairs' : 'one more repair'} at a time.` },
   kbite: { b: 'tick', c: 2, r: 3, m: 3, p: ['kpaw'], i: 'claw', n: 'Stronger springs', d: r => `Your clockwork animals hit ${12 * r}% harder in a fight, and are knocked over less often.` },
   kbeat: { b: 'tick', c: 3, r: 0, m: 3, p: ['kfit', 'kear'], i: 'pulse', n: 'To the second', d: r => `When you set a clock going, you have ${12 * r}% more room to get it right.` },
   kfix: { b: 'tick', c: 3, r: 1, m: 3, p: ['kear', 'kshelf'], i: 'coins', n: 'As good as new', d: r => `Repairs pay ${10 * r}% more.` },
@@ -356,4 +357,4 @@ export function pieceGains(it, o = {}) {
 export const stoneGains = (s, o = {}) => { const L = [], add = (id, k) => { if (k > 0) L.push([SKILL[id].n, k]); }; if (S.rel?.tear) L.push(['The tear over your wheel', .03]); if (s.quality >= .895) add('fire', .02 * sk('fire')); if (s.ct < 2) add('jewel', .12 * sk('jewel')); if (s.ct >= 4) add('boulder', .08 * sk('boulder')); if (s.cr && sk('round')) add('round', Math.pow(.86, -s.cr * .3 * sk('round')) - 1); if (o.first && s.quality >= .895) add('sign', .2 * sk('sign')); return L; };
 export const total = L => 1 + L.reduce((a, q) => a + q[1], 0), bake = (x, L) => { const k = Math.round(total(L) * 1000) / 1000; if (k > 1) x.b = k; else delete x.b; return x; };
 // Things that can be done once a day or once a week.
-export const ready = (k, days = 1) => S.day - (S.skd[k] ?? -99) >= days, used = k => { S.skd[k] = S.day; };
+export const ready = (k, days = 1) => S.day - (S.skd[k] ?? -99) >= days, used = k => { S.skd[k] = S.day; if (!['known', 'house', 'evening'].includes(k) && Math.random() < sk('w:again')) { delete S.skd[k]; bonus.again?.(k); } }; // a watch can turn that back (enchant.js)

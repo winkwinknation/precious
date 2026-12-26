@@ -68,6 +68,15 @@ export const STAT = {
   mend: { u: 6, cap: 40, w: 'fight', n: 'Quick healing', t: v => `Salves do ${v}% more for you` },
   nerve: { u: 5, cap: 32, w: 'fight', n: 'Steady nerve', t: v => `The moment to strike back lasts ${v}% longer` },
   loot: { u: 5, cap: 32, w: 'fight', n: 'Good pickings', t: v => `Beasts leave ${v}% more behind` },
+  // only from the enchantments for watches (enchant.js)
+  noon: { u: 3.5, cap: 22, w: 'trade', n: 'High noon', t: v => `Between eleven and one, customers pay ${v}% more` },
+  open: { u: 14, cap: 90, w: 'trade', n: 'Long evening', t: v => `In the evening, you can serve customers for ${Math.round(v)} minutes longer` },
+  rhythm: { u: 1, cap: 6, w: 'work', n: 'In step', t: v => `Every piece of work makes the next one that day ${v}% quicker, up to five times` },
+  thirteen: { u: 14, cap: 90, w: 'work', n: 'Thirteenth hour', t: v => `Your first work each day takes ${v}% less time` },
+  wake: { u: 9, cap: 60, w: 'all', n: 'Early alarm', t: v => `You wake up ${Math.round(v)} minutes earlier, and just as rested` },
+  again: { u: 4, cap: 24, w: 'all', n: 'Wound back', t: v => `${v} times in a hundred, something that works once a day works again` },
+  still: { u: 7, cap: 45, w: 'fight', n: 'Held breath', t: v => `${v} times in a hundred when something hits you, everything around you slows down for three seconds` },
+  step: { u: 5, cap: 32, w: 'fight', n: 'Half a second', t: v => `You can step aside again ${v}% sooner` },
   // only for the clockwork animals, and only from enchantments. Each counts for the one animal that it is on (pets.js)
   pbite: { u: 12.5, cap: 80, w: 'pet', n: 'Sharp teeth', t: v => `It hits ${v}% harder` },
   pquick: { u: 8, cap: 50, w: 'pet', n: 'Wound tight', t: v => `It strikes ${v}% more often` },
@@ -106,13 +115,13 @@ export const gemStat = g => GEMW[g]?.[0], gemPow = g => TF[Math.min(7, hardOf(g)
 // ---------- where things are worn ----------
 // w: how much a piece counts there. m: the usual weight in grams
 export const SLOT = {
-  head: { n: 'Head', w: 1.15, m: 45, d: 'A crown, a tiara, a circlet, a comb or a hairpin' }, ears: { n: 'Ears', w: .65, m: 8, d: 'A pair of earrings' }, neck: { n: 'Neck', w: 1, m: 15, d: 'A necklace' }, pin: { n: 'Coat', w: .75, m: 17, d: 'A brooch, or a watch that hangs from one' },
-  wrist: { n: 'Wrist', w: .85, m: 26, d: 'A bracelet, or cufflinks' }, ring: { n: 'Left hand', w: .6, m: 8, d: 'A ring' }, ring2: { n: 'Right hand', w: .6, m: 8, d: 'A ring' }, belt: { n: 'Belt', w: .8, m: 36, d: 'A buckle, a watch, a dagger, a mirror, a scent flask or a thimble' },
+  head: { n: 'Head', w: 1.15, m: 45, d: 'A crown, a tiara, a circlet, a comb or a hairpin' }, ears: { n: 'Ears', w: .65, m: 8, d: 'A pair of earrings' }, neck: { n: 'Neck', w: 1, m: 15, d: 'A necklace' }, pin: { n: 'Coat', w: .75, m: 17, d: 'A brooch' },
+  wrist: { n: 'Wrist', w: .85, m: 26, d: 'A bracelet, or cufflinks' }, ring: { n: 'Left hand', w: .6, m: 8, d: 'A ring' }, ring2: { n: 'Right hand', w: .6, m: 8, d: 'A ring' }, belt: { n: 'Belt', w: .8, m: 36, d: 'A buckle, a dagger, a mirror, a scent flask or a thimble' }, watch: { n: 'Watch', w: .8, m: 36, d: 'Any watch, one at a time. Its clockwork does something for you, and so do the metal and the stones' },
   weapon: { n: 'In your hand', w: .45, m: 190, arms: 1, d: 'A blade, an axe, a spear, or something heavier' }, shield: { n: 'On your arm', w: .4, m: 190, arms: 1, d: 'A shield. It does not go with anything that needs both hands' }, body: { n: 'Body', w: .55, m: 400, arms: 1, d: 'A coat of plates, a cuirass or a harness' }, hands: { n: 'Hands', w: .3, m: 140, arms: 1, d: 'Mittens or gauntlets' }, feet: { n: 'Legs', w: .3, m: 230, arms: 1, d: 'Greaves, with or without shoes' },
   pet: { n: 'At your side', w: 0, m: 200, pet: 1, d: 'A clockwork animal that you have built. It goes wherever you go' }, pet2: { n: 'Also at your side', w: 0, m: 200, pet: 1, d: 'There is room for a second one' },
 };
 export const ASLOTS = ['weapon', 'shield', 'head', 'body', 'hands', 'feet']; const HELM = { w: .8, m: 220 };
-const KINDW = { Ring: 'ring', Necklace: 'neck', Earrings: 'ears', Bracelet: 'wrist', Brooch: 'pin', Hair: 'head', Tiara: 'head', Crown: 'head', Watch: 'belt', Pet: 'pet' }, ODD = { ringwatch: 'ring', fob: 'pin', buckle: 'belt', watch: 'belt', mirror: 'belt', perfume: 'belt', thimble: 'belt', dagger: 'belt', cufflinks: 'wrist' };
+const KINDW = { Ring: 'ring', Necklace: 'neck', Earrings: 'ears', Bracelet: 'wrist', Brooch: 'pin', Hair: 'head', Tiara: 'head', Crown: 'head', Watch: 'watch', Pet: 'pet' }, ODD = { buckle: 'belt', watch: 'watch', mirror: 'belt', perfume: 'belt', thimble: 'belt', dagger: 'belt', cufflinks: 'wrist' };
 export const slotOf = d => ODD[d] || (isArms(d) ? armsSlot(d) : KINDW[DESIGNS[d].kind]) || '', fitsIn = (d, s) => slotOf(d) === (s === 'ring2' ? 'ring' : s === 'pet2' ? 'pet' : s);
 
 // ---------- how strong a piece is ----------
@@ -120,13 +129,20 @@ const QF = q => .35 + .85 * Math.pow(clamp(q), 1.5), POW = 1.05;
 export const might = it => { const a = slotOf(it.design), D = DESIGNS[it.design], s = a === 'head' && D.arms ? HELM : SLOT[a]; return s ? POW * s.w * clamp(Math.pow(D.mass / s.m, .3), .65, 1.3) * QF(it.q) * (1 + .05 * Math.log2(Math.max(1, D.base / 40))) : 0; };
 export const mixOf = it => { const f = it.comp, t = MK.reduce((a, k) => a + (f[k] || 0), 0) || 1; return MK.filter(k => (f[k] || 0) / t >= .08).map(k => [k, f[k] / t]); };
 const gemF = g => clamp(Math.pow((g.ct || 1) / 1.6, .33), .6, 1.6) * (.5 + .6 * clamp(g.quality ?? g.q ?? .7)) * (.75 + .3 * (g.clarity ?? .8)) * (g.cr || g.sh ? .8 : 1); // a large, clear, well cut stone does more
-// Every separate thing that a piece does: [{ m or g: what does it, b: which bonus, v: how strong, e: its element }]
+// ---------- watches ----------
+// Every watch saves you time, and each kind does something else as well. The better it runs, the more it does. The first one is a goldsmith's: its works were bought.
+export const TICK = { watch: [], openwatch: ['swift'], halfhunter: ['trip'], fob: ['charm'], ringwatch: ['touch'], repeater: ['late'], skelwatch: ['learn', 'haste'] };
+export const ticks = it => { const L = ['wheels', 'arbor', 'train', 'beat'].map(k => it.sc?.[k]).filter(v => typeof v === 'number'); return clamp(L.length ? L.reduce((a, b) => a + b, 0) / L.length : it.q ?? .7); };
+// Work gets quicker over the day, or starts with a gift: the share of the time that this piece of work takes
+export function pace() { const p = S.pace?.d === S.day ? S.pace : S.pace = { d: S.day, n: 0 }, k = (p.n ? 1 : 1 - sk('w:thirteen')) * (1 - Math.min(5, p.n) * sk('w:rhythm')); p.n++; return k; }
+// Every separate thing that a piece does: [{ m or g: what does it, or cw for the clockwork, b: which bonus, v: how strong, e: its element }]
 // Arms only do things for you underground. Whatever a metal or a stone in them would otherwise do at a counter or a bench turns into what its element does in a fight.
 const ELF = { ember: 'edge', tide: 'mend', dawn: 'life', root: 'guard', storm: 'nerve', moon: 'loot' }, DOWN = ['mine', 'fight', 'all'], down = p => !STAT[p.b] || DOWN.includes(STAT[p.b].w) ? p : { ...p, b: ELF[p.e] || 'guard' };
 export function partsOf(it) {
   if (!slotOf(it.design) || DESIGNS[it.design].pet) return []; const arms = isArms(it.design), M = might(it), mix = mixOf(it), T = arms && it.trim ? mixOf({ comp: it.trim }) : null, k0 = L => L.reduce((a, [m, f]) => a + METALW[m].k * f, 0), k = T ? .7 * k0(mix) + .3 * k0(T) : k0(mix), out = [];
   if (T) for (const [m, f] of T) out.push({ m, trim: 1, b: METALW[m].b, v: M * .55 * METALW[m].s * Math.pow(f, .8) * (1 + .15 * sk('mount')), e: METALW[m].e });
   for (const [m, f] of mix) out.push({ m, b: METALW[m].b, v: M * .8 * METALW[m].s * Math.pow(f, .8), e: METALW[m].e });
+  if (TICK[it.design]) { const v = M * (.4 + .75 * ticks(it)) * (1 + .08 * ((DESIGNS[it.design].wheels || 3) - 3)) * (1 + .15 * sk('kwear')); out.push({ cw: 1, b: 'time', v: v * .8 }); for (const b of TICK[it.design]) out.push({ cw: 1, b, v: v * .9 }); }
   const by = {}; for (const g of it.gems || []) if (GEMW[g.gem]) (by[g.gem] ||= []).push(g); const n = Object.keys(by).length; for (const g in by) { const L = by[g]; out.push({ g, n: L.length, b: GEMW[g][0], v: M * k * (arms ? 1 + .1 * sk('sock') : 1) * gemPow(g) * L.reduce((a, q) => a + gemF(q), 0) / L.length * Math.pow(L.length, .2) * Math.pow(n, -.35), e: GEMW[g][1] }); }
   const ns = it.melee && GEMW[it.melee] && !(it.skip || []).includes('melee') ? meleeSlots(it.design) : 0; if (ns) out.push({ g: it.melee, small: 1, b: GEMW[it.melee][0], v: M * k * gemPow(it.melee) * .2 * Math.sqrt(Math.min(1, ns / 12)), e: GEMW[it.melee][1] });
   if (it.inl && GEMW[it.inl]) out.push({ g: it.inl, dust: 1, b: GEMW[it.inl][0], v: M * k * gemPow(it.inl) * .14, e: GEMW[it.inl][1] }); return out;
@@ -174,5 +190,5 @@ export function armsLines(it) {
   if (D.ap) L.push(['Armour', `${n(plateOf(it))}, or ${Math.round(lessHurt(plateOf(it)) * 100)}% less harm by itself`]); if (D.block) L.push(['Held up', `Stops ${Math.round(D.block * 100)}% of a blow`]); if (D.wt) { const w = weightOf(it); L.push(['Weight', w < .9 ? 'Light' : w < 1.7 ? 'You can feel it' : w < 2.8 ? 'Heavy' : 'Very heavy']); } return L;
 }
 export const free = d => { const s = slotOf(d); return s === 'ring' ? !worn().ring?.it ? 'ring' : !worn().ring2?.it ? 'ring2' : 'ring' : s === 'pet' && worn().pet?.it && sk('kpair') && !worn().pet2?.it ? 'pet2' : s; };
-export const madeOf = p => p.x ? hooks.name(p.x) : p.m ? METALS[p.m].name : (p.small ? 'Small ' : p.dust ? 'Crushed ' : '') + (p.small || p.dust ? GEMS[p.g].name.toLowerCase() : GEMS[p.g].name);
+export const madeOf = p => p.x ? hooks.name(p.x) : p.cw ? 'Clockwork' : p.m ? METALS[p.m].name : (p.small ? 'Small ' : p.dust ? 'Crushed ' : '') + (p.small || p.dust ? GEMS[p.g].name.toLowerCase() : GEMS[p.g].name);
 export { alloy };
