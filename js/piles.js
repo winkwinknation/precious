@@ -4,7 +4,7 @@ import { METALS, MK, alloy } from './metal.js';
 import { GEMS, meleeMaterial, meleeGeometry, gemMaterial, gemGeometry, setPlanes, polyhedron, roughPlanes, stoneMesh, cutFaces } from './gems.js';
 import { DESIGNS, itemGroup } from './designs.js';
 import { mat } from './tex.js'; import { isArms, armsSlot } from './arms.js';
-import { thrift } from './clocks.js';
+import { thrift } from './clocks.js'; import { wparts } from './joins.js';
 import { sfx } from './audio.js';
 
 const O = new THREE.Object3D(), C = new THREE.Color();
@@ -107,6 +107,9 @@ const boxOf = (id, p) => BOX[id] ||= (() => { p.updateMatrixWorld(true); return 
 export function standFor(it, o = {}) {
   const D = DESIGNS[it.design], g = new THREE.Group(), p = itemGroup(it, { noChain: true }), B = boxOf(it.design, p), H = B.max.y - B.min.y, k = (TALL[it.design] ? TALL[it.design] / H : PSC[D.kind]) * (o.k || 1), v = velvet(o.c), up = D.axis === 'y'; p.scale.setScalar(k);
   const add = (geo, m, x, y, z, rx = 0) => { const e = new THREE.Mesh(geo, m); e.position.set(x, y, z); e.rotation.x = rx; e.castShadow = e.receiveShadow = true; g.add(e); return e; };
+  if (D.wood) { // small things made of wood, each about as large as it really is. A flat board leans on an easel
+    const s0 = wparts(it.design), s = Math.min(1 / s0.U, .26 / Math.max(.01, B.max.x - B.min.x), .3 / Math.max(.01, H)) * (o.k ? Math.min(o.k, 1.3) : 1), flat = H * s < .035 && it.design !== 'wdspoon'; p.scale.setScalar(s); p.traverse(e => { if (e.isMesh) e.castShadow = e.receiveShadow = true; }); if (flat) { const c = new THREE.Group(); c.rotation.x = PI / 2 - .32; const d = (B.max.z - B.min.z) * s; c.position.set(0, d / 2 * .95 + .008, -.03); p.position.y = -(B.max.y + B.min.y) / 2 * s; c.add(p); g.add(c); add(new THREE.BoxGeometry(.012, d * .5, .012), woodM(), -.03, d * .24, -.085, -.35); add(new THREE.BoxGeometry(.012, d * .5, .012), woodM(), .03, d * .24, -.085, -.35); add(new THREE.BoxGeometry(.1, .012, .05), woodM(), 0, .006, 0); }
+    else { g.add(p); p.position.set(-(B.max.x + B.min.x) / 2 * s, .012 - B.min.y * s, -(B.max.z + B.min.z) / 2 * s); add(new THREE.BoxGeometry(Math.max(.07, (B.max.x - B.min.x) * s * 1.06 + .008), .012, Math.max(.06, (B.max.z - B.min.z) * s * 1.06 + .008)), v, 0, .006, 0); } g.userData.tall = H * s; return g; }
   if (isArms(it.design)) { // as large as life, eight units to a metre. A weapon hangs by its guard from two pegs, a shield leans, and the rest stands on a block
     const s = 1 / 8, a = armsSlot(it.design), o2 = woodM(); p.scale.setScalar(s); if (a === 'weapon') { p.rotation.z = PI / 2; p.position.set((B.max.y + B.min.y) / 2 * s, .11, -B.min.z * s * .2 + .02); for (const q of [-1, 1]) { const w = Math.min(.3, H * s * .3); add(new THREE.CylinderGeometry(.009, .012, .1, 10), o2, q * w, .05, 0); add(new THREE.BoxGeometry(.05, .014, .09), o2, q * w, .007, 0); } g.userData.long = H * s; }
     else if (a === 'shield') { p.rotation.x = -.2; p.position.set(0, -B.min.y * s * .98, .02); } else { const w = Math.max(.05, Math.min(.14, (B.max.x - B.min.x) * s * .3)); add(new THREE.CylinderGeometry(w, w * 1.1, .03, 24), o2, 0, .015, 0); add(new THREE.CylinderGeometry(w * .3, w * .34, H * s * .6, 14), o2, 0, H * s * .3, 0); p.position.y = .03 - B.min.y * s; p.rotation.y = .2; } p.traverse(e => { if (e.isMesh) e.castShadow = e.receiveShadow = true; }); g.add(p); return g; }

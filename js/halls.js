@@ -180,6 +180,8 @@ const NEXT = [
   [() => Nether.nt().lv > 0, 'The iron lid', () => Nether.mayOpen() ? 'Wren Thorne guards an iron lid in the mine yard. It has been shut for nine years, but she might open it for you now.' : 'Wren Thorne guards an iron lid in the mine yard. She might open it if the Guild makes you a Goldsmith, or if old Isaac, in the tavern, speaks up for you.', 'wren'],
   [() => S.gd?.own, 'The hook with the green ribbon', 'There is a hook in your workshop with a green ribbon on it, where a key used to hang. Ask Bettany Reeve on Market Square about the garden.', 'bettany'],
   [() => S.own.smithy, 'The boarded-up door', 'Bring some black iron home from under the lid, and then listen at the boarded-up door in your workshop.', 'home'],
+  [() => S.fo?.hi, 'The gate on the Miners\u2019 Road', 'Gerda Holt, who looks after the forest outside the city wall, needs people who can swing an axe. Go through the gate on the Miners\u2019 Road to Hollin End.', 'gerda'],
+  [() => S.own.wood || (S.fo?.q || 0) < 1, 'The joinery at Hollin End', 'Anselm Birk\u2019s workshop is too big for one man. Go and talk to him.', 'anselm'],
   [() => S.own.engine, 'The iron door in the smithy', 'There is an iron door in the corner of the smithy. You can hear somebody humming on the other side.', 'home'],
   [() => S.own.table, 'The empty place in the glasshouse', 'Something round and heavy used to stand in the glasshouse in your garden. Go and look at the mark that it left.', 'home'],
   [() => Nether.nt().lv > 1, 'More rope', 'Wren Thorne needs more rope to get you down to the Lantern Wood.', 'wren'],

@@ -103,7 +103,8 @@ export function dressStand(G, set) { // {head, body, hands, feet} on one wooden 
 }
 const spare = n => ['head', 'body', 'hands', 'feet'].some(s => armsIn(S.items).filter(i => armsSlot(i.design) === s).length > n) ? 'Armour that you aren\u2019t wearing' : 'A stand for more armour';
 // what goes in your hands, beside the figure: the weapon stands in a block of wood and leans on its arm, the shield leans on its foot
-export function dressHands(G, wp, sh) {
+export function dressHands(G, wp, sh, ax) {
+  if (ax) { const m = armsMesh(ax), b = new THREE.Box3().setFromObject(m), g = new THREE.Group(); m.position.y -= b.min.y; g.position.set(wp ? -.86 : -.52, .004, .16); g.rotation.set(-.12, .5, .1, 'YXZ'); g.add(m); G.add(g); }
   const oak = mat('oak', { vc: false, rep: [1, 2], color: 0xb08a62 }); if (wp) { const m = armsMesh(wp), g = new THREE.Group(), k = new THREE.Mesh(new THREE.CylinderGeometry(.09, .11, .1, 20), oak); m.position.y = (LOW[wp.design] || 1.5) / U; g.position.set(-.5, .07, .02); g.rotation.y = .3; g.add(m); k.position.set(-.5, .05, .02); k.castShadow = true; G.add(g, k); }
   if (sh) { const m = armsMesh(sh), b = new THREE.Box3().setFromObject(m), g = new THREE.Group(); m.position.y -= b.min.y; m.position.z -= b.min.z; g.position.set(.34, .004, .34); g.rotation.set(-.24, -.3, 0, 'YXZ'); g.add(m); G.add(g); }
 }

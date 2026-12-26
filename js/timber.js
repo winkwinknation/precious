@@ -1,0 +1,50 @@
+// Wood: every kind there is, how hard it is, what it looks like inside, what an axe can do with it, and what lies in your yard. Rules only, nothing to see here.
+import { clamp } from './core.js';
+import { S } from './state.js';
+
+// hard: how hard the metal of the axe has to be (the same scale as in arms.js: black iron 1, heartiron 2.35). v: what one seasoned board is worth. reg: where it grows (woodland.js).
+// c0, c1: early and late wood; ring: how close the rings are; fig: how lively the figure is; ray: the light flecks of oak; glow: it shines a little in the dark.
+export const WOOD = {
+  pine: { n: 'Pine', reg: 0, hard: .3, v: 2, c0: [.80, .55, .25], c1: [.58, .30, .10], ring: 1.0, fig: .5, d: 'Soft, light and easy to work. It dents if you look at it, so nobody pays much for it.' },
+  birch: { n: 'Birch', reg: 0, hard: .3, v: 3, c0: [.79, .55, .29], c1: [.61, .37, .17], ring: 1.5, fig: .35, d: 'Pale and even. Good for spoons, stools and anything that somebody else will paint.' },
+  alder: { n: 'Alder', reg: 2, hard: .9, v: 9, c0: [.72, .44, .25], c1: [.56, .30, .15], ring: 1.4, fig: .4, d: 'It grows with its feet in the water and doesn\u2019t rot in it either. Turns an orange brown once it is cut.' },
+  willow: { n: 'Willow', reg: 2, hard: .3, v: 6, c0: [.72, .53, .30], c1: [.52, .35, .18], ring: 1.2, fig: .4, d: 'Light and tough. It bends before it breaks.' },
+  ash: { n: 'Ash', reg: 1, hard: .9, v: 7, c0: [.70, .48, .23], c1: [.41, .24, .10], ring: .8, fig: .8, d: 'The best wood there is for handles and for chairs. It takes a knock without splitting.' },
+  oak: { n: 'Oak', reg: 1, hard: 1, v: 10, c0: [.60, .42, .22], c1: [.38, .24, .11], ring: .8, fig: .8, ray: 1, d: 'Heavy, strong and full of bright flecks. Furniture made of it outlives the people who ordered it.' },
+  cherry: { n: 'Cherry', reg: 1, hard: .9, v: 14, c0: [.55, .245, .125], c1: [.38, .145, .065], ring: 1.3, fig: .5, d: 'Reddish and very smooth. It gets darker and warmer every year.' },
+  bogoak: { n: 'Bog oak', reg: 2, hard: 1.4, v: 58, c0: [.115, .090, .070], c1: [.050, .040, .034], ring: .8, fig: .7, ray: .5, d: 'An oak that lay in the mud of the Mere for a few thousand years. It is almost black, and there won\u2019t be any more of it.' },
+  larch: { n: 'Larch', reg: 3, hard: 1.08, v: 20, c0: [.76, .46, .24], c1: [.48, .21, .08], ring: .9, fig: .8, d: 'It was the first tree to come back after the fire. Full of resin, and it lasts for ever outdoors.' },
+  ember: { n: 'Emberwood', reg: 3, hard: 1.12, v: 52, c0: [.62, .17, .07], c1: [.26, .045, .025], ring: 1.1, fig: 1, glow: [.5, .10, .02], d: 'Only grows where there has been a fire. The grain is red all the way through, and the wood never feels cold.' },
+  yew: { n: 'Yew', reg: 4, hard: 1.5, v: 78, c0: [.70, .34, .13], c1: [.44, .15, .06], ring: 2.0, fig: 1.2, d: 'Orange heart, pale rim, and hundreds of years old. Bowyers fight over it.' },
+  holly: { n: 'Holly', reg: 4, hard: 1.5, v: 90, c0: [.90, .84, .70], c1: [.80, .72, .57], ring: 2.2, fig: .2, d: 'The whitest wood of all. Cabinet makers use it for inlay, next to walnut.' },
+  walnut: { n: 'Black walnut', reg: 4, hard: 1.8, v: 105, c0: [.27, .155, .085], c1: [.125, .068, .040], ring: 1.0, fig: 1.4, d: 'Dark, quiet and very fine. Everybody who has money wants a table made of it.' },
+  moon: { n: 'Moonash', reg: 5, hard: 1.95, v: 240, c0: [.70, .74, .78], c1: [.46, .53, .62], ring: 1.2, fig: 1.1, glow: [.05, .11, .17], d: 'Silver grey, with a grain that you can still see when the lamp is out.' },
+  crown: { n: 'Crownwood', reg: 5, hard: 1.95, v: 380, c0: [.86, .58, .20], c1: [.58, .30, .07], ring: 1.0, fig: 1.6, glow: [.10, .055, .01], d: 'From the oldest trees in the Heartwood. It looks as if somebody had left a lamp on inside it.' },
+};
+export const WK = Object.keys(WOOD), woodN = k => WOOD[k]?.n || k, PERLOG = 4; // boards in a log
+export const wd = () => S.wd ||= {}, own = () => !!S.own?.wood;
+
+// ---------- what is in the yard ----------
+const heap = (o, k) => (wd()[o] ||= {})[k] ||= { n: 0, q: 0 };
+const mix = (h, n, q) => { h.q = h.n + n > 0 ? (h.q * h.n + q * n) / (h.n + n) : 0; h.n += n; };
+export const logs = k => wd().lg?.[k]?.n || 0, logQ = k => wd().lg?.[k]?.q || 0;
+export function addLogs(k, n, q) { if (n > 0) mix(heap('lg', k), n, clamp(q)); }
+export function takeLogs(k, n) { const h = heap('lg', k), m = Math.min(n, h.n); h.n -= m; return m; }
+// Boards need two nights on the rack before they are dry. Damp ones can be used, but the piece will be judged lower.
+export const DRYING = 2, dry = k => wd().bd?.[k]?.n || 0, boardQ = k => wd().bd?.[k]?.q || 0, damp = k => (wd().wet || []).filter(w => w.k === k).reduce((a, w) => a + w.n, 0), boards = k => dry(k) + damp(k), allBoards = () => WK.reduce((a, k) => a + boards(k), 0);
+export const RACK = [60, 120, 220, 400], room = () => RACK[S.up?.rack || 0] ?? RACK[RACK.length - 1];
+export function addBoards(k, n, q, wet = 1) { n = Math.round(n); if (n <= 0) return; if (wet) { const L = wd().wet ||= [], w = L.find(x => x.k === k && x.d === S.day); w ? mix(w, n, clamp(q)) : L.push({ k, n, q: clamp(q), d: S.day }); } else mix(heap('bd', k), n, clamp(q)); }
+// Called every morning, and by the kiln
+export function season(all, nights = S.up?.rack > 1 ? DRYING - 1 : DRYING) { const L = wd().wet; if (!L?.length) return 0; let n = 0; wd().wet = L.filter(w => { if (!all && S.day - w.d < nights) return true; mix(heap('bd', w.k), w.n, w.q); n += w.n; return false; }); return n; }
+// The drying stove takes n boards out of the oldest damp heap and puts them with the dry ones
+export function kiln(n, plus = 0) { const L = wd().wet || [], w = L.slice().sort((a, b) => a.d - b.d)[0]; if (!w) return { k: '', n: 0 }; const m = Math.min(n, w.n); w.n -= m; mix(heap('bd', w.k), m, clamp(w.q + plus)); wd().wet = L.filter(x => x.n > 0); return { k: w.k, n: m }; }
+// Takes n boards, dry ones first. Returns how good they were and how many of them were still damp
+export function useBoards(k, n) { const h = heap('bd', k), a = Math.min(n, h.n); let q = h.q * a, left = n - a, wet = 0; h.n -= a; for (const w of [...(wd().wet || [])].filter(w => w.k === k).sort((x, y) => x.d - y.d)) { if (left <= 0) break; const m = Math.min(left, w.n); w.n -= m; q += w.q * m; left -= m; wet += m; } if (wd().wet) wd().wet = wd().wet.filter(w => w.n > 0); return { q: n - left > 0 ? q / (n - left) : 0, wet: wet / Math.max(1, n), short: left }; }
+export const peek = (k, n) => { const h = wd().bd?.[k] || { n: 0, q: 0 }, a = Math.min(n, h.n); let q = h.q * a, left = n - a, wet = 0; for (const w of wd().wet || []) { if (w.k !== k || left <= 0) continue; const c = Math.min(left, w.n); q += w.q * c; wet += c; left -= c; } return { q: n - left > 0 ? q / (n - left) : 0, wet: n ? wet / n : 0, short: left }; }; // what useBoards would give you, without taking any
+export const boardWorth = (k, n = 1) => WOOD[k].v * n;
+// What Birk pays for logs that you do not want to work yourself: never much. Working the wood is what brings the money.
+export const logPrice = (k, q = .7) => Math.max(1, Math.round(WOOD[k].v * PERLOG * .3 * (.6 + .5 * q)));
+
+// ---------- axes ----------
+// An axe is a pattern of the smithy (arms.js, kind 'Axe'). What it cuts is a matter of its metal, how fast is a matter of its weight, its edge and how well it was made.
+export const LENT = { design: 'feller', comp: { fe: 1 }, q: .3, lent: 1, sc: {}, gems: [], skip: [] }; // the old axe that Gerda Holt lends you

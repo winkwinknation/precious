@@ -10,7 +10,7 @@ import * as Props from './props.js'; const { put } = Props;
 import * as Room from './room.js';
 import { CoinHeap, CoinRain, BarStack, OreHeap, StoneSet, standFor, velvet } from './piles.js';
 import { KEEPN } from './folk.js';
-import { S, STORE, VAULT, DEEPV, BULLION, MINT, used, held, MK, DEEP, METALS, notArms } from './state.js'; import { isClock } from './clocks.js'; import { doorLabel } from './smithing.js';
+import { S, STORE, VAULT, DEEPV, BULLION, MINT, used, held, MK, DEEP, METALS, goldIn } from './state.js'; import { doorLabel } from './smithing.js';
 import { hud } from './ui.js';
 import { dummy } from './dummy.js'; import { wearKey } from './dress.js';
 import { sfx, loop, stopLoops, setArea } from './audio.js';
@@ -231,7 +231,7 @@ export class Workshop {
   // the dress form by the south wall, in whatever you wear
   form() { const k = wearKey(); if (this.formK === k) return; this.formK = k; if (this.formG) this.scene.remove(this.formG); const g = this.formG = dummy(S.worn || {}, { tx: .4, tz: .08 }); g.position.set(-.63, 0, 3.62); g.rotation.y = PI + .06; this.scene.add(g); this.spot('dress', -.72, 1.25, 3.6, 2.2, 'Choose what to wear'); }
   refresh(snap) { this.form();
-    this.fill(this.shown = snap ? Math.min(this.shown, used('coin')) : this.shown); for (const k of MK) this.ores[k].set(S.ore[k]); const bs = [...S.ingots].sort((a, b) => (b.comp.au || 0) - (a.comp.au || 0) || (b.comp.pt || 0) - (a.comp.pt || 0)); this.bars.set(bs); this.fillJars(snap); const cs = [...S.stones].sort((a, b) => b.ct - a.ct); this.stones.set(cs, S.rough, this.cs, this.rs); this.pcs.clear(); notArms(S.items).filter(i => !isClock(i.design)).slice(0, this.pSlots.length).forEach((it, i) => { const p = this.pSlots[i], g = standFor(it, { k: 1.3 }); g.position.set(p.x, p.y, p.z); g.rotation.y = p.ry; this.pcs.add(g); });
+    this.fill(this.shown = snap ? Math.min(this.shown, used('coin')) : this.shown); for (const k of MK) this.ores[k].set(S.ore[k]); const bs = [...S.ingots].sort((a, b) => (b.comp.au || 0) - (a.comp.au || 0) || (b.comp.pt || 0) - (a.comp.pt || 0)); this.bars.set(bs); this.fillJars(snap); const cs = [...S.stones].sort((a, b) => b.ct - a.ct); this.stones.set(cs, S.rough, this.cs, this.rs); this.pcs.clear(); goldIn(S.items).slice(0, this.pSlots.length).forEach((it, i) => { const p = this.pSlots[i], g = standFor(it, { k: 1.3 }); g.position.set(p.x, p.y, p.z); g.rotation.y = p.ry; this.pcs.add(g); });
     this.notes.clear(); S.orders.slice(0, 6).forEach((o, i) => { const n = new THREE.Mesh(new THREE.PlaneGeometry(.2, .26), std([0xe9ddc2, 0xdfd0ae, 0xefe6d2][i % 3], .85)); n.position.set(.8 - (i % 3) * .25, 1.85 - Math.floor(i / 3) * .36, 3.9); n.rotation.set(0, PI, (noise3(o.id * 1.3, 0, 0)) * .15); this.notes.add(n); const l = std(0x4a3a2c, .9); for (let k = 0; k < 5; k++) { const q = new THREE.Mesh(new THREE.PlaneGeometry(.14 - (k % 2) * .03, .008), l); q.position.set(0, .07 - k * .035, .002); n.add(q); } const pin = new THREE.Mesh(new THREE.SphereGeometry(.01, 8, 6), M.brass()); pin.position.set(0, .11, .006); n.add(pin); });
   }
   rebuild() { this.stations(); this.refresh(); this.bake(); }

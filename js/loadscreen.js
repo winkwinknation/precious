@@ -6,10 +6,11 @@ import { input } from './core.js';
 import { fade } from './ui.js';
 import { LEVELS } from './mine.js';
 import { ROOMS } from './rooms.js';
+import { REG } from './regions.js';
 
 const wait = ms => new Promise(r => setTimeout(r, ms)), touch = () => input.touch;
 const part = h => h < 5 ? 'at night' : h < 11.5 ? 'in the morning' : h < 14 ? 'around noon' : h < 18 ? 'in the afternoon' : h < 21.5 ? 'in the evening' : 'at night', dark = h => h < 5.6 || h > 20.4;
-const LIES = { tavern: 'On the quay', library: 'Down the lane from Market Square', museum: 'Guild Row', theatre: 'Guild Row', council: 'In the palace', smithy: 'Next door to your workshop', engine: 'Behind the smithy', cellar: 'Under the engine room', clocks: 'Guild Row', tower: 'High above Guild Row' };
+const LIES = { tavern: 'On the quay', library: 'Down the lane from Market Square', museum: 'Guild Row', theatre: 'Guild Row', council: 'In the palace', smithy: 'Next door to your workshop', engine: 'Behind the smithy', cellar: 'Under the engine room', clocks: 'Guild Row', tower: 'High above Guild Row', joinery: 'Hollin End', sawshed: 'Behind the joinery' };
 
 // at: a room, { level, floor }, { hall, n, f }, or nothing, and then it depends on the mode
 function where(mode, at) {
@@ -17,6 +18,8 @@ function where(mode, at) {
   if (at?.hall) return ['hall' + at.hall, at.n, `Floor ${at.f}`, 'hall'];
   if (at?.level !== undefined) { const L = LEVELS[at.level]; return ['mine' + at.level, at.floor ? at.floor : L.name, at.floor ? L.name : L.sub, L.under ? 'under' : 'mine']; }
   if (ROOMS[at]) return [at, ROOMS[at].n, LIES[at] || '', at];
+  if (at?.wood !== undefined) { const R = REG[at.wood]; return ['wood' + at.wood, R.n, `Day ${S.day}, ${part(h)}`, 'wood']; }
+  if (mode === 'hollin') return ['hollin', 'Hollin End', 'Outside the city wall', 'hollin'];
   if (mode === 'garden' || at === 'garden') return ['garden', 'Your garden', 'Behind the workshop', 'garden'];
   if (mode === 'auction') return ['auction', 'Gaunt & Daughters', 'The auction house', 'auction'];
   if (mode === 'shop' || mode === 'craft') return ['shop', 'Your workshop', 'Tinker\u2019s Lane', 'shop'];
@@ -59,6 +62,17 @@ const HINT = {
     'Wait for the flash of light before a guard strikes, and hit it then.',
     'One of the guards has a key, and it fits a locked door on the same floor.',
   ],
+  wood: [
+    'Cut a notch on the side where the tree should fall. Then cut from behind.',
+    'Let go when the ring closes. A blow at the right moment goes twice as deep.',
+    'Stand to the side when a tree starts to creak.',
+    'A trunk that is cut at the marks gives better logs.',
+    'Every trip looks different. The marks on the trees are fresh every time.',
+  ],
+  hollin: [
+    'Gerda\u2019s pony takes your logs from the forest gate to the yard.',
+    'Boards have to dry before they are any good. That takes a night or two.',
+  ],
   garden: [
     'A plant that you have watered grows twice as fast.',
     'Two plants that flower side by side can make a new kind of seed.',
@@ -71,6 +85,8 @@ const HINT = {
   engine: ['The better the parts are made, the faster your machines run.'],
   cellar: ['The hammer doesn\u2019t take bars that are judged under 60.', 'Sheets from the brass mill are kept apart from the ones that you made yourself.'],
   clocks: ['Better brass makes better wheels. Don\u2019t let it get too hot, or the zinc burns away.', 'If a wheel won\u2019t fit, look at the circles on the plate.', 'A clock that is wound too tight will slip, and a slipped spring is never quite the same.'],
+  sawshed: ['The frame saw makes more shavings than it burns.', 'The copying lathe only takes dry boards.'],
+  joinery: ['Dry boards of good quality make a better piece. Damp ones warp.', 'Dark wood looks good next to light wood, and stones look good in both.', 'Draw the gouge down over the wood. Upwards tears the grain.', 'Big furniture is sold in the front room, and everything small in your shop as well.'],
   tower: ['The tower clock can be heard as far as the harbour.'],
 };
 let said = '';

@@ -45,6 +45,13 @@ export const REAG = {
   amber: { n: 'Amber', w: 'The Magpie brings it, and the harbour finds it', p: 260, d: 'There is often a small insect inside. The enchantment is an eighth stronger.' },
   quick: { n: 'Quicksilver', w: 'From the bottom of the deeper mines', p: 380, d: 'It keeps the metal supple. A piece with too much on it is only half as likely to break.' },
   star: { n: 'Star ash', w: 'You find it on a few trips in a hundred. Nobody sells it', p: 1500, d: 'The enchantment is a quarter stronger, and a good deal heavier for the piece.' },
+  // From the forest. None of them grows in a garden (forage.js)
+  resin: { n: 'Pine resin', w: 'Runs out of the pines in the Near Wood', p: 60, f: 1, d: 'It seals the sign. The enchantment is a little stronger, and you have a little more time for every step.' },
+  horn: { n: 'Shed antler', w: 'The deer leave them in the Long Stand', p: 170, f: 1, d: 'Metal and stones that suit the enchantment help it twice as much.' },
+  myrtle: { n: 'Bog myrtle', w: 'Only grows in the wet ground of the Mere', p: 220, f: 1, d: 'Makes the enchantment much lighter, so it weighs on the piece a third less.' },
+  fireweed: { n: 'Fireweed', w: 'The first flower on the Burnt Hill', p: 420, f: 1, d: 'A piece with too much on it is only a quarter as likely to break.' },
+  ghost: { n: 'Ghost pipe', w: 'Grows in the Old Dark, where there is no light at all', p: 620, f: 1, d: 'It has no colour and takes no sides. Elements that fight leave each other alone completely.' },
+  mistle: { n: 'Mistletoe', w: 'High up in the oldest trees of the Heartwood', p: 1400, f: 1, d: 'The enchantment is a third stronger, and no heavier for the piece.' },
 };
 
 // ---------- what you have ----------
@@ -71,7 +78,7 @@ export const abs = () => S.day * 24 + S.hour; // hours since the beginning, stra
 export const gd = () => S.gd ||= { own: 0, beds: 1, can: 1, soil: 1, hive: 0, frame: 0, pipe: 0, p: [], t: abs(), full: 1, wax: 0, n: 0 }, mine = () => !!S.gd?.own;
 export const bookG = () => S.gb ||= { k: {}, x: {}, g: {} }; // k: seeds that you have had. x: crosses that you have seen. g: how often you have grown each
 export const plots = () => gd().beds * PER, plot = i => gd().p[i] ||= {}, canSize = () => [0, 5, 10, 99][gd().can], gardenUp = (k, cost) => { if (!pay(cost)) return false; gd()[k]++; changed('garden'); return true; };
-export const speed = (p, i) => (lawOn('plots') ? 1.25 : 1) * (S.rel?.satchel ? 1.125 : 1) * (p.w > 0 || gd().pipe ? 1 : .42) * (p.d ? .72 : 1) * (1 + .25 * gd().frame) * (1 + .06 * (gd().soil - 1)) * (sk('both21') && S.eng?.coal > 0 ? 1.1 : 1) * (1 + .06 * sk('thumb')) * (PLANT[p.k]?.t > 1 ? 1 + .12 * sk('exotic') : 1) * (sk('company') && beside(i).some(q => q.k && q.k !== p.k) ? 1.15 : 1);
+export const speed = (p, i) => (lawOn('plots') ? 1.25 : 1) * (S.rel?.satchel ? 1.125 : 1) * (p.w > 0 || gd().pipe ? 1 : .42) * (p.d ? .72 : 1) * (1 + .25 * gd().frame) * (1 + .06 * (gd().soil - 1)) * (sk('both21') && S.eng?.coal > 0 ? 1.1 : 1) * (sk('both34') && S.fo?.last >= S.day - 1 ? 1.15 : 1) * (1 + .06 * sk('thumb')) * (PLANT[p.k]?.t > 1 ? 1 + .12 * sk('exotic') : 1) * (sk('company') && beside(i).some(q => q.k && q.k !== p.k) ? 1.15 : 1);
 const beside = i => [i % PER ? i - 1 : -1, i % PER < PER - 1 ? i + 1 : -1].filter(j => j >= 0 && j < plots()).map(j => plot(j));
 export const crossOf = (a, b) => { const A = PLANT[a], B = PLANT[b]; if (!A || !B || A.t !== B.t || A.t > 2) return null; return Object.values(PLANT).find(p => p.t === A.t + 1 && p.x && (p.x[0] === A.e && p.x[1] === B.e || p.x[0] === B.e && p.x[1] === A.e))?.id || null; };
 export const crossOdds = () => Math.min(.75, .16 * (1 + gd().hive) * (1 + .3 * sk('pollen')));

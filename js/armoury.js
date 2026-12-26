@@ -32,7 +32,7 @@ export function shown(it, how, h = 0) {
   add(g, new THREE.CylinderGeometry(.026, .032, h + (B.max.y - B.min.y) * K8 * .55, 12), 0, (h + (B.max.y - B.min.y) * K8 * .55) / 2, 0); for (const r of [0, PI / 2]) { const e = new THREE.Mesh(new THREE.BoxGeometry(.4, .045, .05), peg()); e.position.y = .023; e.rotation.y = r; e.castShadow = true; g.add(e); } p.position.y = h - B.min.y * K8; g.add(p); return g;
 }
 const lenOf = it => { const p = BX[it.design]; return p ? (p.max.y - p.min.y) * K8 : 1; };
-const kind = it => { const a = armsSlot(it.design); return a === 'weapon' || a === 'shield' || a === 'body' ? a : 'small'; };
+const kind = it => { const a = armsSlot(it.design); return a === 'axe' ? 'weapon' : a === 'weapon' || a === 'shield' || a === 'body' ? a : 'small'; };
 
 // ---------- where everything goes ----------
 // The stand: weapons in the rack, small things on the trestle, shields against the cloth, and body armour on posts.

@@ -46,7 +46,7 @@ export function alloy(comp) {
   else if (f.cu >= .9) { name = 'Copper'; grade = .55; }
   else if (f.au > .1) { name = 'Electrum'; grade = 1.3; }
   else if (f.pt > .2) { name = 'Pale platinum'; grade = 2; }
-  else { name = f.ag > f.cu ? 'Coin silver' : 'Billon'; grade = .75; }
+  else { name = f.fe > .5 ? f.co >= .1 ? 'Blue steel' : 'Black iron' : f.ag > f.cu ? 'Coin silver' : 'Billon'; grade = .75; }
   let mp = 0, price = 0; for (const k of MK) { mp += f[k] * METALS[k].mp; price += f[k] * METALS[k].price; }
   const mix = 1 - Math.max(...MK.map(k => f[k])); mp -= mix * 160;
   // a little alloy makes gold and silver tougher and easier to work

@@ -19,12 +19,15 @@ export const BRANCH = {
   sale: { n: 'Auctions', s: 'Buying low, and being bid for', c: '#e8688a', i: 'gavel' },
   folk: { n: 'People', s: 'Renown, friends and orders', c: '#8fb4ff', i: 'heart' },
   green: { n: 'Gardening', s: 'What grows, and what comes of it', c: '#9ccf62', i: 'leaf' },
+  wild: { n: 'The forest', s: 'The axe, the sledge, and what grows out there', c: '#4fae7c', i: 'tree' },
+  wood: { n: 'Woodworking', s: 'Boards, joints, and a sharp chisel', c: '#c98b4d', i: 'saw' },
   ench: { n: 'Enchanting', s: 'Dust, smoke, and a steady note', c: '#e594e0', i: 'sigil' },
 };
 export const ORDER = Object.keys(BRANCH), GATE = [0, 3, 7, 12, 17, 22], LINK = 8; // points that a branch needs before each column opens, and what a shared skill needs from both sides
 const one = ['', 'One', 'Two', 'Three'];
 // A branch shows once you have begun with that kind of work, and stays for good once there are points in it.
-const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, arms: () => S.own.smithy, gear: () => S.own.engine, cellar: () => S.own.cellar, tick: () => S.own.clocks };
+const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, arms: () => S.own.smithy, gear: () => S.own.engine, cellar: () => S.own.cellar, tick: () => S.own.clocks, wild: () => S.fo?.hi, wood: () => S.own.wood };
+const noShed = () => !S.own.shed, noWood = () => !S.own.wood, noForest = () => !S.fo?.hi;
 const noClock = () => !S.own.clocks; // for skills that are of no use before you have a place at the clock workshop
 export const shown = () => ORDER.filter(b => !HAS[b] || HAS[b]() || spent(b) > 0);
 export function opened() { const L = shown(), had = S.skd.br; if (!had) { S.skd.br = L; return []; } const n = L.filter(b => !had.includes(b)); if (n.length) S.skd.br = [...had, ...n]; return n; } // the branches that have come up since the last time
@@ -231,6 +234,10 @@ export const SKILL = {
   gtray: { b: 'gear', c: 3, r: 2, m: 3, p: ['gsmall', 'gsave'], i: 'tray', n: 'Within easy reach', d: r => `${4 * r} more pieces go from the tray every day.` },
   gpolish: { b: 'gear', c: 3, r: 3, m: 2, p: ['gsave', 'gleaf'], i: 'spark', n: 'A quick rub', d: r => `People pay ${6 * r}% more for what lies on the tray.` },
   gnight: { b: 'gear', c: 4, r: 1, k: 2, or: 'gday', p: ['gslot', 'gtray'], i: 'moon', n: 'The night shift', d: () => 'Your machines go on working while you sleep, at half the speed, for half as many hours as you have been up.' },
+  gwood: { b: 'gear', c: 0, r: 3, m: 3, i: 'saw', p: [], n: 'Sharp enough to shave with', hid: noShed, d: r => `The machines in the saw shed work ${8 * r}% faster.` },
+  gstove: { b: 'gear', c: 1, r: 2, m: 2, i: 'flame', p: ['gwood'], n: 'Not too hot', hid: noShed, d: r => `Boards that come out of the drying stove are ${r > 1 ? 'four' : 'two'} points better.` },
+  gturn: { b: 'gear', c: 3, r: 1, m: 2, i: 'chair', p: ['gsmall', 'gsave'], n: 'A bigger tin', hid: noShed, d: r => `${r > 1 ? 'Four' : 'Two'} more things sell from the table by the gate every day.` },
+  both37: { b: 'gear', with: 'wood', k: 2, i: 'logs', n: 'Bark side up', hid: noShed, d: () => 'The little engine in the saw shed burns only half as much.' },
   gday: { b: 'gear', c: 4, r: 2, k: 2, or: 'gnight', p: ['gslot', 'gtray'], i: 'eye', n: 'Under your eye', d: () => 'For four hours after you have been in the engine room, everything in it runs a third faster.' },
   gmate: { b: 'gear', c: 4, r: 3, m: 2, p: ['gtray', 'gpolish'], i: 'book', n: 'You can learn from anybody', d: r => `You learn something from what your machines make as well: every day, up to ${60 * r} of what you need for the next level.` },
   gcap: { b: 'gear', c: 5, r: 2, k: 3, cap: 1, p: ['gnight', 'gday', 'gmate'], i: 'steam', n: 'One more turn of the valve', d: () => 'Your boiler makes one more measure of steam.' },
@@ -332,6 +339,51 @@ export const SKILL = {
   both27: { b: 'arms', with: 'cellar', k: 2, i: 'hammer', n: 'While the iron is hot', d: () => 'When you have finished a piece at the anvil, the drop hammer works twice as fast for two hours.' },
   both28: { b: 'cellar', with: 'tick', k: 2, i: 'claw', n: 'All paws on deck', d: () => 'Every clockwork animal that you leave at home helps in the cellar. Each one makes the machines there 3% faster, up to 15%.' },
   both29: { b: 'gear', with: 'cellar', k: 2, i: 'bars', n: 'Straight down the chute', d: () => 'The hammer and the assembler need a tenth less metal.' },
+  // ---------- the forest (woodland.js, felling.js, wildlife.js) ----------
+  surehand: { b: 'wild', c: 0, r: 0, m: 3, i: 'axe', n: 'Let the axe do it', d: r => `When you fell a tree, you have ${['', 'a little', 'clearly', 'a lot'][r]} more room to let go at the right moment.` },
+  stack: { b: 'wild', c: 0, r: 1, m: 3, i: 'logs', n: 'Stacked properly', d: r => `Your sledge holds ${8 * r}% more logs.` },
+  leafy: { b: 'wild', c: 0, r: 2, m: 3, i: 'leaf', n: 'Under the ferns', d: r => `You find ${10 * r}% more plants in the forest, and garden flowers that grow wild there have a seed head on them more often.` },
+  edgeup: { b: 'wild', c: 1, r: 0, m: 3, p: ['surehand'], i: 'spark', n: 'A clean cut', d: r => `The logs that you bring home are judged ${3 * r} points better.` },
+  longlegs: { b: 'wild', c: 1, r: 1, m: 2, p: ['stack'], i: 'boot', n: 'Used to the hills', d: r => `You walk ${4 * r}% faster in the forest.` },
+  basket: { b: 'wild', c: 1, r: 2, m: 2, p: ['leafy'], i: 'coins', n: 'What the kitchens pay', d: r => `Gerda gets you ${10 * r}% more for berries, mushrooms and honey.` },
+  trail: { b: 'wild', c: 1, r: 3, p: ['leafy'], i: 'compass', n: 'Reads the ground', d: () => 'Your compass in the forest shows places that are worth a look, when you are within thirty-five metres of them.' },
+  lastlog: { b: 'wild', c: 2, r: 0, m: 3, p: ['edgeup'], i: 'logs', n: 'One more from the crown', d: r => `${9 * r} trees in a hundred give you one log more.` },
+  axeease: { b: 'wild', c: 2, r: 1, m: 2, p: ['edgeup', 'longlegs'], i: 'axe', n: 'From the hips', d: r => `Every blow with your axe goes ${6 * r}% deeper.` },
+  taproot: { b: 'wild', c: 2, r: 2, m: 2, p: ['basket'], i: 'sigil', n: 'With the root', d: r => `One wild plant for the enchanting table in ${r > 1 ? 'three' : 'six'} is big enough to count as two.` },
+  pry: { b: 'wild', c: 2, r: 3, m: 3, p: ['trail'], i: 'chest', n: 'Look underneath as well', d: r => `Chests and hiding places in the forest hold ${12 * r}% more coin, and ${r > 2 ? 'a fifth' : r > 1 ? 'a seventh' : 'one in fourteen'} of them ${r > 1 ? 'have' : 'has'} an extra stone.` },
+  burr: { b: 'wild', c: 3, r: 0, m: 2, p: ['lastlog'], i: 'ring', n: 'Worth the climb', d: r => `Every burr that you cut off a tree gives you ${r > 1 ? 'two more panels' : 'one more panel'} for inlay.` },
+  bark: { b: 'wild', c: 3, r: 1, m: 3, p: ['axeease'], i: 'shield', n: 'Thick coat', d: r => `The animals of the forest hurt you ${7 * r}% less.` },
+  bees: { b: 'wild', c: 3, r: 2, p: ['taproot'], i: 'bee', n: 'They know you', d: () => 'Wild bees don\u2019t sting you any more, and you always get one comb of honey more.' },
+  oldring: { b: 'wild', c: 4, r: 0, k: 2, p: ['burr'], i: 'target', n: 'She trusts you', d: () => 'Gerda marks a sixth more trees for you on every trip.' },
+  dawn: { b: 'wild', c: 4, r: 1, k: 2, or: 'late', p: ['burr', 'bark'], i: 'sun', n: 'While it is still cool', d: () => 'Between five and ten in the morning, every tree gives you one log more.' },
+  late: { b: 'wild', c: 4, r: 2, k: 2, or: 'dawn', p: ['bark', 'bees'], i: 'moon', n: 'After the dew', d: () => 'After eight in the evening, every plant that you pick in the forest counts double.' },
+  holdon: { b: 'wild', c: 4, r: 3, k: 2, p: ['bees', 'pry'], i: 'cart', n: 'The pony knows the way', d: () => 'If you are knocked out in the forest, you don\u2019t lose any logs.' },
+  herd: { b: 'wild', c: 5, r: 2, k: 3, cap: 1, p: ['oldring', 'dawn', 'late', 'holdon'], i: 'claw', n: 'One of them', d: () => 'Boars, wolves and toads leave you alone, as long as you don\u2019t hit them first.' },
+  // ---------- woodworking (joiner.js, craft_wood.js) ----------
+  wline: { b: 'wood', c: 0, r: 0, m: 3, i: 'saw', n: 'Follow the line', d: r => `When you saw, you have ${12 * r}% more room on both sides of the line.` },
+  wflat: { b: 'wood', c: 0, r: 1, m: 3, i: 'plane', n: 'Long strokes', d: r => `Every stroke with the plane takes off ${10 * r}% more.` },
+  wyield: { b: 'wood', c: 0, r: 2, m: 3, i: 'logs', n: 'A thinner saw blade', d: r => `Your logs give you ${8 * r}% more boards.` },
+  wjoin: { b: 'wood', c: 1, r: 0, m: 3, p: ['wline'], i: 'joint', n: 'It has to click', d: r => `When you cut joints, lay in inlay and put a piece together, you have ${12 * r}% more room for error.` },
+  wturn: { b: 'wood', c: 1, r: 1, m: 3, p: ['wline', 'wflat'], i: 'swirl', n: 'Round and round', d: r => `At the lathe and when you hollow something out, you have ${12 * r}% more room for error.` },
+  wsawn: { b: 'wood', c: 1, r: 2, m: 2, p: ['wflat', 'wyield'], i: 'spark', n: 'Straight from the log', d: r => `Boards that you saw are judged ${3 * r} points better.` },
+  wroom: { b: 'wood', c: 1, r: 3, m: 2, p: ['wyield'], i: 'shop', n: 'Where do I put it all?', d: r => `Room for ${6 * r} more pieces on the shelves in the joinery, and for ${2 * r} more pieces of furniture in the shed.` },
+  wcarve: { b: 'wood', c: 2, r: 1, m: 3, p: ['wjoin', 'wturn'], i: 'hand', n: 'A wider gouge', d: r => `When you carve, every cut is ${8 * r}% wider.` },
+  wseason: { b: 'wood', c: 2, r: 2, m: 2, p: ['wsawn'], i: 'wind', n: 'Air between the boards', d: r => `Boards dry a night sooner, if your rack doesn\u2019t see to that already, and boards that are still damp spoil a piece ${40 * r}% less.` },
+  worder: { b: 'wood', c: 2, r: 3, m: 2, p: ['wroom'], i: 'scroll', n: 'Word gets round', d: r => `Room for ${r > 1 ? 'two more orders' : 'one more order'} on the slate in the joinery, and people come into the front room ${10 * r}% sooner.` },
+  wfin: { b: 'wood', c: 3, r: 0, m: 3, p: ['wcarve'], i: 'oil', n: 'A soft cloth', d: r => `When you rub in the oil, the cloth covers ${10 * r}% more.` },
+  whumble: { b: 'wood', c: 3, r: 1, m: 2, p: ['wcarve', 'wseason'], i: 'heart', n: 'Honest wood', d: r => `Whatever you make of pine, birch, willow, alder, ash or oak is worth ${6 * r}% more.` },
+  wpay: { b: 'wood', c: 3, r: 3, m: 3, p: ['worder'], i: 'coins', n: 'Made to measure', d: r => `Orders from the slate pay ${6 * r}% more.` },
+  wfurn: { b: 'wood', c: 4, r: 1, k: 2, or: 'wfigure', p: ['wfin', 'whumble'], i: 'chair', n: 'It will outlive us', d: () => 'Furniture that you make is worth 8% more.' },
+  wfigure: { b: 'wood', c: 4, r: 2, k: 2, or: 'wfurn', p: ['wfin', 'whumble'], i: 'eye', n: 'It looked at me', d: () => 'Everything that you carve is worth 7% more.' },
+  wthrift: { b: 'wood', c: 4, r: 3, k: 2, p: ['wpay', 'whumble'], i: 'layers', n: 'Lay it out first', d: () => 'Everything that takes four boards or more takes one board less.' },
+  wcap: { b: 'wood', c: 5, r: 2, k: 3, cap: 1, p: ['wfurn', 'wfigure', 'wthrift'], i: 'star', n: 'The smell of fresh wood', d: () => 'On a day on which you finish something made of wood that is judged 90 or better, people pay 10% more for everything wooden that you sell yourself.' },
+  both30: { b: 'bench', with: 'wood', k: 2, i: 'gem', n: 'Stones in the grain', hid: noWood, d: () => 'Wooden pieces with stones in them are worth 5% more.' },
+  both31: { b: 'tick', with: 'wood', k: 2, i: 'watch', n: 'Everything from one hand', hid: noWood, d: () => 'Clocks in a case that you made yourself are worth 5% more.' },
+  both32: { b: 'sell', with: 'wood', k: 2, i: 'chair', n: 'Sit down, try it', hid: noWood, d: () => 'Anselm sells a quarter more from your front room while you are away.' },
+  both33: { b: 'wild', with: 'wood', k: 2, i: 'tree', n: 'You know what is in it', d: () => 'Every second log that you saw gives you one board more.' },
+  both34: { b: 'green', with: 'wild', k: 2, i: 'fork', n: 'A bag of leaf mould', hid: noForest, d: () => 'For a day after you have been in the forest, everything in your garden grows 15% faster.' },
+  both35: { b: 'beast', with: 'wild', k: 2, i: 'sword', n: 'Fur, thorns or stone', hid: noForest, d: () => 'You hit a tenth harder in the forest.' },
+  both36: { b: 'ench', with: 'wild', k: 2, i: 'sigil', n: 'Still fresh', hid: noForest, d: () => 'One time in three, a wild plant is not used up when you enchant something with it.' },
   both11: { b: 'ench', with: 'mine', k: 2, i: 'pick', n: 'It remembers the rock', d: () => 'A piece set only with stones that you dug up yourself can bear 12% more.' },
 };
 for (const id in SKILL) { const s = SKILL[id]; s.id = id; s.m ||= 1; s.k ||= 1; s.p ||= []; }
@@ -374,9 +426,13 @@ export function catchUp(old) { const t = S.stat, f = Object.values(S.folk || {})
 // it: the piece. o: {bar: its bar, n: how many of this pattern you have made, first: the first one today}. Returns [[why, share], ...]
 export function pieceGains(it, o = {}) {
   const D = DESIGNS[it.design], L = [], add = (id, k) => { if (k > 0) L.push([SKILL[id].n, k]); }, g = it.gems || [], f = it.comp, big = Math.max(...Object.values(f)), sum = Object.values(f).reduce((a, b) => a + b, 0) || 1;
+  if (D.wood) { // wood has its own branch, and the metal on it is only hinges
+    const w = (id, k) => SKILL[id] && add(id, k * sk(id)); if (D.kind === 'Furniture') w('wfurn', .08); if (D.kind === 'Carving' || D.steps.includes('carve')) w('wfigure', .07); if (['pine', 'birch', 'ash', 'oak', 'willow', 'alder'].includes(it.wd)) w('whumble', .06); if (g.length) { w('both30', .05); add('fiddly', g.length > 2 ? .02 * sk('fiddly') : 0); add('match', g.length > 1 && g.every(q => q.gem === g[0].gem && q.cut === g[0].cut) ? .02 * sk('match') : 0); } else add('plain', .02 * sk('plain')); if (S.rel?.ring) L.push(['The first ring', .02]);
+    if (o.first) add('slow', .12 * sk('slow')); if ((o.n || 0) >= 5) add('line', .04 * sk('line')); if (o.harmony >= .845) add('both3', .04 * sk('both3')); if (it.q >= .905) add('master', .1 * sk('master')); return L;
+  }
   if (it.pat && !it.skip?.includes('engrave')) add('lines', .02 * sk('lines')); if (g.length > 2) add('fiddly', .02 * sk('fiddly')); if (!g.length) add('plain', .04 * sk('plain')); if (g.length > 1 && g.every(q => q.gem === g[0].gem && q.cut === g[0].cut)) add('match', .02 * sk('match'));
   if (D.arms) { if ((f.fe || 0) + (f.cu || 0) + (f.sn || 0) >= .5 * sum) add('watch', .1 * sk('watch')); if ((f.bs || 0) + (f.ri || 0) + (f.dk || 0) + (f.he || 0) >= .5 * sum) add('court2', .08 * sk('court2')); if (g.length) add('both15', .05 * sk('both15')); if (it.tw) add('twice', .1 * sk('twice')); }
-  if (D.clk) { if (D.kind === 'Clock' || D.kind === 'Watch') add('kfine', .1 * sk('kfine')); else add('kstar', .14 * sk('kstar')); if (g.length) add('both24', .05 * sk('both24')); }
+  if (D.clk) { if (D.kind === 'Clock' || D.kind === 'Watch') add('kfine', .1 * sk('kfine')); else add('kstar', .14 * sk('kstar')); if (g.length) add('both24', .05 * sk('both24')); if (it.cs) add('both31', .05 * sk('both31')); }
   if (['Crown', 'Tiara', 'Regalia'].includes(D.kind)) add('show', .03 * sk('show')); if (it.inl) add('glitter', .02 * sk('glitter')); if (S.rel?.ring) L.push(['The first ring', .02]); if (['ms', 'eg', 'dk', 'co', 'mg', 'bs', 'ri', 'he'].reduce((a, m) => a + (f[m] || 0), 0) / sum >= .5) add('deepm', .03 * sk('deepm')); if (((f.ag || 0) + (f.cu || 0)) / sum >= .5) add('humble', .04 * sk('humble')); if (big / sum >= .9) add('purist', .06 * sk('purist')); else add('mixer', .06 * sk('mixer'));
   if (o.first) add('slow', .12 * sk('slow')); if ((o.n || 0) >= 5) add('line', .04 * sk('line')); if (o.bar?.star) add('star', .15); if ((o.bar?.q || 0) >= .895) add('both4', .04 * sk('both4')); if (o.harmony >= .845) add('both3', .04 * sk('both3')); if (it.q >= .905) add('master', .1 * sk('master')); return L;
 }
