@@ -15,7 +15,7 @@ const LIES = { nursery: 'At the top of the house', gloves: 'Tinker\u2019s Lane',
 // at: a room, { level, floor }, { hall, n, f }, or nothing, and then it depends on the mode
 function where(mode, at) {
   const h = S.hour % 24;
-  if (at?.hall) return ['hall' + at.hall, at.n, `Floor ${at.f}`, at.hall === 'grey' ? 'grey' : 'hall'];
+  if (at?.hall) return ['hall' + at.hall, at.n, at.hall === 'other' ? [, 'The market', 'Lantern Street', 'Guild Row', 'The chapel', 'The harbour'][at.f] : `Floor ${at.f}`, at.hall === 'grey' || at.hall === 'other' ? at.hall : 'hall'];
   if (at?.level !== undefined) { const L = LEVELS[at.level]; return ['mine' + at.level, at.floor ? at.floor : L.name, at.floor ? L.name : L.sub, L.under ? 'under' : 'mine']; }
   if (ROOMS[at]?.manor) return [at + (S.mn?.done?.[at] ? '2' : ''), ROOMS[at].n, at === 'mhall' ? 'Hollin End' : 'Hollin House', 'manor']; if (ROOMS[at]) return [at === 'round' && !S.mg?.fix?.lab || at === 'round2' && !S.mg?.up ? 'round0' : at === 'golems' && !S.go?.L?.length ? S.go?.hall ? 'golems1' : 'golems0' : at, ROOMS[at].n, LIES[at] || '', at];
   if (at?.wood !== undefined) { const R = REG[at.wood]; return ['wood' + at.wood, R.n, `Day ${S.day}, ${part(h)}`, 'wood']; }
@@ -73,6 +73,12 @@ const HINT = {
     'Look for the flames that still have their colour. They give you mana.',
     'Memory of water shows you what the water in the bowls has seen.',
     'Wherever you give the colours back, it stays bright for a while.',
+  ],
+  other: [
+    'Wait for the flash of light before something strikes, and hit it then.',
+    'Go where the singing gets louder. Somebody there will open the next gate for you.',
+    'If you’re carried out, you can start again at the last part of the town that you reached.',
+    'One of the creatures has a key, and it fits a locked gate in the same part of the town.',
   ],
   nursery: ['Memory of water works on anything that has water in it.'],
   wood: [

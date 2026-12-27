@@ -25,6 +25,7 @@ const flesh = (kind, wet = 1) => {
 };
 const depthM = () => MATS.armDepth ||= (() => { const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + TENT).replace('#include <begin_vertex>', 'vec3 transformed=position,nq=vec3(0.,1.,0.);tent(transformed,nq);'); }; m.customProgramCacheKey = () => 'armdepth'; return m; })();
 const M = { get arm() { return MATS.fleshA ||= flesh(1); }, get skin() { return MATS.fleshS ||= flesh(0); }, get tooth() { return MATS.tooth9 ||= new THREE.MeshStandardMaterial({ color: new THREE.Color(.36, .34, .30), roughness: .32, metalness: 0, vertexColors: true, envMapIntensity: .8 }); } };
+export const hide = (kind, col) => { mats9(); const m = flesh(kind); m.color.setRGB(...col); return m; }; // the same skin in another colour (tidekit.js)
 export function mats9() { glassMats(); void M.arm; void M.skin; void M.tooth; MATS.nmeat ||= flesh(2); }
 
 // colours: the back of it, its belly, raw flesh, the inside of a throat, old bone
@@ -115,7 +116,7 @@ export class Maw {
 }
 
 // ---------- a neck with a round mouth at the end ----------
-const bz = (P, s, o) => { const q = 1 - s; for (let j = 0; j < 3; j++) o[j] = q * q * q * P[0][j] + 3 * q * q * s * P[1][j] + 3 * q * s * s * P[2][j] + s * s * s * P[3][j]; return o; };
+export const bz = (P, s, o) => { const q = 1 - s; for (let j = 0; j < 3; j++) o[j] = q * q * q * P[0][j] + 3 * q * q * s * P[1][j] + 3 * q * s * s * P[2][j] + s * s * s * P[3][j]; return o; };
 export class Worm {
   constructor(par, o) {
     const lo = light(), nu = this.nu = Math.round((o.nu || 22) * (lo ? .64 : 1)), nv = this.nv = Math.round((o.nv || 40) * (lo ? .55 : 1)), k = this.sk = new Skin(nu, nv, par), sd = o.sd || 3, cl = { ...C, ...o.c }; this.o = o; this.R = prof(o.R); this.lump = new Float32Array((nu + 1) * (nv + 1)); this.P = null;
@@ -141,7 +142,7 @@ export function bait(par, k = 1) { const g = new THREE.Group(), a = new THREE.Me
 
 // ---------- what they have in common ----------
 const T3 = [0, 0, 0], vq = V3(), mix4 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
-class Thing {
+export class Thing {
   constructor(s, o = {}) { mats9(); this.kind = 'horror'; this.th = 'lodge'; this.g = new THREE.Group(); this.B = new THREE.Group(); this.g.add(this.B); this.g.scale.setScalar(s); this.s = s; this.last = null; this.sp = 1; this.gp = [0, 1.1, .55]; const gl = this.gl = new THREE.Sprite(star()); gl.scale.setScalar(0); this.g.add(gl); }
   // the key it has swallowed, on a string of something
   hang(k) { this.key = k; k.scale.setScalar(1.5 / this.s); this.kL = new Limbs('lure', 1, this.g); this.g.add(k); }

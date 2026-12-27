@@ -13,7 +13,7 @@ import { StarFrame, SparkWheel, Stones } from './craft_lab4.js';
 import { ROUND2, PLACE2 } from './roundhouse2.js';
 import * as Up from './upstairs.js'; import { sk } from './skills.js';
 import * as Circle from './circle2.js'; import * as Hollow from './hollow.js'; import * as Crack from './crack.js'; import * as Abroad from './abroad.js'; import * as Third from './circle3.js'; import * as Way from './road.js';
-import * as Grey from './grey.js'; import { PAIRS, found } from './pairs.js'; import { FIELD } from './spells.js'; import * as Moon from './moonhouse.js'; import * as Golem from './golemui.js'; import * as Xe from './xench.js'; import { ORDER4, isX } from './spells.js';
+import * as Grey from './grey.js'; import * as Ward from './warden.js'; import { PAIRS, found } from './pairs.js'; import { FIELD } from './spells.js'; import * as Moon from './moonhouse.js'; import * as Golem from './golemui.js'; import * as Xe from './xench.js'; import { ORDER4, isX } from './spells.js';
 import * as Yard from './yard.js';
 import * as Cast from './cast.js';
 import { ROUND, PLACE, spotAt, RI } from './roundhouse.js';
@@ -60,7 +60,7 @@ const price = (n, t, L, c, b, fn) => sheet(n, '', () => [...L.map(p => el('p', '
 // ---------- using things in the room ----------
 let A = []; // what is moving: functions that return true when they have finished
 export function use(id, w) {
-  if (Crack.use(id) || Abroad.use(id) || Way.use(id) || Grey.use(id, w) || Circle.use(id, w) || Third.use(id) || Up.use(id, w) || Golem.use(id, w)) return true; if (w !== 'round' || !id.startsWith('mg:')) return false; const k = id.slice(3), I = G.cur;
+  if (Crack.use(id) || Abroad.use(id) || Way.use(id) || Ward.use(id) || Grey.use(id, w) || Circle.use(id, w) || Third.use(id) || Up.use(id, w) || Golem.use(id, w)) return true; if (w !== 'round' || !id.startsWith('mg:')) return false; const k = id.slice(3), I = G.cur;
   if (JOB[k]) { const J = JOB[k]; price(J.n, J.b, J.p, J.c, J.b, () => mend(k)); return true; }
   if (/^s\d$/.test(k)) { const i = +k[1], O = I.O['s' + i], N = I.N['a' + i], [a, r] = PLACE[['flame', 'light', 'sand', 'case', 'notes'][i]] || [152, 4.1], X = Math.cos(a * Math.PI / 180) * r, Z = Math.sin(a * Math.PI / 180) * r; (S.mg.off ||= {})[i] = 1; N.visible = true; sfx('flap'); sfx('swish'); let t = 0; for (let q = 0; q < 40; q++) I.dust.add(X + (Math.random() - .5) * 1.4, .8 + Math.random() * .8, Z + (Math.random() - .5) * .8, (Math.random() - .5) * .9, .3 + Math.random() * .5, (Math.random() - .5) * .9, { life: 2.4, size: .04, size1: .16, c: [.62, .56, .46], a: .16, drag: 1.4 }); A.push(dt => { t += dt; const e = clamp(t / .55); O.position.set(-X * .32 * e, 1.0 * e * e + .2 * e, -Z * .32 * e); O.scale.set(1, lerp(1, .55, e), 1); if (e < 1) return false; O.visible = false; O.position.set(0, 0, 0); O.scale.set(1, 1, 1); ROUND.sync(I); return true; }); toast(SH[i][0], '', 6000); changed('own'); if (!sheets()) toast('That was the last sheet. All three tables need new parts.', '', 7000); return true; }
   ({ well0: () => stage((ok, no) => new WellClear({ onDone: ok, onCancel: no }), () => { S.mg.fix.well = S.day; S.mg.well = 40; ROUND.sync(G.cur); advance('round', null, 'The well'); G.save(); }),
@@ -143,7 +143,7 @@ function first(k, I) {
   if (k === 'bolt') I.onBolt = () => { I.onBolt = null; sfx('boom', .8); setTimeout(() => sfx('glint'), 250); let t = 0; const F = I.fires0?.[0]; for (let i = 0; i < 70; i++) I.sparks.add(HEARTH.x + .2, .5 + Math.random() * .6, (Math.random() - .5) * .9, Math.random() * 2.4, 1 + Math.random() * 3, (Math.random() - .5) * 1.6, { life: 1.1, size: .016, c: [8, 3, .6], grav: 3 }); A.push(dt => { t += dt; if (F) { F.k = lerp(34, 7, clamp(t / 1.6)); for (const [i, m] of F.L.entries()) m.scale.multiplyScalar(1 + 2.2 * Math.max(0, 1 - t / 1.4) * (1 + .1 * i)); } if (t < 2.1) return false; end(); return true; }); };
 }
 
-export function morning(L) { if (gone('sb') && !S.mg?.key) { give(); L.push('Oona Merrit has pushed an envelope under the door. There is an old key in it, and a note: “For the round house. I’m glad that it’s you.”'); } Up.morning(L); Circle.morning(L); Crack.morning(L); Abroad.morning(L); Third.morning(L); if (S.mg?.key) Moon.morning(L); Golem.morning(L); if (S.mg?.key) S.mg.mana = S.mg.max; }
+export function morning(L) { if (gone('sb') && !S.mg?.key) { give(); L.push('Oona Merrit has pushed an envelope under the door. There is an old key in it, and a note: “For the round house. I’m glad that it’s you.”'); } Up.morning(L); Circle.morning(L); Crack.morning(L); Ward.morning(L); Abroad.morning(L); Third.morning(L); if (S.mg?.key) Moon.morning(L); Golem.morning(L); if (S.mg?.key) S.mg.mana = S.mg.max; }
 
 export function bind(g) {
   G = g; SB.end = give;

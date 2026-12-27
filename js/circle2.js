@@ -121,7 +121,7 @@ Object.assign(SIDE, {
     warm: { tobit: 24, oona: 8, osmund: 8, agathe: 8, aske: 8, dorcas: 8, gerda: 8, cyprian: 8 }, rep: { renown: 10 } },
 });
 export function rank2() { if (S.mg.rank < 2) S.mg.pt = (S.mg.pt || 0) + 2; S.mg.rank = 2; max(); S.mg.mana = S.mg.max; sfx('quest'); toast('You are a mage of the second circle now. You can hold fifteen more mana, your well can be dug deeper, and you get two skill points.', 'good', 10000); changed('own'); Up.hooks.rank?.(2); G.save(); }
-export function rank3() { if (S.mg.rank < 3) S.mg.pt = (S.mg.pt || 0) + 2; S.mg.rank = 3; max(); S.mg.mana = S.mg.max; sfx('quest'); toast('You are a mage of the third circle now. You can hold twenty more mana, your well can be dug to its full depth, and you get two skill points.', 'good', 10000); changed('own'); Up.hooks.rank?.(3); G.save(); }
+export function rank3() { if (S.mg.rank < 3) S.mg.pt = (S.mg.pt || 0) + 2; S.mg.rank = 3; max(); S.mg.mana = S.mg.max; sfx('quest'); toast('You are a mage of the third circle now. You can hold fifteen more mana, your well can be dug to its full depth, and you get two skill points.', 'good', 10000); changed('own'); Up.hooks.rank?.(3); G.save(); }
 const night = () => S.hour >= 21 || S.hour < 5, cross = () => { G.clock(.4); scene(o => new Crossing(o), () => advance('eve2', null, 'The lighthouse')); };
 
 export function morning(L) {
