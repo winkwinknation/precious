@@ -7,7 +7,8 @@ import * as E from './enchant.js'; const { ENCH, CHORD } = E;
 import { say, soft, slotOf, STAT, worn, alone, mixOf, METALW, GEMW } from './wear.js';
 import { bunchGeo, plotGeo, floraMat } from './flora.js';
 import { el, btn, thumb, toast, close, fmt, crowns } from './ui.js';
-import { sheet, pic, empty, h4, row, rows, buy, split, grid } from './panels.js';
+import * as Sw from './spellwork.js';
+import { sheet, note, pic, empty, h4, row, rows, buy, split, grid } from './panels.js';
 import { gain, sk } from './skills.js';
 import { sfx } from './audio.js';
 
@@ -28,7 +29,7 @@ export function plant(i) {
 }
 export function lookPlot(i) {
   const p = H.plot(i), P = PLANT[p.k]; if (!P) return; sheet(P.n, about(P), draw => { const left = (1 - p.g) * P.h / H.speed(p, i), bar = (n, v, t) => { const m = el('i'); m.style.width = Math.round(v * 100) + '%'; return el('div', 'gbar', el('span', '', n), el('div', 'meter', m), el('span', 'v', t)); };
-    return [el('div', 'gone', picPlant(p.k, p.g), el('div', '', el('p', 'note', P.d), bar('Grown', p.g, `${Math.round(p.g * 100)}%`), H.gd().pipe ? null : bar('Water', p.w || 0, p.w > .02 ? `for ${plur(Math.max(1, Math.round(p.w * 22)), 'hour', 'hours')}` : 'dry'), bar('Quality', H.qualityOf(p), H.qWord(H.qualityOf(p))), el('p', 'note', p.g >= 1 ? 'It is ready. It won\u2019t spoil if you leave it.' : `${left < 20 ? `Another ${plur(Math.max(1, Math.round(left)), 'hour', 'hours')}` : `Another ${plur(Math.round(left / 24 * 2) / 2, 'day', 'days')}`}, as it is now. Water makes it grow twice as fast, and makes it better.`))), el('div', 'acts', btn('Leave it be', () => close(), { pri: 1 }), btn('Dig it up', () => { H.dig(i); G.garden?.pop(i, 0x6a4a30); sfx('dig'); close(true); G.garden?.sync(true); }))]; }, { size: 'small' });
+    return [el('div', 'gone', picPlant(p.k, p.g), el('div', '', el('p', 'note', P.d), bar('Grown', p.g, `${Math.round(p.g * 100)}%`), H.gd().pipe ? null : bar('Water', p.w || 0, p.w > .02 ? `for ${plur(Math.max(1, Math.round(p.w * 22)), 'hour', 'hours')}` : 'dry'), bar('Quality', H.qualityOf(p), H.qWord(H.qualityOf(p))), el('p', 'note', p.g >= 1 ? 'It is ready. It won\u2019t spoil if you leave it.' : `${left < 20 ? `Another ${plur(Math.max(1, Math.round(left)), 'hour', 'hours')}` : `Another ${plur(Math.round(left / 24 * 2) / 2, 'day', 'days')}`}, as it is now. Water makes it grow twice as fast, and makes it better.`))), el('div', 'acts', btn('Leave it be', () => close(), { pri: 1 }), Sw.thumb(i, H, H.PER, L => { for (const j of L) G.garden?.pop(j, 0x7ac05a); G.garden?.sync(true); changed('garden'); draw(); }), btn('Dig it up', () => { H.dig(i); G.garden?.pop(i, 0x6a4a30); sfx('dig'); close(true); G.garden?.sync(true); }))]; }, { size: 'small' });
 }
 export function pick(i) {
   const o = H.reap(i); if (!o) return; const P = PLANT[o.k]; sfx('leaf'); setTimeout(() => sfx('set'), 160); G.garden?.pop(i, EL[P.e].c); G.garden?.sync(true); G.garden?.hang(); gain([0, 9, 20, 42][P.t]); toast(`${plur(o.n, 'sprig', 'sprigs')} of ${P.n.toLowerCase()}, ${H.qWord(o.q)}${o.seed ? `, and ${plur(o.seed, 'seed', 'seeds')}` : ''}.`, 'good', 3600);
@@ -70,6 +71,7 @@ export function sign(id, size = 54, lit = 1) { const s = sv('svg', { viewBox: '-
 export function smoothPath(L, n = 8) { const o = [], P = i => L[Math.max(0, Math.min(L.length - 1, i))]; for (let i = 0; i < L.length - 1; i++) for (let j = 0; j < n; j++) { const t = j / n, a = P(i - 1), b = P(i), c = P(i + 1), d = P(i + 2); o.push([0, 1].map(k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t))); } o.push(L[L.length - 1]); return o; }
 let ti = null, te = null, tr = '', tt = 'work', pa = null, pb = null;
 export function tableWin(tab) {
+  if (S.mg?.tab && G.mode === 'garden') return note('The stone', ['The round stone in the glasshouse is bare again. There’s a pale ring on it where the table used to stand, and somebody has put a flowerpot on it already.', 'The enchanting table is on the upper floor of the round house now.']);
   if (!S.own.table) return bare(); if (tab) tt = tab; if (ti && !S.items.includes(ti) && !S.pets?.includes(ti) && !Object.values(worn()).some(q => q?.it === ti)) ti = null; if (tr && !H.reags()[tr]) tr = '';
   sheet('The enchanting table', () => `${E.LEVELS[E.tableLv()].n[0].toUpperCase() + E.LEVELS[E.tableLv()].n.slice(1)}. You know ${E.known().length} of ${E.shown().length} enchantments`, draw => [tabs([['work', 'Enchant a piece'], ['try', 'Try two plants'], ['book', 'What you know']], tt, k => { tt = k; draw(); }), ...({ work, try: attempt, book: grimoire })[tt](draw)].flat(), { size: 'wide' });
 }

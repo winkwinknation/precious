@@ -1,6 +1,6 @@
 // The things that the clues of the Second Book hang on: a board with keys, a drying rack, a basket with rolls, a coil of rope, a hole in a wall, a loose floorboard.
 // Each of them is built around its own place (lookat.js puts it there), with the front along local z.
-import { THREE, PI, TAU, RNG, lerp, noise3 } from './core.js';
+import { THREE, V3, PI, TAU, RNG, lerp, noise3 } from './core.js';
 import { light } from './tex.js';
 import { grid, rbox } from './props.js';
 import * as Room from './room.js';
@@ -47,3 +47,18 @@ export function boards(b, st) {
   W2(b, 'oak', .34, .09, .22, 0, .045, 0, { c: [.115, .10, .095], r: .008 }); W2(b, 'oak', .36, .022, .24, 0, .100, 0, { c: [.15, .13, .12], r: .006 }); b.geo('hole', new THREE.CylinderGeometry(.030, .030, .003, 9), 0, .112, 0); b.geo('brass', new THREE.TorusGeometry(.034, .004, 6, 9), 0, .112, 0, { rx: PI / 2 }); for (const s of [-1, 1]) for (const q of [-1, 1]) W2(b, 'brass', .040, .024, .040, s * .162, .101, q * .102, { r: .004 });
 }
 void lerp; void waxStump;
+// Pip's kite, upside down: its copper tail has wound itself round a hook in the city wall. y = 0 is the ground, the wall is .2 behind
+export function kite(b) {
+  const red = [.62, .13, .10], cream = [.88, .80, .62], blue = [.16, .28, .46], tube = (m, P, r, c, n = 24) => b.geo(m, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p => V3(...p))), n, r, 7), 0, 0, 0, { c, uvs: [.3, .1] });
+  const L = .64, half = v => v < .37 ? .33 * v / .37 : .33 * (1 - v) / .63, wave = (X, v) => .05 * Math.cos(X * 4.6) * Math.sin(v * PI) + .006 * noise3(X * 14, v * 11, 2), T = (x, y, z) => { const a = .16; return [x * Math.cos(a) - (y - 2.74) * Math.sin(a), 2.74 + x * Math.sin(a) + (y - 2.74) * Math.cos(a), z]; };
+  const at = (u, v) => { const X = (u - .5) * 2 * half(v); return T(X, 2.74 - (1 - v) * (L + .24), -.09 + wave(X, v)); };
+  for (const [u0, u1, v0, v1, c] of [[0, .5, 0, .37, red], [.5, 1, 0, .37, cream], [0, .5, .37, 1, cream], [.5, 1, .37, 1, red]]) b.geo('soft', grid(10, 12, (u, v) => { const U = u0 + (u1 - u0) * u, W = v0 + (v1 - v0) * v; return [...at(U, W), U * .7, W, .86 + .14 * Math.sin(W * PI)]; }, { exact: 1, flip: 1 }), 0, 0, 0, { c, ds: 1 });
+  const lift = (p, k = .008) => [p[0], p[1], p[2] + k]; tube('beam', [0, .25, .5, .75, 1].map(v => lift(at(.5, v))), .0065, [.86, .66, .42]); tube('beam', [0, .25, .5, .75, 1].map(u => lift(at(u, .37), .012)), .006, [.86, .66, .42]);
+  for (const e of [[0, .37], [1, .37], [.5, 0], [.5, 1]]) b.geo('soft', new THREE.SphereGeometry(.014, 8, 6), ...lift(at(...e)), { c: blue });
+  // the hook, with the wire three times round it
+  b.geo('iron', rbox(.085, .085, .03, .008, 1), 0, 3.05, -.185, { uvs: [.2, .2] }); tube('iron', [[0, 3.05, -.2], [0, 3.05, -.08], [0, 3.045, 0], [0, 3.06, .045], [0, 3.10, .055]], .0115, [.9, .9, .9]);
+  const W = [T(0, 2.74, -.085)]; for (let i = 0; i <= 30; i++) { const a = i / 30 * TAU * 3 + PI, r = .019; W.push([Math.cos(a) * r, 3.05 + Math.sin(a) * r, -.075 + i / 30 * .05]); } W.push([.05, 2.99, -.03], [.13, 2.84, -.05], [.22, 2.60, -.08], [.235, 2.36, -.095], [.30, 2.14, -.09], [.285, 1.94, -.10]);
+  const C = new THREE.CatmullRomCurve3(W.map(p => V3(...p))), N = 9; for (let i = 0; i < N; i++) { const P = []; for (let k = 0; k <= 8; k++) P.push(C.getPoint((i + k / 8) / N).toArray()); tube('copper', P, .0062, i % 3 === 1 ? [.10, .08, .07] : [1, .82, .66], 40); }
+  for (const [t, c] of [[.80, red], [.89, cream], [.985, blue]]) { const p = C.getPoint(t); for (const s of [-1, 1]) b.geo('soft', grid(5, 4, (u, v) => [p.x + s * u * .062, p.y + (v - .5) * (.018 + u * .058) - u * .012, p.z + .012 + .012 * Math.sin(u * 3), u * .1, v * .1, .8 + .2 * u], { exact: 1, flip: s > 0 }), 0, 0, 0, { c, ds: 1 }); b.geo('soft', new THREE.SphereGeometry(.012, 7, 5), p.x, p.y, p.z + .012, { c }); }
+  const s = at(.5, .37); tube('soft', [lift(s, .02), [s[0] + .03, s[1] - .35, s[2] + .03], [s[0] - .02, s[1] - .72, s[2] - .02], [s[0] + .03, s[1] - 1.02, s[2] - .03]], .0032, [.92, .9, .84]);
+}

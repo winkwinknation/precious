@@ -216,7 +216,7 @@ Look.extra.push(w => {
 });
 
 // ---------- the round room ----------
-const night = () => S.hour >= 23 && S.hour < 28 || hr() >= 23 || hr() < 4, dusk = () => late(22, 5), meeting = () => night() && (at('chairs', 2) || on('evening') || at('answer', 1) || S.sb?.last === S.day);
+const night = () => S.hour >= 23 && S.hour < 28 || hr() >= 23 || hr() < 4, dusk = () => late(22, 5), meeting = () => night() && (at('chairs', 2) || on('evening') || at('eve1', 0) || at('answer', 1) || S.sb?.last === S.day);
 let I0 = null, FIN = null, dark = 0;
 CISTERN.meet = () => meeting(); CISTERN.lit = (c, i) => FIN?.on ? FIN.on[i] : S.sb?.done ? true : meeting() ? i % 5 !== 2 : i % 5 === 0;
 CISTERN.each = (I, dt) => { I0 = I; if (FIN) finTick(I, dt); else if (I.rig.job) I.rig.job(dt); };

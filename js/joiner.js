@@ -127,7 +127,7 @@ export function makeJob(j) {
 }
 
 // ---------- planning ----------
-const TAB = [['Woodware', 'Kitchen'], ['Tool', 'Tools'], ['Box', 'Boxes'], ['Carving', 'Carvings'], ['Furniture', 'Furniture'], ['Instrument', 'Instruments'], ['Case', 'Clock cases']]; let kt = '', sun = null, pk = 'Woodware'; const FAIR = ['oak', 'cherry', 'ash', 'birch', 'pine'];
+const TAB = [['Woodware', 'Kitchen'], ['Tool', 'Tools'], ['Box', 'Boxes'], ['Carving', 'Carvings'], ['Furniture', 'Furniture'], ['Instrument', 'Instruments'], ['Wand', 'Wands'], ['Case', 'Clock cases']]; let kt = '', sun = null, pk = 'Woodware'; const FAIR = ['oak', 'cherry', 'ash', 'birch', 'pine'];
 export const look = (d, o = {}) => P.pic.item({ design: d, comp: FITTING, wd: o.wd || (JOINS[d].rank > 2 ? 'walnut' : JOINS[d].rank > 0 ? 'cherry' : 'oak'), wi: two(d) ? o.wi || 'holly' : undefined, fin: o.fin || 'oil', gems: o.gems || [], q: .8, sc: { finish: .8 }, skip: [], done: 1 });
 export const FINC = { honey: 2400, red: 3800, dark: 5200, smoke: 9000 };
 export function plan(pre) {

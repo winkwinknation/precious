@@ -23,11 +23,12 @@ export const BRANCH = {
   wild: { n: 'The forest', s: 'The axe, the sledge, and what grows out there', c: '#4fae7c', i: 'tree' },
   wood: { n: 'Woodworking', s: 'Boards, joints, and a sharp chisel', c: '#c98b4d', i: 'saw' },
   ench: { n: 'Enchanting', s: 'Dust, smoke, and a steady note', c: '#e594e0', i: 'sigil' },
+  magic: { n: 'Magic', s: 'Spells, signs, and the work on the upper floor', c: '#8f8cf2', i: 'star' },
 };
 export const ORDER = Object.keys(BRANCH), GATE = [0, 3, 7, 12, 17, 22], LINK = 8; // points that a branch needs before each column opens, and what a shared skill needs from both sides
 const one = ['', 'One', 'Two', 'Three'];
 // A branch shows once you have begun with that kind of work, and stays for good once there are points in it.
-const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, arms: () => S.own.smithy, gear: () => S.own.engine, cellar: () => S.own.cellar, tick: () => S.own.clocks, wild: () => S.fo?.hi, wood: () => S.own.wood, crew: () => S.crew?.on };
+const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, arms: () => S.own.smithy, gear: () => S.own.engine, cellar: () => S.own.cellar, tick: () => S.own.clocks, wild: () => S.fo?.hi, wood: () => S.own.wood, crew: () => S.crew?.on, magic: () => S.mg?.ap?.bath };
 const noShed = () => !S.own.shed, noWood = () => !S.own.wood, noForest = () => !S.fo?.hi;
 const noClock = () => !S.own.clocks; // for skills that are of no use before you have a place at the clock workshop
 export const shown = () => ORDER.filter(b => !HAS[b] || HAS[b]() || spent(b) > 0);
@@ -36,6 +37,26 @@ export function opened() { const L = shown(), had = S.skd.br; if (!had) { S.skd.
 // b: branch. c, r: where it stands (column, row). m: how often it can be learned. k: points each time. p: any one of these comes first. d: what it does at rank r.
 // act: something you set off yourself. or: you can only have one of the two. cap: the end of the branch. with: shared with the next branch. hid: not shown as long as this is so.
 export const SKILL = {
+  // ---------- magic (what they do: spells.js, cast.js, cast2.js, magic.js, upstairs.js) ----------
+  mbreath: { b: 'magic', c: 0, r: 0, m: 3, i: 'wind', n: 'Deeper breath', d: r => `You can hold ${12 * r} more mana.` },
+  msteady: { b: 'magic', c: 0, r: 1, m: 3, i: 'hand', n: 'Steady hand', d: r => `You have ${12 * r}% more room for error at the bath, the still, the star frame, the wheel and the scales.` },
+  mnotes: { b: 'magic', c: 0, r: 2, m: 2, i: 'scroll', n: 'Good notes', d: r => `You can have ${3 + r} questions open at the same time instead of three.` },
+  mres: { b: 'magic', c: 1, r: 0, k: 1, p: ['mbreath'], i: 'sun', n: 'Something kept back', d: () => 'Twenty mana come back to you whenever you go into the mine, the halls or the forest.' },
+  mtry: { b: 'magic', c: 1, r: 1, m: 2, p: ['msteady', 'mnotes'], i: 'drop', n: 'Not a drop wasted', d: r => `Every experiment takes ${12 * r}% less mana out of the well.` },
+  mstone: { b: 'magic', c: 1, r: 2, m: 2, p: ['mnotes'], i: 'gem', n: 'Reader of stones', d: r => `Stones that you drop into the well give ${10 * r}% more mana.` },
+  mquick: { b: 'magic', c: 1, r: 3, k: 1, p: ['mnotes'], i: 'bolt', n: 'Quick fingers', d: () => 'After a spell, you can cast the next one a third sooner.' },
+  mfire: { b: 'magic', c: 2, r: 0, k: 1, or: ['mice', 'mlight'], p: ['mres', 'mtry'], i: 'flame', n: 'School of fire and storm', d: () => 'Spells of ember and storm take a quarter less mana.' },
+  mice: { b: 'magic', c: 2, r: 1, k: 1, or: ['mfire', 'mlight'], p: ['mres', 'mtry'], i: 'mix', n: 'School of ice and roots', d: () => 'Spells of tide and root take a quarter less mana.' },
+  mlight: { b: 'magic', c: 2, r: 2, k: 1, or: ['mfire', 'mice'], p: ['mtry', 'mstone'], i: 'moon', n: 'School of light and moon', d: () => 'Spells of dawn and moon take a quarter less mana.' },
+  mpurse: { b: 'magic', c: 2, r: 3, k: 1, p: ['mstone', 'mquick'], i: 'purse', n: 'Light purse', d: () => 'Spells for your work, for people and for the house take half as much mana.' },
+  mfifth: { b: 'magic', c: 3, r: 0, k: 2, p: ['mfire', 'mice', 'mlight'], i: 'layers', n: 'A fifth place', d: () => 'You can take five spells with you instead of four.' },
+  mnight: { b: 'magic', c: 3, r: 1, m: 2, p: ['mfire', 'mice', 'mlight', 'mpurse'], i: 'candle', n: 'Night work', d: r => `After eight in the evening, every experiment is judged ${3 * r} points better.` },
+  mclean: { b: 'magic', c: 3, r: 2, k: 1, p: ['mlight', 'mpurse'], i: 'pen', n: 'A clean stroke', d: () => 'Every sign that you write is judged five points better.' },
+  mbattle: { b: 'magic', c: 4, r: 0, k: 2, or: 'mschol', p: ['mfifth', 'mnight'], i: 'sword', n: 'Battle mage', d: () => 'For six seconds after you have hit something with your weapon, your spells do a quarter more harm.' },
+  mschol: { b: 'magic', c: 4, r: 1, k: 2, or: 'mbattle', p: ['mnight', 'mclean'], i: 'book', n: 'Scholar', d: () => 'New questions come up twice as fast, and a sign can be written again without any mana.' },
+  mbound: { b: 'magic', c: 4, r: 2, k: 1, p: ['mclean'], i: 'claw', n: 'Nothing is lost', d: () => 'Whatever you beat gives you twice as much mana.' },
+  msixth: { b: 'magic', c: 5, r: 0, k: 3, cap: 1, p: ['mbattle', 'mschol'], i: 'star', n: 'A sixth place', d: () => 'You can take one more spell with you.' },
+  mtwin: { b: 'magic', c: 4, r: 3, k: 2, p: ['mclean', 'mnight'], i: 'twins', n: 'Twice in one breath', d: () => 'The first spell that hurts somebody in each fight comes out twice.' },
   // ---------- mining ----------
   seam: { b: 'mine', c: 0, r: 0, m: 2, i: 'lens', n: 'Knows the rock', d: r => `Point at a seam of ore and you see what is in it${r > 1 ? ', from ten metres away' : ', when you are close enough to dig it'}.` },
   vein: { b: 'mine', c: 0, r: 1, m: 3, i: 'hill', n: 'Heavy seams', d: r => `Every lump of ore you dig is ${5 * r}% heavier.` },
@@ -415,16 +436,17 @@ const upTo = l => (l - 1) * (95 + 18 * l); // and from the start to level l
 export const levelOf = x => Math.max(1, Math.floor((-77 + Math.sqrt(77 * 77 + 72 * (95 + (x || 0)))) / 36 + 1e-9)); // upTo(l) <= x, solved for l
 export const level = () => levelOf(S.xp), into = () => { const l = level(); return { l, x: Math.round(S.xp - upTo(l)), n: need(l), f: (S.xp - upTo(l)) / need(l) }; };
 export const pointsAt = (l, rank = 0) => l - 1 + Math.floor(l / 5) + rank; // one for each level, one more for every fifth, and one for each rank in the Guild
-export const points = () => Math.max(0, pointsAt(level(), S.rank || 0) + (S.tw?.sp || 0) - spent()); // sp: earned in the rooms of the city (townlife.js)
+export const points = () => Math.max(0, pointsAt(level(), S.rank || 0) + (S.tw?.sp || 0) + (S.mg?.pt || 0) - spent()); // sp: earned in the rooms of the city (townlife.js)
 // Why something cannot be learned yet, in words, or '' if it can.
 export function lockOf(id) {
   const s = SKILL[id], r = sk(id); if (r >= s.m) return 'You know all of it'; if (s.hid?.()) return 'You have no use for this yet';
   if (s.with) { const L = [s.b, s.with].filter(b => spent(b) < LINK); if (L.length) return `Needs ${LINK} points in ${L.map(b => BRANCH[b].n).join(' and in ')}`; }
   else { const g = GATE[s.c]; if (spent(s.b) < g) return `Needs ${g} points in ${BRANCH[s.b].n}. You have ${spent(s.b)}`; if (s.p.length && !s.p.some(sk)) return `Needs ${s.p.filter(p => !SKILL[p].hid?.()).map(p => SKILL[p].n).join(' or ')} first`; }
-  if (s.or && sk(s.or)) return `You chose ${SKILL[s.or].n} instead`;
+  { const o = ors(s).find(sk); if (o) return `You chose ${SKILL[o].n} instead`; }
   return points() < s.k ? s.k > 1 ? `Costs ${s.k} points` : 'You have no points to spend' : '';
 }
-export const canLearn = id => !lockOf(id), open = id => { const s = SKILL[id]; return sk(id) < s.m && !s.hid?.() && !(s.or && sk(s.or)) && (s.with ? spent(s.b) >= LINK && spent(s.with) >= LINK : spent(s.b) >= GATE[s.c] && (!s.p.length || s.p.some(sk))); };
+export const ors = s => [].concat(s.or || []); // the other choices, one or two of them
+export const canLearn = id => !lockOf(id), open = id => { const s = SKILL[id]; return sk(id) < s.m && !s.hid?.() && !ors(s).some(sk) && (s.with ? spent(s.b) >= LINK && spent(s.with) >= LINK : spent(s.b) >= GATE[s.c] && (!s.p.length || s.p.some(sk))); };
 export function learn(id) { if (lockOf(id)) return false; S.sk[id] = sk(id) + 1; changed('skill'); return true; }
 export const respecCost = () => S.skd.free ? 0 : 60 * level(), respec = () => { if (!pay(respecCost())) return false; S.skd.free = 0; S.sk = {}; changed('skill'); return true; };
 

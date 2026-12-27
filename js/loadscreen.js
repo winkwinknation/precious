@@ -10,14 +10,14 @@ import { REG } from './regions.js';
 
 const wait = ms => new Promise(r => setTimeout(r, ms)), touch = () => input.touch;
 const part = h => h < 5 ? 'at night' : h < 11.5 ? 'in the morning' : h < 14 ? 'around noon' : h < 18 ? 'in the afternoon' : h < 21.5 ? 'in the evening' : 'at night', dark = h => h < 5.6 || h > 20.4;
-const LIES = { gloves: 'Tinker\u2019s Lane', archive: 'Guild Row', cistern: 'Market Square', round: 'On the Miners\u2019 Road', infirmary: 'At the harbour', teahouse: 'Market Square', lamproom: 'High above the harbour', assay: 'Market Square', guildhall: 'Guild Row', locked: 'Tinker\u2019s Lane', observ: 'Guild Row', commons: 'Market Square', chapel: 'St Orrin\u2019s Yard', tavern: 'On the quay', library: 'Down the lane from Market Square', museum: 'Guild Row', theatre: 'Guild Row', council: 'In the palace', smithy: 'Next door to your workshop', engine: 'Behind the smithy', cellar: 'Under the engine room', clocks: 'Guild Row', tower: 'High above Guild Row', joinery: 'Hollin End', sawshed: 'Behind the joinery' };
+const LIES = { gloves: 'Tinker\u2019s Lane', archive: 'Guild Row', cistern: 'Market Square', round: 'On the Miners\u2019 Road', round2: 'On the Miners\u2019 Road', infirmary: 'At the harbour', teahouse: 'Market Square', lamproom: 'High above the harbour', assay: 'Market Square', guildhall: 'Guild Row', locked: 'Tinker\u2019s Lane', observ: 'Guild Row', commons: 'Market Square', chapel: 'St Orrin\u2019s Yard', tavern: 'On the quay', library: 'Down the lane from Market Square', museum: 'Guild Row', theatre: 'Guild Row', council: 'In the palace', smithy: 'Next door to your workshop', engine: 'Behind the smithy', cellar: 'Under the engine room', clocks: 'Guild Row', tower: 'High above Guild Row', joinery: 'Hollin End', sawshed: 'Behind the joinery' };
 
 // at: a room, { level, floor }, { hall, n, f }, or nothing, and then it depends on the mode
 function where(mode, at) {
   const h = S.hour % 24;
   if (at?.hall) return ['hall' + at.hall, at.n, `Floor ${at.f}`, 'hall'];
   if (at?.level !== undefined) { const L = LEVELS[at.level]; return ['mine' + at.level, at.floor ? at.floor : L.name, at.floor ? L.name : L.sub, L.under ? 'under' : 'mine']; }
-  if (ROOMS[at]?.manor) return [at + (S.mn?.done?.[at] ? '2' : ''), ROOMS[at].n, at === 'mhall' ? 'Hollin End' : 'Hollin House', 'manor']; if (ROOMS[at]) return [at === 'round' && !S.mg?.fix?.lab ? 'round0' : at, ROOMS[at].n, LIES[at] || '', at];
+  if (ROOMS[at]?.manor) return [at + (S.mn?.done?.[at] ? '2' : ''), ROOMS[at].n, at === 'mhall' ? 'Hollin End' : 'Hollin House', 'manor']; if (ROOMS[at]) return [at === 'round' && !S.mg?.fix?.lab || at === 'round2' && !S.mg?.up ? 'round0' : at, ROOMS[at].n, LIES[at] || '', at];
   if (at?.wood !== undefined) { const R = REG[at.wood]; return ['wood' + at.wood, R.n, `Day ${S.day}, ${part(h)}`, 'wood']; }
   if (mode === 'hollin') return [S?.mn?.done?.out ? 'hollin2' : 'hollin', 'Hollin End', 'Outside the city wall', 'hollin'];
   if (mode === 'garden' || at === 'garden') return ['garden', 'Your garden', 'Behind the workshop', 'garden'];

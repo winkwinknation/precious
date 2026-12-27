@@ -10,6 +10,8 @@ import { poolMat } from './roundhouse.js';
 
 export const std = (c, r = .6, m = 0, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...o });
 export const leave = (o, more = []) => ui.buttons([...more, { label: 'Leave it for now', key: 'Esc', code: 'Escape', fn: () => { sfx('click'); o.onCancel(); } }]);
+// clear glass: you look straight through it, and it only shows at its edges and where it catches the light
+export const clear = (c = 0x8fb0ba, a = .06, edge = .5) => { const m = new THREE.MeshPhysicalMaterial({ color: c, roughness: .05, metalness: 0, transparent: true, opacity: a, envMapIntensity: 2.2, depthWrite: false }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `diffuseColor.a = mix( diffuseColor.a, ${edge.toFixed(3)}, pow( 1.0 - abs( dot( normalize( normal ), normalize( vViewPosition ) ) ), 3.0 ) );\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'clear' + edge; return m; };
 export const glassy = (c = 0xcfe6ee, a = .28) => new THREE.MeshPhysicalMaterial({ color: c, roughness: .06, metalness: 0, transparent: true, opacity: a, envMapIntensity: 1.8, side: THREE.DoubleSide, depthWrite: false });
 
 // A round layer that can be wiped away: dirt, mud or tarnish. p: position on it from -1 to 1

@@ -1,6 +1,6 @@
 // The skill tree as you see it: a wheel with all the branches, and a close look at one of them at a time. The rules are in skills.js.
 import { S } from './state.js';
-import { BRANCH, shown, GATE, LINK, SKILL, inBranch, seenIn, bridges, far, sk, spent, points, into, lockOf, open, learn, respec, respecCost } from './skills.js';
+import { BRANCH, shown, GATE, LINK, SKILL, inBranch, seenIn, bridges, far, sk, spent, points, into, lockOf, open, ors, learn, respec, respecCost } from './skills.js';
 import { el, btn, panel, close, crowns, fmt, toast } from './ui.js';
 import { sfx } from './audio.js';
 
@@ -34,7 +34,7 @@ function stone(s) {
   if (n !== m) inn.forEach((p, i) => { const o = out[(i * n / m + (k === 'cap' ? 0 : 1)) % n]; g.append(sv('line', { x1: p[0], y1: p[1], x2: o[0], y2: o[1], class: 'ed' })); });
   g.append(sv('polygon', { points: pts(inn), class: 'tbl' }), sv('polygon', { points: pts(out), class: 'rim' })); const i = icon(s.i, 26); i.setAttribute('x', -13); i.setAttribute('y', -13); g.append(i); return g;
 }
-const state = s => { const r = sk(s.id); return r >= s.m ? 'full' : s.or && sk(s.or) ? 'shut' : !open(s.id) ? r ? 'some' : 'lock' : points() >= s.k ? r ? 'some can' : 'can' : r ? 'some' : 'near'; };
+const state = s => { const r = sk(s.id); return r >= s.m ? 'full' : ors(s).some(sk) ? 'shut' : !open(s.id) ? r ? 'some' : 'lock' : points() >= s.k ? r ? 'some can' : 'can' : r ? 'some' : 'near'; };
 
 // ---------- the window ----------
 let view = null, pick = null, fresh = null; // which branch is open, and which skill is chosen in it
@@ -73,12 +73,12 @@ function near(draw) {
   const five = L.some(s => pos(s)[1] > 3), X = c => 8.5 + c * 16.6, Y = r => five ? 15 + r * 18.6 : 17 + r * 22.6, map = el('div', 'grid2' + (five ? ' five' : '')); map.style.setProperty('--c', B.c); const g = sv('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', class: 'wires' }); map.append(g); const n = spent(b);
   GATE.forEach((t, c) => { const h = el('span', 'opn' + (n >= t ? ' ok' : ''), t ? String(t) : ''); h.style.left = X(c) + '%'; if (t) { h.title = `This column opens when you have spent ${t} points in ${B.n}`; map.append(h); } });
   for (const s of L) for (const p of s.p) { if (!L.includes(SKILL[p])) continue; const [a, c] = pos(SKILL[p]), [d, e] = pos(s), x0 = X(a), y0 = Y(c), x1 = X(d), y1 = Y(e), m = (x0 + x1) / 2; g.append(sv('path', { d: a === d ? `M${x0} ${y0}L${x1} ${y1}` : `M${x0} ${y0}C${m} ${y0} ${m} ${y1} ${x1} ${y1}`, class: 'w' + (sk(p) && sk(s.id) ? ' on' : sk(p) ? ' half' : '') })); }
-  for (const s of L) if (s.or && s.id < s.or) { const [a, c] = pos(s), [, e] = pos(SKILL[s.or]), t = el('span', 'orl', 'or'); t.style.left = X(a) - 3.4 + '%'; t.style.top = (Y(c) + Y(e)) / 2 + '%'; map.append(t); }
+  for (const s of L) for (const oid of ors(s)) if (s.r < SKILL[oid].r && (!Array.isArray(s.or) || SKILL[oid].r - s.r === 1)) { const [a, c] = pos(s), [, e] = pos(SKILL[oid]), t = el('span', 'orl', 'or'); t.style.left = X(a) - 3.4 + '%'; t.style.top = (Y(c) + Y(e)) / 2 + '%'; map.append(t); }
   for (const s of L) {
     const [c, r] = pos(s), k = el('button', `sk ${kindOf(s)} ${state(s)}${s.id === pick ? ' sel' : ''}`), R = sk(s.id); k.style.left = X(c) + '%'; k.style.top = Y(r) + '%'; k.style.setProperty('--c', BRANCH[s.b].c); k.append(stone(s), el('span', 'pips', Array.from({ length: s.m }, (_, j) => el('i', j < R ? 'on' : '')))); k.setAttribute('aria-label', `${s.n}, ${R} of ${s.m}`); k.onclick = () => { sfx('click'); pick = s.id; draw(); };
     if (fresh === s.id) { fresh = null; k.classList.add('pop'); const f = el('span', 'burst', Array.from({ length: 14 }, (_, j) => { const e = el('i'); e.style.setProperty('--a', j / 14 * 360 + 'deg'); return e; })); k.append(f); } map.append(k);
   }
-  const s = SKILL[pick], r = sk(s.id), why = lockOf(s.id), tag = s.cap ? 'The end of the branch' : s.with ? `Shared by ${BRANCH[s.b].n} and ${BRANCH[s.with].n}` : s.or ? `A choice: this or ${SKILL[s.or].n}` : s.act ? 'A power' : '', cost = s.k > 1 ? `${s.k} points` : '1 point';
+  const s = SKILL[pick], r = sk(s.id), why = lockOf(s.id), tag = s.cap ? 'The end of the branch' : s.with ? `Shared by ${BRANCH[s.b].n} and ${BRANCH[s.with].n}` : s.or ? `A choice: this or ${ors(s).map(o => SKILL[o].n).join(' or ')}` : s.act ? 'A power' : '', cost = s.k > 1 ? `${s.k} points` : '1 point';
   const side = el('div', 'side', el('div', 'sh', el('div', 'pic', stone(s)), el('div', '', el('div', 'bigv', s.n), el('small', '', [tag, s.m > 1 ? `Learned ${r} of ${s.m}` : r ? 'Learned' : ''].filter(Boolean).join('. ')))), r ? el('p', 'nowt', el('b', '', s.m > 1 ? 'Now' : 'You have this'), s.d(r)) : null, r < s.m ? el('p', '', el('b', '', r ? 'Next' : s.m > 1 ? 'First' : 'What it does'), s.d(r + 1)) : null, !r && s.m > 1 ? el('p', 'dimt', el('b', '', 'In the end'), s.d(s.m)) : null, s.how ? el('p', 'dimt', el('b', '', 'Where'), s.how) : null,
     el('div', 'acts', r >= s.m ? el('p', 'okay', 'You know all of it.') : btn(`Learn it, ${cost}`, () => { if (!learn(s.id)) return; fresh = s.id; sfx(s.cap ? 'done' : 'gem'); if (s.k > 1) sfx('quest'); G.learned?.(s.id); G.save(); draw(); }, { pri: 1, key: 'E', code: 'KeyE', off: !!why }), why && r < s.m ? el('p', 'warn', why + '.') : null), seenIn(b).length < inBranch(b).length ? el('p', 'dimt', 'There are more skills in this branch. They show up once you have a place at the clock workshop.') : null);
   side.style.setProperty('--c', BRANCH[s.b].c); side.querySelector('.pic').className = `pic sk ${kindOf(s)} ${state(s)}`;
