@@ -37,6 +37,8 @@ export function strikeBlock(m, f, ch) {
   const i = wedgeAt(m, f, d); if (i < 0) { sfx(ch ? 'chisel' : 'pick', .4); m.kick = .2; return; } const w = f.wed[i]; w.at += ch ? 1 : 2; w.t = 0; low(w); m.kick = ch ? .15 : .35; sfx('wedge', tone(w.at)); const v = w.g.getWorldPosition(V3()); for (let k = 0; k < 7; k++) m.sparks.add(v.x, v.y + .2, v.z, rnd(3), R() * 2, rnd(3), { life: .35, size: .013, c: [8, 5, 2], grav: 9 });
   const A = f.wed.map(q => q.at), hi = Math.max(...A), lo = Math.min(...A); if (hi > f.top0 + SPAN) { open(m, f, 0); return; } if (hi === lo) { open(m, f, 1 + (hi === f.top0 ? 1 : 0)); return; } if (hi - lo <= 1) sfx('split', .7); for (let k = 0; k < 4; k++) m.dust.add(v.x + rnd(.3), v.y, v.z + rnd(.1), rnd(.4), .3, rnd(.4), { life: .7, size: .04, size1: .2, c: [.4, .36, .3], a: .2, drag: 2 });
 }
+// The clockwork pangolin (pets.js) drives the one that is furthest out, until all five are level. It never makes a mistake, and it never does better than well
+export function drive(m, f) { if (!f.set || f.done) return; const hi = Math.max(...f.wed.map(w => w.at)), w = f.wed.reduce((a, b) => b.at < a.at ? b : a); if (w.at < hi) { w.at++; w.t = 0; low(w); m.kick = Math.max(m.kick, .15); sfx('wedge', tone(w.at)); const v = w.g.getWorldPosition(V3()); for (let k = 0; k < 7; k++) m.sparks.add(v.x, v.y + .2, v.z, rnd(3), R() * 2, rnd(3), { life: .35, size: .013, c: [8, 5, 2], grav: 9 }); } if (f.wed.every(q => q.at === hi)) open(m, f, 1); }
 // how: 0 badly, 1 cleanly, 2 cleanly and without driving any of them deeper than it had to go
 function open(m, f, how) {
   const q = f.o.position, p = V3(q.x, q.y + .8, q.z), k = f.metal; f.done = 1; f.open = 1; f.t0 = m.t; f.how = how; sfx('slab'); sfx('rubble'); m.kick = 1; const u = (m.o.cartload || 60) * [.45, 1.15, 1.3][how], n = how ? 9 : 5; for (let i = 0; i < n; i++) m.nugget(k, u / n, V3(p.x + rnd(.9), p.y, p.z + rnd(.4)), V3(0, 1, 0));
@@ -49,7 +51,7 @@ export function tickBlock(m, f, dt) {
 }
 
 // ---------- blasting powder ----------
-export const FUSE = 5; const rad = m => [1.5, 1.7, 1.95, 2.25][m.o.tools.drill || 0], harm = m => [.24, .17, .11, .05][m.o.tools.drill || 0];
+export const FUSE = 5; const rad = m => [1.5, 1.7, 1.95, 2.25][m.o.tools.drill || 0] * (1 + (m.pw?.fire || 0)), harm = m => [.24, .17, .11, .05][m.o.tools.drill || 0];
 export function lay(m) { // drill a hole where you are looking and pack it
   if (m.hall || m.boring) return false; const h = m.ray(2.5); if (!h.hit) { toast('Stand right in front of the rock that you want to blast.', '', 3600); return false; } if (Hold.isFirm(m, h.p.x, h.p.y, h.p.z, .5)) { toast('Not here. Too much rests on this bit of rock.', '', 3600); return false; } if (!m.o.kit?.use('powder')) return false;
   const n = V3(); m.grad(h.p.x, h.p.y, h.p.z, n); n.normalize().negate(); m.boring = { p: h.p.clone(), n, t: 0, T: 1.3 / (1 + .35 * (m.o.tools.drill || 0)), from: m.w.pos.clone() }; sfx('drill', m.boring.T); return true;
@@ -109,4 +111,4 @@ export function tick(m, dt) {
 // The glow inside, once there is a way in (finds.js has a lamp for it)
 export function glow(m, L) { const P = m.pkt; if (!P?.open || m.w.pos.distanceTo(P.c) > 9) return false; const T = GEMS[P.gem].tint; L.position.copy(P.c); L.position.y += .2; L.color.setRGB(.55 + T[0] * .45, .55 + T[1] * .45, .55 + T[2] * .45); L.intensity = 1.1; P.lit = 1; return true; }
 // Oil and food out of the kit bag (kit.js): how much brighter the lamp is, and how much quicker you dig
-export const bright = m => m.t < (m.oilT || 0) ? 1.5 : 1, quick = m => m.t < (m.fedT || 0) ? 1.2 : 1;
+export const bright = m => m.t < (m.oilT || 0) ? 1.5 : 1, quick = m => (m.t < (m.fedT || 0) ? 1.2 : 1) * (m.whet ? 1.1 : 1);

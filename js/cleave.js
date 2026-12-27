@@ -26,7 +26,7 @@ function place(m, p, n) {
 }
 function open(m, p, n) { shut(m); const c = m.cl, s = place(m, p, n); if (!s) return false; const me = crack(m, s.p, s.n, c.n / NEED); if (!me) return false; m.scene.add(me); c.spot = { ...s, me, t: 0 }; m.o.onCrack?.(); sfx('split', .7 + .2 * c.n); for (let i = 0; i < 5; i++) m.dust.add(s.p.x, s.p.y, s.p.z, s.n.x * .5 + (Math.random() - .5) * .4, s.n.y * .5, s.n.z * .5 + (Math.random() - .5) * .4, { life: .6, size: .03, size1: .16, c: [.6, .55, .48], a: .2, drag: 2.5 }); return true; }
 // How close a blow at p came to the crack, 0 to 1. 1: on it
-const wide = m => .17 * (input.touch ? 1.35 : 1) * (1 + .25 * m.K('weak'));
+const wide = m => .17 * (input.touch ? 1.35 : 1) * (1 + .25 * m.K('weak')) * (1 + (m.pw?.crack || 0));
 export const close = (m, p) => { const s = m.cl?.spot; return s ? clamp(1 - (s.p.distanceTo(p) - wide(m)) / .5) : 0; };
 // A blow of the pick at h.p. true: the slab came down, and there is nothing left to dig there
 export function blow(m, h) {
@@ -35,7 +35,7 @@ export function blow(m, h) {
   if (c.n < NEED) { c.go = 1; return false; } slab(m, s); return true;
 }
 // After an ordinary blow: the next crack opens, or perhaps the first
-export function after(m, p, n) { const c = m.cl ||= { n: 0, cool: 0 }; if (c.go) { if (open(m, p, n)) c.go = 0; else if (++c.go > 4) { c.go = 0; c.n = 0; } return; } if (c.spot) { const f = face(m, c.spot.p, c.spot.n, .08); if (!f) { shut(m); c.n = 0; } return; } if (m.t < c.cool || Math.random() > .42 * (1 + .3 * m.K('weak'))) return; c.n = 0; open(m, p, n); }
+export function after(m, p, n) { const c = m.cl ||= { n: 0, cool: 0 }; if (c.go) { if (open(m, p, n)) c.go = 0; else if (++c.go > 4) { c.go = 0; c.n = 0; } return; } if (c.spot) { const f = face(m, c.spot.p, c.spot.n, .08); if (!f) { shut(m); c.n = 0; } return; } if (m.t < c.cool || Math.random() > .42 * (1 + .3 * m.K('weak') + (m.pw?.crack || 0))) return; c.n = 0; open(m, p, n); }
 function slab(m, s) {
   const c = m.cl, n = s.n, WIDE = size(m), p = s.p.clone().addScaledVector(n, -WIDE / FLAT * .35); shut(m); c.n = 0; c.cool = m.t + 2; const { got } = m.carve(p, WIDE, s.p, { n, k: FLAT }); sfx('rubble'); sfx('slab'); m.kick = 1; (m.slabs = (m.slabs || 0) + 1); const [u, v] = across(n);
   for (let i = 0; i < 16; i++) { const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * WIDE * .8, q = s.p.clone().addScaledVector(u, Math.cos(a) * r).addScaledVector(v, Math.sin(a) * r).addScaledVector(n, .06); m.rock(q, n); const k = m.rkL[m.rkL.length - 1]; k.s = 1 + Math.random() * 2.2; k.v.multiplyScalar(.45); k.w *= .4; }

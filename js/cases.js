@@ -1,5 +1,6 @@
 // The cases: seven mysteries, the casebook with everything you have found out, and the two people behind the new doors.
 // A case is a favour like any other (errands.js); the notes come from `clue` and end up in S.case. The rooms are in rooms7.js, the level in lodge.js.
+import * as Field from './fieldbook.js';
 import { S, changed, earn, lvOf } from './state.js';
 import { THREE } from './core.js';
 import { SIDE, note as clue, start, look as lookAt } from './errands.js';
@@ -226,7 +227,7 @@ TALK2.elias = () => {
 TALK2.cyprian = () => {
   const back = TALK2.cyprian, was = met('cyprian'), P = ['Good evening, good evening! Mind the rail, I’ve just set it. Have you eaten? I believe that I haven’t.', 'You’ve come at the right moment. No, wait, in eleven minutes it will be the right moment. Sit down.', 'Is it Tuesday? I always think that it’s Tuesday. It’s because nothing up there cares.', 'Clear sky! Not a single cloud! I could hug somebody. I won’t, don’t worry.'];
   say('cyprian', was ? P[S.day % 4] : 'A visitor! Come in, and please close the door quickly, because of the light. Cyprian Vale. I look at the stars, and the city pays me for it. I still think that somebody will notice one day.', [
-    topic('cyprian', 'Ask what he does up here', 'I write down where everything is. The moon, the planets, some two hundred stars. And the next night I do it again, and see what has moved. The ships need it, so that they don’t end up in the wrong country. And I need it, too, to be honest.', back),
+    ...Field.talk('cyprian', back), topic('cyprian', 'Ask what he does up here', 'I write down where everything is. The moon, the planets, some two hundred stars. And the next night I do it again, and see what has moved. The ships need it, so that they don’t end up in the wrong country. And I need it, too, to be honest.', back),
     topic('cyprian', 'Ask when he sleeps', 'From six until noon, usually. I’ve only seen the market twice. It’s terribly loud! How do you all put up with it?', back),
     topic('cyprian', 'Ask about the comet', 'It comes every seventy-six years, and this is the year! The last person who saw it from this chair was my grandmother, and she held me up to the lens. I was two. I don’t remember the comet at all, but I remember that she was shaking. I’ve waited for it all my life, and now I’m shaking, too.', back), bye()]);
 };

@@ -23,7 +23,7 @@ const KIND = {
   wood: { sh: [.42, .3, 2.4], hit: 'chop', end: 'snap', c: [.42, .28, .17] },
   stone: { hit: 'pick', end: 'rubble', c: null, s: [8, 4, 1] },
 };
-const name = (m, k, v = 1) => { try { sfx(k, v); } catch { /* a sound more or less */ } };
+const name = (m, k, v = 1) => { if (m.mute) return; try { sfx(k, v); } catch { /* a sound more or less */ } };
 
 // ---------- putting things in ----------
 // A point in the rock, looked for from p along a direction, or simply to where the rock gets thicker
@@ -60,8 +60,8 @@ export function blow(m, h, d, hard, ch) {
   bits(m, q, p, ch ? 2 : 5, .8); puff(m, q, p, 5, .3); if (!q.b0) q.b0 = 1; shakeIt(m, q);
 }
 function tint(m, K) { if (!K.c) return null; const t = m.L.tint || [1, 1, 1]; return K.c.map((v, i) => clamp(v / Math.max(.12, t[i]), 0, 3)); }
-function bits(m, q, p, n, big = 1, spread = .1) { const K = KIND[q.k], c1 = tint(m, K), up = V3(0, q.up ? -.3 : 1, 0), f = V3(); for (let i = 0; i < n; i++) { const c = q.col && R() < .5 ? tint(m, { c: q.col }) : c1; f.set(p.x + rnd(spread), p.y + rnd(spread), p.z + rnd(spread)); m.rock(f, up, c); const k = m.rkL[m.rkL.length - 1]; k.s *= big; k.v.multiplyScalar(.75); if (K.sh) { const e = .7 + R() * .6; k.sh = [K.sh[0] * e, K.sh[1] / e, K.sh[2] * (.6 + R() * .8)]; } } if (K.s) for (let i = 0; i < n; i++) m.sparks.add(p.x + rnd(spread), p.y + rnd(spread), p.z + rnd(spread), rnd(2.4), R() * 1.8, rnd(2.4), { life: q.k === 'shroom' || q.k === 'root' ? 1.4 : .45, size: q.k === 'shroom' ? .02 : .014, c: K.s, grav: q.k === 'shroom' ? .6 : 7 }); }
-function puff(m, q, p, n, size) { const c = KIND[q.k].dust || [.28, .25, .22]; for (let i = 0; i < n; i++) m.dust.add(p.x + rnd(.2), p.y + rnd(.2), p.z + rnd(.2), rnd(1.2), R() * .6, rnd(1.2), { life: .8 + R() * 1.1, size: .1, size1: .3 + size, c, a: .15, drag: 2.4 }); }
+function bits(m, q, p, n, big = 1, spread = .1) { if (m.mute) return; const K = KIND[q.k], c1 = tint(m, K), up = V3(0, q.up ? -.3 : 1, 0), f = V3(); for (let i = 0; i < n; i++) { const c = q.col && R() < .5 ? tint(m, { c: q.col }) : c1; f.set(p.x + rnd(spread), p.y + rnd(spread), p.z + rnd(spread)); m.rock(f, up, c); const k = m.rkL[m.rkL.length - 1]; k.s *= big; k.v.multiplyScalar(.75); if (K.sh) { const e = .7 + R() * .6; k.sh = [K.sh[0] * e, K.sh[1] / e, K.sh[2] * (.6 + R() * .8)]; } } if (K.s) for (let i = 0; i < n; i++) m.sparks.add(p.x + rnd(spread), p.y + rnd(spread), p.z + rnd(spread), rnd(2.4), R() * 1.8, rnd(2.4), { life: q.k === 'shroom' || q.k === 'root' ? 1.4 : .45, size: q.k === 'shroom' ? .02 : .014, c: K.s, grav: q.k === 'shroom' ? .6 : 7 }); }
+function puff(m, q, p, n, size) { if (m.mute) return; const c = KIND[q.k].dust || [.28, .25, .22]; for (let i = 0; i < n; i++) m.dust.add(p.x + rnd(.2), p.y + rnd(.2), p.z + rnd(.2), rnd(1.2), R() * .6, rnd(1.2), { life: .8 + R() * 1.1, size: .1, size1: .3 + size, c, a: .15, drag: 2.4 }); }
 
 // ---------- coming down ----------
 const hideI = (I, i) => { I.setMatrixAt(i, M4.makeScale(0, 0, 0)); I.instanceMatrix.needsUpdate = true; };
@@ -98,7 +98,7 @@ export function down(m, q, dug, d) {
 }
 function body(m, q) { let g = q.g; if (g) return g; g = q.g = new THREE.Group(); g.position.copy(q.up || q.lay || q.k === 'root' || q.k === 'glass' ? q.mid : q.p); m.scene.add(g); take(m, q, g); q.parts = [{ o: g }]; m.cull.push([g, g.position, 3, { body: q }]); return g; }
 function burst(m, q, L) { // L: the line that it lies along when it breaks
-  if (!q.gone) { lightsOff(m, q); q.gone = 1; } q.loot?.(m, q); const K = KIND[q.k], caps = L || q.caps, big = clamp(q.len, .15, 1.6), n = q.tiny ? 2 : Math.round(clamp(4 + q.len * 9, 5, 20)), v = V3();
+  if (!q.gone) { lightsOff(m, q); q.gone = 1; } if (!m.mute) q.loot?.(m, q); const K = KIND[q.k], caps = L || q.caps, big = clamp(q.len, .15, 1.6), n = q.tiny ? 2 : Math.round(clamp(4 + q.len * 9, 5, 20)), v = V3();
   for (let i = 0; i < n; i++) { const [a, b, r] = caps[i % caps.length]; v.copy(a).lerp(b, R()); bits(m, q, v, 1, .55 + big * .5, r); if (i % 2 === 0 && !q.tiny) puff(m, q, v, 2, .3 + big * .3); } name(m, K.end, q.tiny ? .3 : 1); if (q.k === 'iron' || q.k === 'timber') name(m, 'rubble', .6); if (q.g) { m.scene.remove(q.g); q.g.traverse(o => { if (o.userData.own) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); q.g = null; } else take(m, q, null); q.parts = [];
 }
 const _q = V3();
@@ -106,7 +106,7 @@ export function tick(m, dt) {
   const F = m.falling; if (m.shk?.length) m.shk = m.shk.filter(s => { s.t += dt; const e = s.t < .25 && !s.q.gone && !s.q.drop, k = e ? Math.sin(s.t * 60) * (1 - s.t / .25) * .02 : 0; s.o.position.x = s.x + k; return e; }); if (!F?.length) return; let n = 0;
   for (const f of F) { const q = f.q, g = f.g;
     if (f.how === 'tilt') { // it leans over, slowly at first, and then all at once
-      f.w += dt * (1.2 + 7 * Math.sin(f.a)); f.a += f.w * dt; g.quaternion.setFromAxisAngle(f.ax, f.a); _q.set(0, f.h * .94, 0).applyQuaternion(g.quaternion).add(g.position); if (f.a > 1.5 || (f.a > .25 && m.d(_q.x, _q.y, _q.z) > .02)) { f.end = 1; const L = q.caps.map(([a, b, r]) => [a, b].map(v => v.clone().sub(g.position).applyQuaternion(g.quaternion).add(g.position)).concat(r)); burst(m, q, L); m.kick = Math.max(m.kick || 0, clamp(q.len * .4, 0, .5) * (m.w.pos.distanceTo(g.position) < 6 ? 1 : 0)); } continue; }
+      f.w += dt * (1.2 + 7 * Math.sin(f.a)); f.a += f.w * dt; g.quaternion.setFromAxisAngle(f.ax, f.a); _q.set(0, f.h * .94, 0).applyQuaternion(g.quaternion).add(g.position); if (f.a > 1.5 || (f.a > .25 && m.d(_q.x, _q.y, _q.z) > .02)) { f.end = 1; const L = q.caps.map(([a, b, r]) => [a, b].map(v => v.clone().sub(g.position).applyQuaternion(g.quaternion).add(g.position)).concat(r)); burst(m, q, L); if (!m.mute) m.kick = Math.max(m.kick || 0, clamp(q.len * .4, 0, .5) * (m.w.pos.distanceTo(g.position) < 6 ? 1 : 0)); } continue; }
     f.v += 9.8 * dt; const s = Math.min(f.v * dt, f.to - f.y); f.y += s; g.position.y -= s; if (f.w) g.rotateOnWorldAxis(f.ax, f.w * dt); if (f.y < f.to - .001) continue; f.end = 1;
     if (f.how === 'fall') { const L = q.caps.map(([a, b, r]) => [a, b].map(v => v.clone().add(V3(0, -f.y, 0))).concat(r)); burst(m, q, L); continue; }
     n++; q.drop = 0; for (const [a, b] of q.caps) { a.y -= f.y; if (b !== a) b.y -= f.y; } if (!q.caps.some(c => c[0] === q.p || c[1] === q.p)) q.p.y -= f.y; if (q.post && q.post.p !== q.p) q.post.p.y -= f.y; if (q.glow) q.glow.y -= f.y; q.hold = [grip(m, q.p, V3(0, -1, 0), 1)].filter(Boolean); measure(q); puff(m, q, q.p, 6, .3); name(m, q.k === 'iron' ? 'clank' : 'rubble', .5); }
@@ -119,5 +119,8 @@ export function check(m, p, rad) {
   let n = loosen(m, p, rad + .8); for (const q of m.stuff || []) { if (q.gone || q.drop || !q.hold.length || q.mid.distanceToSquared(p) > (q.len + rad * 1.3 + .7) ** 2) continue; let c = 0; for (const h of q.hold) if (m.d(h.x, h.y, h.z) > -.02) c++; if (c >= Math.max(1, Math.ceil(q.hold.length * (q.need ?? .5)))) continue; if (q.by?.some(o => !o.gone)) continue; down(m, q, 1); n++; }
   for (const q of m.rkL || []) if (q.st && q.p.distanceToSquared(p) < (rad + .5) ** 2) { q.st = 0; q.v.set(0, 0, 0); } return n; // bits that lay there fall as well
 }
+// Gone already when you come back to a level that a keystone holds, and whatever has nothing to stand on after that (still.js). Without a sound: m.mute
+export function vanish(m, q) { if (q.gone) return; lightsOff(m, q); q.gone = 1; q.drop = 0; if (q.g) { m.scene.remove(q.g); q.g = null; } else take(m, q, null); q.parts = []; m.falling = m.falling?.filter(f => f.q !== q); }
+export const settle = m => check(m, m.start, 1e3);
 let told = 0; export function refuse(m, p, n) { m.clank(p, n); if (m.t < told && told - m.t < 9) return; told = m.t + 8; toast('That part holds everything up here, so you leave it alone. Dig a little further along.', '', 3600); }
 void lerp; void PI;

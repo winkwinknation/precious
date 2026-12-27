@@ -313,6 +313,7 @@ export const SKILL = {
   kgrave: { b: 'tick', c: 0, r: 0, m: 3, i: 'pen', n: 'A quiet hand', d: r => `When you engrave, you can be ${10 * r}% further off the line. When you colour hands over the lamp, there is ${10 * r}% more time to stop at the right colour.` },
   kmark: { b: 'tick', c: 0, r: 1, m: 3, i: 'cog', n: 'Count the teeth', d: r => `When you cut a wheel, you have ${10 * r}% more room to stop it in the right place.` },
   kzinc: { b: 'tick', c: 0, r: 2, m: 2, i: 'pour', n: 'A steady stir', d: r => `Brass takes ${15 * r}% less calamine, and the right speed for stirring is easier to keep.` },
+  kburrow: { b: 'tick', c: 0, r: 3, m: 3, i: 'pick', n: 'At home underground', d: r => `What your clockwork animals do for your work in the mine is ${15 * r}% better.` },
   kturn: { b: 'tick', c: 1, r: 0, m: 3, p: ['kmark'], i: 'file', n: 'Thin shavings', d: r => `When you turn an arbor, you have ${10 * r}% more room on both sides of the line.` },
   kpot: { b: 'tick', c: 1, r: 1, m: 2, p: ['kmark', 'kzinc'], i: 'layers', n: 'One more sheet', d: r => `Every batch of brass gives you ${r > 1 ? 'two more sheets' : 'one more sheet'}, and you hammer it flat ${10 * r}% faster.` },
   kwear: { b: 'tick', c: 1, r: 2, m: 2, p: ['kmark', 'kzinc'], i: 'watch', n: 'Always on time', d: r => `What the clockwork does in the watch that you are wearing is ${15 * r}% stronger.` },

@@ -56,7 +56,7 @@ const HINT = {
     'The further you walk into the mine, the richer the veins are.',
     'Dig around a gem and not into it. A stone that has been hit can crack, and then it is worth less.',
     'The larger a gem looks in the rock, the heavier it is.',
-    'The veins and the gems are in different places every time you go down.',
+    'The rock moves as soon as the last lamp has left a level.',
     'You can leave the mine at any time from the menu. Your bag is unpacked when you get back to your workshop.',
   ],
   under: [

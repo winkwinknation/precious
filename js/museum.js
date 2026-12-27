@@ -14,7 +14,7 @@ import { MATS } from './world.js';
 import { canvas, tex } from './props.js';
 import { MUSEUM, PLACE } from './rooms2.js';
 import { kindName } from './guild.js';
-import { tw } from './tw.js';
+import { tw } from './tw.js'; import * as Field from './fieldbook.js';
 
 let G = null; export const bind = g => { G = g; };
 const T = () => tw().mus, N = L => Object.keys(L).length;
@@ -91,7 +91,7 @@ const scrap = i => { const [c, x] = canvas(220, 310), r = RNG(i + 40); x.fillSty
 TALK2.philippa = () => {
   const back = TALK2.philippa, met = T().met, n = count(); T().met = 1; const f9 = S.q.f.nine;
   say('philippa', !met ? 'Good morning, and welcome to the museum! I\u2019m Philippa Orme. I\u2019m the only person who works here, I\u2019m afraid, and the cases are a bit empty at the moment. But do have a look round.' : n > 60 ? 'There was a queue outside this morning! A real queue! I\u2019ve had to put up a rope!' : n > 20 ? 'We had nineteen visitors yesterday, and all of them signed the book. One of them drew a horse in it.' : n ? 'Somebody came in on Tuesday to get out of the rain, and stayed for a whole hour, even after it had stopped!' : 'We don\u2019t have much to show yet, just some old bones and a few stones. But it\u2019s a start.', [
-    { t: 'Ask what she needs', fn: () => say('philippa', 'I\u2019d like to show people one of everything: one of every kind of gem, cut, a bar of every metal, and one of every kind of thing a goldsmith can make. Bring me your best work, please. It\u2019ll have your name on it, and it\u2019s going to be here for a very long time.', [{ t: 'Show me the stones', fn: gems }, { t: 'Show me the metals', fn: metals }, { t: 'Show me the cabinet', fn: kinds }, { t: 'Something else', fn: back }, bye()]) },
+    ...Field.talk('philippa', back), { t: 'Ask what she needs', fn: () => say('philippa', 'I\u2019d like to show people one of everything: one of every kind of gem, cut, a bar of every metal, and one of every kind of thing a goldsmith can make. Bring me your best work, please. It\u2019ll have your name on it, and it\u2019s going to be here for a very long time.', [{ t: 'Show me the stones', fn: gems }, { t: 'Show me the metals', fn: metals }, { t: 'Show me the cabinet', fn: kinds }, { t: 'Something else', fn: back }, bye()]) },
     topic('philippa', 'Ask about the nine empty stands', f9 && S.tw.deep ? 'They\u2019re back! They came up from the mine on my father\u2019s own handcart. I\u2019ve put it in a case of its own, right next to them.' : 'Those are for the Nine Treasures of Caldmere. My father was the keeper here in the Hunger Winter, and one morning they were gone. The council said that he\u2019d sold them, and he never denied it. He died that spring. There used to be drawings of them, too. Mr Quill at the library has what\u2019s left of those.', back),
     topic('philippa', 'Ask about the bones', 'They found it when they dug the foundations. It\u2019s either a very small dragon or two ordinary pigs. People keep writing me angry letters about it.', back), bye()]);
 };

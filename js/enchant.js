@@ -48,7 +48,7 @@ export const ENCH = {
   wthird: { wt: 1, e: ['dawn', 'moon'], t: 3, r: ['dawn', 'moon'], n: 'Thirteenth hour', b: 'thirteen', v: 3, d: 'Your first work each day takes much less time.' },
   // For the clockwork animals (pets.js), and for nothing else. The three without r come with the first animal; the others show themselves when you burn the two plants with an animal beside you
   pbite: { pet: 1, e: 'ember', t: 1, n: 'Sharp teeth', b: 'pbite', d: 'It hits a good deal harder.' },
-  psee: { pet: 1, e: 'moon', t: 1, n: 'Wide eyes', b: 'psee', only: ['cat', 'beetle', 'owl', 'hound'], d: 'It notices things from further away.' },
+  psee: { pet: 1, e: 'moon', t: 1, n: 'Wide eyes', b: 'psee', only: ['cat', 'beetle', 'owl', 'hound', 'mole', 'bat', 'pangolin'], d: 'It notices things from further away.' },
   pfirm: { pet: 1, e: 'root', t: 1, n: 'Sure feet', b: 'pfirm', d: 'It is hardly ever knocked over, and it gets up again sooner.' },
   pburn: { pet: 1, e: 'ember', t: 2, r: ['ember', 'ember'], n: 'Hot iron', b: 'pburn', d: 'Whatever it hits goes on burning for a while.' },
   pglow: { pet: 1, e: 'dawn', t: 2, r: ['dawn', 'dawn'], n: 'Lantern heart', b: 'pglow', d: 'It glows, and lights up the tunnel around you.' },
