@@ -8,7 +8,7 @@ import { Builder } from './world.js';
 let T = null; const tex = () => T ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,250,230,1)'); g.addColorStop(.12, 'rgba(255,232,170,.9)'); g.addColorStop(.35, 'rgba(255,200,110,.22)'); g.addColorStop(1, 'rgba(255,180,90,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); x.fillStyle = 'rgba(255,244,214,.75)'; x.fillRect(31, 4, 2, 56); x.fillRect(4, 31, 56, 2); return new THREE.CanvasTexture(c); })();
 const at = G => G.mode === 'city' ? 'city' : G.mode === 'hollin' ? 'hollin' : G.mode === 'indoors' ? G.cur?.def?.id : G.mode === 'shop' ? 'shop' : G.mode === 'forest' ? 'forest' : null;
 // p: [x, y, z], or [x, null, z, height above the ground] in the city, or at: the name of a place that is there already
-const where = (e, I) => { if (e.p) return e.p[1] == null ? V3(e.p[0], (I.H ? I.H(e.p[0], e.p[2]) : ground(e.p[0], e.p[2])) + (e.p[3] || 1), e.p[2]) : V3(...e.p); const h = I.hot.find(q => q.id === e.at), p = h && (typeof h.p === 'function' ? h.p() : h.p); return p ? V3(p.x, p.y - .12, p.z) : null; };
+const where = (e, I) => { if (e.p) return e.p[1] == null ? V3(e.p[0], (I.H && !I.terrain ? I.H(e.p[0], e.p[2]) : ground(e.p[0], e.p[2])) + (e.p[3] || 1), e.p[2]) : V3(...e.p); const h = I.hot.find(q => q.id === e.at), p = h && (typeof h.p === 'function' ? h.p() : h.p); return p ? V3(p.x, p.y - .12, p.z) : null; };
 export const extra = []; // more lists of places: place => [{ id, p, r, label, bare }]
 let next = 0; const live = new Map();
 export function sync(G, dt) {
