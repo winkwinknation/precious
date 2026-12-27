@@ -3,7 +3,7 @@ import { clamp, lerp } from './core.js';
 import { S } from './state.js';
 import { WAYS, lane } from './hollin.js';
 import { HOUSE } from './manorfront.js';
-import { goal } from './story.js';
+import { goal as follow } from './follow.js';
 import { el, btn, close, panel } from './ui.js';
 import { sfx } from './audio.js';
 
@@ -37,7 +37,7 @@ export function laneMap(G, swap) {
   // [id, name, where, how far the name is from it]
   const L = [['city', 'The gate to the city', 0, 71, [0, -1]], ['joinery', S.wd?.own ? 'Your joinery' : 'Birk\u2019s joinery', -30, 10.6, [0, 1]], ['lodge', 'The lodge', 32.4, 5.6, [0, 1]], ['forest', 'The forest gate', 49, -10.2, [-.2, -1]], ['manor', 'Hollin House', 0, HOUSE.z + 8, [0, -1.0]]], inside = here && here !== 1 ? here[0] === 'm' ? 'manor' : 'joinery' : '';
   const dot = (a, b, col, r = 7) => { x.fillStyle = col; x.strokeStyle = '#140d0a'; x.lineWidth = 5; x.beginPath(); x.arc(...P(a, b), r, 0, 7); x.stroke(); x.fill(); }, box = [];
-  x.font = `700 ${F}px "Alegreya Sans", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; const g = goal(), go = g.at ? LIVES[g.at] || (g.at === 'wilm' ? S.mn?.own ? 'manor' : 'lodge' : 'city') : null;
+  x.font = `700 ${F}px "Alegreya Sans", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; const g = follow(), go = g.at ? LIVES[g.at] || (g.at === 'wilm' ? S.mn?.own ? 'manor' : 'lodge' : 'city') : null;
   for (const q of L) { dot(q[2], q[3], inside === q[0] ? '#7ff0d4' : q[0] === go ? '#f0bf55' : '#efe6d8', inside === q[0] || q[0] === go ? 9 : 7); const [px, py] = P(q[2], q[3]), w = x.measureText(q[1]).width / 2 + 5, X = clamp(px + q[4][0] * w, w, c.width - w), Y = py + q[4][1] * (F * .5 + 14); x.strokeStyle = '#140d0a'; x.lineWidth = 5; x.fillStyle = '#efe6d8'; x.strokeText(q[1], X, Y); x.fillText(q[1], X, Y); box.push([px, py, X - w, Y - F * .6, X + w, Y + F * .6]); }
   if (W) { x.save(); x.translate(...P(W.pos.x, clamp(W.pos.z, Z0 + 3, Z1 - 3))); x.rotate(-W.yaw); x.fillStyle = '#7ff0d4'; x.strokeStyle = '#0a0705'; x.lineWidth = 4; x.beginPath(); x.moveTo(0, -17); x.lineTo(11, 12); x.lineTo(0, 6); x.lineTo(-11, 12); x.closePath(); x.stroke(); x.fill(); x.restore(); }
   const free = ['city', 'garden', 'hollin'].includes(G.mode), to = k => { close(true); k === 'city' ? G.toCity('hollin') : G.toHollin(k); };
