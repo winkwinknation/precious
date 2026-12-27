@@ -117,10 +117,11 @@ Object.assign(SIDE, {
     warm: { tobit: 24, oona: 8, osmund: 8, agathe: 8, aske: 8, dorcas: 8, gerda: 8, cyprian: 8 }, rep: { renown: 10 } },
 });
 export function rank2() { if (S.mg.rank < 2) S.mg.pt = (S.mg.pt || 0) + 2; S.mg.rank = 2; max(); S.mg.mana = S.mg.max; sfx('quest'); toast('You are a mage of the second circle now. You can hold fifteen more mana, your well can be dug deeper, and you get two skill points.', 'good', 10000); changed('own'); Up.hooks.rank?.(2); G.save(); }
+export function rank3() { if (S.mg.rank < 3) S.mg.pt = (S.mg.pt || 0) + 2; S.mg.rank = 3; max(); S.mg.mana = S.mg.max; sfx('quest'); toast('You are a mage of the third circle now. You can hold twenty more mana, your well can be dug to its full depth, and you get two skill points.', 'good', 10000); changed('own'); Up.hooks.rank?.(3); G.save(); }
 const night = () => S.hour >= 21 || S.hour < 5, cross = () => { G.clock(.4); scene(o => new Crossing(o), () => advance('eve2', null, 'The lighthouse')); };
 
 export function morning(L) {
-  const m = S.mg; if (!m?.key) return; if (m.rank === 1 && S.sq?.eve2 === 'done') rank2(); /* the game was closed too early */
+  const m = S.mg; if (!m?.key) return; if (m.rank === 1 && S.sq?.eve2 === 'done') rank2(); if (m.rank === 2 && (S.sq?.eve3 === 'done' || S.sq?.eve3 === 1)) rank3(); /* the game was closed too early */
   if (Sw.has('echo') && S.sq.lastw === undefined) { start('lastw'); L.push('You woke up in the middle of the night and thought about Osric Thale. If old walls keep what people have said, then the walls of your workshop must have kept something, too.'); }
   if (at('eve2', 0) && !knows('frost') && !(m.ask || []).includes('frost')) { ask('frost'); L.push(`${QU.frost.from} There is a new question in your notebook.`); }
   if (m.lie && !m.lie.x && S.day - m.lie.d >= 4) { m.lie.x = 1; L.push(m.lie.t ? 'People have seen Thaddeus Aske on the bench by the harbour, with a cake on his knees and Mrs Pennifold next to him. She was holding one of his letters and explaining something to him with a pencil.' : 'Thaddeus Aske has sent you a note. He took Mrs Pennifold the letter himself. She read it at the door, and then she said that it had taken him long enough, and that the tea was getting cold.'); }

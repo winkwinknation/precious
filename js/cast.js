@@ -71,7 +71,7 @@ function hit(c, b, B) { // a bolt has arrived
   if (b.st === 'hide' || b.st === 'roam') B.wake(b); F.foe = b; b.seen = c.t; b.hp -= n; b.jolt = 1; b.burnV = Math.max(b.burn > 0 ? b.burnV : 0, n * .1); b.burn = 3; sfx('burst', .7); sfx(b.flesh ? 'squelch' : 'thud', .7); B.spark(mid, 26, [9, 3.4, .7], 5); if (b.hp <= 0) { B.kill(b); gainMana(sk('mbound') ? 10 : 5); } else touch(c, b, 'ember', F.power(false));
 }
 fight.mana = n => gainMana(n);
-gift.ok = () => !!G && (G.mode === 'mine' || G.mode === 'forest') && !G.busy && !G.cur.gift1 && heir('seal'); gift.use = () => { G.cur.gift1 = 1; };
+gift.ok = () => !!G && (G.mode === 'mine' || G.mode === 'forest') && !G.busy && !G.cur.gift1 && heir('seal'); gift.use = () => { G.cur.gift1 = 1; }; gift.low = () => { const F = G && (G.mode === 'mine' || G.mode === 'forest') && G.cur.beasts?.F; return !!F && F.hp < F.max / 3 && heir('horse'); };
 fight.rise = (m, p) => { rig(m).blast = { t: 0, p: m.w.pos.clone(), v: p }; }; // Phoenix: it works on the next floor, too
 for (const w of [wire, wire3, wire5]) w({ dirOf: C => dirOf(C), hand: C => hand(C), ray: (...a) => ray(...a), clear: (...a) => clear(...a), foe: b => foe(b), seen: b => seen(b), room: c => room(c), lightOf: (...a) => lightOf(...a), gain: n => gainMana(n * (sk('mbound') ? 2 : 1)) });
 const chips = (c, p) => { for (let i = 0; i < 20; i++) c.sparks?.add(p.x, p.y, p.z, (Math.random() - .5) * 3, Math.random() * 2.4, (Math.random() - .5) * 3, { life: .5 + Math.random() * .3, size: .016, c: [1.4, 3.2, 4.6], grav: 8 }); };

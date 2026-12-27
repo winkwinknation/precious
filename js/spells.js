@@ -34,7 +34,7 @@ export function begin() { S.mg ||= { key: S.day, fix: {}, sp: { kindle: 1 }, q: 
 // What a spell costs you: some skills make it cheaper
 const SCHOOL = { mfire: ['ember', 'storm'], mice: ['tide', 'root'], mlight: ['dawn', 'moon'] };
 export const gift = { ok: () => false, use() { }, hit: 0 }; // the Carriers' Seal: the first spell in every place costs nothing (cast.js)
-export const price = k => { const s = SP[k]; gift.hit = 0; if (k === 'glimmer' && hooks.xp('xlamp')) return 0; if (gift.ok()) { gift.hit = 1; return 0; } let c = s.cost; for (const q in SCHOOL) if (sk(q) && SCHOOL[q].includes(s.el)) c *= .75; if (sk('mpurse') && 'CPH'.includes(s.k)) c *= .5; c *= 1 - (wand()?.save || 0); return Math.max(1, Math.round(c)); };
+export const price = k => { const s = SP[k]; gift.hit = 0; if (k === 'glimmer' && hooks.xp('xlamp')) return 0; if (gift.ok()) { gift.hit = 1; return 0; } let c = s.cost; for (const q in SCHOOL) if (sk(q) && SCHOOL[q].includes(s.el)) c *= .75; if (sk('mpurse') && 'CPH'.includes(s.k)) c *= .5; c *= 1 - (wand()?.save || 0); if (gift.low?.()) c *= .5; return Math.max(1, Math.round(c)); };
 export const drain = (k, e) => e === 'sign' && sk('mschol') && knows(k) ? 0 : Math.round(QU[k].cost[e] * (1 - .12 * sk('mtry'))); // what an experiment takes out of the well
 export const spend = n => { const m = S.mg; if (!m || m.mana < n) return false; if (!n && gift.hit) { gift.hit = 0; gift.use(); } m.mana = Math.max(0, m.mana - n); return true; };
 export const gainMana = n => { const m = S.mg; if (m) m.mana = Math.min(m.max, m.mana + n); };

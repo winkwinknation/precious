@@ -91,7 +91,7 @@ void main(){vec2 d=(sun-v)/28.;vec2 u=v+d*fract(52.98*fract(dot(gl_FragCoord.xy,
  for(int i=0;i<28;i++){float z=texture2D(tD,u).r;if(z>=.99999)s+=min(texture2D(tC,u).rgb,vec3(6.))*w;w*=.955;u+=d;}gl_FragColor=vec4(s/28.,1.);}`,
   { tC: U(null), tD: U(null), sun: U(new THREE.Vector2()) });
 const compMat = fsMat(/*glsl*/`
-uniform sampler2D tC,tD,tA,tR;uniform mat4 iVP;uniform vec3 cam,fogCol,fogSun,sunDir;uniform float fogD,fogH,fogBase,aoOn,rayI,time;uniform vec4 haze,ball;uniform float hazeA,ballA;
+uniform sampler2D tC,tD,tA,tR;uniform mat4 iVP;uniform vec3 cam,fogCol,fogSun,sunDir;uniform float fogD,fogH,fogBase,aoOn,rayI,time;uniform vec4 haze,ball;uniform float hazeA,ballA,greyA;uniform vec4 gb[6];
 float puff(vec3 p){p.y*=1.5;float a=sin(p.x*1.1+1.7*sin(p.z*.7+time*.13))*sin(p.y*1.3+time*.09)+sin(p.z*1.4-time*.11+1.3*sin(p.x*.9))*.7;p=p.yzx*2.3;a+=.5*sin(p.x+1.4*sin(p.z*.8-time*.17))*sin(p.y+p.z*.6);p=p.yzx*2.1;a+=.28*sin(p.x+1.2*sin(p.y))*sin(p.z);return smoothstep(-.9,1.3,a);}
 void main(){vec2 u=v;
  if(hazeA>0.){vec2 q=(v-haze.xy)/haze.zw;float m=hazeA*exp(-dot(q,q)*1.6);
@@ -104,9 +104,13 @@ void main(){vec2 u=v;
  if(ballA>0.){vec4 w=iVP*vec4(vec3(u,min(d,.99999))*2.-1.,1.);vec3 r=w.xyz/w.w-cam;float L=length(r);r/=L;vec3 o=cam-ball.xyz;float b=dot(o,r),h=b*b-dot(o,o)+ball.w*ball.w; /* a ball of fog that is thick in the middle: how much of it lies between you and what you see */
   if(h>0.){h=sqrt(h);float a=max(-b-h,0.),e=min(-b+h,L);if(e>a){float s=0.,q=0.;for(int i=0;i<7;i++){float t=mix(a,e,(float(i)+.5)/7.);vec3 p=o+r*t;float g=max(1.-dot(p,p)/(ball.w*ball.w),0.)*puff(p);s+=g;q+=g/(1.+.30*t);}
    float f=1.-exp(-s*(e-a)/7.*ballA*1.15);c=mix(c,vec3(.085,.098,.110)*(.45+1.5*q/max(s,1e-3))+c*.22,f);}}}
+ if(greyA>0.){vec4 w=iVP*vec4(vec3(u,min(d,.99999))*2.-1.,1.);vec3 p=w.xyz/w.w;float L=length(p-cam),k=1.-smoothstep(.62,.95,L),e=0.; /* no colour, except where somebody remembers it: round your hands, in up to six balls, and in anything that glows */
+  for(int i=0;i<6;i++){float R=gb[i].w;if(R<=.01)continue;float W=min(.12+R*.16,9.),q=R-length(p-gb[i].xyz)+(puff(p*(R>12.?.22:1.5))-.5)*W*1.5,s=smoothstep(-W*.4,W*.4,q);k=max(k,s);e=max(e,s*(1.-s)*4.*smoothstep(.8,2.,R));}
+  float m=max(c.r,max(c.g,c.b)),n=min(c.r,min(c.g,c.b));k=max(k,smoothstep(2.7,4.2,m)*smoothstep(.35,.6,(m-n)/max(m,1e-4)));
+  float Y=dot(c,vec3(.21,.72,.07));c=mix(c,mix(vec3(.985,1.,1.02)*Y,c,k),greyA)*(1.+.4*e*greyA);}
  if(rayI>0.)c+=texture2D(tR,v).rgb*rayI;
  if(!(c.r+c.g+c.b<1e5))c=vec3(0.); /* one broken dot must never glow across the picture */ gl_FragColor=vec4(clamp(c,0.,400.),1.);}`,
-  { tC: U(null), tD: U(null), tA: U(null), tR: U(null), iVP: U(new THREE.Matrix4()), cam: U(V3()), fogCol: U(new THREE.Color()), fogSun: U(new THREE.Color()), sunDir: U(V3(0, 1, 0)), fogD: U(0), fogH: U(.02), fogBase: U(0), aoOn: U(1), rayI: U(0), time: U(0), haze: U(new THREE.Vector4(.5, .5, .2, .2)), hazeA: U(0), ball: U(new THREE.Vector4(0, 0, 0, 5)), ballA: U(0) });
+  { tC: U(null), tD: U(null), tA: U(null), tR: U(null), iVP: U(new THREE.Matrix4()), cam: U(V3()), fogCol: U(new THREE.Color()), fogSun: U(new THREE.Color()), sunDir: U(V3(0, 1, 0)), fogD: U(0), fogH: U(.02), fogBase: U(0), aoOn: U(1), rayI: U(0), time: U(0), haze: U(new THREE.Vector4(.5, .5, .2, .2)), hazeA: U(0), ball: U(new THREE.Vector4(0, 0, 0, 5)), ballA: U(0), greyA: U(0), gb: U([...Array(6)].map(() => new THREE.Vector4())) });
 const dofMat = fsMat(/*glsl*/`
 uniform sampler2D tC,tD;uniform vec2 px;uniform float near,far,focus,ap,maxB;
 float lz(vec2 u){float d=texture2D(tD,u).r;return near*far/(far-d*(far-near));}
@@ -168,9 +172,9 @@ addEventListener('resize', () => { stale = true; }); // a new size empties the p
 // Look settings, overwritten by the active mode.
 export const look = {
   exposure: 1, bloom: .06, vig: .5, sat: 1.05, tint: new THREE.Color(1, 1, 1), ao: 1, aoRad: .8,
-  dof: 0, focus: 5, dofMax: 14, fogD: 0, fogH: .02, fogBase: 0, fogCol: new THREE.Color(.5, .6, .7), fogSun: new THREE.Color(1, .8, .5), sunDir: V3(0, 1, 0), rays: 0, haze: 0, hazeBox: new THREE.Vector4(.5, .5, .2, .2), ball: new THREE.Vector4(0, 0, 0, 5), ballA: 0, fade: 1,
+  dof: 0, focus: 5, dofMax: 14, fogD: 0, fogH: .02, fogBase: 0, fogCol: new THREE.Color(.5, .6, .7), fogSun: new THREE.Color(1, .8, .5), sunDir: V3(0, 1, 0), rays: 0, haze: 0, hazeBox: new THREE.Vector4(.5, .5, .2, .2), ball: new THREE.Vector4(0, 0, 0, 5), ballA: 0, grey: 0, live: [...Array(6)].map(() => new THREE.Vector4()), /* grey: how much of the colour is gone. live: where it is still there, x y z and how far */ fade: 1,
 };
-export function resetLook(o = {}) { Object.assign(look, { exposure: 1, bloom: .06, vig: .5, sat: 1.05, ao: 1, aoRad: .8, dof: 0, focus: 5, dofMax: 14, fogD: 0, rays: 0, haze: 0, ballA: 0 }); look.tint.set(1, 1, 1); Object.assign(look, o); }
+export function resetLook(o = {}) { Object.assign(look, { exposure: 1, bloom: .06, vig: .5, sat: 1.05, ao: 1, aoRad: .8, dof: 0, focus: 5, dofMax: 14, fogD: 0, rays: 0, haze: 0, ballA: 0, grey: 0 }); look.tint.set(1, 1, 1); Object.assign(look, o); }
 export const view = { scene: null, camera: null };
 const _m = new THREE.Matrix4(), _v = V3(); let shN = 0, shS = null;
 export function renderFrame(time) {
@@ -196,7 +200,7 @@ export function renderFrame(time) {
   {
     const u = compMat.uniforms; u.tC.value = C; u.tD.value = D; u.tA.value = RT.ao2.texture; u.tR.value = RT.ray.texture; u.aoOn.value = aoOn ? 1 : 0; u.rayI.value = rayI; u.time.value = time;
     u.iVP.value.copy(camera.matrixWorld).multiply(camera.projectionMatrixInverse); u.cam.value.setFromMatrixPosition(camera.matrixWorld);
-    u.fogD.value = look.fogD; u.fogH.value = look.fogH; u.fogBase.value = look.fogBase; u.fogCol.value.copy(look.fogCol); u.fogSun.value.copy(look.fogSun); u.sunDir.value.copy(look.sunDir); u.haze.value.copy(look.hazeBox); u.hazeA.value = look.haze; u.ball.value.copy(look.ball); u.ballA.value = look.ballA;
+    u.fogD.value = look.fogD; u.fogH.value = look.fogH; u.fogBase.value = look.fogBase; u.fogCol.value.copy(look.fogCol); u.fogSun.value.copy(look.fogSun); u.sunDir.value.copy(look.sunDir); u.haze.value.copy(look.hazeBox); u.hazeA.value = look.haze; u.ball.value.copy(look.ball); u.ballA.value = look.ballA; u.greyA.value = look.grey; if (look.grey) u.gb.value.forEach((v, i) => v.copy(look.live[i]));
     fsPass(compMat, RT.a);
   }
   let src = RT.a;

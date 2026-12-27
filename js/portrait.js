@@ -1,0 +1,20 @@
+// Portraits in oil: somebody stands in front of a dark wall, and is painted. (Drawn once, into a small picture, with the same people that walk about in the town.)
+import { THREE, renderer, RNG } from './core.js';
+import { Person } from './people.js';
+import { gemEnv } from './gems.js';
+import { own } from './roadkit.js';
+import { mats, lath, vase, MAH, WAL } from './housekit.js';
+
+// the girl of the house, at any age
+export const girl = a => ({ f: 1, skin: 0, tone: 0xf0c4a6, eye: 0x4a7a5a, fx: { 'head-round': .5, 'cheek-volume-incr': .4, 'eye-scale-incr': .6, 'nose-point-up': .6, 'mouth-angles-up': .5 }, hair: 0xa8421c, style: a < 4 ? 'short' : a < 8 ? 'braids' : 'long', age: 0, w: .86, face: .94, out: 'dress', c1: [0x5b86b8, 0x5b86b8, 0xb84a4a, 0x4f8a5a, 0x7a5a9a][[2, 4, 5, 7, 9].indexOf(a)] ?? 0x5b86b8, c2: 0xf2e8d6, c3: 0xe8c070, smile: a > 8 ? .12 : .3, h: .46 + .31 * (a - 2) / 7, yr: a });
+let wall = null; const W = 320, H = 404;
+function back() { if (wall) return wall; const c = document.createElement('canvas'); c.width = 128; c.height = 160; const x = c.getContext('2d'), g = x.createRadialGradient(50, 60, 6, 64, 80, 110); g.addColorStop(0, '#8a7a58'); g.addColorStop(.5, '#4c4630'); g.addColorStop(1, '#1c1a14'); x.fillStyle = g; x.fillRect(0, 0, 128, 160); for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${Math.random() < .5 ? '220,196,140' : '10,10,6'},${Math.random() * .08})`; x.save(); x.translate(Math.random() * 128, Math.random() * 160); x.rotate(Math.random() * 3); x.fillRect(-7, -1.5, 14, 3); x.restore(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return wall = new THREE.MeshBasicMaterial({ map: t }); }
+// L: descriptions of people. o.look: where they look. Gives back a texture for each of them
+export function paint(L, o = {}) {
+  const R = renderer, was = { t: R.getRenderTarget(), m: R.toneMapping, s: R.shadowMap.enabled, a: R.shadowMap.autoUpdate, c: R.getClearColor(new THREE.Color()), k: R.getClearAlpha(), z: R.autoClear }, s = new THREE.Scene(); s.environment = gemEnv.pm; s.environmentIntensity = .55; const l = new THREE.DirectionalLight(0xffe2b8, 2.7), f = new THREE.HemisphereLight(0x9fb0c8, 0x3a2a1c, .7); l.position.set(-2.2, 2.8, 2.6); s.add(l, f); const b = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 4.2), back()); b.position.set(0, 1, -.9); s.add(b); if (o.child) { mats(); const t = own(b => { lath(b, 'hwood', [[0, 0], [.17, 0], [.175, .02], [.05, .06], [.028, .16], [.045, .40], [.028, .60], [.06, .66], [.25, .68], [.255, .705], [0, .705]], 0, 0, 0, { c: WAL }); vase(b, 0, .705, 0, RNG(9), 1.3); }); t.position.set(.40, 0, -.16); s.add(t); }
+  R.toneMapping = THREE.NoToneMapping; R.shadowMap.autoUpdate = false; R.autoClear = true; const out = []; for (const q of L) {
+    const g = new THREE.Group(); s.add(g); const p = new Person(q, g), h = 1.64 * (q.h ?? 1), c = new THREE.PerspectiveCamera(24, W / H, .1, 20), k = o.k || 1; p.place(0, 0, 0, .34); p.act = o.act || 'idle'; p.detail(0); const eye = new THREE.Vector3(0, h * .93, 0), d = 2.55 * k * lerp2(q.h ?? 1); if (o.child) { c.position.set(.06, .92, 3.05); c.lookAt(.06, .80, 0); p.place(-.05, 0, 0, .22); if (o.near) { const y = h * .80; c.position.set(.02, y + .02, 2.05); c.lookAt(.02, y, 0); p.place(-.06, 0, 0, .20); } } else { c.position.set(0, h * .93, d + .1); c.lookAt(0, h * .83, 0); } p.look = c.position.clone().setY(eye.y); if (o.at) p.look.add(new THREE.Vector3(...o.at)); for (let i = 0; i < 24; i++) p.update(.05); const T = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }); R.setRenderTarget(T); R.setClearColor(0x14120e, 1); R.clear(); R.render(s, c); T.texture.anisotropy = 4; out.push(T.texture); p.dispose?.(); s.remove(g);
+  }
+  R.setRenderTarget(was.t); R.toneMapping = was.m; R.shadowMap.enabled = was.s; R.shadowMap.autoUpdate = was.a; R.autoClear = was.z; R.setClearColor(was.c, was.k); return out;
+}
+const lerp2 = h => .52 + .48 * h; // a small child gets a little more of the picture round it, so that you can see that it is small

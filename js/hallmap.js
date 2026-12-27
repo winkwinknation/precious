@@ -88,7 +88,7 @@ export class Halls extends Mine {
   along(q, k, v) { return k === 'n' ? v - q.x : k === 's' ? q.x - v : k === 'e' ? v - q.z : q.z - v; }
   onWall(b, q, k, f) { const d = SIDE[k]; inside(b, q.x + d[0] * q.hx, q.y, q.z + d[1] * q.hz, RY[k], f); }
   room(b, q) {
-    const T = this.T, r = this.r, alongX = q.hx > q.hz, rise = q.vault ? Math.min(1.9, q.h * .42) : 0, sp = q.vault && [...(alongX ? 'ns' : 'ew')].some(k => q.holes[k].length) ? Math.max(3.55, q.h - rise) : q.h - rise, short = Math.min(q.hx, q.hz); q.sp = sp; q.h = sp + rise; q.axis = alongX ? 'x' : 'z';
+    const T = this.T, r = this.r, alongX = q.hx > q.hz, rise = q.vault ? Math.min(1.9, q.h * .42) : 0, sp = q.vault && (T.sp || [...(alongX ? 'ns' : 'ew')].some(k => q.holes[k].length)) ? Math.max(T.sp || 3.55, q.h - rise) : q.h - rise, short = Math.min(q.hx, q.hz); q.sp = sp; q.h = sp + rise; q.axis = alongX ? 'x' : 'z';
     this.ground(b, q);
     for (const k of 'nsew') this.onWall(b, q, k, () => {
       const L = k === 'n' || k === 's' ? q.hx : q.hz, end = !q.vault || (alongX ? k === 'e' || k === 'w' : k === 'n' || k === 's'), H = end ? q.h : sp; this.face(b, q, k, L, H, q.holes[k].map(h => ({ x: this.along(q, k, h.at), y: 0, w: CW * 2, h: HEAD, d: .3, arch: CR })));
