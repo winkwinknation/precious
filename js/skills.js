@@ -88,6 +88,7 @@ export const SKILL = {
   eye: { b: 'mine', c: 0, r: 2, m: 3, i: 'eye', n: 'A good eye', d: r => `${4 * r}% more gems in the rock.` },
   rhythm: { b: 'mine', c: 1, r: 0, m: 2, p: ['vein'], i: 'pulse', n: 'Steady rhythm', d: r => `Every swing in a row is a little quicker than the last, up to ${10 * r}%.` },
   glint: { b: 'mine', c: 1, r: 1, m: 2, p: ['vein'], i: 'spark', n: 'Glint', d: r => `Ore glitters in the dark when you come within ${6 * r} metres of it.` },
+  weak: { b: 'mine', c: 1, r: 2, m: 2, p: ['eye'], i: 'pulse', n: 'Weak spots', d: r => `Cracks open up in the rock ${30 * r}% more often, and they are ${25 * r}% easier to hit.` },
   wrist: { b: 'mine', c: 1, r: 3, m: 2, p: ['eye'], i: 'hand', n: 'Steady wrist', d: r => `When the chisel slips, it does ${20 * r}% less damage.` },
   wind: { b: 'mine', c: 2, r: 0, k: 2, act: 1, p: ['rhythm'], i: 'wind', n: 'Second wind', d: () => 'Ten seconds of digging at twice the speed. It is ready again after a minute and a half.', how: 'In the mine: G, or the Wind button.' },
   lump: { b: 'mine', c: 2, r: 1, m: 2, p: ['vein', 'glint'], i: 'nugget', n: 'Nuggets', d: r => `One lump of ore in ${r > 1 ? 15 : 30} turns out to be a nugget, four times as heavy.` },

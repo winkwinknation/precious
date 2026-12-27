@@ -1,5 +1,5 @@
 // The clock workshop on Guild Row: how you come by it, brass, planning a clock, repairs, tools, Henrike Tack, and the tower that has been showing a quarter past four for nine winters.
-import { S, DESIGNS, alloy, upv, changed, pay, earn, lvOf, itemName, itemValue, TRIM, GOOD, stonesValue, clocksIn, clockRoom, SHELVES, later, metalValue, rng, motifs, motifLock } from './state.js';
+import { S, DESIGNS, alloy, upv, changed, pay, earn, lvOf, itemName, itemValue, TRIM, GOOD, stonesValue, clocksIn, clockRoom, SHELVES, later, metalValue, rng, motifs, motifLock, putZinc, zincAt } from './state.js';
 import { CLOCKS, brassFor, dialOf, handsOf, darkDial, DIALS, SHAPES, TINTS } from './clocks.js';
 import { MOTIFS, LETTERS, cleanWords, canPlate, plateAt, engPic, egWhat } from './engraving.js';
 import { FAULTS } from './craft_clock.js'; import { CASE } from './joins.js'; import { WOOD } from './timber.js';
@@ -104,12 +104,12 @@ function talk() {
 export const BATCH = { cu: 200, zn: 100 }, ZNP = .5, SHEETP = 85, BRW = 10; const sheets = n => `${n} ${n === 1 ? 'sheet' : 'sheets'}`;
 export const addZinc = g => { clk().zn = Math.min(4000, Math.round((clk().zn + g) * 10) / 10); }, batchSize = () => upv('pot') + sk('kpot');
 export const addBrass = (n, q) => { const b = clk().br, t = b.n + n; b.q = Math.round((b.n * b.q + n * q) / t * 1000) / 1000; b.n = t; };
-export const zincRow = draw => P.row('Calamine from Henrike', 'A hundred grams of the pink ore that has the zinc in it. You can also dig it up yourself. There\u2019s some on every floor of the mine.', null, P.buy(off10(100 * ZNP), () => { addZinc(100); sfx('coins', 3); draw(); }));
-export function brass(from = 'clocks') {
+export const zincRow = draw => P.row('Calamine from Henrike', 'A hundred grams of the pink ore that has the zinc in it. You can also dig it up yourself' + (zincAt() ? `, in ${zincAt()}.` : '. It lies in some levels of the mine.'), null, P.buy(off10(100 * ZNP), () => { addZinc(100); sfx('coins', 3); draw(); }));
+export function brass(from = 'clocks') { putZinc();
   P.sheet('Brass', 'For wheels and plates', draw => { const c = clk(), k = batchSize() / 6, cu = Math.round(BATCH.cu * k), zn = Math.round(BATCH.zn * k * (1 - .15 * sk('kzinc'))), have = copper(), ok = have >= cu && c.zn >= zn; return [el('p', 'note', `Every clock needs a few sheets of brass, and the better the brass, the better the clock. You have ${sheets(c.br.n)}${c.br.n ? `, judged ${Math.round(c.br.q * 100)}` : ''}.`), P.rows(
     P.row('Make your own', `${sheets(batchSize())} from ${cu} grams of copper ore and ${zn} grams of calamine. You have ${fmt(Math.floor(have))} grams of copper and ${fmt(Math.floor(c.zn))} grams of calamine.`, null, btn('Light the furnace', () => { close(true); G.craft('brass', { cu, zn, n: batchSize(), from }); }, { pri: 1, off: !ok, key: 'E', code: 'KeyE' })),
     zincRow(draw),
-    P.row('Plain sheets from Henrike', 'Two sheets, judged 50. Good enough if you\u2019re in a hurry.', null, P.buy(off10(SHEETP * 2), () => { addBrass(2, .5); sfx('coins', 3); draw(); }))), have < cu ? el('p', 'warn', 'You need more copper ore. There\u2019s plenty of it in the upper levels of the mine.') : c.zn < zn ? el('p', 'warn', 'You need more calamine.') : null]; }, { size: 'mid' });
+    P.row('Plain sheets from Henrike', 'Two sheets, judged 50. Good enough if you\u2019re in a hurry.', null, P.buy(off10(SHEETP * 2), () => { addBrass(2, .5); sfx('coins', 3); draw(); }))), have < cu ? el('p', 'warn', 'You need more copper ore. There\u2019s plenty of it in the upper levels of the mine.') : c.zn < zn ? el('p', 'warn', `You need more calamine.${zincAt() ? ` You can dig it up in ${zincAt()}, or buy some here.` : ''}`) : null]; }, { size: 'mid' });
 }
 const copper = () => S.ore.cu + S.bag.ore.cu; // when the store is full, some of it is still in the bag, and that is used first
 export function brassDone(r, d) { const fromBag = Math.min(d.cu, S.bag.ore.cu); S.bag.ore.cu -= fromBag; S.ore.cu = Math.max(0, S.ore.cu - (d.cu - fromBag)); const c = clk(); c.zn = Math.max(0, c.zn - d.zn); addBrass(d.n, r.q); c.bq = Math.max(c.bq || 0, r.q); S.stat.brass = (S.stat.brass || 0) + d.n; gain(XP.melt(r.q) * 2); changed('stock'); }
