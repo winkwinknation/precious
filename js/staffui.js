@@ -1,5 +1,5 @@
 // The people who work for you, as you see them: the board in the Commons Hall, the windows where you tell them what to do, and where they stand while they do it. The rules are in staff.js.
-import { THREE, V3, PI, clamp } from './core.js';
+import { THREE, V3, PI, clamp, smooth } from './core.js';
 import { S, DESIGNS, fitOf, changed } from './state.js'; import * as Town from './townlife.js';
 import { GEMS } from './gems.js';
 import { mainSlots } from './designs.js';
@@ -8,7 +8,7 @@ import { Person, pending } from './people.js';
 import { el, btn, crowns, toast, close, talk, thumb } from './ui.js';
 import { sheet, row, rows, grid, empty, kit, pic } from './panels.js';
 import { sfx } from './audio.js';
-import * as C from './staff.js'; import { ground } from './city.js'; import { Smith } from './smith.js'; import { M } from './craft_smelt.js';
+import * as C from './staff.js'; import { ground } from './city.js'; import { Smith } from './smith.js'; import { Work } from './worker.js'; import { M } from './craft_smelt.js';
 
 const { WHO, POST, PK } = C, name = p => WHO[p.id].n, short = p => name(p).split(' ')[0], He = p => WHO[p.id].f ? 'She' : 'He', his = p => WHO[p.id].f ? 'her' : 'his', him = p => WHO[p.id].f ? 'her' : 'him', low = t => t[0].toLowerCase() + t.slice(1);
 let G = null; export const bind = g => { G = g; Town.annex.commons = { arrive() { }, use(id) { if (id === 'hire') board(); else if (id === 'box') box(); } }; C.hooks.up = p => { sfx('done'); toast(`${name(p)} is level ${p.lv} now.${C.dueP(p) ? ` Talk to ${him(p)}: ${He(p).toLowerCase()} has learned something new.` : ''}`, 'good', 7000); }; };
@@ -97,16 +97,26 @@ export const use = id => { if (id.startsWith('crew:pool')) { const p = C.crew().
 const poolAt = i => () => C.isOn() ? C.crew().pool[i] : null;
 // place -> post: [x, y, z, which way they look, what they are doing]
 export const SPOTS = {
-  shop: { furnace: [-2.5, 0, -2.62, PI + .42, 'tend'], bench: [-3.8, 0, -1.13, -PI / 2, 'seat'], wheel: [-3.84, 0, .92, -PI / 2, 'seat'] },
+  shop: { furnace: [-2.85, 0, -2.0, Math.atan2(-.57, -.93), 'work', { far: 1.09, rest: .75 }], bench: [-3.8, 0, -1.13, -PI / 2, 'craft', {}], wheel: [-3.84, 0, .92, -PI / 2, 'craft', {}] },
   commons: Object.fromEntries([0, 1, 2].map(i => ['pool' + i, [-5.86, 0, -1.15 + i * 1.15, PI / 2, 'sit', null, poolAt(i)]])),
-  smithy: { smithy: [0, 0, -1.08, 0, 'work', { top: .9, z: .58 }] }, clocks: { clocks: [.85, 0, -1.9, PI, 'seat'] }, joinery: { joinery: [-.1, 0, -2.86, PI, 'tend'] },
+  smithy: { smithy: [0, 0, -1.08, 0, 'work', { top: .9, z: .58, rest: 0 }] }, clocks: { clocks: [.85, 0, -1.9, PI, 'craft', {}] }, joinery: { joinery: [-.1, 0, -2.86, PI, 'work', { rest: .35 }] },
   city: { stall: [-10.95, null, 11.15, 0, 'clasp'], shop: [-12.35, null, -92.85, PI / 2, 'clasp'], stand: [-116.1, null, 10.2, PI, 'fold'], armoury: [-40.35, null, -5.75, 0, 'clasp'] },
 };
 class Hands {
   constructor(cur, at) { this.cur = cur; this.at = at; this.t = 9; this.L = {}; }
   drop(k) { const q = this.L[k]; if (!q) return; q.p.dispose(); delete this.L[k]; this.cur.hot = this.cur.hot.filter(h => h.id !== 'crew:' + k); }
-  sync() { const h = S.hour % 24; for (const k in this.at) { const W = this.at[k][6], p = W ? W() : C.at(k), on = p && (W ? true : C.here(p) && h >= 7 && h < 20 && POST[k].own() && !(G.sv && G.sv.w === k)), q = this.L[k]; if (q && (!on || q.id !== p.id)) this.drop(k); if (on && !this.L[k]) { const [x, y0, z, a, act, sm] = this.at[k], y = y0 ?? ground(x, z), b = new Person(C.lookSpec(p.id), this.cur.scene); b.place(x, y, z, a); b.act = act; if (sm) new Smith(b, { ...sm, handle: M.handle(), hit: (v, l) => sfx('anvil', .2 * l) }); b.update(.5); this.L[k] = { id: p.id, p: b, a }; } if (on) { const b = this.L[k].p, y0 = this.at[k][1]; if (!this.cur.hot.some(h => h.id === 'crew:' + k)) this.cur.hot.push({ id: 'crew:' + k, p: b.headPos(), r: y0 === null ? 3.6 : 2.1, label: 'Talk to ' + short(p), who: b, crew: 1 }); } } }
-  update(dt, cam) { this.t += dt; if (this.t > .6) { this.t = 0; this.sync(); } const w = this.cur.w; for (const k in this.L) { const { p, a } = this.L[k], q = p.root.position, dx = w.pos.x - q.x, dz = w.pos.z - q.z, d = Math.hypot(dx, dz); if (d < .5 && d > .01 && Math.abs(w.pos.y - q.y) < 1.5) { w.pos.x = q.x + dx / d * .5; w.pos.z = q.z + dz / d * .5; } if (d > 26) { p.root.visible = false; continue; } p.root.visible = true; const tk = !!document.querySelector('.talk') && d < 2.6; p.look = tk ? cam.position : null; if (tk) p.talk = .3; p.yaw = tk ? Math.atan2(dx, dz) : a; const act = this.at[k][4]; p.act = act === 'seat' ? tk ? 'sit' : 'seat' : tk && act !== 'sit' ? 'clasp' : act; if (act === 'seat' || act === 'sit') p.yaw = a; p.update(dt); if (d < 9 && !this.at[k][6]) C.near(k); } }
+  sync() { const h = S.hour % 24; for (const k in this.at) { const W = this.at[k][6], p = W ? W() : C.at(k), on = p && (W ? true : C.here(p) && h >= 7 && h < 20 && POST[k].own() && !(G.sv && G.sv.w === k)), q = this.L[k]; if (q && (!on || q.id !== p.id)) this.drop(k); if (on && !this.L[k]) { const [x, y0, z, a, act, sm] = this.at[k], y = y0 ?? ground(x, z), b = new Person(C.lookSpec(p.id), this.cur.scene); b.place(x, y, z, a); b.act = act; if (sm) k === 'smithy' ? new Smith(b, { ...sm, handle: M.handle(), hit: (v, l) => sfx('anvil', .2 * l) }) : new Work(b, k, { ...sm, handle: M.handle(), ...this.does(b) }); b.update(.5); this.L[k] = { id: p.id, p: b, a }; } if (on) { const b = this.L[k].p, y0 = this.at[k][1]; if (!this.cur.hot.some(h => h.id === 'crew:' + k)) this.cur.hot.push({ id: 'crew:' + k, p: b.headPos(), r: y0 === null ? 3.6 : 2.1, label: 'Talk to ' + short(p), who: b, crew: 1 }); if (!W && POST[k].g !== 'sell') { const o = this.cur.hot.find(o => o.id === 'crew:' + k); if (o) o.label = 'Talk to ' + short(p) + (C.busy(p) ? '' : ', who has nothing to do'); } } } }
+  // what their work sets in motion around them
+  does(b) { const c = this.cur; return { snd: (n, v = 1) => { const d = b.root.position.distanceTo(c.w.pos); if (d < 6) sfx(n, v * (1 - d / 6.5)); }, spin: v => { if (c.lapW) c.lapW.rotation.y += v; }, puff: q => c.sparks?.add(q.x + (Math.random() - .5) * .08, q.y, q.z, (Math.random() - .5) * .25, .25 + Math.random() * .5, .15 + Math.random() * .3, { life: .7, size: .009, c: [6, 2.4, .5], drag: .6 }) }; }
+  // With something to do they work. With nothing to do they wait: they fold their arms, look round, stretch, and look up when you come close
+  pose(q, k, d, tk, dt, dx, dz) {
+    const { p, a } = q, [, , , , act, sm] = this.at[k], sit = act === 'sit' || act === 'craft', c = q.c = (q.c ?? Math.random() * 20) + dt; if (this.at[k][6]) { p.act = act; p.yaw = a; return; } const W = q.W = C.busy(C.at(k) || {}); p.str = 0; p.yaw = tk ? Math.atan2(dx, dz) : a;
+    if (POST[k].g === 'sell') { const u = c % 17; if (W && !tk && u > 13.5 && u < 14.6 && d < 14) p.talk = Math.max(p.talk, .2); p.act = tk ? 'clasp' : !W ? 'fold' : u > 6 && u < 11 ? 'tend' : act === 'fold' && u < 3 ? 'fold' : 'clasp'; return; }
+    if (sit) { p.yaw = a; p.act = !tk && W ? act : 'sit'; if (!W && !tk) p.str = smooth(9, 10.1, c % 21) * (1 - smooth(11.9, 12.9, c % 21)); }
+    else { p.act = tk ? 'clasp' : W ? act : c % 26 < 14 ? 'hips' : 'fold'; if (!W && !tk) { p.yaw = d < 3.2 ? Math.atan2(dx, dz) : sm.rest; p.str = smooth(20, 21, c % 26) * (1 - smooth(22.6, 23.6, c % 26)); } }
+    if (!W && !tk && d < 3.6) p.look = this.cur.camera.position;
+  }
+  update(dt, cam) { this.t += dt; if (this.t > .6) { this.t = 0; this.sync(); } const w = this.cur.w; for (const k in this.L) { const { p, a } = this.L[k], q = p.root.position, dx = w.pos.x - q.x, dz = w.pos.z - q.z, d = Math.hypot(dx, dz); if (d < .5 && d > .01 && Math.abs(w.pos.y - q.y) < 1.5) { w.pos.x = q.x + dx / d * .5; w.pos.z = q.z + dz / d * .5; } if (d > 26) { p.root.visible = false; continue; } p.root.visible = true; const tk = !!document.querySelector('.talk') && d < 2.6; p.look = tk ? cam.position : null; if (tk) p.talk = .3; this.pose(this.L[k], k, d, tk, dt, dx, dz); p.update(dt); if (d < 9 && !this.at[k][6]) C.near(k); } }
 }
 export function tick(dt) { const c = G?.cur; if (!c?.scene || !c.w || !C.isOn()) return; const at = SPOTS[G.mode === 'shop' ? 'shop' : G.mode === 'indoors' ? c.def?.id : G.mode === 'city' ? 'city' : '']; if (!at) return; (c.crewAt ||= new Hands(c, at)).update(dt, c.camera); }
 

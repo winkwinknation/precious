@@ -160,6 +160,8 @@ const JOB = {
   forest(p) { const reg = S.fo?.reg ?? 0, W = WK.filter(k => (WOOD[k].reg ?? WOOD[k].r ?? 0) <= Math.min(reg, Math.floor(p.lv / 2))), k = p.task.wd && W.includes(p.task.wd) ? p.task.wd : W[W.length - 1] || WK[0]; if (logs(k) >= 40) return `There are forty logs of ${woodN(k).toLowerCase()} in the yard`; return { h: 3.2 + 1.1 * Math.min(4, Math.log2(1 + WOOD[k].v)), do() { const n = p.pk.includes('load') ? 4 : 3; addLogs(k, n, clamp(.55 + .035 * p.hand + (p.pk.includes('pick') ? .1 : 0))); p.n++; changed('stock'); return `${n} logs of ${woodN(k).toLowerCase()}`; } }; },
 };
 export const canSee = p => p.post && JOB[p.post] ? JOB[p.post](p) : null;
+// Is there anything for them to do right now? For how they stand there: with their tools, or waiting. Looked up afresh every few seconds
+const BZ = {}; export const busy = p => { if (!p.post || !here(p)) return false; if (POST[p.post].g === 'sell') return S[p.post].length > 0; if (RAIL.busy?.(p.post)) return false; const b = BZ[p.id], n = performance.now(); if (b && b.k === p.post && n < b.t && b.w === p.why) return b.on; const on = typeof canSee(p) === 'object'; BZ[p.id] = { on, k: p.post, w: p.why, t: n + 3000 + Math.random() * 1500 }; return on; };
 
 // ---------- an hour of work ----------
 export const hooks = { up: () => { }, did: () => { } };
