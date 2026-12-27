@@ -71,8 +71,8 @@ export function roundHouse(C) {
 export const rhSync = C => { if (!C.rh) return; const q = S?.mg?.fix, o = !!(q?.roof && q.win); C.rh.old.visible = !o; C.rh.open.visible = o; };
 
 // ---------- the glove shop and the archive ----------
-const facing = (C, x, z) => { for (const h of C.hs || []) { C.b.at(h.x, h.y0, h.z, h.ry); const q = C.b.world(h.door, 0, h.d / 2); if (Math.hypot(q.x - x, q.z - z) < 1.6) return h; } C.b.at(0, 0, 0); return null; };
+const facing = (C, k) => { const h = C.snap?.[k]; if (h) C.b.at(h.x, h.y0, h.z, h.ry); return h; }; // doors.js knows which house it is
 export function bookSigns(C) {
-  const b = C.b; { const h = facing(C, 25.75, 47.2); if (h) { C.sign('O. MERRIT|GLOVES', h.door - .05, h.H0 - .30, h.d / 2 + h.J + .20, 1.75, { bg: '#22382f', fg: '#e6d3a0' }); for (const s of [-1, 1]) wallLamp(C, h.door + s * .84, 1.95, h.d / 2 + .02); const p = b.world(h.door, 1.7, h.d / 2 + .5); C.lamps.push(V3(p.x, p.y, p.z)); b.at(0, 0, 0); } }
-  { const h = facing(C, -13, -49.9); if (h) { C.sign('TOWN ARCHIVE', h.door, 3.0, h.d / 2 + .07, 1.7, { bg: '#1c2c38', fg: '#d8d0b4' }); for (const s of [-1, 1]) wallLamp(C, h.door + s * .84, 1.95, h.d / 2 + .02); b.at(0, 0, 0); } } b.at(0, 0, 0);
+  const b = C.b; { const h = facing(C, 'gloves'); if (h) { C.overDoor('O. MERRIT|GLOVES', h, 1.9, { bg: '#22382f', fg: '#e6d3a0' }); for (const s of [-1, 1]) wallLamp(C, h.door + s * .84, 1.95, h.d / 2 + .02); const p = b.world(h.door, 1.7, h.d / 2 + .5); C.lamps.push(V3(p.x, p.y, p.z)); b.at(0, 0, 0); } }
+  { const h = facing(C, 'archive'); if (h) { C.overDoor('TOWN ARCHIVE', h, 2.1, { bg: '#1c2c38', fg: '#d8d0b4' }); for (const s of [-1, 1]) wallLamp(C, h.door + s * .84, 1.95, h.d / 2 + .02); b.at(0, 0, 0); } } b.at(0, 0, 0);
 }

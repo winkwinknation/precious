@@ -223,7 +223,7 @@ export function house(b, K, w, d, o = {}) {
       else { band(b, K.up, -w / 2, w / 2, y - .08, F, .16, .05, sc); for (const q of [-1, 1]) quoins(b, K.up, q * w / 2, y + .1, y + H - .1, F, q, r, sc); for (const u of W) stoneFrame(b, K.up, u.x, u.y, u.w, u.h, F, sc, { key: K.tp === 1, hood: K.tp === 2 && f === 0 }); }
       if (!J) for (const u of W) OP.push({ ...u, w: u.w + (K.sh ? .7 : .3) });
       for (const u of W) { const sh = tf ? (bw > 2.3 ? K.sh : null) : K.sh; window_(b, K, u.x, u.y, u.w, u.h, F, { d: u.d - .02, sh, fr: tf ? .13 : .14, fz: tf ? .09 : .05, room: (bw - u.w) / 2 - (tf ? .26 : .15) }); if (r() < (o.fl0 ?? .3)) Gr.windowBox(b, u.x, u.y - .24, F + (tf ? .09 : .05), u.w + .12, K.fl ?? Math.ceil(r() * 3), r); }
-      if (ob >= 0) oriel(b, K, xs(ob), y, F, H); top = y + H;
+      if (ob >= 0) { oriel(b, K, xs(ob), y, F, H); out.oriel = xs(ob); } top = y + H;
     }
     // leaves
     if (!o.plain) { const nb = L.find(q => q.k === 'none'), ro = r() < .45, hi = J ? H0 - .25 : top - .4; if (nb) Gr.ivy(b, nb.x - bw * .45, nb.x + bw * .45, 0, hi, zf + .05, { seed: Math.floor(r() * 1e6), rose: ro, no: OP }); else if (r() < .26) { const s = r() < .5 ? -1 : 1; Gr.ivy(b, s > 0 ? w / 2 - .75 : -w / 2, s > 0 ? w / 2 : -w / 2 + .75, 0, hi * (.6 + r() * .4), zf + .06, { seed: Math.floor(r() * 1e6), rose: ro, no: OP }); } for (const q of [-1, 1]) if (ends[q > 0 ? 1 : 0]) side(q, -d / 2, zf, h => { if (r() < .5) Gr.ivy(b, -h * .95, h * (.1 + r() * .5), 0, H0 + r() * H, .1, { seed: Math.floor(r() * 1e6) }); Gr.weeds(b, -h, h, 0, .08, r, .55); }); Gr.weeds(b, -w / 2, w / 2, 0, zf + .11, r, o.weed ?? .42); }
