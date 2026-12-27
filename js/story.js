@@ -83,9 +83,14 @@ export const chapters = () => Object.entries(QUEST).filter(([, q]) => q.ch).map(
 
 // ---------- talk ----------
 // Whatever you can always do with somebody (favours, presents) goes in above their goodbye.
-export const say = (who, text, opts, o) => { const n = opts.length - 1; if (typeof who === 'string' && n > 0 && opts[n].t === 'Goodbye' && !opts.some(q => q.t === 'Something else')) opts = [...opts.slice(0, n), ...Events.options(who), ...Folk.options(who), opts[n]]; return G.say(who, text, opts, o); };
+// What a favour needs you to say can always be said, even to somebody who has nothing else to talk about (top: the first thing they say to you).
+let top = null;
+export const say = (who, text, opts, o) => {
+  const n = opts.length - 1, first = top !== null && top === who; if (typeof who === 'string') { top = null; const add = opts.some(q => q.t === 'Something else') ? [] : n > 0 && opts[n].t === 'Goodbye' ? [...Events.options(who), ...Folk.options(who)] : first && opts[n]?.bye ? Folk.quests(who) : []; opts = [...opts.slice(0, n), ...add.filter(q => !opts.some(p => p.t === q.t)), ...opts.slice(n)]; }
+  return G.say(who, text, opts, o);
+};
 export function chain(who, lines, end) { let i = 0; const step = () => { const last = i === lines.length - 1, t = lines[i++]; say(who, t, [{ t: last ? 'Goodbye' : 'Go on', fn: () => last ? (G.close(), end?.()) : step() }]); }; step(); }
-export const bye = (t = 'Goodbye') => ({ t, fn: () => G.close() });
+export const bye = (t = 'Goodbye') => ({ t, bye: 1, fn: () => G.close() });
 export const topic = (who, q, a, back) => ({ t: q, fn: () => say(who, typeof a === 'function' ? a() : a, [{ t: 'Something else', fn: back }, bye()]) });
 const giveOpt = (o, label, then) => { const L = S.items.filter(i => fits(o, i)); return L.length ? [{ t: label, fn: () => G.choose('Which one?', L, it => { G.take(it); earn(o.pay); S.stat.sold++; S.orders = S.orders.filter(x => x.story !== o.story); then(it); }) }] : []; };
 const praise = it => { const [b, w, v] = bestWorst(judge(it)); return PRAISE[b][0] + (v < .5 ? ' ' + PRAISE[w][1] : ''); };
@@ -152,7 +157,7 @@ const TALK = {
 // Somebody with something big to tell you says that first. After that, if you have become closer, they say so.
 const scene = k => { const q = S.q.id, F = f(); return ({ josse: q === 'arrive' || q === 'askband' || (S.own.bench && !F.askband) || (F.askband && !F.band && S.items.some(i => fits(JOSSE, i))), bram: !F.bram, perpetua: q === 'askpendant' || (F.askpendant && !F.pendant && S.items.some(i => fits(PERPETUA, i))), gaunt: q === 'askbox', voss: q === 'voss' })[k]; };
 export const manners = []; // somebody may have something else to say tonight (homecoming.js)
-export function talkTo(k) { const t = TALK[k] || Folk.TALK2[k]; if (!t) return; Folk.hello(k); for (const m of manners) if (m(k)) return; if (!scene(k) && Folk.due(k)) return Folk.grow(k); t(); }
+export function talkTo(k) { const t = TALK[k] || Folk.TALK2[k]; if (!t) return; Folk.hello(k); for (const m of manners) if (m(k)) return; if (!scene(k) && Folk.due(k)) return Folk.grow(k); top = k; t(); top = null; }
 void CAST; void CUTS;
 
 // ---------- the ending ----------
