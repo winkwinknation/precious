@@ -146,7 +146,7 @@ class Follower {
     if (this.d !== 'dragon' && Math.random() < .12 * (1.35 - it.q) * (1 - .3 * sk('kbite') / 2) * (1 - en(it, 'pfirm'))) { this.st = 'down'; this.dt = (4.5 - 1.5 * it.q) / (1 + deepK()) / (1 + en(it, 'pfirm')); sfx('thud'); if (!S.seen.petdown) { S.seen.petdown = 1; toast(`${nick(this.it)} has been knocked over. Nothing is broken. It winds itself up again in a moment.`, '', 7000); } }
   }
 }
-let F = []; export const followers = () => F;
+let F = []; export const fallen = () => F.filter(f => f.st === 'down'); export const followers = () => F;
 export function leave() { for (const f of F) f.drop(); F = []; }
 // Called whenever you come into a place, before the first picture of it
 export function place(m, mode) { leave(); if (!m?.w || !m.scene) return; try { out().filter(it => PETS[it.design]).forEach((it, i) => F.push(new Follower(m, mode, it, i))); } catch (e) { console.error(e); leave(); } if ((mode === 'mine' || mode === 'forest') && F.length) m.petMarks = put => { for (const f of F) f.marks(put); }; was = out().map(p => p.id).join(); }

@@ -5,7 +5,10 @@ import { sk } from './skills.js';
 import { PLANT } from './herbs.js'; import { aboard } from './pets.js';
 
 // Which visit this is, or 0 when the berth is empty. She never keeps quite the same day.
-export function shipIn(d = S.day) { const b = Math.floor(d / 7), a = b * 7 + (b ? Math.floor(RNG(b * 71 + 3)() * 4) : 3), stay = 2 + (S.civic?.lens ? 1 : 0) + (tre('wind') ? 1 : 0); if (d >= a && d < a + stay) return b + 1; if (!b) return 0; const p = b - 1, q = p * 7 + (p ? Math.floor(RNG(p * 71 + 3)() * 4) : 3); return d < q + stay && d >= q ? b : 0; }
+// Fair wind (circle2.js) brings her in between as well. That visit has a number of its own, and if one of her usual ones follows at once, she just stays longer.
+const stays = () => 2 + (S.civic?.lens ? 1 : 0) + (tre('wind') ? 1 : 0);
+export function shipIn(d = S.day) { const f = S.mg?.fair, r = usual(d); if (!f || d < f.d) return r; const e = f.d + stays(), n = 100000 + f.d; return d < e || r && d < e + 5 && (usual(e - 1) === r || usual(e) === r) ? n : r; }
+function usual(d) { const b = Math.floor(d / 7), a = b * 7 + (b ? Math.floor(RNG(b * 71 + 3)() * 4) : 3), stay = 2 + (S.civic?.lens ? 1 : 0) + (tre('wind') ? 1 : 0); if (d >= a && d < a + stay) return b + 1; if (!b) return 0; const p = b - 1, q = p * 7 + (p ? Math.floor(RNG(p * 71 + 3)() * 4) : 3); return d < q + stay && d >= q ? b : 0; }
 export const lastDay = () => shipIn() > 0 && shipIn(S.day + 1) !== shipIn();
 
 // One of each in the whole world. at: the permit you need before the purser thinks of showing it to you.
@@ -32,13 +35,13 @@ const SPEND = [1100, 5000, 18000, 45000, 90000, 170000, 1e9], CRATE = [90, 140, 
 
 // What is in the hold on this visit. Made once, then kept, so that what you buy stays bought.
 export function hold() {
-  const n = shipIn(); if (!n) return null; if (S.ship?.n === n) return S.ship; const r = RNG(n * 7717 + 13 + S.permit), p = S.permit, was = S.ship || {}, mix = L => L.map(x => [r(), x]).sort((a, b) => a[0] - b[0]).map(q => q[1]), num = (a, b) => a + r() * (b - a);
-  const T = mix(Object.keys(TREASURE).filter(k => !tre(k) && TREASURE[k].at <= p + (r() < .25 ? 1 : 0) && (!TREASURE[k].shop || S.own.shop))).sort((a, b) => (was.tre || []).includes(a) - (was.tre || []).includes(b)).slice(0, r() < .35 ? 3 : 2);
+  const n = shipIn(), wish = n >= 1e5 ? S.mg?.fair?.k : ''; if (!n) return null; if (S.ship?.n === n) return S.ship; const r = RNG(n * 7717 + 13 + S.permit), p = S.permit, was = S.ship || {}, mix = L => L.map(x => [r(), x]).sort((a, b) => a[0] - b[0]).map(q => q[1]), num = (a, b) => a + r() * (b - a);
+  const T = mix(Object.keys(TREASURE).filter(k => !tre(k) && TREASURE[k].at <= p + (r() < .25 ? 1 : 0) && (!TREASURE[k].shop || S.own.shop))).sort((a, b) => (was.tre || []).includes(a) - (was.tre || []).includes(b)).slice(0, wish === 'rare' ? 4 : r() < .35 ? 3 : 2);
   const stone = (g, c0, c1, cl) => ({ gem: g, ct: Math.round((c0 + r() * r() * (c1 - c0) + r()) * 10) / 10, clarity: Math.round(num(cl, .98) * 100) / 100, col: Math.round(num(.45, .97) * 100) / 100, seed: Math.floor(r() * 9000) + 20 });
   const far = Object.keys(GEMS).filter(g => GEMS[g].far && GEMS[g].at <= p), next = Object.keys(GEMS).filter(g => !GEMS[g].far && GEMS[g].tier >= Math.min(7, p + 1) && GEMS[g].tier <= Math.min(7, p + 2)), any = L => L[Math.floor(r() * r() * L.length)], late = [...far].reverse(), G = [];
-  for (let i = 0; i < (tre('chart') ? 6 : 3); i++) G.push({ x: stone(any(late), 3, 9, .68), k: 'rough' }); for (let i = 0; i < 2; i++) G.push({ x: stone(next[Math.floor(r() * next.length)], 5, 12, .74), k: 'rough' });
+  for (let i = 0; i < (tre('chart') ? 6 : 3) + (wish === 'gems' ? 4 : 0); i++) G.push({ x: stone(any(late), 3, 9, .68), k: 'rough' }); for (let i = 0; i < 2; i++) G.push({ x: stone(next[Math.floor(r() * next.length)], 5, 12, .74), k: 'rough' });
   { const g = r() < .5 ? any(late) : next[Math.floor(r() * next.length)], C = ['oval', 'pear', 'cushion', 'brilliant', 'radiant', 'marquise', 'asscher', 'princess', 'octagon', 'barrel', 'ceylon', 'briolette', 'shield', 'flanders'].filter(c => CUTS[c]); G.push({ x: { ...stone(g, 4, 9, .8), cut: C[Math.floor(r() * C.length)], quality: Math.round(num(.8, .97) * 100) / 100 }, k: 'cut' }); }
-  const P = mix(Object.keys(DESIGNS).filter(d => DESIGNS[d].cost > 0 && !S.designs.includes(d) && DESIGNS[d].cost <= SPEND[p] && DESIGNS[d].cost >= SPEND[p] * .06)).slice(0, 2), M = MET[p].map(k => [k, Math.round(CRATE[p] * num(.7, 1.3) / 10) * 10]), K = KINDS.filter(k => S.designs.some(d => DESIGNS[d]?.kind === k) && k !== was.want?.k), w = K[Math.floor(r() * K.length)] || 'Ring';
+  const P = mix(Object.keys(DESIGNS).filter(d => DESIGNS[d].cost > 0 && !S.designs.includes(d) && DESIGNS[d].cost <= SPEND[p] && DESIGNS[d].cost >= SPEND[p] * .06)).slice(0, wish === 'pats' ? 5 : 2), M = MET[p].map(k => [k, Math.round(CRATE[p] * num(.7, 1.3) / 10) * 10]), K = KINDS.filter(k => S.designs.some(d => DESIGNS[d]?.kind === k) && k !== was.want?.k), w = K[Math.floor(r() * K.length)] || 'Ring';
   /* and once you have been under the iron lid, other people's mines turn out to go just as deep */ { const dg = deepGems(), dm = deepMetals(), D = L => L[Math.min(L.length - 1, Math.floor(Math.sqrt(r()) * L.length))]; if (dg.length) for (let i = 0; i < 2; i++) G.push({ x: stone(D(dg), 4, 10, .74), k: 'rough' }); if (dm.length) M.push([D(dm), Math.round(CRATE[p] * num(.5, 1) / 10) * 10]); }
   return S.ship = { n, tre: T, gems: G, metal: M, pats: P, want: { k: w, left: 3 }, seed: seedsAboard(n, p), zoo: aboard(r, p + Math.min(5, below())), amb: 1 + (n % 3 ? 0 : 1) };
 }

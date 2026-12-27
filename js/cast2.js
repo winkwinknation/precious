@@ -21,7 +21,7 @@ function hurt(c, B, b, n) { if (b.st === 'hide' || b.st === 'roam') B.wake(b); B
 
 // ---------- lightning: a bright, jagged ribbon that always faces you ----------
 const SEG = 18;
-class Arc {
+export class Arc {
   constructor(c) { const g = this.g = new THREE.BufferGeometry(); this.P = new Float32Array((SEG + 1) * 2 * 3 * 2); g.setAttribute('position', new THREE.BufferAttribute(this.P, 3).setUsage(THREE.DynamicDrawUsage)); const I = []; for (let s = 0; s < 2; s++) for (let i = 0; i < SEG; i++) { const a = (s * (SEG + 1) + i) * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(I); this.m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 9, 10), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); this.m.frustumCulled = false; this.m.visible = false; this.m.renderOrder = 12; c.scene.add(this.m); this.t = 9; this.j = 0; }
   fire(a, b, wait = 0) { this.a = a.clone(); this.b = b.clone(); this.t = -wait; this.j = 0; }
   tick(dt, C) {

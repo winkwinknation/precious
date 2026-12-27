@@ -11,7 +11,7 @@ import { isClock, brassFor } from './clocks.js';
 import { isWood, JOINS } from './joins.js';
 import { WOOD, WK, PERLOG, logs, logQ, takeLogs, addLogs, addBoards, boards, useBoards, peek, woodN } from './timber.js';
 import { nameOf, BRASS } from './engine.js';
-import { sk, gain, XP } from './skills.js';
+import * as Sw from './spellwork.js'; import { sk, gain, XP } from './skills.js';
 
 const r3 = q => Math.round(clamp(q) * 1000) / 1000, low = t => t[0].toLowerCase() + t.slice(1);
 export const metalOf = b => nameOf(b.comp);
@@ -41,7 +41,7 @@ export const needX = l => Math.round(12 * 1.4 ** l), feel = p => p.mood < 30 ? 0
 export const tierOf = d => { const D = DESIGNS[d]; if (isArms(d) || isClock(d) || isWood(d)) return Math.min(4, D.rank || 0); const b = D.base; return b < 60 ? 0 : b < 130 ? 1 : b < 260 ? 2 : b < 600 ? 3 : 4; }, tierMax = p => Math.min(4, Math.floor((p.lv - 1) / 2) + (p.pk.includes('bold') ? 1 : 0)), lvFor = t => t * 2 + 1;
 const right = p => p.k === p.post || POST[p.k].g === 'sell' && POST[p.post]?.g === 'sell'; // at the work that they know best
 export const qual = p => clamp(.58 + .03 * p.hand + .005 * p.lv + (p.pk.includes('care') ? .03 : 0) + .01 * sk('cteach') + (feel(p) === 2 ? .01 : feel(p) ? 0 : -.05) + (right(p) ? 0 : -.08), .4, .93);
-export const speed = p => (1 + (p.pace - 1) / 9) * (p.pk.includes('quick') ? 1.15 : 1) * (p.pk.includes('both') ? 1.3 : 1) * (1 + .06 * sk('cfast')) * (sk('cmake') && kindOf(p) !== 'sell' ? 1.15 : 1) * (sk('cnear') && p.post && abs() - (crew().near?.[p.post] ?? -99) < 2 ? 1.25 : 1) * (feel(p) === 2 ? 1.05 : feel(p) ? 1 : .8) * (right(p) ? 1 : .7);
+export const speed = p => (Sw.lasts('hearth') ? 1.12 : 1) * (1 + (p.pace - 1) / 9) * (p.pk.includes('quick') ? 1.15 : 1) * (p.pk.includes('both') ? 1.3 : 1) * (1 + .06 * sk('cfast')) * (sk('cmake') && kindOf(p) !== 'sell' ? 1.15 : 1) * (sk('cnear') && p.post && abs() - (crew().near?.[p.post] ?? -99) < 2 ? 1.25 : 1) * (feel(p) === 2 ? 1.05 : feel(p) ? 1 : .8) * (right(p) ? 1 : .7);
 const long = d => { const b = DESIGNS[d].base; return isWood(d) ? 1.6 * (b / 10) ** .5 : isArms(d) ? 4.4 * (b / 380) ** .7 : isClock(d) ? 3 * (b / 90) ** .55 : 2.7 * (b / 26) ** .5; }; // hours for a beginner
 export const hours = (p, d) => long(d) / speed(p);
 // What somebody at the counter does to your sales: how often they sell, and for how much of the price (Pip gets about 80 to 94)

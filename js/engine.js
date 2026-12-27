@@ -9,7 +9,7 @@ import { fitCut, colourOf } from './gems.js';
 import { mainSlots } from './designs.js';
 import { hardness } from './arms.js';
 import { brassFor, dialOf, handsOf, DIALS, SHAPES } from './clocks.js';
-import { sk, gain, XP } from './skills.js';
+import * as Sw from './spellwork.js'; import { sk, gain, XP } from './skills.js';
 import * as H from './herbs.js';
 import { CASE } from './joins.js';
 import { WOOD, WK, PERLOG, logs, logQ, takeLogs, addBoards, boards, dry as dryOf, useBoards, allBoards, room as rackMax, kiln, woodN } from './timber.js';
@@ -64,7 +64,7 @@ export const CHIPS = 60, LOGCHIP = 12, addChips = n => { const E = eng(); E.chip
 const cold = k => isWood(k) ? eng().chip <= 0 : eng().coal <= 0;
 export const own = () => !!S.own.engine, mc = k => eng().m[k], lvOfM = k => (mc(k)?.lv || 1) - 1, lit = () => !!eng().fire;
 export const steamMax = () => BOIL[eng().b].steam + sk('gcap'), steamWith = L => L.reduce((a, k) => a + MACH[k].steam, 0) - (sk('hlean') && L.some(k => atOf(k) === 'cellar') ? 1 : 0), steamOn = () => IDS.filter(k => mc(k)?.on), steamUsed = () => steamWith(steamOn()), steamFor = k => steamWith([...steamOn().filter(q => q !== k), k]) /* with this one running as well */, coalMax = () => BOIL[eng().b].coal, oilMax = OILH * OILMAX;
-export const has = f => { const F = FITS[f]; return mc(F.k)?.f?.includes(f) ? 1 : 0; }, fitsOf = k => Object.keys(FITS).filter(f => FITS[f].k === k), burnOf = k => MACH[k].steam * burn() * (k === 'pour' && has('lid') ? .5 : 1) * (atOf(k) === 'cellar' ? 1 - .12 * sk('hcoal') : 1), burnAll = () => IDS.reduce((a, k) => a + (mc(k)?.on ? burnOf(k) : 0), 0);
+export const has = f => { const F = FITS[f]; return mc(F.k)?.f?.includes(f) ? 1 : 0; }, fitsOf = k => Object.keys(FITS).filter(f => FITS[f].k === k), burnOf = k => MACH[k].steam * burn() * (k === 'pour' && has('lid') ? .5 : 1) * (atOf(k) === 'cellar' ? 1 - .12 * sk('hcoal') : 1) * (Sw.lasts('coal') ? .5 : 1), burnAll = () => IDS.reduce((a, k) => a + (mc(k)?.on ? burnOf(k) : 0), 0);
 export const price = c => lvOf('philo') > 0 ? Math.round(c * .9 / 100) * 100 : c;
 const free = () => lvOf('philo') > 3; // like family: he stokes it himself, out of his own pocket
 export const fuel = () => { const E = eng(), c = Math.max(0, Math.ceil(coalMax() - E.coal)), o = Math.max(0, Math.ceil((oilMax - E.oil) / OILH - .05)); return { coal: c, oil: o, cost: free() ? 0 : c * COALC + o * OILC }; };
@@ -191,7 +191,7 @@ export function hour(f = 1, h = S.hour) {
   shovel(); if (f === 1) sell(h); changed('stock'); changed('engine');
 }
 // While you sleep: nothing, unless you know how to run a night shift. Never more than half as long as you were up, so that sleeping all day gets nobody anywhere.
-export function night() { if (!own()) return; const E = eng(), n = Math.min(8, Math.floor((E.up || 0) / 2)); E.up = 0; if (sk('gnight')) for (let i = 0; i < n; i++) hour(.5); }
+export function night() { if (!own()) return; const E = eng(), n = Math.min(8, Math.floor((E.up || 0) / 2)); E.up = 0; if (Sw.watched()) { for (let i = 0; i < 8; i++) hour(.75); return; } if (sk('gnight')) for (let i = 0; i < n; i++) hour(.5); }
 
 // ---------- a head start for your own work ----------
 // The hammer can do the first step at the forge for you, and the assembler can cut the wheels for a clock. k: drop or asm. Returns how good it will be and how often it can still do it today, or null if it cannot do it at all.

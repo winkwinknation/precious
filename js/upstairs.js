@@ -6,7 +6,7 @@ import { SIDE, start, advance } from './errands.js';
 import { btn, el, toast, close, crowns, fmt, fade } from './ui.js';
 import { sfx } from './audio.js';
 import { sheet, note, row, rows, kit } from './panels.js';
-import { SP, QU, ORDER, AP, EL, knows, asked, open, list, field } from './spells.js';
+import { SP, QU, ORDER, ORDER3, AP, EL, knows, asked, open, list, field } from './spells.js';
 import { ROUND2, spot2, APP2 } from './roundhouse2.js';
 import * as Look from './lookat.js';
 import { kite } from './sbprops.js'; import { ROUND } from './roundhouse.js';
@@ -47,7 +47,7 @@ Object.assign(SIDE, {
 const seen3 = () => Math.min(3, (S.stat?.sold || 0) - ((S.mg ||= {}).s3 ??= S.stat?.sold || 0));
 function may(k, t) { (S.mg.may ||= {})[k] = S.day; toast(t, 'good', 8000); changed('own'); }
 function rank1() { if (!S.mg.rank) S.mg.pt = (S.mg.pt || 0) + 2; S.mg.rank = 1; max(); S.mg.mana = S.mg.max; sfx('quest'); toast('You are a mage of the first circle now. You can hold ten more mana, and you get two skill points.', 'good', 9000); changed('own'); hooks.rank?.(1); G.save(); }
-export const hooks = { rank: null, breath: () => 12 * sk('mbreath'), notes: () => sk('mnotes'), ease: () => .3 * sk('msteady') };
+export const hooks = { rank: null, breath: () => 12 * sk('mbreath'), notes: () => sk('mnotes'), ease: () => .3 * sk('msteady') + (S.mg?.specs ? .2 : 0) };
 export function max() { const m = S.mg; if (m && !m.rank && S.sq?.eve1 === 'done') { m.rank = 1; m.pt = (m.pt || 0) + 2; } /* the game was closed before they had finished clapping */ if (m) m.max = 60 + [0, 10, 25, 40, 60][m.rank || 0] + (hooks.breath?.() || 0); return m?.max; }
 
 // ---------- three spells for the others ----------
@@ -84,7 +84,7 @@ function table() { sheet('A place for the enchanting table', '', () => [el('p', 
 export const most = () => 3 + (hooks.notes?.() || 0);
 export function ask(k) { const L = S.mg.ask ||= []; if (!L.includes(k)) L.push(k); changed('own'); }
 const able = k => QU[k].ex.every(e => !APP2.includes(e) || has(e));
-export function nextQuestion() { const N = ORDER.filter(k => !asked(k) && !knows(k)); if (!N.length) return null; const O = open().filter(k => QU[k].up); if (O.length >= most()) return null; return O.some(able) ? N[0] : N.find(able) || N[0]; }
+export function nextQuestion() { const nw = k => !asked(k) && !knows(k), A = ORDER.filter(nw), B = (S.mg.rank || 0) > 0 ? ORDER3.filter(nw) : [], last = (S.mg.ask || [])[(S.mg.ask || []).length - 1], N = ORDER3.includes(last) ? [...A, ...B] : [...B, ...A]; /* the two circles take turns */ if (!N.length) return null; const O = open().filter(k => QU[k].up); if (O.length >= most()) return null; return O.some(able) ? N[0] : N.find(able) || N[0]; }
 export function morning(L) {
   const m = S.mg; if (!m?.key) return; max(); if (gone('page1') && knows('glimmer') && knows('bolt') && S.sq.upper === undefined) { start('upper'); L.push('You lay awake for a while last night and thought about the stairs in the round house. They must lead somewhere, so there must be a way to open that hatch.'); }
   for (const [d, n, t] of [['wdwand', 3, 'There was one more drawing in the desk of the round house. It had slipped behind the drawer: a wand, as long as your forearm, with a stone at the tip.'], ['wdstave', 7, 'You turned the drawing of the wand around this morning, and there’s another one on the back: a staff as tall as you are, with an owl on top.']]) if (signs2().length >= n && !(S.mg.wn ||= []).includes(d)) { S.mg.wn.push(d); (S.joins ||= []).push(d); L.push(`${t} ${S.own.wood ? 'It is with your other drawings in the joinery now, under Wands.' : 'You would need a lathe for that. Joren Birk’s old joinery in Hollin End has one.'}`); }

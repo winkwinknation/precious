@@ -8,7 +8,7 @@ import { Person, pending } from './people.js';
 import { el, btn, crowns, toast, close, talk, thumb } from './ui.js';
 import { sheet, row, rows, grid, empty, kit, pic } from './panels.js';
 import { sfx } from './audio.js';
-import * as C from './staff.js'; import { ground } from './city.js'; import { Smith } from './smith.js'; import { Work } from './worker.js'; import { M } from './craft_smelt.js';
+import * as C from './staff.js'; import * as Sw from './spellwork.js'; import { ground } from './city.js'; import { Smith } from './smith.js'; import { Work } from './worker.js'; import { M } from './craft_smelt.js';
 
 const { WHO, POST, PK } = C, name = p => WHO[p.id].n, short = p => name(p).split(' ')[0], He = p => WHO[p.id].f ? 'She' : 'He', his = p => WHO[p.id].f ? 'her' : 'his', him = p => WHO[p.id].f ? 'her' : 'him', low = t => t[0].toLowerCase() + t.slice(1);
 let G = null; export const bind = g => { G = g; Town.annex.commons = { arrive() { }, use(id) { if (id === 'hire') board(); else if (id === 'box') box(); } }; C.hooks.up = p => { sfx('done'); toast(`${name(p)} is level ${p.lv} now.${C.dueP(p) ? ` Talk to ${him(p)}: ${He(p).toLowerCase()} has learned something new.` : ''}`, 'good', 7000); }; };
@@ -42,6 +42,7 @@ export function home() {
       rows(...C.open().map(k => { const p = C.at(k); return row(POST[k].n, p ? `${name(p)}, level ${p.lv}. ${what(p)}` : { stall: 'Pip Wick minds it when you are away', shop: 'Pip Wick minds it when you are away', stand: 'Hob Tanner minds it when you are away', armoury: 'Agnes Tanner minds it when you are away', show: 'Anselm Birk looks after it when you are away' }[k] || 'Nobody works here', p ? C.FEEL[C.feel(p)] : null, p ? btn('Look', () => person(p)) : free.length ? btn('Send somebody', () => pick(k)) : null); }), ...free.map(p => row(name(p), `${POST[p.k].j}, level ${p.lv}. Has nothing to do`, null, btn('Look', () => person(p), { pri: 1 })))),
       A.made || A.paid ? el('p', 'note', `Your staff have made ${A.made.toLocaleString('en-US')} ${A.made === 1 ? 'piece' : 'pieces'} so far, and you have paid ${crowns(A.paid)} in wages.`) : null,
       A.L.length > 1 ? el('div', 'acts', btn(`Supper for everybody, ${crowns(C.supper())}`, () => { if (C.treat()) { sfx('coins', 4); toast('You all have supper at the Drowned Lantern together. Everybody is in a better mood.', 'good', 6000); draw(); } }, { off: !C.canSup() || S.money < C.supper(), note: C.canSup() ? 'Everybody will be happier' : `Again on day ${(A.sup || 0) + 4}` })) : null,
+      A.L.length && Sw.has('hearth') ? el('div', 'acts', Sw.hearth(draw, () => { for (const p of A.L) C.cheer(p, 5); })) : null,
       el('p', 'note', 'New people hang their cards on the board in the Commons Hall, on the east side of Market Square.'), el('div', 'acts', btn('Close', () => close()))];
   });
 }

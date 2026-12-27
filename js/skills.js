@@ -56,6 +56,9 @@ export const SKILL = {
   mschol: { b: 'magic', c: 4, r: 1, k: 2, or: 'mbattle', p: ['mnight', 'mclean'], i: 'book', n: 'Scholar', d: () => 'New questions come up twice as fast, and a sign can be written again without any mana.' },
   mbound: { b: 'magic', c: 4, r: 2, k: 1, p: ['mclean'], i: 'claw', n: 'Nothing is lost', d: () => 'Whatever you beat gives you twice as much mana.' },
   msixth: { b: 'magic', c: 5, r: 0, k: 3, cap: 1, p: ['mbattle', 'mschol'], i: 'star', n: 'A sixth place', d: () => 'You can take one more spell with you.' },
+  mfuse: { b: 'magic', c: 5, r: 0, m: 2, k: 2, p: ['mbattle', 'mschol'], i: 'shake', n: 'A long echo', d: r => `Everything that lasts for a while in a fight or in the mine lasts ${25 * r}% longer.` },
+  mhouse: { b: 'magic', c: 3, r: 3, k: 2, p: ['mpurse'], i: 'door', n: 'A warm house', d: () => 'Slow coal, Hearth and Wind-up last until the evening of the next day.' },
+  mheart: { b: 'magic', c: 5, r: 3, k: 2, p: ['mbound', 'mtwin'], i: 'heart', n: 'From memory', d: () => 'You can do experiments with the flame, the light and the sand from memory. They count as 82 out of 100 then.' },
   mtwin: { b: 'magic', c: 4, r: 3, k: 2, p: ['mclean', 'mnight'], i: 'twins', n: 'Twice in one breath', d: () => 'The first spell that hurts somebody in each fight comes out twice.' },
   // ---------- mining ----------
   seam: { b: 'mine', c: 0, r: 0, m: 2, i: 'lens', n: 'Knows the rock', d: r => `Point at a seam of ore and you see what is in it${r > 1 ? ', from ten metres away' : ', when you are close enough to dig it'}.` },
