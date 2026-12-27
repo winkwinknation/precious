@@ -9,13 +9,14 @@ import { SP2, QU2, ORDER } from './spells2.js';
 import { SP3, QU3, ORDER3, FIELD } from './spells3.js';
 import { X4, QU4, ORDER4 } from './xdata.js';
 import { SP5, QU5, ORDER5, FIELD5 } from './spells5.js';
+import { SP6, QU6, ORDER6B, FIELD6 } from './spells6.js';
 
 export const EL = { ember: { n: 'Ember', c: [1, .42, .10] }, dawn: { n: 'Dawn', c: [1, .90, .62] }, root: { n: 'Root', c: [.36, .92, .24] }, tide: { n: 'Tide', c: [.18, .62, 1] }, moon: { n: 'Moon', c: [.58, .46, 1] }, storm: { n: 'Storm', c: [.30, .94, .96] } };
 export const SP = {
   kindle: { n: 'Kindle', el: 'ember', k: 'M', cost: 3, cd: .5, b: 'Lights lamps, candles and fires from a distance. Look at one of them and cast it.', w: 'In the mine and in the round house. It also lights your own lamp again when something has put it out, and gets the furnace hot at once.' },
   glimmer: { n: 'Glimmer', el: 'dawn', k: 'M', cost: 8, cd: .6, b: 'A small light that floats beside you for four minutes. Cast it again, and it flies ahead to where you are looking.', w: 'In the mine, in the halls below it and in the forest.' },
   bolt: { n: 'Ember bolt', el: 'ember', k: 'F', cost: 9, cd: .75, b: 'A ball of embers that flies to where you are looking. Whatever it hits goes on burning for a few seconds.', w: 'In a fight. It is as strong as a good blow with your weapon, and it reaches much further. If it brings something down, you get five mana back.' },
-  ...SP2, ...SP3, ...SP5, ...Object.fromEntries(ORDER4.map(k => [k, { n: X4[k].n, el: X4[k].e, k: 'X', cost: 0, cd: 0, b: X4[k].d, w: 'For the fourth circle of the enchanting table.' }])), // X: not a spell but an enchantment that was found in the same way
+  ...SP2, ...SP3, ...SP5, ...SP6, ...Object.fromEntries(ORDER4.map(k => [k, { n: X4[k].n, el: X4[k].e, k: 'X', cost: 0, cd: 0, b: X4[k].d, w: 'For the fourth circle of the enchanting table.' }])), // X: not a spell but an enchantment that was found in the same way
 };
 export const hooks = { xp: () => 0, xlearn: () => { } }, isX = k => SP[k]?.k === 'X'; // xench.js and enchant.js fill these in
 // The places for a fight, the mine and the forest: four, more with skills. All other spells are cast where they belong.
@@ -74,8 +75,14 @@ const COST5 = { flame: 80, light: 80, sand: 75, bath: 120, still: 120, stars: 11
 for (const k of ORDER4) QU[k] = { ...QU4[k], up: 3, cost: Object.fromEntries([...QU4[k].ex, 'sign'].map(e => [e, (QU4[k].late ? COST5 : COST4)[e]])) };
 // and the third circle, from the second rank on. That is what the bigger wells are for
 for (const k of ORDER5) QU[k] = { ...QU5[k], up: 4, cost: Object.fromEntries([...QU5[k].ex, 'sign'].map(e => [e, COST5[e] || 0])) };
-Object.assign(FIELD, FIELD5);
-export { ORDER, ORDER3, ORDER4, ORDER5, FIELD };
+// and the fourth circle, from the third rank on. A well of full depth holds enough for two or three of these questions
+const COST6 = { flame: 160, light: 160, sand: 150, bath: 240, still: 240, stars: 220, wheel: 240, scales: 240, sign: 200 };
+for (const k of ORDER6B) QU[k] = { ...QU6[k], up: 5, cost: Object.fromEntries([...QU6[k].ex, 'sign'].map(e => [e, COST6[e] || 0])) };
+Object.assign(FIELD, FIELD5, FIELD6);
+export { ORDER, ORDER3, ORDER4, ORDER5, ORDER6B, FIELD };
+// The spells of the fourth circle work once a day, and twice for a mage of the fourth rank. S.mg.o4: { d: day, k: { id: how often } }
+export const daily = k => !!SP[k]?.big, left = k => daily(k) ? Math.max(0, ((S.mg?.rank || 0) > 3 ? 2 : 1) - (S.mg?.o4?.d === S.day ? S.mg.o4.k[k] || 0 : 0)) : 99;
+export function used(k) { if (!daily(k)) return; const m = S.mg; if (m.o4?.d !== S.day) m.o4 = { d: S.day, k: {} }; m.o4.k[k] = (m.o4.k[k] || 0) + 1; }
 export const AP = { flame: 'Flame bench', light: 'Light table', sand: 'Sand plate', bath: 'Crystal bath', still: 'Still', stars: 'Star frame', wheel: 'Spark wheel', scales: 'Floating scales', sign: 'Writing the sign', ...Object.fromEntries(Object.keys(FIELD).map(k => [k, FIELD[k].n])) };
 export const asked = k => !QU[k].up || !!S.mg?.ask?.includes(k);
 export const res = k => S.mg.res[k] ||= {}, open = () => Object.keys(QU).filter(k => !knows(k) && asked(k)), answered = k => QU[k].ex.every(e => res(k)[e]), written = k => !!res(k).sign;

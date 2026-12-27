@@ -8,7 +8,7 @@ import { say, bye } from './story.js';
 import { el, btn, toast, close } from './ui.js';
 import { sfx } from './audio.js';
 import { sheet, note, row, rows } from './panels.js';
-import { SP, QU, ORDER, ORDER3, ORDER5, FIELD, knows, open, res, inHand } from './spells.js';
+import { SP, QU, ORDER, ORDER3, ORDER5, ORDER6B, FIELD, knows, open, res, inHand } from './spells.js';
 import { ask, max } from './upstairs.js';
 import * as Sw from './spellwork.js'; import { near } from './xench.js';
 import * as Look from './lookat.js';
@@ -19,11 +19,11 @@ import { CISTERN } from './rooms8.js';
 import { Kite, Bowl, Root } from './craft_field.js';
 import { Midnight, Loaf, Feather } from './craft_field2.js';
 import { Crossing } from './craft_cross.js';
-import { Ash, Mirror, Rings } from './craft_field3.js'; import { Row, Pool } from './craft_field4.js';
+import { Ash, Mirror, Rings } from './craft_field3.js'; import { Row, Pool } from './craft_field4.js'; import { Lens, Dial, Knock, Ninth } from './craft_field5.js';
 
 let G = null, M = null; // M.noted(k, e, q): what magic.js writes into the notebook after an experiment
 const at = (id, n) => S.sq?.[id] === n, gone = id => S.sq?.[id] === 'done', point = t => { S.mg.pt = (S.mg.pt || 0) + 1; setTimeout(() => toast(t, 'good', 8000), 1800); };
-const all = () => [...ORDER, ...ORDER3, ...ORDER5].filter(knows), good = () => all().filter(k => (S.mg.q[k] || 0) >= .85);
+const all = () => [...ORDER, ...ORDER3, ...ORDER5, ...ORDER6B].filter(knows), good = () => all().filter(k => (S.mg.q[k] || 0) >= .85);
 
 // ---------- the experiments out there ----------
 // w: the place, p: where you stand, h: from when to when (hours after midnight count on: 25 is one in the morning), t: what the prompt says
@@ -38,6 +38,10 @@ const OUT = {
   stump: { w: 'hollin', p: [6.6, null, 39.5, .5], r: 2.8, h: [6, 20], t: 'Read the rings of the elm', wait: ['It’s too dark to see the rings. You’d have to come back while it’s light.'], make: o => new Rings(o) },
   row: { w: 'theatre', p: [0, 1.4, -4.6], r: 2.8, h: [10, 14], t: 'Climb up on the stage', wait: ['Somebody is sweeping between the rows, and two people are carrying a tree made of paper through the door. You can’t whisper anything to anybody in here now. The rows are empty until the rehearsals begin, from ten in the morning until two in the afternoon.'], make: o => new Row(o) },
   pool: { w: 'city', p: [-9.5, null, 85.6, .9], r: 2.8, h: [21, 28], t: 'Kneel down at the edge of the water', wait: ['The boats go in and out, and the water doesn’t come to rest for a moment. After nine in the evening everybody has gone home, and then the harbour is as smooth as glass.'], make: o => new Pool(o) },
+  lens: { w: 'city', p: [23, null, -112.8, 1.15], r: 2.8, h: [10, 16], t: 'Take out the burning glass', wait: ['This is a good place for it. There’s nothing here that throws a shadow, and the balustrade is as flat as a table. But the sun has to stand high for this. You’d need it to be between ten in the morning and four in the afternoon.'], make: o => new Lens(o) },
+  dial: { w: 'city', p: [-25.1, null, -141.9, 1.1], r: 2.8, h: [11, 15], t: 'Put the white stone down in the sun', wait: ['The shadow of the brass rings is long and thin at this hour, and it lies right across the path. You need the time when shadows are at their shortest. That’s between eleven in the morning and three in the afternoon.'], make: o => new Dial(o) },
+  knock: { w: 'city', p: [40, null, 54.3, 1.45], r: 2.6, h: [6, 21], t: 'Knock on the wall', wait: ['It’s late, and there are people asleep behind these windows. If you start knocking on walls in a churchyard now, somebody is going to call the night watch. Come back between six in the morning and nine in the evening.'], make: o => new Knock(o) },
+  ninth: { w: 'city', p: [-27.4, null, 86.3, .7], r: 2.8, t: 'Lower the board into the water', make: o => new Ninth(o) },
   feather: { w: 'city', p: [9.5, null, 83.6, 1.3], r: 3.2, h: [29, 33], t: 'Hold up a feather', wait: ['There’s far too much wind on the quay. Captain Drake waits for sunrise. Until nine in the morning you’d have a good chance.'], make: o => new Feather(o) },
 };
 const wants = e => open().find(k => QU[k].ex.includes(e) && !res(k)[e]), now = h => !h || [S.hour, S.hour + 24].some(t => t >= h[0] && t < h[1]), until = h => { let d = h[0] - S.hour; if (d < 0) d += 24; if (d >= 24) d -= 24; return d; };

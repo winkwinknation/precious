@@ -8,9 +8,10 @@ import { hud, toast } from './ui.js';
 import { DO2, wire, tick2, show, shardHit, splinter, running, fury } from './cast2.js';
 import { DO3, tick3, running3, wire3 } from './cast3.js';
 import { DO5, tick5, running5, wire5 } from './cast5.js';
+import { DO6, tick6, running6, wire6 } from './cast6.js';
 import { touch } from './pairs.js'; import { hooks as act } from './xact.js';
 import { hooks as fight } from './fight.js';
-import { slots, inHand } from './spells.js';
+import { slots, inHand, daily, left, used } from './spells.js';
 import { sfx } from './audio.js';
 
 let G = null, FX = null, cd = 0, last = null; export const bind = g => { G = g; G.castNow = now; };
@@ -18,7 +19,7 @@ export const hooks = { cast: null }; // magic.js wants to know what you have cas
 const where = () => { const c = G?.cur; return !c?.camera || G.busy ? null : G.mode === 'mine' || G.mode === 'forest' ? G.mode : G.mode === 'indoors' && home(c) ? 'round' : null; }, home = c => c?.def?.id === 'round' || c?.def?.id === 'round2';
 // in the round house V casts whatever you have ready, out in the world only what has one of the four places
 const ready = () => where() === 'round' ? (knows(S.mg.eq) ? S.mg.eq : 'kindle') : inHand();
-export const now = () => { const m = S?.mg; if (!m?.key || !where() || (where() === 'round' && !G.cur.magic)) return null; const k = ready(), s = SP[k]; return { k, n: s.n, v: Math.floor(m.mana), m: m.max, cost: price(k), more: slots().length > 1, L: where() !== 'round' && slots().length > 1 ? slots().map((q, i) => [q, i + 3, q === k ? 1 : 0]) : [], on: FX ? [...running(G.cur, FX), ...running3(G.cur, FX), ...running5(G.cur, FX)] : [] }; };
+export const now = () => { const m = S?.mg; if (!m?.key || !where() || (where() === 'round' && !G.cur.magic)) return null; const k = ready(), s = SP[k]; return { k, n: s.n, v: Math.floor(m.mana), m: m.max, cost: price(k), more: slots().length > 1, L: where() !== 'round' && slots().length > 1 ? slots().map((q, i) => [q, i + 3, q === k ? 1 : 0]) : [], on: FX ? [...running(G.cur, FX), ...running3(G.cur, FX), ...running5(G.cur, FX), ...running6(G.cur, FX)] : [] }; };
 export const signOf = k => QU[k]?.sign || SP[k].sign || KSIGN; const KSIGN = [[-.02, -.86], [-.52, -.34], [-.30, .22], [.02, .90], [.20, .36], [.10, -.06], [.46, .10], [.52, -.40], [.06, -.60]];
 
 // ---------- what it is drawn with: made once for every place ----------
@@ -50,7 +51,7 @@ const DO = {
     const g = f.gl, C = c.camera; if (g && g.left > 15) return () => { if (g.at) { g.at = null; sfx('chirp', .35); } else { const d = dirOf(C), l = ray(c, C.position, d, 28); g.at = C.position.clone().addScaledVector(d, Math.max(.6, l - .7)); sfx('chirp', .5); } return 0; };
     const life = awake.xp('xlamp') ? 1e9 : 240 * power('glimmer'); return () => { if (g) { g.left = life; return; } f.gl = { left: life, p: hand(C), at: null, t: 0 }; sfx('glint'); sfx('chirp', .5); };
   },
-  bolt: (c, f) => shoot(c, f, 'bolt'), shard: (c, f) => shoot(c, f, 'shard'), ...DO2, ...DO3, ...DO5,
+  bolt: (c, f) => shoot(c, f, 'bolt'), shard: (c, f) => shoot(c, f, 'shard'), ...DO2, ...DO3, ...DO5, ...DO6,
 };
 function shoot(c, f, k) {
     const C = c.camera, d = dirOf(C), a = hand(C), B = c.beasts; let to = C.position.clone().addScaledVector(d, Math.max(1.5, ray(c, C.position, d, 34))), bs = input.touch ? .975 : .992;
@@ -60,8 +61,8 @@ function shoot(c, f, k) {
 const hand = C => V3(-.24, -.17, -.62).applyQuaternion(C.quaternion).add(C.position), foe = b => !b.gone && b.hp > 0 && !['dead', 'flee', 'tame', 'under', 'stand', 'chest'].includes(b.st), seen = b => foe(b) && !(b.st === 'hide' && b.up < .2);
 export function cast() {
   const c = G.cur, m = S.mg; if (!m?.key) return false; if (!where()) { if (cd <= 0) { cd = 1.5; toast(G.mode === 'city' ? 'Not out here, where everybody can see it.' : 'There’s nothing to use it on in here.', '', 2600); } return false; } if (cd > 0 || (room(c) && !c.magic)) return false;
-  const k = ready(), s = SP[k], f = rig(c), fn = room(c) && !['kindle', 'glimmer', 'bolt', 'shard', 'spark', 'push'].includes(k) ? show(k, c) : DO[k](c, f); if (!fn) { cd = .5; return false; } if (m.mana < price(k) && !(k === 'glimmer' && f.gl?.left > 15)) { sfx('bad'); cd = .4; toast('You haven’t got enough mana for that.', 'bad', 2600); return false; }
-  if (fn() !== 0) spend(price(k)); cd = s.cd * (sk('mquick') ? .67 : 1); if (sk('mtwin') && ['bolt', 'shard', 'spark', 'push'].includes(k) && !room(c) && (c.t || 0) - (f.tw ?? -99) > 25 && c.beasts?.L.some(b => seen(b))) { f.tw = c.t || 0; f.again = { k, t: .32 }; } f.fl = 1; f.k = k; hooks.cast?.(k, c); return true;
+  const k = ready(), s = SP[k], f = rig(c); if (daily(k) && !room(c) && !left(k)) { cd = 1; sfx('dull'); toast(`${s.n} takes a whole night to come back to you. You can cast it again tomorrow.`, '', 3600); return false; } const fn = room(c) && !['kindle', 'glimmer', 'bolt', 'shard', 'spark', 'push'].includes(k) ? show(k, c) : DO[k](c, f); if (!fn) { cd = .5; return false; } if (m.mana < price(k) && !(k === 'glimmer' && f.gl?.left > 15)) { sfx('bad'); cd = .4; toast('You haven’t got enough mana for that.', 'bad', 2600); return false; }
+  if (fn() !== 0) spend(price(k)); if (!room(c)) used(k); cd = s.cd * (sk('mquick') ? .67 : 1); if (sk('mtwin') && ['bolt', 'shard', 'spark', 'push'].includes(k) && !room(c) && (c.t || 0) - (f.tw ?? -99) > 25 && c.beasts?.L.some(b => seen(b))) { f.tw = c.t || 0; f.again = { k, t: .32 }; } f.fl = 1; f.k = k; hooks.cast?.(k, c); return true;
 }
 export function next() { const L = slots(), m = S.mg; if (!m || L.length < 2) return; take(L[(L.indexOf(ready()) + 1) % L.length]); }
 export function take(k) { const m = S.mg; if (!k || m.eq === k) return; m.eq = k; sfx('tick'); changed('spell'); if (where()) toast(SP[k].n, '', 1400); }
@@ -73,7 +74,7 @@ function hit(c, b, B) { // a bolt has arrived
 fight.mana = n => gainMana(n);
 gift.ok = () => !!G && (G.mode === 'mine' || G.mode === 'forest') && !G.busy && !G.cur.gift1 && heir('seal'); gift.use = () => { G.cur.gift1 = 1; }; gift.low = () => { const F = G && (G.mode === 'mine' || G.mode === 'forest') && G.cur.beasts?.F; return !!F && F.hp < F.max / 3 && heir('horse'); };
 fight.rise = (m, p) => { rig(m).blast = { t: 0, p: m.w.pos.clone(), v: p }; }; // Phoenix: it works on the next floor, too
-for (const w of [wire, wire3, wire5]) w({ dirOf: C => dirOf(C), hand: C => hand(C), ray: (...a) => ray(...a), clear: (...a) => clear(...a), foe: b => foe(b), seen: b => seen(b), room: c => room(c), lightOf: (...a) => lightOf(...a), gain: n => gainMana(n * (sk('mbound') ? 2 : 1)) });
+for (const w of [wire, wire3, wire5, wire6]) w({ dirOf: C => dirOf(C), hand: C => hand(C), ray: (...a) => ray(...a), clear: (...a) => clear(...a), foe: b => foe(b), seen: b => seen(b), room: c => room(c), lightOf: (...a) => lightOf(...a), gain: n => gainMana(n * (sk('mbound') ? 2 : 1)) });
 const chips = (c, p) => { for (let i = 0; i < 20; i++) c.sparks?.add(p.x, p.y, p.z, (Math.random() - .5) * 3, Math.random() * 2.4, (Math.random() - .5) * 3, { life: .5 + Math.random() * .3, size: .016, c: [1.4, 3.2, 4.6], grav: 8 }); };
 function burst(c, p) { for (let i = 0; i < 22; i++) c.sparks?.add(p.x, p.y, p.z, (Math.random() - .5) * 4, Math.random() * 3, (Math.random() - .5) * 4, { life: .5 + Math.random() * .3, size: .022, c: [8, 3, .6], grav: 7 }); }
 
@@ -81,7 +82,7 @@ function burst(c, p) { for (let i = 0; i < 22; i++) c.sparks?.add(p.x, p.y, p.z,
 let lastW = null;
 export function tick(dt, busy) {
   const m = S?.mg; if (!m?.key) { hud.mana?.(null); return; } { const h = S.hour; if (last !== null && h !== last) { let d = h - last; if (d < 0) d += 24; if (d < 12) gainMana(d * (G.mode === 'mine' ? .8 : 5)); } last = h; }
-  cd = Math.max(0, cd - dt); const w = where(), c = G.cur; hud.mana?.(!busy && !input.touch ? now() : null); if (!busy && !G.busy) { if (input.hit.KeyX) next(); for (let i = 0; i < 6; i++) if (input.hit['Digit' + (i + 3)] && where()) take(slots()[i]); if (input.hit.KeyV) cast(); } if (w !== lastW) { if (w && w !== 'round' && !(lastW && lastW !== 'round') && sk('mres')) gainMana(20); lastW = w; } if (!w) { FX = null; return; } if (FX && FX.c !== c) { const g = FX.gl; FX = null; if (g) rig(c).gl = { ...g, at: null, p: c.camera.position.clone() }; } if (c.wicks?.some(q => !q.on && q.tell) && !busy) hint(c, dt); const f = FX; if (!f) return; const C = c.camera, t = c.t || 0; tick2(dt, c, f); tick3(dt, c, f); tick5(dt, c, f); if (f.again && (f.again.t -= dt) <= 0) { const k = f.again.k; f.again = null; DO[k](c, f)?.(); }
+  cd = Math.max(0, cd - dt); const w = where(), c = G.cur; hud.mana?.(!busy && !input.touch ? now() : null); if (!busy && !G.busy) { if (input.hit.KeyX) next(); for (let i = 0; i < 6; i++) if (input.hit['Digit' + (i + 3)] && where()) take(slots()[i]); if (input.hit.KeyV) cast(); } if (w !== lastW) { if (w && w !== 'round' && !(lastW && lastW !== 'round') && sk('mres')) gainMana(20); lastW = w; } if (!w) { FX = null; return; } if (FX && FX.c !== c) { const g = FX.gl; FX = null; if (g) rig(c).gl = { ...g, at: null, p: c.camera.position.clone() }; } if (c.wicks?.some(q => !q.on && q.tell) && !busy) hint(c, dt); const f = FX; if (!f) return; const C = c.camera, t = c.t || 0; tick2(dt, c, f); tick3(dt, c, f); tick5(dt, c, f); tick6(dt, c, f); if (f.again && (f.again.t -= dt) <= 0) { const k = f.again.k; f.again = null; DO[k](c, f)?.(); }
   // the sign stands in the air in front of you for a moment
   if (f.fl > 0) { f.fl = Math.max(0, f.fl - dt * 2.1); const e = 1 - f.fl, s = f.sign; s.visible = f.fl > 0; if (s.material.map !== signTex(f.k)) { s.material.map = signTex(f.k); s.material.needsUpdate = true; } s.position.copy(V3(-.16, -.09, -.8).applyQuaternion(C.quaternion)).add(C.position); s.scale.setScalar(lerp(.20, .34, smooth(0, .8, e))); s.material.opacity = smooth(0, .12, e) * (1 - smooth(.35, 1, e)); s.material.color.setRGB(...EL[SP[f.k].el].c.map(v => v * 2.4)); f.hand.visible = f.fl > .5; f.hand.position.copy(hand(C)); f.hand.scale.setScalar(.34 * f.fl); f.hand.material.opacity = f.fl * .7; f.hand.material.color.copy(s.material.color); }
   for (const j of f.jobs) { j.t += dt; const k = clamp(j.t / j.dur); for (let i = 0; i < 4; i++) { const q = j.a.clone().lerp(j.b, clamp(k - Math.random() * .12)); c.sparks?.add(q.x, q.y, q.z, (Math.random() - .5) * .3, (Math.random() - .3) * .4, (Math.random() - .5) * .3, { life: .35, size: .016, c: [8, 3.4, .8] }); } if (k >= 1) { j.end = 1; j.done(); } } if (f.jobs.length) f.jobs = f.jobs.filter(j => !j.end);

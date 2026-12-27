@@ -6,7 +6,7 @@ import { SIDE, start, advance } from './errands.js';
 import { btn, el, toast, close, crowns, fmt, fade } from './ui.js';
 import { sfx } from './audio.js';
 import { sheet, note, row, rows, kit } from './panels.js';
-import { SP, QU, ORDER, ORDER3, ORDER4, ORDER5, AP, EL, knows, asked, open, list, field } from './spells.js';
+import { SP, QU, ORDER, ORDER3, ORDER4, ORDER5, ORDER6B, AP, EL, knows, asked, open, list, field } from './spells.js';
 import { ROUND2, spot2, APP2 } from './roundhouse2.js';
 import * as Look from './lookat.js';
 import { kite } from './sbprops.js'; import { ROUND } from './roundhouse.js';
@@ -84,7 +84,7 @@ function table() { sheet('A place for the enchanting table', '', () => [el('p', 
 export const most = () => 3 + (hooks.notes?.() || 0);
 export function ask(k) { const L = S.mg.ask ||= []; if (!L.includes(k)) L.push(k); changed('own'); }
 const able = k => QU[k].ex.every(e => !APP2.includes(e) || has(e));
-export function nextQuestion() { const nw = k => !asked(k) && !knows(k), A = ORDER.filter(nw), B = (S.mg.rank || 0) > 0 ? ORDER3.filter(nw) : [], C = S.up.table > 3 ? ORDER4.filter(k => nw(k) && (!QU[k].late || S.mg.rank > 1)) : [], D = (S.mg.rank || 0) > 1 ? ORDER5.filter(nw) : [], last = (S.mg.ask || [])[(S.mg.ask || []).length - 1], T = ORDER4.includes(last) ? [B, A, D, C] : ORDER3.includes(last) ? [A, D, C, B] : ORDER5.includes(last) ? [C, B, A, D] : [D, C, B, A], N = T.flat(); /* the circles take turns */ if (!N.length) return null; const O = open().filter(k => QU[k].up); if (O.length >= most()) return null; return O.some(able) ? N[0] : N.find(able) || N[0]; }
+export function nextQuestion() { const nw = k => !asked(k) && !knows(k), A = ORDER.filter(nw), B = (S.mg.rank || 0) > 0 ? ORDER3.filter(nw) : [], C = S.up.table > 3 ? ORDER4.filter(k => nw(k) && (!QU[k].late || S.mg.rank > 1)) : [], D = (S.mg.rank || 0) > 1 ? ORDER5.filter(nw) : [], F = (S.mg.rank || 0) > 2 ? ORDER6B.filter(nw) : [], last = (S.mg.ask || [])[(S.mg.ask || []).length - 1], T = ORDER4.includes(last) ? [B, A, D, F, C] : ORDER3.includes(last) ? [A, D, F, C, B] : ORDER5.includes(last) ? [F, C, B, A, D] : [D, C, B, A, F], N = T.flat(); /* the circles take turns */ if (!N.length) return null; const O = open().filter(k => QU[k].up); if (O.length >= most()) return null; return O.some(able) ? N[0] : N.find(able) || N[0]; }
 export function morning(L) {
   const m = S.mg; if (!m?.key) return; max(); if (gone('page1') && knows('glimmer') && knows('bolt') && S.sq.upper === undefined) { start('upper'); L.push('You lay awake for a while last night and thought about the stairs in the round house. They must lead somewhere, so there must be a way to open that hatch.'); }
   for (const [d, n, t] of [['wdwand', 3, 'There was one more drawing in the desk of the round house. It had slipped behind the drawer: a wand, as long as your forearm, with a stone at the tip.'], ['wdstave', 7, 'You turned the drawing of the wand around this morning, and there’s another one on the back: a staff as tall as you are, with an owl on top.']]) if (signs2().length >= n && !(S.mg.wn ||= []).includes(d)) { S.mg.wn.push(d); (S.joins ||= []).push(d); L.push(`${t} ${S.own.wood ? 'It is with your other drawings in the joinery now, under Wands.' : 'You would need a lathe for that. Joren Birk’s old joinery in Hollin End has one.'}`); }
