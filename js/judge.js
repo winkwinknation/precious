@@ -1,6 +1,6 @@
 // How a finished piece is judged. The same eight attributes are used by the bench, buyers, commissions and the auction.
 import { clamp } from './core.js';
-import { alloy } from './metal.js';
+import { alloy, BLENDS } from './metal.js';
 import { DESIGNS } from './designs.js';
 import { darkDial } from './clocks.js'; import { WOOD } from './timber.js';
 
@@ -13,7 +13,7 @@ const PAIR = {
   white: ['diamond', 'sapphire', 'aquamarine', 'ruby', 'alexandrite', 'emerald', 'tanzanite', 'blackopal', 'paraiba', 'reddiamond', 'bluediamond'], silver: ['amethyst', 'topaz', 'aquamarine', 'sapphire', 'peridot', 'rosequartz', 'moonstone', 'smoky', 'ametrine', 'tanzanite'], copper: ['citrine', 'garnet', 'topaz', 'smoky', 'ametrine', 'spinel'],
   moon: ['moonstone', 'aquamarine', 'sapphire', 'amethyst', 'tanzanite', 'blackopal', 'tidestone', 'paraiba', 'aurorite', 'diamond', 'bluediamond'], ember: ['ruby', 'garnet', 'citrine', 'spinel', 'padparadscha', 'caldmerite', 'reddiamond', 'cinderheart', 'dawnstone', 'emerald'], night: ['diamond', 'moonstone', 'alexandrite', 'paraiba', 'aurorite', 'reddiamond', 'bluediamond', 'cinderheart', 'nightglass', 'dawnstone'],
 };
-export const family = comp => { const n = alloy(comp).name; return /Night|Dusk|Black|Dark/.test(n) ? 'night' : /Ember|Sunset/.test(n) ? 'ember' : /[Mm]oon|Winter/.test(n) ? 'moon' : /Rose/.test(n) ? 'rose' : /latinum|White/.test(n) ? 'white' : /gold/i.test(n) ? 'yellow' : /ilver/.test(n) ? 'silver' : 'copper'; };
+export const family = comp => { const al = alloy(comp), n = al.name; if (al.bl) return BLENDS[al.bl].fam || 'yellow'; return /Night|Dusk|Black|Dark/.test(n) ? 'night' : /Ember|Sunset/.test(n) ? 'ember' : /[Mm]oon|Winter/.test(n) ? 'moon' : /Rose/.test(n) ? 'rose' : /latinum|White/.test(n) ? 'white' : /gold/i.test(n) ? 'yellow' : /ilver/.test(n) ? 'silver' : 'copper'; };
 const SUIT = { 1: ['solitaire', 'halo', 'trilogy', 'drops', 'teardrop'], 2: ['drops', 'teardrop', 'tiara', 'bangle', 'crown', 'brooch'], 3: ['band', 'teardrop', 'bangle'], 4: ['band', 'signet', 'bangle', 'crown'], 5: ['tiara', 'sunburst', 'crown', 'signet'], 6: ['signet', 'bangle', 'brooch'] };
 // Weapons and armour are judged by what makes them good at what they are for.
 const WARM = ['ruby', 'garnet', 'citrine', 'spinel', 'sunstone', 'fireopal', 'tigereye', 'bloodstone', 'spessartine', 'padparadscha', 'cinderheart', 'heartstone', 'painite', 'reddiamond', 'wyrmseye', 'topaz'];

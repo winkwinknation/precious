@@ -27,6 +27,8 @@ const TXT = {
 };
 // The ones with a name, down below. b: which kind. f: on which floor it lives, counted from the bottom.
 const NAMED = {
+  grub: [['The Bolster', 'It\u2019s the size of a bed, and it was lying in mine.'], ['Aunt Tilda', 'She ate my dinner, the box that it was in, and one of my gloves.'], ['The Plug', 'It got stuck in the passage. Now it isn\u2019t stuck any more, and it\u2019s angry.']],
+  drone: [['The Fiddler', 'You can hear that one before you see it. It hums a third higher than the others.'], ['Old Needle', 'It has left its sting in two doors and a barrel.'], ['The Lodger', 'It has moved into our tool shed, and it won\u2019t let us in.']],
   crab: [['Mother Nettle', 'She\u2019s as big as a table, and she has taken two good lamps from me.'], ['The Doorkeeper', 'It sits in the middle of the way and lets nobody past. Not even other crabs.'], ['Old Barnabas', 'My grandfather already told me about that one. He was missing a finger.'], ['The Tax Collector', 'It takes something from everybody who walks by. It was my left boot.']],
   beetle: [['The Cart', 'If you hear a cart coming, and there are no rails, get out of the way.'], ['Grumbling Tom', 'You can hear him through the wall. He never stops.']],
   shard: [['Cold Harriet', 'She stands so still that I hung my coat on her.'], ['The Chandelier', 'It hangs there and looks very pretty, and then it comes down.']],
@@ -34,13 +36,13 @@ const NAMED = {
 }, LIVES = { crab: [1, 2, 3, 4, 5], beetle: [3], shard: [4], root: [5] };
 
 // ---------- putting up new ones ----------
-const can = b => LEVELS.map((_, i) => i).filter(i => !!LEVELS[i].under === (b === 'lid') && canGo(i) && S.up.pick >= LEVELS[i].pick), floors = l => LEVELS[l].side.length, late = L => L[Math.max(0, L.length - 1 - Math.floor(Math.pow(Math.random(), 1.6) * Math.min(4, L.length)))], any = L => L[Math.floor(Math.random() * L.length)];
+const can = b => LEVELS.map((_, i) => i).filter(i => !!LEVELS[i].under === (b === 'lid') && canGo(i) && S.up.pick >= LEVELS[i].pick).sort((a, c) => (LEVELS[a].eq ?? a) - (LEVELS[c].eq ?? c)), floors = l => LEVELS[l].side.length, late = L => L[Math.max(0, L.length - 1 - Math.floor(Math.pow(Math.random(), 1.6) * Math.min(4, L.length)))], any = L => L[Math.floor(Math.random() * L.length)];
 function draft(b, now) {
   const L = can(b); if (!L.length) return null; const l = late(L), D = LEVELS[l], q = { id: ++jb().no, l, due: S.day + KEEP, n: 0, who: any((b === 'lid' ? LID : UP).filter(w => !now.some(j => j.who === w))) || any(UP) }, busy = k => now.some(j => j.k === k), K = b === 'lid' ? ['beast', 'tools', 'beast'] : ['stone', 'way', 'tools', 'ore', 'split'], k = q.k = any(K.filter(x => !busy(x))) || any(K);
   if (k === 'stone') { q.g = any(D.gems.slice(0, 5))[0]; q.ct = Math.round(lerp(D.ct[0], D.ct[1], .22 + .26 * Math.random()) * 2) / 2; q.pay = five(roughValue({ gem: q.g, ct: q.ct, clarity: .72, col: .5, seed: 1 }) * 1.7 + base(l) * .4); }
   else if (k === 'way') { q.need = 3 + Math.floor(Math.random() * 3); q.pay = five(base(l) * (.5 + .18 * q.need)); } else if (k === 'tools') { q.f = Math.min(floors(l) - 1, Math.floor(Math.random() * (b === 'lid' ? 3 : 4))); q.pay = five(base(l) * (1 + .15 * q.f)); }
   else if (k === 'ore') { q.m = any(D.ore.slice(0, 2))[0]; q.need = 40 + 20 * Math.floor(Math.random() * 4); q.pay = five(METALS[q.m].price * q.need * 1.8 + base(l) * .35); } else if (k === 'split') { q.need = 2; q.pay = five(base(l) * 1.25); }
-  else { const B = Object.keys(LIVES).filter(x => LIVES[x].includes(D.under)), t = any(B), used = now.map(j => j.nm), N = NAMED[t].filter(x => !used.includes(x[0])); if (!N.length) return null; const [nm, tx] = any(N); q.b = t; q.nm = nm; q.t = tx; q.f = Math.min(floors(l) - 1, 1 + Math.floor(Math.random() * 3)); q.pay = five(base(l) * 2.1); }
+  else { const B = D.hive ? ['grub', 'drone'] : Object.keys(LIVES).filter(x => LIVES[x].includes(D.under)), t = any(B), used = now.map(j => j.nm), N = NAMED[t].filter(x => !used.includes(x[0])); if (!N.length) return null; const [nm, tx] = any(N); q.b = t; q.nm = nm; q.t = tx; q.f = Math.min(floors(l) - 1, 1 + Math.floor(Math.random() * 3)); q.pay = five(base(l) * 2.1); }
   q.t ||= any(TXT[k]); return q;
 }
 export function fresh(city) {

@@ -22,6 +22,8 @@ const KIND = {
   timber: { sh: [.42, .3, 3], hit: 'chop', end: 'snap', c: [.42, .28, .17] },
   wood: { sh: [.42, .3, 2.4], hit: 'chop', end: 'snap', c: [.42, .28, .17] },
   stone: { hit: 'pick', end: 'rubble', c: null, s: [8, 4, 1] },
+  wax: { sh: [.9, .5, 1.1], hit: 'thud', end: 'snap', c: [.60, .34, .10], s: [1.7, .9, .2], soft: 1, dust: [.42, .28, .12] },
+  salt: { sh: [.8, .8, 1], hit: 'chisel', end: 'crack', c: [.95, .68, .62], s: [2.2, 1.4, 1.2], soft: 1, dust: [.5, .39, .36] },
 };
 const name = (m, k, v = 1) => { if (m.mute) return; try { sfx(k, v); } catch { /* a sound more or less */ } };
 

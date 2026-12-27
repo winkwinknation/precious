@@ -1,7 +1,7 @@
 // The rock moves: as soon as the last lamp has left a level, it is a new one. A keystone in the arch at the landing holds it still.
 // A level that is held keeps its seed and everything that went into making it, and a short list of what you did to it: every bite out of the rock, what you took, what you broke, and how far you have walked.
 // When you come back, it is made again from the seed, and then all of that is done to it once more, without a sound.
-import { V3, RNG, clamp, lerp } from './core.js';
+import * as Beside from './beside.js'; import { V3, RNG, clamp, lerp } from './core.js';
 import { S } from './state.js';
 import { settle as fallAll, vanish, tick as fallTick } from './hold.js';
 
@@ -44,7 +44,7 @@ export function pack(m, tidy) {
     fi: F.L.filter(f => f.k0 && f.k !== 'hall' && (f.done || f.gone || f.seen)).map(f => f.k0 + en((f.done ? 1 : 0) + (f.gone ? 2 : 0) + (f.seen ? 4 : 0) + (f.how ? 8 : 0), 1)).join(''),
     st: (m.stuff || []).filter(q => q.gone && q.k0).map(q => q.k0).join(''), mo: F.moss.map((q, i) => q.gone ? en(i, 2) : '').join(''),
     m: m.segs.map(s => s.room ? en(s.seen ? 1 : 0, 1) + 'A' : en((s.t1 > s.t0 ? s.t0 : 0) * 63, 1) + en((s.t1 > s.t0 ? s.t1 : 0) * 63, 1)).join(''),
-    nu: m.nu ? { v: m.nu.v, g: m.nu.g.filter(G => !G.G?.state).map(({ G, ...q }) => q) } : { v: [], g: [] }, n0: m.gems.filter(G => G.k0 && !G.nu).length, no: was?.no || 0,
+    nu: m.nu ? { v: m.nu.v, g: m.nu.g.filter(G => !G.G?.state).map(({ G, ...q }) => q) } : { v: [], g: [] }, n0: m.gems.filter(G => G.k0 && !G.nu).length, no: was?.no || 0, x: Beside.pack(m),
   }; h.t = h.g.length / 6; void lerp; return h;
 }
 
@@ -60,7 +60,7 @@ export function back(m) {
   for (const k of many(h.st, 6)) { const q = near(m.stuff || [], k); if (q) vanish(m, q); } gone(m.stuff || []); const old = S.day - (h.day || 0);
   if (old < 3) for (const k of many(h.mo, 2)) { const q = F.moss[de(k, 0, 2)]; if (q) { q.gone = 1; F.mossUp?.(de(k, 0, 2)); } } // small mushrooms are back after three days
   fallAll(m); for (let i = 0; i < 4 && m.falling?.length; i++) fallTick(m, 30); F.settle(m.start, 1e4); for (const f of F.L) if (f.drop !== undefined) { f.o.position.y = f.drop; f.drop = undefined; }
-  m.segs.forEach((s, i) => { const a = de(h.m, i * 2, 1), b = de(h.m, i * 2 + 1, 1); if (s.room) s.seen = a; else if (b > a) { s.t0 = a / 63; s.t1 = b / 63; } }); m.deepest = h.d; grow(m, h, old);
+  m.segs.forEach((s, i) => { const a = de(h.m, i * 2, 1), b = de(h.m, i * 2 + 1, 1); if (s.room) s.seen = a; else if (b > a) { s.t0 = a / 63; s.t1 = b / 63; } }); m.deepest = h.d; if (h.x) Beside.again(m, h.x, old); grow(m, h, old);
   m.quiet = m.mute = 0; m.kick = 0; m.ly = h.ly; m.old = old; return true;
 }
 // Stones that were lying about when you left (once everything else is there)

@@ -11,15 +11,15 @@ const lane = (m, x, y, z) => { let b = 9; for (const s of m.segs) { if (s.room |
 const busy = (m, p, g) => m.finds.near(p, g) || p.distanceTo(m.start) < 5 || m.gems.some(G => !G.deep && Math.abs(G.p.y - p.y) < 2 && Math.hypot(G.p.x - p.x, G.p.z - p.z) < g * .7);
 
 // A bit of floor out of the way. gap: metres that must stay free to the middle of the way. rooms: only in the wide places.
-function ground(m, r, { rooms, gap = .95, tries = 30, clear = .7, f } = {}) {
+export function ground(m, r, { rooms, gap = .95, tries = 30, clear = .7, f } = {}) {
   const S = m.segs.filter(s => !s.ramp && (!rooms || s.room) && (f === undefined || s.f === f)); if (!S.length) return null;
   for (let i = 0; i < tries; i++) { const s = pick(r, S), c = s.a.clone().lerp(s.b, s.room ? 0 : r()), a = r() * TAU, q = s.r * (s.room ? .3 + .62 * r() : .6 + .35 * r()); c.x += Math.cos(a) * q; c.z += Math.sin(a) * q; if (m.d(c.x, c.y, c.z) > -.15) continue; const y = m.floorY(c.x, c.y, c.z); if (!(Math.abs(y - s.a.y + 1.3) < 2.4)) continue; c.y = y; if (lane(m, c.x, y, c.z) < gap || busy(m, c, clear)) continue; const top = m.wall(V3(c.x, y + 1, c.z), UP, 9); return { p: c, h: (top ? top.y : y + 9) - y, s }; } return null;
 }
 // A bit of roof. Returns the point and how much air there is below it.
-function roof(m, r, o = {}) { const S = m.segs.filter(s => !o.rooms || s.room); for (let i = 0; i < 24; i++) { const s = pick(r, S), c = s.a.clone().lerp(s.b, s.room ? 0 : r()), a = r() * TAU, q = s.r * r() * .9; c.x += Math.cos(a) * q; c.z += Math.sin(a) * q; if (m.d(c.x, c.y, c.z) > -.2) continue; const t = m.wall(c, UP, 9); if (!t || busy(m, t, .6)) continue; const y = m.floorY(c.x, c.y, c.z); return { p: t, h: t.y - y, way: lane(m, c.x, c.y, c.z), s }; } return null; }
+export function roof(m, r, o = {}) { const S = m.segs.filter(s => !o.rooms || s.room); for (let i = 0; i < 24; i++) { const s = pick(r, S), c = s.a.clone().lerp(s.b, s.room ? 0 : r()), a = r() * TAU, q = s.r * r() * .9; c.x += Math.cos(a) * q; c.z += Math.sin(a) * q; if (m.d(c.x, c.y, c.z) > -.2) continue; const t = m.wall(c, UP, 9); if (!t || busy(m, t, .6)) continue; const y = m.floorY(c.x, c.y, c.z); return { p: t, h: t.y - y, way: lane(m, c.x, c.y, c.z), s }; } return null; }
 
 // Many copies of the same thing, in clumps that vanish when you are far away. kinds: name -> [[geometry, material], ...]
-class Crowd {
+export class Crowd {
   constructor(m, kinds, far = 24) { this.m = m; this.K = kinds; this.P = new Map(); this.far = far; }
   add(k, p, q, s, col, H) { const id = [k, Math.floor(p.x / 20), Math.floor(p.y / 8), Math.floor(p.z / 20)].join('|'); let L = this.P.get(id); if (!L) this.P.set(id, L = []); L.push([new THREE.Matrix4().compose(p, q, s), p.clone(), col, H]); }
   done() { this.P.forEach((L, id) => { const k = id.split('|')[0]; for (const [g, mt] of this.K[k]) { const I = new THREE.InstancedMesh(g, mt, L.length); I.frustumCulled = false; I.castShadow = false; I.receiveShadow = true; L.forEach(([M, p, c, H], i) => { I.setMatrixAt(i, M); H?.parts.push({ I, i }); /* H: the thing that it is a part of (hold.js) */ if (c && mt.userData.tint) I.setColorAt(i, c); }); if (mt.transparent) I.renderOrder = 2; this.m.scene.add(I); this.m.cull.push([I, L[0][1], this.far]); } }); }
@@ -146,7 +146,7 @@ export function mats() {
 import { maps } from './tex.js'; const maps1 = () => maps('plaster').map, normals = n => maps(n).normalMap;
 
 // Everything that is built once, before the mine is shut up into its pieces.
-export function dress(m, S, r) { mats(); ({ 1: iron, 2: wood, 3: bones, 4: ice, 5: roots })[m.L.under]?.(m, S, r); }
+export function dress(m, S, r) { if (m.L.hive) return; mats(); ({ 1: iron, 2: wood, 3: bones, 4: ice, 5: roots })[m.L.under]?.(m, S, r); }
 // You cannot walk through a mushroom as thick as a tree.
 export function push(m, w) { const p = w.pos; for (const o of m.posts || []) { if (Math.abs(o.p.y - p.y) > 1.6) continue; const dx = p.x - o.p.x, dz = p.z - o.p.z, d = Math.hypot(dx, dz), R = o.r + .26; if (d < R && d > 1e-4) { p.x = o.p.x + dx / d * R; p.z = o.p.z + dz / d * R; } } }
 export function tick(m, dt) {

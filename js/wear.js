@@ -2,7 +2,7 @@
 // One budget for everything: each bonus has a ceiling and comes closer to it ever more slowly, so that eight pieces of one kind never beat a good mixture, and nothing here can ever add up to what a branch of skills does.
 // Anywhere in the game, sk('w:dig') is the bonus as a share: .08 for 8%.
 import { S, DESIGNS, GEMS, METALS, MK, alloy, onChange, hardOf, changed } from './state.js';
-import { meleeSlots } from './designs.js';
+import { meleeSlots } from './designs.js'; import { BLENDS } from './blends.js';
 import { clamp } from './core.js';
 import { bonus, sk } from './skills.js';
 import { ARMS, isArms, armsSlot, blowOf, plateOf, weightOf, lessHurt } from './arms.js';
@@ -44,6 +44,16 @@ export const STAT = {
   learn: { u: 1.7, cap: 12, w: 'folk', n: 'Clear head', t: v => `${v}% more experience from everything you do` },
   night: { u: 2, cap: 14, w: 'all', n: 'Night', t: v => `After dark, everything else you wear works ${v}% better` },
   echo: { u: 1.5, cap: 10, w: 'all', n: 'Dawn', t: v => `Everything else you wear works ${v}% better` },
+  // from the metals and stones of the levels beside the main shaft (beside.js)
+  crack: { u: 5, cap: 34, w: 'mine', n: 'Weak spots', t: v => `Cracks open ${v}% more often when you dig, and they are easier to hit` },
+  calm: { u: 8, cap: 50, w: 'mine', n: 'Cool head', t: v => `Fuses, water and wind give you ${v}% more time` },
+  pages: { u: 6, cap: 40, w: 'mine', n: 'Collector', t: v => `Fossils and small animals for your field book turn up ${v}% more often` },
+  match: { u: 1.7, cap: 11, w: 'trade', n: 'Well matched', t: v => `Pieces with a metal and a stone of the same element sell for ${v}% more` },
+  pals: { u: 6, cap: 38, w: 'fight', n: 'Good company', t: v => `Whoever fights at your side can take ${v}% more` },
+  spell: { u: 3.5, cap: 22, w: 'fight', mg: 1, n: 'Clear voice', t: v => `Your spells hit ${v}% harder` },
+  mana: { u: 3.2, cap: 20, w: 'all', mg: 1, n: 'Deep well', t: v => `You can hold ${v}% more mana` },
+  sip: { u: 7, cap: 45, w: 'mine', mg: 1, n: 'Spark in the stone', t: v => `${v} times in a hundred, a lump of ore gives you a little mana` },
+  gol: { u: 5, cap: 32, w: 'work', mg: 1, n: 'Long breath', t: v => `Your golems use ${v}% less mana` },
   // only from enchantments (enchant.js)
   ore: { u: 2.2, cap: 14, w: 'mine', n: 'Rich veins', t: v => `${v}% more ore from every vein` },
   safe: { u: 5, cap: 34, w: 'mine', n: 'Soft water', t: v => `${v} times in a hundred, a blow that should have damaged a gem does nothing to it` },
@@ -97,6 +107,7 @@ export const METALW = {
   cu: { b: 'steady', s: .7, k: .75, e: 'root' }, ag: { b: 'charm', s: .85, k: .85, e: 'tide' }, au: { b: 'price', s: 1, k: 1, e: 'dawn' }, pt: { b: 'time', s: 1.15, k: 1.1, e: 'storm' },
   ms: { b: 'luck', s: 1.3, k: 1.2, e: 'moon' }, eg: { b: 'dig', s: 1.55, k: 1.35, e: 'ember' }, dk: { b: 'foot', s: 1.8, k: 1.5, e: 'moon' },
   fe: { b: 'guard', s: .8, k: .75, e: 'root' }, sn: { b: 'heat', s: .7, k: .7, e: 'tide' }, co: { b: 'lamp', s: 1.1, k: 1.05, e: 'storm' }, mg: { b: 'learn', s: 1.15, k: 1.15, e: 'root' }, bs: { b: 'life', s: 1.35, k: 1.25, e: 'dawn' }, ri: { b: 'nerve', s: 1.6, k: 1.4, e: 'tide' }, he: { b: 'edge', s: 1.95, k: 1.6, e: 'ember' },
+  ro: { b: 'crack', s: .95, k: .95, e: 'dawn' }, ho: { b: 'pals', s: 1.2, k: 1.2, e: 'root' }, sy: { b: 'spell', s: 1.4, k: 1.28, e: 'storm' },
 };
 export const GEMW = {
   citrine: ['coin', 'dawn'], amethyst: ['learn', 'moon'], garnet: ['dig', 'ember'], peridot: ['foot', 'root'], smoky: ['keen', 'root'], rosequartz: ['gift', 'dawn'], moonstone: ['lamp', 'moon'],
@@ -108,6 +119,7 @@ export const GEMW = {
   bloodstone: ['mend', 'ember'], tigereye: ['edge', 'dawn'], malachite: ['guard', 'root'], spessartine: ['heat', 'ember'], zircon: ['swift', 'storm'], lapis: ['learn', 'tide'], iolite: ['trip', 'storm'], chrysoberyl: ['nerve', 'dawn'], sphene: ['melee', 'root'], sporelight: ['lamp', 'root'],
   jet: ['guard', 'moon'], morganite: ['charm', 'dawn'], marrowstone: ['life', 'dawn'], taaffeite: ['spin', 'moon'], wyrmseye: ['nerve', 'ember'], kunzite: ['gift', 'dawn'], euclase: ['touch', 'tide'], grandidierite: ['wheel', 'tide'], rimefire: ['edge', 'storm'], stillwater: ['steady', 'tide'],
   painite: ['order', 'ember'], blackdiamond: ['mighty', 'moon'], musgravite: ['carat', 'storm'], heartstone: ['life', 'ember'], worldseed: ['echo', 'root'], shellopal: ['loot', 'tide'],
+  slagglass: ['bars', 'ember'], hackmanite: ['calm', 'moon'], rhodochrosite: ['match', 'dawn'], labradorite: ['pages', 'storm'], starsapphire: ['mana', 'tide'], aventurine: ['sip', 'root'], honeyopal: ['gol', 'root'],
 };
 const TF = [.9, 1, 1.1, 1.22, 1.36, 1.52, 1.7, 1.9]; // rarer stones do more
 export const gemStat = g => GEMW[g]?.[0], gemPow = g => TF[Math.min(7, hardOf(g))] * (GEMS[g].tier > 8 ? 1.1 : 1);
@@ -142,7 +154,7 @@ const ELF = { ember: 'edge', tide: 'mend', dawn: 'life', root: 'guard', storm: '
 export function partsOf(it) {
   if (!slotOf(it.design) || DESIGNS[it.design].pet) return []; const arms = isArms(it.design), M = might(it), mix = mixOf(it), T = arms && it.trim ? mixOf({ comp: it.trim }) : null, k0 = L => L.reduce((a, [m, f]) => a + METALW[m].k * f, 0), k = T ? .7 * k0(mix) + .3 * k0(T) : k0(mix), out = [];
   if (T) for (const [m, f] of T) out.push({ m, trim: 1, b: METALW[m].b, v: M * .55 * METALW[m].s * Math.pow(f, .8) * (1 + .15 * sk('mount')), e: METALW[m].e });
-  for (const [m, f] of mix) out.push({ m, b: METALW[m].b, v: M * .8 * METALW[m].s * Math.pow(f, .8), e: METALW[m].e });
+  for (const [m, f] of mix) out.push({ m, b: METALW[m].b, v: M * .8 * METALW[m].s * Math.pow(f, .8), e: METALW[m].e }); { const id = alloy(it.comp).bl, B = id && BLENDS[id]; if (B) out.push({ bl: id, b: B.b, v: M * .85 * B.s * (n => n >= 16 ? 1.3 : n >= 8 ? 1.15 : 1)(Object.keys(S.bl || {}).length), e: METALW[mix.slice().sort((a, b) => b[1] - a[1])[0][0]].e }); } /* a special mixture does one thing more */
   if (TICK[it.design]) { const v = M * (.4 + .75 * ticks(it)) * (1 + .08 * ((DESIGNS[it.design].wheels || 3) - 3)) * (1 + .15 * sk('kwear')); out.push({ cw: 1, b: 'time', v: v * .8 }); for (const b of TICK[it.design]) out.push({ cw: 1, b, v: v * .9 }); }
   const by = {}; for (const g of it.gems || []) if (GEMW[g.gem]) (by[g.gem] ||= []).push(g); const n = Object.keys(by).length; for (const g in by) { const L = by[g]; out.push({ g, n: L.length, b: GEMW[g][0], v: M * k * (arms ? 1 + .1 * sk('sock') : 1) * gemPow(g) * L.reduce((a, q) => a + gemF(q), 0) / L.length * Math.pow(L.length, .2) * Math.pow(n, -.35), e: GEMW[g][1] }); }
   const ns = it.melee && GEMW[it.melee] && !(it.skip || []).includes('melee') ? meleeSlots(it.design) : 0; if (ns) out.push({ g: it.melee, small: 1, b: GEMW[it.melee][0], v: M * k * gemPow(it.melee) * .2 * Math.sqrt(Math.min(1, ns / 12)), e: GEMW[it.melee][1] });
@@ -154,11 +166,12 @@ const BEND = .78; export const up = k => Math.pow(k, 1 / BEND); export const sof
 export const hooks = { parts: L => L, more: () => null, name: () => '', city: () => [], from: () => [] }; // enchantments change what a piece does (enchant.js)
 export const doing = it => { const L = hooks.parts(partsOf(it), it); return isArms(it.design) ? L.map(down) : L; };
 export const alone = it => { const T = {}; for (const p of doing(it)) T[p.b] = (T[p.b] || 0) + p.v; return Object.entries(T).map(([b, x]) => [b, soft(b, x)]).filter(q => q[1] >= .05).sort((a, b) => b[1] / STAT[b[0]].cap - a[1] / STAT[a[0]].cap); };
-export const say = (b, v) => STAT[b].t(pc(v)), pct = pc;
+export const say = (b, v) => STAT[b].mg && !S.mg?.rank ? 'Something about it makes your fingers tingle. You can\u2019t tell yet what it does' : STAT[b].t(pc(v)), pct = pc;
 
 // ---------- what you have on ----------
 export const worn = () => S.worn ||= {}, onYou = it => Object.keys(SLOT).find(s => worn()[s]?.it === it) || '';
 export const settled = q => S.day > q.d || q.it?.pet || q.it?.en && sk('attune') || !!hooks.heir?.('lastc'); // a new piece works at half strength until you have slept with it on, so there is no point in changing for every job
+export const matched = it => { const L = partsOf(it); return L.some(p => p.m && !p.trim && p.e && L.some(q => q.g && q.e === p.e)); }; // its metal and one of its stones belong to the same element
 export function suites() { // matching sets: three or more of one metal, or three or more with the same stone
   const M = {}, G = {}; for (const s in worn()) { const it = S.worn[s]?.it; if (!it || it.pet) continue; const [m, f] = mixOf(it).sort((a, b) => b[1] - a[1])[0] || []; if (f >= .5) M[m] = (M[m] || 0) + 1; for (const g of new Set((it.gems || []).map(q => q.gem))) G[g] = (G[g] || 0) + 1; }
   let n = 0, ns = 0; for (const s in worn()) { const it = S.worn[s]?.it; if (it && !it.pet) { n++; if (it.gems?.length) ns++; } } const o = hooks.oneset?.() || 0, all = (a, b) => (a || 0) + Math.max(0, b - (a || 0)) * o; /* One family (xdata2.js): the others count in part, too */
@@ -192,5 +205,5 @@ export function armsLines(it) {
   if (D.ap) L.push(['Armour', `${n(plateOf(it))}, or ${Math.round(lessHurt(plateOf(it)) * 100)}% less harm by itself`]); if (D.block) L.push(['Held up', `Stops ${Math.round(D.block * 100)}% of a blow`]); if (D.wt) { const w = weightOf(it); L.push(['Weight', w < .9 ? 'Light' : w < 1.7 ? 'You can feel it' : w < 2.8 ? 'Heavy' : 'Very heavy']); } return L;
 }
 export const free = d => { const s = slotOf(d); return s === 'ring' ? !worn().ring?.it ? 'ring' : !worn().ring2?.it ? 'ring2' : 'ring' : s === 'pet' && worn().pet?.it && sk('kpair') && !worn().pet2?.it ? 'pet2' : s; };
-export const madeOf = p => p.x ? hooks.name(p.x) : p.cw ? 'Clockwork' : p.m ? METALS[p.m].name : (p.small ? 'Small ' : p.dust ? 'Crushed ' : '') + (p.small || p.dust ? GEMS[p.g].name.toLowerCase() : GEMS[p.g].name);
+export const madeOf = p => p.x ? hooks.name(p.x) : p.cw ? 'Clockwork' : p.bl ? BLENDS[p.bl].n : p.m ? METALS[p.m].name : (p.small ? 'Small ' : p.dust ? 'Crushed ' : '') + (p.small || p.dust ? GEMS[p.g].name.toLowerCase() : GEMS[p.g].name);
 export { alloy };

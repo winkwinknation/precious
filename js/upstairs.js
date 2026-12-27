@@ -48,7 +48,7 @@ const seen3 = () => Math.min(3, (S.stat?.sold || 0) - ((S.mg ||= {}).s3 ??= S.st
 function may(k, t) { (S.mg.may ||= {})[k] = S.day; toast(t, 'good', 8000); changed('own'); }
 function rank1() { if (!S.mg.rank) S.mg.pt = (S.mg.pt || 0) + 2; S.mg.rank = 1; max(); S.mg.mana = S.mg.max; sfx('quest'); toast('You are a mage of the first circle now. You can hold ten more mana, and you get two skill points.', 'good', 9000); changed('own'); hooks.rank?.(1); G.save(); }
 export const hooks = { rank: null, breath: () => 12 * sk('mbreath'), notes: () => sk('mnotes'), ease: () => .3 * sk('msteady') + (S.mg?.specs ? .2 : 0) };
-export function max() { const m = S.mg; if (m && !m.rank && S.sq?.eve1 === 'done') { m.rank = 1; m.pt = (m.pt || 0) + 2; } /* the game was closed before they had finished clapping */ if (m) m.max = 60 + [0, 10, 25, 40, 60][m.rank || 0] + (hooks.breath?.() || 0); return m?.max; }
+export function max() { const m = S.mg; if (m && !m.rank && S.sq?.eve1 === 'done') { m.rank = 1; m.pt = (m.pt || 0) + 2; } /* the game was closed before they had finished clapping */ if (m) m.max = Math.round((60 + [0, 10, 25, 40, 60][m.rank || 0] + (hooks.breath?.() || 0)) * (1 + sk('w:mana'))); return m?.max; }
 
 // ---------- three spells for the others ----------
 const SAY = {

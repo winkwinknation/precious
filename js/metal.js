@@ -1,6 +1,7 @@
 // Metals and alloys, the workable-metal material, and a small heat + flow simulation for molten metal.
 import { THREE, clamp, lerp, smooth, noise3, fbm3, RNG, TAU, GLSL_NOISE } from './core.js';
 
+import { BLENDS, blendOf } from './blends.js'; export { BLENDS };
 export const METALS = {
   cu: { name: 'Copper', mp: 1085, c: [.93, .5, .36], price: .16 },
   ag: { name: 'Silver', mp: 962, c: [.95, .93, .88], price: .55 },
@@ -17,24 +18,30 @@ export const METALS = {
   bs: { name: 'Bonesilver', mp: 1620, c: [.93, .86, .72], price: 14.5 },
   ri: { name: 'Rimesilver', mp: 2050, c: [.66, .88, .96], price: 25 },
   he: { name: 'Heartiron', mp: 3120, c: [.52, .10, .10], price: 50 },
+  // from the levels beside the main shaft (beside.js)
+  ro: { name: 'Rosemetal', mp: 1010, c: [.98, .56, .56], price: 3.3 },
+  ho: { name: 'Honeygold', mp: 1390, c: [.98, .60, .10], price: 10 },
+  sy: { name: 'Skysteel', mp: 1960, c: [.46, .58, .74], price: 15.5 },
 };
-export const MK = ['cu', 'ag', 'au', 'pt', 'ms', 'eg', 'dk', 'fe', 'sn', 'co', 'mg', 'bs', 'ri', 'he'], DEEP = ['ms', 'eg', 'dk', 'fe', 'sn', 'co', 'mg', 'bs', 'ri', 'he'], UNDER = ['fe', 'sn', 'co', 'mg', 'bs', 'ri', 'he'];
+export const MK = ['cu', 'ag', 'au', 'pt', 'ms', 'eg', 'dk', 'fe', 'sn', 'co', 'mg', 'bs', 'ri', 'he', 'ro', 'ho', 'sy'], DEEP = ['ms', 'eg', 'dk', 'fe', 'sn', 'co', 'mg', 'bs', 'ri', 'he', 'ro', 'ho', 'sy'], UNDER = ['fe', 'sn', 'co', 'mg', 'bs', 'ri', 'he', 'ro', 'ho', 'sy'];
 // How the metals from below behave. g: how fine a piece in it counts, pure (g) and as a fifth or more of something else (x). h: how hard. n2: what it is called in a mixture, by its partner.
 const NEW = {
+  sy: { g: 4.2, x: [1.7, 1.6], h: .6, n2: { ag: 'Cloud silver', au: 'Evening gold', pt: 'Storm platinum', fe: 'Pale steel', '': 'Sky metal' } }, ho: { g: 3.6, x: [1.6, 1.4], h: .25, n2: { au: 'Amber gold', ag: 'Honey silver', cu: 'Honey bronze', '': 'Amber metal' } }, ro: { g: 2.7, x: [1.5, 1], h: .15, n2: { au: 'Blush gold', ag: 'Petal silver', pt: 'Blush platinum', cu: 'Rose bronze', '': 'Pink metal' } },
   he: { g: 5.7, x: [1.8, 2.3], h: .75, n2: { au: 'Blood gold', pt: 'Heart platinum', dk: 'Old night', ag: 'Red silver', '': 'Red iron' } }, ri: { g: 4.7, x: [1.7, 1.8], h: .4, n2: { ag: 'Frosted silver', pt: 'Ice platinum', au: 'Frosted gold', '': 'Pale rime' } }, bs: { g: 4.1, x: [1.7, 1.5], h: .3, n2: { ag: 'Ivory silver', au: 'Cream gold', '': 'Bone metal' } },
   mg: { g: 3.4, x: [1.6, 1.3], h: .22, n2: { au: 'Spring gold', ag: 'Leaf silver', cu: 'Fern bronze', '': 'Green metal' } }, co: { g: 2.9, x: [1.5, 1.1], h: .5, n2: { au: 'Blue gold', ag: 'Blue silver', pt: 'Harbour platinum', fe: 'Blue steel', '': 'Cobalt metal' } }, fe: { g: 1, x: [.7, .4], h: .5, n2: { '': 'Grey metal' } }, sn: { g: .8, x: [.7, .5], h: 0, n2: { cu: 'Bronze', '': 'Pewter' } },
 };
 export const ores = () => Object.fromEntries(MK.map(k => [k, 0]));
 // comp: mass fractions {cu,ag,au,pt}
-export function alloy(comp) {
+const PURE = { cu: .55, ag: 1.1, au: 2.5, pt: 3.2, ms: 3.7, eg: 4.3, dk: 5, fe: 1, sn: .8, co: 2.9, mg: 3.4, bs: 4.1, ri: 4.7, he: 5.7, ro: 2.7, ho: 3.6, sy: 4.2 };
+export function alloy(comp, plain) { // plain: 1 as if nobody had ever heard of the special mixtures (blends.js)
   let t = 0; for (const k of MK) t += comp[k] || 0; const f = {}; for (const k of MK) f[k] = (comp[k] || 0) / (t || 1);
-  const c = [0, 0, 0], w = { cu: 1.1, ag: 1, au: 1.5, pt: 1.6, ms: 1.2, eg: 1.8, dk: 2.4, fe: 1.5, sn: .8, co: 1.7, mg: 1.5, bs: 1.1, ri: 1.2, he: 2.6 }; let W = 0; for (const k of MK) { W += f[k] * w[k]; for (let i = 0; i < 3; i++) c[i] += METALS[k].c[i] * f[k] * w[k]; } for (let i = 0; i < 3; i++) c[i] /= W || 1;
+  const c = [0, 0, 0], w = { cu: 1.1, ag: 1, au: 1.5, pt: 1.6, ms: 1.2, eg: 1.8, dk: 2.4, fe: 1.5, sn: .8, co: 1.7, mg: 1.5, bs: 1.1, ri: 1.2, he: 2.6, ro: 1.3, ho: 1.5, sy: 1.6 }; let W = 0; for (const k of MK) { W += f[k] * w[k]; for (let i = 0; i < 3; i++) c[i] += METALS[k].c[i] * f[k] * w[k]; } for (let i = 0; i < 3; i++) c[i] /= W || 1;
   const kt = Math.round(f.au * 24); let name, grade;
   const low = UNDER.filter(k => f[k] >= .085).sort((a, b) => METALS[b].price - METALS[a].price)[0], best = MK.reduce((a, k) => k !== low && f[k] > (a ? f[a] : .15) ? k : a, '');
   if (low && f[low] >= .85) { name = METALS[low].name; grade = NEW[low].g; }
   else if (low === 'sn' && f.cu >= .6) { name = 'Bronze'; grade = 1.25; }
   else if (low === 'sn' && f.sn >= .85 - .001) { name = 'Pewter'; grade = .9; }
-  else if (low && f[low] >= .2) { const N = NEW[low], fine = f.au + f.pt + f.ag + f.ms + f.eg + f.dk + f.bs + f.ri + f.he + f.mg - (['fe', 'sn', 'co'].includes(low) ? 0 : f[low]) > .3; name = N.n2[best] || N.n2['']; grade = N.x[0] + (fine ? .8 : 0) + f[low] * N.x[1]; }
+  else if (low && f[low] >= .2) { const N = NEW[low], fine = f.au + f.pt + f.ag + f.ms + f.eg + f.dk + f.bs + f.ri + f.he + f.mg + f.ro + f.ho + f.sy - (['fe', 'sn', 'co'].includes(low) ? 0 : f[low]) > .3; name = N.n2[best] || N.n2['']; grade = N.x[0] + (fine ? .8 : 0) + f[low] * N.x[1]; }
   else if (f.dk >= .85) { name = 'Nightsteel'; grade = 5; } else if (f.eg >= .85) { name = 'Embergold'; grade = 4.3; } else if (f.ms >= .85) { name = 'Moonsilver'; grade = 3.7; }
   else if (f.dk >= .2) { name = f.pt > .3 ? 'Dusk platinum' : f.au > .3 ? 'Black gold' : 'Dark alloy'; grade = (f.pt + f.au > .3 ? 2.7 : 1.6) + f.dk * 1.8; }
   else if (f.eg >= .2) { name = f.au + f.eg >= .8 ? 'Sunset gold' : 'Ember bronze'; grade = (f.au + f.eg >= .8 ? 2.6 : 1.6) + f.eg * 1.5; }
@@ -47,10 +54,11 @@ export function alloy(comp) {
   else if (f.au > .1) { name = 'Electrum'; grade = 1.3; }
   else if (f.pt > .2) { name = 'Pale platinum'; grade = 2; }
   else { name = f.fe > .5 ? f.co >= .1 ? 'Blue steel' : 'Black iron' : f.ag > f.cu ? 'Coin silver' : 'Billon'; grade = .75; }
+  const bl = plain ? '' : blendOf(f); if (bl) { const B = BLENDS[bl]; name = B.n; grade = B.g; for (const k of MK) grade += f[k] * PURE[k]; for (let i = 0; i < 3; i++) c[i] = B.c[i]; }
   let mp = 0, price = 0; for (const k of MK) { mp += f[k] * METALS[k].mp; price += f[k] * METALS[k].price; }
   const mix = 1 - Math.max(...MK.map(k => f[k])); mp -= mix * 160;
   // a little alloy makes gold and silver tougher and easier to work
-  const hard = clamp(.25 + mix * 1.6 + f.pt * .5 + f.cu * .2 + f.ms * .35 + f.eg * .45 + f.dk * .7 + UNDER.reduce((a, k) => a + f[k] * NEW[k].h, 0)); return { name, c, mp, price, grade, hard, f, key: MK.map(k => Math.round(f[k] * 100)).join('-') };
+  const hard = clamp(.25 + mix * 1.6 + f.pt * .5 + f.cu * .2 + f.ms * .35 + f.eg * .45 + f.dk * .7 + UNDER.reduce((a, k) => a + f[k] * NEW[k].h, 0)); return { name, c, mp, price, grade, hard, f, bl, key: MK.map(k => Math.round(f[k] * 100)).join('-') + bl };
 }
 
 // ---------- workable metal ----------
@@ -77,23 +85,41 @@ export function dustMaterial(col, scale = 230) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOb;' + GLIT).replace('#include <roughnessmap_fragment>', 'glit(vOb);float roughnessFactor=.2+.3*gR.z;diffuseColor.rgb*=.8*mix(1.,.45+1.1*gR.y,gAA);').replace('#include <normal_fragment_maps>', 'normal=normalize(normal+(gR-.5)*1.2*gAA);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=(diffuseColor.rgb+.12)*pow(max(0.,dot(normal,normalize(vViewPosition))),40.)*gAA*.6;');
   }; m.customProgramCacheKey = () => 'dust' + scale; return m;
 }
+// What the special mixtures look like. fxE: light of its own, fxM: how much less it is a metal, P: a point on the piece, in its own measure
+const FXH = /*glsl*/`
+vec3 fxE,cD;float fxM;uniform vec3 uF1,uF2,uF3;uniform float uFs;
+vec4 cell3(vec3 p){vec3 i=floor(p),f=fract(p);float a=9.,b=9.,h=0.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){vec3 g=vec3(float(x),float(y),float(z)),o=.5+.30*(vec3(pHash(i+g),pHash(i+g+7.3),pHash(i+g+13.7))*2.-1.);float d=length(g+o-f);if(d<a){b=a;a=d;h=pHash(i+g+3.1);cD=f-g-o;}else if(d<b)b=d;}return vec4(a,b,h,b-a);}
+`, FX = ['',
+  'float q=P.y*2.1+P.x*.7-P.z*.5+pFbm(P*.75+3.)*6.5,b=fract(q),w=clamp(fwidth(q)*1.5,.02,.5);vec3 m1=mix(uF1,uF2,smoothstep(.36-w,.36+w,b)),m2=mix(m1,uF3,smoothstep(.70-w,.70+w,b));C=mix(m2,uF1,smoothstep(1.-w,1.,b));C*=.86+.22*pNoise(vec3(q*9.,P.x*2.,P.z*2.));R1+=.07*step(.36,b)*step(b,.70);',
+  'float t=smoothstep(-.75,.75,(P.y+.35*P.x)*.55+.42*sin(P.z*.8)+.9*(pFbm(P*.8+5.)-.5));C=mix(uF1,uF2,t);C*=.9+.2*pNoise(P*3.);',
+  'float t=.5-.5*cos(6.2831*(nv*.95+pFbm(P*.7+2.)*1.15));C=mix(mix(uF1,uF2,smoothstep(.05,.55,t)),uF3,smoothstep(.5,.95,t));C*=.92+.2*pNoise(P*2.2);R1+=.05;',
+  'vec4 v=cell3(P*2.7);float e=smoothstep(.05,.16,v.w);C=mix(uF2,uF1*(.80+.34*v.z),e);C*=1.-.22*smoothstep(.0,.5,.5-v.w)*e;R1+=.22*(1.-e);',
+  'float n2=pNoise(P*1.3+20.);C=uF1*(.8+.4*n2);float hit=0.;{vec4 v=cell3(P*3.4);float r0=.05+.26*v.z*v.z*smoothstep(.2,.75,n2),w=max(fwidth(v.x),.012);float a=1.-smoothstep(r0-w,r0+w,v.x);C=mix(C,uF3*(.75+.5*v.z),a);hit=a;}{vec4 v=cell3(P*8.+9.);float r0=.32*step(.55,v.z)*(v.z-.35),w=max(fwidth(v.x),.02);float a=1.-smoothstep(r0-w,r0+w,v.x);C=mix(C,uF2,a);hit=max(hit,a);}R1+=.12*(1.-hit);',
+  'float n1=1.-abs(2.*pFbm(P*1.15+4.)-1.),n2=1.-abs(2.*pFbm(P*2.3+31.)-1.);float w=clamp(fwidth(n1)*1.4,.004,.05);float a=smoothstep(.972-w,.998,n1),b=smoothstep(.982-w,.999,n2)*smoothstep(.5,.66,pNoise(P*1.4));float g=smoothstep(.80,1.,n1);C=uF1*(.8+.35*pNoise(P*2.));float k=.55+.45*sin(P.x*3.+P.y*2.+nv*5.);fxE+=uF2*(a*.75+b*.4)*k+uF2*g*g*.05;C=mix(C,uF2*.6,clamp(a+b,0.,1.)*.6);',
+  'vec3 p2=P*1.5+.55*vec3(pNoise(P*2.),pNoise(P*2.+9.),pNoise(P*2.+17.));float n1=1.-abs(2.*pFbm(p2+4.)-1.),n2=1.-abs(2.*pFbm(p2*2.6+11.)-1.),n3=1.-abs(2.*pNoise(p2*9.)-1.);float a=smoothstep(.92,.975,n1),b=smoothstep(.92,.98,n2)*smoothstep(.6,.92,n1),c=smoothstep(.86,.98,n3)*smoothstep(.76,.96,n1);float s=clamp(a+b*.8+c*.5,0.,1.);C=mix(uF1*(.85+.25*pNoise(P*2.)),uF2,s*.9);R1+=.20*s;',
+  'vec4 v=cell3(P*1.7);float r=sin((v.x-v.z)*26.)*smoothstep(.62,.12,v.x);C=mix(uF1,uF2,.5+.5*r)*(.92+.14*v.z);C=mix(C,uF1*1.1,smoothstep(.10,.03,v.x));R1+=.05*(.5+.5*r);',
+  'float n=pFbm(P*.9+6.);C=uF1*(.82+.3*n);fxM=.45;R1+=.16;fxE+=uF2*(.10+.26*(1.-nv)*(.5+n))+uF1*.03;',
+  'C=uF1*(.84+.28*pNoise(P*1.6));float s=0.;for(int k=0;k<2;k++){float z=k==0?1.25:2.6;vec4 v=cell3(P*z+float(k)*5.);vec3 q=normalize(cD+1e-4);float n=pNoise(q*5.5+v.z*31.),m=pNoise(q*13.+v.z*17.),R=.62*(.55+.45*v.z);float ray=smoothstep(.50,.60,n)*smoothstep(R,R*.35,v.x)+.8*smoothstep(.56,.66,m)*smoothstep(R*.75,R*.2,v.x);s=max(s,clamp(ray+smoothstep(.09,.04,v.x),0.,1.)*(k==0?1.:.75));}C=mix(C,uF2,s*.9);R1+=.22*s;'];
 export function workMaterial(al, o = {}) {
+  const fx = al.bl ? BLENDS[al.bl].fx : 0, F = fx ? BLENDS[al.bl].F : null;
   const m = new THREE.MeshStandardMaterial({ metalness: 1, roughness: 1, color: new THREE.Color(...al.c), envMapIntensity: o.env || 1, side: o.side || THREE.FrontSide });
   const u = m.userData.u = { uLump: { value: o.lump ?? .05 }, uLs: { value: o.ls ?? 2.2 }, uPat: { value: o.pat || 0 }, uPd: { value: o.pd ?? .035 }, uHot: { value: 0 }, uDone: { value: o.done ? 1 : 0 }, uFil: { value: o.fil ?? 1 }, uPol: { value: o.pol ?? 1 }, uIn: { value: o.inl ? 1 : 0 }, uInC: { value: new THREE.Color(o.inl || 0xffffff) } }; // uIn: the last work channel holds crushed stone, not heat
+  if (fx) u.uFs = { value: o.fs || 1 }; if (fx) for (let i = 0; i < 3; i++) u['uF' + (i + 1)] = { value: new THREE.Color(...(F[i] || F[0])) };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 work;varying vec4 vWk;varying vec3 vOb;varying vec2 vPu;uniform float uLump,uLs,uDone,uFil,uPol,uIn;' + GLSL_NOISE)
       .replace('#include <begin_vertex>', `vec3 transformed=vec3(position);vWk=uDone>.5?vec4(uFil,work.y,uPol,uIn):work;vOb=position;vPu=uv;transformed+=normal*(pFbm(position*uLs)-.42)*uLump*(1.-vWk.x);`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vWk;varying vec3 vOb;varying vec2 vPu;uniform float uLump,uLs,uPd,uHot,uIn;uniform vec3 uInC;uniform int uPat;float gE,gI;' + GLSL_NOISE + PATTERN_GLSL + GLIT + `
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vWk;varying vec3 vOb;varying vec2 vPu;uniform float uLump,uLs,uPd,uHot,uIn;uniform vec3 uInC;uniform int uPat;float gE,gI;' + GLSL_NOISE + PATTERN_GLSL + GLIT + (fx ? FXH : '') + `
      float wH(vec3 p,vec2 q){float raw=1.-vWk.x;float h=raw*uLump*(pFbm(p*uLs*3.)*.5+pFbm(p*uLs*9.)*.22);float sc=vWk.x*(1.-vWk.z);h+=sc*uLump*.045*pNoise(vec3(p.x*9.+p.y*70.,p.y*9.+p.z*70.,p.z*9.+p.x*40.));if(uPat>0)h-=uPd*vWk.y*pat(q,uPat)*(1.-.9*vWk.w*uIn);return h;}`)
       .replace('#include <roughnessmap_fragment>', `gE=uPat>0?pat(vPu,uPat)*vWk.y:0.;gI=0.;if(uIn>.5){glit(vOb*19.);gI=vWk.w*(uPat>0?smoothstep(.22,.55,gE):mix(.3,step(gR.x,.36),gAA));gE*=1.-gI;}float raw=1.-vWk.x;float nz=pFbm(vOb*uLs*2.5);
        float roughnessFactor=mix(mix(.4,.62,raw)+(nz-.4)*.25*raw,.075,vWk.z);roughnessFactor=mix(roughnessFactor,.5,gE*.8);
+       ${fx ? `fxE=vec3(0.);fxM=0.;{vec3 P=vOb*uFs,C=diffuseColor.rgb;float R1=0.,nv=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));${FX[fx]}diffuseColor.rgb=C;roughnessFactor+=R1*(1.-raw);}` : ''}
        vec3 ox=mix(vec3(.16,.13,.12),vec3(.36,.24,.18),nz);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*ox*1.5,raw*(.55+.45*smoothstep(.3,.6,nz)));diffuseColor.rgb*=mix(1.,.3,gE*.85);if(uIn>.5){diffuseColor.rgb=mix(diffuseColor.rgb,uInC*mix(1.,.45+1.1*gR.y,gAA),gI);roughnessFactor=mix(roughnessFactor,.16+.3*gR.z,gI);}`)
-      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=metalness*(1.-gI*.6);')
+      .replace('#include <metalnessmap_fragment>', `float metalnessFactor=metalness*(1.-gI*.6)${fx ? '*(1.-fxM)' : ''};`)
       .replace('#include <normal_fragment_maps>', `{vec3 sp=-vViewPosition,sx=dFdx(sp),sy=dFdy(sp);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float de=dot(sx,r1)*faceDirection;float h0=wH(vOb,vPu),hx=wH(vOb+dFdx(vOb),vPu+dFdx(vPu))-h0,hy=wH(vOb+dFdy(vOb),vPu+dFdy(vPu))-h0;vec3 g=sign(de)*(hx*r1+hy*r2);normal=normalize(abs(de)*normal-g);if(gI>0.)normal=normalize(normal+(gR-.5)*1.1*gI*gAA);}`)
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=pBlack(max(uIn>.5?0.:vWk.w,uHot)*1300.)*(.6+.4*raw);if(gI>0.)totalEmissiveRadiance+=(uInC+.1)*pow(max(0.,dot(normal,normalize(vViewPosition))),36.)*gI*gAA*1.1;');
+      .replace('#include <emissivemap_fragment>', (fx ? 'totalEmissiveRadiance+=fxE*(1.-.85*raw)*(1.-.7*gE);' : '') + 'totalEmissiveRadiance+=pBlack(max(uIn>.5?0.:vWk.w,uHot)*1300.)*(.6+.4*raw);if(gI>0.)totalEmissiveRadiance+=(uInC+.1)*pow(max(0.,dot(normal,normalize(vViewPosition))),36.)*gI*gAA*1.1;');
   };
-  m.customProgramCacheKey = () => 'work'; return m;
+  m.customProgramCacheKey = () => 'work' + (fx || ''); return m;
 }
 export function addWork(geo, v = [0, 0, 0, 0]) { const n = geo.attributes.position.count, a = new Float32Array(n * 4); for (let i = 0; i < n; i++) a.set(v, i * 4); geo.setAttribute('work', new THREE.BufferAttribute(a, 4)); if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2)); return geo; }
 // plain polished metal for finished pieces and props

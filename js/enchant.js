@@ -2,7 +2,7 @@
 // Six elements stand in a ring. Neighbours help each other, opposites fight, and the ones in between leave each other alone. Every metal and every stone belongs to one of them (wear.js).
 // The table and its windows are in table.js, the work itself in craft_enchant.js.
 import { S, DESIGNS, GEMS, METALS, changed, extra } from './state.js';
-import { STAT, METALW, GEMW, SLOT, slotOf, mixOf, might, hooks, soft, say, partsOf, doing } from './wear.js';
+import { matched, STAT, METALW, GEMW, SLOT, slotOf, mixOf, might, hooks, soft, say, partsOf, doing } from './wear.js';
 import { clamp } from './core.js';
 import { EL, RINGOF, dist, PLANT, herbsFor, have, takeHerb, addHerb, reags, addReag, bloom } from './herbs.js';
 export { EL, RINGOF };
@@ -104,7 +104,7 @@ const nights = it => { const f = Object.fromEntries(mixOf(it)); return clamp((f.
 export const rel = (A, B, it) => { if (paradox(A) || paradox(B)) return 0; const d = dist(A.e, B.e); return d === 0 ? .1 : d === 1 ? .2 : d === 2 ? 0 : -.35 * (1 - .5 * nights(it)) * (1 - .25 * sk('truce')); };
 export const fitMetal = (E, it) => { const [m] = mixOf(it).sort((a, b) => b[1] - a[1])[0], d = Math.min(...elOf(E).map(e => dist(e, METALW[m].e))); return paradox(E) ? 0 : d === 0 ? .15 : d === 1 ? .05 : d === 3 ? -.15 * (1 - nights(it)) : 0; };
 export const fitStones = (E, it) => { const L = it.gems || []; return L.length ? .15 * L.filter(g => elOf(E).includes(GEMW[g.gem]?.[1])).length / L.length : 0; };
-const CAPM = { cu: 42, ag: 55, au: 60, pt: 75, ms: 90, eg: 98, dk: 122, sn: 46, fe: 66, co: 82, mg: 88, bs: 104, ri: 112, he: 130 };
+const CAPM = { cu: 42, ag: 55, au: 60, pt: 75, ms: 90, eg: 98, dk: 122, sn: 46, fe: 66, co: 82, mg: 88, bs: 104, ri: 112, he: 130, ro: 64, ho: 90, sy: 106 };
 export const capacity = it => { const D = DESIGNS[it.design], s = SLOT[slotOf(it.design)]; return mixOf(it).reduce((a, [m, f]) => a + CAPM[m] * f, 0) * (.68 + .5 * clamp(it.q)) * clamp(Math.pow(D.mass / (s?.m || 20), .22), .8, 1.25) * (1 + .06 * sk('bear')) * (sk('both11') && it.gems?.length && it.gems.every(g => g.dug) ? 1.12 : 1); };
 const BURD = [0, 22, 32, 45, 30];
 // Everything about the enchantments on one piece. L: [{ id, q }], by default the ones it has.
@@ -144,7 +144,7 @@ export const gemsOf = (e, all) => { const L = Object.keys(GEMW).filter(g => GEMW
 export const wrecked = it => { const m = DESIGNS[it.design].mass * .85, t = Object.values(it.comp).reduce((a, b) => a + b, 0) || 1, comp = {}; for (const k in it.comp) if (it.comp[k] > 0) comp[k] = it.comp[k] / t; return { gems: it.gems || [], bar: { comp, mass: Math.round(m * 10) / 10, q: Math.round(Math.max(.3, (it.sc?.ingot ?? .7) * .9) * 100) / 100 } }; };
 
 // ---------- what all this adds to prices and orders (state.js) ----------
-Object.assign(extra, { worth: enWorth, bloom, order: (r, d) => S.own.table && slotOf(d) && r() < .16 ? RINGOF[Math.floor(r() * 6)] : null, fits: (o, it) => !o.en || !!it.en?.some(e => elOf(ENCH[e.id]).includes(o.en)), asks: o => (o.en ? `, and something of ${EL[o.en].n.toLowerCase()} in it` : '') + (o.eg ? `, engraved with ${egWhat(o.eg)}` : '') });
+Object.assign(extra, { worth: enWorth, bloom, match: it => matched(it), order: (r, d) => S.own.table && slotOf(d) && r() < .16 ? RINGOF[Math.floor(r() * 6)] : null, fits: (o, it) => !o.en || !!it.en?.some(e => elOf(ENCH[e.id]).includes(o.en)), asks: o => (o.en ? `, and something of ${EL[o.en].n.toLowerCase()} in it` : '') + (o.eg ? `, engraved with ${egWhat(o.eg)}` : '') });
 
 // ---------- the signs ----------
 // Each element has a mark. A sign is made of the two marks that it was found with, so anybody who can read the marks can read the sign.

@@ -190,7 +190,7 @@ export class Follower {
     if (en(it, 'pburn') && b.hp > 0) { b.burnV = Math.max(b.burn > 0 ? b.burnV : 0, n * en(it, 'pburn') / 3); b.burn = 3; } if (en(it, 'pcold')) { b.cold = t + 4; b.ck = Math.min(.6, en(it, 'pcold')) * (b.boss || b.k === 'king' ? .5 : 1); B.spark(mid, 10, [1.6, 4, 7], 2); }
     if (en(it, 'parc') && Math.random() < en(it, 'parc')) { let c = null, cd = 5; for (const o of B.L) { if (o === b || o.gone || !(o.hp > 0) || CALM.has(o.st)) continue; const d = o.p.distanceTo(b.p); if (d < cd) { cd = d; c = o; } } if (c) { const to = B.mid(c); for (let i = 0; i < 12; i++) B.spark(V3().lerpVectors(mid, to, i / 11), 2, [3, 5, 9], .8); sfx('shard', .5); c.hp -= n * .7; c.jolt = 1; if (c.hp <= 0) B.kill(c); } }
     if (b.hp <= 0) { B.kill(b); this.st = 'back'; return; }
-    if (this.d !== 'dragon' && Math.random() < .12 * (1.35 - it.q) * (1 - .3 * sk('kbite') / 2) * (1 - en(it, 'pfirm'))) { this.st = 'down'; this.dt = (4.5 - 1.5 * it.q) / (1 + deepK()) / (1 + en(it, 'pfirm')); sfx('thud'); if (!S.seen.petdown) { S.seen.petdown = 1; toast(`${nick(this.it)} has been knocked over. Nothing is broken. It winds itself up again in a moment.`, '', 7000); } }
+    if (this.d !== 'dragon' && Math.random() < .12 * (1.35 - it.q) * (1 - .3 * sk('kbite') / 2) * (1 - en(it, 'pfirm')) / (1 + sk('w:pals'))) { this.st = 'down'; this.dt = (4.5 - 1.5 * it.q) / (1 + deepK()) / (1 + en(it, 'pfirm')); sfx('thud'); if (!S.seen.petdown) { S.seen.petdown = 1; toast(`${nick(this.it)} has been knocked over. Nothing is broken. It winds itself up again in a moment.`, '', 7000); } }
   }
 }
 let F = []; export const fallen = () => F.filter(f => f.st === 'down'); export const followers = () => F;

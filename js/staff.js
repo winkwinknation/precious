@@ -2,7 +2,7 @@
 // They only work while you are up and about, like the machines (hour(), from game.js), but they have to be paid every morning. The windows are in staffui.js.
 // A machine copies what you can do and stops at about 75. A person starts lower, learns, and a master comes out at 93. Machines are faster.
 // S.crew: on (the day the board opened), L [people], pool [people who are looking for work], next (day when the board changes), gone, paid, made, sup (last supper for everybody)
-import { S, DESIGNS, ORDER, changed, itemValue, itemName, room, armsRoom, clockRoom, woodRoom, sellsIn, fitOf, forArms, upv, hardOf, wanted, known, roughValue, gemValue, lvOf } from './state.js';
+import { S, DESIGNS, ORDER, blends, castBy, skimmed, upk, alloy, changed, itemValue, itemName, room, armsRoom, clockRoom, woodRoom, sellsIn, fitOf, forArms, upv, hardOf, wanted, known, roughValue, gemValue, lvOf } from './state.js';
 import { clamp } from './core.js';
 import { fitCut, colourOf, GEMS } from './gems.js';
 import { mainSlots } from './designs.js';
@@ -118,7 +118,7 @@ export function set(p, t) { Object.assign(p.task, t); (p.old ||= {})[p.post] = {
 
 // ---------- what they have been asked to do ----------
 export const first = post => ({ furnace: { c: [recipes().slice(-1)[0]?.n].filter(Boolean), lim: 10 }, wheel: { max: 6, min: 0 }, bench: { d: 'band', met: '', gem: '', to: 'store' }, smithy: { d: S.arms?.[0], met: '', to: 'store' }, clocks: { d: S.clocks?.[0] || 'drum', met: '', to: 'store' }, joinery: { d: (S.joins || []).find(d => JOINS[d]?.kind !== 'Job'), wd: '', to: 'store' }, forest: { wd: '' } }[post] || { fill: 1 });
-export const recipes = () => ORDER.filter(o => o.n !== 'steel' && (o.n === 'blue steel' ? S.own.smithy : o.ok()) && Object.keys(o.c).every(known));
+export const recipes = () => [...ORDER.filter(o => o.n !== 'steel' && (o.n === 'blue steel' ? S.own.smithy : o.ok()) && Object.keys(o.c).every(known)), ...blends()];
 export const canMake = post => (post === 'bench' ? S.designs.filter(d => !DESIGNS[d]?.secret) : post === 'smithy' ? S.arms || [] : post === 'clocks' ? (S.clocks || []).filter(d => !DESIGNS[d]?.secret) : post === 'joinery' ? (S.joins || []).filter(d => DESIGNS[d]?.wood && !['Job', 'Case'].includes(DESIGNS[d].kind)) : []).filter(d => DESIGNS[d]).sort((a, b) => tierOf(a) - tierOf(b) || DESIGNS[a].base - DESIGNS[b].base);
 export const places = d => ['stall', 'shop', 'stand', 'armoury', 'show'].filter(w => POST[w].own() && sellsIn({ design: d }, w));
 const free = (d, to) => to !== 'store' && POST[to]?.own() && sellsIn({ design: d }, to) && S[to].length < fitOf(to).slots ? to : (isArms(d) ? armsRoom() : isClock(d) ? clockRoom() : isWood(d) ? woodRoom(d) : room('piece')) > 0 ? 'store' : '';
@@ -133,11 +133,17 @@ function stones(n, gem) { if (!n) return []; const by = {}; for (const s of S.st
 function done(p, it, to) { it.id = S.id++; it.day = S.day; it.by = WHO[p.id].n; if (p.gm && GM.of.proud(p) > 1) it.b = Math.round((it.b || 1) * GM.of.proud(p) * 1000) / 1000; if (p.pk.includes('name')) it.b = Math.round((it.b || 1) * 1.08 * 1000) / 1000; const w = free(it.design, to); (w === 'store' || !w ? S.items : S[w]).push(it); const v = itemValue(it); p.n++; p.v += v; crew().made++; gain(XP.make(it.design, it.q) * .15); changed('stock'); return `${/s$|^(studs|hoops|drops)/i.test(itemName(it)) ? '' : /^[aeiou]/i.test(itemName(it)) ? 'an ' : 'a '}${low(itemName(it))}`; }
 const q0 = (p, m, k = .12) => r3(qual(p) * (1 - k) + m * k + (Math.random() - .5) * .04), RAIL = { h: 0 };
 
+// What the furnace hand does when there is nothing to pour, if you want it: slag into glass, and small bars of the same metal into one big one (a bar with a star in it stays as it is)
+const glassJob = (p, T) => T.glass && (S.slag || 0) >= 60 && room('gem') >= 1 ? { h: 2, do() { if ((S.slag || 0) < 60) return ''; S.slag -= 60; const s = { gem: 'slagglass', ct: Math.round((4 + Math.random() * 6) * 10) / 10, clarity: r3(.55 + .04 * p.hand + Math.random() * .1), seed: Math.floor(20 + Math.random() * 9000) }; S.rough.push(s); p.n++; changed('stock'); return `${s.ct.toFixed(1)} carats of slag glass`; } } : null;
+function joinJob(p, T) {
+  if (!T.join) return null; const mx = upk('mould').j, by = {}; for (const b of S.ingots) if (!b.star && b.mass < upv('mould') * .6) (by[alloy(b.comp).key + (b.mb ? 'm' : '')] ||= []).push(b);
+  for (const L of Object.values(by)) { L.sort((a, b) => a.mass - b.mass); const P = []; let m = 0; for (const b of L) if (m + b.mass <= mx) { P.push(b); m += b.mass; } if (P.length < 2) continue; return { h: 1.2, do() { const Q = P.filter(b => S.ingots.includes(b)); if (Q.length < 2) return ''; const t = Q.reduce((a, b) => a + b.mass, 0), q = Q.reduce((a, b) => a + b.mass * b.q, 0) / t; S.ingots = S.ingots.filter(b => !Q.includes(b)); S.ingots.push({ comp: { ...Q[0].comp }, mass: Math.round(t * 10) / 10, q: r3(Math.max(q, Math.min(qual(p), q + .05))), ...(Q[0].mb ? { mb: 1 } : {}) }); p.n++; changed('stock'); return `one big bar out of ${Q.length} small ones`; } }; } return null;
+}
 // Each of these gives back a job { h: hours, do() }, or the reason why there is none
 const JOB = {
   furnace(p) {
-    const T = p.task, L = (T.c || []).map(n => ORDER.find(o => o.n === n)).filter(Boolean); if (!L.length) return 'Nobody has said which metal to pour'; if (room('ingot') < 1) return 'There is no more room for bars'; let why = 'There is not enough ore for that';
-    for (const o of L) { if (S.ingots.filter(b => nameOf(b.comp) === o.n).length >= (T.lim || 10)) { why = 'There are as many bars as you asked for'; continue; } const w = 1 / (.9 + .01 * p.hand), g = Math.min(upv('mould') * w, ...Object.entries(o.c).map(([m, f]) => S.ore[m] / f)); if (g < 40) continue; return { h: 1.6, do() { for (const k in o.c) S.ore[k] = Math.max(0, S.ore[k] - g * o.c[k]); S.ingots.push({ comp: { ...o.c }, mass: Math.round(g / w), q: r3(qual(p) + (Math.random() - .5) * .04) }); p.n++; changed('stock'); return `a bar of ${o.n}`; } }; } return why;
+    const T = p.task, L = (T.c || []).map(castBy).filter(Boolean), extra = () => glassJob(p, T) || joinJob(p, T); if (!L.length) return extra() || 'Nobody has said which metal to pour'; if (room('ingot') < 1) return extra() || 'There is no more room for bars'; let why = 'There is not enough ore for that';
+    for (const o of L) { if (S.ingots.filter(b => nameOf(b.comp) === o.n).length >= (T.lim || 10)) { why = 'There are as many bars as you asked for'; continue; } const w = 1 / (.9 + .01 * p.hand), g = Math.min(upv('mould') * w, ...Object.entries(o.c).map(([m, f]) => S.ore[m] / f)); if (g < 40) continue; return { h: 1.6, do() { for (const k in o.c) S.ore[k] = Math.max(0, S.ore[k] - g * o.c[k]); const fx = T.slag && (S.slag || 0) >= 10; if (fx) S.slag -= 10; skimmed(g); S.ingots.push({ comp: { ...o.c }, mass: Math.round(g / w), q: r3(qual(p) + (fx ? .04 : 0) + (Math.random() - .5) * .04) }); p.n++; changed('stock'); return `a bar of ${o.n}`; } }; } return extra() || why;
   },
   wheel(p) {
     const T = p.task, C = S.cuts.filter(c => c !== 'heart'), q = qual(p); let soft = 0; if (room('gem') < 0) return 'There is no more room for stones';

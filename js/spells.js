@@ -25,7 +25,7 @@ export function slots() { const m = S.mg; if (!m) return []; if (!m.slots) m.slo
 export function place(k, on = true) { const L = slots(), i = L.indexOf(k); if (!on) { if (i >= 0 && L.length > 1) { L.splice(i, 1); if (S.mg.eq === k) S.mg.eq = L[0]; } } else if (i < 0 && field(k)) { if (L.length >= places()) return false; L.push(k); } changed('spell'); return true; }
 // the one that V casts out in the world
 export const inHand = () => { const m = S.mg, L = slots(); return L.includes(m.eq) ? m.eq : L[0] || 'kindle'; };
-export const mg = () => S.mg, begun = () => !!S.mg?.key, knows = k => !!S.mg?.sp?.[k], list = () => Object.keys(SP).filter(k => knows(k) && !isX(k)), power = k => (.8 + .35 * (S.mg?.q?.[k] ?? .7)) * (1 + wandFor(k));
+export const mg = () => S.mg, begun = () => !!S.mg?.key, knows = k => !!S.mg?.sp?.[k], list = () => Object.keys(SP).filter(k => knows(k) && !isX(k)), power = k => (.8 + .35 * (S.mg?.q?.[k] ?? .7)) * (1 + wandFor(k)) * (1 + sk('w:spell'));
 // The wand that you carry where a shield would go: every spell takes less mana, and the spells of its stones' elements are stronger
 export const wandOf = it => { const w = it && DESIGNS[it.design]?.wand; if (!w) return null; const q = Math.min(1, .3 + .8 * (it.q || .5)), E = {}; for (const g of it.gems || []) { const e = GEMW[g.gem]?.[1]; if (e) E[e] = Math.min(w[1] * q, (E[e] || 0) + w[1] * q * (.5 + .5 * (g.quality || .6)) / Math.max(1, it.gems.length)); } return { save: w[0] * q, E }; };
 export const wand = () => wandOf(S.worn?.shield?.it);

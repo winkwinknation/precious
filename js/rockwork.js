@@ -2,7 +2,7 @@
 // m.o.kit { n(k), use(k), back(k) } is what you packed for the trip (kit.js). Without it there is no powder and there are no wedges.
 import { THREE, V3, PI, TAU, clamp, lerp, smooth, noise3, pick, input } from './core.js';
 import { mat } from './tex.js'; import { METALS } from './metal.js'; import { GEMS } from './gems.js'; import { add, cyl } from './craft_smelt.js'; import { toast } from './ui.js'; import { sfx } from './audio.js';
-import { loosen } from './pit.js'; import * as Hold from './hold.js'; import { crack } from './cleave.js';
+import { loosen } from './pit.js'; import * as Hold from './hold.js'; import { crack } from './cleave.js'; import { sk } from './skills.js';
 const R = Math.random, rnd = k => (R() - .5) * k, std = (c, r = .6, m = 0, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...o });
 
 // ---------- big blocks ----------
@@ -57,7 +57,7 @@ export function lay(m) { // drill a hole where you are looking and pack it
   const n = V3(); m.grad(h.p.x, h.p.y, h.p.z, n); n.normalize().negate(); m.boring = { p: h.p.clone(), n, t: 0, T: 1.3 / (1 + .35 * (m.o.tools.drill || 0)), from: m.w.pos.clone() }; sfx('drill', m.boring.T); return true;
 }
 function light1(m, b) {
-  const g = new THREE.Group(); g.position.copy(b.p); g.quaternion.setFromUnitVectors(V3(0, 1, 0), b.n); const c = add(g, cyl(.034, .034, .16, 14), std(0x7a2a1c, .8), 0, .02, 0); c.castShadow = false; const cap = add(g, cyl(.035, .035, .02, 14), std(0xb89a68, .8), 0, .10, 0); cap.castShadow = false; const L = new THREE.CatmullRomCurve3([V3(0, .1, 0), V3(.02, .17, .01), V3(.07, .19, .03), V3(.1, .13, .07), V3(.12, .06, .06)]); add(g, new THREE.TubeGeometry(L, 20, .0055, 6), std(0xcab890, .9)).castShadow = false; m.scene.add(g); (m.shots ||= []).push({ p: b.p, n: b.n, g, L, t: FUSE }); sfx('hiss', FUSE); toast('The fuse is burning. Five seconds, so get well back.', 'bad', 3400);
+  const g = new THREE.Group(); g.position.copy(b.p); g.quaternion.setFromUnitVectors(V3(0, 1, 0), b.n); const c = add(g, cyl(.034, .034, .16, 14), std(0x7a2a1c, .8), 0, .02, 0); c.castShadow = false; const cap = add(g, cyl(.035, .035, .02, 14), std(0xb89a68, .8), 0, .10, 0); cap.castShadow = false; const L = new THREE.CatmullRomCurve3([V3(0, .1, 0), V3(.02, .17, .01), V3(.07, .19, .03), V3(.1, .13, .07), V3(.12, .06, .06)]); add(g, new THREE.TubeGeometry(L, 20, .0055, 6), std(0xcab890, .9)).castShadow = false; m.scene.add(g); (m.shots ||= []).push({ p: b.p, n: b.n, g, L, t: FUSE * (1 + sk('w:calm')), T: FUSE * (1 + sk('w:calm')) }); sfx('hiss', FUSE); toast(sk('w:calm') > .15 ? 'The fuse is burning, and it burns slowly today. Get well back all the same.' : 'The fuse is burning. Five seconds, so get well back.', 'bad', 3400);
 }
 // Everything within r of q comes down. o { gem: how hard it hits the gems, ore: how much of the ore can still be used, hurts }
 export function blast(m, q, r, o) {
@@ -70,7 +70,7 @@ export function blast(m, q, r, o) {
 }
 function tickShots(m, dt) {
   const b = m.boring; if (b) { b.t += dt; if (m.w.pos.distanceTo(b.from) > .9) { m.boring = null; m.o.kit?.back('powder'); toast('You walked away from the hole before it was deep enough.', '', 3000); } else { if (R() < dt * 40) m.dust.add(b.p.x, b.p.y, b.p.z, b.n.x * .8 + rnd(.6), b.n.y * .6, b.n.z * .8 + rnd(.6), { life: .7, size: .03, size1: .16, c: [.42, .38, .32], a: .25, drag: 2.4 }); m.kick = Math.max(m.kick, .12); if (b.t > b.T) { m.boring = null; light1(m, b); } } }
-  if (m.shots?.length) m.shots = m.shots.filter(s => { s.t -= dt; const e = s.L.getPoint(clamp(s.t / FUSE)).applyQuaternion(s.g.quaternion).add(s.p); for (let i = 0; i < 2; i++) if (R() < dt * 60) m.sparks.add(e.x, e.y, e.z, rnd(1.4), R() * 1.4, rnd(1.4), { life: .3, size: .02, c: [9, 6, 2], grav: 5 }); if (s.t > 0) return true; m.scene.remove(s.g); s.g.traverse(o => o.geometry?.dispose()); blast(m, s.p.clone().addScaledVector(s.n, -.45), rad(m), { gem: harm(m), ore: .85, hurts: 1 }); m.o.onBlast?.(); return false; });
+  if (m.shots?.length) m.shots = m.shots.filter(s => { s.t -= dt; const e = s.L.getPoint(clamp(s.t / (s.T || FUSE))).applyQuaternion(s.g.quaternion).add(s.p); for (let i = 0; i < 2; i++) if (R() < dt * 60) m.sparks.add(e.x, e.y, e.z, rnd(1.4), R() * 1.4, rnd(1.4), { life: .3, size: .02, c: [9, 6, 2], grav: 5 }); if (s.t > 0) return true; m.scene.remove(s.g); s.g.traverse(o => o.geometry?.dispose()); blast(m, s.p.clone().addScaledVector(s.n, -.45), rad(m), { gem: harm(m), ore: .85, hurts: 1 }); m.o.onBlast?.(); return false; });
 }
 
 // ---------- crystal pockets ----------
