@@ -221,8 +221,10 @@ function briolette() { // a drop with no top and no bottom, all covered in littl
 function rosewindow() { const at = a => [a, Math.cos(a), Math.sin(a)]; return fancy(ring(12, 0, at), ring(24, .5, at), { H: .82, A: .52, tab: .34, culet: .07, g: .04 }); }
 function firstcut() { const at = a => [a, Math.cos(a), Math.sin(a)]; return fancy(ring(7, 0, at), ring(14, .5, at), { H: .84, A: .5, tab: .5, cx: .1, culet: .08, g: .04 }); }
 function sunwheel() { const at = a => [a, Math.cos(a), Math.sin(a)]; return fancy(ring(9, 0, at), ring(18, .5, at), { H: .8, A: .56, tab: .4, culet: .1, g: .04, star: .5 }); }
+const ninefold = () => terrace(ngon(9, .94), [[1, -.045], [.72, -.38], [.40, -.64], [0, -.82]], [[1, .045], [.84, .19], [.66, .29]]);
 // mult: what a finished carat is worth in this cut. A cut that wastes a lot has to earn more for each carat. The numbers are set so that each cut is the best choice for some stones (testcuts.js).
 export const CUTS = {
+  ninefold: { name: 'Ninefold', mult: 1.96, tiers: ninefold, cost: 0, hall: 'book', gems: ['moonstone', 'stillwater', 'blackopal', 'garnet'], like: ['clear', 'pale'], blurb: 'Nine straight sides, in steps. Osric Thale drew it for whoever would have his chair.' },
   rose: { name: 'Rose cut', mult: 1.27, tiers: rose, cost: 0, gems: ['rosequartz', 'smoky', 'peridot'], like: ['flaw'], blurb: 'A flat base and a domed crown. Easy to cut, with a soft glow.' },
   step: { name: 'Emerald step', mult: 1.5, tiers: () => step(1, .72, 1.075), cost: 0, gems: ['emerald', 'tourmaline', 'topaz'], like: ['clear'], blurb: 'Long steps like mirrors, which show off colour and clarity.' },
   asscher: { name: 'Asscher', mult: 2.26, tiers: () => step(.88, .88, 1), cost: 900, gems: ['diamond', 'sapphire', 'smoky'], like: ['clear', 'big'], blurb: 'A square cut in steps, with a deep and calm look.' },

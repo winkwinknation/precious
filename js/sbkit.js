@@ -1,7 +1,7 @@
 // Shapes that the Second Book needs in more than one place: hands, gloves, and the nine marks.
 import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, noise3 } from './core.js';
 import { merge } from './shapes.js';
-import { light } from './tex.js';
+import { light, maps } from './tex.js';
 import { MATS, defMat } from './world.js';
 import { canvas, tex, grid } from './props.js';
 import { rod, inside } from './room.js';
@@ -26,6 +26,8 @@ export function drawMark(x, k, X, Y, s, w = s * .11) {
 // A small board with one mark burnt into it, as a material
 export const markMat = k => { const n = 'sbm_' + k; if (!MATS[n]) { const [c, x] = canvas(128, 128), r = RNG(MARKS.indexOf(k) * 7 + 3); x.fillStyle = '#7a5636'; x.fillRect(0, 0, 128, 128); for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(${r() < .5 ? '40,24,10' : '190,140,90'},${.05 + r() * .12})`; x.fillRect(0, r() * 128, 128, 1 + r() * 2); } x.strokeStyle = 'rgba(24,12,4,.92)'; drawMark(x, k, 64, 64, 42, 6); x.strokeStyle = 'rgba(255,210,150,.25)'; drawMark(x, k, 65.5, 66, 42, 1.6); defMat(n, new THREE.MeshStandardMaterial({ map: tex(c, 1), roughness: .6, vertexColors: true })); } return n; };
 
+// soft leather in any colour
+export const kid = () => { if (!MATS.kid) { const L = maps('leather'); defMat('kid', new THREE.MeshStandardMaterial({ color: 0xffffff, normalMap: L.normalMap, normalScale: new THREE.Vector2(.45, .45), roughness: .8, vertexColors: true })); } return 'kid'; };
 // ---------- hands ----------
 // An open hand that stands on its wrist and looks along +z. k: how much thicker (a glove over it), curl 0 to 1, sp: how far the fingers are apart
 // Fingers and palm are one skin: rings of points that follow the bones, with the palm squeezed flat
@@ -42,10 +44,10 @@ export function handGeo({ k = 0, curl = .12, sp = 1, cuff = 0, seed = 1 } = {}) 
 const HG = {}; const hands = (id, o) => { HG[id] ||= handGeo(o); return HG[id].clone(); };
 // A wooden hand on a turned foot, for stretching gloves. g: the colour of a glove that is on it, or nothing. dust 0 to 1
 export function woodHand(b, x, y, z, ry, o = {}) {
-  inside(b, x, y, z, ry, () => { const n = light() ? 12 : 24, c = o.c || [.86, .64, .44]; b.geo('oak', new THREE.LatheGeometry([[0, 0], [.038, 0], [.040, .006], [.034, .012], [.014, .020], [.012, .050], [.018, .056], [.018, .066], [0, .066]].map(p => new THREE.Vector2(...p)), n), 0, 0, 0, { c: [.42, .30, .22], uvs: [.4, .3] }); b.geo('oak', hands('w', { curl: .10 }), 0, .062, 0, { c: c.map(v => v * (1 - .25 * (o.dust || 0)) + .22 * (o.dust || 0)), uvs: [.3, .3], s: o.s || 1 }); if (o.g) b.geo('leather', hands('g', { k: .0022, curl: .10, cuff: .05 }), 0, .062, 0, { c: o.g, uvs: [.5, .5], s: o.s || 1 }); });
+  inside(b, x, y, z, ry, () => { const n = light() ? 12 : 24, c = o.c || [.86, .64, .44]; b.geo('oak', new THREE.LatheGeometry([[0, 0], [.038, 0], [.040, .006], [.034, .012], [.014, .020], [.012, .050], [.018, .056], [.018, .066], [0, .066]].map(p => new THREE.Vector2(...p)), n), 0, 0, 0, { c: [.42, .30, .22], uvs: [.4, .3] }); b.geo('oak', hands('w', { curl: .10 }), 0, .062, 0, { c: c.map(v => v * (1 - .25 * (o.dust || 0)) + .22 * (o.dust || 0)), uvs: [.3, .3], s: o.s || 1 }); if (o.g) b.geo(kid(), hands('g', { k: .0022, curl: .10, cuff: .05 }), 0, .062, 0, { c: o.g, uvs: [.5, .5], s: o.s || 1 }); });
 }
 // A glove that lies on something, palm down, and a pair of them
-export function flatGlove(b, x, y, z, ry, c, o = {}) { inside(b, x, y, z, ry, () => { b.geo('leather', hands('f' + (o.v || 0), { k: .001, curl: .05, sp: .5 + (o.v || 0) * .4, cuff: .055, seed: 3 + (o.v || 0) }), 0, .0105, 0, { rx: -PI / 2, s: [(o.m ? -1 : 1) * (o.k || 1), (o.k || 1), .55 * (o.k || 1)], c, uvs: [.5, .5], ds: o.m ? 1 : 0 }); }); }
+export function flatGlove(b, x, y, z, ry, c, o = {}) { inside(b, x, y, z, ry, () => { b.geo(kid(), hands('f' + (o.v || 0), { k: .001, curl: .05, sp: .5 + (o.v || 0) * .4, cuff: .055, seed: 3 + (o.v || 0) }), 0, .0105, 0, { rx: -PI / 2, s: [(o.m ? -1 : 1) * (o.k || 1), (o.k || 1), .55 * (o.k || 1)], c, uvs: [.5, .5], ds: o.m ? 1 : 0 }); }); }
 export function pairOfGloves(b, x, y, z, ry, c, o = {}) { inside(b, x, y, z, ry, () => { flatGlove(b, 0, 0, 0, .10, c, o); flatGlove(b, .035, .014, .012, -.22, c.map(v => v * .94), { ...o, v: 1 }); }); }
 export const GREY = [.50, .52, .55];
 

@@ -188,8 +188,10 @@ Object.assign(SIDE, {
 });
 
 // what the casebook says about a case that is closed
-const ORDER = ['song', 'bone', 'wrongmark', 'lamp', 'walkers', 'glass', 'noname'];
+const ORDER = ['song', 'bone', 'wrongmark', 'lamp', 'walkers', 'glass', 'noname', 'sb'];
+export const more = []; // buttons for the casebook (secondbook.js)
 const SOLVED = {
+  sb: () => 'Nine people, nine chairs, and a well. You have the ninth chair now, and something answered.',
   song: () => 'The song has a fourth verse. Eight people went down, and nine came up.', bone: () => 'The piece of black glass is in a box now, under velvet.', wrongmark: () => ['', 'Rufus Marl made the false rings. You let him go, and the stamp is a fishing weight now.', 'Rufus Marl made the false rings. He cuts the seals for the Assay House now.', 'Rufus Marl made the false rings. He is working off what he owes at the Assay House.'][T().marl || 1],
   lamp: () => 'Elias Crane lives in the house. He is quiet, and he is glad when somebody knocks.', walkers: () => 'They all slept next to a cut stone. Since there is a cloth over it, everybody stays in bed.', glass: () => 'Something was showing its lamp, and the telescope found it. Cyprian looks up again now.',
   noname: () => ['', 'It is dead. Elias knows that he gave away half his bread, and that is enough for him.', 'It is dead. Elias knows where he comes from, and he has stopped looking for it.', 'It is dead. Elias has not asked again yet.'][T().nine || 1],
@@ -197,7 +199,7 @@ const SOLVED = {
 export const any = () => Object.keys(S.case || {}).length > 0, openCases = () => ORDER.filter(id => S.case?.[id] && !gone(id)).length;
 export function casebook() {
   sfx('page'); sheet('Casebook', 'What you have found out so far', () => { const L = ORDER.filter(id => S.case?.[id]); const out = L.reverse().sort((a, b) => gone(a) - gone(b)).map(id => el('div', 'case' + (gone(id) ? ' shut' : ''), el('h3', '', SIDE[id].t, el('span', '', gone(id) ? 'Solved' : 'Open')), el('ol', '', ...S.case[id].map(t => el('li', '', t))), gone(id) ? el('p', 'end', SOLVED[id]()) : null));
-    if (solved() && S.sq.noname === undefined) out.unshift(el('p', 'note', deep() ? 'All of this belongs together. Bram should see it.' : 'All of this belongs together, and it points at something under the mine. Bram would know more, but first your rope has to reach the third of the deep caves, and your pick has to be good enough for the rock there.')); return [...out, el('div', 'acts', btn('Close', () => close(), { pri: 1, key: 'E', code: 'KeyE' }))]; }, { size: 'mid' });
+    if (solved() && S.sq.noname === undefined) out.unshift(el('p', 'note', deep() ? 'All of this belongs together. Bram should see it.' : 'All of this belongs together, and it points at something under the mine. Bram would know more, but first your rope has to reach the third of the deep caves, and your pick has to be good enough for the rock there.')); return [...out, el('div', 'acts', ...more.flatMap(f => f()), btn('Close', () => close(), { pri: 1, key: 'E', code: 'KeyE' }))]; }, { size: 'mid' });
 }
 
 // ---------- the two of them ----------

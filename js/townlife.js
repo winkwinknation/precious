@@ -43,7 +43,7 @@ for (const k of ['bram', 'agathe', 'hesper', 'voss', 'ysolde', 'gaunt', 'perpetu
 
 // ---------- doors ----------
 Object.assign(OUT, { roz: [11, 2], barnaby: [8, 20], philippa: [9, 19], ottoline: [10, 23], thorne: [16, 1], pell: [8, 20] }); Object.assign(KEEPS, { roz: 'The Drowned Lantern', barnaby: 'St Orrin\u2019s Library', philippa: 'The museum', ottoline: 'The playhouse', pell: 'The council chamber' });
-export const WHOSE = { commons: 'tamsin', chapel: 'osmund', tavern: 'roz', library: 'barnaby', museum: 'philippa', theatre: 'ottoline', council: 'pell', clocks: 'henrike', tower: 'henrike' }, openNow = id => id === 'tower' ? !!S.clk?.key : id === 'clocks' && S.own.clocks ? true : outNow(WHOSE[id]);
+export const WHOSE = { gloves: 'oona', archive: 'aske', commons: 'tamsin', chapel: 'osmund', tavern: 'roz', library: 'barnaby', museum: 'philippa', theatre: 'ottoline', council: 'pell', clocks: 'henrike', tower: 'henrike' }, openNow = id => id === 'tower' ? !!S.clk?.key : id === 'clocks' && S.own.clocks ? true : outNow(WHOSE[id]);
 export const doorName = id => { const k = WHOSE[id], own = annex[id]?.name?.(); if (own) return own; if (id === 'tower') return openNow(id) ? 'Climb the clock tower' : 'The clock tower. The door is locked'; if (id === 'clocks' && S.own.clocks) return 'Go into your clock workshop'; return openNow(id) ? `Go into ${KEEPS[k].replace(/^The /, 'the ')}` : `${KEEPS[k]}. Closed until ${opens(k)}`; };
 export function door(id) {
   if (annex[id]?.door?.()) return; if (openNow(id)) return G.toRoom(id, id === 'clocks' || id === 'tower' ? 'city' : undefined); const k = WHOSE[id], u = untilOpen(k); if (id === 'tower') return Clk.lockedTower(); if (u > 3) return toast(`${KEEPS[k]} is shut until ${opens(k)}.`);

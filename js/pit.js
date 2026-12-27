@@ -46,7 +46,7 @@ export function frames(m, S, r) {
     for (const x of [-hw * .62, 0, hw * .62]) { let e = .16; while (e < .62 && m.d(...wo(x, h + e, 0).toArray()) < 0) e += .05; if (e > .2 && e < .6) { const k = Math.max(1, Math.round((e - .1) / .12)); for (let q = 0; q < k; q++) W2(b, 'beam', .3 - q * .02, .115, .17, x + (r() - .5) * .05, h + .19 + q * .115, (r() - .5) * .04, { ry: (r() - .5) * .3 + (q % 2) * .2, c: [.86, .74, .62].map(v => v * (.7 + r() * .4)), r: .02, uo: r() }); } }
     // boards against the roof, where it has been crumbling
     if (r() < (lv < 3 ? .42 : .22)) { const L = 1 + r() * .8, z0 = (r() - .5) * .5; for (let x = -hw + .1; x < hw; x += .235) { if (r() < .16) continue; const q = wo(x, h + .16, z0), k = L * (.85 + r() * .3); let bad = false; for (const e of [-.5, -.25, 0, .25, .5]) { const v = wo(x, h + .16, z0 + e * k); if (shut(v.x, v.y, v.z, .32)) bad = true; } if (bad || m.d(q.x, q.y, q.z) > 0) continue; plank(b, .2, .026, k, x, h + .152 + r() * .01, z0 + (r() - .5) * .1, { ry: (r() - .5) * .05, c: [.92, .84, .74].map(v => v * (.62 + r() * .4)), r: .005 }); } }
-    if (lp) { const q = V3(p.x + n.x * (hw - .22), fy + h - .46, p.z + n.z * (hw - .22)); m.lampP.push(q); lamp(S, q, .34); }
+    if (lp) { const q = V3(p.x + n.x * (hw - .22), fy + h - .46, p.z + n.z * (hw - .22)); m.lampP.push(q); lamp(S, q, .34); } else if (m.coldP && i > 3) m.coldP.push({ p: V3(p.x + n.x * (hw - .22), fy + h - .46, p.z + n.z * (hw - .22)) });
   });
 }
 // A lantern on a chain. p is the flame, top is how far up it is fastened.

@@ -4,7 +4,7 @@ import { S, lvOf } from './state.js';
 import { sk } from './skills.js';
 
 const DAY = [7, 20]; // the shops
-export const OUT = { bram: [6, 20], dorcas: [5, 20], agathe: [6, 21], gaunt: [7, 21], bettany: [6, 20], soraya: [7, 21], drake: [7, 21], josse: [6, 23], tobit: [0, 24], wren: [5, 23], marrow: [20, 5] };
+export const OUT = { bram: [6, 20], dorcas: [5, 20], agathe: [6, 21], gaunt: [7, 21], bettany: [6, 20], soraya: [7, 21], drake: [7, 21], josse: [6, 23], tobit: [0, 24], wren: [5, 23], marrow: [20, 5], oona: [8, 20], aske: [8, 20] };
 // Josse's round, always by one of the lamps: from this hour on, at x, z and facing that way. In the first days they wait for you outside the workshop.
 export const ROUND = [
   { h: 5, at: [5.9, 3.8, -2.49], n: 'Market Square', g: 'Morning! I\u2019ve just put the last of the lamps out. I like the square at this time of day, before all the carts come in.' },
@@ -18,7 +18,7 @@ export const ROUND = [
 export const josseAt = () => /^(arrive|inside|dig|askband)$/.test(S.q.id) ? null : ROUND.filter(r => S.hour % 24 >= r.h).pop() || ROUND[0];
 const WORD = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'];
 // People who keep a shop or an office, and so put a board out when they leave.
-export const KEEPS = { hesper: 'The Assay House', corwin: 'Corwin Ashe\u2019s tools', tamsin: 'The Commons Hall', ysolde: 'The Guild Hall', gaunt: 'The auction house', florian: 'Florian Ash\u2019s shop', nettie: 'Nettie Marsh\u2019s barrow', bettany: 'Bettany Reeve\u2019s flower cart', dorcas: 'The bakery', bram: 'The mine office', soraya: 'The Heron' };
+export const KEEPS = { oona: 'Oona Merrit\u2019s glove shop', aske: 'The town archive', hesper: 'The Assay House', corwin: 'Corwin Ashe\u2019s tools', tamsin: 'The Commons Hall', ysolde: 'The Guild Hall', gaunt: 'The auction house', florian: 'Florian Ash\u2019s shop', nettie: 'Nettie Marsh\u2019s barrow', bettany: 'Bettany Reeve\u2019s flower cart', dorcas: 'The bakery', bram: 'The mine office', soraya: 'The Heron' };
 
 export const hoursOf = k => OUT[k] || DAY;
 export const outNow = (k, at = S.hour) => { if (k === 'josse' && S.q.id === 'arrive') return true; const [a, b] = hoursOf(k), h = at % 24; return a < b ? h >= a && h < b : h >= a || h < b; };
