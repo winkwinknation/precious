@@ -43,7 +43,7 @@ export const hud = {
   },
   tick(dt) { if (H.xn && !hudEl.classList.contains('off')) { const to = H.xl + H.xf, d = to - H.xs, was = Math.floor(H.xs); H.xs = Math.abs(d) < .002 ? to : H.xs + d * Math.min(1, dt * 3) + Math.sign(d) * Math.min(Math.abs(d), dt * .02); const l = Math.floor(H.xs + 1e-6); set(H.ln, String(l)); H.lf.style.width = clamp(H.xs - l) * 100 + '%'; if (l > was && d > 0) { H.lvl.classList.remove('up'); void H.lvl.offsetWidth; H.lvl.classList.add('up'); } if (H.xg >= 1) { H.xt = 1.6; H.xa = (H.lg.className ? H.xa || 0 : 0) + H.xg; H.xg = 0; set(H.lg, '+' + Math.round(H.xa)); H.lg.className = 'on'; } if (H.xt > 0 && (H.xt -= dt) <= 0) H.lg.className = ''; if (H.xs === to && !(H.xt > 0)) H.xn = 0; } if (mShown !== mReal) { const d = mReal - mShown; mShown = Math.abs(d) < 1 ? mReal : mShown + d * Math.min(1, dt * 5); set(H.money, fmt(mShown)); } }
 };
-export function toast(t, kind = '', ms = 4200) { const e = el('div', 'toast ' + kind, t); toasts.append(e); while (toasts.children.length > 5) toasts.firstChild.remove(); setTimeout(() => e.remove(), ms); }
+export function toast(t, kind = '', ms = 4200) { const e = el('div', 'toast ' + kind, t); toasts.append(e); while (toasts.children.length > 5) toasts.firstChild.remove(); setTimeout(() => e.remove(), ms); return e; }
 export function placeTitle(a, b) { root.querySelectorAll('.title').forEach(x => x.remove()); const e = el('div', 'title', el('b', '', a), el('span', '', b || '')); root.append(e); setTimeout(() => e.remove(), 5000); }
 export function fade(on) { document.getElementById('fade')?.classList.toggle('on', on); return new Promise(r => setTimeout(r, on ? 460 : 60)); }
 
