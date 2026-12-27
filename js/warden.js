@@ -254,13 +254,13 @@ function faces() {
   sheet('Three drawings', 'Which face should the Warden have?', () => [el('div', 'grid', ...N.map(([n, said], i) => kit.cell(picture((x, w, h) => crayon(x, i, w, h), 150, 195), n, '', null, () => { st().mien = i; close(true); sfx('page'); advance('face', [...said, 'She takes the drawing down and rolls it up very carefully. “I’ll start tonight. The council has given me the old armoury to work in, and I’m not going to sleep before it’s finished.”'], 'Princess Linnet'); })))], { size: 'mid' });
 }
 // ---------- the chest for the heart ----------
-const worth = q => 1 + q.ct * .5; let undo = [];
+const worth = q => 1 + q.ct * .5, spaced = e => { e.style.marginBottom = '14px'; return e; }; let undo = [];
 function give(L) { const w = st(); for (const q of L) { const i = S.stones.indexOf(q); if (i < 0) continue; S.stones.splice(i, 1); w.pts = (w.pts || 0) + worth(q); (w.cols ||= {})[q.gem] = (w.cols[q.gem] || 0) + worth(q); w.n = (w.n || 0) + 1; } sfx('gem'); changed('stock'); }
 function fill() {
   undo = []; sheet('A chest for the heart', 'Every stone that you put in will be part of the Warden’s heart, and it will never come out again', draw => {
     const f = clamp((st().pts || 0) / FULL), L = S.stones.filter(q => !q.heart).sort((a, b) => gemValue(a) - gemValue(b)), bar = el('i'); bar.style.width = Math.round(f * 100) + '%'; const m = el('div', 'meter', bar);
     if (f >= 1) return [el('p', '', `The chest is full. There are ${st().n} stones in it.`), m, el('div', 'acts', btn('Close the lid', () => { close(true); sfx('lid'); advance('heart', ['You close the lid, and a little light still comes out through the keyhole.', 'Brother Osmund has asked a few people with steady hands to come to the chapel tonight. They’re going to tie every single stone in with golden wire. “Tomorrow it’ll be on the barge,” he says. “Sister Agathe has already counted the needles.”'], 'The chest for the heart'); }, { pri: 1 }))];
-    return [el('p', '', 'Large stones fill it faster than small ones. It doesn’t matter how good they are.'), el('p', 'note', `${Math.round(f * 100)}% full`), m, L.length ? el('div', 'acts', btn('Put in the ten cheapest ones', () => { give(L.slice(0, 10)); draw(); }, { off: L.length < 2, note: `Worth ${crowns(L.slice(0, 10).reduce((a, q) => a + gemValue(q), 0))}` })) : empty('You have no cut stones at the moment.'), tiles(...L.slice(0, 80).map(q => kit.stoneCell(q, () => { give([q]); draw(); })))];
+    return [el('p', '', 'Large stones fill it faster than small ones. It doesn’t matter how good they are.'), el('p', 'note', `${Math.round(f * 100)}% full`), m, L.length ? spaced(el('div', 'acts', btn('Put in the ten cheapest ones', () => { give(L.slice(0, 10)); draw(); }, { off: L.length < 2, note: `Worth ${crowns(L.slice(0, 10).reduce((a, q) => a + gemValue(q), 0))}` }))) : empty('You have no cut stones at the moment.'), tiles(...L.slice(0, 80).map(q => kit.stoneCell(q, () => { give([q]); draw(); })))];
   }, { size: 'big' });
 }
 // ---------- the steps in the harbour wall ----------
