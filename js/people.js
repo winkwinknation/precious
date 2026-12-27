@@ -1,6 +1,7 @@
 // The people of Caldmere. figure.js builds the bodies, faces and clothes; here is how they move, and who they are.
 import { THREE, PI, TAU, V3, clamp, lerp, smooth, damp, noise3, view, quality } from './core.js';
 import { kitOf, hasKit, materials, bones, SKIN, loadFolk, pending } from './figure.js';
+import { mouth } from './voice.js';
 export { SKIN, loadFolk, pending };
 const SEAT = { sit: 1, seat: 1, craft: 1 }; // seat: sitting down and working with both hands. tend: the same, standing. craft and work: with real tools (smith.js, worker.js)
 const ARM = ['uaL', 'faL', 'uaR', 'faR'];
@@ -24,7 +25,7 @@ export class Person {
   detail(l) { if (l === this.lod) return; this.lod = l; this.mesh.geometry = this.K.cloth[l]; this.skin.geometry = this.K.skin[l]; this.hair.geometry = this.K.hair[l]; }
   // speed in m/s drives the walk; look is a world point
   update(dt) {
-    const t = this.t += dt, b = this.b, v = this.sp, wk = clamp(v / 1.3), wide = this.s.out === 'dress' || this.s.out === 'robe' ? .62 : 1; this.ph += v * dt * 4.3; const p = this.ph, s = Math.sin(p), c = Math.cos(p); this.talk = Math.max(0, this.talk - dt); const tk = this.tk = damp(this.tk || 0, this.talk > 0 ? 1 : 0, 5, dt), br = Math.sin(t * 1.5 + this.t0 | 0), breath = Math.sin(t * 1.55), sway = Math.sin(t * .42) * (1 - wk); void br;
+    const t = this.t += dt, b = this.b, v = this.sp, wk = clamp(v / 1.3), wide = this.s.out === 'dress' || this.s.out === 'robe' ? .62 : 1; this.ph += v * dt * 4.3; const p = this.ph, s = Math.sin(p), c = Math.cos(p); this.talk = mouth.shut ? 0 : Math.max(0, this.talk - dt); const tk = this.tk = damp(this.tk || 0, this.talk > 0 ? 1 : 0, 5, dt), br = Math.sin(t * 1.5 + this.t0 | 0), breath = Math.sin(t * 1.55), sway = Math.sin(t * .42) * (1 - wk); void br;
     b.hips.position.y = this.hy - .012 * wk + Math.abs(c) * .026 * wk - .003 * sway * sway; b.hips.position.x = sway * .016 + s * .014 * wk; b.hips.rotation.set(.02 * wk, s * .09 * wk, -sway * .022); b.spine.rotation.set(.03 * wk + breath * .006, -s * .08 * wk, sway * .03); b.chest.rotation.set(breath * .012, -s * .09 * wk, sway * .014);
     const leg = (th, sh, ft, q, si) => { const a = Math.sin(q), up = Math.max(0, Math.cos(q)); th.rotation.set(-a * .5 * wk * wide, 0, si * (.01 - sway * si * .02)); sh.rotation.x = (up * .85 + .06) * wk * wide; ft.rotation.x = (a * .22 - up * .1) * wk; }; leg(b.thL, b.shL, b.ftL, p, 1); leg(b.thR, b.shR, b.ftR, p + PI, -1); b.skL.rotation.x = b.thL.rotation.x * .95 + b.shL.rotation.x * .22; b.skR.rotation.x = b.thR.rotation.x * .95 + b.shR.rotation.x * .22;
     if (SEAT[this.act]) { const S = this.s.f ? 1 : 1; b.hips.position.y = this.hy - .43; b.hips.position.x = 0; b.hips.rotation.set(-.06, 0, 0); b.spine.rotation.x += .1; for (const [th, sh, ft, sk, q] of [[b.thL, b.shL, b.ftL, b.skL, 1], [b.thR, b.shR, b.ftR, b.skR, -1]]) { th.rotation.set(-1.44 * S, 0, q * .1); sh.rotation.x = 1.42 * S; ft.rotation.x = .06; if (sk) sk.rotation.x = th.rotation.x * .95 + sh.rotation.x * .22; } }
