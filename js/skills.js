@@ -24,11 +24,12 @@ export const BRANCH = {
   wood: { n: 'Woodworking', s: 'Boards, joints, and a sharp chisel', c: '#c98b4d', i: 'saw' },
   ench: { n: 'Enchanting', s: 'Dust, smoke, and a steady note', c: '#e594e0', i: 'sigil' },
   magic: { n: 'Magic', s: 'Spells, signs, and the work on the upper floor', c: '#8f8cf2', i: 'star' },
+  golem: { n: 'Golemcraft', s: 'Joints, hearts, and one word of silver', c: '#e0a868', i: 'cog' },
 };
 export const ORDER = Object.keys(BRANCH), GATE = [0, 3, 7, 12, 17, 22], LINK = 8; // points that a branch needs before each column opens, and what a shared skill needs from both sides
 const one = ['', 'One', 'Two', 'Three'];
 // A branch shows once you have begun with that kind of work, and stays for good once there are points in it.
-const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, arms: () => S.own.smithy, gear: () => S.own.engine, cellar: () => S.own.cellar, tick: () => S.own.clocks, wild: () => S.fo?.hi, wood: () => S.own.wood, crew: () => S.crew?.on, magic: () => S.mg?.ap?.bath };
+const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, arms: () => S.own.smithy, gear: () => S.own.engine, cellar: () => S.own.cellar, tick: () => S.own.clocks, wild: () => S.fo?.hi, wood: () => S.own.wood, crew: () => S.crew?.on, magic: () => S.mg?.ap?.bath, golem: () => S.go?.hall };
 const noShed = () => !S.own.shed, noWood = () => !S.own.wood, noForest = () => !S.fo?.hi;
 const noClock = () => !S.own.clocks; // for skills that are of no use before you have a place at the clock workshop
 export const shown = () => ORDER.filter(b => !HAS[b] || HAS[b]() || spent(b) > 0);
@@ -37,6 +38,20 @@ export function opened() { const L = shown(), had = S.skd.br; if (!had) { S.skd.
 // b: branch. c, r: where it stands (column, row). m: how often it can be learned. k: points each time. p: any one of these comes first. d: what it does at rank r.
 // act: something you set off yourself. or: you can only have one of the two. cap: the end of the branch. with: shared with the next branch. hid: not shown as long as this is so.
 export const SKILL = {
+  // ---------- golemcraft (what they do: golem.js, golemui.js) ----------
+  ojoint: { b: 'golem', c: 0, r: 0, m: 3, i: 'cog', n: 'Good joints', d: r => `Your golems work ${5 * r}% faster.` },
+  oheart: { b: 'golem', c: 0, r: 2, m: 3, i: 'gem', n: 'Large heart', d: r => `Your golems can hold ${15 * r}% more mana.` },
+  owatch: { b: 'golem', c: 1, r: 0, m: 3, p: ['ojoint'], i: 'eye', n: 'Watch and learn', d: r => `When you finish a piece, a golem with the same kind of work learns ${['', 'twice', 'three times', 'four times'][r]} as much from it.` },
+  othrift: { b: 'golem', c: 1, r: 2, m: 3, p: ['oheart'], i: 'drop', n: 'Thrift', d: r => `Your golems need ${7 * r}% less mana.` },
+  ofore: { b: 'golem', c: 2, r: 0, k: 2, p: ['owatch'], i: 'who', n: 'Foreman', d: () => 'One of your people can lead three golems instead of two.' },
+  ohands: { b: 'golem', c: 2, r: 2, m: 2, p: ['othrift'], i: 'hand', n: 'Patient hands', d: r => `When you put a golem together, you’re judged ${4 * r} points higher.` },
+  ofourth: { b: 'golem', c: 3, r: 0, k: 3, p: ['ofore'], or: 'odeep', i: 'sigil', n: 'A fourth imprint', d: () => 'From level 9 on, a golem has room for four of your spells instead of three.' },
+  odeep: { b: 'golem', c: 3, r: 2, k: 3, p: ['ohands'], or: 'ofourth', i: 'swirl', n: 'Deep imprints', d: () => 'Every spell that you press into a golem is half as strong again.' },
+  ospare: { b: 'golem', c: 4, r: 0, k: 2, p: ['ofourth', 'odeep'], i: 'hammer', n: 'Spare parts', d: () => 'It costs only half as much to give a golem harder plates.' },
+  onight: { b: 'golem', c: 4, r: 2, k: 2, p: ['ofourth', 'odeep'], i: 'moon', n: 'Night shift', d: () => 'Your golems work two hours longer every day.' },
+  opride: { b: 'golem', c: 5, r: 1, k: 3, p: ['ospare', 'onight'], cap: 1, i: 'crown', n: 'Maker’s pride', d: () => 'What your golems make is judged one point higher than your own best work allows.' },
+  both40: { b: 'golem', with: 'tick', k: 2, i: 'pulse', n: 'Heartbeat', d: () => 'Movements that you make for golems are judged five points higher. When you finish a clock or a watch, all of your golems learn something from it.' },
+  both41: { b: 'golem', with: 'crew', k: 2, i: 'who', n: 'Good company', d: () => 'People and golems who work side by side get on well. Your staff are happier for every golem that you have, up to four.' },
   // ---------- magic (what they do: spells.js, cast.js, cast2.js, magic.js, upstairs.js) ----------
   mbreath: { b: 'magic', c: 0, r: 0, m: 3, i: 'wind', n: 'Deeper breath', d: r => `You can hold ${12 * r} more mana.` },
   msteady: { b: 'magic', c: 0, r: 1, m: 3, i: 'hand', n: 'Steady hand', d: r => `You have ${12 * r}% more room for error at the bath, the still, the star frame, the wheel and the scales.` },

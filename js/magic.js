@@ -12,7 +12,7 @@ import { CrystalBath, Still } from './craft_lab3.js';
 import { StarFrame, SparkWheel, Stones } from './craft_lab4.js';
 import { ROUND2, PLACE2 } from './roundhouse2.js';
 import * as Up from './upstairs.js'; import { sk } from './skills.js';
-import * as Circle from './circle2.js'; import { FIELD } from './spells.js'; import * as Moon from './moonhouse.js'; import * as Xe from './xench.js'; import { ORDER4, isX } from './spells.js';
+import * as Circle from './circle2.js'; import { FIELD } from './spells.js'; import * as Moon from './moonhouse.js'; import * as Golem from './golemui.js'; import * as Xe from './xench.js'; import { ORDER4, isX } from './spells.js';
 import * as Yard from './yard.js';
 import * as Cast from './cast.js';
 import { ROUND, PLACE, spotAt, RI } from './roundhouse.js';
@@ -59,7 +59,7 @@ const price = (n, t, L, c, b, fn) => sheet(n, '', () => [...L.map(p => el('p', '
 // ---------- using things in the room ----------
 let A = []; // what is moving: functions that return true when they have finished
 export function use(id, w) {
-  if (Circle.use(id, w) || Up.use(id, w)) return true; if (w !== 'round' || !id.startsWith('mg:')) return false; const k = id.slice(3), I = G.cur;
+  if (Circle.use(id, w) || Up.use(id, w) || Golem.use(id, w)) return true; if (w !== 'round' || !id.startsWith('mg:')) return false; const k = id.slice(3), I = G.cur;
   if (JOB[k]) { const J = JOB[k]; price(J.n, J.b, J.p, J.c, J.b, () => mend(k)); return true; }
   if (/^s\d$/.test(k)) { const i = +k[1], O = I.O['s' + i], N = I.N['a' + i], [a, r] = PLACE[['flame', 'light', 'sand', 'case', 'notes'][i]] || [152, 4.1], X = Math.cos(a * Math.PI / 180) * r, Z = Math.sin(a * Math.PI / 180) * r; (S.mg.off ||= {})[i] = 1; N.visible = true; sfx('flap'); sfx('swish'); let t = 0; for (let q = 0; q < 40; q++) I.dust.add(X + (Math.random() - .5) * 1.4, .8 + Math.random() * .8, Z + (Math.random() - .5) * .8, (Math.random() - .5) * .9, .3 + Math.random() * .5, (Math.random() - .5) * .9, { life: 2.4, size: .04, size1: .16, c: [.62, .56, .46], a: .16, drag: 1.4 }); A.push(dt => { t += dt; const e = clamp(t / .55); O.position.set(-X * .32 * e, 1.0 * e * e + .2 * e, -Z * .32 * e); O.scale.set(1, lerp(1, .55, e), 1); if (e < 1) return false; O.visible = false; O.position.set(0, 0, 0); O.scale.set(1, 1, 1); ROUND.sync(I); return true; }); toast(SH[i][0], '', 6000); changed('own'); if (!sheets()) toast('That was the last sheet. All three tables need new parts.', '', 7000); return true; }
   ({ well0: () => stage((ok, no) => new WellClear({ onDone: ok, onCancel: no }), () => { S.mg.fix.well = S.day; S.mg.well = 40; ROUND.sync(G.cur); advance('round', null, 'The well'); G.save(); }),
@@ -71,7 +71,7 @@ Look.extra.push(w => {
   if (w !== 'round' || !S.mg?.key) return []; const L = [], P = (k, y) => spotAt(k, y), p = (id, pos, label, bare, r = 2.5) => L.push({ id: 'mg:' + id, p: pos, r, label, bare }); if (at(1)) p('well0', [0, .82, 0], 'Clear out the well', 0, 2.8);
   if (at(2)) { if (!fix('roof')) p('roof', [-2.85, .5, -1.35], JOB.roof.n); if (!fix('win')) p('win', [0, 1.55, -RI.R + .3], JOB.win.n, 0, 2.8); if (!fix('hearth')) p('hearth', [-RI.R + .7, .75, 0], JOB.hearth.n); }
   if (at(4)) { const O = S.mg.off || {}; ['flame', 'light', 'sand', null, 'notes'].forEach((k, i) => { if (!O[i]) p('s' + i, k ? P(k, i === 4 ? 1.2 : 1.32) : [Math.cos(152 * Math.PI / 180) * 4.0, 1.6, Math.sin(152 * Math.PI / 180) * 4.0], 'Take off the sheet', 0, 2.4); }); if (!sheets()) p('lab', P('light', 1.25), 'Have the three tables mended', 0, 2.8); }
-  if (at(5)) p('read', P('notes', 1.25), 'Read the notebook'); if (S.mg.home) { p('book', P('notes', 1.25), 'The notebook', 1); p('well', [0, .80, 0], 'The well', !(S.mg.jar || S.mg.well < 40), 2.4); for (const [k, y] of [['flame', 1.15], ['light', 1.1], ['sand', 1.12]]) p(k, P(k, y), `The ${AP[k].toLowerCase()}`, !asks(k).length, 2.4); } if (on('round') && S.sq.round > 0 || S.mg.home) { if (S.sq.upper === undefined) p('hatch0', [Math.cos(-22 * Math.PI / 180) * 3.5, 2.5, Math.sin(-22 * Math.PI / 180) * 3.5], 'The hatch', 1, 3.4); p('marks', [Math.cos(-13 * Math.PI / 180) * 4.3, 1.1, Math.sin(-13 * Math.PI / 180) * 4.3], 'The door frame', 1, 1.6); }
+  if (at(5)) p('read', P('notes', 1.25), 'Read the notebook'); if (S.mg.home) { p('book', P('notes', 1.25), 'The notebook', 1); p('well', [0, .80, 0], 'The well', !(S.mg.jar || S.mg.well < 40), 2.4); for (const [k, y] of [['flame', 1.15], ['light', 1.1], ['sand', 1.12]]) p(k, P(k, y), `The ${AP[k].toLowerCase()}`, !asks(k).length, 2.4); } if (on('round') && S.sq.round > 0 || S.mg.home) { if (S.sq.upper === undefined) p('hatch0', [Math.cos(-22 * Math.PI / 180) * 3.5, 2.5, Math.sin(-22 * Math.PI / 180) * 3.5], 'The hatch', 1, 3.4); p('marks', [Math.cos(-13 * Math.PI / 180) * 4.3, 1.1, Math.sin(-13 * Math.PI / 180) * 4.3], S.go?.door ? 'Go through the low door' : 'The door frame', S.go?.door ? S.sq.inside !== 3 : 1, S.go?.door ? 2 : 1.6); }
   return L;
 });
 
@@ -142,13 +142,13 @@ function first(k, I) {
   if (k === 'bolt') I.onBolt = () => { I.onBolt = null; sfx('boom', .8); setTimeout(() => sfx('glint'), 250); let t = 0; const F = I.fires0?.[0]; for (let i = 0; i < 70; i++) I.sparks.add(HEARTH.x + .2, .5 + Math.random() * .6, (Math.random() - .5) * .9, Math.random() * 2.4, 1 + Math.random() * 3, (Math.random() - .5) * 1.6, { life: 1.1, size: .016, c: [8, 3, .6], grav: 3 }); A.push(dt => { t += dt; if (F) { F.k = lerp(34, 7, clamp(t / 1.6)); for (const [i, m] of F.L.entries()) m.scale.multiplyScalar(1 + 2.2 * Math.max(0, 1 - t / 1.4) * (1 + .1 * i)); } if (t < 2.1) return false; end(); return true; }); };
 }
 
-export function morning(L) { if (gone('sb') && !S.mg?.key) { give(); L.push('Oona Merrit has pushed an envelope under the door. There is an old key in it, and a note: “For the round house. I’m glad that it’s you.”'); } Up.morning(L); Circle.morning(L); if (S.mg?.key) Moon.morning(L); if (S.mg?.key) S.mg.mana = S.mg.max; }
+export function morning(L) { if (gone('sb') && !S.mg?.key) { give(); L.push('Oona Merrit has pushed an envelope under the door. There is an old key in it, and a note: “For the round house. I’m glad that it’s you.”'); } Up.morning(L); Circle.morning(L); if (S.mg?.key) Moon.morning(L); Golem.morning(L); if (S.mg?.key) S.mg.mana = S.mg.max; }
 
 export function bind(g) {
   G = g; SB.end = give;
   Town.annex.round2 = { arrive: () => { }, use: () => { }, bye: '', name: () => null }; /* yours by day and by night */ Town.annex.round = { arrive: () => { if (at(0)) advance('round', null, 'The round house'); }, use: () => { }, bye: '', name: () => S.mg?.key ? 'Go into the round house' : 'Look at the old round house', door: () => { if (S.mg?.key || gone('sb')) { if (!S.mg?.key) give(); G.toRoom('round'); } else note('The round house', ['Nobody has lived here for a very long time. The roof has fallen in on one side, and there’s a bar across the door.']); return true; } };
   Cast.hooks.cast = (k, c) => { if (c.def?.id === 'round' || c.def?.id === 'round2') first(k, c); };
-  hud.signOf = k => signImg(k); G.mgUse = use; Xe.bind(g); g.tableUp = () => { if (g.cur?.def?.id === 'round2') ROUND2.sync(g.cur); }; Moon.bind(g); Circle.bind(g, { noted }); Up.bind(g, { table, book, asks, sign: signImg, enchant: () => Yard.tableWin(), reset: () => { A = []; }, anim: (I, dt) => { if (A.length) A = A.filter(f => !f(dt)); } });
+  hud.signOf = k => signImg(k); G.mgUse = use; Xe.bind(g); g.tableUp = () => { if (g.cur?.def?.id === 'round2') ROUND2.sync(g.cur); }; Moon.bind(g); Golem.bind(g, { price, reset: () => { A = []; }, anim: (I, dt) => { if (A.length) A = A.filter(f => !f(dt)); } }); Circle.bind(g, { noted }); Up.bind(g, { table, book, asks, sign: signImg, enchant: () => Yard.tableWin(), reset: () => { A = []; }, anim: (I, dt) => { if (A.length) A = A.filter(f => !f(dt)); } });
   ROUND.hook = {
     enter(I) { A = []; I.view = null; I.magic = begun() && (S.sq?.round === 'done' || S.sq?.round >= 3) ? 1 : 0; for (const f of ['well', 'roof', 'win', 'hearth', 's0', 's1', 's2', 's3', 's4', 'brk']) { I.O[f].position.set(0, 0, 0); I.O[f].scale.set(1, 1, 1); } if (S.mg?.lit > 0 && S.mg.lit < 4) { S.mg.lit = 4; ROUND.sync(I); if (at(3)) setTimeout(() => at(3) && advance('round', null, 'The fireplace'), 900); } wicks(I); ready(I); },
     tick(I, dt) { if (A.length) A = A.filter(f => !f(dt)); if (!I.magic && at(3)) { I.magic = 1; wicks(I); } if (S.sq?.upper === 1 && !S.mg.hatch && !I.wicks?.length) wicks(I); },

@@ -22,11 +22,11 @@ export const MAKE = {
 };
 const trim = th => { const M = MAKE[th]; return MATS[M.t] || M.t === 'brass' ? M.t : 'bronze'; };
 // A shell through rings of [height, half width, half depth, how far forward], open at both ends. e: how square it is. a0, a1: which part of the way round (0 is the front)
-function shell(P, o = {}) {
+export function shell(P, o = {}) {
   const lo = light(), down = P[0][0] > P[P.length - 1][0], nu = Math.round((o.n || 22) * (lo ? .7 : 1)), e = o.e || 2.3, a0 = o.a0 ?? -PI, a1 = o.a1 ?? PI, k = o.k || 1, rows = o.soft ? (P.length - 1) * (lo ? 2 : 3) : P.length - 1, at = t => { const x = t * (P.length - 1), i = Math.min(P.length - 2, Math.floor(x)), f = o.soft ? smooth(0, 1, x - i) * .5 + (x - i) * .5 : x - i; return P[i].map((v, j) => lerp(v, P[i + 1][j] ?? v, f)); };
   return grid(nu, rows, (u, v) => { const a = lerp(a1, a0, u), [y, w, d, z = 0] = at(v), s = Math.sin(a), c = Math.cos(a), m = Math.pow(Math.pow(Math.abs(s), e) + Math.pow(Math.abs(c), e), -1 / e), rg = o.ridge ? o.ridge * Math.exp(-((s / .09) ** 2)) * (c > 0 ? 1 : 0) * Math.sin(v * PI) : 0; return [s * m * w, y, c * m * d + z + rg, u * k, y * 1.2, o.ao ? o.ao(u, v) : 1]; }, { exact: 1, loop: a1 - a0 > 6.2, flip: !!o.flip !== down });
 }
-const edge = (b, m, c, P, r = .007) => { const [y, w, d, z = 0] = P, n = light() ? 14 : 24, L = []; for (let i = 0; i <= n; i++) { const a = i / n * TAU, s = Math.sin(a), q = Math.cos(a), k = Math.pow(Math.pow(Math.abs(s), 2.3) + Math.pow(Math.abs(q), 2.3), -1 / 2.3); L.push([s * k * w, y, q * k * d + z]); } rod(b, m, L, r, { n: n * 2, k: 5, c }); };
+export const edge = (b, m, c, P, r = .007) => { const [y, w, d, z = 0] = P, n = light() ? 14 : 24, L = []; for (let i = 0; i <= n; i++) { const a = i / n * TAU, s = Math.sin(a), q = Math.cos(a), k = Math.pow(Math.pow(Math.abs(s), 2.3) + Math.pow(Math.abs(q), 2.3), -1 / 2.3); L.push([s * k * w, y, q * k * d + z]); } rod(b, m, L, r, { n: n * 2, k: 5, c }); };
 const glowM = {}; const eyeM = th => glowM[th] ||= (() => { const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(...MAKE[th].eye) }); m.onBeforeCompile = s => { s.uniforms.uTime = uTime; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace('#include <map_fragment>', 'diffuseColor.rgb*=.82+.18*sin(uTime*7.)*sin(uTime*3.1);'); }; m.customProgramCacheKey = () => 'huskeye'; return m; })();
 const haze = {}; const mist = th => haze[th] ||= (() => { const m = star().clone(); m.color.setRGB(...MAKE[th].eye.map(v => v * .06)); m.depthTest = true; return m; })();
 

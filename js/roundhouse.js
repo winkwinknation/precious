@@ -96,7 +96,7 @@ export const ROUND = {
     // three lamps. Somebody has to light them
     const LP = [[-3.05, 2.15, -2.35], [3.0, 2.15, -2.4], [.4, 2.3, 2.6]]; I.oilF = []; for (const [i, [x, y, z]] of LP.entries()) { I.lamp(x, y, z, i < 2 ? 5 : 4, { f: 0, r: 7, day: i < 2 ? .3 : .2, c: 0xffc48c }); rod(g2, 'iron', [[x, h - .02, z], [x, y + .22, z]], .006, { n: 1 }); g2.geo('brass', lathe([[0, .26], [.03, .25], [.10, .18], [.11, .17], [.03, .20], [0, .20]], 20), x, y, z, { ds: 1 }); g2.geo('glass', new THREE.SphereGeometry(.075, 18, 12), x, y + .08, z); g2.geo('brass', lathe([[0, 0], [.05, 0], [.055, .02], [.03, .035], [0, .035]], 18), x, y - .02, z); I.flame(x, y + .02, z, 1.1); I.oilF.push(I.fl[I.fl.length - 1].f); } g2.build(I.scene, { noCast: ['glass'] }); I.lampP = LP.map(p => V3(p[0], p[1] + .05, p[2]));
     I.spot('out', 0, 1.25, R, 'Go outside', 2.0);
-  },  people() { },
+  },  people(I) { const when = () => S.sq?.inside === 2 && (S.hour >= 18 || S.hour < 5), at = (k, x, z) => I.who(k, x, z, Math.atan2(-x, .86 - z), 'idle', { when, mute: 1 }); at('sunniva', -.92, 1.70); at('henrike', .80, 1.78); at('anselm', 1.42, .98); }, // the evening with the old armour
   enter(I, from) { ROUND.sync(I); ROUND.hook?.enter?.(I, from); },
   // S.mg.fix: which jobs are done. S.mg.off: which sheets are off. S.mg.lit: how many flames are burning (0 none, 1 the fire, 4 the fire and the lamps)
   sync(I) {
