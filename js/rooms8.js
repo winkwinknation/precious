@@ -79,7 +79,7 @@ export const seatAt = i => { const a = PI / 2 + (i + .5 + .5) / 10 * TAU; return
 // a block of stone that follows a circle: between two radii, two heights and two angles, with worn edges (e)
 function arc(b, m, R0, R1, y0, y1, a0, a1, c, e, uo) { const n = light() ? 3 : 7, A = (a1 - a0), P = [[R0, y0], [R0, y1 - e], [R0 + e, y1], [R1 - e, y1], [R1, y1 - e], [R1, y0]], L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); for (let k = 0; k < 5; k++) b.geo(m, grid(n, 1, (u, v) => { const [q, y] = P[k + v], w = e * .8 / q, a = lerp(a0 + (k === 0 || k === 4 ? 0 : 0), a1, u); void w; return [Math.cos(a) * q, y, Math.sin(a) * q, a * 1.1 * .6, (L[k + v]) * .6]; }, { exact: 1, flip: 1 }), 0, 0, 0, { c, uo }); for (const s of [0, 1]) { const a = s ? a1 : a0, C = Math.cos(a), D = Math.sin(a), q = (r, y) => [C * r, y, D * r]; b.quad(m, ...(s ? [q(R0, y0), q(R1, y0), q(R1, y1 - e), q(R0, y1 - e)] : [q(R1, y0), q(R0, y0), q(R0, y1 - e), q(R1, y1 - e)]), { c: c.map(v => v * .6) }); } void A; }
 export const CISTERN = {
-  id: 'cistern', n: 'Under the dry fountain', at: [0, 4.15, 0], sun: [4, 12, 5], big: 1, hemi: .62, hemiN: .62, sunK: 0, env: .55, mood: { exposure: 1.14, bloom: .16, vig: .85, sat: .92 }, step: 'stone', noCast: ['sbdeep'],
+  id: 'cistern', n: 'Under the dry fountain', at: [0, 4.15, 0], from: { well: [.4, 2.3, PI - .2] }, sun: [4, 12, 5], big: 1, hemi: .62, hemiN: .62, sunK: 0, env: .55, mood: { exposure: 1.14, bloom: .16, vig: .85, sat: .92 }, step: 'stone', noCast: ['sbdeep'],
   build(b, I) {
     const { R, h, top, well, deep } = CI, lo = light(), n = lo ? 40 : 80, r = RNG(27), st = [.74, .72, .66], dr = [.66, .62, .54]; I.size = { w: R * 2 + .1, d: R * 2 + 2.4, h: top }; I.round = R; if (!MATS.sbdeep) defMat('sbdeep', new THREE.MeshBasicMaterial({ color: 0x050607, vertexColors: true }));
     // the floor: rings of slabs round the well, worn along the way that people walk
@@ -107,7 +107,7 @@ export const CISTERN = {
     // candles: three on an iron arm at each pillar. They are lit when somebody is here, or by you
     I.cand = []; for (let i = 0; i < 10; i++) { const a = PI / 2 + (i + .5) / 10 * TAU, x = Math.cos(a) * (R - .16), z = Math.sin(a) * (R - .16), ry = -a - PI / 2; inside(b, x, 0, z, ry, () => { rod(b, 'iron', [[0, 1.62, 0], [0, 1.60, .16], [0, 1.70, .24]], .012, { n: 10, c: [.5, .46, .42] }); W2(b, 'iron', .44, .014, .05, 0, 1.70, .24, { c: [.5, .46, .42], r: .004 }); for (let k = 0; k < 3; k++) { const X = (k - 1) * .17, H = .09 + ((i * 3 + k * 5) % 4) * .028; b.geo('iron', lathe([[0, 0], [.034, 0], [.038, .010], [0, .010]], 14), X, 1.706, .24, { c: [.5, .46, .42] }); waxStump(b, X, 1.714, .24, H, { seed: i * 3 + k, r: .019 }); const q = b.world(X, 1.714 + H + .008, .24); I.cand.push({ p: V3(q.x, q.y, q.z), i, k, on: 0 }); } }); }
     // what they have given: a heap at the bottom that nobody can see from up here without a light
-    const D = -deep + .02; b.geo('soil', new THREE.CircleGeometry(well, 30), 0, D, 0, { rx: -PI / 2, c: [.5, .44, .38] }); I.gifts = gifts(b, D, r, lo);
+    const D = -deep + .02; I.gifts = gifts(b, D, r, lo);
     I.spot('out', 0, 1.3, R + .55, 'Go back up', 2.0); I.spot('well', 0, .72, 0, 'Look into the well', 2.1); I.spot('sbbook', I.bookAt[0], 1.1, I.bookAt[1], 'Look at the book', 1.9); for (let i = 0; i < 9; i++) { const [x, z] = seatAt(i); I.spot('seat' + i, x * 1.05, .85, z * 1.05, () => `Look at the chair with ${['the needle', 'the key', 'the leaf', 'the lamp', 'the pen', 'the loaf', 'the knot', 'the star', 'the ring'][i]}`, 1.6); }
   },
   people(I) { const on = k => () => !!CISTERN.meet?.(k); [['oona', 0], ['osmund', 1], ['agathe', 2], ['tobit', 3], ['aske', 4], ['dorcas', 5], ['gerda', 6], ['cyprian', 7]].forEach(([k, i]) => { const [x, z, ry] = seatAt(i); I.who(k, x + Math.sin(ry) * .06, z + Math.cos(ry) * .06, ry, 'sit', { r: 2.4, when: on(k), turn: 0 }); }); },
@@ -128,7 +128,7 @@ function setCandles(I) {
 }
 // what lies on top: the last nine gifts. The rest is older, and has sunk into the dust
 function gifts(b, y, r, lo) {
-  const G = new Builder(), n = lo ? 10 : 20, P = (x, z, ry, f, s = 1.5) => { G.m.makeRotationY(ry).setPosition(x, y + .02, z); G.m.scale(V3(s, s, s)); G.nm.getNormalMatrix(G.m); G.o = { x, y, z, ry }; f(); G.at(0, 0, 0); };
+  const G = new Builder(); G.geo('soil', new THREE.CircleGeometry(CI.well, 30), 0, y, 0, { rx: -PI / 2, c: [.5, .44, .38] }); const n = lo ? 10 : 20, P = (x, z, ry, f, s = 1.5) => { G.m.makeRotationY(ry).setPosition(x, y + .02, z); G.m.scale(V3(s, s, s)); G.nm.getNormalMatrix(G.m); G.o = { x, y, z, ry }; f(); G.at(0, 0, 0); };
   P(-.36, .22, .4, () => { for (const s of [-1, 1]) flatGlove(G, s * .045, .004, 0, s * .25, [.72, .28, .22], { k: .62, m: s < 0 }); }); // child's gloves
   P(.02, .46, 0, () => { G.geo('wax', new THREE.CylinderGeometry(.018, .021, .17, n), 0, .021, 0, { rz: PI / 2, ry: .3, c: [1, .95, .82] }); });
   P(.42, .26, 1.1, () => { W2(G, 'oak', .30, .008, .05, 0, .006, 0, { c: [.95, .78, .58], r: .003 }); for (const s of [-1, 1]) W2(G, 'soft', .02, .012, .055, s * .09, .007, 0, { c: [.95, .92, .86] }); });

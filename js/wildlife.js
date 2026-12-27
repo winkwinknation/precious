@@ -4,7 +4,7 @@ import { Beasts as Base, FOE } from './beasts.js';
 import { animal, poseAnimal, cinderling, cinderShot } from './wildkit.js';
 import { Mine, gemR } from './mine.js';
 import { roughMesh, roughPlanes, polyhedron, volume } from './gems.js'; const scaleOf = (g, sd, ct) => gemR(ct) / Math.cbrt(volume(polyhedron(roughPlanes(g, sd))) * 3 / (4 * PI));
-import { sfx, setFight } from './audio.js';
+import { sfx, setFight } from './audio.js'; import { toss } from './xact.js';
 import { hud } from './ui.js';
 
 Object.assign(FOE, { hog: { n: 'Barkhog', hp: 92, hit: 13, r: .5 }, wolf: { n: 'Thornwolf', hp: 66, hit: 10, r: .42 }, toad: { n: 'Mire toad', hp: 88, hit: 11, r: .5 }, cinder: { n: 'Cinderling', hp: 58, hit: 10, r: .4 }, stag: { n: 'The Old Stag', hp: 420, hit: 19, r: .8 } });
@@ -48,7 +48,7 @@ export const armed = F => {
 export function swing(F, dt) {
   const B = F.beasts, Q = B.F, W = Q.W, w = F.w, K = F.K, dur = .52 / (W?.spd || 1) * (1 - .04 * K('poise')) / (1 + K('w:haste')); F.fs = Math.min(9, F.fs + dt); const dn = input.down && !w.frozen && !Q.block && !Q.out && (input.locked || input.lockFailed || input.touch || F.force), on = Q.near > 0 || F.t < (F.wT || 0);
   if (dn && F.fs > dur && Q.near) { F.fs = 0; F.did = 0; F.beat++; F.wT = F.t + 2.5; if (!W) F.fell.strike(); sfx('swish'); }
-  if (!F.did && F.fs > dur * .42) { F.did = 1; if (F.fs < dur + .1) { const c = F.camera, d = (F._sd ||= V3()).set(0, 0, -1).applyQuaternion(c.quaternion), h = B.aim(c.position, d, W?.reach || 2.35); if (h) { F.wT = F.t + 2.5; B.strike(h, 0); } } }
+  if (!F.did && F.fs > dur * .42) { F.did = 1; if (F.fs < dur + .1) { const c = F.camera, d = (F._sd ||= V3()).set(0, 0, -1).applyQuaternion(c.quaternion), h = B.aim(c.position, d, W?.reach || 2.35); if (h) { F.wT = F.t + 2.5; B.strike(h, 0); } else if (W && toss(F, d)) F.wT = F.t + 2.5; } }
   const f = clamp(F.fs / dur), bx = Math.cos(w.bob) * .012 * w.bobAmt, by = Math.abs(Math.sin(w.bob)) * .014 * w.bobAmt; F.pk = 0; Mine.prototype.armUp.call(F, dt, false, f < .42 ? smooth(0, .42, f) : 1 - smooth(.42, 1, f), f, bx, by); return on;
 }
 export const gemOut = (F, G, p, wait = 0) => { const m = roughMesh(G.gem, G.seed, { bounces: 3, glow: .1, clarity: .9, col: G.col }); m.scale.setScalar(scaleOf(G.gem, G.seed, G.ct) * 1.5); m.position.copy(p); F.scene.add(m); (F.bits ||= []).push({ m, t: -wait, v: V3((Math.random() - .5) * 1.6, 2.4, (Math.random() - .5) * 1.6), got: () => F.o.onGem?.(G) }); };

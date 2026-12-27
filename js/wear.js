@@ -135,7 +135,7 @@ const gemF = g => clamp(Math.pow((g.ct || 1) / 1.6, .33), .6, 1.6) * (.5 + .6 * 
 export const TICK = { watch: [], openwatch: ['swift'], halfhunter: ['trip'], fob: ['charm'], ringwatch: ['touch'], repeater: ['late'], skelwatch: ['learn', 'haste'] };
 export const ticks = it => { const L = ['wheels', 'arbor', 'train', 'beat'].map(k => it.sc?.[k]).filter(v => typeof v === 'number'); return clamp(L.length ? L.reduce((a, b) => a + b, 0) / L.length : it.q ?? .7); };
 // Work gets quicker over the day, or starts with a gift: the share of the time that this piece of work takes
-export function pace() { const p = S.pace?.d === S.day ? S.pace : S.pace = { d: S.day, n: 0 }, k = (p.n ? 1 : 1 - sk('w:thirteen')) * (1 - Math.min(5, p.n) * sk('w:rhythm')); p.n++; return k; }
+export function pace() { const p = S.pace?.d === S.day ? S.pace : S.pace = { d: S.day, n: 0 }; if ((p.f || 0) < (hooks.first?.() || 0)) { p.f = (p.f || 0) + 1; hooks.early?.(p.f); return 0; } const k = (p.n ? 1 : 1 - sk('w:thirteen')) * (1 - Math.min(5, p.n) * sk('w:rhythm')); p.n++; return k; }
 // Every separate thing that a piece does: [{ m or g: what does it, or cw for the clockwork, b: which bonus, v: how strong, e: its element }]
 // Arms only do things for you underground. Whatever a metal or a stone in them would otherwise do at a counter or a bench turns into what its element does in a fight.
 const ELF = { ember: 'edge', tide: 'mend', dawn: 'life', root: 'guard', storm: 'nerve', moon: 'loot' }, DOWN = ['mine', 'fight', 'all'], down = p => !STAT[p.b] || DOWN.includes(STAT[p.b].w) ? p : { ...p, b: ELF[p.e] || 'guard' };
@@ -161,7 +161,8 @@ export const worn = () => S.worn ||= {}, onYou = it => Object.keys(SLOT).find(s 
 export const settled = q => S.day > q.d || q.it?.pet || q.it?.en && sk('attune') || !!hooks.heir?.('lastc'); // a new piece works at half strength until you have slept with it on, so there is no point in changing for every job
 export function suites() { // matching sets: three or more of one metal, or three or more with the same stone
   const M = {}, G = {}; for (const s in worn()) { const it = S.worn[s]?.it; if (!it || it.pet) continue; const [m, f] = mixOf(it).sort((a, b) => b[1] - a[1])[0] || []; if (f >= .5) M[m] = (M[m] || 0) + 1; for (const g of new Set((it.gems || []).map(q => q.gem))) G[g] = (G[g] || 0) + 1; }
-  return { M, G, km: m => 1 + .08 * Math.min(6, Math.max(0, (M[m] || 0) - 2)), kg: g => 1 + .06 * Math.min(6, Math.max(0, (G[g] || 0) - 2)) };
+  let n = 0, ns = 0; for (const s in worn()) { const it = S.worn[s]?.it; if (it && !it.pet) { n++; if (it.gems?.length) ns++; } } const o = hooks.oneset?.() || 0, all = (a, b) => (a || 0) + Math.max(0, b - (a || 0)) * o; /* One family (xdata2.js): the others count in part, too */
+  return { M, G, n, one: o, km: m => 1 + .08 * Math.min(6, Math.max(0, all(M[m], n) - 2)), kg: g => 1 + .06 * Math.min(6, Math.max(0, all(G[g], ns) - 2)) };
 }
 let memo = null, at = 0; onChange(() => { memo = null; });
 export function sums() { // everything together, before the hour of the day: { bonus: hundredths }

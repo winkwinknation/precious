@@ -4,7 +4,7 @@ import { THREE, V3, PI, TAU, clamp, damp, lerp } from './core.js';
 import { S, changed, onChange, GEMS, METALS, earn, itemName, alloy } from './state.js';
 import { WOOD } from './timber.js'; import { DESIGNS } from './designs.js';
 import { PETS, Rig } from './petrig.js';
-import { sk } from './skills.js';
+import { sk } from './skills.js'; import { warmth } from './xact.js';
 import { hooks as wearHooks, put, off, alone, say } from './wear.js';
 import { wrecked, ENCH, EL, elOf } from './enchant.js';
 import { hooks as room } from './clockroom.js';
@@ -79,11 +79,11 @@ export function morning() { }
 // ---------- following you ----------
 const CALM = new Set(['hide', 'roam', 'dead', 'flee', 'tame', 'stand', 'chest', 'under', 'gone']), turn = a => Math.atan2(Math.sin(a), Math.cos(a)), tmp = V3();
 // The lamp on your head is very close and very bright, so in the mine their metal is darker and duller, or they would shine like lamps themselves
-const DIM = new Map(); const dim = g => g.traverse(o => { if (!o.isMesh || !o.material?.isMeshStandardMaterial) return; let m = DIM.get(o.material); if (!m) { m = o.material.clone(); const k = m.metalness > .5 ? .16 : .4; m.color.multiplyScalar(k); m.roughness = Math.max(m.roughness, .52); m.onBeforeCompile = o.material.onBeforeCompile; m.customProgramCacheKey = o.material.customProgramCacheKey; DIM.set(o.material, m); } o.material = m; });
+const DIM = new Map(); export const dim = g => g.traverse(o => { if (!o.isMesh || !o.material?.isMeshStandardMaterial) return; let m = DIM.get(o.material); if (!m) { m = o.material.clone(); const k = m.metalness > .5 ? .16 : .4; m.color.multiplyScalar(k); m.roughness = Math.max(m.roughness, .52); m.onBeforeCompile = o.material.onBeforeCompile; m.customProgramCacheKey = o.material.customProgramCacheKey; DIM.set(o.material, m); } o.material = m; });
 // An animal with enchantments has a faint light around it, in the colour of its element. With a lantern heart it is a bright and warm one
 let HT = null; const HM = {}; /* kept for good: a place may still be getting ready when the animal is gone again */ const haloMap = () => HT ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(.35, 'rgba(255,255,255,.26)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
 function halo(it, D) { if (!it.en?.length) return null; const gl = en(it, 'pglow'), E = ENCH[it.en[it.en.length - 1].id], c = gl ? 0xffc878 : EL[elOf(E)[0]].c, s = new THREE.Sprite(HM[c] ||= new THREE.SpriteMaterial({ map: haloMap(), color: c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); s.scale.setScalar(D.real * (gl ? 4.2 : 2.7) + .18); s.userData.k = gl ? .5 : .24; s.userData.h = D.real * .5; s.renderOrder = 4; return s; }
-class Follower {
+export class Follower {
   constructor(m, mode, it, i = 0) {
     this.m = m; this.w = m.w; this.it = it; this.i = i; this.d = it.design; this.K = KIT[this.d]; this.D = PETS[this.d]; this.mine = mode === 'mine'; this.wild = mode === 'forest' || mode === 'hollin'; this.R = new Rig(it); this.gap = .75 + this.D.real * 1.5 + i * 1.15; this.p = V3(); this.yaw = 0; this.st = 'with'; this.t = 0; this.still = 3; this.trail = []; this.fh = 0; this.spd = 0; this.sl = 0; this.act = 0; this.cd = 0; this.think = 1; this.fly = this.d === 'owl' || !!this.K.fly; this.left = (this.d === 'mouse' ? trips(it.q) : 0) + (en(it, 'pcoin') ? Math.max(1, Math.round(en(it, 'pcoin'))) : 0); this.nx = 45 + Math.random() * 40; this.gx = this.mine && Math.random() < 1 - (1 - (i ? 0 : [0, .25, .5][sk('kfetch')])) * (1 - en(it, 'pstone')) ? 60 + Math.random() * 140 : 1e9; if (this.mine) dim(this.R.root); this.halo = halo(it, this.D); this.beside(); m.scene.add(this.R.root); if (this.halo) m.scene.add(this.halo);
   }
@@ -139,7 +139,7 @@ class Follower {
     this.head(Math.atan2(b.p.x - p.x, b.p.z - p.z), dt); if (this.cd < 0) { this.cd = this.K.gap * (.85 + Math.random() * .3) / (1 + en(this.it, 'pquick')); this.act = 1; this.due = .22; } if (this.due !== undefined && (this.due -= dt) < 0) { this.due = undefined; this.hit(b, B); } return 0;
   }
   hit(b, B) {
-    const mid = B.mid(b), it = this.it, n = B.F.power(false) * bite(this.d, it.q) * (1 + en(it, 'pbite')) * (b.k === 'king' || b.boss ? .6 : 1), t = this.m.t; if (this.d === 'dragon') { const a = this.R.N.jaw.getWorldPosition(tmp); for (let i = 0; i < 9; i++) B.spark(V3().lerpVectors(a, mid, (i + Math.random()) / 9), 3, [9, 3.2, .5], 1.2); sfx('hiss', .5); } else sfx('ring2', .6); b.hp -= n; b.jolt = 1; B.spark(mid, this.d === 'dragon' ? 18 : 7, [7, 5, 2.4], 3);
+    const mid = B.mid(b), it = this.it, n = B.F.power(false) * bite(this.d, it.q) * (1 + en(it, 'pbite')) * (sk('both42') && this.m.guards ? 1.1 : 1) * warmth(this.m, this.p || this.R?.root?.position) * (b.k === 'king' || b.boss ? .6 : 1), t = this.m.t; if (this.d === 'dragon') { const a = this.R.N.jaw.getWorldPosition(tmp); for (let i = 0; i < 9; i++) B.spark(V3().lerpVectors(a, mid, (i + Math.random()) / 9), 3, [9, 3.2, .5], 1.2); sfx('hiss', .5); } else sfx('ring2', .6); b.hp -= n; b.jolt = 1; B.spark(mid, this.d === 'dragon' ? 18 : 7, [7, 5, 2.4], 3);
     if (en(it, 'pburn') && b.hp > 0) { b.burnV = Math.max(b.burn > 0 ? b.burnV : 0, n * en(it, 'pburn') / 3); b.burn = 3; } if (en(it, 'pcold')) { b.cold = t + 4; b.ck = Math.min(.6, en(it, 'pcold')) * (b.boss || b.k === 'king' ? .5 : 1); B.spark(mid, 10, [1.6, 4, 7], 2); }
     if (en(it, 'parc') && Math.random() < en(it, 'parc')) { let c = null, cd = 5; for (const o of B.L) { if (o === b || o.gone || !(o.hp > 0) || CALM.has(o.st)) continue; const d = o.p.distanceTo(b.p); if (d < cd) { cd = d; c = o; } } if (c) { const to = B.mid(c); for (let i = 0; i < 12; i++) B.spark(V3().lerpVectors(mid, to, i / 11), 2, [3, 5, 9], .8); sfx('shard', .5); c.hp -= n * .7; c.jolt = 1; if (c.hp <= 0) B.kill(c); } }
     if (b.hp <= 0) { B.kill(b); this.st = 'back'; return; }

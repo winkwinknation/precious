@@ -85,7 +85,9 @@ export function husk(th, w, o = {}) {
 const E = (j, x, y = 0, z = 0) => j.rotation.set(x, y, z);
 // How it stands. All of these run from 0 to 1. ph: where it is in its walk; amt: how much it is walking; up: how far it has woken; rdy: weapon in front; wind: drawn back; cut: how far through the blow; low: sunk after a blow; dz: seeing stars; grd: shield up. style: slash, smash, thrust, sweep, bash
 export function poseHusk(b, o) {
-  if (b.move) return b.pose(o);
+  if (b.move) return b.pose(o); stand(b, o);
+}
+export function stand(b, o) {
   const { ph = 0, amt = 0, up = 1, rdy = 0, wind = 0, cut = 0, low = 0, dz = 0, grd = 0, style = 'slash', t = 0 } = o, J = b.J, s = Math.sin(ph), c = Math.cos(ph), br = Math.sin(t * 1.5) * .02, zz = Math.sin(t * 5.2) * .16 * dz, dn = 1 - up, two = ['hammer', 'bell', 'spear', 'stone', 'club'].includes(b.w);
   J.body.position.y = .98 - .03 * Math.abs(c) * amt - .14 * low - .1 * dz - .04 * wind - .12 * cut * (style === 'smash' ? 1 : .4) - .05 * dn; E(J.body, .06 * amt + .1 * low + .05 * dn, (style === 'sweep' ? .7 : .35) * (wind - cut * 1.5) * (style === 'thrust' ? .8 : 1), zz * .4 + .03 * s * amt);
   E(J.chest, .04 + br + .1 * rdy - .22 * wind + (style === 'smash' ? .62 : .3) * cut + .42 * low + .5 * dz + .24 * dn, .12 * s * amt + (style === 'sweep' ? .6 : .28) * (wind - cut * 1.6), zz); E(J.head, -.05 - .2 * rdy * .3 + .3 * low + .55 * dz + .5 * dn - .1 * cut, -.2 * (wind - cut), zz * 1.8 + .12 * dn);
@@ -107,7 +109,7 @@ export function poseHusk(b, o) {
 export function burst(b, dir, scene, out = []) {
   const J = b.J, q = new THREE.Quaternion(), s = V3(); b.g.updateMatrixWorld(true);
   if (J.cape) { const c = J.cape, w = new THREE.Group(), e = new THREE.Euler(); c.parent.matrixWorld.decompose(w.position, q, s); e.setFromQuaternion(q, 'YXZ'); w.position.copy(c.getWorldPosition(V3())); w.rotation.y = e.y; w.scale.copy(s); c.parent.remove(c); c.position.set(0, 0, 0); w.add(c); scene.add(w); out.push({ o: w, c, flat: 1, v: V3(dir.x * .5, .3, dir.z * .5), w: V3(), r: .03, n: 'cape' }); } // cloth comes down last, and lies flat
-  for (const n of ['head', 'chest', 'body', 'shL', 'elL', 'shR', 'elR', 'hiL', 'knL', 'hiR', 'knR', 'wp', 'sd']) { const j = n === 'wp' || n === 'sd' ? J[n] : J[n]?.shape; if (!j) continue; const w = new THREE.Group(); j.matrixWorld.decompose(w.position, q, s); w.quaternion.copy(q); w.scale.copy(s); const c = j; c.parent.remove(c); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.scale.set(1, 1, 1); w.add(c); scene.add(w); const up = n === 'head' ? 2.6 : 1 + Math.random() * 1.2, k = n === 'head' ? 1.8 : 1.1; out.push({ o: w, v: V3(dir.x * k + (Math.random() - .5) * 1.6, up, dir.z * k + (Math.random() - .5) * 1.6), w: V3((Math.random() - .5) * 9, (Math.random() - .5) * 6, (Math.random() - .5) * 9), r: { chest: .15, head: .1, body: .12, wp: .03, sd: .05 }[n] || .06, n }); } return out;
+  for (const n of ['head', 'chest', 'body', 'shL', 'elL', 'shR', 'elR', 'hiL', 'knL', 'hiR', 'knR', 'ex', 'tower', 'wp', 'sd']) { const j = n === 'wp' || n === 'sd' ? J[n] : J[n]?.shape; if (!j) continue; const w = new THREE.Group(); j.matrixWorld.decompose(w.position, q, s); w.quaternion.copy(q); w.scale.copy(s); const c = j; c.parent.remove(c); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.scale.set(1, 1, 1); w.add(c); scene.add(w); const up = n === 'head' ? 2.6 : 1 + Math.random() * 1.2, k = n === 'head' ? 1.8 : 1.1; out.push({ o: w, v: V3(dir.x * k + (Math.random() - .5) * 1.6, up, dir.z * k + (Math.random() - .5) * 1.6), w: V3((Math.random() - .5) * 9, (Math.random() - .5) * 6, (Math.random() - .5) * 9), r: { chest: .15, head: .1, body: .12, wp: .03, sd: .05 }[n] || .06, n }); } return out;
 }
 // ---------- the lantern: nobody lit it, and nobody is carrying it ----------
 let LAN = {}; export function lamp(th) {

@@ -1,8 +1,9 @@
 // The fourth circle: nine enchantments that are awake. Each one begins as a question in the notebook, is answered at the benches of the round house, and is then put on a piece at the enchanting table.
 // Only data. What they do: xench.js. How enchanting works: enchant.js, craft_enchant.js. The notebook: magic.js.
 import { sign } from './signs.js';
+import { X6, QU6, ORDER6 } from './xdata2.js';
 
-export const ORDER4 = ['xlamp', 'xgrow', 'xgive', 'xnear', 'xwell', 'xcatch', 'xstep', 'xshow', 'xward'];
+export const ORDER4 = ['xlamp', 'xgrow', 'xgive', 'xnear', 'xwell', 'xcatch', 'xstep', 'xshow', 'xward', ...ORDER6];
 // x: 1 keeps them apart from all the others: a piece can only carry one of these, and nobody finds them by burning two plants
 export const X4 = {
   xgive: { e: 'ember', n: 'Giving back', d: 'Every piece that you finish sends some of its warmth back into your well, as mana.' },
@@ -15,7 +16,7 @@ export const X4 = {
   xnear: { e: 'moon', n: 'Warm and cold', d: 'It gets warm when something hidden is near you: a chest, a walled-up room, or an echo in an old wall.' },
   xstep: { e: 'storm', n: 'Two steps', d: 'In a fight you can step aside twice in a row, and the second step takes you further.' },
 };
-for (const k in X4) X4[k] = { x: 1, t: 4, ...X4[k] };
+Object.assign(X4, X6); for (const k in X4) X4[k] = { x: 1, t: 4, ...X4[k] };
 
 const P = (...a) => a;
 export const QU4 = {
@@ -65,4 +66,4 @@ export const QU4 = {
     got: { bath: 'Figure: a crystal with twelve sides, and all of them are the same.', scales: 'Element: Root. When you knock on the big stone, the small one moves, and nothing else does.' },
     first: P('You knock on the piece with a small hammer, only once and not very hard. There’s a thud under the floor, and downstairs a jar falls over.', 'Your hand doesn’t hurt at all.') },
 };
-for (const k in QU4) QU4[k].lv = ['xward', 'xshow', 'xstep', 'xcatch'].includes(k) ? 3 : 2;
+for (const k in QU4) QU4[k].lv = ['xward', 'xshow', 'xstep', 'xcatch'].includes(k) ? 3 : 2; Object.assign(QU4, QU6);

@@ -29,8 +29,13 @@ export const KIND = {
   clerk: { n: 'Clerk', posts: ['stall', 'shop', 'stand', 'armoury', 'show'], e: ['dawn', 'storm'], d: 'Looks after your customers at any of your counters.', a: 'It can’t speak, but it listens so well that hardly anybody notices.' },
   digger: { n: 'Digger', posts: ['dig'], e: ['root', 'storm'], d: 'Goes down into the mine by itself, and brings back ore and coal.', a: 'It wipes its feet before it comes in.' },
   steward: { n: 'Steward', posts: ['house'], e: ['tide', 'dawn'], d: 'Waters the garden, winds what has to be wound, and fills up the other golems.', a: 'It knows where everything is, and it puts things back.' },
+  // The four that go with you (guards.js)
+  shield: { n: 'Shieldbearer', guard: 1, posts: [], e: ['dawn', 'root'], d: 'Goes with you, and steps in front of you when something hits out at you.', a: 'It always walks on the side where the wall isn’t.' },
+  lancer: { n: 'Lancer', guard: 1, posts: [], e: ['ember', 'storm'], d: 'Goes with you, and fights at your side with a lance.', a: 'It lowers its lance in front of every door, because of the lintel.' },
+  slinger: { n: 'Slinger', guard: 1, posts: [], e: ['moon', 'storm'], d: 'Goes with you, stays behind you, and hits things from a distance.', a: 'It catches the stone again every time. You’ve never seen how.' },
+  lamper: { n: 'Lamp-bearer', guard: 1, posts: [], e: ['tide', 'moon'], d: 'Goes with you, lights the way, and keeps you on your feet.', a: 'It holds the lantern a little higher whenever you look at something.' },
 };
-export const KINDS = Object.keys(KIND);
+export const KINDS = Object.keys(KIND), kinds = () => KINDS.filter(k => !KIND[k].guard || S.go?.gd); // which ones you know about
 Object.assign(POST, { dig: { n: 'The mine', g: 'out', j: 'Digger', gm: 1, own: () => own(), d: 'Digs for ore in the parts of the mine that you have opened, and brings coal for the engine.' }, house: { n: 'The house and the garden', g: 'out', j: 'Steward', gm: 1, own: () => own(), d: 'Waters the beds every morning and every evening, and fills up the golems from the well.' } });
 
 // ---------- parts ----------
@@ -61,11 +66,12 @@ const avg5 = L => { const T = L.filter(q => q > 0).sort((a, b) => b - a).slice(0
 // The average of your own five best in that craft
 export function maker(post) { const B = S.book || {}, by = f => avg5(Object.keys(B).filter(d => DESIGNS[d] && f(d)).map(d => B[d])); return post === 'furnace' ? avg5(Object.values(S.pr || {})) : post === 'wheel' ? avg5(Object.values(S.cq || {})) : post === 'smithy' ? by(isArms) : post === 'clocks' ? by(isClock) : post === 'joinery' ? by(isWood) : post === 'bench' ? by(d => !isArms(d) && !isClock(d) && !isWood(d)) : 1; }
 export const IMP = { // your own spells, pressed into the silver of a golem. k: which kinds can use it
-  quick: { d: 'It works 12% faster.', sp: .12 }, hearth: { d: 'It works 8% faster, and people like to be near it.', sp: .08, nice: 1 }, eye: { d: 'What it makes is judged a point and a half better.', q: .015, k: ['tender', 'handler', 'hammerer', 'joiner'] }, warm: { d: 'It wastes less: every piece takes a tenth less metal.', save: .1, k: ['handler', 'hammerer'] },
-  wind: { d: 'It needs 15% less mana.', m: .15 }, dream: { d: 'It learns while it stands still at night.', night: 1 }, nightw: { d: 'It goes on working until ten in the evening.', late: 2 }, soothe: { d: 'People who work for you are happier.', nice: 2 },
+  quick: { d: 'It works 12% faster.', sp: .12, gd: 'Everything it does comes round 12% sooner.' },
+  edge: { gd: 'Whatever it hits goes on burning for three seconds.' }, shard: { gd: 'Whatever it hits is a third slower for three seconds.' }, spark: { gd: 'Its blows jump over to a second enemy, with half the force.' }, skin: { gd: 'Blows do a fifth less harm to it.' }, mendl: { gd: 'It gives you a third more life each time.', gk: ['lamper'] }, hearth: { d: 'It works 8% faster, and people like to be near it.', sp: .08, nice: 1 }, eye: { d: 'What it makes is judged a point and a half better.', q: .015, k: ['tender', 'handler', 'hammerer', 'joiner'] }, warm: { d: 'It wastes less: every piece takes a tenth less metal.', save: .1, k: ['handler', 'hammerer'] },
+  wind: { d: 'It needs 15% less mana.', m: .15, gd: 'It needs 15% less mana.' }, dream: { d: 'It learns while it stands still at night.', night: 1, gd: 'It learns while it stands still at night.' }, nightw: { d: 'It goes on working until ten in the evening.', late: 2 }, soothe: { d: 'People who work for you are happier.', nice: 2 },
   mood: { d: 'It sells a tenth more often.', often: .1, k: ['clerk'] }, true: { d: 'It gets 3% more for everything.', price: .03, k: ['clerk'] }, strong: { d: 'It carries a third more.', load: .34, k: ['digger', 'woodward'] }, rock: { d: 'Every few days it brings you a rough gem.', gem: 1, k: ['digger'] }, thumb: { d: 'It picks a few sprigs whenever it has been out.', herb: 1, k: ['steward', 'woodward'] },
 };
-export const places = p => [3, 6, 9].filter(l => p.lv >= l).length + (p.lv >= 9 ? sk('ofourth') : 0), imps = p => p.im || [], canImp = (p, k) => IMP[k] && knows(k) && !imps(p).includes(k) && (!IMP[k].k || IMP[k].k.includes(p.k));
+export const places = p => [3, 6, 9].filter(l => p.lv >= l).length + (p.lv >= 9 ? sk('ofourth') : 0), imps = p => p.im || [], canImp = (p, k) => IMP[k] && knows(k) && !imps(p).includes(k) && (KIND[p.k].guard ? !!IMP[k].gd && !(p.k === 'lamper' && ['edge', 'shard', 'spark'].includes(k)) && (!IMP[k].gk || IMP[k].gk.includes(p.k)) : !!IMP[k].d && (!IMP[k].k || IMP[k].k.includes(p.k))), impD = (p, k) => KIND[p.k].guard ? IMP[k].gd : IMP[k].d;
 const imp = (p, f) => imps(p).reduce((a, k) => a + (IMP[k]?.[f] || 0), 0) * (1 + .5 * sk('odeep')), has = (p, n) => p.nat === n;
 export const qcap = p => CAP[p.g] - .12 * (1 - p.pt.arms.q) - .05 * (1 - (p.lv - 1) / (MAXL - 1)) + (has(p, 'careful') ? .015 : 0) + imp(p, 'q'), qual = p => clamp(Math.min(qcap(p), maker(p.post) + .01 * sk('opride')), .4, .97);
 export const leader = p => p.lead && S.crew?.L.find(q => q.id === p.lead && q.leads?.includes(p.id)) || null;
@@ -111,6 +117,7 @@ export const oreN = m => METALS[m].name;
 // ---------- an hour, and the morning ----------
 export function hour(f = 1, h = S.hour) {
   if (!own()) return; const t = h % 24; for (const p of all()) {
+    if (KIND[p.k].guard && !p.dmg && (p.hl ?? 1) < 1) p.hl = Math.min(1, p.hl + .09 * f);
     if (imp(p, 'night') && (t >= 22 || t < 6)) learn(p, .25 * f); if (!p.post || p.away > S.day || !POST[p.post].own()) continue; const end = 7 + hoursOn(p); if (t < 7 || t >= end || !awake(p)) { if (!awake(p)) p.why = 'It has run out of mana'; continue; }
     const busy = C.work(p, f); p.mana = Math.max(0, p.mana - perDay(p) / 13 * f * (busy ? 1 : .2)); if (busy) learn(p, .55 * f); if (p.mana <= 0 && !has(p, 'stubborn') && !p.low) { p.low = 1; hooks.low?.(p); } if (p.mana > p.max * .3) p.low = 0;
   }

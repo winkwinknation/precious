@@ -2,11 +2,14 @@
 // It works in the mine, in the halls, in the forest and in the round house. What a spell is and what it costs is in spells.js.
 import { THREE, V3, RNG, PI, clamp, lerp, damp, smooth, noise3, input } from './core.js';
 import { S, changed } from './state.js';
-import { SP, EL, QU, begun, knows, list, power, spend, gainMana, price, hooks as awake } from './spells.js';
+import { SP, EL, QU, begun, knows, list, power, spend, gainMana, price, gift, hooks as awake } from './spells.js'; import { heir } from './heirs.js';
 import { sk } from './skills.js';
 import { hud, toast } from './ui.js';
 import { DO2, wire, tick2, show, shardHit, splinter, running, fury } from './cast2.js';
 import { DO3, tick3, running3, wire3 } from './cast3.js';
+import { DO5, tick5, running5, wire5 } from './cast5.js';
+import { touch } from './pairs.js'; import { hooks as act } from './xact.js';
+import { hooks as fight } from './fight.js';
 import { slots, inHand } from './spells.js';
 import { sfx } from './audio.js';
 
@@ -15,7 +18,7 @@ export const hooks = { cast: null }; // magic.js wants to know what you have cas
 const where = () => { const c = G?.cur; return !c?.camera || G.busy ? null : G.mode === 'mine' || G.mode === 'forest' ? G.mode : G.mode === 'indoors' && home(c) ? 'round' : null; }, home = c => c?.def?.id === 'round' || c?.def?.id === 'round2';
 // in the round house V casts whatever you have ready, out in the world only what has one of the four places
 const ready = () => where() === 'round' ? (knows(S.mg.eq) ? S.mg.eq : 'kindle') : inHand();
-export const now = () => { const m = S?.mg; if (!m?.key || !where() || (where() === 'round' && !G.cur.magic)) return null; const k = ready(), s = SP[k]; return { k, n: s.n, v: Math.floor(m.mana), m: m.max, cost: price(k), more: slots().length > 1, L: where() !== 'round' && slots().length > 1 ? slots().map((q, i) => [q, i + 3, q === k ? 1 : 0]) : [], on: FX ? [...running(G.cur, FX), ...running3(G.cur, FX)] : [] }; };
+export const now = () => { const m = S?.mg; if (!m?.key || !where() || (where() === 'round' && !G.cur.magic)) return null; const k = ready(), s = SP[k]; return { k, n: s.n, v: Math.floor(m.mana), m: m.max, cost: price(k), more: slots().length > 1, L: where() !== 'round' && slots().length > 1 ? slots().map((q, i) => [q, i + 3, q === k ? 1 : 0]) : [], on: FX ? [...running(G.cur, FX), ...running3(G.cur, FX), ...running5(G.cur, FX)] : [] }; };
 export const signOf = k => QU[k]?.sign || SP[k].sign || KSIGN; const KSIGN = [[-.02, -.86], [-.52, -.34], [-.30, .22], [.02, .90], [.20, .36], [.10, -.06], [.46, .10], [.52, -.40], [.06, -.60]];
 
 // ---------- what it is drawn with: made once for every place ----------
@@ -27,6 +30,7 @@ function rig(c) {
   if (FX?.c === c) return FX; FX = { c, jobs: [], shots: [], fl: 0 }; const mk = (m, r) => { const s = new THREE.Sprite(m); s.visible = false; s.renderOrder = r; s.frustumCulled = false; c.scene.add(s); return s; };
   FX.sign = mk(add(null, { depthTest: false }), 30); FX.hand = mk(add(glow(), { depthTest: false }), 29); FX.g0 = mk(add(glow()), 8); FX.g1 = mk(add(glow()), 9); FX.pool = [0, 1, 2].map(() => [mk(add(glow()), 8), mk(add(glow()), 9)]); return FX;
 }
+act.flare = (c, P, R) => { const f = rig(c); f.flare = { t: 0, P, R, p: c.w.pos.clone(), had: new Set() }; sfx('ignite'); sfx('burst', .5); if (c.kick !== undefined) c.kick = Math.max(c.kick, .25); }; // every tenth blow (xact.js)
 const dirOf = C => V3(0, 0, -1).applyQuaternion(C.quaternion), room = home, solid = (c, p) => typeof c.d === 'function' && (c.d(p.x, p.y, p.z) > 0 || (G.mode === 'forest' && p.y < c.floorY(p.x, p.y, p.z) + .03));
 // how far you can see in a straight line
 function ray(c, from, d, max) { const p = from.clone(); for (let t = 0; t < max; t += .15) { p.addScaledVector(d, .15); if (solid(c, p) || (room(c) && (Math.hypot(p.x, p.z) > 4.4 || p.y > 3.2 || p.y < .05))) return t; } return max; }
@@ -46,7 +50,7 @@ const DO = {
     const g = f.gl, C = c.camera; if (g && g.left > 15) return () => { if (g.at) { g.at = null; sfx('chirp', .35); } else { const d = dirOf(C), l = ray(c, C.position, d, 28); g.at = C.position.clone().addScaledVector(d, Math.max(.6, l - .7)); sfx('chirp', .5); } return 0; };
     const life = awake.xp('xlamp') ? 1e9 : 240 * power('glimmer'); return () => { if (g) { g.left = life; return; } f.gl = { left: life, p: hand(C), at: null, t: 0 }; sfx('glint'); sfx('chirp', .5); };
   },
-  bolt: (c, f) => shoot(c, f, 'bolt'), shard: (c, f) => shoot(c, f, 'shard'), ...DO2, ...DO3,
+  bolt: (c, f) => shoot(c, f, 'bolt'), shard: (c, f) => shoot(c, f, 'shard'), ...DO2, ...DO3, ...DO5,
 };
 function shoot(c, f, k) {
     const C = c.camera, d = dirOf(C), a = hand(C), B = c.beasts; let to = C.position.clone().addScaledVector(d, Math.max(1.5, ray(c, C.position, d, 34))), bs = input.touch ? .975 : .992;
@@ -63,10 +67,13 @@ export function next() { const L = slots(), m = S.mg; if (!m || L.length < 2) re
 export function take(k) { const m = S.mg; if (!k || m.eq === k) return; m.eq = k; sfx('tick'); changed('spell'); if (where()) toast(SP[k].n, '', 1400); }
 
 function hit(c, b, B) { // a bolt has arrived
-  const F = B.F, mid = B.mid(b), dz = b.st === 'dazed', shell = !(dz || b.st === 'rest' || !(b.stones?.length && (b.k === 'crab' || b.k === 'king')) && b.k !== 'beetle' && !b.hard), n = F.power(false) * 1.1 * power('bolt') * (dz ? 1.6 : shell ? .7 : 1) * fury(c) * (b.dim ?? 1) * (b.k === 'king' || b.boss ? .8 : 1);
-  if (b.st === 'hide' || b.st === 'roam') B.wake(b); F.foe = b; b.seen = c.t; b.hp -= n; b.jolt = 1; b.burnV = Math.max(b.burn > 0 ? b.burnV : 0, n * .1); b.burn = 3; sfx('burst', .7); sfx(b.flesh ? 'squelch' : 'thud', .7); B.spark(mid, 26, [9, 3.4, .7], 5); if (b.hp <= 0) { B.kill(b); gainMana(sk('mbound') ? 10 : 5); }
+  const F = B.F, mid = B.mid(b), dz = b.st === 'dazed', shell = !(dz || b.st === 'rest' || !(b.stones?.length && (b.k === 'crab' || b.k === 'king')) && b.k !== 'beetle' && !b.hard), n = F.power(false) * 1.1 * power('bolt') * (dz ? 1.6 : shell ? .7 : 1) * fury(c) * (b.dim ?? 1) * (b.k === 'king' || b.boss || b.big ? .8 : 1);
+  if (b.st === 'hide' || b.st === 'roam') B.wake(b); F.foe = b; b.seen = c.t; b.hp -= n; b.jolt = 1; b.burnV = Math.max(b.burn > 0 ? b.burnV : 0, n * .1); b.burn = 3; sfx('burst', .7); sfx(b.flesh ? 'squelch' : 'thud', .7); B.spark(mid, 26, [9, 3.4, .7], 5); if (b.hp <= 0) { B.kill(b); gainMana(sk('mbound') ? 10 : 5); } else touch(c, b, 'ember', F.power(false));
 }
-for (const w of [wire, wire3]) w({ dirOf: C => dirOf(C), hand: C => hand(C), ray: (...a) => ray(...a), clear: (...a) => clear(...a), foe: b => foe(b), seen: b => seen(b), room: c => room(c), lightOf: (...a) => lightOf(...a), gain: n => gainMana(n * (sk('mbound') ? 2 : 1)) });
+fight.mana = n => gainMana(n);
+gift.ok = () => !!G && (G.mode === 'mine' || G.mode === 'forest') && !G.busy && !G.cur.gift1 && heir('seal'); gift.use = () => { G.cur.gift1 = 1; };
+fight.rise = (m, p) => { rig(m).blast = { t: 0, p: m.w.pos.clone(), v: p }; }; // Phoenix: it works on the next floor, too
+for (const w of [wire, wire3, wire5]) w({ dirOf: C => dirOf(C), hand: C => hand(C), ray: (...a) => ray(...a), clear: (...a) => clear(...a), foe: b => foe(b), seen: b => seen(b), room: c => room(c), lightOf: (...a) => lightOf(...a), gain: n => gainMana(n * (sk('mbound') ? 2 : 1)) });
 const chips = (c, p) => { for (let i = 0; i < 20; i++) c.sparks?.add(p.x, p.y, p.z, (Math.random() - .5) * 3, Math.random() * 2.4, (Math.random() - .5) * 3, { life: .5 + Math.random() * .3, size: .016, c: [1.4, 3.2, 4.6], grav: 8 }); };
 function burst(c, p) { for (let i = 0; i < 22; i++) c.sparks?.add(p.x, p.y, p.z, (Math.random() - .5) * 4, Math.random() * 3, (Math.random() - .5) * 4, { life: .5 + Math.random() * .3, size: .022, c: [8, 3, .6], grav: 7 }); }
 
@@ -74,7 +81,7 @@ function burst(c, p) { for (let i = 0; i < 22; i++) c.sparks?.add(p.x, p.y, p.z,
 let lastW = null;
 export function tick(dt, busy) {
   const m = S?.mg; if (!m?.key) { hud.mana?.(null); return; } { const h = S.hour; if (last !== null && h !== last) { let d = h - last; if (d < 0) d += 24; if (d < 12) gainMana(d * (G.mode === 'mine' ? .8 : 5)); } last = h; }
-  cd = Math.max(0, cd - dt); const w = where(), c = G.cur; hud.mana?.(!busy && !input.touch ? now() : null); if (!busy && !G.busy) { if (input.hit.KeyX) next(); for (let i = 0; i < 6; i++) if (input.hit['Digit' + (i + 3)] && where()) take(slots()[i]); if (input.hit.KeyV) cast(); } if (w !== lastW) { if (w && w !== 'round' && !(lastW && lastW !== 'round') && sk('mres')) gainMana(20); lastW = w; } if (!w) { FX = null; return; } if (FX && FX.c !== c) { const g = FX.gl; FX = null; if (g) rig(c).gl = { ...g, at: null, p: c.camera.position.clone() }; } if (c.wicks?.some(q => !q.on && q.tell) && !busy) hint(c, dt); const f = FX; if (!f) return; const C = c.camera, t = c.t || 0; tick2(dt, c, f); tick3(dt, c, f); if (f.again && (f.again.t -= dt) <= 0) { const k = f.again.k; f.again = null; DO[k](c, f)?.(); }
+  cd = Math.max(0, cd - dt); const w = where(), c = G.cur; hud.mana?.(!busy && !input.touch ? now() : null); if (!busy && !G.busy) { if (input.hit.KeyX) next(); for (let i = 0; i < 6; i++) if (input.hit['Digit' + (i + 3)] && where()) take(slots()[i]); if (input.hit.KeyV) cast(); } if (w !== lastW) { if (w && w !== 'round' && !(lastW && lastW !== 'round') && sk('mres')) gainMana(20); lastW = w; } if (!w) { FX = null; return; } if (FX && FX.c !== c) { const g = FX.gl; FX = null; if (g) rig(c).gl = { ...g, at: null, p: c.camera.position.clone() }; } if (c.wicks?.some(q => !q.on && q.tell) && !busy) hint(c, dt); const f = FX; if (!f) return; const C = c.camera, t = c.t || 0; tick2(dt, c, f); tick3(dt, c, f); tick5(dt, c, f); if (f.again && (f.again.t -= dt) <= 0) { const k = f.again.k; f.again = null; DO[k](c, f)?.(); }
   // the sign stands in the air in front of you for a moment
   if (f.fl > 0) { f.fl = Math.max(0, f.fl - dt * 2.1); const e = 1 - f.fl, s = f.sign; s.visible = f.fl > 0; if (s.material.map !== signTex(f.k)) { s.material.map = signTex(f.k); s.material.needsUpdate = true; } s.position.copy(V3(-.16, -.09, -.8).applyQuaternion(C.quaternion)).add(C.position); s.scale.setScalar(lerp(.20, .34, smooth(0, .8, e))); s.material.opacity = smooth(0, .12, e) * (1 - smooth(.35, 1, e)); s.material.color.setRGB(...EL[SP[f.k].el].c.map(v => v * 2.4)); f.hand.visible = f.fl > .5; f.hand.position.copy(hand(C)); f.hand.scale.setScalar(.34 * f.fl); f.hand.material.opacity = f.fl * .7; f.hand.material.color.copy(s.material.color); }
   for (const j of f.jobs) { j.t += dt; const k = clamp(j.t / j.dur); for (let i = 0; i < 4; i++) { const q = j.a.clone().lerp(j.b, clamp(k - Math.random() * .12)); c.sparks?.add(q.x, q.y, q.z, (Math.random() - .5) * .3, (Math.random() - .3) * .4, (Math.random() - .5) * .3, { life: .35, size: .016, c: [8, 3.4, .8] }); } if (k >= 1) { j.end = 1; j.done(); } } if (f.jobs.length) f.jobs = f.jobs.filter(j => !j.end);

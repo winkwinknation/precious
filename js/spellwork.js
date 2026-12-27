@@ -6,15 +6,16 @@ import { sk } from './skills.js';
 import { btn, toast } from './ui.js';
 import { sfx } from './audio.js';
 
+export const more = {}; // the spells of the third circle for the work (circle3.js puts them in here)
 export const cost = price; const enough = k => (S.mg?.mana || 0) >= cost(k), word = k => enough(k) ? `${cost(k)} mana, you have ${Math.floor(S.mg.mana)}` : `It takes ${cost(k)} mana, and you only have ${Math.floor(S.mg?.mana || 0)}`;
 export const has = k => !!S.mg?.key && knows(k);
 function pay(k, fn) { if (!has(k) || !spend(cost(k))) return false; sfx('glint'); fn(power(k)); changed('spell'); return true; }
 export const cast = k => pay(k, () => { }); // a spell that is cast on a place
 export const act = (k, t, fn, o = {}) => !has(k) ? [] : [{ t, label: t, note: o.why || word(k), off: !!o.why || !enough(k), key: o.key, code: o.code, fn: () => { pay(k, fn); } }];
-export const button = (k, t, fn, o = {}) => !has(k) ? null : btn(t, () => { pay(k, fn); }, { off: !!o.why || !enough(k), note: o.why || word(k) });
+export const button = (k, t, fn, o = {}) => !has(k) ? null : btn(t, () => { pay(k, fn); }, { off: !!o.why || !enough(k), note: o.why || o.note || word(k) });
 
 // Clear eye: once for each rough stone. You see where the flaws are, so you can cut round them
-export const eye = (s, draw) => s.heart || s.eye ? null : button('eye', 'Look at it with the clear eye', p => { s.eye = 1; const c = s.clarity; s.clarity = Math.min(Math.max(c, .97), c + (.05 + .05 * (1 - c)) * p); toast('Now you can see every flaw in it, and you know how to cut round them.', 'good', 3600); draw(); });
+export const eye = (s, draw) => s.heart || s.eye ? null : button('eye', 'Clear eye', p => { s.eye = 1; const c = s.clarity; s.clarity = Math.min(Math.max(c, .97), c + (.05 + .05 * (1 - c)) * p); toast('Now you can see every flaw in it, and you know how to cut round them.', 'good', 3600); draw(); }, { note: `${price('eye')} mana` });
 // Green thumb: a whole day for one bed, once a day
 export const thumb = (i, H, per, then) => { const b = Math.floor(i / per), T = (S.mg ||= {}).tb ||= {}, L = []; for (let j = b * per; j < (b + 1) * per; j++) { const p = H.plot(j); if (p.k && p.g < 1) L.push(j); } return button('thumb', 'Green thumb, for the whole bed', w => { T[b] = S.day; for (const j of L) { const p = H.plot(j); p.g = Math.min(1, p.g + 24 * w * Math.max(.6, H.speed(p, j)) / H.PLANT[p.k].h); } sfx('leaf'); toast('The whole bed grows a day older while you’re looking at it.', 'good', 3600); then(L); }, { why: T[b] === S.day ? 'This bed has had it today' : !L.length ? 'Everything in this bed is ripe' : '' }); };
 // Wind-up: until the next morning

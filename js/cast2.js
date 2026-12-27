@@ -6,10 +6,11 @@ import { EL, SP, power } from './spells.js';
 import { toast } from './ui.js';
 import { sk } from './skills.js';
 import { sfx } from './audio.js';
+import { touch } from './pairs.js';
 
 export const fury = c => sk('mbattle') && c.t - (c.beasts?.hitAt ?? -99) < 6 ? 1.25 : 1; // the battle mage: just after a blow with the weapon
 let H = null; export const wire = h => { H = h; };
-const T = c => c.t || 0, boss = b => b.k === 'king' || b.boss, planted = b => b.k === 'root' || b.fixed;
+const T = c => c.t || 0, boss = b => b.k === 'king' || b.boss || b.big, planted = b => b.k === 'root' || b.fixed;
 export const col = k => EL[SP[k].el].c;
 
 // the creature that you are looking at, at most max metres away
@@ -34,7 +35,7 @@ export class Arc {
 // ---------- the splinter of ice ----------
 let IG = null, IM = null; export const splinter = () => { IG ||= new THREE.ConeGeometry(.022, .34, 6).rotateX(Math.PI / 2); IM ||= new THREE.MeshBasicMaterial({ color: new THREE.Color(1.1, 2.6, 3.8), transparent: true, opacity: .92 }); return new THREE.Mesh(IG, IM); };
 export function shardHit(c, b, B) { // it has arrived
-  const F = B.F, dz = b.st === 'dazed', p = power('shard'), n = F.power(false) * .9 * p * (dz ? 1.6 : 1); b.burn = 0; b.cold = T(c) + 5 * p; b.ck = boss(b) ? .35 : .65; const m = B.mid(b); sfx('shatter', .6); sfx('glint', .5); for (let i = 0; i < 22; i++) c.sparks?.add(m.x, m.y, m.z, (Math.random() - .5) * 3.4, Math.random() * 2.6, (Math.random() - .5) * 3.4, { life: .6 + Math.random() * .3, size: .018, c: [1.6, 3.6, 5], grav: 7 }); hurt(c, B, b, n);
+  const F = B.F, dz = b.st === 'dazed', p = power('shard'), n = F.power(false) * .9 * p * (dz ? 1.6 : 1); b.burn = 0; b.cold = T(c) + 5 * p; b.ck = boss(b) ? .35 : .65; const m = B.mid(b); sfx('shatter', .6); sfx('glint', .5); for (let i = 0; i < 22; i++) c.sparks?.add(m.x, m.y, m.z, (Math.random() - .5) * 3.4, Math.random() * 2.6, (Math.random() - .5) * 3.4, { life: .6 + Math.random() * .3, size: .018, c: [1.6, 3.6, 5], grav: 7 }); hurt(c, B, b, n); touch(c, b, 'tide', F.power(false));
 }
 
 // ---------- what you see through the rock ----------
@@ -61,14 +62,14 @@ export const DO2 = {
     return () => {
       const a = H.hand(C); f.arcs ||= [new Arc(c), new Arc(c), new Arc(c)]; sfx('zap', .9); sfx('boom', .35); if (c.kick !== undefined) c.kick = Math.max(c.kick, .15); if (!b) { const d = H.dirOf(C), l = H.ray(c, C.position, d, 12); f.arcs[0].fire(a, C.position.clone().addScaledVector(d, l)); f.zap = .3; return; }
       const L = [b]; while (L.length < 3) { const e = L[L.length - 1], m = B.mid(e); let n = null, bd = 6.5; for (const q of B.L) { if (L.includes(q) || !H.foe(q) || q.st === 'hide') continue; const d = B.mid(q).distanceTo(m); if (d < bd && H.clear(c, m, B.mid(q))) { bd = d; n = q; } } if (!n) break; L.push(n); }
-      const p = power('spark'), base = B.F.power(false); let from = a; L.forEach((q, i) => { const m = B.mid(q).clone(); f.arcs[i].fire(from, m, i * .07); from = m; if (!planted(q)) { q.cold = Math.max(q.cold || 0, T(c) + .9); q.ck = Math.max(q.ck || 0, .75); } for (let k = 0; k < 12; k++) c.sparks?.add(m.x, m.y, m.z, (Math.random() - .5) * 4, Math.random() * 3, (Math.random() - .5) * 4, { life: .35, size: .014, c: [3, 8, 9], grav: 3 }); hurt(c, B, q, base * [.95, .75, .6][i] * p * (q.st === 'dazed' ? 1.5 : 1)); }); f.zap = .3;
+      const p = power('spark'), base = B.F.power(false); let from = a; L.forEach((q, i) => { const m = B.mid(q).clone(); f.arcs[i].fire(from, m, i * .07); from = m; if (!planted(q)) { q.cold = Math.max(q.cold || 0, T(c) + .9); q.ck = Math.max(q.ck || 0, .75); } for (let k = 0; k < 12; k++) c.sparks?.add(m.x, m.y, m.z, (Math.random() - .5) * 4, Math.random() * 3, (Math.random() - .5) * 4, { life: .35, size: .014, c: [3, 8, 9], grav: 3 }); hurt(c, B, q, base * [.95, .75, .6][i] * p * (q.st === 'dazed' ? 1.5 : 1)); touch(c, q, 'storm', base); }); f.zap = .3;
     };
   },
   push(c, f) {
     return () => {
       const B = c.beasts, C = c.camera, d = H.dirOf(C), w = C.position, p = power('push'); sfx('swish'); sfx('boom', .5); if (c.kick !== undefined) c.kick = Math.max(c.kick, .3); f.shove ||= [];
       for (let i = 0; i < 46; i++) { const a = (Math.random() - .5) * 1.3, q = d.clone().applyAxisAngle(V3(0, 1, 0), a), v = 5 + Math.random() * 6, s = .5 + Math.random() * .6; c.dust?.add(w.x + q.x * s, w.y - .7 + Math.random() * .8, w.z + q.z * s, q.x * v, .3 + Math.random() * .8, q.z * v, { life: .7, size: .07, size1: .5, c: [.72, .74, .72], a: .16, drag: 3 }); if (i % 2) c.sparks?.add(w.x + q.x * s, w.y - .5 + Math.random() * .7, w.z + q.z * s, q.x * v * 1.3, .2, q.z * v * 1.3, { life: .4, size: .010, c: [.9, 2.6, 2.6], drag: 3 }); }
-      if (!B) return; let n = 0; for (const b of B.L) { if (!H.seen(b)) continue; const v = B.mid(b).clone().sub(w), l = v.length(); if (l > 6.2 || (v.x * d.x + v.z * d.z) / Math.max(.1, Math.hypot(v.x, v.z)) < .55 || !H.clear(c, w, B.mid(b))) continue; n++; if (b.st === 'hide' || b.st === 'roam') B.wake(b); if (planted(b)) { hurt(c, B, b, B.F.power(false) * .35 * p); continue; } const h = Math.hypot(v.x, v.z) || 1; f.shove.push({ b, x: v.x / h, z: v.z / h, v: (boss(b) ? 5 : 12) * p, t: 0 }); } if (n) B.shots?.forEach(s => { if (!s.back && s.m && s.m.position.distanceTo(w) < 6) { s.v?.multiplyScalar(-1); } });
+      if (!B) return; let n = 0; for (const b of B.L) { if (!H.seen(b)) continue; const v = B.mid(b).clone().sub(w), l = v.length(); if (l > 6.2 || (v.x * d.x + v.z * d.z) / Math.max(.1, Math.hypot(v.x, v.z)) < .55 || !H.clear(c, w, B.mid(b))) continue; n++; if (b.st === 'hide' || b.st === 'roam') B.wake(b); if (planted(b)) { hurt(c, B, b, B.F.power(false) * .35 * p); touch(c, b, 'storm', B.F.power(false)); continue; } const h = Math.hypot(v.x, v.z) || 1; f.shove.push({ b, x: v.x / h, z: v.z / h, v: (boss(b) ? 5 : 12) * p, t: 0 }); touch(c, b, 'storm', B.F.power(false)); } if (n) B.shots?.forEach(s => { if (!s.back && s.m && s.m.position.distanceTo(w) < 6) { s.v?.multiplyScalar(-1); } });
     };
   },
   rock(c, f) {

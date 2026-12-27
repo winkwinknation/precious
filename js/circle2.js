@@ -8,7 +8,7 @@ import { say, bye } from './story.js';
 import { el, btn, toast, close } from './ui.js';
 import { sfx } from './audio.js';
 import { sheet, note, row, rows } from './panels.js';
-import { SP, QU, ORDER, ORDER3, FIELD, knows, open, res, inHand } from './spells.js';
+import { SP, QU, ORDER, ORDER3, ORDER5, FIELD, knows, open, res, inHand } from './spells.js';
 import { ask, max } from './upstairs.js';
 import * as Sw from './spellwork.js'; import { near } from './xench.js';
 import * as Look from './lookat.js';
@@ -19,10 +19,11 @@ import { CISTERN } from './rooms8.js';
 import { Kite, Bowl, Root } from './craft_field.js';
 import { Midnight, Loaf, Feather } from './craft_field2.js';
 import { Crossing } from './craft_cross.js';
+import { Ash, Mirror, Rings } from './craft_field3.js'; import { Row, Pool } from './craft_field4.js';
 
 let G = null, M = null; // M.noted(k, e, q): what magic.js writes into the notebook after an experiment
 const at = (id, n) => S.sq?.[id] === n, gone = id => S.sq?.[id] === 'done', point = t => { S.mg.pt = (S.mg.pt || 0) + 1; setTimeout(() => toast(t, 'good', 8000), 1800); };
-const all = () => [...ORDER, ...ORDER3].filter(knows), good = () => all().filter(k => (S.mg.q[k] || 0) >= .85);
+const all = () => [...ORDER, ...ORDER3, ...ORDER5].filter(knows), good = () => all().filter(k => (S.mg.q[k] || 0) >= .85);
 
 // ---------- the experiments out there ----------
 // w: the place, p: where you stand, h: from when to when (hours after midnight count on: 25 is one in the morning), t: what the prompt says
@@ -32,6 +33,11 @@ const OUT = {
   basin: { w: 'cistern', p: [0, .95, .98], r: 2.6, t: 'Let the bronze bowl swim on the water', make: o => new Bowl(o) },
   clock: { w: 'city', p: [0, null, -70.4, 1.5], r: 3.6, h: [23, 25], t: 'Wait for midnight', wait: ['You look up at the big clock. It strikes every hour, but there are people everywhere, and you can hardly hear yourself think. At midnight you’d have the whole square to yourself.'], make: o => new Midnight(o) },
   oven: { w: 'city', p: [-1.9, null, 14.3, 1.25], r: 2.7, h: [6, 10], t: 'Buy the first loaf of the day', wait: ['Dorcas Finch has bread for sale, but it’s been lying there for hours. She puts the first loaves on the counter early in the morning, while they’re still hot.'], make: o => new Loaf(o) },
+  ash: { w: 'city', p: [-112.4, null, -5.4, .9], r: 2.6, h: [4, 9], t: 'Look for the last ember', wait: ['The basket is full of cold ashes. The night shift sits here until the early morning, and they let the fire go out when they walk home. If there’s ever going to be a single ember left in it, then it’s between four and nine in the morning.'], make: o => new Ash(o) },
+  mirror: { w: 'city', p: [15.0, null, -100.6, 1.7], r: 2.7, h: [21, 28], t: 'Draw on the window', wait: ['During the day you can look right through the glass, and Philippa waves to you from the inside. You need it to be dark in there, and out here as well. After nine in the evening, the window is as good as a mirror.'], make: o => new Mirror(o) },
+  stump: { w: 'hollin', p: [6.6, null, 39.5, .5], r: 2.8, h: [6, 20], t: 'Read the rings of the elm', wait: ['It’s too dark to see the rings. You’d have to come back while it’s light.'], make: o => new Rings(o) },
+  row: { w: 'theatre', p: [0, 1.4, -4.6], r: 2.8, h: [10, 14], t: 'Climb up on the stage', wait: ['Somebody is sweeping between the rows, and two people are carrying a tree made of paper through the door. You can’t whisper anything to anybody in here now. The rows are empty until the rehearsals begin, from ten in the morning until two in the afternoon.'], make: o => new Row(o) },
+  pool: { w: 'city', p: [-9.5, null, 85.6, .9], r: 2.8, h: [21, 28], t: 'Kneel down at the edge of the water', wait: ['The boats go in and out, and the water doesn’t come to rest for a moment. After nine in the evening everybody has gone home, and then the harbour is as smooth as glass.'], make: o => new Pool(o) },
   feather: { w: 'city', p: [9.5, null, 83.6, 1.3], r: 3.2, h: [29, 33], t: 'Hold up a feather', wait: ['There’s far too much wind on the quay. Captain Drake waits for sunrise. Until nine in the morning you’d have a good chance.'], make: o => new Feather(o) },
 };
 const wants = e => open().find(k => QU[k].ex.includes(e) && !res(k)[e]), now = h => !h || [S.hour, S.hour + 24].some(t => t >= h[0] && t < h[1]), until = h => { let d = h[0] - S.hour; if (d < 0) d += 24; if (d >= 24) d -= 24; return d; };

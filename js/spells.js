@@ -8,13 +8,14 @@ import { GEMW, hooks as wearHooks } from './wear.js';
 import { SP2, QU2, ORDER } from './spells2.js';
 import { SP3, QU3, ORDER3, FIELD } from './spells3.js';
 import { X4, QU4, ORDER4 } from './xdata.js';
+import { SP5, QU5, ORDER5, FIELD5 } from './spells5.js';
 
 export const EL = { ember: { n: 'Ember', c: [1, .42, .10] }, dawn: { n: 'Dawn', c: [1, .90, .62] }, root: { n: 'Root', c: [.36, .92, .24] }, tide: { n: 'Tide', c: [.18, .62, 1] }, moon: { n: 'Moon', c: [.58, .46, 1] }, storm: { n: 'Storm', c: [.30, .94, .96] } };
 export const SP = {
   kindle: { n: 'Kindle', el: 'ember', k: 'M', cost: 3, cd: .5, b: 'Lights lamps, candles and fires from a distance. Look at one of them and cast it.', w: 'In the mine and in the round house. It also lights your own lamp again when something has put it out, and gets the furnace hot at once.' },
   glimmer: { n: 'Glimmer', el: 'dawn', k: 'M', cost: 8, cd: .6, b: 'A small light that floats beside you for four minutes. Cast it again, and it flies ahead to where you are looking.', w: 'In the mine, in the halls below it and in the forest.' },
   bolt: { n: 'Ember bolt', el: 'ember', k: 'F', cost: 9, cd: .75, b: 'A ball of embers that flies to where you are looking. Whatever it hits goes on burning for a few seconds.', w: 'In a fight. It is as strong as a good blow with your weapon, and it reaches much further. If it brings something down, you get five mana back.' },
-  ...SP2, ...SP3, ...Object.fromEntries(ORDER4.map(k => [k, { n: X4[k].n, el: X4[k].e, k: 'X', cost: 0, cd: 0, b: X4[k].d, w: 'For the fourth circle of the enchanting table.' }])), // X: not a spell but an enchantment that was found in the same way
+  ...SP2, ...SP3, ...SP5, ...Object.fromEntries(ORDER4.map(k => [k, { n: X4[k].n, el: X4[k].e, k: 'X', cost: 0, cd: 0, b: X4[k].d, w: 'For the fourth circle of the enchanting table.' }])), // X: not a spell but an enchantment that was found in the same way
 };
 export const hooks = { xp: () => 0, xlearn: () => { } }, isX = k => SP[k]?.k === 'X'; // xench.js and enchant.js fill these in
 // The places for a fight, the mine and the forest: four, more with skills. All other spells are cast where they belong.
@@ -32,9 +33,10 @@ wearHooks.wand = it => { const w = wandOf(it); return w ? [['Every spell takes',
 export function begin() { S.mg ||= { key: S.day, fix: {}, sp: { kindle: 1 }, q: { kindle: .8 }, eq: 'kindle', mana: 60, max: 60, well: 0, wellMax: 500, res: {} }; changed('own'); return S.mg; }
 // What a spell costs you: some skills make it cheaper
 const SCHOOL = { mfire: ['ember', 'storm'], mice: ['tide', 'root'], mlight: ['dawn', 'moon'] };
-export const price = k => { const s = SP[k]; if (k === 'glimmer' && hooks.xp('xlamp')) return 0; let c = s.cost; for (const q in SCHOOL) if (sk(q) && SCHOOL[q].includes(s.el)) c *= .75; if (sk('mpurse') && 'CPH'.includes(s.k)) c *= .5; c *= 1 - (wand()?.save || 0); return Math.max(1, Math.round(c)); };
+export const gift = { ok: () => false, use() { }, hit: 0 }; // the Carriers' Seal: the first spell in every place costs nothing (cast.js)
+export const price = k => { const s = SP[k]; gift.hit = 0; if (k === 'glimmer' && hooks.xp('xlamp')) return 0; if (gift.ok()) { gift.hit = 1; return 0; } let c = s.cost; for (const q in SCHOOL) if (sk(q) && SCHOOL[q].includes(s.el)) c *= .75; if (sk('mpurse') && 'CPH'.includes(s.k)) c *= .5; c *= 1 - (wand()?.save || 0); return Math.max(1, Math.round(c)); };
 export const drain = (k, e) => e === 'sign' && sk('mschol') && knows(k) ? 0 : Math.round(QU[k].cost[e] * (1 - .12 * sk('mtry'))); // what an experiment takes out of the well
-export const spend = n => { const m = S.mg; if (!m || m.mana < n) return false; m.mana = Math.max(0, m.mana - n); return true; };
+export const spend = n => { const m = S.mg; if (!m || m.mana < n) return false; if (!n && gift.hit) { gift.hit = 0; gift.use(); } m.mana = Math.max(0, m.mana - n); return true; };
 export const gainMana = n => { const m = S.mg; if (m) m.mana = Math.min(m.max, m.mana + n); };
 // ---------- the well ----------
 // What a stone turns into: heavy, clear and rare ones give more, but small ones are worth it too. That is what they are for.
@@ -68,8 +70,12 @@ const COST3 = { flame: 40, light: 40, sand: 35, bath: 60, still: 60, stars: 55, 
 for (const k of ORDER3) QU[k] = { ...QU3[k], up: 2, cost: Object.fromEntries([...QU3[k].ex, 'sign'].map(e => [e, COST3[e] || 0])) };
 // and the ones for the fourth circle of the table, which are not spells
 const COST4 = { flame: 55, light: 55, sand: 50, bath: 80, still: 80, stars: 75, wheel: 80, scales: 80, sign: 60 };
-for (const k of ORDER4) QU[k] = { ...QU4[k], up: 3, cost: Object.fromEntries([...QU4[k].ex, 'sign'].map(e => [e, COST4[e]])) };
-export { ORDER, ORDER3, ORDER4, FIELD };
+const COST5 = { flame: 80, light: 80, sand: 75, bath: 120, still: 120, stars: 110, wheel: 120, scales: 120, sign: 90 };
+for (const k of ORDER4) QU[k] = { ...QU4[k], up: 3, cost: Object.fromEntries([...QU4[k].ex, 'sign'].map(e => [e, (QU4[k].late ? COST5 : COST4)[e]])) };
+// and the third circle, from the second rank on. That is what the bigger wells are for
+for (const k of ORDER5) QU[k] = { ...QU5[k], up: 4, cost: Object.fromEntries([...QU5[k].ex, 'sign'].map(e => [e, COST5[e] || 0])) };
+Object.assign(FIELD, FIELD5);
+export { ORDER, ORDER3, ORDER4, ORDER5, FIELD };
 export const AP = { flame: 'Flame bench', light: 'Light table', sand: 'Sand plate', bath: 'Crystal bath', still: 'Still', stars: 'Star frame', wheel: 'Spark wheel', scales: 'Floating scales', sign: 'Writing the sign', ...Object.fromEntries(Object.keys(FIELD).map(k => [k, FIELD[k].n])) };
 export const asked = k => !QU[k].up || !!S.mg?.ask?.includes(k);
 export const res = k => S.mg.res[k] ||= {}, open = () => Object.keys(QU).filter(k => !knows(k) && asked(k)), answered = k => QU[k].ex.every(e => res(k)[e]), written = k => !!res(k).sign;

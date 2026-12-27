@@ -30,6 +30,7 @@ export const ORDER = Object.keys(BRANCH), GATE = [0, 3, 7, 12, 17, 22], LINK = 8
 const one = ['', 'One', 'Two', 'Three'];
 // A branch shows once you have begun with that kind of work, and stays for good once there are points in it.
 const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, arms: () => S.own.smithy, gear: () => S.own.engine, cellar: () => S.own.cellar, tick: () => S.own.clocks, wild: () => S.fo?.hi, wood: () => S.own.wood, crew: () => S.crew?.on, magic: () => S.mg?.ap?.bath, golem: () => S.go?.hall };
+const noGuard = () => !S.go?.gd; // the golems that go with you (guards.js)
 const noShed = () => !S.own.shed, noWood = () => !S.own.wood, noForest = () => !S.fo?.hi;
 const noClock = () => !S.own.clocks; // for skills that are of no use before you have a place at the clock workshop
 export const shown = () => ORDER.filter(b => !HAS[b] || HAS[b]() || spent(b) > 0);
@@ -50,6 +51,11 @@ export const SKILL = {
   ospare: { b: 'golem', c: 4, r: 0, k: 2, p: ['ofourth', 'odeep'], i: 'hammer', n: 'Spare parts', d: () => 'It costs only half as much to give a golem harder plates.' },
   onight: { b: 'golem', c: 4, r: 2, k: 2, p: ['ofourth', 'odeep'], i: 'moon', n: 'Night shift', d: () => 'Your golems work two hours longer every day.' },
   opride: { b: 'golem', c: 5, r: 1, k: 3, p: ['ospare', 'onight'], cap: 1, i: 'crown', n: 'Maker’s pride', d: () => 'What your golems make is judged one point higher than your own best work allows.' },
+  oplate: { b: 'golem', c: 1, r: 3, m: 3, p: ['ojoint', 'oheart'], hid: noGuard, i: 'shield', n: 'Thick plates', d: r => `Your guards can take ${12 * r}% more.` },
+  ofeet: { b: 'golem', c: 2, r: 3, k: 1, p: ['oplate'], hid: noGuard, i: 'boot', n: 'On their feet', d: () => 'Between two fights, your guards recover twice as fast.' },
+  oside: { b: 'golem', c: 3, r: 3, k: 2, p: ['ofeet'], hid: noGuard, i: 'sword', n: 'Side by side', d: () => 'Your guards hit a tenth harder.' },
+  otwo: { b: 'golem', c: 4, r: 3, k: 3, p: ['oside'], hid: noGuard, i: 'twins', n: 'Two at your side', d: () => 'Two guards can go with you instead of one.' },
+  both42: { b: 'golem', with: 'beast', k: 2, i: 'claw', n: 'A good team', hid: noGuard, d: () => 'Your guards learn 30% more from every fight, and your animals bite a tenth harder while a guard is with you.' },
   both40: { b: 'golem', with: 'tick', k: 2, i: 'pulse', n: 'Heartbeat', d: () => 'Movements that you make for golems are judged five points higher. When you finish a clock or a watch, all of your golems learn something from it.' },
   both41: { b: 'golem', with: 'crew', k: 2, i: 'who', n: 'Good company', d: () => 'People and golems who work side by side get on well. Your staff are happier for every golem that you have, up to four.' },
   // ---------- magic (what they do: spells.js, cast.js, cast2.js, magic.js, upstairs.js) ----------
@@ -70,8 +76,9 @@ export const SKILL = {
   mbattle: { b: 'magic', c: 4, r: 0, k: 2, or: 'mschol', p: ['mfifth', 'mnight'], i: 'sword', n: 'Battle mage', d: () => 'For six seconds after you have hit something with your weapon, your spells do a quarter more harm.' },
   mschol: { b: 'magic', c: 4, r: 1, k: 2, or: 'mbattle', p: ['mnight', 'mclean'], i: 'book', n: 'Scholar', d: () => 'New questions come up twice as fast, and a sign can be written again without any mana.' },
   mbound: { b: 'magic', c: 4, r: 2, k: 1, p: ['mclean'], i: 'claw', n: 'Nothing is lost', d: () => 'Whatever you beat gives you twice as much mana.' },
-  msixth: { b: 'magic', c: 5, r: 0, k: 3, cap: 1, p: ['mbattle', 'mschol'], i: 'star', n: 'A sixth place', d: () => 'You can take one more spell with you.' },
-  mfuse: { b: 'magic', c: 5, r: 0, m: 2, k: 2, p: ['mbattle', 'mschol'], i: 'shake', n: 'A long echo', d: r => `Everything that lasts for a while in a fight or in the mine lasts ${25 * r}% longer.` },
+  msixth: { b: 'magic', c: 5, r: 0, k: 3, cap: 1, top: 1, p: ['mbattle', 'mschol'], i: 'star', n: 'A sixth place', d: () => 'You can take one more spell with you.' },
+  mfuse: { b: 'magic', c: 5, r: 1, m: 2, k: 2, p: ['mbattle', 'mschol'], i: 'shake', n: 'A long echo', d: r => `Everything that lasts for a while in a fight or in the mine lasts ${25 * r}% longer.` },
+  mansw: { b: 'magic', c: 5, r: 2, k: 2, p: ['mfuse', 'mbound'], hid: () => !Object.keys(S.mg?.pr || {}).length, i: 'spark', n: 'Strong answers', d: () => 'Whatever happens when two of your spells meet is a quarter stronger.' },
   mhouse: { b: 'magic', c: 3, r: 3, k: 2, p: ['mpurse'], i: 'door', n: 'A warm house', d: () => 'Slow coal, Hearth and Wind-up last until the evening of the next day.' },
   mheart: { b: 'magic', c: 5, r: 3, k: 2, p: ['mbound', 'mtwin'], i: 'heart', n: 'From memory', d: () => 'You can do experiments with the flame, the light and the sand from memory. They count as 82 out of 100 then.' },
   mtwin: { b: 'magic', c: 4, r: 3, k: 2, p: ['mclean', 'mnight'], i: 'twins', n: 'Twice in one breath', d: () => 'The first spell that hurts somebody in each fight comes out twice.' },

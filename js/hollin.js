@@ -3,7 +3,7 @@ import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, noise3 } from './core.js'
 import { Country } from './country.js';
 import * as To from './town.js';
 import * as Gr from './green.js';
-import { put, softMats, canvas, tex } from './props.js';
+import { put, softMats, canvas, tex, grid } from './props.js';
 import { inside, rod, W2, lantern, basket, roomMats, rope, logs as firewood, table } from './room.js';
 import { MATS, defMat } from './world.js';
 import { trunk, boulder } from './forestfit.js';
@@ -45,6 +45,8 @@ export class Hollin extends Country {
     this.smoke = cityWall(b, this, H); I.spot('city', 0, 1.6, 73.2, 3.4, 'Go back into the city'); this.hot[this.hot.length - 1].gate = [0, 1, 1.9];
     // the signpost
     { const y = H(2.6, 26.2); b.at(2.6, y, 26.2, 0); W2(b, 'oak', .15, 2.9, .15, 0, 1.3, 0, { c: OLD, r: .015 }); b.geo('oak', new THREE.ConeGeometry(.12, .18, 4), 0, 2.83, 0, { ry: PI / 4, c: OLD }); inside(b, 0, 2.45, 0, 0, () => inside(b, -.72, 0, .1, .12, () => arm(b, 0))); inside(b, 0, 2.05, 0, 0, () => inside(b, .72, 0, .1, .1, () => arm(b, 1))); inside(b, 0, 1.62, 0, PI / 2, () => inside(b, .72, 0, .1, 0, () => arm(b, 2))); b.solid(0, 0, .2, .2); boulder(b, .25, .06, .1, .2, { moss: .5 }); }
+    // the stump of the old elm by the road (magic: The rings of the elm)
+    { const x = 6.6, z = 39.5, y = H(x, z), n = light() ? 34 : 56, w = a => 1 + .05 * Math.sin(2 * a + .7) + .035 * Math.sin(3 * a + 2.1) - .08 * Math.exp(-(Math.atan2(Math.sin(a - 2.35), Math.cos(a - 2.35)) ** 2) * 14); b.at(x, y, z, 0); b.geo('bark', grid(n, 7, (u, v) => { const a = u * TAU, R = .74 * w(a) * (1 + .36 * v * v * (1 + .7 * Math.sin(a * 5 + 1)) + .035 * noise3(Math.cos(a) * 5, v * 2, Math.sin(a) * 5)); return [Math.cos(a) * R, .47 - v * .62, Math.sin(a) * R, u * 5, v * .6, .5 + .5 * smooth(1, .6, v)]; }, { loop: 1, flip: 1, exact: 1 }), 0, 0, 0, { c: [.62, .52, .44] }); b.geo('rings', grid(n, 4, (u, v) => { const a = u * TAU, R = .74 * v * w(a); return [Math.cos(a) * R, .47 - (v > .98 ? .006 : 0), Math.sin(a) * R, .5 + Math.cos(a) * v * .48, .5 + Math.sin(a) * v * .48]; }, { flip: 1, exact: 1 }), 0, 0, 0, { c: [.60, .54, .47] }); b.solid(0, 0, 1.5, 1.5, { y1: .5 }); for (let i = 0; i < 11; i++) { const a = i / 11 * TAU + .2, R = 1.02 + .22 * ((i * 7) % 3) / 2; Gr.tuft(b, Math.cos(a) * R, 0, Math.sin(a) * R, r, .62 + .2 * ((i * 5) % 4) / 3, 'grass2', .95); } b.at(0, 0, 0); }
     // ---------- Birk's joinery ----------
     { const y = .35, K = To.kit(RNG(21), { style: 'tim', g: 'field', wc: [1.02, .92, .72], sh: [.09, .12, .055], tim: [.42, .32, .25], lat: 1, sash: [.12, .07, .045] }); b.at(-33, y, 6, 0); const h = To.house(b, K, 10.4, 7.6, { fl: 2, door: 3, gate: 0, oriel: 0, dc: [.055, .10, .05], ends: [1, 1], plain: 1 }); const D = h.bays.find(q => q.k === 'door') || { x: 3.2 }; b.solid(0, 0, 10.4, 7.8); this.jd = V3(-33 + D.x, y, 6 + 3.8); I.spot('joinery', -33 + D.x, y + 1.3, 6 + 4.1, 2.6, o.door || 'Go into the joinery');
       // the open shed beside it, with the saw pit
