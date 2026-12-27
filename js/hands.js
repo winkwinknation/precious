@@ -47,7 +47,19 @@ const NEAR = new WeakMap(); export function inHand(g) {
   g.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = false; o.frustumCulled = false; const f = m => { let n = NEAR.get(m); if (!n) { if (m.isShaderMaterial) { n = new THREE.ShaderMaterial({ defines: m.defines, uniforms: m.uniforms, vertexShader: m.vertexShader.replace(/\}\s*$/, 'gl_Position.z=-gl_Position.w+(gl_Position.z+gl_Position.w)*.12;}'), fragmentShader: m.fragmentShader, side: m.side, transparent: m.transparent }); } else { n = m.clone(); n.onBeforeCompile = m.onBeforeCompile; n.customProgramCacheKey = m.customProgramCacheKey; close(n, '', '', .55); const was = n.onBeforeCompile, k = n.customProgramCacheKey(); n.onBeforeCompile = s => { was.call(n, s); s.fragmentShader = s.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat fcE=smoothstep(.03,.34,dot(normalize(normal),normalize(vViewPosition)))*(1.-smoothstep(.22,.7,length(fwidth(normalize(vNormal+1e-5)))));if(!(fcE>=0.&&fcE<=1.))fcE=0.;reflectedLight.directSpecular=fcE<.02?vec3(0.):min(reflectedLight.directSpecular*fcE,vec3(9.));reflectedLight.indirectSpecular*=mix(.25,1.,fcE);reflectedLight.directDiffuse*=mix(.3,1.,fcE);'); }; n.customProgramCacheKey = () => k + 'edge'; } NEAR.set(m, n); /* an edge seen from the side must not glitter */ } return n; }; o.material = Array.isArray(o.material) ? o.material.map(f) : f(o.material); }); return g;
 }
 // How far a weapon is turned round its handle, in degrees: at rest, in a blow to the left, in a blow to the right. All of them are made with the edge towards +x, the war hammer with its flat side towards -x
-const SIDE = [112, 118, 45], TWO = [0, -62, 45]; export const LEAD = { axe: SIDE, feller: SIDE, broadax: SIDE, twinax: SIDE, seax: SIDE, sabre: SIDE, hammer: [-68, -62, -135], sword: TWO, greatsword: TWO };
+const SIDE = [112, 130, 36], TWO = [0, -50, 36]; export const LEAD = { axe: SIDE, feller: SIDE, broadax: SIDE, twinax: SIDE, seax: SIDE, sabre: SIDE, hammer: [-68, -50, -144], sword: TWO, greatsword: TWO };
+// A blow with a blade or a head: where the hand is (x, y, z) and how the weapon is turned (x, y, z), drawn back, half way and at the end.
+// The first comes from the right shoulder and goes across to the left. Whoever keeps at it lets the next one come back the other way.
+const REST = [.27, -.29, -.56, -.5, .18, .3], CUTS = { 1: [[.34, -.15, -.47, .22, .1, -.6], [.15, -.21, -.68, -1.12, .1, .05], [-.13, -.31, -.60, -1.85, .1, 1.05]], '-1': [[-.07, -.19, -.52, -.25, .1, .95], [.10, -.22, -.70, -1.12, 0, .1], [.37, -.31, -.58, -1.85, -.1, -1.0]] };
+export function slash(m, W, f, dt, dn, bx, by, more) {
+  const B = m.wB ||= { p: [...REST], a: m.wL ? m.wL[0] : 0, s: -1, last: -9, f: 1 }, G = m.wL || [0, 0, 0], mix = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
+  if (f < 1 && (B.f >= 1 || f < B.f - .15)) { B.s = m.t - B.last < .35 ? -B.s : 1; B.from = [...B.p]; B.fa = B.a; } B.f = f; if (f < 1) B.last = m.t; const K = CUTS[B.s], to = G[B.s > 0 ? 1 : 2];
+  if (f >= 1 || !B.from) { const u = 1 - Math.exp(-10 * dt); B.p = mix(B.p, REST, u); B.a = lerp(B.a, G[0], u); }
+  else if (f < .24) { const u = smooth(0, .24, f); B.p = mix(B.from, K[0], u); B.a = lerp(B.fa, to, smooth(0, .8, u)); }
+  else if (f < .54) { const q = (f - .24) / .3, c = q * q * (3 - 2 * q), a = (1 - c) * (1 - 2 * c), b = 4 * c * (1 - c), e = c * (2 * c - 1); B.p = K[0].map((v, i) => v * a + K[1][i] * b + K[2][i] * e); B.a = to; }
+  else { const u = more ? 0 : smooth(.64, 1, f); B.p = mix(K[2], REST, u); B.a = lerp(to, G[0], u); }
+  const p = B.p; W.position.set(p[0] + bx, p[1] + by - dn * .5, p[2]); W.rotation.set(p[3], p[4], p[5]); if (m.wL) m.wM.rotation.y = B.a * PI / 180; /* the edge goes first */
+}
 // The decorated side goes to where you can see it
 export const nearSide = m => { m.scale.z *= -1; };
 // Which way something is held: e, where the edge points, and h, where the handle points

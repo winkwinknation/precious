@@ -13,7 +13,7 @@ import * as Sw from './spellwork.js';
 import { craft as ui, el, crowns, fmt, toast } from './ui.js';
 import { mainSlots } from './designs.js';
 import { judge, bestWorst, ATTR } from './judge.js';
-import { sfx, loop, stopLoops, setArea } from './audio.js'; import { speak } from './voice.js';
+import { sfx, loop, stopLoops, setArea } from './audio.js';
 import { sk } from './skills.js'; import { grandDay, salesLeft, nextSale, inDays } from './hours.js';
 
 // k: crowd figure, likes: lot kinds, w: how deep the purse is, b: how readily they jump in
@@ -65,7 +65,7 @@ export class Auction {
     const l = this.l = this.all[this.i]; this.spin.add(this.model(l)); this.spin.rotation.y = 0; ui.clear(); ui.step(this.i); ui.title(lotName(l)); ui.sub(lotText(l)); const est = l.est || [r5(l.v * .8), r5(l.v * 1.2)]; this.price = 0; this.holder = null; this.start = l.mine ? Math.max(5, r5(Math.min(l.reserve || 5, l.v * .6))) : r5(l.v * .45 * (1 - .15 * sk('seat')) * (1 - sk('w:bid'))); this.calls = 0; this.timer = 0; this.nextB = 1.6 + Math.random(); this.st = 'open'; const R = Math.random;
     for (const b of this.bid) { const like = b.likes.includes(l.kind); b.max = R() < (like ? .86 : .42) ? l.v * b.w * (like ? .72 + R() * .52 : .5 + R() * .45) * (l.mine ? myK() : 1) : 0; } if (l.mine) { const n = grandDay() ? 99 : sk('crowd'), Z = this.bid.filter(b => !b.max).sort(() => R() - .5).slice(0, n); for (const b of Z) b.max = l.v * b.w * (.6 + R() * .5) * myK(); } this.card = el('div', 'bidcard', el('small', '', `Estimate ${fmt(est[0])} to ${crowns(est[1])}`), this.cP = el('div', 'bigv coin', ''), this.cH = el('div', '', ''), this.cI = sk('home') ? el('small', 'intel', '') : null, l.mine ? el('small', '', l.reserve ? `Your reserve is ${crowns(l.reserve)}` : 'No reserve') : el('small', '', '')); ui.extra(this.card); this.call(l.mine ? `Next, from the workshop of ${S.rep.renown > 25 ? 'a goldsmith you all know' : 'a new goldsmith in the city'}: ${lotName(l).toLowerCase()}.` : l.kind === 'box' ? 'And now lot seventeen: Osric Thale\u2019s strongbox. It is still sealed.' : `Lot ${l.no}. ${lotName(l)}.`); this.draw(); if (this.i === 0 && grandDay()) ui.flash('The grand sale');
   }
-  call(t) { this.sayT = t; ui.hint(t); this.gaunt.talk = 1.6; if (speak(CAST.gaunt.n, t)) return; sfx('voice', .92); setTimeout(() => sfx('voice', .9), 140); setTimeout(() => sfx('voice', .95), 280); }
+  call(t) { this.sayT = t; ui.hint(t); this.gaunt.talk = 1.6; sfx('voice', .92); setTimeout(() => sfx('voice', .9), 140); setTimeout(() => sfx('voice', .95), 280); }
   ask() { return this.price ? this.price + inc(this.price) : this.start; }
   // Look at whoever wants it most until they give up. Once in a sale.
   stare() { const b = this.bid.filter(b => b !== this.holder && b.max >= this.ask()).sort((p, q) => q.max - p.max)[0]; if (!b) return ui.flash('Nobody else wants it'); this.stared = 1; b.max = 0; b.up = 0; sfx('quest'); this.nextB = Math.max(this.nextB, 1.4); this.call(`${b.n.charAt(0).toUpperCase() + b.n.slice(1)} shakes their head and stops bidding.`); this.draw(); }

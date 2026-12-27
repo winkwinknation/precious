@@ -9,7 +9,7 @@ import { hud, toast } from './ui.js';
 import { sfx } from './audio.js';
 import { golem } from './golemkit.js';
 import * as GO from './golem.js';
-import { Follower, followers, dim } from './pets.js';
+import { followers, dim, solidAt } from './pets.js';
 
 let G = null; export const bind = g => { G = g; };
 const CALM = new Set(['hide', 'roam', 'dead', 'flee', 'tame', 'stand', 'chest', 'under']), turn = a => Math.atan2(Math.sin(a), Math.cos(a)), im = (p, k) => (p.im || []).includes(k), deep = () => 1 + .5 * sk('odeep');
@@ -36,14 +36,36 @@ let L = []; export const here = () => L;
 const tmp = V3(), mid = V3();
 class Guard {
   constructor(m, mode, p, i) {
-    this.m = m; this.w = m.w; this.go = p; this.i = i; this.mine = mode === 'mine'; this.wild = mode === 'forest' || mode === 'hollin'; this.D = { real: .42 }; this.gap = 2.25 + i * 1.25; this.p = V3(); this.yaw = 0; this.st = 'with'; this.t = 0; this.still = 3; this.trail = []; this.cd = 1; this.think = .5; this.bl = 0; this.max = life(p); this.hp = this.max * (p.hl ?? 1); this.R = golem(p); if (this.mine) dim(this.R.root); m.scene.add(this.R.root); this.beside(); this.R.place(this.p.x, this.p.y, this.p.z, this.yaw); for (let k = 0; k < 4; k++) this.R.update(.1);
+    this.m = m; this.w = m.w; this.go = p; this.i = i; this.mine = mode === 'mine'; this.wild = mode === 'forest' || mode === 'hollin'; this.D = { real: .42 }; this.p = V3(); this.yaw = 0; this.st = 'with'; this.t = 0; this.still = 3; this.trail = []; this.cd = 1; this.think = .5; this.bl = 0; this.max = life(p); this.hp = this.max * (p.hl ?? 1); this.R = golem(p); if (this.mine) dim(this.R.root); m.scene.add(this.R.root); this.beside(); this.R.place(this.p.x, this.p.y, this.p.z, this.yaw); for (let k = 0; k < 4; k++) this.R.update(.1);
   }
   get safe() { return this.st !== 'down'; }
+  // How far behind you it walks: the animals come first
+  get gap() { const f = followers(), o = f[f.length - 1]; return Math.max(2.25, o ? o.gap + o.D.real * .5 + .75 : 0) + this.i * 1.25; }
   beside() { const w = this.w, a = w.yaw, y0 = this.mine ? this.m.floorY(w.pos.x, w.pos.y + .3, w.pos.z) + .05 : w.pos.y, F = [[-1.5, -2.1], [1.5, -2.1], [-1.35, 1.2], [1.35, 1.2], [0, 2.1], [-1.2, 2], [1.2, 2], [0, 1.6], [-1.3, 0], [1.3, 0], [-1.5, -1.2], [1.5, -1.2], [0, -2]].slice(this.i), free = (x, z) => L.every(o => o === this || Math.hypot(o.p.x - x, o.p.z - z) > .95) && followers().every(o => Math.hypot(o.p.x - x, o.p.z - z) > .4 + o.D.real * .6); let ok = 0; for (const [x, z] of F) { const X = w.pos.x + Math.cos(a) * x + Math.sin(a) * z, Z = w.pos.z - Math.sin(a) * x + Math.cos(a) * z, y = this.ground(X, y0, Z); if (y === null || !free(X, Z) || !this.wide(X, y, Z)) continue; this.p.set(X, y, Z); ok = 1; break; } if (!ok) this.p.set(w.pos.x, y0, w.pos.z); this.yaw = a + PI; this.trail = [this.p.clone(), w.pos.clone().setY(y0)]; this.vy = this.p.y; if (this.st !== 'down') this.st = 'with'; this.lp = w.pos.clone(); }
   // enough room for the shoulders
-  wide(x, y, z) { const m = this.m; if (m.solids?.collide && !this.mine && !this.wild) { const f = { pos: V3(x, y, z), vel: V3(), r: .42, eye: 1.68, ground: true }; m.solids.collide(f); return Math.hypot(f.pos.x - x, f.pos.z - z) < .03; } if (!m.d || !this.mine) return true; for (const [a, b] of [[.34, 0], [-.34, 0], [0, .34], [0, -.34]]) if (m.d(x + a, y + 1.0, z + b) > -.02) return false; return true; }
+  // Where there was no way through a moment ago, it makes itself slim: it got there in your footsteps, and you fit through more than it does
+  get slim() { return this.tight > this.t; }
+  wide(x, y, z) { const m = this.m, slim = this.slim; if ((this.mine || this.wild) && solidAt(m, x, y, z, slim ? .02 : .3)) return false; if (slim && m.d) return m.d(x, y + 1, z) < -.16; if (m.solids?.collide && !this.mine && !this.wild) { const f = { pos: V3(x, y, z), vel: V3(), r: .42, eye: 1.68, ground: true }; m.solids.collide(f); return Math.hypot(f.pos.x - x, f.pos.z - z) < .03; } if (!m.d || !this.mine) return true; for (const [a, b] of [[.34, 0], [-.34, 0], [0, .34], [0, -.34]]) if (m.d(x + a, y + 1.0, z + b) > -.02) return false; return true; }
   ground(x, y, z) { if (this.wild) { const g = this.m.floor(x, z); return this.m.d?.(x, g + .5, z) > -.1 ? null : g; } if (!this.mine) return y; const g = this.m.foot(x, y, z); return Number.isFinite(g) && Math.abs(g - y) < .9 ? g : null; }
   drop() { this.R.dispose(); }
+  // Room for a step: nobody else is standing there, and no wall or pillar. If it is already too close to something, any step that leads away from it will do
+  clear(x, y, z) {
+    const p = this.p, P = this.w.pos, bad = (o, r) => { if (Math.abs(o.y - y) > 1.5) return false; const d = Math.hypot(x - o.x, z - o.z); return d < r && d <= Math.hypot(p.x - o.x, p.z - o.z) + 1e-5; };
+    if (bad(P, .95) || L.some(o => o !== this && bad(o.p, .92))) return false; for (const b of this.m.beasts?.L || []) if (!b.gone && b.hp > 0 && !b.fly && b.st !== 'under' && b.st !== 'hide' && bad(b.p, .42 + (b.r || .4) * .7)) return false;
+    if (this.wide(x, y, z)) return true; if (this.wide(p.x, p.y, p.z)) return false; const m = this.m, o = (this.mine || this.wild) && solidAt(m, x, y, z, this.slim ? .02 : .3); return o ? Math.hypot(x - o.p.x, z - o.p.z) > Math.hypot(p.x - o.p.x, p.z - o.p.z) + 1e-5 : !m.d || m.d(x, y + 1, z) <= m.d(p.x, p.y + 1, p.z);
+  }
+  // One step towards a place, around whatever is in the way. face: where it looks while it does that. Returns how fast it went, or null if there is no way
+  step(x, z, v, dt, face = null) {
+    const p = this.p, l = Math.hypot(x - p.x, z - p.z); if (l < .08) return 0; const a0 = Math.atan2(x - p.x, z - p.z), d = Math.min(l, v * dt); if ((this.kt = (this.kt || 0) - dt) < 0) this.kk = 0; const s = this.sd ||= this.i % 2 ? -1 : 1;
+    for (const k of [...(this.kk ? [this.kk] : []), 0, .4 * s, -.4 * s, .85 * s, -.85 * s, 1.35 * s, -1.35 * s]) { const a = a0 + k, u = Math.sin(a), c = Math.cos(a), y = this.ground(p.x + u * d, p.y, p.z + c * d); if (y === null || this.ground(p.x + u * (d + .18), p.y, p.z + c * (d + .18)) === null || !this.clear(p.x + u * d, y, p.z + c * d)) continue; if (k && k !== this.kk) { this.kk = k; this.kt = .3; this.sd = Math.sign(k); } p.set(p.x + u * d, y, p.z + c * d); this.head(face ?? a, dt); return d / dt; }
+    this.kk = 0; this.tight = this.t + 1.5; return null;
+  }
+  // You, or another golem, are too close: it steps out of the way
+  aside(dt) {
+    const p = this.p, P = this.w.pos, near = (o, r) => Math.abs(o.y - p.y) < 1.5 && Math.hypot(o.x - p.x, o.z - p.z) < r, you = near(P, this.st === 'with' ? 1.05 : .9), o = you ? P : this.sp > .5 && this.st === 'with' ? null : L.find(q => q !== this && (q.i < this.i || q.st === 'down') && near(q.p, .85))?.p; if (!o) return 0;
+    const a = Math.hypot(p.x - o.x, p.z - o.z) < .02 ? this.yaw + 1 + this.i * 2 : Math.atan2(p.x - o.x, p.z - o.z), v = (you && this.w.vel) || tmp.set(0, 0, 0); if ((this.at = (this.at || 0) - dt) < 0) this.as = Math.sign(Math.cos(a) * v.x - Math.sin(a) * v.z) || this.as || 1; this.at = .4; const s = this.as, sp = you && this.st !== 'with' ? 3 : 1.9;
+    for (const e of [-s, s, 0, -1.5 * s, 1.5 * s]) { const x = p.x + Math.sin(a + e) * sp * dt, z = p.z + Math.cos(a + e) * sp * dt, y = this.ground(x + Math.sin(a + e) * .1, p.y, z + Math.cos(a + e) * .1); if (y === null || !this.clear(x, y, z)) continue; p.set(x, y, z); if (e) this.as = -Math.sign(e); if (this.st === 'with') { if (you) this.trail = [P.clone()]; else this.stay = P.clone(); } return sp * .5; } this.tight = this.t + 1; return 0;
+  }
   foes(r = 9) { const B = this.m.beasts; if (!B) return []; return B.L.filter(b => !b.gone && b.hp > 0 && !CALM.has(b.st) && Math.abs(b.p.y - this.w.pos.y) < 3.2 && Math.min(b.p.distanceTo(this.w.pos), b.p.distanceTo(this.p) + 1) < r).sort((a, b) => a.p.distanceTo(this.w.pos) - b.p.distanceTo(this.w.pos)); }
   spend(n) { const p = this.go; p.mana = Math.max(0, p.mana - n * use(p)); if (p.mana <= 0 && this.st !== 'down') this.kneel('mana'); }
   kneel(why) {
@@ -52,8 +74,7 @@ class Guard {
   free() { for (const b of this.m.beasts?.L || []) if (b.tar === this) b.tar = null; }
   suffer(d, from) { const p = this.go; d *= (im(p, 'skin') ? 1 - .2 * deep() : 1) * (p.k === 'shield' ? .55 : 1); this.hp -= d; this.hurtT = this.t; p.hl = clamp(this.hp / this.max); this.R.jolt = 1; const q = this.R.headPos(tmp); q.y -= .55; if (from) { const l = Math.hypot(from.x - q.x, from.z - q.z) || 1; q.x += (from.x - q.x) / l * .5; q.z += (from.z - q.z) / l * .5; } this.m.beasts?.spark(q, 14, [7, 5, 2.4], 4); sfx(p.k === 'shield' ? 'shell' : 'clank', .8); if (this.hp <= 0 && has(p, 'stubborn') && !this.stood) { this.stood = 1; this.hp = this.max * .08; p.hl = .08; } if (this.hp <= 0) this.kneel('hurt'); }
   // Somebody is about to hit you. A shieldbearer that is close enough steps in between
-  block(from, d) { const p = this.go; if (p.k !== 'shield' || this.st === 'down' || this.bl > 0 || this.p.distanceTo(this.w.pos) > 3.6) return false; this.bl = shut(p); const P = this.w.pos, l = Math.hypot(from.x - P.x, from.z - P.z) || 1, x = P.x + (from.x - P.x) / l * Math.min(.95, l * .5), z = P.z + (from.z - P.z) / l * Math.min(.95, l * .5), y = this.ground(x, P.y, z); if (y !== null && this.wide(x, y, z)) { this.jump = { x, y, z, t: 0, a: this.p.clone() }; this.yaw = Math.atan2(from.x - x, from.z - z); } this.st = 'fight'; this.suffer(d, from); this.spend(1); const b = this.m.beasts?.L.find(q => q.p === from); if (b && !b.big && b.k !== 'king' && !b.boss) b.tar = this; return true; }
-  walk(...a) { return Follower.prototype.walk.apply(this, a); }
+  block(from, d) { const p = this.go; if (p.k !== 'shield' || this.st === 'down' || this.bl > 0 || this.p.distanceTo(this.w.pos) > 3.6) return false; this.bl = shut(p); const P = this.w.pos, l = Math.hypot(from.x - P.x, from.z - P.z) || 1, x = P.x + (from.x - P.x) / l * Math.min(.95, l * .5), z = P.z + (from.z - P.z) / l * Math.min(.95, l * .5), y = this.ground(x, P.y, z); if (y !== null && this.wide(x, y, z) && !L.some(o => o !== this && Math.hypot(o.p.x - x, o.p.z - z) < .7)) { this.jump = { x, y, z, t: 0, a: this.p.clone() }; this.yaw = Math.atan2(from.x - x, from.z - z); } this.st = 'fight'; this.suffer(d, from); this.spend(1); const b = this.m.beasts?.L.find(q => q.p === from); if (b && !b.big && b.k !== 'king' && !b.boss) b.tar = this; return true; }
   warp() { this.trail = this.trail.slice(-6); const v = this.trail[0] || this.w.pos; this.p.copy(v); this.st = 'with'; this.vy = v.y; }
   head(a, dt) { this.yaw += turn(a - this.yaw) * (1 - Math.exp(-9 * dt)); }
   mind() {
@@ -63,13 +84,14 @@ class Guard {
   }
   fight(dt) {
     const p = this.go, b = this.b, P = this.w.pos, B = this.m.beasts; if (!b || b.gone || !(b.hp > 0)) return 0; const l = Math.hypot(b.p.x - this.p.x, b.p.z - this.p.z), face = Math.atan2(b.p.x - this.p.x, b.p.z - this.p.z); let sp = 0;
-    const go = (x, z, v, near = .15) => { if (Math.hypot(x - this.p.x, z - this.p.z) < near) return 0; const y0 = this.yaw, r = this.walk(x, z, v, dt); if (r === null) return 0; void y0; return r === true ? 0 : v; };
+    // It only sets off when it is worth it, and then it goes all the way. In front of a creature it never takes its eyes off it
+    this.wt = (this.wt || 0) - dt; const go = (x, z, v, near = .2, start = .5) => { const D = Math.hypot(x - this.p.x, z - this.p.z); if (this.wt > 0) return 0; if (D < (this.mv ? near : near + start)) { this.mv = 0; return 0; } if (!this.mv || Math.hypot(x - this.gx, z - this.gz) > .3) { this.gx = x; this.gz = z; this.bd = D; this.bt = 0; } else if (D < this.bd - .06) { this.bd = D; this.bt = 0; } else if ((this.bt += dt) > .45) { this.mv = 0; this.wt = .8; return 0; } /* it doesn't get any closer: good enough */ const r = this.step(x, z, Math.min(v, 1 + D * 3.4), dt, l < 5 ? face : null); if (r === null) { this.mv = 0; this.wt = .4; return 0; } this.mv = 1; return r; };
     // where it stands as you see it: how far in front of you, and how far to the side. Nobody stands in your line of sight for long
     const fx = -Math.sin(this.w.yaw), fz = -Math.cos(this.w.yaw), rx = this.p.x - P.x, rz = this.p.z - P.z, ahead = rx * fx + rz * fz, off = rx * -fz + rz * fx, sd = this.fs = Math.abs(off) > .45 ? Math.sign(off) : this.fs || (this.i ? -1 : 1), inway = ahead > .15 && ahead < 2.7 && Math.abs(off) < .95;
-    if (p.k === 'lancer') { const R = 1.7 + (b.r || .4), dB = Math.hypot(P.x - b.p.x, P.z - b.p.z), a = Math.atan2(P.x - b.p.x, P.z - b.p.z) + sd * (dB < 3.2 ? 1.05 : .62), X = b.p.x + Math.sin(a) * R, Z = b.p.z + Math.cos(a) * R; if (l > R + .35 || inway || l < 1.05) sp = go(X, Z, 4.6, .3); }
-    else if (p.k === 'shield') { const u = Math.atan2(b.p.x - P.x, b.p.z - P.z), d = Math.min(1.2, Math.hypot(b.p.x - P.x, b.p.z - P.z) * .5), lat = (this.p.x - P.x) * Math.cos(u) - (this.p.z - P.z) * Math.sin(u), side = 1.15 * (this.side = Math.abs(lat) > .5 ? Math.sign(lat) : this.side || (this.i ? -1 : 1)); /* beside you and a little in front, so that you can still see something */ if (this.w.pos.distanceTo(b.p) > .9) sp = go(P.x + Math.sin(u) * d + Math.cos(u) * side, P.z + Math.cos(u) * d - Math.sin(u) * side, 4.4, .4); }
-    else { const u = Math.atan2(P.x - b.p.x, P.z - b.p.z), want = p.k === 'slinger' ? .5 : .9, x = P.x + Math.sin(u) * want + -fz * sd * 1.35, z = P.z + Math.cos(u) * want + fx * sd * 1.35; if (this.p.distanceTo(P) > 3.4 || l < 2 || inway) sp = go(x, z, 4.2, .4); }
-    if (!sp) this.head(face, dt); this.R.st = 'fight';
+    if (p.k === 'lancer') { const R = 1.7 + (b.r || .4), dB = Math.hypot(P.x - b.p.x, P.z - b.p.z), a = Math.atan2(P.x - b.p.x, P.z - b.p.z) + sd * (dB < 3.2 ? 1.05 : .62), X = b.p.x + Math.sin(a) * R, Z = b.p.z + Math.cos(a) * R; if (this.mv || l > R + .35 || inway || l < 1.05) sp = go(X, Z, 4.6, .25, inway ? .1 : .3); }
+    else if (p.k === 'shield') { const u = Math.atan2(b.p.x - P.x, b.p.z - P.z), d = Math.min(1.2, Math.hypot(b.p.x - P.x, b.p.z - P.z) * .5), lat = (this.p.x - P.x) * Math.cos(u) - (this.p.z - P.z) * Math.sin(u), side = 1.15 * (this.side = Math.abs(lat) > .5 ? Math.sign(lat) : this.side || (this.i ? -1 : 1)); /* beside you and a little in front, so that you can still see something */ if (this.w.pos.distanceTo(b.p) > .9) sp = go(P.x + Math.sin(u) * d + Math.cos(u) * side, P.z + Math.cos(u) * d - Math.sin(u) * side, 4.4, .25); }
+    else { const u = Math.atan2(P.x - b.p.x, P.z - b.p.z), want = p.k === 'slinger' ? .5 : .9, x = P.x + Math.sin(u) * want + -fz * sd * 1.35, z = P.z + Math.cos(u) * want + fx * sd * 1.35; if (this.mv || this.p.distanceTo(P) > 3.4 || l < 2 || inway) sp = go(x, z, 4.2, .3, .2); }
+    if (!sp) { sp = this.aside(dt); this.head(face, dt); } this.R.st = 'fight';
     if (this.cd < 0 && !this.due) {
       const ready = p.k === 'lancer' ? l < 2.2 + (b.r || .4) : p.k === 'shield' ? l < 1.25 + (b.r || .4) : p.k === 'slinger' ? l < 11 && B.see(b, this.R.headPos(V3()), 12) : false; if (ready) { this.cd = gap(p) * (.88 + Math.random() * .24); this.R.blow = 1; this.R.blowT = p.k === 'slinger' ? .95 : p.k === 'lancer' ? .75 : .7; this.due = { b, t: p.k === 'slinger' ? .74 : p.k === 'lancer' ? .27 : .28 }; if (p.k !== 'slinger') sfx('swish', .7); }
     }
@@ -89,12 +111,13 @@ class Guard {
     let sp = 0; R.st = null; if ((this.mine || this.wild) && this.m.beasts && !quiet && (this.think -= dt) < 0) { this.think = .25; this.mind(); }
     if (this.jump) { const j = this.jump; j.t += dt / .16; const k = clamp(j.t); p.set(lerp(j.a.x, j.x, k), lerp(j.a.y, j.y, k), lerp(j.a.z, j.z, k)); R.st = 'fight'; if (k >= 1) this.jump = null; }
     else if (this.st === 'fight') sp = this.fight(dt);
-    else if (this.st === 'back') { const v = this.trail[0] || P, r = this.walk(v.x, v.z, 5.0, dt); sp = this.spd || 0; if (r === true || Math.hypot(v.x - p.x, v.z - p.z) < .3) this.st = 'with'; else if (r === null && (this.bad = (this.bad || 0) + dt) > .8 || p.distanceTo(P) > 15) { this.bad = 0; this.warp(); } }
+    else if (this.st === 'back' && p.distanceTo(P) < Math.min(2.4, this.gap) && !(this.mine && this.m.d((p.x + P.x) / 2, (p.y + P.y) / 2 + 1, (p.z + P.z) / 2) > -.25)) { this.st = 'with'; this.trail = [P.clone()]; this.bad = this.bk = 0; }
+    else if (this.st === 'back') { const v = this.trail[0] || P, r = this.step(v.x, v.z, 5.0, dt); sp = r || 0; if (r === 0 || Math.hypot(v.x - p.x, v.z - p.z) < .3) { this.st = 'with'; this.bad = this.bk = 0; } else if ((this.bk = (this.bk || 0) + dt) > 4 || r === null && (this.bad = (this.bad || 0) + dt) > .8 || p.distanceTo(P) > 15) { this.bad = this.bk = 0; this.warp(); } }
     else { // in your footsteps
-      let len = 0, q = p; for (const v of this.trail) { len += Math.hypot(v.x - q.x, v.z - q.z); q = v; } const over = len - this.gap; if (over > .12 && this.trail.length) { const mx = (w.run || 6.2) * 1.16; sp = Math.min(mx, over * 2.4); let go = Math.min(sp * dt, over); while (go > 0 && this.trail.length) { const v = this.trail[0], l = Math.hypot(v.x - p.x, v.z - p.z); if (l <= go + .01) { p.copy(v); this.trail.shift(); go -= l; } else { const y = lerp(p.y, v.y, go / l); this.head(Math.atan2(v.x - p.x, v.z - p.z), dt); p.x += (v.x - p.x) / l * go; p.z += (v.z - p.z) / l * go; p.y = y; go = 0; } } if (len > 17) this.beside(); }
+      let len = 0, q = p; for (const v of this.trail) { len += Math.hypot(v.x - q.x, v.z - q.z); q = v; } const over = len - this.gap; if (this.stay && P.distanceTo(this.stay) > .6) this.stay = null; /* it made room for somebody: it stays there until you walk on */ if (!this.stay && over > .12 && this.trail.length) { const mx = (w.run || 6.2) * 1.16; sp = Math.min(mx, over * 2.4); let go = Math.min(sp * dt, over); while (go > 0 && this.trail.length) { const v = this.trail[0], l = Math.hypot(v.x - p.x, v.z - p.z); if (l <= go + .01) { p.copy(v); this.trail.shift(); go -= l; } else { const y = lerp(p.y, v.y, go / l); this.head(Math.atan2(v.x - p.x, v.z - p.z), dt); p.x += (v.x - p.x) / l * go; p.z += (v.z - p.z) / l * go; p.y = y; go = 0; } } if (len > 17) this.beside(); }
       // you come back towards it: it steps out of the way
-      const d = Math.hypot(P.x - p.x, P.z - p.z); if (d < 1.05 && Math.abs(P.y - p.y) < 1.5) { const a = Math.atan2(p.x - P.x, p.z - P.z), v = w.vel || tmp.set(0, 0, 0), side = Math.sign(Math.cos(a) * v.x - Math.sin(a) * v.z) || 1; for (const e of [side * -1.0, side * 1.0, 0]) { const x = p.x + Math.sin(a + e) * 1.9 * dt, z = p.z + Math.cos(a + e) * 1.9 * dt, y = this.ground(x + Math.sin(a + e) * .1, p.y, z + Math.cos(a + e) * .1); if (y === null || !this.wide(x, y, z)) continue; p.set(x, y, z); sp = Math.max(sp, .9); this.trail = [P.clone()]; break; } }
-    }
+      sp = Math.max(sp, this.aside(dt));
+    } this.sp = sp;
     if (this.due && (this.due.t -= dt) < 0) { const b = this.due.b; this.due = null; if (g.k === 'slinger') this.throw(b); else if (Math.hypot(b.p.x - p.x, b.p.z - p.z) < 3 + (b.r || .4)) this.hit(b); }
     if (this.shot) { const s = this.shot, B = this.m.beasts; s.t += dt; const k = clamp(s.t / s.d), to = B.mid(s.b); s.o.position.lerpVectors(s.a, to, k); s.o.position.y += Math.sin(k * PI) * .35; if (Math.random() < dt * 60) this.m.sparks?.add?.(s.o.position.x, s.o.position.y, s.o.position.z, 0, 0, 0, { life: .3, size: .02, c: R.col.toArray().map(v => v * 3) }); if (k >= 1) { s.o.removeFromParent(); this.shot = null; this.hit(s.b); } }
     if (g.k === 'lamper') this.nurse(dt);
@@ -110,7 +133,7 @@ class Guard {
 // ---------- all of them ----------
 export function leave() { for (const g of L) { g.free(); g.drop(); } if (L[0]?.m.guards) L[0].m.guards = null; L = []; hud.guards?.(null); }
 // Called whenever you come into a place, before the first picture of it. In rooms with a ceiling they wait outside
-export function place(m, mode) { leave(); if (!m?.w || !m.scene || !['mine', 'forest', 'hollin', 'city', 'garden'].includes(mode)) return; try { coming().forEach((p, i) => L.push(new Guard(m, mode, p, i))); } catch (e) { console.error(e); leave(); } if (L.length) m.guards = { aim, block, won }; was = key(); }
+export function place(m, mode) { leave(); if (!m?.w || !m.scene || !['mine', 'forest', 'hollin', 'city', 'garden'].includes(mode)) return; try { coming().forEach((p, i) => L.push(new Guard(m, mode, p, i))); } catch (e) { console.error(e); leave(); } if (L.length) m.guards = { aim, block, won, list: here }; was = key(); }
 // Something hits you, or thinks that it does. True: one of them has taken it
 function aim(from, d) { const g = L.find(q => q.st !== 'down' && q.m.beasts?.L.some(b => b.p === from && b.tar === q) && Math.hypot(from.x - q.p.x, from.z - q.p.z) < Math.hypot(from.x - q.w.pos.x, from.z - q.w.pos.z) + .5); if (!g) return false; g.suffer(d, from); g.spend(.6); return true; }
 function block(from, d) { return L.some(q => q.block(from, d)); }
