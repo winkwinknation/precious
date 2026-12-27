@@ -35,7 +35,17 @@ export const PLANT = {
   thunder: { n: 'Thunderhead', e: 'storm', t: 3, x: ['storm', 'dawn'], tea: 'trip', d: 'A purple ball of tiny sparks on a stalk. Don\u2019t touch it with anything made of iron, or you\u2019ll get a shock.' },
 };
 const T0 = [null, { h: 38, y: 4, p: 5, s: 6 }, { h: 66, y: 4, p: 21, s: 110 }, { h: 112, y: 4, p: 85, s: 1500 }]; for (const k in PLANT) PLANT[k] = { id: k, ...T0[PLANT[k].t], ...PLANT[k] };
-export const plantsOf = (e, t) => Object.values(PLANT).filter(p => (!e || p.e === e) && (!t || p.t >= t)), TN = ['', 'Common', 'Uncommon', 'Rare'];
+export const MOONL = { h: 96, y: 3, p: 240, s: 0 }; Object.assign(PLANT, { /* the moon house: strength 4. They don't grow in the beds, nobody sells them, and no recipe for something simpler takes them (moonhouse.js) */
+  owlorchid: { n: 'Owl orchid', e: 'moon', t: 4, d: 'Every flower has two round golden eyes. They’re open at night, and they follow you around the glasshouse.' },
+  salamander: { n: 'Salamander fern', e: 'ember', t: 4, d: 'The edges of the leaves glow like the edge of burnt paper. The young ones in the middle are so hot that the rain hisses on them.' },
+  dayseye: { n: 'Day’s eye', e: 'dawn', t: 4, d: 'It looks like a big daisy, but the yellow in the middle is a very small sun. You can warm your hands on it.' },
+  stoneoak: { n: 'Stone oak', e: 'root', t: 4, d: 'An oak as high as your forearm. The trunk is real stone, and the leaves are thin green jade. It drops an acorn now and then.' },
+  rainstring: { n: 'Rain string', e: 'tide', t: 4, d: 'Long strings of drops hang from it, and they never fall. If you hold a cup under them, it stays empty.' },
+  glassthistle: { n: 'Glass thistle', e: 'storm', t: 4, d: 'The stem and the thorns are glass. There’s lightning in it, and it crackles when somebody walks past with a wool coat.' },
+  welllily: { n: 'Well lily', e: 'tide', t: 4, odd: 1, d: 'It belongs to no element. It drinks mana out of the air, and if you put a flower into the well, it gives everything back.' },
+  fingerroot: { n: 'Finger root', e: 'root', t: 4, odd: 1, d: 'A root that looks like a hand. The fingers close a little further every night. It takes hold of things, and it doesn’t let go again.' },
+}); for (const k in PLANT) if (PLANT[k].t > 3) PLANT[k] = { id: k, ...MOONL, ...PLANT[k] };
+export const plantsOf = (e, t) => Object.values(PLANT).filter(p => (!e || p.e === e) && (!t || p.t >= t)), TN = ['', 'Common', 'Uncommon', 'Rare', 'Moonlit'];
 
 // ---------- things that help an enchantment along, one at a time. They come from all over the place ----------
 export const REAG = {
@@ -62,7 +72,7 @@ export function takeHerb(h, n) { const H = herbs(), o = H[h]; if (!o) return 0; 
 export const addSeed = (h, n = 1) => { seeds()[h] = (seeds()[h] || 0) + n; bookG().k[h] = 1; changed('garden'); }, addReag = (r, n = 1) => { reags()[r] = (reags()[r] || 0) + n; if (reags()[r] <= 0) delete reags()[r]; changed('garden'); };
 export const qWord = q => q >= .9 ? 'perfect' : q >= .72 ? 'fresh' : q >= .5 ? 'fair' : 'poor', herbPrice = (h, n = 1) => Math.max(1, Math.round(PLANT[h].p * (.5 + .7 * (herbs()[h]?.q ?? .7)) * n * (1 + .08 * sk('bunch'))));
 // Of one element, strong enough, the weakest first and the poorest last: what a recipe takes when you do not choose yourself
-export const herbsFor = (e, t) => Object.keys(herbs()).filter(h => PLANT[h]?.e === e && PLANT[h].t >= t).sort((a, b) => PLANT[a].t - PLANT[b].t || herbs()[b].q - herbs()[a].q);
+export const herbsFor = (e, t) => Object.keys(herbs()).filter(h => PLANT[h]?.e === e && (t > 3 ? PLANT[h].t > 3 && !PLANT[h].odd : PLANT[h].t >= t && PLANT[h].t < 4)).sort((a, b) => PLANT[a].t - PLANT[b].t || herbs()[b].q - herbs()[a].q);
 
 // ---------- the garden itself ----------
 export const KEY = 260, BEDS = 4, PER = 4; // four beds of four plots
@@ -104,7 +114,7 @@ export const bloom = () => mine() && new Set(gd().p.filter(p => p.k && p.g >= 1)
 
 // ---------- a cup of tea: one a day, and it lasts until you go to bed ----------
 export const tea = () => S.tea?.d === S.day ? S.tea : null, tea2 = () => S.tea2?.d === S.day ? S.tea2 : null, teaV = h => [0, 1.1, 1.7, 2.5][PLANT[h].t] * (.6 + .5 * (herbs()[h]?.q ?? .7)) * (1 + .2 * sk('brew'));
-export const thirsty = h => !tea() || sk('cup2') && !tea2() && tea().h !== h;
+export const thirsty = h => PLANT[h]?.t < 4 && (!tea() || sk('cup2') && !tea2() && tea().h !== h);
 export function drink(h) { if (!thirsty(h) || have(h) < 1) return false; const v = teaV(h); takeHerb(h, 1); S[tea() ? 'tea2' : 'tea'] = { h, b: PLANT[h].tea, v, d: S.day }; changed('wear'); return true; }
 
 // ---------- what Bettany has today ----------

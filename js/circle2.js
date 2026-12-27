@@ -10,7 +10,7 @@ import { sfx } from './audio.js';
 import { sheet, note, row, rows } from './panels.js';
 import { SP, QU, ORDER, ORDER3, FIELD, knows, open, res, inHand } from './spells.js';
 import { ask, max } from './upstairs.js';
-import * as Sw from './spellwork.js';
+import * as Sw from './spellwork.js'; import { near } from './xench.js';
 import * as Look from './lookat.js';
 import * as Up from './upstairs.js';
 import { shipIn } from './ship.js';
@@ -84,7 +84,7 @@ const EC = {
   lamproom: { p: [-1.9, 1.4, -1.2], n: 'A night with a storm', t: ['The wind is so loud that you can hardly hear the two men. “She’s much too close!” shouts one of them. “Ring the bell, man! Ring!”', 'A bell rings and rings. Then somebody rings back, a long way out in the dark, very faintly, three times.', 'Both of the men have stopped shouting. One of them sits down on the floor. “She’s turning,” says the other one.'] },
   observ: { p: [-2.2, 1.5, 1.6], n: 'A new star', t: ['“I’ve found a new one!” says a man, quite out of breath. “It’s next to the tail of the Fox, and it isn’t on any of the maps. I’ve looked three times!”', '“That’s a moth,” says a woman. You can hear a cloth on glass.', '“It was very bright,” says the man after a while. “I’d already thought of a name for it.” – “Then we’ll keep the name,” says the woman, “until we find one.”'] },
 };
-const heard = () => Object.keys(S.mg?.ec || {}).length;
+near.push((c, mode) => { const w = mode === 'city' ? 'city' : mode === 'shop' ? 'shop' : c.def?.id, e = EC[w]; return e && !S.mg?.ec?.[w] ? [e.p] : []; }); const heard = () => Object.keys(S.mg?.ec || {}).length;
 function echo(w) { const E = EC[w]; if (!cast('echo')) return; sfx('ring2', .6); (S.mg.ec ||= {})[w] = S.day; changed('own'); setTimeout(() => { note(E.n, E.t); if (heard() === 6 || heard() === 12) point('You’ve learned to listen to old walls. You get a skill point.'); G.save(); }, 700); }
 // spells that are cast on a place: they cost what they cost, and say so when it is not enough
 function cast(k) { if (Sw.cast(k)) return true; sfx('bad'); toast(`You need ${Sw.cost(k)} mana for ${SP[k].n}, and you have ${Math.floor(S.mg.mana)}.`, 'bad', 3400); return false; }

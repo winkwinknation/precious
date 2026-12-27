@@ -6,7 +6,7 @@ import { STAT, METALW, GEMW, SLOT, slotOf, mixOf, might, hooks, soft, say, parts
 import { clamp } from './core.js';
 import { EL, RINGOF, dist, PLANT, herbsFor, have, takeHerb, addHerb, reags, addReag, bloom } from './herbs.js';
 export { EL, RINGOF };
-import { sk } from './skills.js';
+import { sk } from './skills.js'; import { X4, QU4 } from './xdata.js';
 import { egWhat } from './engraving.js';
 
 // ---------- the enchantments ----------
@@ -63,15 +63,15 @@ export const ENCH = {
   pluck: { pet: 1, e: 'moon', t: 3, r: ['moon', 'storm'], n: 'Lucky charm', b: 'luck', v: 3.4, d: 'Rare finds and lost drawings turn up more often.' },
   pquick: { pet: 1, e: 'storm', t: 3, r: ['storm', 'ember'], n: 'Wound tight', b: 'pquick', d: 'It strikes much more often.' },
 };
-for (const id in ENCH) ENCH[id].id = id;
-export const TIERN = ['', 'Shallow', 'Deep', 'Very deep'], elOf = E => Array.isArray(E.e) ? E.e : [E.e], paradox = E => Array.isArray(E.e), elName = E => paradox(E) ? `${EL[E.e[0]].n} and ${EL[E.e[1]].n.toLowerCase()}, a paradox` : EL[E.e].n, colOf = E => EL[elOf(E)[0]].c;
-const sort = E => E.pet ? 'p' : E.wt ? 'w' : '', pairIn = (a, b, k) => Object.values(ENCH).find(E => sort(E) === k && E.r && (E.r[0] === a && E.r[1] === b || E.r[0] === b && E.r[1] === a));
+Object.assign(ENCH, X4); /* the fourth circle: at most one of these on a piece, beside the others */ for (const id in ENCH) ENCH[id].id = id;
+export const TIERN = ['', 'Shallow', 'Deep', 'Very deep', 'Awake'], elOf = E => Array.isArray(E.e) ? E.e : [E.e], paradox = E => Array.isArray(E.e), elName = E => paradox(E) ? `${EL[E.e[0]].n} and ${EL[E.e[1]].n.toLowerCase()}, a paradox` : EL[E.e].n, colOf = E => EL[elOf(E)[0]].c;
+const sort = E => E.x ? 'x' : E.pet ? 'p' : E.wt ? 'w' : '', pairIn = (a, b, k) => Object.values(ENCH).find(E => sort(E) === k && E.r && (E.r[0] === a && E.r[1] === b || E.r[0] === b && E.r[1] === a));
 export const pairOf = (a, b) => pairIn(a, b, ''), petPair = (a, b) => pairIn(a, b, 'p'), watchPair = (a, b) => pairIn(a, b, 'w');
 export const STARTERS = Object.keys(ENCH).filter(id => !ENCH[id].r && !sort(ENCH[id]));
 // Have you ever had a watch, and are you wearing one?
 export const isWatch = it => slotOf(it.design) === 'watch', ticking = () => !!S.worn?.watch?.it, watches = () => !!(S.seen.hadw ||= ticking() || S.items.some(isWatch) ? 1 : 0);
 // Is there an animal at all, and is one of them with you?
-export const animals = () => !!S.pets?.length, beside = () => !!(S.worn?.pet?.it || S.worn?.pet2?.it), shown = () => Object.values(ENCH).filter(E => E.pet ? animals() : !E.wt || watches());
+export const animals = () => !!S.pets?.length, beside = () => !!(S.worn?.pet?.it || S.worn?.pet2?.it), shown = () => Object.values(ENCH).filter(E => E.x ? S.up.table > 3 : E.pet ? animals() : !E.wt || watches());
 // Two that belong together. Nobody tells you: it shows the first time that you put both on one piece.
 export const CHORD = {
   roast: ['warm', 'bars', 'Slow roast'], bird: ['morn', 'best', 'Early bird'], growth: ['ore', 'grain', 'Old growth'], giant: ['safe', 'loose', 'Gentle giant'], owl: ['late', 'sight', 'Owl eyes'], good: ['tip', 'wait', 'Good things come'], tail: ['rush', 'haste', 'Tailwind'],
@@ -79,17 +79,17 @@ export const CHORD = {
 };
 
 // ---------- what you know ----------
-export const book = () => S.en ||= { k: Object.fromEntries(STARTERS.map(i => [i, 1])), n: {}, ch: {} }, knows = id => !!book().k[id] || !ENCH[id].r && (ENCH[id].pet ? animals() : !!ENCH[id].wt && watches()), known = () => Object.keys(ENCH).filter(knows), forIt = it => known().filter(id => !!ENCH[id].pet === !!it.pet && (!ENCH[id].wt || isWatch(it)));
-export const LEVELS = [null, { n: 'one circle', slots: 1, deep: 2 }, { n: 'two circles', slots: 2, deep: 3, cost: 70000, rank: 3, d: 'A second ring of brass, let into the slate. A piece can take two enchantments, and the very deep ones open up.' }, { n: 'three circles', slots: 3, deep: 3, cost: 260000, rank: 4, d: 'The third ring. Three enchantments on one piece, if it can bear them.' }];
+export const book = () => S.en ||= { k: Object.fromEntries(STARTERS.map(i => [i, 1])), n: {}, ch: {} }, knows = id => !!book().k[id] || !ENCH[id].r && !ENCH[id].x && (ENCH[id].pet ? animals() : !!ENCH[id].wt && watches()), known = () => Object.keys(ENCH).filter(knows), forIt = it => known().filter(id => !!ENCH[id].pet === !!it.pet && (!ENCH[id].wt || isWatch(it)));
+export const LEVELS = [null, { n: 'one circle', slots: 1, deep: 2 }, { n: 'two circles', slots: 2, deep: 3, cost: 70000, rank: 3, d: 'A second ring of brass, let into the slate. A piece can take two enchantments, and the very deep ones open up.' }, { n: 'three circles', slots: 3, deep: 3, cost: 260000, rank: 4, d: 'The third ring. Three enchantments on one piece, if it can bear them.' }, { n: 'four circles', slots: 3, deep: 4, cost: 3000000, rank: 4, mage: 1, d: 'A ring of silver inside the brass ones, as wide as your hand. For enchantments that are awake and do something by themselves. A piece can carry one of them, beside the others.' }];
 export const tableLv = () => S.own.table ? S.up.table || 1 : 0, slotsOf = () => (LEVELS[tableLv()]?.slots || 0) + (tableLv() ? sk('fourth') : 0);
 export const MAST = [3, 7, 14], mastery = id => MAST.filter((n, i) => (book().n[id] || 0) >= (sk('practice') ? [2, 4, 8][i] : n)).length; // how often you have done it: a little stronger each time
-export const dustOf = E => { const n = Math.round([0, 12, 25, 45][E.t] * (1 - .12 * sk('pinch'))); return paradox(E) ? elOf(E).map(e => [e, Math.round(n * .6)]) : [[E.e, n]]; }, tryCost = E => [0, 10, 20, 35][E.t];
+export const dustOf = E => { const n = Math.round([0, 12, 25, 45, 70][E.t] * (1 - .12 * sk('pinch'))); return paradox(E) ? elOf(E).map(e => [e, Math.round(n * .6)]) : [[E.e, n]]; }, tryCost = E => [0, 10, 20, 35, 35][E.t], WAKE = 40; // mana from the well, for one of the fourth circle
 export const dustsIn = e => Object.keys(S.dust).filter(g => GEMW[g]?.[1] === e && S.dust[g] >= 1).sort((a, b) => GEMS[a].price - GEMS[b].price), dustSum = e => Math.floor(dustsIn(e).reduce((a, g) => a + S.dust[g], 0));
 // Takes dust of one element, the cheapest first. Says which stone most of it came from, for its colour.
 export function takeDust(e, n) { let top = null, m = 0; for (const g of dustsIn(e)) { const q = Math.min(n, S.dust[g]); if (q <= 0) break; S.dust[g] = Math.round((S.dust[g] - q) * 10) / 10; if (!(S.dust[g] > 0)) delete S.dust[g]; if (q > m) { m = q; top = g; } n -= q; if (n <= .01) break; } changed('stock'); return top; }
 
 // What is burned for it: sprigs of the elements that it was found with, and they have to be strong enough. More than one kind will do, as long as the element is right
-export const herbNeed = E => { const [a, b] = E.r || [elOf(E)[0], null], n = Math.max(1, [0, 3, 2, 3][E.t] - sk('both10')); return b && b !== a ? [[a, n], [b, n]] : [[a, E.t > 1 ? n * 2 - 1 : n]]; };
+export const herbNeed = E => { if (E.x) return [[E.e, Math.max(1, 3 - sk('both10'))]]; const [a, b] = E.r || [elOf(E)[0], null], n = Math.max(1, [0, 3, 2, 3][E.t] - sk('both10')); return b && b !== a ? [[a, n], [b, n]] : [[a, E.t > 1 ? n * 2 - 1 : n]]; };
 export const herbCount = (e, t) => herbsFor(e, t).reduce((a, h) => a + have(h), 0);
 export function burn(E) { let q = 0, n = 0; const L = []; for (const [e, k] of herbNeed(E)) { let m = k; for (const h of herbsFor(e, E.t)) { const u = Math.min(m, have(h)); if (u > 0) { q += takeHerb(h, u) * u; n += u; m -= u; L.push([h, u]); } if (m <= 0) break; } } if (n && Math.random() < .2 * sk('sprig')) { L.forEach(([h, u]) => addHerb(h, u, q / n)); return { q: q / n, L, back: 1 }; } return { q: n ? q / n : .6, L }; }
 // Two kinds of plant on the coals, to see what they make together. Returns { id } for something new or known, { weak: 1 } when there is something, but the plants are too common for it, or {} for nothing at all
@@ -106,11 +106,11 @@ export const fitMetal = (E, it) => { const [m] = mixOf(it).sort((a, b) => b[1] -
 export const fitStones = (E, it) => { const L = it.gems || []; return L.length ? .15 * L.filter(g => elOf(E).includes(GEMW[g.gem]?.[1])).length / L.length : 0; };
 const CAPM = { cu: 42, ag: 55, au: 60, pt: 75, ms: 90, eg: 98, dk: 122, sn: 46, fe: 66, co: 82, mg: 88, bs: 104, ri: 112, he: 130 };
 export const capacity = it => { const D = DESIGNS[it.design], s = SLOT[slotOf(it.design)]; return mixOf(it).reduce((a, [m, f]) => a + CAPM[m] * f, 0) * (.68 + .5 * clamp(it.q)) * clamp(Math.pow(D.mass / (s?.m || 20), .22), .8, 1.25) * (1 + .06 * sk('bear')) * (sk('both11') && it.gems?.length && it.gems.every(g => g.dug) ? 1.12 : 1); };
-const BURD = [0, 22, 32, 45];
+const BURD = [0, 22, 32, 45, 30];
 // Everything about the enchantments on one piece. L: [{ id, q }], by default the ones it has.
 export function weave(it, L = it.en || []) {
   const E = L.map(q => ENCH[q.id]), n = E.length, ch = Object.keys(CHORD).filter(c => CHORD[c].slice(0, 2).every(i => L.some(q => q.id === i))), three = n > 2 && !E.some(paradox) && [[0, 1], [0, 2], [1, 2]].every(([a, b]) => dist(E[a].e, E[b].e) === 2);
-  const g = i => L[i].r, pure = sk('pure') && n > 1 && !E.some(paradox) && E.every(e => e.e === E[0].e); const P = E.map((e, i) => { let fx = fitMetal(e, it) + fitStones(e, it), k = 1 + (g(i) === 'horn' && fx > 0 ? 2 : 1) * fx + .03 * mastery(e.id) + .04 * sk('voice') + (three ? .1 : 0) + (pure ? .12 : 0) + (paradox(e) ? .15 * sk('wild') : 0); E.forEach((o, j) => { if (j !== i) { const v = rel(e, o, it); k += v < 0 && (g(i) === 'ghost' || g(j) === 'ghost') ? 0 : v < 0 && (g(i) === 'pearl' || g(j) === 'pearl') ? v / 2 : v; } }); for (const c of ch) if (CHORD[c].includes(e.id)) k += .25 + .05 * sk('pitch'); return (.45 + .6 * clamp(L[i].q ?? .7)) * Math.max(.3, k) * (it.over ? 1.2 : 1) * (g(i) === 'amber' ? 1.125 : g(i) === 'star' ? 1.25 : g(i) === 'mistle' ? 1.33 : g(i) === 'resin' ? 1.07 : 1); });
+  const g = i => L[i].r, pure = sk('pure') && n > 1 && !E.some(paradox) && E.every(e => e.e === E[0].e); const P = E.map((e, i) => { let fx = fitMetal(e, it) + fitStones(e, it), k = 1 + (g(i) === 'horn' && fx > 0 ? 2 : 1) * fx + .03 * mastery(e.id) + .04 * sk('voice') + (e.x ? .12 * (S.mg?.q?.[e.id] ?? .7) : 0) + (three ? .1 : 0) + (pure ? .12 : 0) + (paradox(e) ? .15 * sk('wild') : 0); E.forEach((o, j) => { if (j !== i) { const v = rel(e, o, it); k += v < 0 && (g(i) === 'ghost' || g(j) === 'ghost') ? 0 : v < 0 && (g(i) === 'pearl' || g(j) === 'pearl') ? v / 2 : v; } }); for (const c of ch) if (CHORD[c].includes(e.id)) k += .25 + .05 * sk('pitch'); return (.45 + .6 * clamp(L[i].q ?? .7)) * Math.max(.3, k) * (it.over ? 1.2 : 1) * (g(i) === 'amber' ? 1.125 : g(i) === 'star' ? 1.25 : g(i) === 'mistle' ? 1.33 : g(i) === 'resin' ? 1.07 : 1); });
   let st = 0; E.forEach((e, i) => { let k = 1; E.forEach((o, j) => { if (j === i) return; if (paradox(e) || paradox(o)) return; const d = dist(e.e, o.e); k += d === 3 ? .4 * (1 - .5 * nights(it)) * (1 - .25 * sk('truce')) * (g(i) === 'ghost' || g(j) === 'ghost' ? 0 : g(i) === 'pearl' || g(j) === 'pearl' ? .5 : 1) : d === 1 ? -.1 : d === 0 ? -.05 : 0; }); st += BURD[e.t] * (paradox(e) ? 1 - .15 * sk('wild') : 1) * k * (g(i) === 'glowcap' ? .8 : g(i) === 'myrtle' ? .67 : g(i) === 'star' ? 1.3 : 1); }); st *= (three ? .75 : 1) * (1 - .1 * ch.length); const C = capacity(it), load = st / C;
   return { E, P, ch, three, st, C, load, risk: riskAt(load), most: load > 1.45 };
 }
@@ -127,13 +127,13 @@ export function preview(it, id, q = .8, r) {
   const a = {}, b = {}, sum = (t, L) => { for (const p of L) t[p.b] = (t[p.b] || 0) + p.v; }, two = { ...it, en: [...(it.en || []), { id, q, r }] }; sum(a, doing(it)); sum(b, doing(two)); return Object.keys(b).map(k => [k, a[k] ? soft(k, a[k]) : 0, soft(k, b[k])]).filter(x => Math.abs(x[2] - x[1]) > .04).sort((x, y) => (y[2] - y[1]) / STAT[y[0]].cap - (x[2] - x[1]) / STAT[x[0]].cap);
 }
 // A piece with enchantments is worth more, too, but never more than a quarter.
-export const enWorth = it => it.en?.length ? 1 + Math.min(.25, it.en.reduce((a, e) => a + .05 * [0, 1, 1.3, 1.7][ENCH[e.id]?.t || 1] * (.4 + .6 * (e.q ?? .7)), 0) * (1 + .2 * sk('hum')) + .03 * weave(it).ch.length) : 1;
-export const canTake = it => !!slotOf(it.design), roomFor = it => slotsOf() - (it.en?.length || 0);
+export const enWorth = it => it.en?.length ? 1 + Math.min(.25, it.en.reduce((a, e) => a + .05 * [0, 1, 1.3, 1.7, 2.2][ENCH[e.id]?.t || 1] * (.4 + .6 * (e.q ?? .7)), 0) * (1 + .2 * sk('hum')) + .03 * weave(it).ch.length) : 1;
+export const canTake = it => !!slotOf(it.design), plain = it => (it.en || []).filter(e => !ENCH[e.id]?.x).length, awake = it => it.en?.find(e => ENCH[e.id]?.x), roomFor = it => slotsOf() - plain(it);
 // Why this one cannot go on this piece, in words, or ''.
 export function lockOf(it, id) {
-  const E = ENCH[id]; if (it.en?.some(e => e.id === id)) return it.pet ? 'It has this one already' : 'It is on the piece already'; if (E.only && !E.only.includes(it.design)) return 'This one is only for animals that look for things: the cat, the beetle, the owl and the hound'; if (roomFor(it) < 1) return slotsOf() > 2 ? 'There is no room for another' : 'Your table has no room for another'; if (E.t > LEVELS[tableLv()].deep) return 'Your table has too few circles for this one';
-  const nh = herbNeed(E).filter(([e, n]) => herbCount(e, E.t) < n); if (nh.length) return `Needs ${nh.map(([e, n]) => `${n} sprigs of ${E.t > 1 ? E.t > 2 ? 'a rare ' : 'an uncommon ' : 'a '}${EL[e].n.toLowerCase()} plant. You have ${herbCount(e, E.t)}`).join(', and ')}`;
-  const no = dustOf(E).filter(([e, n]) => dustSum(e) < n); if (no.length) return `Needs ${no.map(([e, n]) => `${n} carats of ${EL[e].n.toLowerCase()} dust. You have ${dustSum(e)}`).join(', and ')}`; return '';
+  const E = ENCH[id]; if (it.en?.some(e => e.id === id)) return it.pet ? 'It has this one already' : 'It is on the piece already'; if (E.only && !E.only.includes(it.design)) return 'This one is only for animals that look for things: the cat, the beetle, the owl and the hound'; if (E.x && awake(it)) return `A piece can only carry one of these, and it has ${ENCH[awake(it).id].n.toLowerCase()} already`; if (!E.x && roomFor(it) < 1) return slotsOf() > 2 ? 'There is no room for another' : 'Your table has no room for another'; if (E.t > LEVELS[tableLv()].deep) return 'Your table has too few circles for this one';
+  const nh = herbNeed(E).filter(([e, n]) => herbCount(e, E.t) < n); if (nh.length) return `Needs ${nh.map(([e, n]) => `${n} sprigs of ${E.t > 1 ? E.x ? 'a moonlit ' : E.t > 2 ? 'a rare ' : 'an uncommon ' : 'a '}${EL[e].n.toLowerCase()} plant. You have ${herbCount(e, E.t)}`).join(', and ')}`;
+  const no = dustOf(E).filter(([e, n]) => dustSum(e) < n); if (no.length) return `Needs ${no.map(([e, n]) => `${n} carats of ${EL[e].n.toLowerCase()} dust. You have ${dustSum(e)}`).join(', and ')}`; if (E.x && (S.mg?.well || 0) < WAKE) return `Needs ${WAKE} mana from the well. There are ${Math.floor(S.mg?.well || 0)}`; return '';
 }
 export const qName = q => q >= .93 ? 'Flawless' : q >= .82 ? 'Clear' : q >= .66 ? 'Steady' : q >= .45 ? 'Faint' : 'Crooked';
 export const enName = it => it.en?.length ? it.en.map(e => ENCH[e.id].n).join(', ') : '';
@@ -152,5 +152,5 @@ const MARK = {
   ember: [[[0, -.95], [-.5, -.5], [-.42, .05], [-.1, .3], [-.2, .62], [.06, .98], [.2, .5], [.5, .1], [.46, -.5], [0, -.95]]], dawn: [[[-.85, -.35], [-.6, .25], [0, .5], [.6, .25], [.85, -.35]], [[-.95, -.55], [0, -.6], [.95, -.55]]], root: [[[0, .95], [.04, .3], [-.02, -.1], [-.3, -.5], [-.72, -.85]], [[0, 0], [.3, -.45], [.72, -.85]]],
   tide: [[[-.95, .28], [-.6, .58], [-.25, .28], [.12, .02], [.5, .28], [.95, .5]], [[-.95, -.4], [-.6, -.1], [-.25, -.4], [.12, -.66], [.5, -.4], [.95, -.18]]], moon: [[[.35, .9], [-.35, .72], [-.72, 0], [-.35, -.72], [.35, -.9], [-.05, -.42], [-.18, 0], [-.05, .42], [.35, .9]]], storm: [[[.3, .95], [-.42, .1], [.1, .06], [-.3, -.95]], [[.55, .42], [.86, .02], [.52, -.4]]],
 };
-export function signOf(id) { const E = ENCH[id], [a, b] = E.r || [E.e, null], out = []; const lay = (m, k, y, f) => m.forEach(s => out.push(s.map(([u, v]) => [u * k * f, v * k * f + y]))); if (!b) lay(MARK[a], .92, 0, 1); else { lay(MARK[a], .56, .43, 1); lay(MARK[b], .56, -.46, a === b ? -1 : 1); } return out; }
+export function signOf(id) { const E = ENCH[id]; if (E.x) return [QU4[id].sign]; const [a, b] = E.r || [E.e, null], out = []; const lay = (m, k, y, f) => m.forEach(s => out.push(s.map(([u, v]) => [u * k * f, v * k * f + y]))); if (!b) lay(MARK[a], .92, 0, 1); else { lay(MARK[a], .56, .43, 1); lay(MARK[b], .56, -.46, a === b ? -1 : 1); } return out; }
 void METALS; void say;

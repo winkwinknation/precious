@@ -1,13 +1,13 @@
 // You, when something is trying to pinch you: how much you can take, stepping aside, salves, and going down.
 import { V3, clamp, damp, input } from './core.js';
 import { hud, toast, el } from './ui.js';
-import { sfx } from './audio.js';
+import { sfx } from './audio.js'; import * as Xe from './xench.js';
 
 export const LIFE = 100, SALVE = 45;
 let veil = null; const red = k => { if (!veil) { veil = el('div', 'hurt'); document.getElementById('ui')?.before(veil); } veil.style.opacity = k < .01 ? 0 : k.toFixed(2); };
 // m: the mine. o: what the game says about you, see armed() in nether.js
 export class Fighter {
-  constructor(m, o) { this.m = m; this.o = o; this.max = Math.round(LIFE * (1 + m.K('w:life')) * (1 + .06 * m.K('hardy'))); this.hp = this.max; this.last = -99; this.safe = -9; this.next = 0; this.pain = 0; this.dash = null; this.near = 0; }
+  constructor(m, o) { this.m = m; this.o = o; this.max = Math.round(LIFE * (1 + m.K('w:life')) * (1 + .06 * m.K('hardy'))); this.hp = this.max; this.last = -99; this.safe = -9; this.next = 0; this.pain = 0; this.dash = null; this.near = 0; this.twoT = -9; this.twN = 0; }
   // What you made for this (wear.js, fighting()), or nothing
   get arm() { return this.o.arms || null; }
   get W() { return this.o.arms?.w ? this.o.arms.W : null; }
@@ -15,6 +15,7 @@ export class Fighter {
   power(ch) { return (!ch && this.W ? this.o.arms.blow : this.o.power || 10) * (1 + this.m.K('w:edge')) * (1 + .05 * this.m.K('strike')) * (this.o.tooth ? 1.125 : 1) * (ch ? .35 : 1) * (!ch && this.hp >= this.max - 1 && this.o.heir?.('blade') ? 4 / 3 : 1); }
   hurt(d, from, big = 1) {
     const m = this.m, t = m.t, H = k => this.o.heir?.(k), U = this.o.once || this; if (this.out) return false; { const l = m.beasts?.lure; if (from && l && l.t > t && l.n > 0) { const b = m.beasts.L.find(q => q.p === from); if (b && b.k !== 'king' && !b.boss && Math.hypot(from.x - l.p.x, from.z - l.p.z) < Math.hypot(from.x - m.w.pos.x, from.z - m.w.pos.z) + .3) { l.n--; l.jolt = 1; return false; } } } if (from) d *= this.o.soft ?? 1; if (t < this.safe) { this.o.onDodge?.(); return false; } if (m.K('ghost') && Math.random() < .125) { sfx('swish'); toast('The blow misses you.', 'good', 1800); return false; }
+    if (from && d > this.max * .09 && Xe.use('xward')) { const p = m.w.pos, x = from.x - p.x, z = from.z - p.z, l = Math.hypot(x, z) || 1; this.safe = t + .6; m.kick = .4; sfx('thud'); sfx('rubble', .4); for (let i = 0; i < 26; i++) m.sparks?.add?.(p.x + x / l * .7, p.y + .5 + Math.random() * 1.1, p.z + z / l * .7, (Math.random() - .5) * 2, Math.random() * 1.6, (Math.random() - .5) * 2, { life: .7, size: .02, c: [.7, 1.5, .5], grav: 6 }); toast('There’s a thud, as if somebody had hit a wall. It doesn’t hurt at all.', 'good', 3000); return false; }
     if (from && this.skin > 0 && this.skinT > t) { this.skin--; d *= .15; big *= .25; this.onSkin?.(this.skin); }
     const A = this.arm; if (this.block && from) { const p = m.w.pos, dx = from.x - p.x, dz = from.z - p.z, l = Math.hypot(dx, dz) || 1, front = (-Math.sin(m.w.yaw) * dx - Math.cos(m.w.yaw) * dz) / l > .25, held = t - this.blockT; if (front) {
       if (held < .32 * (1 + m.K('w:nerve'))) { const b = m.beasts?.L.find(q => q.p === from); this.safe = t + .4; this.bump = 1; m.kick = .5; sfx('shell'); sfx('ring2'); m.sparks.add?.(p.x + dx / l * .7, p.y + 1.25, p.z + dz / l * .7, 0, 1, 0, { life: .3, size: .03, c: [7, 5, 2.6] }); if (b && b.st !== 'dead') m.beasts.daze(b, 1); if (H('pave')) this.heal(8); if (!this.told) { this.told = 1; toast('You caught it on the shield at just the right moment. Now it\u2019s dazed.', 'good', 4000); } return false; }
@@ -30,7 +31,7 @@ export class Fighter {
   // Called before you walk. Near a beast, the jump key takes you a quick step aside instead.
   before(dt) {
     const m = this.m, w = m.w, t = m.t, wt = this.arm?.wt || 0; if (input.hit.KeyQ) this.salve(); { const up = !!(this.arm?.block && input.k.KeyC && !w.frozen && !this.dash); if (up && !this.block) { this.blockT = t; sfx('swish'); } this.block = up; m.held = up ? .5 : 1; }
-    if (this.near && input.hit.Space && !w.frozen) { input.hit.Space = false; if (t >= this.next && w.ground) { const k = input.k; let f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0) + (input.ay || 0), s = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0) + (input.ax || 0); if (Math.hypot(f, s) < .2) { f = -1; s = 0; } const l = Math.hypot(f, s), a = Math.sin(w.yaw), c = Math.cos(w.yaw), v = (this.o.skates ? 9.4 : 7.6) * (1 + .05 * m.K('nimble')) * (1 - Math.min(.25, .02 * wt)); /* everything that you are wearing comes along */ this.dash = { x: (-a * f + c * s) / l * v, z: (-c * f - a * s) / l * v, t: .2 }; this.safe = Math.max(this.safe, t + .32); if (this.o.heir?.('deepb') && !(t - this.twoT < 1.1)) { this.twoT = t; this.next = t + .22; } else { this.twoT = -9; this.next = t + (this.o.skates ? .7 : .95) * (1 - .08 * m.K('nimble')) * (1 - m.K('w:step')) * (1 + .045 * wt); } sfx('swish'); } }
+    if (this.near && input.hit.Space && !w.frozen) { input.hit.Space = false; if (t >= this.next && w.ground) { const k = input.k; let f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0) + (input.ay || 0), s = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0) + (input.ax || 0); if (Math.hypot(f, s) < .2) { f = -1; s = 0; } const l = Math.hypot(f, s), a = Math.sin(w.yaw), c = Math.cos(w.yaw), v = (this.o.skates ? 9.4 : 7.6) * (1 + .05 * m.K('nimble')) * (1 - Math.min(.25, .02 * wt)), n2 = (this.o.heir?.('deepb') ? 1 : 0) + (Xe.xp('xstep') ? 1 : 0); if (t - this.twoT > 1.1) this.twN = 0; const far = this.twN ? 1 + .15 * Xe.xp('xstep') : 1; /* everything that you are wearing comes along */ this.dash = { x: (-a * f + c * s) / l * v * far, z: (-c * f - a * s) / l * v * far, t: .2 }; this.safe = Math.max(this.safe, t + .32); if (n2 > (this.twN || 0)) { this.twN = (this.twN || 0) + 1; this.twoT = t; this.next = t + .22; } else { this.twN = 0; this.twoT = -9; this.next = t + (this.o.skates ? .7 : .95) * (1 - .08 * m.K('nimble')) * (1 - m.K('w:step')) * (1 + .045 * wt); } sfx('swish'); } }
     if (this.dash) { w.vel.x = this.dash.x; w.vel.z = this.dash.z; if ((this.dash.t -= dt) <= 0) this.dash = null; }
   }
   update(dt) {
