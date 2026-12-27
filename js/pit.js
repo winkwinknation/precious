@@ -3,7 +3,7 @@ import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, noise3 } from './core.js'
 import { mat, light } from './tex.js';
 import { Builder, MATS, defMat } from './world.js';
 import { grid, rbox, put, propMesh, canvas, tex, soft, candle, book, mug, pillow } from './props.js';
-import * as Room from './room.js'; import { add as hold, grip, firm } from './hold.js';
+import * as Room from './room.js'; import { add as hold, grip, firm } from './hold.js'; import { keep as keepDoor } from './halldoor.js';
 
 const { W2, strap, rod, inside } = Room, UP = V3(0, 1, 0);
 export function pitMats() {
@@ -106,7 +106,7 @@ function landing(m, S, p0, p1, a, y) {
   const L = new THREE.Vector3(-.62, 1.92, .12); L.applyAxisAngle(V3(0, 1, 0), a).add(V3(p0.x, y, p0.z)); m.lampP.push(L); lamp(S, L, .22);
 }
 export function entrance(m, S) {
-  { const q = m.path[0].clone(); q.y = m.floorY(q.x, q.y, q.z); firm(m, q.clone().add(V3(0, .2, 0)), q.clone().add(V3(0, 2.3, 0)), 1.9); for (const c of m.cages) firm(m, c.p.clone().add(V3(0, -.7, 0)), null, 1.35); } // what the way out stands on, and the cages
+  { const q = m.path[0].clone(); q.y = m.floorY(q.x, q.y, q.z); firm(m, q.clone().add(V3(0, .2, 0)), q.clone().add(V3(0, 2.3, 0)), 1.9); for (const c of m.cages) firm(m, c.p.clone().add(V3(0, -.7, 0)), null, 1.35); keepDoor(m); } // what the way out stands on, and the cages
   const p0 = m.path[0], p1 = m.path[1], a = Math.atan2(p1.x - p0.x, p1.z - p0.z), y = m.floorY(p0.x, p0.y, p0.z), h = m.o.hour ?? 12, day = smooth(5, 8, h) * (1 - smooth(18, 20.5, h)), low = Math.max(smooth(4.6, 6, h) * (1 - smooth(6.6, 8, h)), smooth(17, 18.6, h) * (1 - smooth(19.4, 20.6, h))), col = new THREE.Color(.045, .07, .15).lerp(new THREE.Color(1.75, 1.85, 1.95), day).add(new THREE.Color(1.1, .35, 0).multiplyScalar(low)); m.exit = V3(p0.x, y + 1, p0.z); m.dayK = day; if (m.L.under) return landing(m, S, p0, p1, a, y);
   const e = new THREE.Group(); e.position.set(p0.x, y, p0.z); e.rotation.y = a; const pic = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 3.4), new THREE.MeshBasicMaterial({ map: outdoors(), color: col, fog: false })); pic.position.set(0, 1.5, -1.52); e.add(pic);
   const shaft = (() => { const [c, x] = canvas(64, 256), g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(.5, 'rgba(255,255,255,.2)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 256); const f = x.createLinearGradient(0, 0, 64, 0); f.addColorStop(0, 'rgba(0,0,0,1)'); f.addColorStop(.4, 'rgba(0,0,0,0)'); f.addColorStop(.6, 'rgba(0,0,0,0)'); f.addColorStop(1, 'rgba(0,0,0,1)'); x.globalCompositeOperation = 'destination-out'; x.fillStyle = f; x.fillRect(0, 0, 64, 256); return tex(c); })();

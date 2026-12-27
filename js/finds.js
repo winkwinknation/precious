@@ -6,7 +6,7 @@ import { GEMS, roughMesh } from './gems.js';
 import { M, add, cyl, box } from './craft_smelt.js';
 import { toast } from './ui.js';
 import { sfx } from './audio.js';
-import { LOOK, lamp, loosen } from './pit.js';
+import { LOOK, lamp, loosen } from './pit.js'; import * as HallDoor from './halldoor.js';
 
 const std = (c, r = .6, m = 0, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...o }), glow = (r, g, b) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b) });
 const wd = c => mat('wood', { vc: false, rep: [1.1, .7], color: c }), O = () => new THREE.Object3D(), tmp = new THREE.Vector3();
@@ -14,14 +14,14 @@ const wd = c => mat('wood', { vc: false, rep: [1.1, .7], color: c }), O = () => 
 export const KIND = {
   box: { rad: .62, solid: .5, say: 'Open the strongbox', name: 'A strongbox', tall: .3, r: .42 }, iron: { rad: .7, solid: .55, say: 'Open the chest', name: 'An iron-bound chest', tall: .35, r: .46 }, cache: { rad: .7, solid: .55, say: 'Open the chest', name: 'A chest, just where the diary said', tall: .35, r: .46 }, coffer: { rad: .7, solid: .55, say: 'Open the coffer', name: 'A small black coffer', tall: .35, r: .46 },
   vault: { rad: .7, solid: .55, say: 'Open the great chest', name: 'The sealed vault', tall: .35, r: .46 }, camp: { rad: 1.05, solid: 0, say: 'Look through what they left behind', name: 'An old camp', tall: .2, r: .4 }, cart: { rad: .85, solid: .7, say: 'Take the ore', name: 'A forgotten cart', tall: .5, r: .55 }, keg: { rad: .5, solid: .32, say: 'Light the fuse, and stand well back', name: 'A powder keg', tall: .3, r: .32 }, crate: { rad: .5, solid: .38, say: 'Break it open', name: 'Old stores', tall: .3, r: .4, hit: 1 },
-  geode: { rad: .55, solid: .4, name: 'A geode', tall: .3, r: .42, hit: 4 }, shrine: { rad: .6, solid: .5, say: 'Light a candle', name: 'The Lady of the Lamps', tall: .5, r: .45 }, caps: { rad: .42, solid: 0, say: 'Pick the glowcap', name: 'Glowcap', tall: .16, r: .3, small: 1 }, pearls: { rad: .5, solid: 0, say: 'Reach into the shell', name: 'A cave pearl', tall: .18, r: .36, small: 1 }, quick: { rad: .5, solid: 0, say: 'Fill a bottle', name: 'Quicksilver', tall: .08, r: .36, small: 1 }, boards: { rad: .4, solid: .3, say: 'Pull the boards down', name: 'A walled-up way', tall: .9, r: .7, hit: 1 },
+  hall: { rad: 1.5, solid: .5, say: 'Look at the door', name: 'A door without a handle', tall: 1.2, r: 0, small: 1 }, geode: { rad: .55, solid: .4, name: 'A geode', tall: .3, r: .42, hit: 4 }, shrine: { rad: .6, solid: .5, say: 'Light a candle', name: 'The Lady of the Lamps', tall: .5, r: .45 }, caps: { rad: .42, solid: 0, say: 'Pick the glowcap', name: 'Glowcap', tall: .16, r: .3, small: 1 }, pearls: { rad: .5, solid: 0, say: 'Reach into the shell', name: 'A cave pearl', tall: .18, r: .36, small: 1 }, quick: { rad: .5, solid: 0, say: 'Fill a bottle', name: 'Quicksilver', tall: .08, r: .36, small: 1 }, boards: { rad: .4, solid: .3, say: 'Pull the boards down', name: 'A walled-up way', tall: .9, r: .7, hit: 1 },
 };
 const SECRET = ['box', 'iron', 'cache', 'coffer', 'vault', 'geode'];
 
 export class Finds {
   constructor(m, bare) {
     this.m = m; this.L = []; this.rich = []; this.seals = []; this.moss = []; if (bare) return; const r = m.r, o = m.o, st = o.loot || {}, n = (a, b) => a + Math.floor(r() * (b - a + 1)), mix = L => L.map(x => [r(), x]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
-    m.cages = this.cages(); this.ends = mix(m.ends.slice()); const last = m.nF - 1;
+    m.cages = this.cages(); if (o.hallAt) HallDoor.spot(this); this.ends = mix(m.ends.slice()); const last = m.nF - 1;
     // walled-up rooms, beyond the ends of side ways
     const K = m.K, vault = K('vault') ? 1 : 0, want = Math.min(3, Math.max(st.cache ? 2 : r() < .7 + .13 * K('hollow') ? r() < .25 + .2 * K('hollow') ? 2 : 1 : 0, vault + (st.cache ? 1 : 0)) + (S.tw?.inn?.rum?.d === S.day && S.tw.inn.rum.l === m.o.level ? 1 : 0)); for (const e of this.ends.slice()) { if (this.seals.length >= want) break; if (e.f < 1 || e.s.r > 1.9) continue; if (this.seal(e, this.seals.length === 0 || r() < .6)) this.ends.splice(this.ends.indexOf(e), 1); }
     const rooms = this.seals.map(q => q.c); let main = st.cache ? 'cache' : null; const rare = st.relic || st.fine ? 'coffer' : null;
@@ -98,6 +98,7 @@ export class Finds {
     blob(0, 0, .26, .035); for (let i = 0; i < 9; i++) { const a = i * 2.4, q = .33 + r() * .16; blob(Math.cos(a) * q, Math.sin(a) * q, .014 + r() * .035, .014 + r() * .012); }
   }
   cage(g) { LOOK.cage(g); }
+  hall(g, f) { HallDoor.look(this.m, g, f); } // the way into an old hall
 
   // ---------- what they do ----------
   hitBy(p, d, max) { let b = null; for (const f of this.L) { if (f.gone || (f.done && f.k !== 'x')) continue; const K = KIND[f.k]; if (f.o.position.distanceToSquared(p) > (max + 1) ** 2) continue; const v = tmp.set(f.o.position.x, f.o.position.y + K.tall, f.o.position.z).sub(p), t = v.dot(d); if (t > 0 && t < max && v.addScaledVector(d, -t).length() < K.r && (!b || t < b.t)) b = { f, t: Math.max(.1, t - K.r * .7) }; } return b; }
@@ -109,7 +110,7 @@ export class Finds {
   mossBy(p, d, max) { let b = null; this.moss.forEach((q, i) => { if (q.gone) return; const dx = q[0] - p.x, dy = q[1] + .06 * q[3] - p.y, dz = q[2] - p.z; if (dx * dx + dz * dz > max * max) return; const t = dx * d.x + dy * d.y + dz * d.z, R = .05 + .06 * q[3]; if (t < .1 || t > max || (dx - d.x * t) ** 2 + (dy - d.y * t) ** 2 + (dz - d.z * t) ** 2 > R * R) return; if (!b || t < b.t) b = { i, t: Math.max(.1, t - R * .5) }; }); return b; }
   pluck(i) { const m = this.m, a = this.moss[i], c = (this.mossC || [.2, 1, .75]).map(v => v * 2); if (!a || a.gone) return; let n = 0; this.moss.forEach((q, j) => { if (q.gone || (j !== i && ((q[0] - a[0]) ** 2 + (q[2] - a[2]) ** 2 > .16 || Math.abs(q[1] - a[1]) > .5))) return; q.gone = 1; n++; this.mossUp(j); for (let e = 0; e < 7; e++) m.sparks.add(q[0], q[1] + .08 * q[3], q[2], (Math.random() - .5) * .9, Math.random() * .9, (Math.random() - .5) * .9, { life: .8, size: .014, c, fadeIn: .1 }); }); this.mt = 0; sfx('leaf'); m.o.onMoss?.(n); }
   use(f) {
-    const m = this.m, o = m.o; if (f.moss !== undefined) return this.pluck(f.moss); if (f.done) return; if (f.hp) return this.smash(f);
+    const m = this.m, o = m.o; if (f.moss !== undefined) return this.pluck(f.moss); if (f.k === 'hall') return o.onHall?.(f); if (f.done) return; if (f.hp) return this.smash(f);
     if (KIND[f.k].small) { f.done = 1; if (f.k === 'caps') { f.gone = 1; f.o.visible = false; } else f.heap.visible = false; sfx(f.k === 'caps' ? 'leaf' : f.k === 'quick' ? 'splash' : 'set'); const q = f.o.position, c = f.k === 'caps' ? (this.mossC || [.2, 1, .75]).map(v => v * 2) : [2, 2, 2.4]; for (let i = 0; i < 18; i++) m.sparks.add(q.x, q.y + .2, q.z, (Math.random() - .5) * 1.2, Math.random() * 1.2, (Math.random() - .5) * 1.2, { life: .9, size: .02, c, fadeIn: .1 }); o.onReag?.({ caps: 'glowcap', pearls: 'pearl', quick: 'quick' }[f.k]); return; }
     if (f.k === 'keg') { f.done = 1; f.burn = 3.6; sfx('hiss', 3.6); toast('Three seconds. Run.', 'bad', 3000); return; }
     if (f.k === 'shrine') { if (o.onShrine && !o.onShrine()) return; f.done = 1; f.fl.forEach(a => a.visible = true); m.sense = 1; sfx('good'); toast('The flame leans over, although there\u2019s no wind down here. From now on it shows you the way to the nearest find.', 'good', 8000); return; }
@@ -149,7 +150,7 @@ export class Finds {
     const F = this.flash; if (F) { F[1] -= dt; this.lite.position.copy(F[0]); this.lite.intensity = Math.max(0, F[1]) * 900; this.lite.distance = 18; if (F[1] <= 0) { this.flash = null; this.lite.distance = 5; } } else { const o = this.L.find(f => f.done && f.lid && m.t - f.t0 < 2.2), c = o || this.L.find(f => f.k === 'shrine' && f.done && f.p.distanceTo(p) < 12); if (c) { this.lite.position.set(c.o.position.x, c.o.position.y + (o ? .75 : 1.1), c.o.position.z); this.lite.position.addScaledVector(V3(Math.sin(c.yaw), 0, Math.cos(c.yaw)), .35); this.lite.intensity = o ? 7 * Math.sin(clamp((m.t - o.t0) / 2.2) * PI) : 2.6 + .3 * Math.sin(m.t * 9); } else this.lite.intensity = 0; }
     if ((this.mt = (this.mt || 0) - dt) < 0 && this.moss.length) { this.mt = .3; let b = 1e9, g = null; for (const q of this.moss) { if (q.gone) continue; const d = (q[0] - p.x) ** 2 + (q[2] - p.z) ** 2 + 9 * (q[1] - p.y) ** 2; if (d < b) { b = d; g = q; } } if (g) this.soft.position.set(g[0], g[1] + .35, g[2]); this.soft.intensity = 1.1 * smooth(160, 60, b); }
   }
-  say() { const h = this.hot; return h ? h.cage ? 'Ride the cage' : h.moss !== undefined ? 'Pick the small glowcaps' : KIND[h.k].say : ''; }
+  say() { const h = this.hot; return h ? h.cage ? 'Ride the cage' : h.moss !== undefined ? 'Pick the small glowcaps' : h.k === 'hall' ? this.m.o.hallAt.say : KIND[h.k].say : ''; }
   hint(f) { return f.k === 'geode' ? 'A geode, and hollow by the sound of it. The chisel is gentler. The pick is quicker.' : ''; }
   names(f) { return KIND[f.k].name; }
 }
