@@ -1,5 +1,5 @@
 // Glue: modes, the clock, customers, crafting sessions, the auction, saving and the title screen.
-import { away, arrive } from './loadscreen.js'; import { V3, PI, RNG, clamp, lerp, damp, smooth, view, input, endInput, releaseLock, keepLock, atEdge, full, quality, QUALITY, setQuality, resize, warm, fit, speed, look as LK } from './core.js'; import { touch } from './touch.js';
+import { away, arrive } from './loadscreen.js'; import { V3, PI, RNG, clamp, lerp, damp, smooth, view, input, endInput, releaseLock, keepLock, atEdge, full, quality, QUALITY, setQuality, resize, warm, brew, fit, speed, look as LK } from './core.js'; import { touch } from './touch.js';
 import * as Kit from './kit.js'; import * as Camp from './camp.js'; import * as Still from './still.js'; import * as Beside from './beside.js'; import './waysin.js'; import { fire, fmax, opened } from './state.js'; import { alsoIn, metalsOf, znBag, znHome, znRoom, zincAt, S, start, save as store, load, erase, changed, onChange, earn, cap, used, held, room, upv, bagUsed, unload, itemValue, priceParts, itemName, buyerFor, lure, commission, fits, GEMS, METALS, MK, DESIGNS, alloy, upk, lvOf, shutAt, houseCut, CUTS, tre, reach, fitOf, asked, DEEPV, feeK, feeText, autoCrush, crush, dustFor, dig, asks, GOOD, extra, hardOf, TRIM, PLACES2, forArms, permitCost } from './state.js';
 import * as Guild from './guild.js';
 import * as Ship from './ship.js';
@@ -21,7 +21,7 @@ import { Auction, makeLots, lotName } from './auction.js';
 import { Person, CAST, CROWD, GUESTS, lookOf, prepare, ready, short } from './people.js';
 import { meleeSlots, mainSlots } from './designs.js';
 import { judge, bestWorst, PRAISE } from './judge.js';
-import { gemEnv, clarityGrade, damageText, gemValue, fitCut } from './gems.js';
+import { gemEnv, clarityGrade, damageText, gemValue, fitCut, kinds } from './gems.js';
 import * as Story from './story.js'; import * as Follow from './follow.js';
 import * as P from './panels.js';
 import * as X from './skills.js';
@@ -333,7 +333,7 @@ function hudTick() {
 // ---------- title ----------
 const SLOTS = ['1', '2', '3']; let menuEl = null; export const played = (s = 0) => { const m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? `${h} h ${m % 60} min` : `${m} min`; }; G.played = () => played(S.played);
 G.title = async () => {
-  if (G.busy) return; flush(); G.busy = true; G.next = 0; await fade(true); G.cur?.leave?.(); if (G.cur && G.cur !== G.city && G.cur !== G.shop) G.cur.dispose?.(); if (G.shop) { G.shop.scene.clear(); G.shop = null; } G.gv = null; start(null); S.hour = 18.75; S.civic = { fountain: 1, lamps: 1, infirmary: 1 }; const c = G.city; c.refresh(); c.enter([0, 20, 0]); c.serving = true; hud.show(false); input.wantLock = false; releaseLock(); setArea('title'); G.mode = 'title'; G.tt = 0; G.cur = { scene: c.scene, camera: c.camera, w: null, leave: () => { c.serving = false; menuEl?.remove(); menuEl = null; }, update: titleTick }; view.scene = c.scene; view.camera = c.camera; c.camera.aspect = innerWidth / innerHeight; c.camera.updateProjectionMatrix(); titleMenu(); await fade(false); G.busy = false;
+  if (G.busy) return; flush(); G.busy = true; G.next = 0; await fade(true); G.cur?.leave?.(); if (G.cur && G.cur !== G.city && G.cur !== G.shop) G.cur.dispose?.(); if (G.shop) { G.shop.scene.clear(); G.shop = null; } G.gv = null; start(null); S.hour = 18.75; S.civic = { fountain: 1, lamps: 1, infirmary: 1 }; const c = G.city; c.refresh(); c.enter([0, 20, 0]); c.serving = true; hud.show(false); input.wantLock = false; releaseLock(); setArea('title'); G.mode = 'title'; G.tt = 0; G.cur = { scene: c.scene, camera: c.camera, w: null, leave: () => { c.serving = false; menuEl?.remove(); menuEl = null; }, update: titleTick }; view.scene = c.scene; view.camera = c.camera; c.camera.aspect = innerWidth / innerHeight; c.camera.updateProjectionMatrix(); titleMenu(); await fade(false); G.busy = false; setTimeout(() => { brew(kinds()); }, 900); /* while you read the menu, the stones are made ready to be drawn */
 };
 function titleTick(dt) { const c = G.city, C = c.camera, t = G.tt += dt; c.w.frozen = true; c.update(dt); hud.prompt(''); if (menuEl) menuEl.style.visibility = modal() ? 'hidden' : ''; const a = t * .03; C.position.set(-17 + Math.sin(a) * 7, 17 + Math.sin(a * .7) * 2, 77); C.lookAt(4 + Math.sin(a * .6) * 6, 12, -60); C.updateMatrixWorld(); c.dome.position.copy(C.position); }
 G.menuNews = () => { if (G.mode === 'title' && menuEl) titleMenu(); }; G.playedFor = played;

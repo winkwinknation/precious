@@ -72,7 +72,7 @@ function weapon(k, th) {
   });
 }
 // A whole one. w: sword, mace, spear, or for the big ones: mace, bell, hammer
-const keyMesh = () => { const k = own(new THREE.Group(), b => { b.geo('bronze', new THREE.TorusGeometry(.03, .007, 7, 20), 0, 0, 0, { c: [1.5, 1.3, .9] }); W2(b, 'bronze', .012, .11, .01, 0, -.085, 0, { r: .003, c: [1.5, 1.3, .9] }); for (const y of [-.12, -.095]) W2(b, 'bronze', .035, .012, .008, .018, y, 0, { r: .003, c: [1.5, 1.3, .9] }); }), f = new THREE.Sprite(star().clone()); f.material.depthTest = true; f.material.color.setRGB(5, 3.6, 1.2); f.scale.setScalar(.2); k.add(f); k.f = f; return k; };
+const keyMesh = () => { const k = own(new THREE.Group(), b => { b.geo('bronze', new THREE.TorusGeometry(.03, .007, 7, 20), 0, 0, 0, { c: [1.5, 1.3, .9] }); W2(b, 'bronze', .012, .11, .01, 0, -.085, 0, { r: .003, c: [1.5, 1.3, .9] }); for (const y of [-.12, -.095]) W2(b, 'bronze', .035, .012, .008, .018, y, 0, { r: .003, c: [1.5, 1.3, .9] }); }), f = new THREE.Sprite(star().clone()); f.material.depthTest = true; f.material.color.setRGB(5, 3.6, 1.2); f.scale.setScalar(.2); k.add(f); k.f = f; k.userData.belt = 1; return k; };
 export function husk(th, w, o = {}) {
   if (WHOLE[th]) { const v = WHOLE[th].husk(w, o); if (o.key) v.hang(keyMesh()); return v; }
   const K = parts(th, o.boss), g = new THREE.Group(), J = {}, put = (n, par, x, y, z, proto) => { const j = J[n] = new THREE.Group(); j.position.set(x, y, z); par.add(j); if (proto) { const c = proto.clone(); j.add(c); j.shape = c; } return j; };

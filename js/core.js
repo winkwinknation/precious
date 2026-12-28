@@ -32,9 +32,9 @@ export function fbm3(x, y, z, o = 4) { let s = 0, a = .5; for (let i = 0; i < o;
 export const GLSL_NOISE = /*glsl*/`
 float pHash(vec3 p){p=fract(p*.3183099+vec3(.1,.17,.13));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float pHash2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-float pNoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
- return mix(mix(mix(pHash(i),pHash(i+vec3(1,0,0)),f.x),mix(pHash(i+vec3(0,1,0)),pHash(i+vec3(1,1,0)),f.x),f.y),
- mix(mix(pHash(i+vec3(0,0,1)),pHash(i+vec3(1,0,1)),f.x),mix(pHash(i+vec3(0,1,1)),pHash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float pNoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f); // pHash at the eight corners, four at a time: written out one by one, it takes the driver seconds to build
+ vec4 h=17.*fract(vec4(i.x,i.x+1.,i.y,i.y+1.)*.3183099+vec4(.1,.1,.17,.17));vec2 z=17.*fract(vec2(i.z,i.z+1.)*.3183099+.13);
+ vec4 X=h.xyxy,Y=h.zzww,P=X*Y,S=X+Y,a=mix(fract(P*z.x*(S+z.x)),fract(P*z.y*(S+z.y)),f.z);a.xy=mix(a.xy,a.zw,f.y);return mix(a.x,a.y,f.x);}
 float pFbm(vec3 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*pNoise(p);p=p*2.03+7.1;a*=.5;}return s;}
 vec3 pBlack(float T){ // black-body style glow, T in Celsius
  float t=clamp((T-480.)/900.,0.,1.6);
@@ -223,6 +223,12 @@ export function renderFrame(time) {
 // Everything in a scene is made ready while the screen is dark: the programs for its surfaces, its shapes and its pictures.
 // Otherwise each of them holds the game up for a moment when it first comes into view. all: also what is out of sight now.
 const wait = ms => new Promise(r => setTimeout(r, ms));
+// Builds the programs for some things in the background, one after the other, so that nothing has to wait for them later. L: functions that make a mesh
+export async function brew(L) {
+  if (brew.kept || !renderer.extensions.has('KHR_parallel_shader_compile')) return; const c = new THREE.PerspectiveCamera(), kept = brew.kept = []; const t0 = performance.now();
+  for (const sun of [1, 0]) { const s = new THREE.Scene(); if (sun) { const l = new THREE.DirectionalLight(0xffffff, 1); l.castShadow = true; s.add(l); } for (const f of L) { if (document.hidden) await wait(400); try { const m = f(); s.add(m); kept.push(m); const was = renderer.getRenderTarget(); renderer.setRenderTarget(RT.main || null); const p = renderer.compileAsync(m, c, s); renderer.setRenderTarget(was); await Promise.race([p, wait(9000)]); await wait(30); } catch (e) { console.warn('brew', e); return; } } }
+  brew.ms = Math.round(performance.now() - t0);
+}
 export async function warm(scene, camera, all) {
   if (!RT.main || stale) { stale = false; resize(); } pad(scene);
   try {
@@ -343,6 +349,8 @@ export function endInput() { input.hit = {}; input.dx = input.dy = 0; input.pres
 // A prompt hangs on one point. Up close the thing is wider than that: with your nose against a gate its middle is far off to the side of what you see, or over your head. So when you look straight at none of them, the nearest thing in front of you counts.
 // hot: [{ p, r, label, id, gate }], c: the camera, d: which way it looks. gate: [nx, nz, half], for one as wide as a cart: which way it leads, and half its width
 const DOORS = /^(out$|out:|to:|room:|home$|door$|shop$|auction$|armoury$|lighthouse$|garden$|smithy$|joinery$|manor$|city$|gate$)/;
+// Is there a wall between you and a thing? walls: lines on the plan, [x0, z0, x1, z1]
+export const walled = (L, a, p) => { if (L) for (const [x0, z0, x1, z1] of L) { const o = (ax, az, bx, bz, cx, cz) => (bx - ax) * (cz - az) - (bz - az) * (cx - ax); if (o(a.x, a.z, p.x, p.z, x0, z0) * o(a.x, a.z, p.x, p.z, x1, z1) < 0 && o(x0, z0, x1, z1, a.x, a.z) * o(x0, z0, x1, z1, p.x, p.z) < 0) return true; } return false; };
 export function upClose(hot, c, d) {
   const f = Math.hypot(d.x, d.z), o = c.position; if (f < .05) return null; let best = null, bs = .72; for (const h of hot) { if (h.who?.trip) continue; const p = typeof h.p === 'function' ? h.p() : h.p, x = p.x - o.x, z = p.z - o.z, w = h.who || h.npc ? .3 : DOORS.test(h.id) ? 1 : .55, l = Math.hypot(x, z); if (h.gate) { const [a, b, W] = h.gate, q = x * a + z * b, k = (d.x * a + d.z * b) / f * (q < 0 ? -1 : 1), s = .72 + .28 * k - Math.abs(q) * .05; if (Math.abs(q) < 2.1 && Math.abs(x * b - z * a) < W && k > .4 && Math.abs(p.y - o.y) < 2.2 && s > bs && (typeof h.label === 'function' ? h.label() : h.label)) { bs = s; best = h; } continue; } if (l > w + 1 || l > h.r || Math.abs(p.y - o.y) > 1.7) continue; const t = (x * d.x + z * d.z) / f; if (t < 0 && (l > .4 || w >= 1)) continue; /* not with your back to a door, but well on a spot that you stand on */ const s = (l < .3 ? 1 : Math.cos(Math.max(0, Math.acos(clamp(t / l, -1, 1)) - Math.asin(Math.min(.95, w / l))))) - l * .12; if (s > bs && (typeof h.label === 'function' ? h.label() : h.label)) { bs = s; best = h; } } return best;
 }

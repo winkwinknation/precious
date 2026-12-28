@@ -319,13 +319,14 @@ void main(){mat4 M=modelMatrix;
 #endif
  vP=position;vN=normal;vF=frost;vM=mat3(M);vM[0]=normalize(vM[0]);vM[1]=normalize(vM[1]);vM[2]=normalize(vM[2]);
  vC=(inverse(M)*vec4(cameraPosition,1.)).xyz;vec4 w=M*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
-const FS = GLSL_NOISE + /*glsl*/`
-uniform vec4 uPl[${MAXP}];uniform int uN;uniform samplerCube uEnv;uniform vec3 uTint;uniform float uIor,uDisp,uEnvI,uClar,uWet,uGlow,uSeed;uniform vec3 uT2,uT3;uniform float uTime,uCr;
+// (The bounds that look at uN are never reached. They keep the driver from writing out every loop in full, which takes it seconds.)
+const FS = 'uniform int uN,uBn;\n' + GLSL_NOISE.replace('{s+=a*pNoise(p)', '{if(i>=uN)break;s+=a*pNoise(p)') + /*glsl*/`
+uniform vec4 uPl[${MAXP}];uniform samplerCube uEnv;uniform vec3 uTint;uniform float uIor,uDisp,uEnvI,uClar,uWet,uGlow,uSeed;uniform vec3 uT2,uT3;uniform float uTime,uCr;
 varying vec3 vP,vN,vC;varying float vF;varying mat3 vM;varying vec3 vW;
 vec3 E(vec3 d){return textureCube(uEnv,vM*d).rgb*uEnvI;}
 vec3 Eb(vec3 d,float l){return textureLod(uEnv,vM*d,l).rgb*uEnvI;}
 float tr(vec3 p,vec3 d,float ior,float tn_,int ch){float col=0.,thr=1.,k=-log(tn_),len=0.;
- for(int b=0;b<BOUNCES;b++){float t=1e5;vec3 n=vec3(0,1,0);
+ for(int b=0;b<8;b++){if(b>=uBn)break;float t=1e5;vec3 n=vec3(0,1,0);
   for(int i=0;i<${MAXP};i++){if(i>=uN)break;vec4 P=uPl[i];float dn=dot(P.xyz,d);if(dn>1e-4){float q=(P.w-dot(P.xyz,p))/dn;if(q<t){t=q;n=P.xyz;}}}
   t=max(t,0.);p+=d*t;len+=t;float c=dot(d,n),s2=ior*ior*(1.-c*c),fr=1.;
   if(s2<1.){float ct=sqrt(1.-s2),rs=(ior*c-ct)/(ior*c+ct),rp=(c-ior*ct)/(c+ior*ct);fr=.5*(rs*rs+rp*rp);
@@ -387,9 +388,12 @@ void main(){vec3 N=normalize(vN),V=normalize(vP-vC);if(dot(V,N)>0.)N=-N;float c=
 #elif FX==16
  {float tc=max(0.,-dot(vP,V));vec3 m=vP+V*tc;vec3 up=vec3(0.,1.,0.),sd=normalize(cross(V,up)+1e-4);vec2 e=vec2(dot(m,sd),dot(m,up)+.12);float g=.94+.06*sin(uTime*.9+uSeed);float seed=exp(-dot(e*vec2(9.,6.5),e*vec2(9.,6.5)));float st=smoothstep(.03,.0,abs(e.x-.05*sin(e.y*7.)))*step(0.,e.y)*smoothstep(.42,.36,e.y);vec2 l1=(e-vec2(.13,.4))*mat2(.8,-.6,.6,.8),l2=(e-vec2(-.12,.36))*mat2(.8,.6,-.6,.8);float lf=smoothstep(1.,.75,length(l1/vec2(.17,.075)))+smoothstep(1.,.75,length(l2/vec2(.16,.07)));float rt=0.;for(int i=0;i<5;i++){float k=float(i)-2.;rt+=smoothstep(.022,.0,abs(e.x-k*e.y*-.32-.035*sin(e.y*13.+k*2.)))*step(e.y,0.)*smoothstep(-.62,-.1,e.y);}add_=(uT3*seed*2.6+uT2*(st+lf*.8)*1.3+uT3*rt*.75+uT2*exp(-dot(e,e)*4.)*.35)*g;body=.85;}
 #endif
- float cL=0.,cG=0.;if(uCr>.5){vec3 rd=refract(V,N,1./uIor);for(int i=0;i<3;i++){if(float(i)>=uCr)break;float k=float(i),w=uSeed*1.7+k*2.4;vec3 n=normalize(vec3(sin(w),.5*cos(uSeed*2.3+k*1.9),cos(w*1.3)));float o=.24*sin(uSeed*3.1+k*5.);
+ float cL=0.,cG=0.;
+#ifdef CR
+ if(uCr>.5){vec3 rd=refract(V,N,1./uIor);for(int i=0;i<3;i++){if(float(i)>=uCr)break;float k=float(i),w=uSeed*1.7+k*2.4;vec3 n=normalize(vec3(sin(w),.5*cos(uSeed*2.3+k*1.9),cos(w*1.3)));float o=.24*sin(uSeed*3.1+k*5.);
    float a=dot(n,vP)-o+(pFbm(vP*4.+k*7.)-.46)*.34;cL=max(cL,smoothstep(.022,.004,abs(a))*smoothstep(.2,.42,pFbm(vP*1.7+k*3.+uSeed)));
    float dn=dot(n,rd),t=abs(dn)>.02?(o-dot(n,vP))/dn:-1.;if(t>0.&&t<1.8){vec3 m=vP+rd*t;float e=pFbm(m*2.2+k*11.+uSeed);cG=max(cG,smoothstep(.42,.56,e)*(.35+.65*pow(pFbm(m*vec3(11.,5.,9.)),2.)*2.2)*(.4+.6*abs(dn)));}}}
+#endif
  if(f<.98){vec3 col;for(int ch=0;ch<3;ch++){float io=uIor+uDisp*(float(ch)-1.)*1.1;vec3 d=refract(V,N,1./io);float q=tr(vP-N*1e-4,d,io,ch==0?tI.r:ch==1?tI.g:tI.b,ch);if(ch==0)col.r=q;else if(ch==1)col.g=q;else col.b=q;}
   float cl=1.-uClar;if(cl>0.){float n=pFbm(vP*3.4+uSeed);col*=mix(1.,.38+.62*smoothstep(.62,.38,n),cl);col+=tI*cl*.10*smoothstep(.45,.75,n)*Eb(N,5.);}
   if(cG>0.)col=mix(col,(tI*.45+.55)*(Eb(-V,3.5)*.7+Eb(reflect(V,N),4.)*.6),clamp(cG*.75,0.,.8));clear=(col*body+add_)*(1.-fr)+E(reflect(V,N))*fr;}
@@ -401,8 +405,8 @@ const tintOf = (gem, c) => { const T = GEMS[gem].tint; if (gem === 'diamond') re
 export function gemMaterial(gem, o = {}) {
   const g = GEMS[gem];
   return new THREE.ShaderMaterial({
-    defines: { BOUNCES: o.bounces || 6, FX: g.fx || 0 }, vertexShader: VS, fragmentShader: FS,
-    uniforms: { uPl: { value: [...Array(MAXP)].map(() => new THREE.Vector4(0, 1, 0, 9)) }, uN: { value: 0 }, uEnv: gemEnv, uEnvI: o.envI || gemEnvI, uTint: { value: V3(...tintOf(gem, o.col ?? .6)) }, uIor: { value: g.ior }, uDisp: { value: g.disp }, uClar: { value: o.clarity ?? 1 }, uWet: { value: 0 }, uGlow: { value: o.glow || 0 }, uSeed: { value: o.seed || 0 }, uT2: { value: V3(...tint2(g.t2, o.col ?? .6)) }, uT3: { value: V3(...(g.t3 || [1, 1, 1])) }, uTime, uCr: { value: o.cr || 0 } }
+    defines: { FX: g.fx || 0, ...(o.cr > 0 ? { CR: 1 } : {}) }, vertexShader: VS, fragmentShader: FS,
+    uniforms: { uBn: { value: o.bounces || 6 }, uPl: { value: [...Array(MAXP)].map(() => new THREE.Vector4(0, 1, 0, 9)) }, uN: { value: 0 }, uEnv: gemEnv, uEnvI: o.envI || gemEnvI, uTint: { value: V3(...tintOf(gem, o.col ?? .6)) }, uIor: { value: g.ior }, uDisp: { value: g.disp }, uClar: { value: o.clarity ?? 1 }, uWet: { value: 0 }, uGlow: { value: o.glow || 0 }, uSeed: { value: o.seed || 0 }, uT2: { value: V3(...tint2(g.t2, o.col ?? .6)) }, uT3: { value: V3(...(g.t3 || [1, 1, 1])) }, uTime, uCr: { value: o.cr || 0 } }
   });
 }
 export function gemGeometry(faces, geo = new THREE.BufferGeometry()) {
@@ -425,6 +429,8 @@ export function stoneMesh(stone, o = {}) {
   const me = new THREE.Mesh(cutGeo[c] ||= gemGeometry(cutFaces(c)), m); me.castShadow = true; return me;
 }
 export function roughMesh(gem, seed, o = {}) { return gemMesh(gem, polyhedron(roughPlanes(gem, seed, o.ch)), { clarity: .8, seed: seed % 97, col: colourOf({ seed }), ...o }); }
+// One small stone for each way that stones are drawn. of: only for these. They are there so that their programs are ready before the first one is seen.
+export const kinds = of => { const F = {}; for (const k of of || Object.keys(GEMS)) if (GEMS[k]) F[GEMS[k].fx || 0] ??= k; return Object.values(F).map(k => () => roughMesh(k, 5, { bounces: 3 })); };
 const sharedM = {};
 export function meleeMaterial(gem) { return sharedM[gem] ||= (() => { const m = gemMaterial(gem, { bounces: 4 }); setPlanes(m, cutFaces('brilliant')); return m; })(); }
 export const meleeGeometry = () => cutGeo.brilliant ||= gemGeometry(cutFaces('brilliant'));
