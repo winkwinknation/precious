@@ -3,7 +3,7 @@ import { S, METALS, MK, known, alloy, changed, room, upk, skimmed } from './stat
 import { el, btn, toast } from './ui.js'; import { sfx } from './audio.js'; import { gain } from './skills.js'; import * as Wear from './wear.js';
 const IDS = Object.keys(BLENDS), low = k => METALS[k].name.toLowerCase(), cap = t => t[0].toUpperCase() + t.slice(1);
 export const has = id => !!S.bl?.[id], count = () => IDS.filter(has).length, all = IDS.length;
-export const any = () => ['ro', 'ho', 'sy'].some(known) || count() > 0; // nobody hears about them before the first of the new metals
+export const any = () => ['ro', 'ho', 'sy', 'be', 'pk'].some(known) || count() > 0; // nobody hears about them before the first of the new metals
 export const parts = id => { const r = BLENDS[id].r; return Object.keys(r).sort((a, b) => r[b] - r[a]).map(k => `${Math.round(r[k] * 100)}% ${low(k)}`).join(', '); };
 // What a mixture does when you wear it, in one line
 export const does = id => { const p = Wear.partsOf({ design: 'bangle', comp: BLENDS[id].r, gems: [], q: .9, sc: {}, skip: [] }).find(p => p.bl); return p ? `In a bracelet: ${Wear.say(p.b, Wear.soft(p.b, p.v)).replace(/^./, c => c.toLowerCase())}.` : ''; };

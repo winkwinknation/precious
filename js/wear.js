@@ -107,7 +107,7 @@ export const METALW = {
   cu: { b: 'steady', s: .7, k: .75, e: 'root' }, ag: { b: 'charm', s: .85, k: .85, e: 'tide' }, au: { b: 'price', s: 1, k: 1, e: 'dawn' }, pt: { b: 'time', s: 1.15, k: 1.1, e: 'storm' },
   ms: { b: 'luck', s: 1.3, k: 1.2, e: 'moon' }, eg: { b: 'dig', s: 1.55, k: 1.35, e: 'ember' }, dk: { b: 'foot', s: 1.8, k: 1.5, e: 'moon' },
   fe: { b: 'guard', s: .8, k: .75, e: 'root' }, sn: { b: 'heat', s: .7, k: .7, e: 'tide' }, co: { b: 'lamp', s: 1.1, k: 1.05, e: 'storm' }, mg: { b: 'learn', s: 1.15, k: 1.15, e: 'root' }, bs: { b: 'life', s: 1.35, k: 1.25, e: 'dawn' }, ri: { b: 'nerve', s: 1.6, k: 1.4, e: 'tide' }, he: { b: 'edge', s: 1.95, k: 1.6, e: 'ember' },
-  ro: { b: 'crack', s: .95, k: .95, e: 'dawn' }, ho: { b: 'pals', s: 1.2, k: 1.2, e: 'root' }, sy: { b: 'spell', s: 1.4, k: 1.28, e: 'storm' },
+  ro: { b: 'crack', s: .95, k: .95, e: 'dawn' }, ho: { b: 'pals', s: 1.2, k: 1.2, e: 'root' }, sy: { b: 'spell', s: 1.4, k: 1.28, e: 'storm' }, be: { b: 'calm', s: 1.45, k: 1.3, e: 'dawn' }, pk: { b: 'fame', s: 1.65, k: 1.42, e: 'moon' },
 };
 export const GEMW = {
   citrine: ['coin', 'dawn'], amethyst: ['learn', 'moon'], garnet: ['dig', 'ember'], peridot: ['foot', 'root'], smoky: ['keen', 'root'], rosequartz: ['gift', 'dawn'], moonstone: ['lamp', 'moon'],
@@ -119,7 +119,7 @@ export const GEMW = {
   bloodstone: ['mend', 'ember'], tigereye: ['edge', 'dawn'], malachite: ['guard', 'root'], spessartine: ['heat', 'ember'], zircon: ['swift', 'storm'], lapis: ['learn', 'tide'], iolite: ['trip', 'storm'], chrysoberyl: ['nerve', 'dawn'], sphene: ['melee', 'root'], sporelight: ['lamp', 'root'],
   jet: ['guard', 'moon'], morganite: ['charm', 'dawn'], marrowstone: ['life', 'dawn'], taaffeite: ['spin', 'moon'], wyrmseye: ['nerve', 'ember'], kunzite: ['gift', 'dawn'], euclase: ['touch', 'tide'], grandidierite: ['wheel', 'tide'], rimefire: ['edge', 'storm'], stillwater: ['steady', 'tide'],
   painite: ['order', 'ember'], blackdiamond: ['mighty', 'moon'], musgravite: ['carat', 'storm'], heartstone: ['life', 'ember'], worldseed: ['echo', 'root'], shellopal: ['loot', 'tide'],
-  slagglass: ['bars', 'ember'], hackmanite: ['calm', 'moon'], rhodochrosite: ['match', 'dawn'], labradorite: ['pages', 'storm'], starsapphire: ['mana', 'tide'], aventurine: ['sip', 'root'], honeyopal: ['gol', 'root'],
+  slagglass: ['bars', 'ember'], hackmanite: ['calm', 'moon'], rhodochrosite: ['match', 'dawn'], labradorite: ['pages', 'storm'], starsapphire: ['mana', 'tide'], aventurine: ['sip', 'root'], honeyopal: ['gol', 'root'], larimar: ['wait', 'tide'], glimmer: ['sight', 'moon'], fluorite: ['morn', 'storm'], dioptase: ['tip', 'root'], ammolite: ['refund', 'ember'], demantoid: ['haste', 'root'],
 };
 const TF = [.9, 1, 1.1, 1.22, 1.36, 1.52, 1.7, 1.9]; // rarer stones do more
 export const gemStat = g => GEMW[g]?.[0], gemPow = g => TF[Math.min(7, hardOf(g))] * (GEMS[g].tier > 8 ? 1.1 : 1);

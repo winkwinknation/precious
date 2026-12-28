@@ -19,6 +19,7 @@ const KIND = {
   rust: { hit: 'pick', end: 'crack', c: [.5, .24, .13], dust: [.36, .2, .12] },
   ice: { sh: [.55, .5, 1.5], hit: 'chisel', end: 'gem', c: [.5, .72, .84], s: [1.3, 1.9, 2.4], soft: 1, dust: [.4, .48, .54] },
   glass: { sh: [.45, .45, 1.7], hit: 'chisel', end: 'gem', c: [.66, .62, .86], s: [1.6, 1.8, 2.4] },
+  cord: { sh: [.2, .2, 2.4], hit: 'leaf', end: 'leaf', c: [.46, .36, .22], soft: 1 },
   timber: { sh: [.42, .3, 3], hit: 'chop', end: 'snap', c: [.42, .28, .17] },
   wood: { sh: [.42, .3, 2.4], hit: 'chop', end: 'snap', c: [.42, .28, .17] },
   stone: { hit: 'pick', end: 'rubble', c: null, s: [8, 4, 1] },

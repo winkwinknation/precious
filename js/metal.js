@@ -22,26 +22,29 @@ export const METALS = {
   ro: { name: 'Rosemetal', mp: 1010, c: [.98, .56, .56], price: 3.3 },
   ho: { name: 'Honeygold', mp: 1390, c: [.98, .60, .10], price: 10 },
   sy: { name: 'Skysteel', mp: 1960, c: [.46, .58, .74], price: 15.5 },
+  be: { name: 'Bellmetal', mp: 1240, c: [.84, .72, .48], price: 18.5 },
+  pk: { name: 'Peacock metal', mp: 1720, c: [.40, .32, .62], price: 30 },
 };
-export const MK = ['cu', 'ag', 'au', 'pt', 'ms', 'eg', 'dk', 'fe', 'sn', 'co', 'mg', 'bs', 'ri', 'he', 'ro', 'ho', 'sy'], DEEP = ['ms', 'eg', 'dk', 'fe', 'sn', 'co', 'mg', 'bs', 'ri', 'he', 'ro', 'ho', 'sy'], UNDER = ['fe', 'sn', 'co', 'mg', 'bs', 'ri', 'he', 'ro', 'ho', 'sy'];
+export const MK = ['cu', 'ag', 'au', 'pt', 'ms', 'eg', 'dk', 'fe', 'sn', 'co', 'mg', 'bs', 'ri', 'he', 'ro', 'ho', 'sy', 'be', 'pk'], DEEP = MK.slice(4), UNDER = MK.slice(7);
 // How the metals from below behave. g: how fine a piece in it counts, pure (g) and as a fifth or more of something else (x). h: how hard. n2: what it is called in a mixture, by its partner.
 const NEW = {
+  be: { g: 4.3, x: [1.7, 1.6], h: .45, n2: { au: 'Belfry gold', ag: 'Carillon silver', cu: 'Cannon bronze', pt: 'Belfry platinum', '': 'Ringing metal' } }, pk: { g: 4.8, x: [1.8, 1.8], h: .35, n2: { au: 'Parade gold', pt: 'Pigeon platinum', cu: 'Fairground bronze', '': 'Changing metal' } },
   sy: { g: 4.2, x: [1.7, 1.6], h: .6, n2: { ag: 'Cloud silver', au: 'Evening gold', pt: 'Storm platinum', fe: 'Pale steel', '': 'Sky metal' } }, ho: { g: 3.6, x: [1.6, 1.4], h: .25, n2: { au: 'Amber gold', ag: 'Honey silver', cu: 'Honey bronze', '': 'Amber metal' } }, ro: { g: 2.7, x: [1.5, 1], h: .15, n2: { au: 'Blush gold', ag: 'Petal silver', pt: 'Blush platinum', cu: 'Rose bronze', '': 'Pink metal' } },
   he: { g: 5.7, x: [1.8, 2.3], h: .75, n2: { au: 'Blood gold', pt: 'Heart platinum', dk: 'Old night', ag: 'Red silver', '': 'Red iron' } }, ri: { g: 4.7, x: [1.7, 1.8], h: .4, n2: { ag: 'Frosted silver', pt: 'Ice platinum', au: 'Frosted gold', '': 'Pale rime' } }, bs: { g: 4.1, x: [1.7, 1.5], h: .3, n2: { ag: 'Ivory silver', au: 'Cream gold', '': 'Bone metal' } },
   mg: { g: 3.4, x: [1.6, 1.3], h: .22, n2: { au: 'Spring gold', ag: 'Leaf silver', cu: 'Fern bronze', '': 'Green metal' } }, co: { g: 2.9, x: [1.5, 1.1], h: .5, n2: { au: 'Blue gold', ag: 'Blue silver', pt: 'Harbour platinum', fe: 'Blue steel', '': 'Cobalt metal' } }, fe: { g: 1, x: [.7, .4], h: .5, n2: { '': 'Grey metal' } }, sn: { g: .8, x: [.7, .5], h: 0, n2: { cu: 'Bronze', '': 'Pewter' } },
 };
 export const ores = () => Object.fromEntries(MK.map(k => [k, 0]));
 // comp: mass fractions {cu,ag,au,pt}
-const PURE = { cu: .55, ag: 1.1, au: 2.5, pt: 3.2, ms: 3.7, eg: 4.3, dk: 5, fe: 1, sn: .8, co: 2.9, mg: 3.4, bs: 4.1, ri: 4.7, he: 5.7, ro: 2.7, ho: 3.6, sy: 4.2 };
+const PURE = { cu: .55, ag: 1.1, au: 2.5, pt: 3.2, ms: 3.7, eg: 4.3, dk: 5, fe: 1, sn: .8, co: 2.9, mg: 3.4, bs: 4.1, ri: 4.7, he: 5.7, ro: 2.7, ho: 3.6, sy: 4.2, be: 4.3, pk: 4.8 };
 export function alloy(comp, plain) { // plain: 1 as if nobody had ever heard of the special mixtures (blends.js)
   let t = 0; for (const k of MK) t += comp[k] || 0; const f = {}; for (const k of MK) f[k] = (comp[k] || 0) / (t || 1);
-  const c = [0, 0, 0], w = { cu: 1.1, ag: 1, au: 1.5, pt: 1.6, ms: 1.2, eg: 1.8, dk: 2.4, fe: 1.5, sn: .8, co: 1.7, mg: 1.5, bs: 1.1, ri: 1.2, he: 2.6, ro: 1.3, ho: 1.5, sy: 1.6 }; let W = 0; for (const k of MK) { W += f[k] * w[k]; for (let i = 0; i < 3; i++) c[i] += METALS[k].c[i] * f[k] * w[k]; } for (let i = 0; i < 3; i++) c[i] /= W || 1;
+  const c = [0, 0, 0], w = { cu: 1.1, ag: 1, au: 1.5, pt: 1.6, ms: 1.2, eg: 1.8, dk: 2.4, fe: 1.5, sn: .8, co: 1.7, mg: 1.5, bs: 1.1, ri: 1.2, he: 2.6, ro: 1.3, ho: 1.5, sy: 1.6, be: 1.5, pk: 1.7 }; let W = 0; for (const k of MK) { W += f[k] * w[k]; for (let i = 0; i < 3; i++) c[i] += METALS[k].c[i] * f[k] * w[k]; } for (let i = 0; i < 3; i++) c[i] /= W || 1;
   const kt = Math.round(f.au * 24); let name, grade;
   const low = UNDER.filter(k => f[k] >= .085).sort((a, b) => METALS[b].price - METALS[a].price)[0], best = MK.reduce((a, k) => k !== low && f[k] > (a ? f[a] : .15) ? k : a, '');
   if (low && f[low] >= .85) { name = METALS[low].name; grade = NEW[low].g; }
   else if (low === 'sn' && f.cu >= .6) { name = 'Bronze'; grade = 1.25; }
   else if (low === 'sn' && f.sn >= .85 - .001) { name = 'Pewter'; grade = .9; }
-  else if (low && f[low] >= .2) { const N = NEW[low], fine = f.au + f.pt + f.ag + f.ms + f.eg + f.dk + f.bs + f.ri + f.he + f.mg + f.ro + f.ho + f.sy - (['fe', 'sn', 'co'].includes(low) ? 0 : f[low]) > .3; name = N.n2[best] || N.n2['']; grade = N.x[0] + (fine ? .8 : 0) + f[low] * N.x[1]; }
+  else if (low && f[low] >= .2) { const N = NEW[low], fine = f.au + f.pt + f.ag + f.ms + f.eg + f.dk + f.bs + f.ri + f.he + f.mg + f.ro + f.ho + f.sy + f.be + f.pk - (['fe', 'sn', 'co'].includes(low) ? 0 : f[low]) > .3; name = N.n2[best] || N.n2['']; grade = N.x[0] + (fine ? .8 : 0) + f[low] * N.x[1]; }
   else if (f.dk >= .85) { name = 'Nightsteel'; grade = 5; } else if (f.eg >= .85) { name = 'Embergold'; grade = 4.3; } else if (f.ms >= .85) { name = 'Moonsilver'; grade = 3.7; }
   else if (f.dk >= .2) { name = f.pt > .3 ? 'Dusk platinum' : f.au > .3 ? 'Black gold' : 'Dark alloy'; grade = (f.pt + f.au > .3 ? 2.7 : 1.6) + f.dk * 1.8; }
   else if (f.eg >= .2) { name = f.au + f.eg >= .8 ? 'Sunset gold' : 'Ember bronze'; grade = (f.au + f.eg >= .8 ? 2.6 : 1.6) + f.eg * 1.5; }
@@ -98,10 +101,22 @@ vec4 cell3(vec3 p){vec3 i=floor(p),f=fract(p);float a=9.,b=9.,h=0.;for(int x=-1;
   'float n1=1.-abs(2.*pFbm(P*1.15+4.)-1.),n2=1.-abs(2.*pFbm(P*2.3+31.)-1.);float w=clamp(fwidth(n1)*1.4,.004,.05);float a=smoothstep(.972-w,.998,n1),b=smoothstep(.982-w,.999,n2)*smoothstep(.5,.66,pNoise(P*1.4));float g=smoothstep(.80,1.,n1);C=uF1*(.8+.35*pNoise(P*2.));float k=.55+.45*sin(P.x*3.+P.y*2.+nv*5.);fxE+=uF2*(a*.75+b*.4)*k+uF2*g*g*.05;C=mix(C,uF2*.6,clamp(a+b,0.,1.)*.6);',
   'vec3 p2=P*1.5+.55*vec3(pNoise(P*2.),pNoise(P*2.+9.),pNoise(P*2.+17.));float n1=1.-abs(2.*pFbm(p2+4.)-1.),n2=1.-abs(2.*pFbm(p2*2.6+11.)-1.),n3=1.-abs(2.*pNoise(p2*9.)-1.);float a=smoothstep(.92,.975,n1),b=smoothstep(.92,.98,n2)*smoothstep(.6,.92,n1),c=smoothstep(.86,.98,n3)*smoothstep(.76,.96,n1);float s=clamp(a+b*.8+c*.5,0.,1.);C=mix(uF1*(.85+.25*pNoise(P*2.)),uF2,s*.9);R1+=.20*s;',
   'vec4 v=cell3(P*1.7);float r=sin((v.x-v.z)*26.)*smoothstep(.62,.12,v.x);C=mix(uF1,uF2,.5+.5*r)*(.92+.14*v.z);C=mix(C,uF1*1.1,smoothstep(.10,.03,v.x));R1+=.05*(.5+.5*r);',
-  'float n=pFbm(P*.9+6.);C=uF1*(.82+.3*n);fxM=.45;R1+=.16;fxE+=uF2*(.10+.26*(1.-nv)*(.5+n))+uF1*.03;',
-  'C=uF1*(.84+.28*pNoise(P*1.6));float s=0.;for(int k=0;k<2;k++){float z=k==0?1.25:2.6;vec4 v=cell3(P*z+float(k)*5.);vec3 q=normalize(cD+1e-4);float n=pNoise(q*5.5+v.z*31.),m=pNoise(q*13.+v.z*17.),R=.62*(.55+.45*v.z);float ray=smoothstep(.50,.60,n)*smoothstep(R,R*.35,v.x)+.8*smoothstep(.56,.66,m)*smoothstep(R*.75,R*.2,v.x);s=max(s,clamp(ray+smoothstep(.09,.04,v.x),0.,1.)*(k==0?1.:.75));}C=mix(C,uF2,s*.9);R1+=.22*s;'];
+  'float n=pFbm(P*.9+6.);float q=P.x*.9+P.z*.7+2.6*pFbm(P*.6+3.),b=pow(.5+.5*sin(q*4.4),3.)*smoothstep(.25,.62,n);C=uF1*(.70+.45*n);fxM=.30;R1+=.12;fxE+=uF2*(.05+.15*(1.-nv)*(.5+n)+.85*b)+uF1*.02;',
+  'C=uF1*(.84+.28*pNoise(P*1.6));float s=0.;for(int k=0;k<2;k++){float z=k==0?1.25:2.6;vec4 v=cell3(P*z+float(k)*5.);vec3 q=normalize(cD+1e-4);float n=pNoise(q*5.5+v.z*31.),m=pNoise(q*13.+v.z*17.),R=.62*(.55+.45*v.z);float ray=smoothstep(.50,.60,n)*smoothstep(R,R*.35,v.x)+.8*smoothstep(.56,.66,m)*smoothstep(R*.75,R*.2,v.x);s=max(s,clamp(ray+smoothstep(.09,.04,v.x),0.,1.)*(k==0?1.:.75));}C=mix(C,uF2,s*.9);R1+=.22*s;',
+  'vec4 v=cell3(P*1.05);float w=clamp(fwidth(v.x)*22.,0.,1.);float s=mix(smoothstep(.22,.78,.5+.5*sin(v.x*23.-1.2)),.5,w)*smoothstep(.92,.42,v.x);C=mix(uF1,uF2,s);C=mix(C,uF3,smoothstep(.12,.06,v.x));C*=.90+.2*pNoise(P*3.);R1+=.08*s;',
+  'vec4 v=cell3(P*1.9);float d=v.x+pNoise(P*2.)*.07-.03,w=max(fwidth(d),.012);C=uF1*(.78+.35*pNoise(P*3.));C=mix(C,uF3,1.-smoothstep(.40-w,.40+w,d));C=mix(C,uF2,1.-smoothstep(.30-w,.30+w,d));C=mix(C,uF1*.30,1.-smoothstep(.15-w,.15+w,d));float br=abs(fract(atan(cD.z,cD.x)*5.+.01)-.5);C*=1.-.18*smoothstep(.2,.5,br)*smoothstep(.15,.5,d);R1+=.04;',
+  'float t=.5-.5*cos(6.2831*(nv*.95+pFbm(P*.7+2.)*1.15));C=mix(mix(uF1,uF2,smoothstep(.05,.55,t)),uF3,smoothstep(.5,.95,t));C*=.92+.2*pNoise(P*2.2);fxM=.15;fxE+=C*(.025+.05*(1.-nv));C*=1.2;R1+=.01;'];
+// Peacock metal takes a colour from the flame, and which one depends on how long you hold it there.
+export const PTINT = [{ n: 'Gold', t: .16, c: [.98, .72, .26], f: 'yellow' }, { n: 'Rose', t: .34, c: [.90, .40, .38], f: 'rose' }, { n: 'Violet', t: .52, c: [.44, .18, .72], f: 'night' }, { n: 'Blue', t: .70, c: [.10, .27, .86], f: 'moon' }, { n: 'Green', t: .87, c: [.12, .64, .44], f: 'white' }];
+const PRAW = [.44, .31, .64], PROW = [[0, PRAW], ...PTINT.map(q => [q.t, q.c]), [1, [.34, .34, .35]]];
+export const canTint = al => !al.bl && (al.f?.pk || 0) >= .5;
+export const tintOf = t => PTINT.reduce((a, b) => Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a);
+const tintCol = t => { t = clamp(t); let i = 1; while (i < PROW.length - 1 && PROW[i][0] < t) i++; const a = PROW[i - 1], b = PROW[i], k = clamp((t - a[0]) / (b[0] - a[0])); return a[1].map((v, j) => lerp(v, b[1][j], k)); };
+export const tinted = (al, t = 0) => { if (!canTint(al)) return al; const w = clamp(t / .16), F = [-.055, 0, .055].map(d => tintCol(t + d)), R = [[.30, .20, .54], PRAW, [.62, .38, .42]]; return { ...al, key: t ? al.key + '~' + Math.round(t * 40) : al.key, fx: 13, F: F.map((c, i) => c.map((v, j) => lerp(R[i][j], v, w))), c: t ? tintCol(t) : al.c }; };
+
 export function workMaterial(al, o = {}) {
-  const fx = al.bl ? BLENDS[al.bl].fx : 0, F = fx ? BLENDS[al.bl].F : null;
+  if (!al.fx) al = tinted(al);
+  const fx = al.fx || (al.bl ? BLENDS[al.bl].fx : 0), F = al.F || (fx ? BLENDS[al.bl].F : null);
   const m = new THREE.MeshStandardMaterial({ metalness: 1, roughness: 1, color: new THREE.Color(...al.c), envMapIntensity: o.env || 1, side: o.side || THREE.FrontSide });
   const u = m.userData.u = { uLump: { value: o.lump ?? .05 }, uLs: { value: o.ls ?? 2.2 }, uPat: { value: o.pat || 0 }, uPd: { value: o.pd ?? .035 }, uHot: { value: 0 }, uDone: { value: o.done ? 1 : 0 }, uFil: { value: o.fil ?? 1 }, uPol: { value: o.pol ?? 1 }, uIn: { value: o.inl ? 1 : 0 }, uInC: { value: new THREE.Color(o.inl || 0xffffff) } }; // uIn: the last work channel holds crushed stone, not heat
   if (fx) u.uFs = { value: o.fs || 1 }; if (fx) for (let i = 0; i < 3; i++) u['uF' + (i + 1)] = { value: new THREE.Color(...(F[i] || F[0])) };
