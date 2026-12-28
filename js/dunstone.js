@@ -7,7 +7,7 @@ import { inside, rod, W2 } from './room.js';
 
 export const GREY = [.66, .68, .69], DARK = [.40, .42, .45], PALE = [.90, .88, .82], BZ = [.92, .70, .42];
 export const mul = (c, k) => c.map(v => v * k);
-const LIT = ['gate', 'bridge', 'forge', 'far']; // one kind of window glass for every part of the city, so that each can be lit by itself
+const LIT = ['works', 'hall', 'gate', 'bridge', 'forge', 'far']; // one kind of window glass for every part of the city, so that each can be lit by itself
 
 // ---------- what it is made of ----------
 let done = false;

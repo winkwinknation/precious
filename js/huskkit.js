@@ -73,6 +73,7 @@ function weapon(k, th) {
 }
 // A whole one. w: sword, mace, spear, or for the big ones: mace, bell, hammer
 const keyMesh = () => { const k = own(new THREE.Group(), b => { b.geo('bronze', new THREE.TorusGeometry(.03, .007, 7, 20), 0, 0, 0, { c: [1.5, 1.3, .9] }); W2(b, 'bronze', .012, .11, .01, 0, -.085, 0, { r: .003, c: [1.5, 1.3, .9] }); for (const y of [-.12, -.095]) W2(b, 'bronze', .035, .012, .008, .018, y, 0, { r: .003, c: [1.5, 1.3, .9] }); }), f = new THREE.Sprite(star().clone()); f.material.depthTest = true; f.material.color.setRGB(5, 3.6, 1.2); f.scale.setScalar(.2); k.add(f); k.f = f; k.userData.belt = 1; return k; };
+export const DRESS = {}; // DRESS[th](v, w, o): what has grown into the armour of that hall. It may set v.grown(o), which is called after every pose (dunlow.js)
 export function husk(th, w, o = {}) {
   if (WHOLE[th]) { const v = WHOLE[th].husk(w, o); if (o.key) v.hang(keyMesh()); return v; }
   const K = parts(th, o.boss), g = new THREE.Group(), J = {}, put = (n, par, x, y, z, proto) => { const j = J[n] = new THREE.Group(); j.position.set(x, y, z); par.add(j); if (proto) { const c = proto.clone(); j.add(c); j.shape = c; } return j; };
@@ -80,12 +81,12 @@ export function husk(th, w, o = {}) {
   const wp = weapon(w, th).clone(); J.haR.add(wp); J.wp = wp; if (o.shield) { const s = weapon('shield', th).clone(); J.haL.add(s); s.position.set(.03, 0, .07); J.sd = s; }
   if (o.cape) { const c = own(new THREE.Group(), b => b.geo('soft', grid(14, 16, (u, v) => { const x = (u - .5) * (.42 + .3 * v), f = .025 * Math.sin(u * 19) * (.3 + v); return [-x, .52 - v * 1.22 + (v > .93 ? .04 * Math.sin(u * 31) : 0), -.15 - .1 * v + f - .05 * Math.cos((u - .5) * PI), u * 2, v * 4, .5 + .5 * (1 - v)]; }, { exact: 1 }), 0, 0, 0, { c: MAKE[th].cl })); C.add(c); J.cape = c; const c2 = own(new THREE.Group(), b => b.geo('soft', grid(14, 16, (u, v) => { const x = (u - .5) * (.42 + .3 * v), f = .025 * Math.sin(u * 19) * (.3 + v); return [-x, .52 - v * 1.22 + (v > .93 ? .04 * Math.sin(u * 31) : 0), -.145 - .1 * v + f - .05 * Math.cos((u - .5) * PI), u * 2, v * 4, .3]; }, { exact: 1, flip: 1 }), 0, 0, 0, { c: MAKE[th].cl })); c.add(c2); }
   if (o.key) { const k = keyMesh(); k.position.set(.17, -.1, .1); B.add(k); J.key = k; J.keyS = k.f; }
-  const gl = new THREE.Sprite(star()); gl.scale.setScalar(0); gl.position.set(0, 1.7, .4); g.add(gl); g.scale.setScalar(o.s || 1); return { g, J, gl, w, kind: 'husk', th };
+  const gl = new THREE.Sprite(star()); gl.scale.setScalar(0); gl.position.set(0, 1.7, .4); g.add(gl); g.scale.setScalar(o.s || 1); const v = { g, J, gl, w, kind: 'husk', th }; DRESS[th]?.(v, w, o); return v;
 }
 const E = (j, x, y = 0, z = 0) => j.rotation.set(x, y, z);
 // How it stands. All of these run from 0 to 1. ph: where it is in its walk; amt: how much it is walking; up: how far it has woken; rdy: weapon in front; wind: drawn back; cut: how far through the blow; low: sunk after a blow; dz: seeing stars; grd: shield up. style: slash, smash, thrust, sweep, bash
 export function poseHusk(b, o) {
-  if (b.move) return b.pose(o); stand(b, o);
+  if (b.move) return b.pose(o); stand(b, o); b.grown?.(o);
 }
 export function stand(b, o) {
   const { ph = 0, amt = 0, up = 1, rdy = 0, wind = 0, cut = 0, low = 0, dz = 0, grd = 0, style = 'slash', t = 0 } = o, J = b.J, s = Math.sin(ph), c = Math.cos(ph), br = Math.sin(t * 1.5) * .02, zz = Math.sin(t * 5.2) * .16 * dz, dn = 1 - up, two = ['hammer', 'bell', 'spear', 'stone', 'club'].includes(b.w);

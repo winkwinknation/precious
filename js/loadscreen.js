@@ -10,7 +10,7 @@ import { REG } from './regions.js';
 
 const wait = ms => new Promise(r => setTimeout(r, ms)), touch = () => input.touch;
 const part = h => h < 5 ? 'at night' : h < 11.5 ? 'in the morning' : h < 14 ? 'around noon' : h < 18 ? 'in the afternoon' : h < 21.5 ? 'in the evening' : 'at night', dark = h => h < 5.6 || h > 20.4;
-const LIES = { nursery: 'At the top of the house', gloves: 'Tinker\u2019s Lane', archive: 'Guild Row', cistern: 'Market Square', round: 'On the Miners\u2019 Road', round2: 'On the Miners\u2019 Road', golems: 'Behind the round house', infirmary: 'At the harbour', teahouse: 'Market Square', lamproom: 'High above the harbour', assay: 'Market Square', guildhall: 'Guild Row', locked: 'Tinker\u2019s Lane', observ: 'Guild Row', commons: 'Market Square', chapel: 'St Orrin\u2019s Yard', tavern: 'On the quay', library: 'Down the lane from Market Square', museum: 'Guild Row', theatre: 'Guild Row', council: 'In the palace', smithy: 'Next door to your workshop', engine: 'Behind the smithy', cellar: 'Under the engine room', clocks: 'Guild Row', tower: 'High above Guild Row', joinery: 'Hollin End', sawshed: 'Behind the joinery' };
+const LIES = { dunbook: 'Dun Orrin', dunwater: 'Dun Orrin', dunhall: 'Dun Orrin', dunvault: 'Dun Orrin', nursery: 'At the top of the house', gloves: 'Tinker\u2019s Lane', archive: 'Guild Row', cistern: 'Market Square', round: 'On the Miners\u2019 Road', round2: 'On the Miners\u2019 Road', golems: 'Behind the round house', infirmary: 'At the harbour', teahouse: 'Market Square', lamproom: 'High above the harbour', assay: 'Market Square', guildhall: 'Guild Row', locked: 'Tinker\u2019s Lane', observ: 'Guild Row', commons: 'Market Square', chapel: 'St Orrin\u2019s Yard', tavern: 'On the quay', library: 'Down the lane from Market Square', museum: 'Guild Row', theatre: 'Guild Row', council: 'In the palace', smithy: 'Next door to your workshop', engine: 'Behind the smithy', cellar: 'Under the engine room', clocks: 'Guild Row', tower: 'High above Guild Row', joinery: 'Hollin End', sawshed: 'Behind the joinery' };
 
 // at: a room, { level, floor }, { hall, n, f }, or nothing, and then it depends on the mode
 function where(mode, at) {
@@ -40,6 +40,25 @@ const HINT = {
     'The great forge is hotter than any furnace in the city, and hardly any metal is lost in it.',
     'Ragna Toll doesn\u2019t take crowns. She has new things to swap every second day.',
     'You can sleep in your house on the Gate Square, and send up what is in your bag.',
+  ],
+  dunbook: [
+    'The books on wire and on cutting stay open for you. You can read them as often as you like.',
+    'Egil is glad about every stone in one of the old cuts, even if he only gets to look at it.',
+    'If there is something in a book that you can use, you will find it at your bench as well.',
+  ],
+  dunwater: [
+    'The three wheels share one stream. Whatever one of them takes, the others don\u2019t get.',
+    'When the lift has water, it stops at every level that you have opened.',
+    'Your camps can send up more of what you find when the lift is running.',
+  ],
+  dunhall: [
+    'Your clock tells the whole hall when it is time to eat.',
+    'What you hear here in the evening is often worth more than a map.',
+    'The brass goat stops for nobody but you. The others just go round it.',
+  ],
+  dunvault: [
+    'You decide yourself what is taken down into your vault, and you can have it brought up again at any time.',
+    'Whatever is in your vault takes up no room in your workshop.',
   ],
   round: [
     'The well takes stones that aren\u2019t worth cutting, and turns them into mana.',

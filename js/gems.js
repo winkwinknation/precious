@@ -241,6 +241,14 @@ function briolette() { // a drop with no top and no bottom, all covered in littl
 function rosewindow() { const at = a => [a, Math.cos(a), Math.sin(a)]; return fancy(ring(12, 0, at), ring(24, .5, at), { H: .82, A: .52, tab: .34, culet: .07, g: .04 }); }
 function firstcut() { const at = a => [a, Math.cos(a), Math.sin(a)]; return fancy(ring(7, 0, at), ring(14, .5, at), { H: .84, A: .5, tab: .5, cx: .1, culet: .08, g: .04 }); }
 function sunwheel() { const at = a => [a, Math.cos(a), Math.sin(a)]; return fancy(ring(9, 0, at), ring(18, .5, at), { H: .8, A: .56, tab: .4, culet: .1, g: .04, star: .5 }); }
+// The four out of the book in the archive of Dun Orrin
+function gatecut() { return steps(mirror([[1, 0], [.93, .33], [.73, .56], [.40, .66], [-.92, .66]]), [[1, -.045], [.70, -.36], [.38, -.58], [0, -.72]], [[1, .045], [.82, .19], [.64, .28]], .02); }
+function lanterncut() { const V = mirror([[1, 0], [.56, .60], [-.56, .60], [-1, 0]]); return prune(fancy(swell(V, .012, [.5]), swell(V, .012, [.22, .78]), { H: .62, A: .46, tab: .5, g: .04 })); }
+function keystone() { const V = mirror([[.80, .84], [-.90, .50]]), h = V.map((p, i) => p[0] > .5 && V[(i + 1) % V.length][0] > .5 ? .16 : .012); return prune(fancy(swell(V, h, [.2, .5, .8]), swell(V, h, [.1, .35, .65, .9]), { H: .6, A: .4, cx: -.02, tab: .58 })); }
+function turning() { // every row of facets is turned a little further than the one before it, always the same way
+  const n = 9, w = TAU / n, row = (name, ang, side, r, y, k) => ({ name, ang, side, f: ring(n, k, a => F(a, ang, side, [Math.cos(a) * r, y, Math.sin(a) * r])) }); void w;
+  return prune([row('Pavilion, first turn', 50, -1, .98, -.045, 0), row('Pavilion, second turn', 43, -1, .76, -.33, .3), row('Pavilion, third turn', 37, -1, .52, -.56, .6), row('Pavilion, last turn', 30, -1, .28, -.73, .9), { name: 'Girdle', ang: 90, side: 1, girdle: true, f: ring(18, 0, a => F(a, 90, 1, [Math.cos(a), 0, Math.sin(a)])) }, row('Crown, first turn', 44, 1, .98, .045, 0), row('Crown, second turn', 33, 1, .82, .21, .3), row('Crown, last turn', 21, 1, .64, .325, .6), { name: 'Table', ang: 0, side: 1, f: [F(0, 0, 1, [0, .40, 0])] }]);
+}
 const ninefold = () => terrace(ngon(9, .94), [[1, -.045], [.72, -.38], [.40, -.64], [0, -.82]], [[1, .045], [.84, .19], [.66, .29]]);
 // mult: what a finished carat is worth in this cut. A cut that wastes a lot has to earn more for each carat. The numbers are set so that each cut is the best choice for some stones (testcuts.js).
 export const CUTS = {
@@ -284,6 +292,10 @@ export const CUTS = {
   sunwheel: { name: 'Sunwheel', mult: 2.55, tiers: sunwheel, cost: 0, found: [4, 5, 6], gems: ['cinderheart', 'dawnstone', 'caldmerite', 'whalefire'], like: ['big'], blurb: 'Nine rays, which is very hard to do. The drawing was on the back of a bill for candles.' },
   ledger: { name: 'Ledger cut', mult: 1.84, tiers: () => terrace(ngon(12, 1), [[1, -.045], [.76, -.36], [.5, -.6], [0, -.88]], [[1, .045], [.84, .2], [.68, .29]]), cost: 0, hall: 'count', gems: ['iolite', 'zircon', 'spessartine', 'euclase'], like: ['clear', 'small'], blurb: 'Twelve sides, in rows, one under the other. Everything has to line up exactly.' },
   rosewindow: { name: 'Rose window', mult: 2.49, tiers: rosewindow, cost: 0, hall: 'choir', gems: ['kunzite', 'morganite', 'rimefire', 'moonstone', 'stillwater'], like: ['pale'], blurb: 'Twelve petals round one small light. It looks good even from a long way off.' },
+  gatecut: { name: 'Gate cut', mult: 1.7, tiers: gatecut, cost: 0, dun: 1, gems: ['larimar', 'labradorite', 'drownedpearl', 'euclase'], like: ['clear'], blurb: 'Round at the top and square at the bottom, like a door, and all in steps.' },
+  keystone: { name: 'Keystone cut', mult: 2.54, tiers: keystone, cost: 0, dun: 1, gems: ['fluorite', 'dioptase', 'emberglass', 'rhodochrosite'], like: ['rich'], blurb: 'Broad at one end and narrow at the other, like the stone that holds up an arch.' },
+  lanterncut: { name: 'Lantern cut', mult: 2.42, tiers: lanterncut, cost: 0, dun: 1, gems: ['lanternstone', 'amber', 'opalwood', 'demantoid'], like: ['pale'], blurb: 'Six sides, with a point at each end. It gathers the light in the middle and keeps it there.' },
+  turning: { name: 'Turning cut', mult: 1.78, tiers: turning, cost: 0, dun: 1, gems: ['ashdiamond', 'ammolite', 'starsapphire', 'glimmer'], like: ['big', 'flaw'], blurb: 'Every row of facets is turned a little further than the one before. If you tilt it, the light runs round in a spiral.' },
   firstcut: { name: 'The First Cut', mult: 2.43, tiers: firstcut, cost: 0, hall: 'forge', gems: ['painite', 'heartstone', 'worldseed', 'blackdiamond', 'musgravite'], like: ['flaw', 'big'], blurb: 'Seven rays, and all of them lean a little to the same side.' },
 };
 const cutCache = {};
