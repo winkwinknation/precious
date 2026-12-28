@@ -4,6 +4,7 @@ import { Country, hash } from './country.js';
 import { REG } from './regions.js';
 import { TREE } from './trees.js';
 import { Felling } from './felling.js';
+import { painted } from './logcut.js';
 import { flat } from './felled.js';
 import { MATS } from './world.js';
 import { light } from './tex.js';
@@ -53,10 +54,9 @@ export class Forest extends Country {
     for (let i = 0; i < (light() ? 300 : 460); i++) { const a = r() * TAU, d = EDGE + 1 + Math.pow(r(), .8) * 27, k = pickW(r, R.trees.filter(q => q[0] !== 'giant')), x = Math.sin(a) * d, z = Math.cos(a) * d; if (Math.abs(x) < 3 && z > 0) continue; F.push({ k: k[0], x, z, s: lerp(k[2], k[3], r()) * 1.1, a: r() * TAU }); }
     return { size: SIZE, seg: 168, H: M.H, P: M.P, ground: R.ground, trees: T, far: F, under: R.under, dens: (x, z) => { if (flat(this, x, z)) return 0; const p = M.far(x, z); if (p < 9) { for (const t of mk) { const dx = x - t.x, dz = z - t.z; if (dx * dx + dz * dz < 2.6) return .06; } for (const f of fit) { const dx = x - f.x, dz = z - f.z; if (dx * dx + dz * dz < f.r * f.r) return 0; } for (const q of this.picks || []) { const dx = x - q.x, dz = z - q.z; if (dx * dx + dz * dz < .5) return 0; } } return R.grow * smooth(.5, 1.7, p) * (1 - .6 * smooth(EDGE + 2, EDGE + 14, Math.hypot(x, z))); }, water: R.water, fog: R.fog, fogH: R.fogH, fogC: R.fogC, sunK: R.sunK, hemiAdd: R.hemiAdd, hemiK: R.hemiK, envK: R.envK, dark: R.dark, mood: R.mood, lamps: fit.lamps, area: R.music, at: { start: [0, 77, 0] }, build: (b, me) => Fit.build(b, me, fit, M), bound: p => { const d = Math.hypot(p.x, p.z); if (d > EDGE && !(Math.abs(p.x) < 2 && p.z > 0)) { p.x *= EDGE / d; p.z *= EDGE / d; } if (p.z > 82) p.z = 82; } };
   }
-  forest() { super.forest(); // paint rings
-    const g = new THREE.CylinderGeometry(1, 1, .13, 20, 1, true), m = new THREE.MeshStandardMaterial({ roughness: .9, color: 0xc23a22, polygonOffset: true, polygonOffsetFactor: -1 }), w = new THREE.MeshStandardMaterial({ roughness: .9, color: 0xe8e2d2 }), O = new THREE.Object3D(); this.rings = [[m, 1.5], [w, 1.38]].map(([q, y]) => { const e = new THREE.InstancedMesh(g, q, Math.max(1, this.marked.length)); e.count = this.marked.length; this.marked.forEach((t, i) => { t.mi = i; const s = treeBand(t, y); O.position.set(t.x + s.x, t.y + y, t.z + s.z); O.rotation.set((t.c - .5) * .05, t.a, (t.c * 7 % 1 - .5) * .05); O.scale.set(s.r, 1, s.r); O.updateMatrix(); e.setMatrixAt(i, O.matrix); }); e.castShadow = false; e.receiveShadow = true; e.frustumCulled = false; this.scene.add(e); return e; }); }
-  drop(t) { super.drop(t); if (t.mi !== undefined) { const O = new THREE.Object3D(); O.scale.setScalar(0); O.updateMatrix(); for (const e of this.rings) { e.setMatrixAt(t.mi, O.matrix); e.instanceMatrix.needsUpdate = true; } } }
-  regrowth(t, g) { this.stumps = this.stumps.filter(q => q !== g); this.scene.remove(g); if (t.mi === undefined) return; const O = new THREE.Object3D(); [1.5, 1.38].forEach((y, i) => { const e = this.rings[i], s = treeBand(t, y); O.position.set(t.x + s.x, t.y + y, t.z + s.z); O.rotation.set((t.c - .5) * .05, t.a, (t.c * 7 % 1 - .5) * .05); O.scale.set(s.r, 1, s.r); O.updateMatrix(); e.setMatrixAt(t.mi, O.matrix); e.instanceMatrix.needsUpdate = true; }); } // a tree that has grown again (cast5.js)
+  forest() { super.forest(); this.marked.forEach((t, i) => { t.mi = i; this.scene.add(t.paint = painted(t)); }); } // the rings of paint
+  drop(t) { super.drop(t); if (t.paint) t.paint.visible = false; }
+  regrowth(t, g) { this.stumps = this.stumps.filter(q => q !== g); this.scene.remove(g); if (t.paint) t.paint.visible = true; } // a tree that has grown again (cast5.js)
   enter(from) { super.enter(from); if (!from) { this.w.yaw = 0; } }
   leafFall(t, n, C) { const c = TREE[t.k].tint, g = [.10, .13, .05]; for (let i = 0; i < n * (light() ? .5 : 1); i++) { let x, y, z; if (C) { const k = .35 + Math.random() * .6, v = V3(0, C.Q.H * k, 0).add(V3((Math.random() - .5) * 3, 0, (Math.random() - .5) * 3)); C.g.localToWorld(v); ({ x, y, z } = v); } else { x = t.x + (Math.random() - .5) * 4; y = t.y + t.h * (.35 + Math.random() * .4); z = t.z + (Math.random() - .5) * 4; } const v = .8 + Math.random() * .6; this.dust.add(x, y, z, (Math.random() - .5) * .8, -.4, (Math.random() - .5) * .8, { life: 2.4 + Math.random() * 2.4, size: .05 + Math.random() * .045, c: [g[0] * c[0] * 2.6 * v, g[1] * c[1] * 2.6 * v, g[2] * c[2] * 2.6 * v], a: .95, grav: .5, drag: .9 }); } }
   before(dt) { this.beasts?.F.before(dt); this.speed = (this.held ?? 1) * (this.o.quick || 1); }
@@ -69,5 +69,4 @@ export class Forest extends Country {
   armed() { return !!this.beasts?.F.near || !!(this.bow && this.wOn); }
   leave() { super.leave(); if (this.xb) Bow.leave(this); this.beasts?.F.leave(); }
 }
-const treeBand = (t, y) => { const T = TREE[t.k], u = (y / t.s + .5) / ((T.H * .92) + .5), r = lerp(T.r, T.r * .16, u) * 1.05 * t.s; return { r: r + .006, x: 0, z: 0 }; };
 void hash; void hud; void input; void MATS;

@@ -6,7 +6,7 @@ import { hash } from './country.js';
 // The height a thing r thick lies on: the ground as you see it, or the water, where it floats
 const ground = (F, x, z, r = 0) => { const h = F.top(x, z), w = F.def.water; return w ? Math.max(h, w.y - r * .9) : h; };
 // ... with the ground to the left and right of it (n: which way is sideways)
-const under = (F, x, z, nx, nz, r) => Math.max(ground(F, x, z, r) + r, ground(F, x + nx * r * .7, z + nz * r * .7, r) + r * .71, ground(F, x - nx * r * .7, z - nz * r * .7, r) + r * .71) - .015;
+export const under = (F, x, z, nx, nz, r) => Math.max(ground(F, x, z, r) + r, ground(F, x + nx * r * .7, z + nz * r * .7, r) + r * .71, ground(F, x - nx * r * .7, z - nz * r * .7, r) + r * .71) - .015;
 // How far up the trunk is cut into logs, in the tree's own measure
 export const cutTo = C => C.y0 + Math.min(C.Q.H * .62, C.Q.H * ((TREE[C.T.k].base ?? .42) + .24));
 

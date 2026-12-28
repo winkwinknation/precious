@@ -16,8 +16,8 @@ export const TREE = {
   willow: { H: 9, r: .36, base: .3, n: 12, len: 2.6, up: [.8, 1.6], sub: 3, cell: ['leaf1'], ls: .4, m: 4, hang: 2.5, tint: [.72, .82, .48], bark: 'bark', bc: [1, .95, .8], bend: .6 },
   larch: { H: 14, r: .24, cone: 1, per: 6, n: 15, len: 2.1, tint: [1.3, .95, .34], bark: 'pine', bc: [1.2, .8, .62] },
   ember: { H: 9.5, r: .26, base: .3, n: 11, len: 2.5, up: [.55, 1.4], sub: 3, cell: ['leaf1', 'leaf2'], ls: .62, m: 5, tint: [1.55, .40, .16], bark: 'bark', bc: [.36, .26, .24], bend: .5 },
-  yew: { H: 8, r: .46, base: .12, n: 14, len: 2.8, up: [.35, 1.3], sub: 4, cell: ['pine1'], ls: .8, m: 5, tint: [.34, .46, .30], bark: 'bark', bc: [1.02, .62, .48], bend: .7 },
-  holly: { H: 6.5, r: .16, base: .1, n: 13, len: 1.6, up: [.4, 1.2], sub: 2, cell: ['box1', 'leaf3'], ls: .55, m: 6, tint: [.36, .50, .30], bark: 'bark', bc: [1.15, 1.12, 1.05] },
+  yew: { H: 8, r: .46, base: .21, bare: 1.95, n: 14, len: 2.8, up: [.35, 1.3], sub: 4, cell: ['pine1'], ls: .8, m: 5, tint: [.34, .46, .30], bark: 'bark', bc: [1.02, .62, .48], bend: .7 },
+  holly: { H: 6.5, r: .16, base: .27, bare: 1.95, n: 13, len: 1.6, up: [.4, 1.2], sub: 2, cell: ['box1', 'leaf3'], ls: .55, m: 6, tint: [.36, .50, .30], bark: 'bark', bc: [1.15, 1.12, 1.05] },
   walnut: { H: 12, r: .38, base: .34, n: 11, len: 3.3, up: [.5, 1.3], sub: 3, cell: ['leaf2', 'leaf3'], ls: .78, m: 5, tint: [.42, .54, .28], bark: 'bark', bc: [.62, .56, .52] },
   moon: { H: 13, r: .3, base: .36, n: 12, len: 2.7, up: [.7, 1.5], sub: 3, cell: ['leaf1', 'leaf3'], ls: .62, m: 5, tint: [.95, 1.15, 1.35], pale: .75, bark: 'birch', bc: [.58, .66, .78], bend: .4 },
   crown: { H: 17, r: .72, base: .34, n: 14, len: 4.6, up: [.35, 1.3], sub: 4, cell: ['leaf1', 'leaf2'], ls: .95, m: 5, tint: [1.6, 1.05, .30], pale: .4, bark: 'bark', bc: [1.25, .98, .68], bend: .5 },
@@ -47,7 +47,7 @@ export function grow(k, seed = 1, lo = light()) {
   }
   tips.push(cv.getPoint(1)); if (T.cell.length) { const c0 = V3(bx * .7, H * lerp(T.base, 1, .46), bz * .7), Rr = T.len * 1.15, Ry = H * (1 - T.base) * .56, m = lo ? Math.max(2, Math.round(T.m * .5)) : T.m, sp = T.ls * (lo ? 1.32 : 1); for (const t of tips) for (let i = 0; i < m; i++) { const p = t.clone().add(V3((r() - .5) * sp * 2, (r() - .42) * sp * 1.5, (r() - .5) * sp * 2)), o2 = p.clone().sub(c0), dist = clamp(Math.hypot(o2.x / Rr, o2.y / Ry, o2.z / Rr)), nn = V3(o2.x / Rr, o2.y / Ry, o2.z / Rr).normalize().add(V3(0, .45, 0)).normalize(), v = (.32 + .74 * dist * dist) * (.8 + .4 * r()) * (.82 + .26 * nn.y), cell = T.cell[Math.floor(r() * T.cell.length)];
       if (T.hang) { const a = r() * TAU, s = sp * (.7 + r() * .5), h = T.hang * (.35 + r() * .45), dn = V3((r() - .5) * .14, -1, (r() - .5) * .14); q.add(cell, p.clone().addScaledVector(dn, h * .8), V3(-dn.x, 1, -dn.z).multiplyScalar(h), V3(Math.cos(a) * s, 0, Math.sin(a) * s), nn, col(v)); continue; }
-      const f = nn.clone().add(V3(r() - .5, r() - .5, r() - .5).multiplyScalar(1.1)).normalize(), U = V3(r() - .5, r() - .5, r() - .5).cross(f).normalize(), W = f.clone().cross(U), s = sp * (.75 + r() * .5); q.add(cell, p, U.multiplyScalar(s), W.multiplyScalar(s), nn, col(v)); } }
+      const f = nn.clone().add(V3(r() - .5, r() - .5, r() - .5).multiplyScalar(1.1)).normalize(), U = V3(r() - .5, r() - .5, r() - .5).cross(f).normalize(), W = f.clone().cross(U), s = sp * (.75 + r() * .5); if (T.bare && p.y < T.bare + s * .8) p.y = T.bare + s * .8 + (T.bare + s * .8 - p.y) * .35; /* deer keep yew and holly bare as high as they can reach, so the trunk and Gerda's paint stay in sight */ q.add(cell, p, U.multiplyScalar(s), W.multiplyScalar(s), nn, col(v)); } }
   return { wood: limbs(L), leaf: T.cell.length ? q.geo() : null, H, r: T.r, cv, R };
 }
 void smooth;
