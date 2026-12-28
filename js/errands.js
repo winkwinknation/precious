@@ -79,7 +79,7 @@ export function options(k) {
   if (w) o.push({ id: w, t: SIDE[w].opt, fn: () => ask(w) }); return o;
 }
 function tell(who, lines, last) { let i = 0; const go = () => { const t = lines[i++], end = i >= lines.length; say(who, t, end ? last : [{ t: 'Go on', fn: go }]); }; go(); }
-function ask(id) { const q = SIDE[id]; tell(q.who, q.ask, [{ t: 'I\u2019ll do it', fn: () => { S.sq[id] = 0; sfx('page'); if (q.clue) note(id, q.clue); if (q.teach && !S.designs.includes(q.teach)) { S.designs.push(q.teach); toast(`You can now make: ${DESIGNS[q.teach].name.toLowerCase()}.${lacks(q.teach) ? ` You will need Corwin's ${STATION[lacks(q.teach)].n.toLowerCase()} first.` : ''}`, 'good', 8000); } toast(`${q.t}. It is in your ledger.`, 'good', 5000); G.close(); G.save(); } }, { t: 'Not today', fn: () => G.close() }]); }
+function ask(id) { const q = SIDE[id]; tell(q.who, q.ask, [{ t: 'I\u2019ll do it', fn: () => { S.sq[id] = 0; q.begin?.(); sfx('page'); if (q.clue) note(id, q.clue); if (q.teach && !S.designs.includes(q.teach)) { S.designs.push(q.teach); toast(`You can now make: ${DESIGNS[q.teach].name.toLowerCase()}.${lacks(q.teach) ? ` You will need Corwin's ${STATION[lacks(q.teach)].n.toLowerCase()} first.` : ''}`, 'good', 8000); } toast(`${q.t}. It is in your ledger.`, 'good', 5000); G.close(); G.save(); } }, { t: 'Not today', fn: () => G.close() }]); }
 // Something in a certain place that belongs to the next step (lookat.js puts it there)
 export const looks = where => Object.keys(SIDE).flatMap(id => { const k = stepOf(id)?.look; return k && k.in === where && (!k.when || k.when()) ? [{ id: 'q:' + id, p: k.p, at: k.at, r: k.r, label: k.n, bare: k.bare, prop: k.prop }] : []; });
 export const look = id => stepOf(id)?.look && step(id);

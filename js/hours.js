@@ -4,7 +4,7 @@ import { S, lvOf } from './state.js';
 import { sk } from './skills.js';
 
 const DAY = [7, 20]; // the shops
-export const OUT = { bram: [6, 20], dorcas: [5, 20], agathe: [6, 21], gaunt: [7, 21], bettany: [6, 20], soraya: [7, 21], drake: [7, 21], josse: [6, 23], tobit: [0, 24], wren: [5, 23], marrow: [20, 5], oona: [8, 20], aske: [8, 20] };
+export const OUT = { bram: [6, 20], dorcas: [5, 20], agathe: [6, 21], gaunt: [7, 21], bettany: [6, 20], soraya: [7, 21], drake: [7, 21], capt: [7, 21], cook: [7, 21], juno: [7, 20], josse: [6, 23], tobit: [0, 24], wren: [5, 23], marrow: [20, 5], oona: [8, 20], aske: [8, 20] };
 // Josse's round, always by one of the lamps: from this hour on, at x, z and facing that way. In the first days they wait for you outside the workshop.
 export const ROUND = [
   { h: 5, at: [5.9, 3.8, -2.49], n: 'Market Square', g: 'Morning! I\u2019ve just put the last of the lamps out. I like the square at this time of day, before all the carts come in.' },
