@@ -8,7 +8,7 @@ import { settle as fallAll, vanish, tick as fallTick } from './hold.js';
 // ---------- numbers as letters ----------
 const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', B = Object.fromEntries([...A].map((c, i) => [c, i]));
 const en = (v, n) => { let s = ''; v = Math.max(0, Math.min(64 ** n - 1, Math.round(v))); for (let i = 0; i < n; i++) { s = A[v % 64] + s; v = Math.floor(v / 64); } return s; }, de = (s, i, n) => { let v = 0; for (let k = 0; k < n; k++) v = v * 64 + (B[s[i + k]] || 0); return v; };
-const XZ = 160 / 4095, YY = 70 / 2047, put = p => { const x = clamp(Math.round(p.x / XZ), 0, 4095), y = clamp(Math.round(p.y / YY), 0, 2047), z = clamp(Math.round(p.z / XZ), 0, 4095); return en(x, 2) + en(z, 2) + en(y, 2); }, get = (s, i = 0) => V3(de(s, i, 2) * XZ, de(s, i + 4, 2) * YY, de(s, i + 2, 2) * XZ);
+const XZ = 160 / 4095, YY = 70 / 2047, put = p => { const x = clamp(Math.round(p.x / XZ), 0, 4095), y = clamp(Math.round(p.y / YY), 0, 2047), z = clamp(Math.round(p.z / XZ), 0, 4095); return en(x, 2) + en(z, 2) + en(y, 2); }, get = /* and back */ (s, i = 0) => V3(de(s, i, 2) * XZ, de(s, i + 4, 2) * YY, de(s, i + 2, 2) * XZ);
 const RAD = 26, OFF = .8 / 31; // how fine a radius and a small distance are kept
 
 // ---------- the keystones ----------
@@ -31,9 +31,9 @@ const MANY = 2400; function thin(L) {
 }
 
 // ---------- writing it down ----------
-const fp = m => { let h = 7; const f = v => { h = (h * 31 + Math.round(v * 10)) % 1000003; }; for (const s of m.segs) { f(s.a.x); f(s.b.z); f(s.r); } for (const G of m.gems) { f(G.p.x); f(G.p.y); f(G.ct); } for (const q of m.finds.L) if (q.k !== 'hall') { f(q.p.x); f(q.p.z); } f(m.veins.length); return h; };
+const fp = m => { let h = 7; const f = v => { h = (h * 31 + Math.round(v * 10)) % 1000003; }; for (const s of m.segs) { f(s.a.x); f(s.b.z); f(s.r); } for (const G of m.gems) { f(G.p.x); f(G.p.y); f(G.ct); } for (const q of m.finds.L) if (q.k !== 'hall' && !q.xt) { f(q.p.x); f(q.p.z); } f(m.veins.length); return h; };
 // What it is called by where it stood in the beginning. Called once, when the level has just been made.
-export function mark(m) { if (!m.keepable) return; m.fp = fp(m); m.gems.forEach(G => G.k0 = put(G.p)); m.finds.L.forEach(f => f.k0 = put(f.p)); (m.stuff || []).forEach(q => q.k0 = put(q.p)); m.dug = []; m.dugN = 0; }
+export function mark(m) { m.keep3 = put; if (!m.keepable) return; m.fp = fp(m); m.gems.forEach(G => G.k0 = put(G.p)); m.finds.L.forEach(f => f.k0 = put(f.p)); (m.stuff || []).forEach(q => q.k0 = put(q.p)); m.dug = []; m.dugN = 0; }
 const bare = G => ({ gem: G.gem, col: G.col, ct: G.ct, clarity: G.clarity, seed: G.seed, ...(G.ch?.length ? { ch: G.ch } : {}), ...(G.cr ? { cr: G.cr } : {}), ...(G.sh ? { sh: 1 } : {}) });
 // tidy: 1 when you leave; before that, it is only a note in case the game is closed
 export function pack(m, tidy) {
