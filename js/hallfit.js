@@ -74,7 +74,7 @@ export class Fit extends Finds {
     if (h.k === 'gate') return m.o.gateSay(); if (h.k === 'carrier') return m.o.carrierSay(); if (h.k === 'fount') return m.beasts.F.hp > m.beasts.F.max - 2 ? 'Clear, cold water' : 'Drink'; return KIND[h.k].say;
   }
   use(f) {
-    const m = this.m, o = m.o; if (m.useOf?.(f)) return; if (f.k === 'crew') return void (f.done || m.lampOn(f)); if (f.mimic) return void m.beasts.spring(f); if (f.held) { sfx('dull'); toast({ chimes: 'The bars don\u2019t move. There\u2019s a stone with two carved ears in the middle of the room. It seems to have something to do with the bells.', light: 'The bars don\u2019t move. There\u2019s a ray of light in here, but it doesn\u2019t go where it should.', weigh: 'The bars don\u2019t move. They go down into the floor, and they\u2019re connected to the scales.' }[this.kind], '', 6000); return; }
+    const m = this.m, o = m.o; if (m.useOf?.(f)) return; if (f.k === 'crew') return void (f.done || m.lampOn(f)); if (f.mimic) return void this.m.beasts.spring(f); if (f.held) { sfx('dull'); toast({ chimes: 'The bars don\u2019t move. There\u2019s a stone with two carved ears in the middle of the room. It seems to have something to do with the bells.', light: 'The bars don\u2019t move. There\u2019s a ray of light in here, but it doesn\u2019t go where it should.', weigh: 'The bars don\u2019t move. They go down into the floor, and they\u2019re connected to the scales.' }[this.kind], '', 6000); return; }
     if (f.k === 'gate') return o.onGate(m); if (f.k === 'altar') return o.onAltar?.(m);
     if (f.k === 'door') { if (f.done) return; if (!this.keys) { sfx('dull'); toast('It doesn\u2019t move at all. One of the guards on this floor has the key on its belt. Look for the gleam.', '', 6000); return; } this.keys--; f.done = 1; f.bar.open = 1; f.t1 = m.t; sfx('tick'); setTimeout(() => { sfx('boom2'); sfx('rumble'); }, 250); return; }
     if (f.k === 'carrier') return void o.onCarrier(f); if (f.k === 'tablet') { f.done = 1; o.onTablet(m); return; }
@@ -83,7 +83,7 @@ export class Fit extends Finds {
     if (f.k === 'mirror') { if (this.solved) return; f.turn = (f.turn + 1) % 4; f.to = (f.to ?? f.a) + PI / 4; sfx('tick'); sfx('dull'); this.trace(); return; } if (f.k === 'weigh') { if (!this.solved) o.onWeigh(m, this); return; } super.use(f);
   }
   carrier(g, f) { f.b = this.m.o.carrier(g); }
-  strike(f, ch) { if (f.k === 'carrier') return; if (f.mimic) return void m.beasts.spring(f); if (f.held) return void sfx('shell'); super.strike(f, ch); }
+  strike(f, ch) { if (f.k === 'carrier') return; if (f.mimic) return void this.m.beasts.spring(f); if (f.held) return void sfx('shell'); super.strike(f, ch); }
   ringIt(n, me) {
     const f = this.chimes[n], m = this.m; f.sw = m.t; sfx('bell', TONES[n]); const p = f.p; for (let i = 0; i < 8; i++) m.sparks.add(p.x, p.y + 1.25, p.z, (Math.random() - .5) * 1.6, (Math.random() - .3) * 1.2, (Math.random() - .5) * 1.6, { life: .6, size: .02, c: TINT[n].map(v => v * 4) }); if (!me || this.solved || this.play.length) return;
     if (this.seq[this.got] === n) { this.got++; if (this.got >= this.seq.length) this.solve(); return; } this.got = this.seq[0] === n ? 1 : 0; this.miss = (this.miss || 0) + 1; setTimeout(() => sfx('bad'), 350); if (this.miss % 3 === 0) { toast('The last note goes on for a long time, and something in the next room wakes up.', 'bad', 5000); m.beasts.rouse?.(this.prize.q); } else if (this.got === 0) toast('That was the wrong one. The tune starts again from the beginning.', '', 2600);

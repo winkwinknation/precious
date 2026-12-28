@@ -48,9 +48,9 @@ export class Finds {
   late(k, fl, r) {
     const m = this.m, r0 = m.r, free = e => e.f === fl && !this.seals.some(s => !s.open && Math.hypot(s.c.x - e.p.x, s.c.z - e.p.z) < 7 && Math.abs(s.c.y - e.p.y) < 4); m.r = r; let f = null; const E = m.ends.filter(free), W = m.segs.filter(s => s.f === fl && !s.ramp && !s.room && s.a.distanceTo(m.start) > 8);
     for (let i = 0; i < 70 && !f; i++) { if (i < 24 && E.length) { const e = pick(r, E); f = this.at(k, e.p.clone().addScaledVector(e.dir, e.s.r * .3), V3(-e.dir.x, 0, -e.dir.z), e.p.y, { w: e.w }); } else if (W.length) { const s = pick(r, W), d = V3(s.b.z - s.a.z, 0, s.a.x - s.b.x).normalize().multiplyScalar(r() < .5 ? 1 : -1), c = s.a.clone().lerp(s.b, r.range(.2, .8)); f = this.at(k, c.clone().addScaledVector(d, s.r * .55), V3(-d.x, 0, -d.z), c.y, { in: d.clone().multiplyScalar(s.r * .25) }); } }
-    m.r = r0; if (f) this.put(f); return f;
+    m.r = r0; if (f) this.putUp(f); return f;
   }
-  put(f) { const m = this.m, g = f.o = new THREE.Group(); g.position.copy(f.p); if (f.k === 'fossil' || f.k === 'bundle') g.position.y = Math.min(f.p.y + .1, Wild.sole(m, f.p.x, f.p.y + .3, f.p.z) - (f.k === 'fossil' ? .03 : 0)); /* small things need the floor to the centimetre */ g.rotation.y = f.yaw; this[['iron', 'cache', 'coffer', 'vault'].includes(f.k) ? 'box' : f.k](g, f, m.r); m.scene.add(g); m.cull.push([g, f.p, 1.5, f]); }
+  putUp(f) { const m = this.m, g = f.o = new THREE.Group(); g.position.copy(f.p); if (f.k === 'fossil' || f.k === 'bundle') g.position.y = Math.min(f.p.y + .1, Wild.sole(m, f.p.x, f.p.y + .3, f.p.z) - (f.k === 'fossil' ? .03 : 0)); /* small things need the floor to the centimetre */ g.rotation.y = f.yaw; this[['iron', 'cache', 'coffer', 'vault'].includes(f.k) ? 'box' : f.k](g, f, m.r); m.scene.add(g); m.cull.push([g, f.p, 1.5, f]); }
   fossil(g, f, r) { Wild.stone(g, f, RNG(Math.floor(f.p.x * 37 + f.p.z * 91)), this.m); void r; }
   bundle(g) { Wild.bundle(g); }
   end(k, e) { const f = this.at(k, e.p.clone().addScaledVector(e.dir, e.s.r * .35), V3(-e.dir.x, 0, -e.dir.z), e.p.y, { w: e.w }); if (f) this.ends = this.ends.filter(x => x !== e); return f; }
@@ -68,7 +68,7 @@ export class Finds {
 
   // ---------- what they look like ----------
   build() {
-    const m = this.m, s = m.scene; this.coinG = cyl(.034, .034, .009, 16); this.gold = std(0xffc14a, .28, 1, { envMapIntensity: 7, emissive: 0x4a2c04 }); for (const f of this.L) this.put(f);
+    const m = this.m, s = m.scene; this.coinG = cyl(.034, .034, .009, 16); this.gold = std(0xffc14a, .28, 1, { envMapIntensity: 7, emissive: 0x4a2c04 }); for (const f of this.L) this.putUp(f);
     for (const c of m.cages) { const g = new THREE.Group(); g.position.copy(c.p); g.rotation.y = c.yaw + PI; this.cage(g); s.add(g); m.cull.push([g, c.p, 2]); const q = V3(c.p.x - c.n.x * .5, c.p.y + 1.98, c.p.z - c.n.z * .5); m.lampP.push(q); lamp(m.site, q, .28); }
     if (this.moss.length) { const col = m.L.hot ? [1.5, .5, .1] : m.L.stars ? [.35, .5, 1.3] : m.L.glass ? [.9, .5, 1.3] : [.2, 1, .75], cap = new THREE.SphereGeometry(.055, 12, 6, 0, TAU, 0, PI / 2), stem = cyl(.012, .018, .09, 7), N = this.moss.length, a = new THREE.InstancedMesh(cap, std(0x2a3a36, .5, 0, { emissive: new THREE.Color(...col), emissiveIntensity: .62, side: THREE.DoubleSide }), N), b = new THREE.InstancedMesh(stem, std(0xb8b4a4, .7, 0, { emissive: new THREE.Color(...col), emissiveIntensity: .1 }), N), o = O(); this.mossUp = i => { const q = this.moss[i], [x, y, z, k, ya] = q; o.position.set(x, y - .02 + .04 * k, z); o.rotation.set(.12 * Math.sin(ya), ya, .12); o.scale.setScalar(q.gone ? 0 : k); o.updateMatrix(); b.setMatrixAt(i, o.matrix); o.position.y = y - .02 + .083 * k; o.updateMatrix(); a.setMatrixAt(i, o.matrix); a.instanceMatrix.needsUpdate = b.instanceMatrix.needsUpdate = true; }; this.moss.forEach((q, i) => this.mossUp(i)); for (const q of [a, b]) { q.castShadow = false; q.frustumCulled = false; s.add(q); } this.mossC = col; }
     this.lite = new THREE.PointLight(0xffc878, 0, 5, 1.8); s.add(this.lite); this.soft = new THREE.PointLight(new THREE.Color(...(this.mossC || [.2, 1, .75])), 0, 5, 1.6); s.add(this.soft);
