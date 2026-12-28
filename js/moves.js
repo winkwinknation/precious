@@ -105,6 +105,44 @@ export const MV = {
     sweep: { n: 'Sweep', a: 'step', old: 1, w: 2, r: [2.6, 20], t: [.45, .75], reach: 5, how: 'It lays its head down sideways, close to the water. A pillar between you and it helps, too.' },
     dark: { n: 'Lights out', a: 'guard', old: 1, half: 1, w: 1.8, r: [0, 20], t: [1.7, .68], reach: 4.6, how: 'All of its lamps go out, and the head comes back from the other side.' },
   },
+  // ---------- on the Bridges ----------
+  ram: {
+    charge: { n: 'Charge', a: 'step', w: 3.2, r: [2.6, 8.5], t: [.60, .50], reach: 1.5, ang: .75, run: 10, cont: 1, len: .95, rest: 1.3, hit: 1.15, push: 3.2, snd: 'growl', pose: { low: 1, back: .5 }, goPose: { go: 1, run: 1, low: .85, back: 0, lunge: .4 }, how: 'It puts its head down and scrapes the ground with one foot.' },
+    butt: { n: 'Butt', a: 'guard', w: 2.8, r: [0, 2.7], t: [.44, .44], reach: 1.75, ang: .95, run: 5.5, len: .28, rest: .95, push: 2, body: { b: .2 }, pose: { low: .85, back: .7, open: .02 }, goPose: { go: 1, low: .55, lunge: 1, back: 0 }, how: 'It takes a step back and tucks in its chin, until you only see the horns.' },
+    hook: { n: 'Hook', a: 'hit', w: 2.8, r: [0, 2.5], t: [.28, .48], reach: 1.7, ang: 1.0, run: 3, len: .28, rest: .9, snd: 'gnash', pose: { side: 1, open: 1 }, goPose: { go: 1, side: -.7, open: .1, lunge: .5 }, how: 'It turns its head to one side and opens its mouth.' },
+    rear: { n: 'Hooves', a: 'back', w: 2.1, r: [0, 2.6], t: [.55, .55], sh: 'around', reach: 2.3, len: .40, rest: 1.25, push: 2.2, snd: 'growl', pose: { rear: 1 }, goPose: { go: 1, rear: 0, low: .3 }, how: 'It stands up on its back legs.' },
+  },
+  clinger: {
+    grab: { n: 'Grab', a: 'hit', w: 3, r: [0, 2.6], t: [.34, .50], reach: 2.2, ang: 1.15, len: .30, rest: 1.0, snd: 'swish', pose: { pk: 1, up: 1, open: .5 }, goPose: { go: 1, up: 0, re: 1, open: .9 }, how: 'One arm goes straight up, and the claws on it open.' },
+    sweep: { n: 'Both arms', a: 'back', w: 2.2, r: [0, 2.6], t: [.58, .62], sh: 'around', reach: 2.0, len: .42, rest: 1.35, push: 1.4, snd: 'swish', pose: { pk: .8, wd: 1, open: .3 }, goPose: { go: 1, pk: .8, wd: 0, cl: 1, open: 1 }, how: 'Both arms lie flat on the bridge, far out to the left and the right.' },
+    pull: { n: 'Pull', a: 'guard', w: 2.2, r: [0, 2.6], t: [.50, .46], reach: 2.3, ang: 1.15, len: .30, rest: 1.05, hit: .8, push: -1.5, snd: 'shriek', pose: { pk: 1, up: .5, open: 1 }, goPose: { go: 1, up: 0, re: 1, open: 1 }, how: 'It opens its mouth as wide as it goes, and one arm bends behind its head.' },
+  },
+  bellwether: {
+    charge: { n: 'Charge', a: 'step', w: 3.2, r: [2.8, 9.5], t: [.68, .52], reach: 2.1, ang: .75, run: 10.5, cont: 1, len: 1.0, rest: 1.35, hit: 1.1, push: 3.4, snd: 'growl', pose: { low: 1, back: .5 }, goPose: { go: 1, run: 1, low: .85, back: 0, lunge: .4 }, how: 'It puts its head down and scrapes the ground with one foot. The bell hangs quite still.' },
+    butt: { n: 'Butt', a: 'guard', w: 2.8, r: [0, 3.6], t: [.48, .46], reach: 2.45, ang: .95, run: 6, len: .30, rest: 1.0, push: 2.2, body: { b: .2 }, pose: { low: .85, back: .7, open: .02 }, goPose: { go: 1, low: .55, lunge: 1, back: 0 }, how: 'It takes a step back and tucks in its chin, until you only see the horns.' },
+    hook: { n: 'Hook', a: 'hit', w: 2.8, r: [0, 3.3], t: [.34, .52], reach: 2.4, ang: 1.0, run: 3, len: .30, rest: .95, snd: 'gnash', pose: { side: 1, open: 1 }, goPose: { go: 1, side: -.7, open: .1, lunge: .5 }, how: 'It turns its head to one side and opens its mouth.' },
+    rear: { n: 'Hooves', a: 'back', w: 2.2, r: [0, 3.4], t: [.62, .62], sh: 'around', reach: 3.3, len: .42, rest: 1.35, push: 2.4, snd: 'growl', pose: { rear: 1 }, goPose: { go: 1, rear: 0, low: .3 }, how: 'It stands up on its back legs, and then it\u2019s twice as tall as you.' },
+    ring: { n: 'The bell', a: 'hit', w: 2, r: [0, 99], t: [.45, 1.35], sh: 'none', len: .9, rest: .7, snd: 'bell', pose: { back: .8, ring: .35 }, goPose: { go: 1, back: .6, ring: 1, open: .6 }, how: 'It lifts its head as high as it can and starts to swing it. Hit it before the bell rings, or two more will come.' },
+  },
+  // ---------- in the Thorn Garden ----------
+  briar: {
+    bite: { n: 'Bite', a: 'hit', w: 3.2, r: [0, 2.7], t: [.24, .46], reach: 1.75, ang: .9, run: 4.6, len: .28, rest: .95, snd: 'gnash', body: { b: .14 }, pose: { open: 1, low: .15 }, goPose: { open: 0, lunge: 1, low: 0 }, how: 'It opens its jaws, and you can see all the way down.' },
+    leap: { n: 'Leap', a: 'step', w: 2.6, r: [2, 5.8], t: [.48, .42], sh: 'leap', reach: 1.35, lift: .85, len: .46, run: 11, rest: 1.25, hit: 1.15, push: 1.4, snd: 'growl', body: { b: .34 }, pose: { low: 1, open: .08 }, goPose: { low: 0, open: 1, up: .5, lunge: 1 }, how: 'It presses itself flat on the ground, with its back legs under it.' },
+    shake: { n: 'Shake', a: 'back', w: 2, r: [0, 2.5], t: [.55, .55], sh: 'around', reach: 2.4, len: .40, rest: 1.25, hit: .9, push: 1.3, snd: 'leaf', body: {}, pose: { bris: 1, low: .3, open: .04 }, goPose: { bris: 1, spin: 1, low: .1 }, how: 'It stands quite still, and all of the thorns on its back stand up.' },
+    shoulder: { n: 'Shoulder', a: 'guard', w: 2.2, r: [0, 3.1], t: [.46, .42], reach: 1.85, ang: 1.3, run: 5.2, len: .3, rest: .95, body: { y: 1.0, r: .14 }, go: { y: -.5 }, pose: { low: .4, open: .04, bris: .4 }, goPose: { low: 0, lunge: .6, bris: .6 }, how: 'It turns its side towards you and leans over.' },
+  },
+  creeper: {
+    lash: { n: 'Lash', a: 'hit', w: 3, r: [0, 2.8], t: [.36, .52], reach: 2.75, ang: .75, len: .30, rest: 1.0, snd: 'swish', pose: { bk: 1, open: .35 }, goPose: { bk: 0, re: 1, open: .9 }, how: 'One arm goes far back over its head.' },
+    round: { n: 'All three', a: 'back', w: 2.3, r: [0, 2.7], t: [.55, .60], sh: 'around', reach: 2.75, len: .46, rest: 1.3, push: 1.3, snd: 'swish', pose: { fl: 1, open: .02 }, goPose: { fl: 1, sp: 1, open: .6 }, how: 'All three arms lie down flat on the floor.' },
+    grab: { n: 'Grab', a: 'guard', w: 2.2, r: [1.5, 3.9], t: [.5, .44], reach: 3.8, ang: .45, len: .32, rest: 1.05, hit: .85, push: .4, snd: 'swish', pose: { bk: .45, open: 1 }, goPose: { bk: 0, re: 1, open: 1 }, how: 'The leaves on top of it open wide, and one arm bends a little.' },
+  },
+  therose: {
+    bite: { n: 'Bite', a: 'hit', w: 3, r: [0, 3.5], t: [.45, .62], reach: 3.3, ang: .65, len: .34, rest: 1.05, snd: 'gnash', pose: { hy: 2.5, hz: -.15, pi: .1, open: 1.1 }, goPose: { hy: 1.15, hz: 99, pi: .35, open: .35, fast: 1 }, how: 'It leans back and opens all of its petals.' },
+    slam: { n: 'Both arms', a: 'step', w: 2.4, r: [0, 4.7], t: [.62, .52], reach: 4.6, ang: .30, len: .32, rest: 1.15, hit: 1.1, push: 1.7, snd: 'swish', pose: { sl: 1, open: .4, hy: 1.9, hz: .3, pi: .2 }, goPose: { sl: 0, dn: 1, boom: 1, fast: 1 }, how: 'The two arms in front go straight up, and for a moment they tremble.' },
+    sweep: { n: 'Sweep', a: 'guard', w: 2.3, r: [0, 4.2], t: [.5, .5], reach: 4.1, ang: 1.35, len: .34, rest: 1.0, push: 1.5, snd: 'swish', pose: { bk: 1, sa: 1.75, open: .3 }, goPose: { bk: 0, sw: 1, sa: -1.1, fast: 1 }, how: 'One arm reaches far out to the side.' },
+    dust: { n: 'Pollen', a: 'back', w: 2.1, r: [0, 4.3], t: [.75, .75], sh: 'around', reach: 4.3, len: .46, rest: 1.35, hit: .9, push: 2, snd: 'burst', pose: { hy: 1.75, hz: .25, pi: -1.0, open: .02 }, goPose: { hy: 1.95, pi: -1.2, open: 1.25, puff: 1, fast: 1 }, how: 'It looks up at the roof and shuts its petals tight.' },
+    spit: { n: 'Thorns', a: 'step', w: 2.2, r: [3.9, 16], t: [.55, .5], sh: 'shots', fan: 5, len: .34, rest: 1.0, hit: .6, snd: 'burst', pose: { hy: 2.3, hz: .1, pi: .05, open: .75 }, goPose: { hy: 2.2, hz: .8, open: 1.15, fast: 1 }, how: 'You are too far away for it. It draws its head back and takes aim.' },
+  },
   grub: {
     bite: { n: 'Bite', a: 'hit', old: 1, w: 3, r: [0, 1.6], t: [.32, .52], reach: 1.85, how: 'It rears up in front of you.' },
     latch: { n: 'Jump', a: 'guard', w: 2.6, r: [1.1, 3], t: [.42, .4], sh: 'leap', reach: 1.15, lift: .55, len: .4, run: 8, rest: 1.15, hit: .9, body: { b: .2 }, pose: { rear: 0, amt: 0 }, goPose: { bite: 1, rear: .8 }, how: 'It rolls up tight and keeps still.' },
@@ -142,7 +180,7 @@ export const MV = {
 };
 const HOW = { slash: 'It draws its weapon back over its shoulder.', sweep: 'It turns its shoulders and swings its weapon far out to one side.', smash: 'It lifts its weapon high over its head.', thrust: 'It pulls its weapon back to its hip.', bash: 'It pulls one arm in, close to its body.' };
 for (const k of ['steward', 'cantor', 'smith', 'miller', 'warden', 'quarter', 'collection', 'halvard', 'tide', 'lodger']) for (const id in MV[k]) MV[k][id].how ||= /throw/.test(id) ? 'It draws its free hand back, and something begins to glow in it.' : HOW[/jab/.test(id) ? 'bash' : /sweep/.test(id) ? 'sweep' : /thrust|snip|hook/.test(id) ? 'thrust' : 'smash'];
-export const BOSSES = ['king', 'stag', 'oldeel', 'lighter', 'mother', 'steward', 'cantor', 'smith', 'miller', 'warden', 'quarter', 'collection', 'halvard', 'tide', 'lodger'];
+export const BOSSES = ['king', 'stag', 'oldeel', 'lighter', 'mother', 'therose', 'bellwether', 'steward', 'cantor', 'smith', 'miller', 'warden', 'quarter', 'collection', 'halvard', 'tide', 'lodger'];
 
 // ---------- what you know ----------
 // S.mv[kind][move] = [how often you had the right answer, how often it hit you]

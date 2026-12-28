@@ -13,6 +13,7 @@ const KIND = {
   shroom: { hit: 'squelch', end: 'chop', sh: [1.3, .42, 1], c: [.50, .60, .58], s: [.5, 1.9, 1.5], soft: 1, dust: [.30, .42, .36] },
   thread: { hit: 'leaf', end: 'leaf', c: [.4, .5, .45], s: [.6, 1.8, 1.6], soft: 1 },
   root: { sh: [.4, .4, 2.2], hit: 'chop', end: 'snap', c: [.34, .16, .12], s: [2.2, .22, .12], soft: 1 },
+  thorn: { sh: [.3, .3, 2.2], hit: 'chop', end: 'snap', c: [.30, .22, .13], soft: 1, dust: [.26, .22, .15] },
   twig: { sh: [.2, .2, 2], hit: 'leaf', end: 'snap', c: [.32, .24, .16], soft: 1 },
   bone: { sh: [.5, .45, 1.7], hit: 'knock', end: 'crack', c: [.86, .78, .62], soft: 1, dust: [.42, .38, .3] },
   iron: { sh: [.3, .3, 2], hit: 'clank', end: 'clank', c: [.42, .22, .13], s: [8, 4, 1], dust: [.34, .2, .12] },

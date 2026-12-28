@@ -48,7 +48,7 @@ function climb(m, R, dt) {
 export function tick(m, dt) {
   const T = m.rpAt; if (!T) return; const w = m.w, p = w.pos;
   if (m.on) { T.at.y = T.gr.y = T.hk.y = -99; m.rpE = null; m.rpG = m.rpH = null; } else if ((m.rpT = (m.rpT || 0) - dt) < 0) {
-    m.rpT = .12; let E = len() ? lip(m) : null; if (E && m.ropes.some(R => Math.hypot(R.P.x - E.P.x, R.P.z - E.P.z) < .9 && Math.abs(R.P.y - E.P.y) < 1.5)) E = null; m.rpE = E; if (E) T.at.copy(E.P).setY(p.y + .6); else T.at.y = -99; m.rpG = m.rpH = null; T.gr.y = T.hk.y = -99;
+    m.rpT = .12; let E = len() ? lip(m) : null; if (E && (m.norope?.(E.P) || m.beasts?.L.some(b => b.mv && b.p.distanceTo(p) < 6))) E = null; if (E && m.ropes.some(R => Math.hypot(R.P.x - E.P.x, R.P.z - E.P.z) < .9 && Math.abs(R.P.y - E.P.y) < 1.5)) E = null; m.rpE = E; if (E) T.at.copy(E.P).setY(p.y + .6); else T.at.y = -99; m.rpG = m.rpH = null; T.gr.y = T.hk.y = -99;
     for (const R of m.ropes) { const l = Math.hypot(p.x - R.P.x, p.z - R.P.z), s = R.P.y - p.y - HAND; if (l < 2.75 && (l < 1.65 || s < 1) && s > -1.9 && s < R.L + .3 && (!m.rpG || l < m.rpG.l)) { m.rpG = { R, l, s: Math.max(.5, s) }; T.gr.set(R.P.x, p.y + 1, R.P.z); } if (!R.own && R.A.distanceTo(p) < 1.9) { m.rpH = R; T.hk.copy(R.A).add(V3(0, .1, 0)); } }
   }
   for (const R of m.ropes) if (R !== m.on && (Math.abs(R.o[0]) + Math.abs(R.o[1]) > .002 || R.lx || R.lz)) { for (const a of [0, 1]) { R.v[a] += (-15 / R.L * R.o[a] - .5 * R.v[a]) * dt; R.o[a] += R.v[a] * dt; } R.lx = R.lz = 0; form(R, 0); }
