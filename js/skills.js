@@ -424,6 +424,8 @@ export const SKILL = {
   plumb: { b: 'wild', c: 0, r: 3, i: 'compass', n: 'By eye', d: () => 'The light on the ground shows where a tree will really fall, with its lean and the wind, before you have cut anything.' },
   longpull: { b: 'wild', c: 5, r: 0, m: 3, p: ['oldring'], i: 'axe', n: 'A long, even pull', d: r => `Every stroke with your long saw goes ${10 * r}% deeper.` },
   goodgrain: { b: 'wild', c: 5, r: 1, m: 2, p: ['oldring', 'dawn'], i: 'eye', n: 'An eye for grain', d: r => `You come across trees with rare grain ${40 * r}% more often.` },
+  sapling: { b: 'wild', c: 3, r: 3, m: 2, p: ['pry'], i: 'leaf', n: 'Good roots', d: r => `Gerda gives you ${2 * r} more young trees for every trip, you find more tree seeds, and everything in your grove grows ${12 * r}% faster.`, hid: () => !S.fo?.sprout },
+  ownpaint: { b: 'wild', c: 5, r: 3, m: 2, p: ['holdon'], i: 'eye', n: 'A pot of your own', d: r => `You can mark ${r} more ${r > 1 ? 'trees' : 'tree'} with your own paint on every trip.`, hid: () => !S.fo?.brush },
   stack: { b: 'wild', c: 0, r: 1, m: 3, i: 'logs', n: 'Stacked properly', d: r => `Your sledge holds ${8 * r}% more logs.` },
   leafy: { b: 'wild', c: 0, r: 2, m: 3, i: 'leaf', n: 'Under the ferns', d: r => `You find ${10 * r}% more plants in the forest, and garden flowers that grow wild there have a seed head on them more often.` },
   edgeup: { b: 'wild', c: 1, r: 0, m: 3, p: ['surehand'], i: 'spark', n: 'A clean cut', d: r => `The logs that you bring home are judged ${3 * r} points better.` },

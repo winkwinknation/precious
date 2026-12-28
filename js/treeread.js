@@ -10,11 +10,11 @@ export const ang = a => Math.atan2(Math.sin(a), Math.cos(a)), TILT = .115;
 function heavy(k, v) { const Q = treeShape(k, v); if (Q.hv) return Q.hv; const P = (Q.leaf || Q.wood).attributes.position, L = TREE[k].len || 2; let x = 0, z = 0, n = 0; for (let i = 0; i < P.count; i += 4) { if (P.getY(i) < Q.H * .25) continue; x += P.getX(i); z += P.getZ(i); n++; } x /= n || 1; z /= n || 1; const l = Math.hypot(x, z), m = Math.min(1, l / (L * .28)) / (l || 1); return Q.hv = [x * m, z * m]; }
 
 // The wind of a trip: a: where it blows to, k: how hard
-export function windOf(F) { const s = F.o.seed || 1; return F.wind ||= { a: hash(3, 71, s) * TAU, k: .12 + .88 * hash(5, 73, s) ** 1.6 }; }
+export function windOf(F) { const s = F.o.vis || F.o.seed || 1; return F.wind ||= { a: hash(3, 71, s) * TAU, k: .12 + .88 * hash(5, 73, s) ** 1.6 }; }
 // What a tree is like. o: { reg, eye(): how well you see rare grain }. Everything is a matter of the seed, so that looking twice shows the same thing
 export function read(F, T, o = {}) {
-  const s = F.o.seed || 1, h = n => hash(T.i, n, s), reg = F.o.reg || 0, k = smooth(.30, 1, h(41)) * (reg ? 1 : .45) * (T.k === 'willow' || T.k === 'yew' || T.k === 'alder' ? 1.25 : 1) * (F.o.lean || 1), a = h(42) * TAU; const t = Math.min(1.15, k) * TILT; T.ln = { a, k: Math.min(1, k) }; T.tx = Math.sin(a) * Math.tan(t); T.tz = Math.cos(a) * Math.tan(t); T.lq = new THREE.Quaternion().setFromAxisAngle(V3(Math.cos(a), 0, -Math.sin(a)), t); T.sink = T.r * 1.35 * Math.sin(t); T.y -= T.sink;
-  if (T.big) return T; if (reg && h(43) < .10) T.rot = 1; else if (FIGURED[T.k] && h(44) < (o.fig ?? .085)) T.fig = FIGURED[T.k]; return T;
+  const s = F.o.seed || 1, h = n => hash(T.id ?? T.i, n, s), reg = F.o.reg || 0, k = smooth(.30, 1, h(41)) * (reg ? 1 : .45) * (T.k === 'willow' || T.k === 'yew' || T.k === 'alder' ? 1.25 : 1) * (o.lean ?? F.o.lean ?? 1), a = h(42) * TAU; const t = Math.min(1.15, k) * TILT; T.ln = { a, k: Math.min(1, k) }; T.tx = Math.sin(a) * Math.tan(t); T.tz = Math.cos(a) * Math.tan(t); T.lq = new THREE.Quaternion().setFromAxisAngle(V3(Math.cos(a), 0, -Math.sin(a)), t); T.sink = T.r * 1.35 * Math.sin(t); T.y -= T.sink;
+  if (T.own) { if (T.graft) T.fig = FIGURED[T.k]; return T; } if (T.big) return T; if (reg && h(43) < .10) T.rot = 1; else if (FIGURED[T.k] && h(44) < (o.fig ?? .085)) T.fig = FIGURED[T.k]; return T;
 }
 // Where everything together pulls it: a, and k between nothing and 1
 export function pull(F, T) { const w = windOf(F), [hx, hz] = heavy(T.k, T.v), c = Math.cos(T.a || 0), s = Math.sin(T.a || 0), l = T.ln || { a: 0, k: 0 }, cx = hx * c + hz * s, cz = -hx * s + hz * c; const x = Math.sin(l.a) * l.k * .9 + cx * .38 + Math.sin(w.a) * w.k * .28, z = Math.cos(l.a) * l.k * .9 + cz * .38 + Math.cos(w.a) * w.k * .28; return { a: Math.atan2(x, z), k: Math.min(1, Math.hypot(x, z)), crown: Math.atan2(cx, cz), ck: Math.hypot(cx, cz) }; }
