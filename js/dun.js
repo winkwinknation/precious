@@ -1,6 +1,6 @@
 // Dun Orrin, the lost city: how you find it, who lives there, and what they ask of you. How it looks is in duncity.js.
 // S.dc: { gate: the gate is open, st: how many lamp stones are in, sq: the square is lit, br: the bridge is whole, bd: the day when the bridge is ready, fo: the forge burns, g: what went through the slot, mk: what the market has today }
-import { S, dig, fire, canGo, earn, changed, barValue, room } from './state.js'; import { METALS } from './metal.js';
+import { leftIn, S, dig, fire, canGo, earn, changed, barValue, room } from './state.js'; import { METALS } from './metal.js';
 import { GEMS, gemValue } from './gems.js';
 import { SIDE, advance } from './errands.js';
 import { TALK2 } from './folk.js'; import { say, topic, bye } from './story.js';
@@ -53,7 +53,7 @@ const P_leave = () => sheet('Back to the surface', 'The gate stays open', () => 
 export function liftSheet() { sheet('The lift', 'Two shafts, one cage', () => rows(row('The mine yard', 'It comes out behind the winding house. Bram has always thought that the shaft there was an old well.', null, btn('Go up', () => { G.close(); sfx('door'); G.toCity('mine'); }, { pri: 1 })), S.nt?.lv ? row('The Nethershaft', 'It comes out beside the iron lid.', null, btn('Go up', () => { G.close(); sfx('door'); G.toCity('lid'); })) : null)); }
 const dunRow = back => { void back; return st().sq ? el('div', 'row', el('div', '', el('b', '', 'Dun Orrin'), el('small', '', 'The city under the mountain. The lift takes you to the Gate Square.')), el('span'), btn('Take the lift', () => { G.close(); G.toDun('lift'); }, { pri: 1 })) : null; };
 function home() {
-  sheet('Your house on the square', 'Hild has aired the bed and put a jug of water on the table', () => rows(row('Go to bed', 'You wake up here in the morning.', null, btn('Sleep', () => { G.close(); G.rest({ wake: () => { G.cur.enter?.('camp'); return 'You slept well. Nobody has slept in this bed for three hundred years, but it\u2019s a good bed.'; } }); }, { pri: 1 })), row('Send up what is in your bag', G.bagNow().U >= 1 ? 'The lift takes it up, and somebody carries it to your workshop.' : 'Your bag is empty.', null, btn('Send it up', () => { const got = G.unpack(); G.close(); sfx('set'); toast(got && G.bagNow().U > 1 ? 'Your storage is full, so the rest is still in your bag.' : 'It\u2019s on its way up.', 'good', 4000); G.save(); }, { off: G.bagNow().U < 1 }))));
+  sheet('Your house on the square', 'Hild has aired the bed and put a jug of water on the table', () => rows(row('Go to bed', 'You wake up here in the morning.', null, btn('Sleep', () => { G.close(); G.rest({ wake: () => { G.cur.enter?.('camp'); return 'You slept well. Nobody has slept in this bed for three hundred years, but it\u2019s a good bed.'; } }); }, { pri: 1 })), row('Send up what is in your bag', G.bagNow().U >= 1 ? 'The lift takes it up, and somebody carries it to your workshop.' : 'Your bag is empty.', null, btn('Send it up', () => { const got = G.unpack(); G.close(); sfx('set'); { const L = got && G.bagNow().U > 1 ? leftIn() : []; for (const t of L) toast(t, 'bad', 10000); if (!L.length) toast('It\u2019s on its way up.', 'good', 4000); } G.save(); }, { off: G.bagNow().U < 1 }))));
 }
 
 // ---------- the smooth wall ----------

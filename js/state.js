@@ -73,7 +73,7 @@ export const alsoIn = () => S.own.engine ? 'Also: coal' : '';
 // Calamine, the zinc ore for brass, lies in some of the levels only (zn in LEVELS), and shows once you have the clock workshop. In the bag it is S.bag.zn, at home S.clk.zn.
 export const ZNMAX = 4000, znBag = () => S.bag.zn || 0, znHome = () => S.clk?.zn || 0, znRoom = () => Math.max(0, ZNMAX - znHome() - znBag()), metalsOf = l => l.ore.map(o => METALS[o[0]].name.toLowerCase()).concat(S.own.clocks && l.zn ? ['calamine (the pink zinc ore)'] : []).join(', ');
 export const zincAt = () => { const L = dig.L.filter((l, i) => l.zn && canGo(i)).map(l => l.name.replace(/^The /, 'the ')); return L.length > 1 ? `${L.slice(0, -1).join(', in ')} and in ${L[L.length - 1]}` : L[0] || ''; };
-export function putZinc() { const c = S.clk ||= {}, g = Math.min(znBag(), Math.max(0, ZNMAX - znHome())); if (!(g > 0)) return 0; c.zn = Math.round((znHome() + g) * 10) / 10; S.bag.zn = Math.max(0, znBag() - g); if (S.bag.zn < .05) S.bag.zn = 0; return g; }
+export function putZinc() { const c = S.clk ||= {}, g = znBag(); if (!(g > 0)) return 0; /* What you have carried home always goes in. Digging stops at ZNMAX, but the last lump may go over it, and that bit used to stay in the bag for good */ c.zn = Math.round((znHome() + g) * 10) / 10; S.bag.zn = Math.max(0, znBag() - g); if (S.bag.zn < .05) S.bag.zn = 0; return g; }
 export const wName = w => ({ stall: 'stall', shop: 'shop', stand: 'stand', armoury: 'armoury', show: 'front room' })[w];
 export const fitOf = w => FIT[w][S.fit?.[w] || 0];
 export const RANKS = ['Not in the Guild', 'Apprentice', 'Journeyman', 'Goldsmith of the Guild', 'Warden of the Guild', 'Grand master'];
@@ -158,6 +158,16 @@ const RARE = ['he', 'dk', 'pk', 'ri', 'eg', 'be', 'sy', 'bs', 'ms', 'ho', 'mg', 
 // Puts ore into the store at home, the dearest first, as far as there is room. What is left stays where it was.
 export function stow(from) { const got = { ore: {} }; let r = room('ore'); for (const m of RARE) { const g = Math.min(from[m] || 0, Math.max(0, r)); if (g > 0) { S.ore[m] += g; from[m] -= g; r -= g; got.ore[m] = g; if (DEEP.includes(m) && !S.seen['m_' + m]) { S.seen['m_' + m] = 1; got.first = m; } } } changed('stock'); return got; }
 export function unload() { const got = { ore: {}, gems: 0, crushed: 0 }; { const L = autoCrush(); if (L.length) { got.dust = crush(L); got.crushed = L.length; } } for (const from of [S.bag.ore, S.kart /* what is still in the cart */]) { if (!from) continue; const q = stow(from); for (const m in q.ore) got.ore[m] = (got.ore[m] || 0) + q.ore[m]; got.first ||= q.first; } while (S.bag.gems.length && room('gem') > 0) { S.rough.push(S.bag.gems.shift()); got.gems++; } got.zn = putZinc(); changed('stock'); return got; }
+
+// Which store is full, how full, and what would help. In words, because "your storage" could be any of four
+const nr = v => Math.round(v).toLocaleString('en-US'), WHERE = { ore: 'at the ore bins', gem: 'at the case where your stones are kept', piece: 'at the shelves with your finished pieces', ingot: 'where your bars are kept' };
+export const fullOf = k => { const n = `${nr(used(k))} of ${nr(cap(k))}`; return k === 'ore' ? `Your ore store is full (${n} grams)` : k === 'gem' ? `Your store for gemstones is full (${n}, cut and rough ones together)` : k === 'piece' ? `Your shelves for finished pieces are full (${n})` : `Your store for bars is full (${n})`; };
+export const moreRoom = k => { const q = STORE[k].lv[S.st[k] + 1], or = { ore: 'melt or sell some of it', gem: S.own.mill ? 'set, sell or crush some of them' : 'set or sell some of them, or buy a stone mill from Corwin and crush the cheap ones', piece: 'sell some of them', ingot: 'use some of them' }[k]; return !q ? `There is no bigger one to buy${k === 'ore' && !nextN() && nextFor() === 0 ? ', but the house next door is for sale' : ''}. You can ${or}.` : q.need === 'vault' && S.st.coin < VAULT ? `The next size has to go in the strongroom, which you open with the upgrades for your coin. You can also ${or}.` : `You can buy more room ${WHERE[k]} (${q.n.toLowerCase()}, ${nr(q.cost)} crowns), or ${or}.`; };
+// What is still in the bag because there is no room for it at home: one text for each store that is full, or nothing
+export function leftIn() {
+  const L = [], g = MK.reduce((a, m) => a + S.bag.ore[m], 0), n = S.bag.gems.length, o = g >= 1 && room('ore') < 1, s = n > 0 && room('gem') < 1; if (o) L.push(`${fullOf('ore')}, so ${nr(g)} grams of ore stay in your bag. ${moreRoom('ore')}`);
+  if (s) L.push(`${fullOf('gem')}, so ${n === 1 ? 'one stone stays' : `${n} stones stay`} in your bag.${!o && room('ore') > 200 ? ' There is still room for ore.' : ''} ${moreRoom('gem')}`); return L;
+}
 
 // ---------- values ----------
 export const metalValue = (comp, g) => { let v = 0; for (const m of MK) v += (comp[m] || 0) * METALS[m].price; return v * g; };

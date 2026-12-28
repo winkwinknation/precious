@@ -102,7 +102,7 @@ function talk() {
 // ---------- brass ----------
 // zn: calamine, in grams. br: finished sheets and how good they are on the whole
 export const BATCH = { cu: 200, zn: 100 }, ZNP = .5, SHEETP = 85, BRW = 10; const sheets = n => `${n} ${n === 1 ? 'sheet' : 'sheets'}`;
-export const addZinc = g => { clk().zn = Math.min(4000, Math.round((clk().zn + g) * 10) / 10); }, batchSize = () => upv('pot') + sk('kpot');
+export const addZinc = g => { clk().zn = Math.max(clk().zn, Math.min(4000, Math.round((clk().zn + g) * 10) / 10)); }, batchSize = () => upv('pot') + sk('kpot');
 export const addBrass = (n, q) => { const b = clk().br, t = b.n + n; b.q = Math.round((b.n * b.q + n * q) / t * 1000) / 1000; b.n = t; };
 export const zincRow = draw => P.row('Calamine from Henrike', 'A hundred grams of the pink ore that has the zinc in it. You can also dig it up yourself' + (zincAt() ? `, in ${zincAt()}.` : '. It lies in some levels of the mine.'), null, P.buy(off10(100 * ZNP), () => { addZinc(100); sfx('coins', 3); draw(); }));
 export function brass(from = 'clocks') { putZinc();
