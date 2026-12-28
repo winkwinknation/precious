@@ -6,7 +6,7 @@ import { FPAT, ROOM } from './filwork.js'; import { DESIGNS, meleeSlots, mainSlo
 import { skipCost } from './judge.js';
 import { CUSTOMERS } from './customers.js';
 import { sk, SKILL, catchUp } from './skills.js';
-import { ARMS, KINDS as AKINDS, isArms, metalName, hardness } from './arms.js';
+import { ARMS, KINDS as AKINDS, isArms, metalName, hardness, HARD } from './arms.js';
 import { CLOCKS, CKINDS, isClock } from './clocks.js';
 import { MOTIF_IDS, canPlate, egFits } from './engraving.js';
 import { isWood, big as bigWood, JOINS, JKINDS, CASE } from './joins.js'; import { WOOD } from './timber.js';
@@ -97,7 +97,7 @@ const WIRE = ['twist', 'filigree', 'torc', 'charm', 'chandelier'], ROWS = ['eter
 export const toolsFor = d => [DESIGNS[d].blank === 'raise' ? 'stakes' : '', WIRE.includes(d) ? 'draw' : '', ROWS.includes(d) ? 'loupe' : ''].filter(Boolean), lacks = d => toolsFor(d).find(t => !S.own[t]) || '';
 // The Guild teaches the harder pieces only to people who have shown they can do the easier ones. Returns why not yet, or ''.
 export const designLock = d => ({ 1: S.stat.made >= 4 ? '' : `Make four pieces of your own first. ${S.stat.made} of 4 done.`, 2: S.stat.made >= 10 ? '' : `Make ten pieces of your own first. ${S.stat.made} of 10 done.`, 3: S.rep.renown >= 40 ? '' : `For goldsmiths with a renown of 40. Yours is ${Math.round(S.rep.renown)}.`, 4: S.rep.renown >= 80 ? '' : `For goldsmiths with a renown of 80. Yours is ${Math.round(S.rep.renown)}.` })[DESIGNS[d].rank] || '';
-export const known = k => !DEEP.includes(k) || S.ore[k] > 0 || S.bag.ore[k] > 0 || !!S.seen['m_' + k], metals = () => MK.filter(known); // metals you have met
+export const known = k => !DEEP.includes(k) || S.ore[k] > 0 || S.bag.ore[k] > 0 || !!S.seen['m_' + k], metals = () => MK.filter(known), /* metals you have met */ hardOnes = (min = 1.35) => MK.filter(k => HARD[k] >= min - .001 && known(k)).sort((a, b) => HARD[a] - HARD[b]).map(k => METALS[k].name.toLowerCase()); // the ones that are harder than steel, the softest of them first
 
 // How many levels of the Nethershaft you can reach (nether.js), and what can be dug up down there, as far as the rope goes.
 // The levels beside the main shaft (beside.js): S.dm.op[level] is 0 while you are looking for the way in, and 1 once it is open.

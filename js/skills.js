@@ -1,6 +1,6 @@
 // Levels, skill points and the skill tree: what every skill is called, what it needs and what it does. What they do is looked up with sk('name') all over the game; how it looks is in tree.js.
 // Experience is paid for time spent at the work and not for money earned, so there is no best way to grind it, and trying new things pays most.
-import { S, DESIGNS, changed, pay } from './state.js';
+import { S, DESIGNS, changed, pay } from './state.js'; import { HARD } from './arms.js';
 
 // ---------- the branches, in the order they stand round the wheel. Neighbours share a skill ----------
 export const BRANCH = {
@@ -283,7 +283,7 @@ export const SKILL = {
   muster: { b: 'arms', c: 3, r: 2, m: 3, p: ['hone'], i: 'scroll', n: 'By appointment', d: r => `Orders for arms pay ${5 * r}% more.` },
   airy: { b: 'arms', c: 3, r: 3, m: 2, p: ['pad'], i: 'wind', n: 'Cut to fit', d: r => `Everything that you wear to fight weighs ${12 * r}% less.` },
   watch: { b: 'arms', c: 4, r: 1, k: 2, or: 'court2', p: ['mount', 'sock'], i: 'folk', n: 'For people who need it', d: () => 'Arms made mostly of iron or bronze are worth 10% more.' },
-  court2: { b: 'arms', c: 4, r: 2, k: 2, or: 'watch', p: ['muster', 'sock'], i: 'crown', n: 'For people who want it', d: () => 'Arms made mostly of bonesilver, rimesilver, nightsteel or heartiron are worth 8% more.' },
+  court2: { b: 'arms', c: 4, r: 2, k: 2, or: 'watch', p: ['muster', 'sock'], i: 'crown', n: 'For people who want it', d: () => 'Arms made mostly of metals that are harder than steel are worth 8% more.' },
   poise: { b: 'arms', c: 4, r: 3, m: 2, p: ['airy', 'muster'], i: 'bolt', n: 'In good balance', d: r => `You swing whatever you fight with ${4 * r}% faster.` },
   twice: { b: 'arms', c: 5, r: 2, k: 3, cap: 1, p: ['watch', 'court2', 'poise'], i: 'hammer', n: 'Twice forged', d: () => 'The first piece you forge each day goes through the fire twice. It hits or protects 12% better, and is worth 10% more.' },
   both14: { b: 'beast', with: 'arms', k: 2, i: 'claw', n: 'Know where to hit', d: () => 'It takes a sixth less to daze a beast.' },
@@ -501,7 +501,7 @@ export function pieceGains(it, o = {}) {
     if (o.first) add('slow', .12 * sk('slow')); if ((o.n || 0) >= 5) add('line', .04 * sk('line')); if (o.harmony >= .845) add('both3', .04 * sk('both3')); if (it.q >= .905) add('master', .1 * sk('master')); return L;
   }
   if (it.pat && !it.skip?.includes('engrave')) add('lines', .02 * sk('lines')); if (g.length > 2) add('fiddly', .02 * sk('fiddly')); if (!g.length) add('plain', .04 * sk('plain')); if (g.length > 1 && g.every(q => q.gem === g[0].gem && q.cut === g[0].cut)) add('match', .02 * sk('match'));
-  if (D.arms) { if ((f.fe || 0) + (f.cu || 0) + (f.sn || 0) >= .5 * sum) add('watch', .1 * sk('watch')); if ((f.bs || 0) + (f.ri || 0) + (f.dk || 0) + (f.he || 0) >= .5 * sum) add('court2', .08 * sk('court2')); if (g.length) add('both15', .05 * sk('both15')); if (it.tw) add('twice', .1 * sk('twice')); }
+  if (D.arms) { if ((f.fe || 0) + (f.cu || 0) + (f.sn || 0) >= .5 * sum) add('watch', .1 * sk('watch')); if (Object.keys(HARD).reduce((a, k) => a + (HARD[k] >= 1.349 ? f[k] || 0 : 0), 0) >= .5 * sum) add('court2', .08 * sk('court2')); if (g.length) add('both15', .05 * sk('both15')); if (it.tw) add('twice', .1 * sk('twice')); }
   if (D.clk) { if (D.kind === 'Clock' || D.kind === 'Watch') add('kfine', .1 * sk('kfine')); else add('kstar', .14 * sk('kstar')); if (g.length) add('both24', .05 * sk('both24')); if (it.cs) add('both31', .05 * sk('both31')); }
   if (['Crown', 'Tiara', 'Regalia'].includes(D.kind)) add('show', .03 * sk('show')); if (it.inl) add('glitter', .02 * sk('glitter')); if (S.rel?.ring) L.push(['The first ring', .02]); if (['ms', 'eg', 'dk', 'co', 'mg', 'bs', 'ri', 'he', 'ho', 'sy', 'be', 'pk'].reduce((a, m) => a + (f[m] || 0), 0) / sum >= .5) add('deepm', .03 * sk('deepm')); if (((f.ag || 0) + (f.cu || 0)) / sum >= .5) add('humble', .04 * sk('humble')); if (big / sum >= .9) add('purist', .06 * sk('purist')); else add('mixer', .06 * sk('mixer'));
   if (o.first) add('slow', .12 * sk('slow')); if ((o.n || 0) >= 5) add('line', .04 * sk('line')); if (o.bar?.star) add('star', .15); if ((o.bar?.q || 0) >= .895) add('both4', .04 * sk('both4')); if (o.harmony >= .845) add('both3', .04 * sk('both3')); if (it.q >= .905) add('master', .1 * sk('master')); return L;
