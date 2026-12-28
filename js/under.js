@@ -7,7 +7,7 @@ import { canvas, tex } from './props.js'; import { add as hold, grip, firm, rest
 const UP = V3(0, 1, 0), lo = () => light();
 const near = (x, z, s) => { const ex = s.b.x - s.a.x, ez = s.b.z - s.a.z, t = clamp(((x - s.a.x) * ex + (z - s.a.z) * ez) / (ex * ex + ez * ez || 1)); return Math.hypot(x - s.a.x - ex * t, z - s.a.z - ez * t); };
 // How far a spot is from the middle of the ways that lead past it.
-const lane = (m, x, y, z) => { let b = 9; for (const s of m.segs) { if (s.room || y < Math.min(s.a.y, s.b.y) - 3 || y > Math.max(s.a.y, s.b.y) + 3) continue; const d = near(x, z, s); if (d < b) b = d; } return b; };
+export const lane = (m, x, y, z) => { let b = 9; for (const s of m.segs) { if (s.room || y < Math.min(s.a.y, s.b.y) - 3 || y > Math.max(s.a.y, s.b.y) + 3) continue; const d = near(x, z, s); if (d < b) b = d; } return b; };
 const busy = (m, p, g) => m.finds.near(p, g) || p.distanceTo(m.start) < 5 || m.gems.some(G => !G.deep && Math.abs(G.p.y - p.y) < 2 && Math.hypot(G.p.x - p.x, G.p.z - p.z) < g * .7);
 
 // A bit of floor out of the way. gap: metres that must stay free to the middle of the way. rooms: only in the wide places.

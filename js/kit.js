@@ -1,6 +1,6 @@
 // The kit bag: what you take down the mine with you. S.dm is everything that belongs to the newer parts of the mine.
 // S.dm.kit { wedges: 2, ... } is what you own, S.dm.pack ['wedges', ...] what goes into the pockets. A pocket holds one kind of thing, and fills itself up again before every trip.
-import { S, upv, changed, deal } from './state.js';
+import { S, upv, changed, deal } from './state.js'; import { sk } from './skills.js';
 import { el, btn, toast } from './ui.js';
 import * as P from './panels.js';
 import { sfx } from './audio.js';
@@ -16,7 +16,7 @@ export const open = () => S.permit >= 1 || S.up.pick >= 1 || !!S.seen.wedges, po
 const count = (k, n) => n === 1 ? KIND[k].one : KIND[k].many(n), join = L => L.length > 1 ? `${L.slice(0, -1).join(', ')} and ${L[L.length - 1]}` : L[0];
 export const line = () => { const L = packed().filter(k => inBag(k)).map(k => count(k, inBag(k))); return L.length ? `You are taking ${join(L)}.` : 'There is nothing in it. Wedges and powder would come in handy.'; };
 // What a trip knows of it (m.o.kit)
-export function take() { const L = {}; for (const k in KIND) L[k] = inBag(k); return { L, n: k => L[k] || 0, use(k) { if (!(L[k] > 0)) return false; L[k]--; dm().kit[k] = Math.max(0, own(k) - 1); changed('kit'); return true; }, back(k) { L[k] = (L[k] || 0) + 1; dm().kit[k] = own(k) + 1; changed('kit'); } }; }
+export function take() { const L = {}; for (const k in KIND) L[k] = inBag(k); return { L, n: k => L[k] || 0, use(k) { if (!(L[k] > 0)) return false; if (Math.random() < sk('w:kitx')) { setTimeout(() => toast('That one isn\u2019t used up. You still have it in your bag.', 'good', 3000), 900); return true; } L[k]--; dm().kit[k] = Math.max(0, own(k) - 1); changed('kit'); return true; }, back(k) { L[k] = (L[k] || 0) + 1; dm().kit[k] = own(k) + 1; changed('kit'); } }; }
 // Down in the camp: the pockets again, out of what you own. dry: only whether there is anything to do
 export function refill(K, dry) { let n = 0; for (const k in KIND) { const q = inBag(k); if (q > (K?.L[k] || 0)) { n++; if (!dry) K.L[k] = q; } } if (n && !dry) changed('kit'); return n > 0; }
 export const add = (k, n = 1) => { const d = dm(); d.kit[k] = Math.min(FULL, own(k) + n); if (!d.pack.includes(k) && packed().length < pockets()) d.pack.push(k); changed('kit'); };

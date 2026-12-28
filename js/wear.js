@@ -46,6 +46,7 @@ export const STAT = {
   echo: { u: 1.5, cap: 10, w: 'all', n: 'Dawn', t: v => `Everything else you wear works ${v}% better` },
   // from the metals and stones of the levels beside the main shaft (beside.js)
   crack: { u: 5, cap: 34, w: 'mine', n: 'Weak spots', t: v => `Cracks open ${v}% more often when you dig, and they are easier to hit` },
+  kitx: { u: 5, cap: 32, w: 'mine', n: 'Deep pockets', t: v => `${v} times in a hundred, what you take out of your kit bag isn\u2019t used up` },
   calm: { u: 8, cap: 50, w: 'mine', n: 'Cool head', t: v => `Fuses, water and wind give you ${v}% more time` },
   pages: { u: 6, cap: 40, w: 'mine', n: 'Collector', t: v => `Fossils and small animals for your field book turn up ${v}% more often` },
   match: { u: 1.7, cap: 11, w: 'trade', n: 'Well matched', t: v => `Pieces with a metal and a stone of the same element sell for ${v}% more` },
@@ -119,7 +120,7 @@ export const GEMW = {
   bloodstone: ['mend', 'ember'], tigereye: ['edge', 'dawn'], malachite: ['guard', 'root'], spessartine: ['heat', 'ember'], zircon: ['swift', 'storm'], lapis: ['learn', 'tide'], iolite: ['trip', 'storm'], chrysoberyl: ['nerve', 'dawn'], sphene: ['melee', 'root'], sporelight: ['lamp', 'root'],
   jet: ['guard', 'moon'], morganite: ['charm', 'dawn'], marrowstone: ['life', 'dawn'], taaffeite: ['spin', 'moon'], wyrmseye: ['nerve', 'ember'], kunzite: ['gift', 'dawn'], euclase: ['touch', 'tide'], grandidierite: ['wheel', 'tide'], rimefire: ['edge', 'storm'], stillwater: ['steady', 'tide'],
   painite: ['order', 'ember'], blackdiamond: ['mighty', 'moon'], musgravite: ['carat', 'storm'], heartstone: ['life', 'ember'], worldseed: ['echo', 'root'], shellopal: ['loot', 'tide'],
-  slagglass: ['bars', 'ember'], hackmanite: ['calm', 'moon'], rhodochrosite: ['match', 'dawn'], labradorite: ['pages', 'storm'], starsapphire: ['mana', 'tide'], aventurine: ['sip', 'root'], honeyopal: ['gol', 'root'], larimar: ['wait', 'tide'], glimmer: ['sight', 'moon'], fluorite: ['morn', 'storm'], dioptase: ['tip', 'root'], ammolite: ['refund', 'ember'], demantoid: ['haste', 'root'],
+  slagglass: ['bars', 'ember'], hackmanite: ['calm', 'moon'], rhodochrosite: ['match', 'dawn'], labradorite: ['pages', 'storm'], starsapphire: ['mana', 'tide'], aventurine: ['sip', 'root'], honeyopal: ['gol', 'root'], larimar: ['wait', 'tide'], glimmer: ['sight', 'moon'], fluorite: ['morn', 'storm'], dioptase: ['tip', 'root'], ammolite: ['refund', 'ember'], demantoid: ['haste', 'root'], amber: ['kitx', 'dawn'], opalwood: ['spell', 'moon'],
 };
 const TF = [.9, 1, 1.1, 1.22, 1.36, 1.52, 1.7, 1.9]; // rarer stones do more
 export const gemStat = g => GEMW[g]?.[0], gemPow = g => TF[Math.min(7, hardOf(g))] * (GEMS[g].tier > 8 ? 1.1 : 1);
