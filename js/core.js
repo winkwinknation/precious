@@ -323,6 +323,12 @@ export function keepLock() { // every frame
   if (input.touch || !input.wantLock || input.paused || input.locked || input.lockFailed || now < nextAsk || now < escAt || !document.hasFocus()) return;
   if (ours > 0) ours--; else if (!(navigator.userActivation ? navigator.userActivation.isActive : now - gestureAt < 1500)) return; nextAsk = now + 200; requestLock();
 }
+// Some browsers, Safari above all, only hand the mouse over while a click or a key press is still being dealt with, and never to a game that asks a frame later. So it also asks right then, and once more
+// as soon as the click has closed whatever was open.
+const grab = () => { if (!input.touch && input.wantLock && !input.paused && !input.locked && !input.lockFailed && input.everLocked && performance.now() >= escAt && document.hasFocus()) requestLock(); };
+for (const n of ['click', 'keydown']) addEventListener(n, e => { if (input.touch || input.locked || e.repeat || e.code === 'Escape' || typing(e)) return; grab(); setTimeout(grab, 60); setTimeout(grab, 500); }, true); // true: before a sheet can keep the click to itself
+// The game doesn't have the mouse, and the cursor has come to the edge of the page, where it can't turn the view any further
+export const atEdge = () => loose() && (away || Math.abs(input.x) > .985 || Math.abs(input.y) > .985);
 export function releaseLock() { if (document.pointerLockElement) { ours = 3; document.exitPointerLock(); } } // let go by the game itself: it may ask again without a click
 document.addEventListener('pointerlockchange', () => {
   input.locked = document.pointerLockElement === canvas; if (input.locked) { ours = 0; input.everLocked = true; input.lockFailed = false; if (input.paused || !input.wantLock) return releaseLock(); } else if (!ours) input.lostAt = performance.now();
