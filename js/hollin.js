@@ -7,6 +7,7 @@ import { put, softMats, canvas, tex, grid } from './props.js';
 import { inside, rod, W2, lantern, basket, roomMats, rope, logs as firewood, table } from './room.js';
 import { MATS, defMat } from './world.js';
 import { trunk, boulder } from './forestfit.js';
+import { WOOD } from './timber.js';
 import { front, HOUSE } from './manorfront.js';
 import { cityWall } from './cityside.js';
 import { light } from './tex.js';
@@ -55,7 +56,7 @@ export class Hollin extends Country {
       // boards with laths between them, drying
       const q = o.stock(), nb = clamp(Math.ceil(q.boards / 9), 2, 9); for (let j = 0; j < nb; j++) { for (let i = 0; i < 5; i++) W2(b, 'wood', .22, .034, 3.4, -2.6 + i * .24, .16 + j * .075, -.4, { c: [[1.2, 1.02, .78], [1.05, .82, .6], [.92, .62, .44], [.7, .5, .36]][(j + (i > 2 ? 1 : 0)) % 4].map(v => v * (.85 + r() * .25)), r: .004 }); for (const z of [-1.7, -.4, .9]) W2(b, 'oak', 1.3, .036, .04, -2.12, .197 + j * .075, z, { c: OAK, r: .004 }); } for (const z of [-1.7, -.4, .9]) W2(b, 'beam', 1.35, .12, .12, -2.12, .06, z, { c: OAK }); b.solid(-2.1, -.4, 1.3, 3.5, { y1: 1 });
       // the logs in the yard
-      b.at(-24.5, y, 4.5, .12); const L = q.logs.slice(0, 22); [...L].forEach((k, i) => { const row = i < 7 ? 0 : i < 13 ? 1 : i < 18 ? 2 : 3, j = i - [0, 7, 13, 18][row], x = (j - [6, 5, 4, 3][row] / 2) * .43; trunk(b, [[x, .21 + row * .36, -1.35 + r() * .14], [x, .215 + row * .36, 0], [x, .21 + row * .36, 1.3 + r() * .14]], .20, .185, { bk: k, moss: 0, seed: i }); }); for (const x of [-1.75, 1.75]) for (const z of [-.8, .8]) if (L.length) rod(b, 'oak', [[x, 0, z], [x, 1.5, z]], .05, { c: OAK, n: 1 }); if (L.length) b.solid(0, 0, 3.6, 2.9, { y1: 1.4 }); b.at(0, 0, 0, 0);
+      b.at(-24.5, y, 4.5, .12); const L = q.logs.slice(0, 22); [...L].forEach((k, i) => { const row = i < 7 ? 0 : i < 13 ? 1 : i < 18 ? 2 : 3, j = i - [0, 7, 13, 18][row], x = (j - [6, 5, 4, 3][row] / 2) * .43; trunk(b, [[x, .21 + row * .36, -1.35 + r() * .14], [x, .215 + row * .36, 0], [x, .21 + row * .36, 1.3 + r() * .14]], .20, .185, { bk: k, ec: WOOD[k].c0.map((v, i) => Math.min(1.7, v / [.66, .45, .23][i] * .8)), moss: 0, seed: i }); }); for (const x of [-1.75, 1.75]) for (const z of [-.8, .8]) if (L.length) rod(b, 'oak', [[x, 0, z], [x, 1.5, z]], .05, { c: OAK, n: 1 }); if (L.length) b.solid(0, 0, 3.6, 2.9, { y1: 1.4 }); b.at(0, 0, 0, 0);
       // round the door
       b.at(-33, y, 6, 0); put(b, 'barrel', 5.6, 0, 3.9, { s: 1.1, alt: () => b.cyl('wood', 5.6, 0, 3.9, .3, .34, .95, 14) }); b.solid(5.6, 3.9, .7, .7, { y1: 1 }); put(b, 'saw', -4.4, .1, 4.0, { rx: -.12, alt: () => { } }); inside(b, -2.6, 0, 6.6, .35, () => { for (const x of [-.55, .55]) { rod(b, 'oak', [[x, 0, -.32], [x, .95, .28]], .045, { n: 1, c: OAK }); rod(b, 'oak', [[x, 0, .32], [x, .95, -.28]], .045, { n: 1, c: OAK }); } rod(b, 'oak', [[-.55, .46, 0], [.55, .46, 0]], .03, { n: 1, c: OAK }); trunk(b, [[-.95, .74, 0], [0, .75, 0], [.95, .74, 0]], .11, .10, { bk: 'birch', moss: 0 }); b.solid(0, 0, 1.4, .7, { y1: 1 }); }); firewood(b, 1.6, 4.05, 2.6, .9, .4, { seed: 5 }); b.solid(1.6, 4.05, 2.6, .45, { y1: 1 }); lantern(b, 6.4, 2.75, 3.98 + .35, 3.05); rod(b, 'iron', [[6.4 - 1.25, 3.05, 3.85], [6.4, 3.05, 4.33]], .014, { n: 1 }); for (const x of [-3.8, -.4]) Gr.pot(b, x, 0, 4.4, x > -1 ? 1 : 3, 1.1, r); }
     // ---------- the lodge ----------

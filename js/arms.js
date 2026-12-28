@@ -7,7 +7,7 @@ import { DESIGNS, m2 } from './designs.js';
 import { hold } from './setting.js';
 import { alloy } from './metal.js';
 import { finish, lathe, tube, xf, merge, plate, ball, bar, hoop, rad, FRONT, Q, gauss } from './shapes.js';
-import * as Bk from './bowkit.js'; import { psHard } from './folded.js';
+import * as Bk from './bowkit.js'; import { woodTools } from './woodtools.js'; import { psHard } from './folded.js';
 
 // ---------- surfaces ----------
 const norm = v => { const l = Math.hypot(...v) || 1; return v.map(q => q / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -137,8 +137,10 @@ const skinM = () => lea(0x3a2a20); function gloves(g) { for (const s of [-1, 1])
 function legs(g, foot) { for (const s of [-1, 1]) { const x = s * .85; for (const y of [.8, -.2, -1.3]) { const r = .4 + (y > .4 ? .08 : y > -.6 ? .1 : 0); put(g, tube([[x - r, y, .02], [x - r * .8, y, -r * .75], [x, y, -r], [x + r * .8, y, -r * .75], [x + r, y, .02]], .05, 18, 6), lea(DARK)); } if (foot) { const e = put(g, turned([[0, -2.42], [.36, -2.42], [.38, -2.36], [.36, -2.3], [0, -2.3]], 20), lea(DARK)); e.position.set(x, 0, .55); e.scale.z = 2.7; } } }
 
 // ---------- out of the book and into the smithy ----------
+Object.assign(A, woodTools({ loft, haft, grip, put, lea, turned, DARK })); // long saw, wedges, log hook, climbing irons, bark knife
+export const isTool = d => A[d]?.tool || '', TOOLS = ['bknife', 'wedges', 'loghook', 'irons', 'longsaw'];
 export const ARMS = A, KINDS = ['Weapon', 'Helm', 'Body armour', 'Gauntlets', 'Greaves', 'Shield'], isArms = d => !!A[d];
-export const isAxe = d => !!A[d]?.fell; const PLACE = { Weapon: 'weapon', Shield: 'shield', Helm: 'head', 'Body armour': 'body', Gauntlets: 'hands', Greaves: 'feet' }; export const armsSlot = d => A[d] ? A[d].fell ? 'axe' : PLACE[A[d].kind] : '';
+export const isAxe = d => !!A[d]?.fell; const PLACE = { Weapon: 'weapon', Shield: 'shield', Helm: 'head', 'Body armour': 'body', Gauntlets: 'hands', Greaves: 'feet' }; export const armsSlot = d => A[d] ? A[d].fell ? 'axe' : A[d].tool ? '' : PLACE[A[d].kind] : '';
 // Hammered, hardened and ground, black iron is not black any more.
 const toned = new Map(); export const tone = al => { const k = al.f.fe * .92; if (k < .05) return al; let t = toned.get(al.key); if (!t) toned.set(al.key, t = { ...al, key: al.key + '*', c: al.c.map((v, i) => lerp(v, v + ([.62, .625, .64][i] - .35), k)) }); return t; };
 const made = {}; export const parts = d => made[d] ||= A[d] ? A[d].make() : { slots: [], ...DESIGNS[d].make() }; // everything about the shape, worked out once. (Parts for machines are in parts.js)

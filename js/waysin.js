@@ -1,6 +1,6 @@
 // How you find the way into the levels beside the main shaft: one favour for each of them.
 import { S, earn, below, changed } from './state.js';
-import { SIDE } from './errands.js'; import { WK, boards, useBoards } from './timber.js';
+import { SIDE } from './errands.js'; import { WOOD, WK, boards, useBoards } from './timber.js';
 import { stow } from './state.js'; import { open } from './beside.js'; import { wanted } from './salt.js';
 
 import { late } from './townlife.js'; import { toast } from './ui.js';
@@ -8,7 +8,7 @@ late.chapel = () => S.sq?.organ === 0 || S.sq?.organ === 1 && (S.hour >= 20 || S
 const salt = () => S.dm?.sb || 0;
 wanted.ok = () => S.sq?.salt === 2 && salt() < 3;
 const wood = () => WK.reduce((a, k) => a + boards(k), 0), PLANK = 600; // what Anselm wants for the raft: ten boards of any kind, or money for his own
-const planks = { ok: () => wood() >= 10 || S.money >= PLANK, use: () => { if (wood() < 10) { S.money -= PLANK; changed('money'); return; } let n = 10; for (const k of WK.slice().sort((a, b) => boards(b) - boards(a))) { const m = Math.min(n, boards(k)); if (m > 0) { useBoards(k, m); n -= m; } } changed('own'); } };
+const planks = { ok: () => wood() >= 10 || S.money >= PLANK, use: () => { if (wood() < 10) { S.money -= PLANK; changed('money'); return; } let n = 10; for (const k of WK.slice().sort((a, b) => (!!WOOD[a].of - !!WOOD[b].of) || boards(b) - boards(a))) { const m = Math.min(n, boards(k)); if (m > 0) { useBoards(k, m); n -= m; } } changed('own'); } };
 Object.assign(SIDE, {
   raft: { who: 'dilys', t: 'Half a page', ok: () => S.permit >= 5 && S.up.pick >= 4 && S.day > 8, opt: 'Ask what she is drawing', ask: ['I\u2019m supposed to draw every wall in this mine. That\u2019s my whole job. And here I\u2019ve got a page with only half a wall on it.', 'You know the Drowned Stair? The steps go on under the water. Behind them there\u2019s a gap in the rock, just wide enough for one person, and last week I squeezed through it. There\u2019s a lake on the other side. I held up my lamp, and I couldn\u2019t see the end of it.', 'I threw a stone as far as I could, and it went plop. So I need a raft. I can draw you any raft you like, but I can\u2019t build one. Would you ask Anselm Birk how it\u2019s done? He\u2019s the joiner at Hollin End, in the house with the open shed.'],
     steps: [

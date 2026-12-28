@@ -385,3 +385,4 @@ button.hol{cursor:pointer}.hol.ok{outline:2px solid rgba(233,196,134,.55);outlin
 @media (max-height:520px){.fbk{gap:10px 12px;padding:10px}.fbc b{font-size:16px;margin-top:5px}.fbc p{font-size:13.5px;line-height:1.3}.fbc.no p{font-size:13px}.fbone{width:min(46vw,300px);margin:0 auto;padding:6px}.fbtxt{font-size:15.5px;margin:8px 0 2px}.fbnav{margin-bottom:8px}.fbnav b{font-size:18px}.jobs .jobt{font-size:14.5px}}
 /* the six signs on the smooth wall */
 .signs{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;max-width:26rem;margin:.6rem auto}.signs button{padding:.7rem}.signs button.on{background:rgba(232,192,136,.22);border-color:#e8c088}
+.treechart{position:fixed;z-index:4;pointer-events:none;width:132px;height:132px;right:calc(42px + min(300px,34vw));top:20px;opacity:0;display:none}@media (max-height:560px){.treechart{width:88px;height:88px;top:62px;right:calc(30px + min(250px,28vw) + var(--sr))}}

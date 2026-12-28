@@ -15,6 +15,8 @@ const PH = 12, PW = 11; // how high and how wide the picture of a tree is
 const KEEP = new Map(); // shapes and pictures of trees, made once and lent to whichever place is on
 const shape = (k, v) => { const id = k + v + light(); let g = KEEP.get(id); if (!g) { g = grow(k, v + 1); for (const q of [g.wood, g.leaf]) if (q) q.userData.keep = 1; KEEP.set(id, g); } return g; };
 export const treeShape = shape;
+// How a tree stands. lq: the way it leans, if it leans (treeread.js)
+export function upright(t, O) { O.position.set(t.x, t.y, t.z); O.rotation.set((t.c - .5) * .05, t.a || 0, (t.c * 7 % 1 - .5) * .05); if (t.lq) O.quaternion.premultiply(t.lq); O.scale.set(t.s, t.s * (.95 + t.c * .1), t.s); }
 
 // ---------- the ground ----------
 // aP: path, fallen leaves, rock, wet
@@ -76,7 +78,7 @@ export class Country {
     this.cap = this.lo ? 44 : 120; this.near = kinds.map(q => { const bk = barkOf(q.k), B = new THREE.InstancedMesh(q.wood, bk, this.cap), A = q.leaf ? new THREE.InstancedMesh(q.leaf, MATS.bough, this.cap) : null; for (const e of [A, B]) if (e) { e.count = 0; e.castShadow = e.receiveShadow = true; e.frustumCulled = false; this.scene.add(e); } if (A) A.setColorAt(0, new THREE.Color(1, 1, 1)); return { A, B }; }); this.lodAt = V3(1e6, 0, 0); this.R1 = this.lo ? 21 : 44;
   }
   lod(force) {
-    const p = this.w.pos; if (!force && Math.hypot(p.x - this.lodAt.x, p.z - this.lodAt.z) < 2.2) return; this.lodAt.copy(p); const O = this._o ||= new THREE.Object3D(), C = this._c ||= new THREE.Color(), n = this.near.map(() => 0), R = this.R1, a = this.iP.array; for (const t of this.trees) { const d = Math.hypot(t.x - p.x, t.z - p.z), big = t.h > 15 ? 1.6 : 1, on = !t.gone && d < R * big && n[t.kd] < this.cap; a[t.i * 4 + 3] = on || t.gone ? 0 : this.full[t.i]; if (!on) continue; const i = n[t.kd]++, q = this.near[t.kd]; O.position.set(t.x, t.y, t.z); O.rotation.set((t.c - .5) * .05, t.a || 0, (t.c * 7 % 1 - .5) * .05); O.scale.set(t.s, t.s * (.95 + t.c * .1), t.s); O.updateMatrix(); q.B.setMatrixAt(i, O.matrix); if (q.A) { q.A.setMatrixAt(i, O.matrix); const v = .84 + t.c * .32, w = t.c * 13 % 1; q.A.setColorAt(i, C.setRGB(v * (.93 + .14 * w), v, v * (.95 + .08 * w))); } }
+    const p = this.w.pos; if (!force && Math.hypot(p.x - this.lodAt.x, p.z - this.lodAt.z) < 2.2) return; this.lodAt.copy(p); const O = this._o ||= new THREE.Object3D(), C = this._c ||= new THREE.Color(), n = this.near.map(() => 0), R = this.R1, a = this.iP.array; for (const t of this.trees) { const d = Math.hypot(t.x - p.x, t.z - p.z), big = t.h > 15 ? 1.6 : 1, on = !t.gone && d < R * big && n[t.kd] < this.cap; a[t.i * 4 + 3] = on || t.gone ? 0 : this.full[t.i]; if (!on) continue; const i = n[t.kd]++, q = this.near[t.kd]; upright(t, O); O.updateMatrix(); q.B.setMatrixAt(i, O.matrix); if (q.A) { q.A.setMatrixAt(i, O.matrix); const v = .84 + t.c * .32, w = t.c * 13 % 1; q.A.setColorAt(i, C.setRGB(v * (.93 + .14 * w), v, v * (.95 + .08 * w))); } }
     this.near.forEach((q, i) => { for (const e of [q.A, q.B]) if (e) { e.count = n[i]; e.visible = n[i] > 0; e.instanceMatrix.needsUpdate = true; if (e.instanceColor) e.instanceColor.needsUpdate = true; } }); this.iP.needsUpdate = true;
   }
   drop(t) { t.gone = 1; if (t.box) t.box.off = 1; this.lod(true); } // a tree is not there any more
@@ -108,7 +110,7 @@ export class Country {
   dispose() { this.sun.shadow.map?.dispose(); this.pic?.userData.rt?.forEach(t => t.dispose()); for (const q of this.near || []) for (const e of [q.A, q.B]) e?.dispose?.(); this.scene.traverse(o => { if (o.isMesh && !o.geometry.userData.keep && o !== this.dome && o.geometry !== this.city.land.geometry) o.geometry.dispose(); }); }
   move(dt) { const w = this.w; w.update(dt, this); w.apply(this.camera); this.camera.updateMatrixWorld(); this.dome.position.copy(this.camera.position); }
   update(dt) {
-    this.t += dt; this.before?.(dt); this.move(dt); this.light(); this.lod(); this.carpet(); this.live?.(dt); if (this.ppl) this.people(dt); this.fx.update(dt); this.dust.update(dt); if (this.busyHands?.()) { hud.prompt(''); return; } const w = this.w, h = this.h = this.aim(); hud.prompt(h && !w.frozen ? (typeof h.label === 'function' ? h.label() : h.label) || '' : ''); if (h && !w.frozen && (input.hit.KeyE || input.press && input.locked && !this.armed?.())) this.o.use(h.id, h.i, this);
+    this.t += dt; this.before?.(dt); this.move(dt); this.light(); this.lod(); this.carpet(); this.live?.(dt); if (this.ppl) this.people(dt); this.fx.update(dt); this.dust.update(dt); if (this.busyHands?.()) { const q = this.extra?.(); hud.prompt(q?.t || ''); if (q && input.hit.KeyE) q.go(); return; } const w = this.w, h = this.h = this.aim(); hud.prompt(h && !w.frozen ? (typeof h.label === 'function' ? h.label() : h.label) || '' : ''); if (h && !w.frozen && (input.hit.KeyE || input.press && input.locked && !this.armed?.())) this.o.use(h.id, h.i, this);
   }
 }
 void damp; void TREE; void clamp;

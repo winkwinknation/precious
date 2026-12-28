@@ -421,6 +421,9 @@ export const SKILL = {
   both29: { b: 'gear', with: 'cellar', k: 2, i: 'bars', n: 'Straight down the chute', d: () => 'The hammer and the assembler need a tenth less metal.' },
   // ---------- the forest (woodland.js, felling.js, wildlife.js) ----------
   surehand: { b: 'wild', c: 0, r: 0, m: 3, i: 'axe', n: 'Let the axe do it', d: r => `When you fell a tree, you have ${['', 'a little', 'clearly', 'a lot'][r]} more room to let go at the right moment.` },
+  plumb: { b: 'wild', c: 0, r: 3, i: 'compass', n: 'By eye', d: () => 'The light on the ground shows where a tree will really fall, with its lean and the wind, before you have cut anything.' },
+  longpull: { b: 'wild', c: 5, r: 0, m: 3, p: ['oldring'], i: 'axe', n: 'A long, even pull', d: r => `Every stroke with your long saw goes ${10 * r}% deeper.` },
+  goodgrain: { b: 'wild', c: 5, r: 1, m: 2, p: ['oldring', 'dawn'], i: 'eye', n: 'An eye for grain', d: r => `You come across trees with rare grain ${40 * r}% more often.` },
   stack: { b: 'wild', c: 0, r: 1, m: 3, i: 'logs', n: 'Stacked properly', d: r => `Your sledge holds ${8 * r}% more logs.` },
   leafy: { b: 'wild', c: 0, r: 2, m: 3, i: 'leaf', n: 'Under the ferns', d: r => `You find ${10 * r}% more plants in the forest, and garden flowers that grow wild there have a seed head on them more often.` },
   edgeup: { b: 'wild', c: 1, r: 0, m: 3, p: ['surehand'], i: 'spark', n: 'A clean cut', d: r => `The logs that you bring home are judged ${3 * r} points better.` },

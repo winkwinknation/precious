@@ -17,6 +17,8 @@ export const PICK = {
   berry: { n: 'Blackberries', a: 'some', where: 'ground', y: [3, 6], food: 1, p: 4 },
   honey: { n: 'Wild honey', a: 'some', y: [1, 2], food: 1, p: 38 },
   truffle: { n: 'Truffle', a: 'a', y: [1, 1], food: 1, p: 110 },
+  // these come out of a tree, and nobody eats them (well, the nuts)
+  bark: { n: 'Birch bark', a: 'some', y: [2, 4], p: 12 }, rods: { n: 'Willow rods', a: 'some', y: [4, 7], p: 24 }, cone: { n: 'Cones', a: 'some', y: [2, 4], p: 7 }, nut: { n: 'Hazelnuts', a: 'some', y: [3, 3], p: 6 },
 };
 export const FOOD = Object.keys(PICK).filter(k => PICK[k].food);
 const BONE = hex(0xd8c8a4), AMB = hex(0xe8921c);

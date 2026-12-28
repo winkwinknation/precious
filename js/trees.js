@@ -2,6 +2,7 @@
 import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, noise3 } from './core.js';
 import { mat, light } from './tex.js';
 import { quadGeo, limbs } from './green.js';
+import { WOOD } from './timber.js';
 
 // H: height in metres, r: how thick the trunk is at the foot, base: where the boughs begin (share of the height), n: boughs, len: how long, up: how steeply they rise at the bottom and at the top, sub: twigs on each,
 // cell: which leaves, ls: how large, m: how many at each tip, tint: their colour, bark, cone: a conifer with whorls, hang: long strands of leaves
@@ -31,7 +32,7 @@ let BT = null; function birchTex() { // white, with dark scars across
   for (let i = 0; i < 120; i++) { const w = 8 + r() ** 2 * 70, y = r() * 512, X = r() * 256, h = 1 + r() * 2.6; for (const o of [0, -256]) { x.fillStyle = `rgba(${46 + r() * 30},${40 + r() * 22},${36 + r() * 16},${.5 + r() * .45})`; x.beginPath(); x.ellipse(X + o, y, w / 2, h, 0, 0, TAU); x.fill(); } } for (let i = 0; i < 9; i++) { const y = r() * 512, X = r() * 256, s = 8 + r() * 12; for (const o of [0, -256]) { x.fillStyle = 'rgba(28,24,22,.92)'; x.beginPath(); x.moveTo(X + o - s, y + s * .3); x.quadraticCurveTo(X + o, y - s * 1.2, X + o + s, y + s * .3); x.quadraticCurveTo(X + o, y + s * .5, X + o - s, y + s * .3); x.fill(); } }
   BT = new THREE.CanvasTexture(c); BT.colorSpace = THREE.SRGBColorSpace; BT.wrapS = BT.wrapT = THREE.RepeatWrapping; BT.repeat.set(1, .32); BT.anisotropy = 4; return BT;
 }
-const BARK = {}; export function barkOf(k) { const T = TREE[k]; if (BARK[k]) return BARK[k]; let m; if (T.bark === 'birch') m = new THREE.MeshStandardMaterial({ map: birchTex(), roughness: .78, color: new THREE.Color(...(T.bc || [1, 1, 1])) }); else { m = mat(T.bark, { vc: false }).clone(); m.color = new THREE.Color(...(T.bc || [1, 1, 1])); m.onBeforeCompile = mat(T.bark, { vc: false }).onBeforeCompile; m.customProgramCacheKey = mat(T.bark, { vc: false }).customProgramCacheKey; } if (k === 'moon') { m.emissiveMap = m.map; m.emissive = new THREE.Color(0, 0, 0); } m.userData.T = 1; return BARK[k] = m; }
+const BARK = {}; export function barkOf(k) { if (!TREE[k]) k = WOOD[k]?.of || 'oak'; /* rare grain is under ordinary bark */ const T = TREE[k]; if (BARK[k]) return BARK[k]; let m; if (T.bark === 'birch') m = new THREE.MeshStandardMaterial({ map: birchTex(), roughness: .78, color: new THREE.Color(...(T.bc || [1, 1, 1])) }); else { m = mat(T.bark, { vc: false }).clone(); m.color = new THREE.Color(...(T.bc || [1, 1, 1])); m.onBeforeCompile = mat(T.bark, { vc: false }).onBeforeCompile; m.customProgramCacheKey = mat(T.bark, { vc: false }).customProgramCacheKey; } if (k === 'moon') { m.emissiveMap = m.map; m.emissive = new THREE.Color(0, 0, 0); } m.userData.T = 1; return BARK[k] = m; }
 export const shine = n => { if (BARK.moon) BARK.moon.emissive.setRGB(.16 * n, .30 * n, .46 * n); }; // moonash glows a little once it is dark
 
 // ---------- growing one ----------

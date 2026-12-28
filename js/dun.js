@@ -4,7 +4,7 @@ import { leftIn, S, dig, fire, canGo, earn, changed, barValue, room } from './st
 import { GEMS, gemValue } from './gems.js';
 import { SIDE, advance } from './errands.js';
 import { TALK2 } from './folk.js'; import { say, topic, bye } from './story.js';
-import { WK, boards, useBoards } from './timber.js';
+import { WOOD, WK, boards, useBoards } from './timber.js';
 import { RNG } from './core.js';
 import { gemEnv } from './gems.js';
 import { Dun } from './duncity.js';
@@ -78,7 +78,7 @@ function slot() {
 }
 
 // ---------- what they ask of you ----------
-const wood = () => WK.reduce((a, k) => a + boards(k), 0), NEED = 24, PLANK = 1600, planks = { ok: () => wood() >= NEED || S.money >= PLANK, use: () => { if (wood() < NEED) { S.money -= PLANK; changed('money'); return; } let n = NEED; for (const k of WK.slice().sort((a, b) => boards(b) - boards(a))) { const m = Math.min(n, boards(k)); if (m > 0) { useBoards(k, m); n -= m; } } changed('own'); } };
+const wood = () => WK.reduce((a, k) => a + boards(k), 0), NEED = 24, PLANK = 1600, planks = { ok: () => wood() >= NEED || S.money >= PLANK, use: () => { if (wood() < NEED) { S.money -= PLANK; changed('money'); return; } let n = NEED; for (const k of WK.slice().sort((a, b) => (!!WOOD[a].of - !!WOOD[b].of) || boards(b) - boards(a))) { const m = Math.min(n, boards(k)); if (m > 0) { useBoards(k, m); n -= m; } } changed('own'); } };
 const COAL = 60, CPAY = 900, coal = { ok: () => Eng.own() && (Eng.eng().heap || 0) >= COAL || S.money >= CPAY, use: () => { if (Eng.own() && (Eng.eng().heap || 0) >= COAL) Eng.eng().heap -= COAL; else { S.money -= CPAY; changed('money'); } } };
 Object.assign(SIDE, {
   knock: { who: 'bram', t: 'Three knocks', first: 1, ok: () => S.dm?.op?.[17] === 1 && (S.sq?.net === 'done' || S.sq?.net >= 3), opt: 'Ask why two of the lamps are hanging on the wall', ask: ['You\u2019ve noticed? Two of my people have handed in their lamps. They say that they won\u2019t go down the Great Drop any more, not for double pay.', 'They were having their lunch under the net, and somebody knocked. From inside the rock. Three knocks, and a while later three more. I told them that it was water. Rock and water make all sorts of noises.', 'Then I went down there myself, and it knocked again. I\u2019ve never climbed a rope so fast in my life! You\u2019re braver than I am. Would you go down and listen? There\u2019s a place at the very bottom where the wall is quite smooth. That\u2019s where it comes from.'],

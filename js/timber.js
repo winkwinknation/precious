@@ -21,7 +21,19 @@ export const WOOD = {
   moon: { n: 'Moonash', reg: 5, hard: 1.95, v: 240, c0: [.70, .74, .78], c1: [.46, .53, .62], ring: 1.2, fig: 1.1, glow: [.05, .11, .17], d: 'Silver grey, with a grain that you can still see when the lamp is out.' },
   crown: { n: 'Crownwood', reg: 5, hard: 1.95, v: 380, c0: [.86, .58, .20], c1: [.58, .30, .07], ring: 1.0, fig: 1.6, glow: [.10, .055, .01], d: 'From the oldest trees in the Heartwood. It looks as if somebody had left a lamp on inside it.' },
 };
-export const WK = Object.keys(WOOD), woodN = k => WOOD[k]?.n || k, PERLOG = 4; // boards in a log
+// Rare grain: about one tree in twelve has it, and only a careful cut keeps it whole. of: the tree it comes from. curl: bands of light across the grain, eye: small knots all over it
+const RARE = (of, n, v, x, d) => ({ ...WOOD[of], of, n, v, d, ...x });
+Object.assign(WOOD, {
+  flbirch: RARE('birch', 'Flame birch', 14, { fig: 1.1, curl: .30 }, 'Birch with light in it. Tilt a board and flames run from one end to the other.'),
+  ripash: RARE('ash', 'Rippled ash', 26, { fig: 1.0, curl: .24 }, 'The grain runs in small waves, like sand under shallow water. Fiddle makers ask for it.'),
+  tigoak: RARE('oak', 'Tiger oak', 36, { fig: 1.3, curl: .20, ray: 2.2 }, 'So many bright flecks lie across the grain that it looks striped.'),
+  quicherry: RARE('cherry', 'Quilted cherry', 46, { fig: 1.3, curl: .26, eye: .25 }, 'It looks soft, as if you could press a finger into it. It is as hard as any other cherry.'),
+  pipyew: RARE('yew', 'Pippy yew', 210, { fig: 1.6, eye: .9 }, 'Full of tiny knots that never became branches. No two boards of it are alike.'),
+  feawalnut: RARE('walnut', 'Feathered walnut', 290, { fig: 2.1, curl: .22 }, 'It comes from the place where the trunk divides. The grain spreads out like the feather of a very large bird.'),
+  starmoon: RARE('moon', 'Starred moonash', 620, { fig: 1.3, eye: .7, glow: [.09, .17, .25] }, 'Hundreds of small points in it stay bright after the lamp is out.'),
+});
+export const FIGURED = Object.fromEntries(Object.keys(WOOD).filter(k => WOOD[k].of).map(k => [WOOD[k].of, k]));
+export const WK = Object.keys(WOOD), WT = WK.filter(k => !WOOD[k].of), /* what grows as a tree of its own */ woodN = k => WOOD[k]?.n || k, PERLOG = 4; // boards in a log
 export const wd = () => S.wd ||= {}, own = () => !!S.own?.wood;
 
 // ---------- what is in the yard ----------

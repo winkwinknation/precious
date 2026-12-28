@@ -9,7 +9,7 @@ import { mainSlots } from './designs.js';
 import { isArms, forgeable, hardness } from './arms.js';
 import { isClock, brassFor } from './clocks.js';
 import { isWood, JOINS } from './joins.js';
-import { WOOD, WK, PERLOG, logs, logQ, takeLogs, addLogs, addBoards, boards, useBoards, peek, woodN } from './timber.js';
+import { WOOD, WK, WT, FIGURED, PERLOG, logs, logQ, takeLogs, addLogs, addBoards, boards, useBoards, peek, woodN } from './timber.js';
 import { nameOf, BRASS } from './engine.js';
 import * as Sw from './spellwork.js'; import { sk, gain, XP } from './skills.js';
 
@@ -26,7 +26,7 @@ export const POST = {
   furnace: { n: 'The furnace', g: 'make', j: 'Smelter', own: () => S.own.furnace, d: 'Pours bars out of the ore in your bins.' }, wheel: { n: 'The cutting wheel', g: 'make', j: 'Gem cutter', own: () => S.own.lap, d: 'Cuts your rough stones.' },
   bench: { n: 'The jeweller\u2019s bench', g: 'make', j: 'Jeweller', own: () => S.own.bench, d: 'Makes jewellery out of your bars and your cut stones.' }, smithy: { n: 'The smithy', g: 'make', j: 'Smith', own: () => S.own.smithy, d: 'Forges weapons and armour out of your bars.' },
   clocks: { n: 'The clock workshop', g: 'make', j: 'Clockmaker', own: () => S.own.clocks, d: 'Makes clocks and watches out of your brass and your bars.' }, joinery: { n: 'The joinery', g: 'make', j: 'Joiner', own: () => S.own.wood, d: 'Makes furniture and small things out of your boards, and saws logs when the boards run out.' },
-  forest: { n: 'The forest', g: 'out', j: 'Woodcutter', own: () => S.own.wood && (S.fo?.reg ?? -1) >= 0, d: 'Fells trees and brings the logs to your yard.' },
+  forest: { n: 'The forest', g: 'out', j: 'Woodcutter', own: () => S.own.wood && (S.fo?.reg ?? -1) >= 0, d: 'Fells trees and brings the logs to your yard. With a long saw on your shelf, it\u2019s one more log every time.' },
 };
 export const POSTS = Object.keys(POST), open = () => POSTS.filter(k => POST[k].own()), GM = { of: null }, at = k => S?.crew?.L.find(p => p.post === k) || GM.of?.list().find(p => p.post === k), here = p => p.gm ? GM.of.here(p) : !(p.away > S.day); // GM.of: what golem.js knows about golems. They stand in the same places and do the same jobs
 export const room4 = () => 2 + Math.max(0, (S.rank || 0) - 2) * 2 + sk('cmore') + 2 * sk('ccap'); // how many people you can have at once
@@ -171,11 +171,11 @@ const JOB = {
     const g = D.mass * 1.05 * saves(p), B = stack(T.met, g, (b, n) => n !== 'black iron'); if (!B) return 'There are no bars for the case'; return { h: hours(p, d), m: 1, do() { useBars(B, g); const bq = br.q; br.n -= need; return done(p, { design: d, comp: B.comp, gems: [], skip: [], q: q0(p, B.q * .4 + bq * .6, .22) }, T.to); } };
   },
   joinery(p) {
-    const T = p.task, d = T.d, D = DESIGNS[d]; if (!D) return 'Nobody has said what to build'; if (!free(d, T.to)) return 'There is no more room for finished things'; const n = Math.max(1, Math.round((JOINS[d].boards || 1) * saves(p))), K = T.wd ? [T.wd] : WK.slice().sort((a, b) => boards(b) - boards(a)), k = K.find(q => boards(q) >= n && peek(q, n).wet < .5);
+    const T = p.task, d = T.d, D = DESIGNS[d]; if (!D) return 'Nobody has said what to build'; if (!free(d, T.to)) return 'There is no more room for finished things'; const n = Math.max(1, Math.round((JOINS[d].boards || 1) * saves(p))), K = T.wd ? [T.wd] : WK.slice().sort((a, b) => (!!WOOD[a].of - !!WOOD[b].of) || boards(b) - boards(a)), k = K.find(q => boards(q) >= n && peek(q, n).wet < .5);
     if (!k) { const l = K.filter(q => logs(q) > 0).sort((a, b) => logs(b) - logs(a))[0]; if (!l) return T.wd ? `There is no ${woodN(T.wd).toLowerCase()} left, and no log to saw` : 'There are no boards, and no logs to saw'; if (boards(l) >= n + 6) return 'The boards are still damp'; return { h: 1.4, do() { const q = logQ(l); takeLogs(l, 1); addBoards(l, PERLOG, r3(q * .5 + qual(p) * .5), 0); changed('stock'); return `boards of ${woodN(l).toLowerCase()}`; } }; }
     return { h: hours(p, d), m: 1, do() { const u = useBoards(k, n); return done(p, { design: d, comp: { cu: .66, zn: .34 }, wd: k, fin: 'oil', gems: [], skip: [], q: q0(p, u.q, .25), sc: { finish: .7 }, ...(D.two ? { wi: k === 'birch' ? 'walnut' : 'birch' } : {}) }, T.to); } };
   },
-  forest(p) { const reg = S.fo?.reg ?? 0, W = WK.filter(k => (WOOD[k].reg ?? WOOD[k].r ?? 0) <= Math.min(reg, p.gm ? p.g + 1 : Math.floor(p.lv / 2))), k = p.task.wd && W.includes(p.task.wd) ? p.task.wd : W[W.length - 1] || WK[0]; if (logs(k) >= 40) return `There are forty logs of ${woodN(k).toLowerCase()} in the yard`; return { h: 3.2 + 1.1 * Math.min(4, Math.log2(1 + WOOD[k].v)), do() { const n = p.gm ? GM.of.load(p, 3) : p.pk.includes('load') ? 4 : 3; addLogs(k, n, clamp(.55 + .035 * p.hand + (p.pk.includes('pick') ? .1 : 0))); p.n++; changed('stock'); return `${n} logs of ${woodN(k).toLowerCase()}`; } }; },
+  forest(p) { const reg = S.fo?.reg ?? 0, W = WT.filter(k => (WOOD[k].reg ?? WOOD[k].r ?? 0) <= Math.min(reg, p.gm ? p.g + 1 : Math.floor(p.lv / 2))), k = p.task.wd && W.includes(p.task.wd) ? p.task.wd : W[W.length - 1] || WK[0]; if (logs(k) >= 40) return `There are forty logs of ${woodN(k).toLowerCase()} in the yard`; return { h: 3.2 + 1.1 * Math.min(4, Math.log2(1 + WOOD[k].v)), do() { /* whoever finds a long saw on your shelf takes it along, and a practised eye now and then comes home with rare grain */ const saw = S.items.some(i => i.design === 'longsaw') ? 1 : 0, r = FIGURED[k] && Math.random() < .02 + .008 * p.hand ? FIGURED[k] : k, n = (p.gm ? GM.of.load(p, 3) : p.pk.includes('load') ? 4 : 3) + saw; addLogs(r, n, clamp(.55 + .035 * p.hand + .04 * saw + (p.pk.includes('pick') ? .1 : 0))); p.n++; changed('stock'); return `${n} logs of ${woodN(r).toLowerCase()}`; } }; },
 };
 export { JOB as JOBS }; export const canSee = p => p.post && JOB[p.post] ? JOB[p.post](p) : null;
 // Is there anything for them to do right now? For how they stand there: with their tools, or waiting. Looked up afresh every few seconds

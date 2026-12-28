@@ -10,7 +10,7 @@ import { el, btn, toast, close, crowns, fmt } from './ui.js';
 import * as P from './panels.js';
 import { gain, XP, ready, pieceGains, bake } from './skills.js';
 import { wearBox, dress } from './dress.js';
-import { armsLines } from './wear.js'; import { WOOD, WK } from './timber.js';
+import { armsLines } from './wear.js'; import { WOOD, WT as WK } from './timber.js';
 import { tw } from './tw.js';
 import { sfx } from './audio.js';
 
@@ -78,8 +78,8 @@ function talk() {
 }
 
 // ---------- planning ----------
-const kindOf = d => ARMS[d]?.fell ? 'Axe' : ARMS[d]?.kind, cuts = c => { const h = hardness(c), L = WK.filter(k => WOOD[k].hard <= h + .001).map(k => WOOD[k].n.toLowerCase()); return L.length > 7 ? L.length === WK.length ? 'every kind of wood' : 'everything except ' + WK.filter(k => WOOD[k].hard > h + .001).map(k => WOOD[k].n.toLowerCase()).join(', ') : L.join(', '); }; // which trees an axe of this metal can cut
-const TAB = [['Weapon', 'Weapons'], ['Axe', 'Axes for trees'], ['Helm', 'Helms'], ['Body armour', 'Body'], ['Gauntlets', 'Hands'], ['Greaves', 'Legs'], ['Shield', 'Shields']]; let kt = '', sun = null;
+const kindOf = d => ARMS[d]?.fell || ARMS[d]?.tool ? 'Axe' : ARMS[d]?.kind, cuts = c => { const h = hardness(c), L = WK.filter(k => WOOD[k].hard <= h + .001).map(k => WOOD[k].n.toLowerCase()); return L.length > 7 ? L.length === WK.length ? 'every kind of wood' : 'everything except ' + WK.filter(k => WOOD[k].hard > h + .001).map(k => WOOD[k].n.toLowerCase()).join(', ') : L.join(', '); }; // which trees an axe of this metal can cut
+const TAB = [['Weapon', 'Weapons'], ['Axe', 'For the forest'], ['Helm', 'Helms'], ['Body armour', 'Body'], ['Gauntlets', 'Hands'], ['Greaves', 'Legs'], ['Shield', 'Shields']]; let kt = '', sun = null;
 const look = (d, o = {}) => P.pic.item({ design: d, comp: o.comp || { fe: 1 }, trim: o.trim || { cu: .8, sn: .2 }, gems: o.gems || [], q: .8, ...(o.xw ? { xw: o.xw } : {}), ...(o.ps ? { ps: o.ps } : {}) }), hardWord = h => h < .6 ? 'far too soft' : h < .85 ? 'rather soft' : h < 1.1 ? 'hard' : h < 1.349 ? 'very hard' : h < 1.75 ? 'harder than steel' : h < 2.2 ? 'much harder than steel' : 'harder than any other metal';
 export const tooHard = c => hardness(c) > upv('forge') + .001;
 export function plan(pre) {
