@@ -1,4 +1,5 @@
 // The mine: a volume of rock you can really dig, with metal veins and gem pockets behind the quartz.
+import { PLAY } from './tunes.js';
 import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, damp, noise3, fbm3, pick, input, look, resetLook, Walker, Particles, GLSL_NOISE, uTime } from './core.js';
 import { surfaceNets } from './sdf.js'; import * as Cast from './cast.js'; import * as Xe from './xench.js'; import { toss } from './xact.js'; import { begun } from './spells.js';
 import { mat, maps, light } from './tex.js';
@@ -307,7 +308,7 @@ export class Mine {
   }
   // What can fall out of a chest or a wall: out of sight, but there, so that it is ready to be drawn when it does
   kit() { if (this.kitG) return; const g = this.kitG = new THREE.Group(); g.visible = false; for (const f of kinds(this.L.gems.map(q => q[0]))) g.add(f()); g.add(new THREE.Mesh(this.finds.coinG, this.finds.gold)); this.scene.add(g); }
-  enter() { this.kit(); resetLook({ exposure: 1.25, bloom: .1, vig: .85, ao: .5, aoRad: .45, fogD: .022, fogH: 0, sat: 1.06 }); look.fogCol.setRGB(.012, .013, .016); look.fogSun.copy(look.fogCol); input.wantLock = true; setArea(this.L.under ? 'under' : this.o.level > 2 ? 'deep' : 'mine'); if (this.beasts && !this.hall) ready('fight'); loop('cave', .5); hud.dot(true); hud.compass(0, []); this.camera.updateMatrixWorld(); }
+  enter() { this.kit(); resetLook({ exposure: 1.25, bloom: .1, vig: .85, ao: .5, aoRad: .45, fogD: .022, fogH: 0, sat: 1.06 }); look.fogCol.setRGB(.012, .013, .016); look.fogSun.copy(look.fogCol); input.wantLock = true; setArea(!this.hall && PLAY['lv' + this.o.level] ? 'lv' + this.o.level : this.L.under ? 'under' : this.o.level > 2 ? 'deep' : 'mine'); if (this.beasts && !this.hall) ready('fight'); loop('cave', .5); hud.dot(true); hud.compass(0, []); this.camera.updateMatrixWorld(); }
   leave() { Camp.off(this); Beside.leave(this); if (this.xb) Bow.leave(this); this.beasts?.leave(); if (this.beasts) this.beasts.tn = null; setFight(null); stopLoops(); input.slow = 1; hud.bag(null); hud.keys([]); hud.prompt(''); hud.sub(''); hud.find(null); }
   // Height of the ground in one upright line, looked for from just above the knee down. NaN: rock at the knee. -Infinity: nothing to stand on.
   foot(x, y, z) { let g = this.rock0(x, y, z); if (this.decks && g === g) for (const D of this.decks) { if (D.H?.gone || D.H?.drop) continue; if (D.h) { const e = D.h(x, z); if (e > g && e < y + .46 && e > y - .75) g = e; continue; } if (!(D.y > g && D.y < y + .46 && D.y > y - .75)) continue; const dx = x - D.x, dz = z - D.z; if (Math.abs(dx * D.c + dz * D.s) < D.hx && Math.abs(dz * D.c - dx * D.s) < D.hz) g = D.y; } return g; } // decks: boards that you can stand on, { x, z, c, s (which way they run), hx, hz, y, H }, or h(x, z) for how high it is there
