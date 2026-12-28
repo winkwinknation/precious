@@ -47,7 +47,7 @@ function racks(b) { const c = [.6, .44, .33], x0 = .4, x1 = 4.12, L = x1 - x0, m
 // ---------- the room ----------
 export function building(b, I, o = {}) {
   const { w, d, h } = SIZE, r = RNG(44), lo = light(), c = [.58, .43, .33]; glow(); board(); brassMats();
-  shell(b, I, { w, d, h, wall: 'rubble', wc: [.78, .71, .63], dc: [.3, .23, .18], holes: { w: [{ x: -2.05, y: 0, w: .95, h: 2.05, door: 1, c: [.36, .25, .19] }], s: [{ x: 2.6, y: 0, w: 1.9, h: 2.35, door: 1, two: 1, c: [.34, .3, .24] }, { x: -.1, y: 1.05, w: 1.35, h: 1.15 }, { x: -2.35, y: 1.05, w: 1.35, h: 1.15 }], e: [{ x: .72, y: 1.25, w: 1.2, h: 1.05 }, { x: 2.3, y: 0, w: .95, h: 2.05, door: 1, m: 'iron', c: [.36, .36, .38] }] } });
+  shell(b, I, { w, d, h, wall: 'rubble', wc: [.78, .71, .63], dc: [.3, .23, .18], holes: { w: [{ x: -2.05, y: 0, w: .95, h: 2.05, door: 1, c: [.36, .25, .19] }], s: [{ x: -2.6, y: 0, w: 1.9, h: 2.35, door: 1, two: 1, c: [.34, .3, .24] }, { x: .1, y: 1.05, w: 1.35, h: 1.15 }, { x: 2.35, y: 1.05, w: 1.35, h: 1.15 }], e: [{ x: .72, y: 1.25, w: 1.2, h: 1.05 }, { x: 2.3, y: 0, w: .95, h: 2.05, door: 1, m: 'iron', c: [.36, .36, .38] }] } });
   slabs(b, 'flag', -w / 2, -d / 2, w / 2, d / 2, 0, .62, [.56, .52, .48], [.5, .47, .44], { gap: .005 }); beams(b, w, d, h, { main: 1, gap: 1.25, c: [.27, .2, .15] });
   // the iron door to the engine room: plates, rivets, two long hinges and a wheel
   inside(b, w / 2 + .03, 0, 2.3, -PI / 2, () => {

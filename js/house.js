@@ -112,7 +112,7 @@ export class House extends Halls {
   // ---------- what stands about ----------
   dressing(b, q) {
     const r = this.r, W = (w, off, f, n = 1) => { for (let i = 0; i < n; i++) { const p = this.byWall(q, w, off); if (p) pose(b, p.x, q.y, p.z, 0, p.ry, 0, () => f(p)); } }, kind = q.kind, C = () => PAPERS[Math.floor(r() * 7)]; b.at(0, 0, 0, 0);
-    for (const p of q.win) { pose(b, p.x, q.y, p.z, 0, p.ry, 0, () => Fur.window(b, Math.min(q.sp - .05, 3.6), undefined, C())); this.glow(p.x + Math.sin(p.ry) * 1.0, q.y + 1.9, p.z + Math.cos(p.ry) * 1.0, .95, 0xdce8ff); }
+    for (const p of q.win) { pose(b, p.x, q.y, p.z, 0, p.ry, 0, () => Fur.window(b, Math.min(q.sp - .05, 3.6), undefined, C())); for (const s of [-.52, 0, .52]) this.solid(p.x + Math.cos(p.ry) * s + Math.sin(p.ry) * .14, p.z - Math.sin(p.ry) * s + Math.cos(p.ry) * .14, q.y, .2); /* the seat under the window */ this.glow(p.x + Math.sin(p.ry) * 1.0, q.y + 1.9, p.z + Math.cos(p.ry) * 1.0, .95, 0xdce8ff); }
     const lit = () => { const p = this.byWall(q, .7, .42); if (p) this.brazier(b, p.x, q.y, p.z, 1.15); }; if (kind === 'boss') { for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const X = q.x + x * (q.hx - 1.0), Z = q.z + z * (q.hz - 1.0); this.brazier(b, X, q.y, Z, 1.6); this.keep(q, X, Z, .5); } } else if (!['hall', 'puzzle', 'treasury'].includes(kind)) lit(); else if (kind === 'treasury') this.lit2 = lit();
     const rug = (w, d, c) => pose(b, q.x, q.y, q.z, 0, q.hx > q.hz ? 0 : PI / 2, 0, () => Fur.rug(b, w, d, c));
     if (kind === 'treasury') { rug(3.2, 2.4, [.20, .26, .44]); W(1.3, .23, p => this.cab(b, p), 2); return; } if (kind === 'puzzle') { W(.6, .29, p => { Fur.bust(b, r); this.solid(p.x, p.z, q.y, .28); }, 2); W(1.0, .03, () => this.hang(b, .7, .9), 3); return; } if (kind === 'fount') { W(.6, .29, p => { Fur.bust(b, r); this.solid(p.x, p.z, q.y, .28); }, 2); W(1.5, .24, p => this.con(b, p)); return; }
@@ -122,10 +122,10 @@ export class House extends Halls {
     W(1.55, .23, p => this.cab(b, p, 1.3), { store: 3, study: 1, hall: 1, guard: 1 }[kind] || 0); W(1.8, .36, p => { Fur.sofa(b, C()); this.row(p, .5, .36); }, { hall: 1, study: 1 }[kind] || 0); W(.75, .21, p => { Fur.longcase(b, Math.floor(r() * 12), Math.floor(r() * 12) * 5); this.solid(p.x, p.z, q.y, .30); }, { guard: 3, study: 1, hall: 1, end: 1 }[kind] || 0); W(1.5, .25, p => this.con(b, p), { guard: 1, hall: 1, end: 1 }[kind] || 0); W(1.35, .27, p => { Fur.commode(b, r, r() < .5 ? MAH : WAL); this.row(p, .38, .34); }, { store: 1, study: 1 }[kind] || 0); W(1.15, .29, p => { Fur.dollhouse(b, r); this.row(p, .3, .32); }, kind === 'study' && r() < .6 ? 1 : 0);
     W(.7, .33, p => this.cha(b, p, C()), { study: 2, guard: 2, hall: 2, end: 1, store: 1 }[kind] || 0); W(.6, .29, p => { Fur.bust(b, r); this.solid(p.x, p.z, q.y, .28); }, { end: 2, hall: 1 }[kind] || 0); W(1.1, .62, p => { Fur.sheeted(b, r); this.solid(p.x, p.z, q.y, .55); }, { store: 1, guard: 1 }[kind] || 0); if (kind === 'study' || kind === 'guard' || kind === 'end') { rug(2.9, 2.0, C()); this.lustre(b, q); } W(1.1, .03, () => r() < .5 ? this.hang(b, .85, .62) : this.hang(b, .56, .74), { hall: 3, study: 2, end: 2, guard: 2, store: 1 }[kind] || 0);
   }
-  row(p, w, r) { for (const s of [-w, 0, w]) { const v = V3(s, 0, 0).applyAxisAngle(V3(0, 1, 0), p.ry); this.solid(p.x + v.x, p.z + v.z, 0, r); } }
+  row(p, w, r) { for (const s of [-w, 0, w]) { const v = V3(s, 0, 0).applyAxisAngle(V3(0, 1, 0), p.ry); this.solid(p.x + v.x, p.z + v.z, p.y, r); } }
   cab(b, p, w = 1.3) { Fur.cabinet(b, this.r, { w, c: this.r() < .5 ? MAH : WAL }); this.row(p, w * .36, .30); }
   con(b, p) { Fur.console(b, this.r); this.row(p, .42, .30); }
-  cha(b, p, c) { Fur.chair(b, c); this.solid(p.x, p.z, 0, .30); }
+  cha(b, p, c) { Fur.chair(b, c); this.solid(p.x, p.z, p.y, .30); }
   hang(b, w, h) { Fur.frame(b, 0, 1.86, 0, w, h, pic(Math.floor(this.r() * 4))); }
 
   // ---------- what has to stand somewhere before the furniture does ----------
