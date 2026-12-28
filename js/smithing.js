@@ -115,6 +115,6 @@ export function morning(L) { if (!S.own.smithy || lvOf('sunniva') < 4 || (smi().
 
 // ---------- using the room ----------
 export function use(id) {
-  ({ out: () => G.toShop('smithy'), city: () => G.toCity('door'), forge: () => plan(), forge2: () => plan(), patterns, rack, stand: () => dress('', 1), stand1: () => dress('', 1), stand2: () => dress('', 1), engine: () => G.works.door(), bench: tools, stone: () => P.note('The grindstone', ['It is as high as your waist and very heavy. It has belonged to the Garrow family for three generations, and the stone floor in front of it is worn down from all the years of standing there.', 'You will use it when you make something with an edge.']) })[id]?.();
+  ({ out: () => G.toShop('smithy'), city: () => G.toCity('smithy'), forge: () => plan(), forge2: () => plan(), patterns, rack, stand: () => dress('', 1), stand1: () => dress('', 1), stand2: () => dress('', 1), engine: () => G.works.door(), bench: tools, stone: () => P.note('The grindstone', ['It is as high as your waist and very heavy. It has belonged to the Garrow family for three generations, and the stone floor in front of it is worn down from all the years of standing there.', 'You will use it when you make something with an edge.']) })[id]?.();
 }
 export const lookAt = look; 
