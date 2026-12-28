@@ -105,6 +105,29 @@ export const MV = {
     sweep: { n: 'Sweep', a: 'step', old: 1, w: 2, r: [2.6, 20], t: [.45, .75], reach: 5, how: 'It lays its head down sideways, close to the water. A pillar between you and it helps, too.' },
     dark: { n: 'Lights out', a: 'guard', old: 1, half: 1, w: 1.8, r: [0, 20], t: [1.7, .68], reach: 4.6, how: 'All of its lamps go out, and the head comes back from the other side.' },
   },
+  // ---------- in the Maw ----------
+  mawling: {
+    snap: { n: 'Snap', a: 'hit', w: 3, r: [0, 2.5], t: [.30, .50], reach: 1.75, ang: 1.0, run: 4.5, len: .28, rest: .9, snd: 'gnash', pose: { open: 1.15, low: -.4 }, goPose: { go: 1, open: 0, low: .3, lunge: 1 }, how: 'It opens its mouth right in front of you, as wide as it goes.' },
+    leap: { n: 'Jump', a: 'step', w: 2.5, r: [1.9, 5.4], t: [.52, .46], sh: 'leap', reach: 1.25, lift: .75, len: .46, run: 9.5, rest: 1.25, hit: 1.1, push: 1.6, snd: 'swish', pose: { low: 1.7, open: .1 }, goPose: { go: 1, run: 1, low: -.6, open: 1.2 }, how: 'It presses itself flat against the floor and shuts its mouth.' },
+    grind: { n: 'Grinding teeth', a: 'guard', w: 2.4, r: [0, 2.6], t: [.46, .46], reach: 1.8, ang: 1.1, run: 5, len: .34, rest: 1.0, push: 1.6, snd: 'gnash', shake: 1, pose: { open: .16, puff: .3, low: .3 }, goPose: { go: 1, open: .5, puff: 0, lunge: .9 }, how: 'It keeps its teeth together and grinds them, and its whole body shakes.' },
+    retch: { n: 'It brings something up', a: 'back', w: 2.0, r: [0, 2.7], t: [.62, .60], sh: 'around', reach: 2.4, len: .40, rest: 1.3, push: 1.8, snd: 'squelch', pose: { puff: 1.9, open: 0, low: -.5 }, goPose: { go: 1, puff: -.3, open: 1.25, spray: 1 }, how: 'It swells up like a ball.' },
+  },
+  feeler: {
+    grab: { n: 'Grab', a: 'hit', w: 3, r: [0, 3.6], t: [.34, .52], reach: 3.1, ang: .85, len: .28, rest: .95, snd: 'gnash', pose: { bk: 1, open: 1.1 }, goPose: { go: 1, bk: 0, re: 1, open: .1 }, how: 'It bends backwards, and the small mouth at the end opens.' },
+    lash: { n: 'Lash', a: 'step', w: 2.4, r: [0, 3.6], t: [.60, .48], reach: 3.5, ang: .32, len: .28, rest: 1.15, hit: 1.1, push: 1.6, snd: 'swish', pose: { up: 1, open: 0 }, goPose: { go: 1, up: 0, dn: 1, boom: 1 }, how: 'It stands up straight, all of it, and trembles.' },
+    sweep: { n: 'Sweep', a: 'guard', w: 2.3, r: [0, 3.3], t: [.50, .46], reach: 3.1, ang: 1.4, len: .32, rest: 1.05, push: 1.5, snd: 'swish', pose: { sd: 1, open: .2 }, goPose: { go: 1, sd: 0, sw: 1 }, how: 'It leans far out to one side.' },
+  },
+  mawarm: {
+    grab: { n: 'Grab', a: 'hit', w: 3, r: [0, 4.5], t: [.36, .52], reach: 4.0, ang: .85, len: .30, rest: .95, snd: 'gnash', pose: { bk: 1, open: 1.1 }, goPose: { go: 1, bk: 0, re: 1, open: .1 }, how: 'It bends backwards, and the small mouth at the end opens.' },
+    lash: { n: 'Lash', a: 'step', w: 2.4, r: [0, 4.5], t: [.62, .50], reach: 4.4, ang: .32, len: .30, rest: 1.15, hit: 1.1, push: 1.7, snd: 'swish', pose: { up: 1, open: 0 }, goPose: { go: 1, up: 0, dn: 1, boom: 1 }, how: 'It stands up straight, all of it, and trembles.' },
+    sweep: { n: 'Sweep', a: 'guard', w: 2.3, r: [0, 4.1], t: [.52, .48], reach: 3.9, ang: 1.4, len: .34, rest: 1.05, push: 1.6, snd: 'swish', pose: { sd: 1, open: .2 }, goPose: { go: 1, sd: 0, sw: 1 }, how: 'It leans far out to one side.' },
+  },
+  themaw: {
+    tongue: { n: 'Tongue', a: 'hit', w: 3, r: [0, 9], t: [.42, .62], reach: 8.6, ang: 1.5, len: .30, rest: 1.05, snd: 'swish', pose: { open: 1.05, tg: .86 }, goPose: { go: 1, open: 1.1, tg: 1.02 }, how: 'The tongue comes out and lifts its tip right in front of you.' },
+    suck: { n: 'It breathes in', a: 'step', w: 2.5, r: [0, 9], t: [.85, .52], reach: 4.6, ang: 1.5, len: .32, rest: 1.3, hit: 1.15, push: 2.4, snd: 'gnash', pose: { open: 1.28, puff: .5, suck: 1 }, goPose: { go: 1, open: .05, puff: 0, punch: .5 }, how: 'The mouth opens as wide as it goes, and it pulls you towards it. Then it bites.' },
+    roar: { n: 'Roar', a: 'guard', w: 2.3, r: [0, 9], t: [.60, .52], reach: 8.5, ang: 1.5, len: .40, rest: 1.15, hit: .85, push: 2.6, snd: 'roar', pose: { open: .22, puff: 1.4 }, goPose: { go: 1, open: 1.2, puff: -.3, roar: 1 }, how: 'It swells up, and the lips are drawn in.' },
+    lips: { n: 'It throws itself forward', a: 'back', w: 2.2, r: [0, 4.4], t: [.66, .66], sh: 'around', reach: 4.4, len: .44, rest: 1.4, push: 2.6, snd: 'squelch', pose: { open: .02, puff: 1.1, punch: -.5 }, goPose: { go: 1, open: .02, puff: 0, punch: 1 }, how: 'It pulls itself back into the wall, with its lips shut tight.' },
+  },
   // ---------- on the Bridges ----------
   ram: {
     charge: { n: 'Charge', a: 'step', w: 3.2, r: [2.6, 8.5], t: [.60, .50], reach: 1.5, ang: .75, run: 10, cont: 1, len: .95, rest: 1.3, hit: 1.15, push: 3.2, snd: 'growl', pose: { low: 1, back: .5 }, goPose: { go: 1, run: 1, low: .85, back: 0, lunge: .4 }, how: 'It puts its head down and scrapes the ground with one foot.' },
@@ -180,7 +203,7 @@ export const MV = {
 };
 const HOW = { slash: 'It draws its weapon back over its shoulder.', sweep: 'It turns its shoulders and swings its weapon far out to one side.', smash: 'It lifts its weapon high over its head.', thrust: 'It pulls its weapon back to its hip.', bash: 'It pulls one arm in, close to its body.' };
 for (const k of ['steward', 'cantor', 'smith', 'miller', 'warden', 'quarter', 'collection', 'halvard', 'tide', 'lodger']) for (const id in MV[k]) MV[k][id].how ||= /throw/.test(id) ? 'It draws its free hand back, and something begins to glow in it.' : HOW[/jab/.test(id) ? 'bash' : /sweep/.test(id) ? 'sweep' : /thrust|snip|hook/.test(id) ? 'thrust' : 'smash'];
-export const BOSSES = ['king', 'stag', 'oldeel', 'lighter', 'mother', 'therose', 'bellwether', 'steward', 'cantor', 'smith', 'miller', 'warden', 'quarter', 'collection', 'halvard', 'tide', 'lodger'];
+export const BOSSES = ['king', 'stag', 'oldeel', 'lighter', 'mother', 'therose', 'bellwether', 'themaw', 'steward', 'cantor', 'smith', 'miller', 'warden', 'quarter', 'collection', 'halvard', 'tide', 'lodger'];
 
 // ---------- what you know ----------
 // S.mv[kind][move] = [how often you had the right answer, how often it hit you]

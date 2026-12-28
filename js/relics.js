@@ -4,7 +4,7 @@ import { S, DESIGNS, CUTS, designLock, earn } from './state.js';
 import { DIARY } from './lore.js';
 import { PLANT, addSeed, addReag } from './herbs.js'; import { inChest, learn as learnPet, an } from './pets.js';
 // A strongbox holds about this many crowns. All the coins in a whole mine come to about nine times as much, two or three minutes of good work at the bench: a bonus, never a living (testmine.js).
-export const UNIT = [8, 34, 130, 200, 310, 560, 1150, 240, 400, 700, 1250, 2300, /* the ways beside the main shaft, from the Salt Rooms on */ 70, 380, 620, 440, 640, 1050, 1250, 1500, 2000, 1800, 2100, 2300, 2450], BY = { 12: 1, 13: 4, 14: 8, 15: 3, 16: 5, 17: 6, 18: 6, 19: 9, 20: 10, 21: 6, 22: 5, 23: 10, 24: 11 }; // BY: how deep they really are
+export const UNIT = [8, 34, 130, 200, 310, 560, 1150, 240, 400, 700, 1250, 2300, /* the ways beside the main shaft, from the Salt Rooms on */ 70, 380, 620, 440, 640, 1050, 1250, 1500, 2000, 1800, 2100, 2300, 2450, 2600], BY = { 12: 1, 13: 4, 14: 8, 15: 3, 16: 5, 17: 6, 18: 6, 19: 9, 20: 10, 21: 6, 22: 5, 23: 10, 24: 11, 25: 11 }; // BY: how deep they really are
 export const RELICS = {
   canary: { l: 0, n: 'A brass canary', d: 'A clockwork bird that never needs winding. In the mine, it chirps when something is hidden behind the rock nearby, and shows you which way to look.' },
   mitts: { l: 0, n: 'The first foreman\u2019s gloves', d: 'They are very old, but still soft. When your chisel slips, it does a gem only half as much harm.' },

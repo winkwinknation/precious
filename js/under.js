@@ -146,7 +146,7 @@ export function mats() {
 import { maps } from './tex.js'; const maps1 = () => maps('plaster').map, normals = n => maps(n).normalMap;
 
 // Everything that is built once, before the mine is shut up into its pieces.
-export function dress(m, S, r) { if (m.L.hive) return; mats(); ({ 1: iron, 2: wood, 3: bones, 4: ice, 5: roots })[m.L.under]?.(m, S, r); }
+export function dress(m, S, r) { if (m.L.hive || m.L.gut) return; mats(); ({ 1: iron, 2: wood, 3: bones, 4: ice, 5: roots })[m.L.under]?.(m, S, r); }
 // You cannot walk through a mushroom as thick as a tree.
 export function push(m, w) { const p = w.pos; for (const o of m.posts || []) { if (Math.abs(o.p.y - p.y) > 1.6) continue; const dx = p.x - o.p.x, dz = p.z - o.p.z, d = Math.hypot(dx, dz), R = o.r + .26; if (d < R && d > 1e-4) { p.x = o.p.x + dx / d * R; p.z = o.p.z + dz / d * R; } } }
 export function tick(m, dt) {

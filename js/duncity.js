@@ -9,7 +9,7 @@ import { inside, rod, W2, roomMats, rope, anvil, stump } from './room.js';
 import { boulder } from './forestfit.js';
 import * as D from './dunstone.js'; import { tablet } from './dunbook.js';
 import { light } from './tex.js';
-import { loop } from './audio.js';
+import { loop } from './audio.js'; import { S } from './state.js';
 
 const { GREY, DARK, PALE, BZ, mul } = D, RIV = -13.6, BED = -15.2, N = -24, SO = -6; // the river runs between z = -24 and -6
 const FOOT = [[-22, 35, 22, 72], [-11, 0, 11, 40], [-27, -6, 27, 2], [-42, -86, 42, -24]]; // where the city stands
@@ -24,7 +24,7 @@ export class Dun extends Country {
   // o: { city, env, use(id, i), talking, st: { sq: the lamps of the square burn, br: the bridge is whole, fo: the forge burns, dep: how strong your lamp is }, people(I), tick(dt, I) }
   make(o) {
     const st = this.st = { ...o.st }, Z = [[-14.5, 42.4, 14.5, 67.4], [-4.5, -2, 4.5, 44], [-25.4, -5.35, 25.4, 1.4], [-4.9, -11.6, 4.9, -4], [-2.3, 66, 2.3, 75]]; if (st.br) Z.push([-4.9, -26, 4.9, -10], [-2.2, -19, 2.2, -11], [-23.4, -65.6, 19.4, -24.7], [-13.6, -78.6, 13.6, -64], [-35.2, -54.6, -18, -37.4]); this.zones = Z;
-    return { size: 240, seg: 150, H, P, ground: { rock: [.74, .78, .82], moss: [.10, .30, .26], mossy: .22 }, trees: [], floor: (x, z) => z < -65.9 && Math.abs(x) < 14.2 ? step(z) : 0, water: { y: RIV, w: 170, d: 21, z: -15, c: [.010, .026, .030], a: .93, flow: [.05, .004], k: .7 }, fog: .0042, fogH: .02, fogBase: RIV, area: o.st?.sq ? 'dun' : 'dundark', mood: { vig: .55, bloom: .09, sat: 1.04 }, lamps: Array(6).fill([0, 3, 0, 0]),
+    return { size: 240, seg: 150, H, P, ground: { rock: [.74, .78, .82], moss: [.10, .30, .26], mossy: .22 }, trees: [], floor: (x, z) => z < -65.9 && Math.abs(x) < 14.2 ? step(z) : 0, water: { y: RIV, w: 170, d: 21, z: -15, c: [.010, .026, .030], a: .93, flow: [.05, .004], k: .7 }, fog: .0042, fogH: .02, fogBase: RIV, area: S.dm?.mw ? 'dunfree' : o.st?.sq ? 'dun' : 'dundark', mood: { vig: .55, bloom: .09, sat: 1.04 }, lamps: Array(6).fill([0, 3, 0, 0]),
       at: { start: [0, 66, 0], drop: [0, 71.5, 0], lift: [11.2, 55, PI / 2], camp: [-12.4, 53.9, -PI / 2], bridge: [0, 1, 0], plaza: [0, -28, 0], forge: [-17.5, -46, PI / 2], archive: [17.2, -46, PI / 2], works: [14.8, -28.4, PI / 2], hall: [0, -63, 0], ragna: [-1.2, -9, PI / 2] },
       bound: p => { let best = null, bd = 1e9; for (const [a, b, c, d] of Z) { const x = clamp(p.x, a, c), z = clamp(p.z, b, d), q = Math.hypot(p.x - x, p.z - z); if (q < 1e-4) return; if (q < bd) { bd = q; best = [x, z]; } } p.x = best[0]; p.z = best[1]; }, build: (b, I) => this.city_(b, I) };
   }

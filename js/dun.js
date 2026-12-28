@@ -13,9 +13,9 @@ import * as Gate from './dungate.js';
 import { el, btn, toast, crowns, placeTitle } from './ui.js';
 import { sfx } from './audio.js';
 import { row, rows, sheet, pick, note as page } from './panels.js';
-import * as Eng from './engine.js'; import * as Stl from './steelbench.js'; import * as Lore from './dunlore.js'; import * as Flow from './dunflow.js'; import * as Feast from './dunfeast.js'; import * as Beam from './dunbeam.js';
+import * as Eng from './engine.js'; import * as Stl from './steelbench.js'; import * as Lore from './dunlore.js'; import * as Flow from './dunflow.js'; import * as Feast from './dunfeast.js'; import * as Beam from './dunbeam.js'; import * as Gift from './mawgift.js';
 
-let G = null; export const bind = g => { G = g; { const h = { tell, root, pickOf }; Lore.bind(g, h); Flow.bind(g, h); Feast.bind(g, h); Beam.bind(g, h); } G.dunUse = (id, room) => Lore.use(id, room) || Flow.use(id, room) || Feast.use(id, room); G.toDun = from => g.goTo('dun', make, from).then(arrive); G.dunRow = back => dunRow(back); G.filGift = () => tell('brokk', ['Let me see that. Closer, my eyes aren\u2019t what they were.', 'My grandfather had hands like yours. Nobody in this house has laid a wire like that since he died.', 'This is his draw plate. No, take it. It only gathers dust here. Now you can do this at home as well, at your own bench.']); };
+let G = null; export const bind = g => { G = g; { const h = { tell, root, pickOf }; Lore.bind(g, h); Flow.bind(g, h); Feast.bind(g, h); Beam.bind(g, h); Gift.bind(g, h); } G.dunUse = (id, room) => Lore.use(id, room) || Flow.use(id, room) || Feast.use(id, room); G.toDun = from => g.goTo('dun', make, from).then(arrive); G.dunRow = back => dunRow(back); G.filGift = () => tell('brokk', ['Let me see that. Closer, my eyes aren\u2019t what they were.', 'My grandfather had hands like yours. Nobody in this house has laid a wire like that since he died.', 'This is his draw plate. No, take it. It only gathers dust here. Now you can do this at home as well, at your own bench.']); };
 export const dc = () => S.dc ||= {}; const st = () => S.dc || {}, q = id => S.sq?.[id], over = id => q(id) === 'done';
 
 // ---------- the place ----------
@@ -110,7 +110,7 @@ Object.assign(SIDE, {
 function below() { if (st().low) return; dc().low = 1; setTimeout(() => { if (G.mode !== 'dun') return; sfx('boom'); page('Something else', ['The hammer is still ringing when you feel it. It comes up through the soles of your boots, very low, more like a pressure than a sound. The water in the trough shivers.', 'Brokk has gone quite still. \u201cThat wasn\u2019t the forge\u201d, he says.', 'You both wait for a long time. It doesn\u2019t come again.']); G.save(); }, 1200); }
 
 // ---------- what they say ----------
-const pickOf = (...L) => L[S.day % L.length], root = (k, t, L) => say(k, t, [...L, bye()]); // what the favours have to say is added there
+const pickOf = (...L) => L[S.day % L.length], root = (k, t, L) => say(k, t, [...L, ...Gift.after(k), bye()]); // what the favours have to say is added there
 const shows = () => { const T = Stl.topics(); return T.full ? [] : [{ t: 'Show him something patterned', note: T.L.length ? T.note : 'You need a piece of patterned metal, judged 75 or better, with a pattern that he hasn\u2019t seen yet', off: !T.L.length, fn: () => G.pick('Which one will you show?', 'piece', T.L, x => { const r = Stl.present(x); sfx('good'); tell('brokk', r.L, () => { r.then(); G.save(); }); }) }]; };
 Object.assign(TALK2, {
   hild() { const back = TALK2.hild, d = st(); if (!d.sq) return root('hild', 'Careful, there\u2019s a bench somewhere on your left. I find it about once a week, with my shin.', [topic('hild', 'Ask who built all this', 'We did. Well, not me. My people. The city is called Dun Orrin. There used to be eleven thousand of us. I\u2019ve seen the lists.', back), topic('hild', 'Ask why she knocked', 'I knock every day. My mother did, too. You never know. And then one day somebody ran away screaming, and I thought, there! That\u2019s new!', back)]);
