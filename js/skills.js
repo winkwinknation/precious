@@ -38,6 +38,7 @@ export function opened() { const L = shown(), had = S.skd.br; if (!had) { S.skd.
 
 // b: branch. c, r: where it stands (column, row). m: how often it can be learned. k: points each time. p: any one of these comes first. d: what it does at rank r.
 // act: something you set off yourself. or: you can only have one of the two. cap: the end of the branch. with: shared with the next branch. hid: not shown as long as this is so.
+const noFil = () => !S?.dc?.fil; /* only once you have learned it in Dun Orrin */
 export const SKILL = {
   // ---------- golemcraft (what they do: golem.js, golemui.js) ----------
   ojoint: { b: 'golem', c: 0, r: 0, m: 3, i: 'cog', n: 'Good joints', d: r => `Your golems work ${5 * r}% faster.` },
@@ -156,6 +157,9 @@ export const SKILL = {
   hot: { b: 'bench', c: 2, r: 0, k: 2, act: 1, p: ['zone', 'cool'], i: 'bolt', n: 'Hot hands', d: () => 'Once on every piece: ten seconds in which you work at three times the speed.', how: 'At the bench: G, or the button.' },
   fiddly: { b: 'bench', c: 2, r: 2, m: 3, p: ['lines'], i: 'three', n: 'Fiddly work', d: r => `Pieces with three stones or more are worth ${2 * r}% more.` },
   plain: { b: 'bench', c: 2, r: 3, m: 3, p: ['cover'], i: 'band', n: 'Less is more', d: r => `Pieces without any stones are worth ${4 * r}% more.` },
+  fildraw: { b: 'bench', c: 2, r: 1, m: 2, p: ['cool'], hid: noFil, i: 'swirl', n: 'A light pull', d: r => `When you draw and twist wire, you have ${15 * r}% more room.` },
+  fillay: { b: 'bench', c: 3, r: 0, m: 3, p: ['fildraw', 'hot'], hid: noFil, i: 'pen', n: 'Quiet tweezers', d: r => `When you lay filigree and set the grains, you can be ${12 * r}% further off.` },
+  filheat: { b: 'bench', c: 4, r: 0, m: 2, p: ['fillay'], hid: noFil, i: 'torch', n: 'Read the shine', d: r => `The right moment for soldering filigree lasts ${16 * r}% longer.` },
   second: { b: 'bench', c: 3, r: 1, m: 2, p: ['cool', 'hot'], i: 'lens', n: 'A second look', d: r => `Before a piece is finished, your weakest step is put right by ${6 * r} points.` },
   match: { b: 'bench', c: 3, r: 2, m: 2, p: ['fiddly'], i: 'pair', n: 'Matched stones', d: r => `When two stones or more on a piece are all of one kind and one cut, it is worth ${2 * r}% more.` },
   corner: { b: 'bench', c: 3, r: 3, m: 2, p: ['plain'], i: 'snip', n: 'Cut corners', d: r => `Steps that you skip take ${20 * r}% less off the price.` },

@@ -6,6 +6,7 @@ import { band, plate, tube, xf, merge, Q, FRONT, UP, gauss, rad, curveTo, dome }
 import { more } from './designs2.js';
 export { lathe } from './shapes.js'; export { clawGeo, regrip } from './setting.js';
 
+import { ROOM, filGeo } from './filwork.js';
 export const DESIGNS = {
   band: { name: 'Plain band', kind: 'Ring', blank: 'strip', mass: 6, base: 26, cost: 0, blurb: 'A plain ring. The finish makes the difference.', R: 2.3, w: 1.05, t: .34, ts: 1, cam: 9.5, build: () => ({ parts: [band(2.3, () => ({ w: 1.05, t: .36 }), { rep: 8 })], slots: [], joints: [{ p: [0, -2.4, 0] }] }) },
   solitaire: { name: 'Solitaire ring', kind: 'Ring', blank: 'strip', mass: 6, base: 44, cost: 0, blurb: 'One stone, held by six prongs.', R: 2.15, w: .6, t: .32, ts: 1, cam: 9.5, build: () => { const r = .88, y = 2.15 + .92, S = { p: [0, y, 0], q: UP, r, main: 1, prongs: 6 }; return { parts: [band(2.15, a => ({ w: .72 - .26 * gauss(a, .7), t: .34 }), { rep: 9 }), hold(S)], slots: [S], joints: [{ p: [0, -2.25, 0] }, { p: [0, 2.3, .3], part: 1 }] }; } },
@@ -48,6 +49,6 @@ export function itemGroup(it, o = {}) {
   let m = matCache.get(key); if (!m) { m = workMaterial(al, { done: 1, pat: it.pat || 0, lump: fil < .5 ? .06 : .015, fil: Math.max(fil, .12), pol, inl: it.inl && GEMS[it.inl].css }); matCache.set(key, m); }
   let geo = b.done; if (!geo) { geo = b.geo.clone(); geo.userData = {}; without(geo, b.geo.userData.holds); addWork(geo, [1, 1, 1, 0]); b.done = geo; } const F = bare ? { S: [] } : mount(it, b); for (const [q, w] of [[geo, m], [F.H, m], [F.C, m2(al)]]) if (q?.attributes.position.count && q.index?.count !== 0) { const me = new THREE.Mesh(q, w); me.castShadow = true; me.receiveShadow = w === m; g.add(me); }
   setStones(g, F.S, it.gems || [], it.melee === null ? null : it.melee || 'diamond');
-  D.extra?.(g, al, it); if (D.chain && !o.noChain) g.add(chainMesh(al, D.chain)); return g;
+  if (it.fg && ROOM[it.design] && !o.noFil) { const q = new THREE.Mesh(filGeo(it.design, geo, b.slots, it.fg.p), m2(alloy(it.fg.c))); q.castShadow = q.receiveShadow = true; g.add(q); } D.extra?.(g, al, it); if (D.chain && !o.noChain) g.add(chainMesh(al, D.chain)); return g;
 }
 const m2c = {}; export const m2 = al => m2c[al.key] ||= shineOf(al); function shineOf(al) { return new THREE.MeshStandardMaterial({ metalness: 1, roughness: .1, color: new THREE.Color(...al.c) }); }

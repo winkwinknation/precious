@@ -3,7 +3,7 @@
 // Whoever falls lands in an old net, and the net has holes. m.drop: { c (its middle), R, top, bot, yn: the height of the net, B: the balconies { f, a: the direction, q, y }, L: the hollows { a, y, t: what is in it } }
 import { THREE, V3, PI, TAU, RNG, clamp, lerp, smooth, damp, noise3, uTime, GLSL_NOISE } from './core.js';
 import { light, mat } from './tex.js'; import { MATS, defMat } from './world.js'; import { S } from './state.js'; import { sfx, loop } from './audio.js'; import { toast } from './ui.js'; import { sole } from './wild.js';
-import * as Hold from './hold.js'; import { beam, lamp } from './pit.js'; import * as Salt from './salt.js'; import * as Rope from './rope.js';
+import * as Hold from './hold.js'; import { beam, lamp } from './pit.js'; import * as Salt from './salt.js'; import * as Rope from './rope.js'; import * as Gate from './dungate.js';
 const UP = V3(0, 1, 0), DOWN = V3(0, -1, 0), RR = 8.1, LOW = 1.15, NEAR = 3.2, lo = () => light(), { mix } = Salt, turn = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 
 // ---------- where it all goes ----------
@@ -138,7 +138,7 @@ function land(m, K, v) {
 }
 const M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), E4 = new THREE.Euler(), P4 = V3(), S4 = V3();
 export function tick(m, dt) {
-  const K = m.drop; if (!K?.fall) return; if (!K.ring && S.sq?.net === 3 && !S.dm?.nq && m.w.pos.y < K.bot + 14 && !K.rt) { K.rt = 1; lostRing(m, K); } ringTick(m, K, dt); const w = m.w, p = w.pos, d = far(K, p.x, p.z), inn = d < RR + 1.4; K.lost ||= [];
+  const K = m.drop; if (!K?.fall) return; if (!K.ring && S.sq?.net === 3 && !S.dm?.nq && m.w.pos.y < K.bot + 14 && !K.rt) { K.rt = 1; lostRing(m, K); } ringTick(m, K, dt); Gate.tick(m, K); const w = m.w, p = w.pos, d = far(K, p.x, p.z), inn = d < RR + 1.4; K.lost ||= [];
   if (w.ground) { if (K.vy > 0) { const v = K.vy; K.vy = 0; if (inn) land(m, K, v); } } else if (!m.rider) K.vy = Math.max(K.vy || 0, -w.vel.y); else K.vy = 0;
   { const F = K.fall, l = Math.hypot(p.x - F.p.x, p.z - F.p.z), e = Math.max(0, d - RR); loop('water', p.y > K.top + 3 ? 0 : clamp(1.25 - l / 19 - e * .05) * 1.6, .8 + .25 * clamp(1 - Math.abs(p.y - F.y0) / 14)); if (l < .8 && p.y < F.y1 && !K.wetT) { K.wetT = 1; sfx('splash'); } if (l > 1.4) K.wetT = 0; if (Math.abs(p.y - F.y0) < 16) for (let i = 0; i < 2; i++) if (Math.random() < dt * 20) { const a = Math.random() * TAU; m.dust.add(F.p.x + Math.cos(a) * .5, F.y0 + .2, F.p.z + Math.sin(a) * .5, Math.cos(a) * 1.1, .5 + Math.random() * .9, Math.sin(a) * 1.1, { life: 1.6, size: .16, size1: .8, c: [.55, .66, .74], a: .05, drag: 1.4, grav: .5 }); } }
   if (d > 34) return; for (let i = 0; i < K.F.length; i++) { const b = K.F[i], q = b.a + m.t * b.v, dd = b.d + .8 * Math.sin(m.t * .5 + i); P4.set(K.c.x + Math.cos(q) * dd, b.y + 1.3 * Math.sin(m.t * .37 + i * 2.1), K.c.z + Math.sin(q) * dd); E4.set(0, -q + (b.v > 0 ? 0 : PI), .35 * Math.sign(b.v), 'YXZ'); K.bats.setMatrixAt(i, M4.compose(P4, Q4.setFromEuler(E4), S4.setScalar(b.s))); } K.bats.instanceMatrix.needsUpdate = true;

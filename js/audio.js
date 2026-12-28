@@ -65,7 +65,7 @@ let du = null; export function duet(lv = 0, a = 220, b = 220) { if (!ctx) return
 // ---------- recorded music ----------
 // What is played where, and how loud, is in tunes.js. A fight has music of its own (setFight), which comes in at once and gives way again to the music of the place.
 export { TRACKS };
-const BOSS = ['steward', 'cantor', 'smith', 'miller', 'warden', 'lodger', 'quarter', 'collection', 'tide'], CAVE = ['mine', 'deep', 'under', 'count', 'choir', 'forge', 'below', 'mill', 'oak', 'lodge', 'road', 'grey', 'other'];
+const BOSS = ['steward', 'cantor', 'smith', 'miller', 'warden', 'lodger', 'quarter', 'collection', 'tide'], CAVE = ['mine', 'deep', 'under', 'count', 'choir', 'forge', 'below', 'mill', 'oak', 'lodge', 'road', 'grey', 'other', 'dun', 'dundark'];
 let cur = null, rest = .6, lastT = 0, fight = null; const turn = {}, shelf = []; export const nowPlaying = () => cur && !cur.a.paused ? TRACKS[cur.k] : null;
 const ok = k => !TRACKS[k].bad, hot = () => !!fight && (PLAY[fight] || []).some(ok), heard = () => (PLAY[hot() ? fight : mood || area] || []).filter(ok);
 // Only a few recordings are kept at hand. The one that has waited longest is let go

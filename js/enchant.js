@@ -144,7 +144,7 @@ export const gemsOf = (e, all) => { const L = Object.keys(GEMW).filter(g => GEMW
 export const wrecked = it => { const m = DESIGNS[it.design].mass * .85, t = Object.values(it.comp).reduce((a, b) => a + b, 0) || 1, comp = {}; for (const k in it.comp) if (it.comp[k] > 0) comp[k] = it.comp[k] / t; return { gems: it.gems || [], bar: { comp, mass: Math.round(m * 10) / 10, q: Math.round(Math.max(.3, (it.sc?.ingot ?? .7) * .9) * 100) / 100 } }; };
 
 // ---------- what all this adds to prices and orders (state.js) ----------
-Object.assign(extra, { worth: enWorth, bloom, match: it => matched(it), order: (r, d) => S.own.table && slotOf(d) && r() < .16 ? RINGOF[Math.floor(r() * 6)] : null, fits: (o, it) => !o.en || !!it.en?.some(e => elOf(ENCH[e.id]).includes(o.en)), asks: o => (o.en ? `, and something of ${EL[o.en].n.toLowerCase()} in it` : '') + (o.eg ? `, engraved with ${egWhat(o.eg)}` : '') });
+Object.assign(extra, { worth: enWorth, bloom, match: it => matched(it), order: (r, d) => S.own.table && slotOf(d) && r() < .16 ? RINGOF[Math.floor(r() * 6)] : null, fits: (o, it) => (!o.fg || !!it.fg) && (!o.en || !!it.en?.some(e => elOf(ENCH[e.id]).includes(o.en))), asks: o => (o.fg ? ', with filigree on it' : '') + (o.en ? `, and something of ${EL[o.en].n.toLowerCase()} in it` : '') + (o.eg ? `, engraved with ${egWhat(o.eg)}` : '') });
 
 // ---------- the signs ----------
 // Each element has a mark. A sign is made of the two marks that it was found with, so anybody who can read the marks can read the sign.

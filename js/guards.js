@@ -36,7 +36,7 @@ let L = []; export const here = () => L;
 const tmp = V3(), mid = V3();
 class Guard {
   constructor(m, mode, p, i) {
-    this.m = m; this.w = m.w; this.go = p; this.i = i; this.mine = mode === 'mine'; this.wild = mode === 'forest' || mode === 'hollin'; this.D = { real: .42 }; this.p = V3(); this.yaw = 0; this.st = 'with'; this.t = 0; this.still = 3; this.trail = []; this.cd = 1; this.think = .5; this.bl = 0; this.max = life(p); this.hp = this.max * (p.hl ?? 1); this.R = golem(p); if (this.mine) dim(this.R.root); m.scene.add(this.R.root); this.beside(); this.R.place(this.p.x, this.p.y, this.p.z, this.yaw); for (let k = 0; k < 4; k++) this.R.update(.1);
+    this.m = m; this.w = m.w; this.go = p; this.i = i; this.mine = mode === 'mine'; this.wild = ['forest', 'hollin', 'dun'].includes(mode); this.D = { real: .42 }; this.p = V3(); this.yaw = 0; this.st = 'with'; this.t = 0; this.still = 3; this.trail = []; this.cd = 1; this.think = .5; this.bl = 0; this.max = life(p); this.hp = this.max * (p.hl ?? 1); this.R = golem(p); if (this.mine) dim(this.R.root); m.scene.add(this.R.root); this.beside(); this.R.place(this.p.x, this.p.y, this.p.z, this.yaw); for (let k = 0; k < 4; k++) this.R.update(.1);
   }
   get safe() { return this.st !== 'down'; }
   // How far behind you it walks: the animals come first
@@ -133,7 +133,7 @@ class Guard {
 // ---------- all of them ----------
 export function leave() { for (const g of L) { g.free(); g.drop(); } if (L[0]?.m.guards) L[0].m.guards = null; L = []; hud.guards?.(null); }
 // Called whenever you come into a place, before the first picture of it. In rooms with a ceiling they wait outside
-export function place(m, mode) { leave(); if (!m?.w || !m.scene || !['mine', 'forest', 'hollin', 'city', 'garden'].includes(mode)) return; try { coming().forEach((p, i) => L.push(new Guard(m, mode, p, i))); } catch (e) { console.error(e); leave(); } if (L.length) m.guards = { aim, block, won, list: here }; was = key(); }
+export function place(m, mode) { leave(); if (!m?.w || !m.scene || !['mine', 'forest', 'hollin', 'city', 'garden', 'dun'].includes(mode)) return; try { coming().forEach((p, i) => L.push(new Guard(m, mode, p, i))); } catch (e) { console.error(e); leave(); } if (L.length) m.guards = { aim, block, won, list: here }; was = key(); }
 // Something hits you, or thinks that it does. True: one of them has taken it
 function aim(from, d) { const g = L.find(q => q.st !== 'down' && q.m.beasts?.L.some(b => b.p === from && b.tar === q) && Math.hypot(from.x - q.p.x, from.z - q.p.z) < Math.hypot(from.x - q.w.pos.x, from.z - q.w.pos.z) + .5); if (!g) return false; g.suffer(d, from); g.spend(.6); return true; }
 function block(from, d) { return L.some(q => q.block(from, d)); }

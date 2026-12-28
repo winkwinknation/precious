@@ -20,6 +20,7 @@ function where(mode, at) {
   if (ROOMS[at]?.manor) return [at + (S.mn?.done?.[at] ? '2' : ''), ROOMS[at].n, at === 'mhall' ? 'Hollin End' : 'Hollin House', 'manor']; if (ROOMS[at]) return [at === 'round' && !S.mg?.fix?.lab || at === 'round2' && !S.mg?.up ? 'round0' : at === 'golems' && !S.go?.L?.length ? S.go?.hall ? 'golems1' : 'golems0' : at, ROOMS[at].n, LIES[at] || '', at];
   if (at?.wood !== undefined) { const R = REG[at.wood]; return ['wood' + at.wood, R.n, `Day ${S.day}, ${part(h)}`, 'wood']; }
   if (mode === 'hollin') return [S?.mn?.done?.out ? 'hollin2' : 'hollin', 'Hollin End', 'Outside the city wall', 'hollin'];
+  if (mode === 'dun') return S?.dc?.sq ? ['dun', 'Dun Orrin', 'Under the mountain', 'dun'] : S?.dc?.seen ? ['dun1', 'Dun Orrin', 'Under the mountain', 'dun'] : ['dun0', 'Behind the wall', 'The Great Drop', 'mine'];
   if (mode === 'garden' || at === 'garden') return ['garden', 'Your garden', 'Behind the workshop', 'garden'];
   if (mode === 'auction') return ['auction', 'Gaunt & Daughters', 'The auction house', 'auction'];
   if (mode === 'shop' || mode === 'craft') return ['shop', 'Your workshop', 'Tinker\u2019s Lane', 'shop'];
@@ -33,6 +34,12 @@ const HINT = {
     'You can wear what you make. A new piece works fully from the next day.',
     'The noticeboard on Market Square shows when the next auction and the next Goldsmiths\u2019 Cup are held.',
     () => `Everything you do teaches you something. ${touch() ? 'Tap Skills at the top' : 'Press K'} to spend your skill points.`,
+  ],
+  dun: [
+    'The lift on the Gate Square takes you up to the mine yard, so you don\u2019t have to climb out of the Great Drop.',
+    'The great forge is hotter than any furnace in the city, and hardly any metal is lost in it.',
+    'Ragna Toll doesn\u2019t take crowns. She has new things to swap every second day.',
+    'You can sleep in your house on the Gate Square, and send up what is in your bag.',
   ],
   round: [
     'The well takes stones that aren\u2019t worth cutting, and turns them into mana.',
