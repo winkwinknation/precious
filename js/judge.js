@@ -15,9 +15,9 @@ const PAIR = {
 };
 // The stones that came later, by the colours that they go with
 const MORE = {
-  yellow: 'malachite lapis sphene spessartine jet fireopal sunstone honeyopal dioptase demantoid chrysoberyl heartstone greendiamond tigereye amber', rose: 'morganite kunzite rhodochrosite musgravite taaffeite hackmanite starsapphire', white: 'zircon iolite euclase benitoite grandidierite blackdiamond greendiamond glimmer starsapphire stormstone worldseed',
-  silver: 'iolite jet labradorite larimar shellopal fluorite stormstone whalefire lapis', copper: 'malachite tigereye bloodstone spessartine aventurine slagglass larimar sunstone honeyopal dioptase amber opalwood emberglass', moon: 'stillwater labradorite larimar glimmer sporelight iolite euclase shellopal ammolite whalefire opalwood drownedpearl lanternstone ashdiamond',
-  ember: 'fireopal sunstone spessartine painite heartstone wyrmseye rimefire bloodstone slagglass honeyopal amber emberglass', night: 'sporelight marrowstone blackdiamond worldseed ninefold ammolite fluorite stormstone stillwater rimefire labradorite musgravite opalwood emberglass ashdiamond drownedpearl lanternstone',
+  yellow: 'malachite lapis sphene spessartine jet fireopal sunstone honeyopal dioptase demantoid chrysoberyl heartstone greendiamond tigereye amber', rose: 'morganite kunzite rhodochrosite musgravite taaffeite hackmanite starsapphire', white: 'zircon iolite euclase benitoite grandidierite blackdiamond greendiamond glimmer starsapphire stormstone worldseed fulgurite stormopal',
+  silver: 'iolite jet labradorite larimar shellopal fluorite stormstone whalefire lapis fulgurite stormopal', copper: 'malachite tigereye bloodstone spessartine aventurine slagglass larimar sunstone honeyopal dioptase amber opalwood emberglass redberyl', moon: 'stillwater labradorite larimar glimmer sporelight iolite euclase shellopal ammolite whalefire opalwood drownedpearl lanternstone ashdiamond fulgurite',
+  ember: 'fireopal sunstone spessartine painite heartstone wyrmseye rimefire bloodstone slagglass honeyopal amber emberglass redberyl rainbowobsidian', night: 'sporelight marrowstone blackdiamond worldseed ninefold ammolite fluorite stormstone stillwater rimefire labradorite musgravite opalwood emberglass ashdiamond drownedpearl lanternstone stormopal rainbowobsidian redberyl',
 }; for (const k in MORE) PAIR[k].push(...MORE[k].split(' ').filter(g => !PAIR[k].includes(g)));
 
 export const famOf = it => it.pt ? tintOf(it.pt).f : family(it.comp);

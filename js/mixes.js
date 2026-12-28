@@ -4,7 +4,7 @@ import { el, btn, toast } from './ui.js'; import { sfx } from './audio.js'; impo
 const IDS = Object.keys(BLENDS).filter(id => !BLENDS[id].dun), low = k => METALS[k].name.toLowerCase(), cap = t => t[0].toUpperCase() + t.slice(1);
 /* orrin can only be made in the great forge under the mountain (dun.js), and no hint about it ever turns up anywhere else. fire.deep is set while you are there */
 export const has = id => !!S.bl?.[id], tooCold = comp => { const b = alloy(comp).bl; return !!b && !!BLENDS[b].dun && !fire.deep; }, count = () => IDS.filter(has).length, all = IDS.length;
-export const any = () => ['ro', 'ho', 'sy', 'be', 'pk', 'as', 'ls'].some(known) || count() > 0; // nobody hears about them before the first of the new metals
+export const any = () => ['ro', 'ho', 'sy', 'be', 'pk', 'as', 'ls', 'ev'].some(known) || count() > 0; // nobody hears about them before the first of the new metals
 export const parts = id => { const r = BLENDS[id].r; return Object.keys(r).sort((a, b) => r[b] - r[a]).map(k => `${Math.round(r[k] * 100)}% ${low(k)}`).join(', '); };
 // What a mixture does when you wear it, in one line
 export const does = id => { const p = Wear.partsOf({ design: 'bangle', comp: BLENDS[id].r, gems: [], q: .9, sc: {}, skip: [] }).find(p => p.bl); return p ? `In a bracelet: ${Wear.say(p.b, Wear.soft(p.b, p.v)).replace(/^./, c => c.toLowerCase())}.` : ''; };

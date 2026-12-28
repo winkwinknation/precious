@@ -23,7 +23,7 @@ export function spots(m, s, r) {
   }
   return { ok, free, y, c };
 }
-function plan(m, s, r) {
+export function plan(m, s, r) {
   const q = spots(m, s, r); if (!q) return null; const { ok, free, y, c } = q;
   let best = null; for (let t = 0; t < 12; t++) { const ch = []; for (const e of mix(ok, r)) if (ch.length < 3 && ch.every(o => o.c.distanceTo(e.c) > 2 * R0 + 1.2)) ch.push(e); if (ch.length < 2) continue; const tr = free.map(e => ({ e, g: Math.min(...ch.map(o => turn(o.a, e.a))) })).filter(q => q.g > .5).sort((a, b) => b.g - a.g)[0]; if (tr && (!best || ch.length > best.ch.length)) best = { s, f: s.f, c: V3(c.x, y, c.z), r: s.r, tr: tr.e, ch: ch.sort((a, b) => a.a - b.a) }; if (best?.ch.length === 3) break; } return best;
 }

@@ -26,10 +26,12 @@ export const METALS = {
   pk: { name: 'Peacock metal', mp: 1720, c: [.40, .32, .62], price: 30 },
   as: { name: 'Ashsteel', mp: 2150, c: [.58, .52, .48], price: 34 },
   ls: { name: 'Lanternsilver', mp: 1500, c: [.80, .93, .92], price: 42 },
+  ev: { name: 'Everbright', mp: 2300, c: [1.0, .86, .58], price: 46 },
 };
-export const MK = ['cu', 'ag', 'au', 'pt', 'ms', 'eg', 'dk', 'fe', 'sn', 'co', 'mg', 'bs', 'ri', 'he', 'ro', 'ho', 'sy', 'be', 'pk', 'as', 'ls'], DEEP = MK.slice(4), UNDER = MK.slice(7);
+export const MK = ['cu', 'ag', 'au', 'pt', 'ms', 'eg', 'dk', 'fe', 'sn', 'co', 'mg', 'bs', 'ri', 'he', 'ro', 'ho', 'sy', 'be', 'pk', 'as', 'ls', 'ev'], DEEP = MK.slice(4), UNDER = MK.slice(7);
 // How the metals from below behave. g: how fine a piece in it counts, pure (g) and as a fifth or more of something else (x). h: how hard. n2: what it is called in a mixture, by its partner.
 const NEW = {
+  ev: { g: 5.5, x: [1.9, 1.9], h: .5, n2: { au: 'Morning gold', ag: 'Fireside silver', cu: 'Oven bronze', pt: 'Noon platinum', '': 'Warm metal' } },
   be: { g: 4.3, x: [1.7, 1.6], h: .45, n2: { au: 'Belfry gold', ag: 'Carillon silver', cu: 'Cannon bronze', pt: 'Belfry platinum', '': 'Ringing metal' } }, pk: { g: 4.8, x: [1.8, 1.8], h: .35, n2: { au: 'Parade gold', pt: 'Pigeon platinum', cu: 'Fairground bronze', '': 'Changing metal' } }, as: { g: 5.1, x: [1.9, 1.8], h: .5, n2: { au: 'Hearth gold', ag: 'Smoke silver', cu: 'Chimney bronze', pt: 'Grey platinum', '': 'Grey metal' } }, ls: { g: 5.3, x: [1.7, 1.9], h: .3, n2: { au: 'Candle gold', ag: 'Lamp silver', cu: 'Harbour-light bronze', pt: 'Beacon platinum', '': 'Shining metal' } },
   sy: { g: 4.2, x: [1.7, 1.6], h: .6, n2: { ag: 'Cloud silver', au: 'Evening gold', pt: 'Storm platinum', fe: 'Pale steel', '': 'Sky metal' } }, ho: { g: 3.6, x: [1.6, 1.4], h: .25, n2: { au: 'Amber gold', ag: 'Honey silver', cu: 'Honey bronze', '': 'Amber metal' } }, ro: { g: 2.7, x: [1.5, 1], h: .15, n2: { au: 'Blush gold', ag: 'Petal silver', pt: 'Blush platinum', cu: 'Rose bronze', '': 'Pink metal' } },
   he: { g: 5.7, x: [1.8, 2.3], h: .75, n2: { au: 'Blood gold', pt: 'Heart platinum', dk: 'Old night', ag: 'Red silver', '': 'Red iron' } }, ri: { g: 4.7, x: [1.7, 1.8], h: .4, n2: { ag: 'Frosted silver', pt: 'Ice platinum', au: 'Frosted gold', '': 'Pale rime' } }, bs: { g: 4.1, x: [1.7, 1.5], h: .3, n2: { ag: 'Ivory silver', au: 'Cream gold', '': 'Bone metal' } },
@@ -37,10 +39,10 @@ const NEW = {
 };
 export const ores = () => Object.fromEntries(MK.map(k => [k, 0]));
 // comp: mass fractions {cu,ag,au,pt}
-const PURE = { cu: .55, ag: 1.1, au: 2.5, pt: 3.2, ms: 3.7, eg: 4.3, dk: 5, fe: 1, sn: .8, co: 2.9, mg: 3.4, bs: 4.1, ri: 4.7, he: 5.7, ro: 2.7, ho: 3.6, sy: 4.2, be: 4.3, pk: 4.8, as: 5.1, ls: 5.3 };
+const PURE = { cu: .55, ag: 1.1, au: 2.5, pt: 3.2, ms: 3.7, eg: 4.3, dk: 5, fe: 1, sn: .8, co: 2.9, mg: 3.4, bs: 4.1, ri: 4.7, he: 5.7, ro: 2.7, ho: 3.6, sy: 4.2, be: 4.3, pk: 4.8, as: 5.1, ls: 5.3, ev: 5.5 };
 export function alloy(comp, plain) { // plain: 1 as if nobody had ever heard of the special mixtures (blends.js)
   let t = 0; for (const k of MK) t += comp[k] || 0; const f = {}; for (const k of MK) f[k] = (comp[k] || 0) / (t || 1);
-  const c = [0, 0, 0], w = { cu: 1.1, ag: 1, au: 1.5, pt: 1.6, ms: 1.2, eg: 1.8, dk: 2.4, fe: 1.5, sn: .8, co: 1.7, mg: 1.5, bs: 1.1, ri: 1.2, he: 2.6, ro: 1.3, ho: 1.5, sy: 1.6, be: 1.5, pk: 1.7, as: 1.8, ls: 1.4 }; let W = 0; for (const k of MK) { W += f[k] * w[k]; for (let i = 0; i < 3; i++) c[i] += METALS[k].c[i] * f[k] * w[k]; } for (let i = 0; i < 3; i++) c[i] /= W || 1;
+  const c = [0, 0, 0], w = { cu: 1.1, ag: 1, au: 1.5, pt: 1.6, ms: 1.2, eg: 1.8, dk: 2.4, fe: 1.5, sn: .8, co: 1.7, mg: 1.5, bs: 1.1, ri: 1.2, he: 2.6, ro: 1.3, ho: 1.5, sy: 1.6, be: 1.5, pk: 1.7, as: 1.8, ls: 1.4, ev: 1.6 }; let W = 0; for (const k of MK) { W += f[k] * w[k]; for (let i = 0; i < 3; i++) c[i] += METALS[k].c[i] * f[k] * w[k]; } for (let i = 0; i < 3; i++) c[i] /= W || 1;
   const kt = Math.round(f.au * 24); let name, grade;
   const low = UNDER.filter(k => f[k] >= .085).sort((a, b) => METALS[b].price - METALS[a].price)[0], best = MK.reduce((a, k) => k !== low && f[k] > (a ? f[a] : .15) ? k : a, '');
   if (low && f[low] >= .85) { name = METALS[low].name; grade = NEW[low].g; }

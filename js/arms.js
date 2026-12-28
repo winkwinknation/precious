@@ -146,7 +146,7 @@ for (const d in A) { const D = A[d]; Object.assign(D, { id: d, arms: 1, axis: 'p
 
 // ---------- metals that can be hit ----------
 // How hard a metal is, for a blade or a plate: good iron, hardened, is 1. Anything under .6 would only bend.
-export const HARD = { cu: .35, ag: .25, au: .15, pt: .6, ms: .85, eg: 1.2, dk: 1.95, fe: 1, sn: .2, co: 1.2, mg: .7, bs: 1.5, ri: 1.8, he: 2.35, ro: .45, ho: .72, sy: 1.6, be: 1.35, pk: 1.15, as: 1.95, ls: 1.2 }, LIGHT = { cu: 1.15, ag: 1.2, au: 1.7, pt: 1.7, ms: .8, eg: 1.4, dk: .95, fe: 1, sn: .9, co: 1, mg: .9, bs: .5, ri: .75, he: 1.15, ro: 1.15, ho: 1.35, sy: .8, be: 1.15, pk: .95, as: 1, ls: .8 };
+export const HARD = { cu: .35, ag: .25, au: .15, pt: .6, ms: .85, eg: 1.2, dk: 1.95, fe: 1, sn: .2, co: 1.2, mg: .7, bs: 1.5, ri: 1.8, he: 2.35, ro: .45, ho: .72, sy: 1.6, be: 1.35, pk: 1.15, as: 1.95, ls: 1.2, ev: 1.7 }, LIGHT = { cu: 1.15, ag: 1.2, au: 1.7, pt: 1.7, ms: .8, eg: 1.4, dk: .95, fe: 1, sn: .9, co: 1, mg: .9, bs: .5, ri: .75, he: 1.15, ro: 1.15, ho: 1.35, sy: .8, be: 1.15, pk: .95, as: 1, ls: .8, ev: .9 };
 const mix = (T, c) => { let a = 0, t = 0; for (const k in T) { const f = c[k] || 0; a += f * T[k]; t += f; } return a / (t || 1); };
 export const hardness = c => { const t = Object.values(c).reduce((a, b) => a + b, 0) || 1, f = k => (c[k] || 0) / t; return mix(HARD, c) + (f('cu') >= .6 && f('sn') >= .08 ? .5 : 0) + Math.min(f('fe'), 3 * f('co'), .5) * .24; }; // tin makes copper hard, and a little cobalt does the same for iron
 export const trueHard = it => psHard(it, hardness); /* for a finished piece: folded metal is harder than the mixture */ export const forgeable = c => hardness(c) >= .6, light = c => mix(LIGHT, c);
