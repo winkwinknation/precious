@@ -21,6 +21,7 @@ function where(mode, at) {
   if (ROOMS[at]?.manor) return [at + (S.mn?.done?.[at] ? '2' : ''), ROOMS[at].n, at === 'mhall' ? 'Hollin End' : 'Hollin House', 'manor']; if (ROOMS[at]) return [at === 'round' && !S.mg?.fix?.lab || at === 'round2' && !S.mg?.up ? 'round0' : at === 'golems' && !S.go?.L?.length ? S.go?.hall ? 'golems1' : 'golems0' : at, ROOMS[at].n, LIES[at] || '', at];
   if (at?.wood !== undefined) { const R = REG[at.wood]; return ['wood' + at.wood, R.n, `Day ${S.day}, ${part(h)}`, 'wood']; }
   if (mode === 'hollin') return [S?.mn?.done?.out ? 'hollin2' : 'hollin', 'Hollin End', 'Outside the city wall', 'hollin'];
+  if (mode === 'alder') return ['alder', 'Low Alder', 'On the other side of the river', 'alder'];
   if (mode === 'dun') return S?.dc?.sq ? ['dun', 'Dun Orrin', 'Under the mountain', 'dun'] : S?.dc?.seen ? ['dun1', 'Dun Orrin', 'Under the mountain', 'dun'] : ['dun0', 'Behind the wall', 'The Great Drop', 'mine'];
   if (mode === 'garden' || at === 'garden') return ['garden', 'Your garden', 'Behind the workshop', 'garden'];
   if (mode === 'auction') return ['auction', 'Gaunt & Daughters', 'The auction house', 'auction'];
@@ -120,6 +121,12 @@ const HINT = {
     'A trunk that is cut at the marks gives better logs.',
     'Every trip looks different. The marks on the trees are fresh every time.',
   ],
+  alder: [
+    'In Low Alder they meet by the fire at seven every evening. Whoever sits down with them hears a story.',
+    'If you ring the bell on the far bank, somebody comes. By day and by night.',
+    'Berit Skog has a list of everything that the village needs.',
+  ],
+  dryboot: ['The soup at the Dry Boot is always the same soup. It gets better every day.', 'If you have supper at the Dry Boot, you can bring home one more log that day.'],
   hollin: [
     'Gerda\u2019s pony takes your logs from the forest gate to the yard.',
     'Boards have to dry before they are any good. That takes a night or two.',
