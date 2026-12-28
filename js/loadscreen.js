@@ -7,6 +7,7 @@ import { fade } from './ui.js';
 import { LEVELS } from './mine.js';
 import { ROOMS } from './rooms.js';
 import { REG } from './regions.js';
+import { pack } from './art.js';
 
 const wait = ms => new Promise(r => setTimeout(r, ms)), touch = () => input.touch;
 const part = h => h < 5 ? 'at night' : h < 11.5 ? 'in the morning' : h < 14 ? 'around noon' : h < 18 ? 'in the afternoon' : h < 21.5 ? 'in the evening' : 'at night', dark = h => h < 5.6 || h > 20.4;
@@ -145,11 +146,13 @@ const HINT = {
 let said = '';
 function hint(k) { const own = HINT[k] || [], L = (own.length && Math.random() < .75 ? own : HINT.any).map(t => typeof t === 'function' ? t() : t).filter(t => t !== said || own.length === 1); return said = L[Math.floor(Math.random() * L.length)] || HINT.any[0]; }
 
-const PIC = {}, picture = k => PIC[k] ||= Object.assign(new Image(), { src: `art/at-${k}.webp`, alt: '', draggable: false });
+// Pictures that belong together lie in one file (tools\pack-at.ps1). go: when a picture out of such a file is ready
+const PACKS = [['atmine', /^mine\d+$/], ['athalls', /^(hall|dun)/], ['atmanor', /^m(attic|bed|dining|gallery|garden|hall|kitchen|nurs|study|suite)2?$/], ['atwood', /^wood/]], packOf = k => PACKS.find(q => q[1].test(k))?.[0];
+const PIC = {}, picture = k => PIC[k] ||= (() => { const im = Object.assign(new Image(), { alt: '', draggable: false }), n = packOf(k); if (!n) { im.src = `art/at-${k}.webp`; return im; } im.go = pack(n).then(p => { if (!p?.has(k)) { delete PIC[k]; return; } im.src = URL.createObjectURL(new Blob([p.bytes(k)], { type: 'image/webp' })); return im.decode(); }).catch(() => { }).then(() => { im.ok = 1; }); return im; })();
 let box = null, t0 = 0, late = 0, trip = 0; // trip: which journey this is. A picture that comes too late for its journey must not be shown any more
 const div = (cls, t, tag = 'div') => { const e = document.createElement(tag); if (cls) e.className = cls; if (t) e.textContent = t; return e; };
 async function show(mode, at) {
-  const my = trip, [k, n, s, h] = where(mode, at), im = picture(k); if (!im.complete) await Promise.race([im.decode().catch(() => { }), wait(350)]); if (my !== trip) return;
+  const my = trip, [k, n, s, h] = where(mode, at), im = picture(k); if (im.go ? !im.ok : !im.complete) await Promise.race([im.go || im.decode().catch(() => { }), wait(im.go ? 900 : 350)]); if (my !== trip) return;
   if (!box) { box = div(); box.id = 'load'; document.body.append(box); }
   const pic = div('ld-pic'), txt = div('ld-txt'); pic.append(im); txt.append(div('', n, 'h2'), div('ld-at', s, 'p'), div('ld-tip', hint(h), 'p')); box.replaceChildren(pic, div('ld-dim'), txt, div('ld-run')); void box.offsetWidth; box.classList.add('on'); t0 = performance.now(); await wait(340);
 }
@@ -157,4 +160,4 @@ async function show(mode, at) {
 export async function away(mode, at, from) { clearTimeout(late); late = 0; trip++; if (mode !== 'craft' && from !== 'craft') return show(mode, at); late = setTimeout(() => { late = 0; show(mode, at); }, 900); await fade(true); }
 export async function arrive() { clearTimeout(late); late = 0; trip++; if (box?.classList.contains('on')) { const d = 1050 - (performance.now() - t0); if (d > 0) await wait(d); box.classList.remove('on'); setTimeout(() => { if (!box.classList.contains('on')) box.replaceChildren(); /* so that nothing goes on moving out of sight */ }, 600); } await fade(false); }
 // The pictures that are wanted first, one after the other, once the game is up.
-export async function fetchPictures() { for (const k of ['city', 'shop', 'citynight', 'mine0', 'garden', 'tavern', 'mine1', 'mine2', 'auction', 'library', 'museum', 'theatre']) { await wait(400); await picture(k).decode().catch(() => { }); } }
+export async function fetchPictures() { for (const k of ['city', 'shop', 'citynight', 'mine0', 'garden', 'tavern', 'mine1', 'mine2', 'auction', 'library', 'museum', 'theatre']) { await wait(400); const im = picture(k); await (im.go || im.decode().catch(() => { })); } }
