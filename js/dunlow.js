@@ -30,7 +30,7 @@ export const LOWWALLS = [
   { t: 'The third report', p: ['I HAVE SENT THE WATCH UP. I TOLD THEM THAT I WOULD COME AFTER THEM, AND I THINK THEY KNEW.', 'SOMEBODY HAS TO KEEP IT BUSY WHILE THEY PUT THE BEAM ACROSS THE DOOR. IT GOES FOR WHOEVER WEARS THE MOST METAL. THAT IS ME.'] },
   { t: 'The last report', p: ['I CAN HEAR THE BEAM GOING ON. GOOD.', 'TELL MY DAUGHTER THAT HER BIRTHDAY PRESENT IS IN THE TOP DRAWER.', 'THE DOOR HELD.'] },
 ];
-export const LOWMEET = 'These are the suits of the old watch, and they still walk their rounds. Wait for the flash of light before one of them strikes, and hit it then.';
+export const LOWMEET = 'These are the suits of the old watch, and they still walk their rounds. Wait for the golden star before one of them strikes, and hit it then. The other marks mean something else.';
 export const LOWLORD = ['The Captain', 'He has held the door for three hundred years', 'His helmet falls off. There is no head under it, only teeth.', 1300];
 export const LOWFALLEN = [
   'The arms let go of him one after another and slide back into the crack in the floor. What is left is a suit of armour that is much too heavy, and it finally sits down.',

@@ -30,7 +30,7 @@ export const found = () => Object.keys(PAIRS).filter(k => S.mg?.pr?.[k]);
 
 let H = null; export const wirePairs = h => { H = h; }; // from cast5.js: arc(c, a, b, wait), roots(c, b, s), shove(c, b, x, z, v), gain(n), pop(c, p, element, element, r)
 const strong = () => 1 + .25 * sk('mansw');
-export function harm(c, b, n) { const B = c.beasts; if (b.gone || b.hp <= 0) return; if (b.st === 'hide' || b.st === 'roam') B.wake(b); b.hp -= n * (b.dim ?? 1) * weak(b, T(c)) * (boss(b) ? .8 : 1); b.jolt = 1; if (b.hp <= 0) { B.kill(b); H.gain(5); } }
+export function harm(c, b, n) { const B = c.beasts; if (b.gone || b.hp <= 0) return; if (b.st === 'hide' || b.st === 'roam') B.wake(b); b.hp -= n * 1.3 /* moves.js, MORE */ * (b.dim ?? 1) * weak(b, T(c)) * (boss(b) ? .8 : 1); b.jolt = 1; if (b.hp <= 0) { B.kill(b); H.gain(5); } }
 // How much more a creature takes at the moment. Blows with a weapon also break the ice
 export const weak = (b, t) => b.frail > t ? 1.3 : 1;
 export function blow(b, t, W) { let k = weak(b, t); if (b.iced > t) { b.iced = 0; b.cold = 0; k *= boss(b) ? 1.7 : 2.5; sfx('shatter'); } else if (b.cold > t && W?.stun > 1) k *= 1.25; /* a hammer on something that's cold and stiff */ return k; }

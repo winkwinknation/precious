@@ -45,7 +45,7 @@ export const RWALLS = [
   { t: 'What came back', p: ['TODAY THEY BROUGHT SOMETHING UP TO US. IT LOOKS LIKE A LEAF, BUT IT IS MADE OF LIGHT, AND IT IS WARM.', 'NOBODY KNOWS WHAT IT IS FOR. MY DAUGHTER SAYS THAT IT IS A PRESENT, AND THAT YOU DON’T ASK WHAT A PRESENT IS FOR.'] },
   { t: 'The last wall', p: ['NOTHING HAS COME UP TO US FOR A YEAR. THERE ARE THREE WAGONS A WEEK GOING DOWN NOW. THERE USED TO BE THIRTY.', 'THE STEWARD SAYS THAT WE HAVE NO TIME FOR PRESENTS, BECAUSE THE SEAM IS SO RICH. HE IS PROBABLY RIGHT.'] },
 ];
-export const RMEET = 'They still carry whatever they were given, and they think that you want to take it. Wait for the flash of light, and hit them then.';
+export const RMEET = 'They still carry whatever they were given, and they think that you want to take it. Wait for the golden star, and hit them then.';
 export const RLORD = ['The Quartermaster', 'It holds on to everything', 'The doors on its chest have come open, and crates are falling out of it.', 720];
 export const RFALLEN = {
   beaten: ['It takes a long time to fall over. Drawers slide out of it, crates roll across the floor, and nine small bells ring one after the other.', 'Then it’s quiet. You are standing up to your knees in presents. There are cradles and kettles and a left mitten, and each of them has a label with a name on it.', 'Two of the parcels are different. They aren’t old, but there’s no colour in them at all, neither in the paper nor in the string. It isn’t a name that’s written on their labels. It’s a number: Eleven.'],

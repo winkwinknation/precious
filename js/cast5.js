@@ -12,7 +12,7 @@ import { touch, mark, wirePairs } from './pairs.js';
 
 let H = null, FS = null; export const wire5 = h => { H = h; };
 const T = c => c.t || 0, boss = b => b.k === 'king' || b.boss || b.big, planted = b => b.k === 'root' || b.fixed, nobody = t => { toast(t, '', 3000); return null; }, long = () => 1 + .25 * sk('mfuse');
-const hurt = (c, b, n) => { const B = c.beasts; if (b.st === 'hide' || b.st === 'roam') B.wake(b); B.F.foe = b; b.seen = T(c); b.hp -= n * fury(c) * (b.dim ?? 1) * (boss(b) ? .8 : 1); b.jolt = 1; if (b.hp <= 0) { B.kill(b); H.gain(5); return true; } return false; };
+const hurt = (c, b, n) => { const B = c.beasts; if (b.st === 'hide' || b.st === 'roam') B.wake(b); B.F.foe = b; b.seen = T(c); b.hp -= n * 1.3 * fury(c) * (b.dim ?? 1) * (boss(b) ? .8 : 1); b.jolt = 1; if (b.hp <= 0) { B.kill(b); H.gain(5); return true; } return false; };
 const flat = C => { const d = H.dirOf(C); d.y = 0; return d.lengthSq() < 1e-4 ? V3(0, 0, -1) : d.normalize(); }, fl = (c, x, y, z) => { const v = c.floorY ? c.floorY(x, y, z) : y; return isFinite(v) && Math.abs(v - y) < 4 ? v : null; };
 const floorAt = (c, x, z, y) => fl(c, x, y + .7, z) ?? y, foes = c => (c.beasts?.L || []).filter(b => H.foe(b) && b.st !== 'hide'), rest = (b, s) => { if (planted(b) || boss(b) || b.st === 'dazed') return; b.st = 'rest'; b.t = 0; b.restT = s; };
 const zap = (c, f, a, b, wait = 0) => { const L = f.arc5 ||= [0, 1, 2, 3, 4, 5].map(() => new Arc(c)), q = L[f.an5 = ((f.an5 || 0) + 1) % L.length]; q.fire(a, b, wait); };

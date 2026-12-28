@@ -58,7 +58,7 @@ export function slash(m, W, f, dt, dn, bx, by, more) {
   else if (f < .24) { const u = smooth(0, .24, f); B.p = mix(B.from, K[0], u); B.a = lerp(B.fa, to, smooth(0, .8, u)); }
   else if (f < .54) { const q = (f - .24) / .3, c = q * q * (3 - 2 * q), a = (1 - c) * (1 - 2 * c), b = 4 * c * (1 - c), e = c * (2 * c - 1); B.p = K[0].map((v, i) => v * a + K[1][i] * b + K[2][i] * e); B.a = to; }
   else { const u = more ? 0 : smooth(.64, 1, f); B.p = mix(K[2], REST, u); B.a = lerp(to, G[0], u); }
-  const p = B.p; W.position.set(p[0] + bx, p[1] + by - dn * .5, p[2]); W.rotation.set(p[3], p[4], p[5]); if (m.wL) m.wM.rotation.y = B.a * PI / 180; /* the edge goes first */
+  const p = B.p, H = m.beasts?.F.heavy, h = m.hvk = lerp(m.hvk || 0, H?.on ? H.k || 0 : 0, 1 - Math.exp(-(H?.on ? 14 : 30) * dt)), tr = H?.full && H.on ? Math.sin(m.t * 46) * .004 : 0; W.position.set(p[0] + bx + tr, p[1] + by - dn * .5 + h * .07, p[2] + h * .09); W.rotation.set(p[3] + h * .42, p[4], p[5] - h * .22 * B.s); /* a heavy blow comes from further back */ if (m.wL) m.wM.rotation.y = B.a * PI / 180; /* the edge goes first */
 }
 // The decorated side goes to where you can see it
 export const nearSide = m => { m.scale.z *= -1; };

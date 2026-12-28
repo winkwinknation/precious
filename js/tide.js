@@ -40,7 +40,7 @@ export const TWALLS = [
   { t: 'A page from the chapel book', p: ['THE CHILDREN KEEP ASKING WHAT IS ABOVE THE WATER. WE TELL THEM THAT IT IS THE SKY. SOMETIMES THERE ARE LIGHTS IN IT, AND THEY MOVE ABOUT AS IF SOMEBODY WERE CARRYING THEM.', 'LAST NIGHT ONE OF THEM STOOD STILL FOR A LONG TIME, JUST OVER THE HARBOUR.'] },
   { t: 'Chalk on the harbour wall', p: ['DO NOT STAND ON THE QUAY WHEN IT GETS QUIET. IT TOOK EVERYTHING FROM US ONCE, AND IT KEEPS COMING BACK TO SEE IF THERE IS ANYTHING LEFT.', 'IT CANNOT STAND THE SINGING. DO NOT STOP SINGING.'] },
 ];
-export const TMEET = 'There’s nobody inside that coat, only water and a great many arms. Wait for the flash of light, and hit it then.';
+export const TMEET = 'There’s nobody inside that coat, only water and a great many arms. Wait for the golden star, and hit it then.';
 export const TLORD = ['The Tide', 'It came once, and it took everything', 'The wooden face splits down the middle. Behind you, forty people start to sing.', 1100];
 export const TFALLEN = [
   'It stands still, and for a moment it keeps its shape: a wave as high as a house, with the front of a ship in the middle of it. Then there’s nothing left that could hold it up.', 'The water runs away over the edge of the quay. It leaves a lot of things behind, chairs and doors, a bell, and a whole heap of coats.', 'You wait for the next wave, but it doesn’t come. The harbour is as smooth as a table.',

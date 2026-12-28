@@ -34,7 +34,7 @@ export const CREW = [
   ['Elias Crane', 'This lamp is not like the others. It is cut from one piece of black stone, and it burns all the same. A man is standing next to it. He is looking at his hands, front and back, as if somebody had only just given them to him.'],
 ];
 export const LODGE = {
-  title: 'It was here before there were lamps', half: 'The Lodger reaches for the lamps, and one of them goes out.', meet: 'That lamp isn’t being carried by anybody. Wait for the flash before it strikes, and hit it then.', onLamp: null,
+  title: 'It was here before there were lamps', half: 'The Lodger reaches for the lamps, and one of them goes out.', meet: 'That lamp isn’t being carried by anybody. Wait for the golden star before it strikes, and hit it then.', onLamp: null,
   lamp: (n, who) => { const left = CREW.length - lit().length, on = lit().filter(i => Math.floor(i / 3) === Math.floor(n / 3)).length; P.note(who[0], [who[1], left ? '' : 'All nine of them are burning now.'].filter(Boolean), () => { LODGE.onLamp?.(n); toast(on > 2 ? 'All the lamps on this floor are burning. You can see the stairs down now.' : `The dark moves back a little. ${on > 1 ? 'One more lamp' : 'Two more lamps'} on this floor.`, 'good', 5000); }, 'Go on'); },
 };
 // The foreman's log, scratched into the wall. One page on each floor, and one for whoever comes back

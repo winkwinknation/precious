@@ -13,7 +13,7 @@ import { fallen } from './pets.js';
 
 let H = null; export const wire3 = h => { H = h; };
 const T = c => c.t || 0, boss = b => b.k === 'king' || b.boss || b.big, planted = b => b.k === 'root' || b.fixed, nobody = t => { toast(t, '', 3000); return null; }, long = () => 1 + .25 * sk('mfuse');
-const hurt = (c, b, n) => { const B = c.beasts; if (b.st === 'hide' || b.st === 'roam') B.wake(b); B.F.foe = b; b.seen = T(c); b.hp -= n * fury(c) * (b.dim ?? 1) * (boss(b) ? .8 : 1); b.jolt = 1; if (b.hp <= 0) { B.kill(b); H.gain(5); return true; } return false; };
+const hurt = (c, b, n) => { const B = c.beasts; if (b.st === 'hide' || b.st === 'roam') B.wake(b); B.F.foe = b; b.seen = T(c); b.hp -= n * 1.3 * fury(c) * (b.dim ?? 1) * (boss(b) ? .8 : 1); b.jolt = 1; if (b.hp <= 0) { B.kill(b); H.gain(5); return true; } return false; };
 // where you are looking on the ground, at most max metres away
 export function ground(c, max) { const C = c.camera, d = H.dirOf(C), l = H.ray(c, C.position, d, max), p = C.position.clone().addScaledVector(d, Math.max(.8, l - .4)); p.y = c.floorY ? c.floorY(p.x, p.y + .2, p.z) : p.y - 1.6; if (!isFinite(p.y) || Math.abs(p.y - c.w.pos.y) > 6) p.y = c.w.pos.y; return p; }
 

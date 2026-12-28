@@ -70,7 +70,7 @@ export function take(k) { const m = S.mg; if (!k || m.eq === k) return; m.eq = k
 
 function hit(c, b, B) { // a bolt has arrived
   const F = B.F, mid = B.mid(b), dz = b.st === 'dazed', shell = !(dz || b.st === 'rest' || !(b.stones?.length && (b.k === 'crab' || b.k === 'king')) && b.k !== 'beetle' && !b.hard), n = F.power(false) * 1.1 * power('bolt') * (dz ? 1.6 : shell ? .7 : 1) * fury(c) * (b.dim ?? 1) * (b.k === 'king' || b.boss || b.big ? .8 : 1);
-  if (b.st === 'hide' || b.st === 'roam') B.wake(b); F.foe = b; b.seen = c.t; b.hp -= n; b.jolt = 1; b.burnV = Math.max(b.burn > 0 ? b.burnV : 0, n * .1); b.burn = 3; sfx('burst', .7); sfx(b.flesh ? 'squelch' : 'thud', .7); B.spark(mid, 26, [9, 3.4, .7], 5); if (b.hp <= 0) { B.kill(b); gainMana(sk('mbound') ? 10 : 5); } else touch(c, b, 'ember', F.power(false));
+  if (b.st === 'hide' || b.st === 'roam') B.wake(b); F.foe = b; b.seen = c.t; b.hp -= n * 1.3; b.jolt = 1; b.burnV = Math.max(b.burn > 0 ? b.burnV : 0, n * .1); b.burn = 3; sfx('burst', .7); sfx(b.flesh ? 'squelch' : 'thud', .7); B.spark(mid, 26, [9, 3.4, .7], 5); if (b.hp <= 0) { B.kill(b); gainMana(sk('mbound') ? 10 : 5); } else touch(c, b, 'ember', F.power(false));
 }
 fight.mana = n => gainMana(n);
 gift.ok = () => !!G && (G.mode === 'mine' || G.mode === 'forest') && !G.busy && !G.cur.gift1 && heir('seal'); gift.use = () => { G.cur.gift1 = 1; }; gift.low = () => { const F = G && (G.mode === 'mine' || G.mode === 'forest') && G.cur.beasts?.F; return !!F && F.hp < F.max / 3 && heir('horse'); };

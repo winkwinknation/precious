@@ -88,20 +88,25 @@ const HINT = {
   under: [
     'A sword slides off a shell. A hammer or a mace works better.',
     'Lift your shield just before something hits you, and it stops the whole blow.',
+    'A golden star means: hit it now. A white ring means: catch it.',
+    'Nothing stops a blow with a red mark. Step aside, and whoever tried it loses its balance.',
+    'Hold your blow back for a moment, and it becomes a heavy one. It counts most against somebody who\u2019s off balance.',
+    'Everything fights in its own way. Look at how it moves before the mark appears.',
     'You can wear armour that you have forged yourself.',
   ],
   hall: [
-    'Wait for the flash of light before a creature strikes, and hit it then.',
+    'A golden star means: hit it now. A white ring means: catch it.',
+    'Leave the circle on the floor before the blow comes down, and then go straight back in.',
     'One of the creatures has a key, and it fits a locked door on the same floor.',
   ],
   grey: [
-    'Wait for the flash of light before something strikes, and hit it then.',
+    'A golden star means: hit it now. Red means: step aside.',
     'Look for the flames that still have their colour. They give you mana.',
     'Memory of water shows you what the water in the bowls has seen.',
     'Wherever you give the colours back, it stays bright for a while.',
   ],
   other: [
-    'Wait for the flash of light before something strikes, and hit it then.',
+    'A golden star means: hit it now. Red means: step aside.',
     'Go where the singing gets louder. Somebody there will open the next gate for you.',
     'If you’re carried out, you can start again at the last part of the town that you reached.',
     'One of the creatures has a key, and it fits a locked gate in the same part of the town.',

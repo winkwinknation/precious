@@ -18,7 +18,7 @@ export function aimed(c, max, tight) {
   const B = c.beasts, C = c.camera; if (!B) return null; const d = H.dirOf(C); let r = null, bs = tight ?? (input.touch ? .955 : .975);
   for (const b of B.L) { if (!H.seen(b)) continue; const m = B.mid(b), v = m.clone().sub(C.position), l = v.length(); if (l > max) continue; const s = v.dot(d) / l + (l < 4 ? .03 : 0); if (s > bs && H.clear(c, C.position, m)) { bs = s; r = b; } } return r;
 }
-function hurt(c, B, b, n) { if (b.st === 'hide' || b.st === 'roam') B.wake(b); B.F.foe = b; b.seen = T(c); b.hp -= n * fury(c) * (b.dim ?? 1) * (boss(b) ? .8 : 1); b.jolt = 1; if (b.hp <= 0) { B.kill(b); H.gain(5); return true; } return false; }
+function hurt(c, B, b, n) { if (b.st === 'hide' || b.st === 'roam') B.wake(b); B.F.foe = b; b.seen = T(c); b.hp -= n * 1.3 * fury(c) * (b.dim ?? 1) * (boss(b) ? .8 : 1); b.jolt = 1; if (b.hp <= 0) { B.kill(b); H.gain(5); return true; } return false; }
 
 // ---------- lightning: a bright, jagged ribbon that always faces you ----------
 const SEG = 18;

@@ -99,7 +99,7 @@ class Guard {
   }
   // The blow has arrived
   hit(b, k = 1) {
-    const p = this.go, B = this.m.beasts; if (!B || b.gone || !(b.hp > 0)) return; const m = B.mid(b), n = B.F.power(false) * force(p) * k * warmth(this.m, this.p) * (b.st === 'dazed' ? 1.5 : 1) * (b.big || b.k === 'king' || b.boss ? .8 : 1) * (b.dim ?? 1); this.spend(1); b.hp -= n; b.jolt = 1; sfx(b.flesh ? 'squelch' : b.wood ? 'chop' : p.k === 'shield' ? 'boom2' : 'shell', .6); B.spark(m, 10, [7, 5, 2.4], 4);
+    const p = this.go, B = this.m.beasts; if (!B || b.gone || !(b.hp > 0)) return; const m = B.mid(b), n = B.F.power(false) * 1.3 /* moves.js, MORE */ * force(p) * k * warmth(this.m, this.p) * (b.st === 'dazed' ? 1.5 : 1) * (b.big || b.k === 'king' || b.boss ? .8 : 1) * (b.dim ?? 1); this.spend(1); b.hp -= n; b.jolt = 1; sfx(b.flesh ? 'squelch' : b.wood ? 'chop' : p.k === 'shield' ? 'boom2' : 'shell', .6); B.spark(m, 10, [7, 5, 2.4], 4);
     if (im(p, 'edge')) { b.burnV = Math.max(b.burn > 0 ? b.burnV : 0, n * .14 * deep()); b.burn = 3; } if (im(p, 'shard')) { b.cold = (this.m.t || 0) + 3; b.ck = Math.max(b.ck || 0, .3 * deep()); }
     if (im(p, 'spark') && k === 1) { const c = this.foes().find(o => o !== b && o.p.distanceTo(b.p) < 5); if (c) { const to = B.mid(c); for (let i = 0; i < 12; i++) B.spark(V3().lerpVectors(m, to, i / 11), 2, [3, 5, 9], .8); sfx('shard', .5); this.hit(c, .5 * deep()); } }
     if (b.hp <= 0) { B.kill(b); this.b = null; return; } if (p.k === 'shield' && b.st !== 'dazed' && !(b.st === 'wind' && b.t > b.tell0)) { b.stun = (b.stun || 0) + (b.big ? .10 : .30); if (b.stun >= 1) { b.stun = 0; B.daze(b, 1); } }

@@ -37,7 +37,7 @@ export const WFALLEN = {
 };
 export const WPRIZE = { miller: 'grist', warden: 'tally2' };
 export const WLORD = { miller: ['The Miller', 'He has eleven hundred sacks, and none to spare', 'One of his seams has torn. The Miller is lighter now, and faster.', 380], warden: ['The Warden', 'Keeper of the Hollow Oak', 'The Warden drives his club into the ground, and the roots begin to move.', 520] };
-export const WMEET = { mill: 'These men are only sacks full of straw. Wait for the flash of light, and hit them then.', oak: 'Somebody carved these figures, a long time ago. Wait for the flash of light, and hit them then.' };
+export const WMEET = { mill: 'These men are only sacks full of straw. Wait for the golden star, and hit them then.', oak: 'Somebody carved these figures, a long time ago. Wait for the golden star, and hit them then.' };
 
 // The heirlooms that lie there. Like the others (heirs.js): one of each, and each does something that nothing else does
 export const WHEIR = {

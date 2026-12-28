@@ -60,7 +60,7 @@ export function tick(m, dt) {
   X.air = X.air.filter(q => {
     q.t += dt; q.v.y -= GRAV * dt; const l = q.v.length() * dt, d = q.v.clone().normalize(), n = Math.max(1, Math.ceil(l / .16)), s = l / n; let end = null;
     for (let i = 0; i < n && !end; i++) {
-      const h = q.p.distanceTo(m.w.pos) < FAR + 1 ? B?.aim(q.p, d, s) : null, th = m.finds?.hitBy?.(q.p, d, s + .05); if (h && F && !F.out) { F.tossK = F.W0?.shot || 2.5; const b = h.b, hp = b?.hp; try { B.strike({ ...h, t: 0 }, false); } finally { F.tossK = 0; } if (b) b.hunt = m.t + 12; /* from further away than it can see, it comes all the same */ q.p.addScaledVector(d, Math.max(0, h.t)); end = b && breaks(m, hp !== b.hp ? .22 : .35) ? 'gone' : 'drop'; break; }
+      const h = q.p.distanceTo(m.w.pos) < FAR + 1 ? B?.aim(q.p, d, s) : null, th = m.finds?.hitBy?.(q.p, d, s + .05); if (h && F && !F.out) { F.tossK = F.W0?.shot || 2.5; F.hv = 1; F.hk = 1; F.R = null; /* a bolt counts as a heavy blow (moves.js) */ const b = h.b, hp = b?.hp; try { B.strike({ ...h, t: 0 }, false); } finally { F.tossK = 0; F.hv = 0; } if (b) b.hunt = m.t + 12; /* from further away than it can see, it comes all the same */ q.p.addScaledVector(d, Math.max(0, h.t)); end = b && breaks(m, hp !== b.hp ? .22 : .35) ? 'gone' : 'drop'; break; }
       if (th && th.t < s + .1 && th.f.k !== 'coin' && th.f.hp) { m.finds.strike(th.f, false); q.p.addScaledVector(d, Math.max(0, th.t - .1)); end = 'drop'; break; }
       q.p.addScaledVector(d, s); if (m.d(q.p.x, q.p.y, q.p.z) > .02) { end = breaks(m, .14) ? 'snap' : 'stick'; }
     }

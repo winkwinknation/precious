@@ -45,7 +45,7 @@ export const GWALLS = [
   { t: 'Orders for the servants', p: ['THE LONG CLOCKS HAVE TO BE WOUND ON MONDAYS. THE BALL GOWNS HAVE TO BE HUNG OUT OF THE WINDOW ON THE FIRST OF EVERY MONTH.', 'Under it, in another hand: There hasn’t been anybody here to wind the clocks for years, but I can hear them walking about at night.'] },
   { t: 'A page out of a school book', p: ['MY NAME IS LOTTIE SEXTON AND I AM EIGHT. I LIVE IN THE BIGGEST HOUSE ON THE HILL.', 'WHEN I’M WELL AGAIN I’M GOING DOWN TO THE MARKET, AND I’M GOING TO BUY A BUN AND EAT IT ON THE STEPS OF THE FOUNTAIN. I’VE NEVER BEEN THERE ON MY OWN.'] },
 ];
-export const GMEET = 'They still look after the house, and they don’t like visitors. Wait for the flash of light, and hit them then.';
+export const GMEET = 'They still look after the house, and they don’t like visitors. Wait for the golden star, and hit them then.';
 export const GLORD = ['The Collection', 'Forty years of other people’s things', 'The doors on its chest have come open, and something in there is shining in every colour.', 900];
 export const GFALLEN = [
   'It doesn’t fall down. It comes apart, slowly and almost carefully: picture frames, clocks, spoons, wedding rings, and a great many dolls’ arms.', 'A light comes out of every single one of them, and no two lights have the same colour. They go up to the ceiling, and for a moment the whole room is as bright as a summer’s day.', 'Most of them find a way out through the chimney. The last few float down into a big glass jar that’s standing on a shelf, and they stay there, as if they were waiting for somebody to carry them.',
