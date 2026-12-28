@@ -87,6 +87,9 @@ export const REAG = {
   fireweed: { n: 'Fireweed', w: 'The first flower on the Burnt Hill', p: 420, f: 1, d: 'A piece with too much on it is only a quarter as likely to break.' },
   ghost: { n: 'Ghost pipe', w: 'Grows in the Old Dark, where there is no light at all', p: 620, f: 1, d: 'It has no colour and takes no sides. Elements that fight leave each other alone completely.' },
   mistle: { n: 'Mistletoe', w: 'High up in the oldest trees of the Heartwood', p: 1400, f: 1, d: 'The enchantment is a third stronger, and no heavier for the piece.' },
+  thrift: { n: 'Sea thrift', w: 'Grows on the very edge of the Cliff Pines', p: 760, f: 1, k: 1.16, load: .8, d: 'It lives on wind and salt. The enchantment is a sixth stronger, and weighs a fifth less on the piece.' },
+  beard: { n: 'Beard moss', w: 'Hangs from the old cedars of the High Walks', p: 980, f: 1, k: 1.08, all: .1, d: 'It only grows where the air is clean. Everything else on the piece gets a little stronger, too.' },
+  fernseed: { n: 'Fern seed', w: 'From the tall ferns of the Fern Valley, and nobody believes that it exists', p: 1650, f: 1, k: 1.42, load: 1.1, d: 'The enchantment is two fifths stronger, and only a little heavier for the piece.' },
 };
 
 // ---------- what you have ----------

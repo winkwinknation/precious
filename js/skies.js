@@ -12,7 +12,7 @@ export const KIND = {
   fog: { n: 'fog', wind: .06, d: 'You don\u2019t see far, and the animals don\u2019t either.' },
 };
 // How likely each of them is, for every part of the forest: windy, rain, fog
-const ODDS = [[.18, .20, .10], [.22, .20, .08], [.10, .26, .26], [.36, .10, .06], [.10, .20, .22], [.14, .18, .18]];
+const ODDS = [[.18, .20, .10], [.22, .20, .08], [.10, .26, .26], [.36, .10, .06], [.10, .20, .22], [.14, .18, .18], [.42, .18, .14], [.26, .16, .22], [.05, .34, .30]];
 export function at(day, hour, reg = 0) { while (hour >= 24) { hour -= 24; day++; } const q = Math.floor(hour / 6), a = hash(day * 4 + q, 17, 991 + reg * 7), b = hash(Math.floor((day * 4 + q) / 2), 29, 997 + reg * 7), v = b < .55 ? hash(Math.floor((day * 4 + q) / 2), 31, 983 + reg * 7) : a, o = ODDS[reg] || ODDS[0], f = o[2] * (q === 1 || q === 0 ? 1.6 : .6); /* fog likes the morning */ return v < o[0] ? 'wind' : v < o[0] + o[1] ? 'rain' : v < o[0] + o[1] + f ? 'fog' : 'clear'; }
 const PART = ['before dawn', 'in the morning', 'in the afternoon', 'in the evening'];
 export function forecast(reg) { const h = S.hour, now = at(S.day, h, reg), q = Math.floor(h / 6), then = at(S.day, (q + 1) * 6, reg); return `${KIND[now].n[0].toUpperCase()}${KIND[now].n.slice(1)}${then !== now ? `, ${KIND[then].n} ${q === 3 ? 'after midnight' : PART[q + 1]}` : ''}`; }

@@ -25,6 +25,7 @@ export function take(it) { const i = S.items.indexOf(it), k = it.design; if (i <
 export function leave(k) { const it = kit()[k]; if (!it) return; delete kit()[k]; S.items.push(it); changed('stock'); }
 // Before you go in: whatever place is still empty is filled with the best one from your shelves, unless somebody has ordered one or you have said that it stays at home
 export function pack() { for (const k of TOOLS) { if (kit()[k] || fo().home?.[k] || S.orders.some(o => o.design === k)) continue; const it = S.items.filter(i => i.design === k).sort(good)[0]; if (it) take(it); } }
+export const has = k => !!kit()[k] || S.items.some(i => i.design === k); // you have one, with you or on the shelf
 export const any = () => TOOLS.some(k => S.arms.includes(k) || kit()[k] || S.items.some(i => i.design === k));
 const saws = it => { const h = trueHard(it), L = WT.filter(k => WOOD[k].hard > h + .001); return !L.length ? 'Goes through every kind of wood.' : L.length > 6 ? `Goes through ${WT.filter(k => WOOD[k].hard <= h + .001).map(k => WOOD[k].n.toLowerCase()).join(', ')}.` : `Too soft for ${L.map(k => WOOD[k].n.toLowerCase()).join(', ')}.`; };
 export function sheet(back, choose) {
@@ -38,12 +39,12 @@ export const box = (it, done) => !isTool(it.design) ? null : el('div', 'wbox', e
 export const lead = reg => reg > 0 || (S.fo?.trees || 0) >= 7 ? 2 : (S.fo?.trees || 0) >= 3 ? 1 : 0;
 
 // ---------- what a tree gives besides logs ----------
-const has = k => S.fd?.[k] || 0, put = (k, n) => { (S.fd ||= {})[k] = has(k) + n; };
+const got = k => S.fd?.[k] || 0, put = (k, n) => { (S.fd ||= {})[k] = got(k) + n; };
 // reg: which part. A: { gem(), coins(share), look() }
 export function side(kind, T, reg, A) {
   if (kind === 'resin') { const n = 1 + (T.r > .27 ? 1 : 0); addReag('resin', n); gain(12 + 3 * reg); toast(`${REAG.resin.n}. You have ${reags().resin}.`, 'good', 3000); }
-  if (kind === 'bark') { const n = 2 + Math.round(T.h / 7); put('bark', n); gain(8); toast(`${n} sheets of birch bark. You have ${has('bark')}.`, 'good', 3000); }
-  if (kind === 'rods') { const n = 4 + Math.round(T.r * 6); put('rods', n); gain(14 + 3 * reg); fo().rods = (fo().rods || 0) + 1; toast(`${n} bundles of willow rods. You have ${has('rods')}. The tree grows new ones by next year.`, 'good', 4400); }
+  if (kind === 'bark') { const n = 2 + Math.round(T.h / 7); put('bark', n); gain(8); toast(`${n} sheets of birch bark. You have ${got('bark')}.`, 'good', 3000); }
+  if (kind === 'rods') { const n = 4 + Math.round(T.r * 6); put('rods', n); gain(14 + 3 * reg); fo().rods = (fo().rods || 0) + 1; toast(`${n} bundles of willow rods. You have ${got('rods')}. The tree grows new ones by next year.`, 'good', 4400); }
   void A;
 }
 // Up in the crown

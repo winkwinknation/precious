@@ -60,6 +60,20 @@ export const MV = {
     toss: { n: 'Toss', a: 'hit', w: 3, r: [0, 2.5], t: [.3, .5], reach: 1.95, ang: .9, run: 3.4, len: .3, rest: 1.1, hit: .85, push: 1.6, body: { p: .12, b: .15 }, go: { p: -.35, l: .1 }, pose: { low: 1 }, goPose: { low: 0, arm: .8 }, how: 'It puts its tusks down low, right in front of your feet.' },
     kick: { n: 'Kick', a: 'guard', w: 2, r: [0, 2.3], t: [.5, .4], reach: 1.95, ang: 1.6, len: .3, rest: .95, hit: .9, body: { y: 1.9 }, go: { y: 2.6, p: .4, l: .1 }, pose: { low: .3 }, how: 'It turns its back on you and looks over its shoulder.' },
   },
+  treecat: {
+    snap: { n: 'Bite', a: 'hit', old: 1, w: 2.6, r: [0, 2.65], t: [.2, .46], reach: 1.55, how: 'It bares its teeth and lifts its front paws.' },
+    pounce: { n: 'Pounce', a: 'step', w: 3, r: [2.2, 6.8], t: [.52, .40], sh: 'leap', reach: 1.35, lift: 1.25, len: .50, run: 12, rest: 1.25, hit: 1.2, push: 1.6, snd: 'growl', body: { b: .35, l: -.10 }, pose: { low: 1, up: .7, open: .05 }, goPose: { arm: 1, open: 1 }, how: 'It lies down flat, and the end of its short tail begins to twitch.' },
+    claws: { n: 'Two claws', a: 'guard', w: 2.6, r: [0, 2.6], t: [.36, .42], reach: 1.85, ang: 1.2, run: 3.2, len: .30, rest: 1, hit: .9, body: { p: -.25, b: .1 }, go: { p: .2, l: .1 }, pose: { arm: 1, open: .4 }, goPose: { arm: 0, lunge: .8, open: .2 }, how: 'It sits up and spreads the toes on both of its front paws.' },
+  },
+  fennewt: {
+    snap: { n: 'Bite', a: 'hit', old: 1, w: 3, r: [0, 2.65], t: [.2, .46], reach: 1.6, how: 'It lifts its head and opens its mouth.' },
+    tail: { n: 'Tail', a: 'back', w: 2.8, r: [0, 2.8], t: [.52, .52], sh: 'around', reach: 2.6, len: .36, rest: 1.25, hit: 1.05, push: 2.0, body: { y: 1.1 }, go: { y: -2.6 }, pose: { low: .8, open: 0 }, goPose: { low: .3, open: .3 }, how: 'It bends round like a horseshoe and pulls its tail in.' },
+    rush: { n: 'Rush', a: 'step', w: 2.4, r: [2.2, 6], t: [.50, .46], sh: 'leap', reach: 1.35, lift: .10, len: .55, run: 9.5, rest: 1.2, hit: 1.05, push: 1.8, snd: 'growl', body: { b: .3 }, pose: { low: 1, open: .1 }, goPose: { open: 1, lunge: 1 }, how: 'It presses its belly to the ground and blows itself up.' },
+  },
+  cliffram: {
+    charge: { n: 'Charge', a: 'step', old: 1, w: 4, r: [2.1, 10], t: [.40, .52], reach: 1.35, how: 'It puts its head down and paws at the ground. If you stand with your back to the edge, it won\u2019t be able to stop.' },
+    butt: { n: 'Butt', a: 'guard', w: 2.4, r: [0, 2.5], t: [.46, .42], reach: 1.9, ang: 1, run: 3, len: .28, rest: 1, hit: .85, push: 2, body: { p: -.35, b: .2 }, go: { p: .25, l: .12 }, pose: { low: .4, arm: .7 }, goPose: { low: 1, arm: 0 }, how: 'It gets up on its back legs.' },
+  },
   wolf: {
     snap: { n: 'Bite', a: 'hit', old: 1, w: 3.4, r: [0, 2.65], t: [.2, .46], reach: 1.55, how: 'It bares its teeth and lifts its front paws.' },
     leap: { n: 'Leap', a: 'step', w: 2.6, r: [2, 5.6], t: [.46, .42], sh: 'leap', reach: 1.3, lift: .85, len: .46, run: 11, rest: 1.2, hit: 1.15, push: 1.4, snd: 'growl', body: { b: .35, l: -.05 }, pose: { low: 1, up: .8, open: .1 }, goPose: { arm: .9, open: 1 }, how: 'It crouches down, and its back legs tread the ground.' },

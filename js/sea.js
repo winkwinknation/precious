@@ -36,8 +36,11 @@ export function waves() {
   const t = new THREE.DataTexture(c, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t;
 }
 export const SEA = -3;
-export function sea(H, wt, su) {
-  const lo = light(), n = 200, X0 = -1000, Z0 = -160, W = 2000, dp = new Uint8Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = X0 + (i + .5) / n * W, z = Z0 + (j + .5) / n * W; dp[j * n + i] = clamp((SEA - H(x, z)) / 14 + .35) * 255; }
+// Seen from a height, the end of the water would show. So it comes up a little, far out in the haze
+const bowl = () => { const P = [], I = [], R = [0, 60, 160, 300, 420, 520, 600, 660, 690], n = 72; R.forEach((r, j) => { for (let i = 0; i <= n; i++) { const a = i / n * PI * 2, k = Math.max(0, (r - 340) / 350); P.push(Math.cos(a) * r, Math.sin(a) * r, 26 * k * k); if (j && i < n) { const b = (j - 1) * (n + 1) + i; I.push(b, b + n + 1, b + 1, b + 1, b + n + 1, b + n + 2); } } }); const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); q.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); q.setIndex(I); q.computeVertexNormals(); return q; };
+// o: { y, x0, z0, w } the sea somewhere else than in the harbour: how high it lies, and the square in which H says where the shore is
+export function sea(H, wt, su, o = null) {
+  const lo = light(), SEA = o ? o.y : -3, n = 200, X0 = o ? o.x0 : -1000, Z0 = o ? o.z0 : -160, W = o ? o.w : 2000, dp = new Uint8Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = X0 + (i + .5) / n * W, z = Z0 + (j + .5) / n * W; dp[j * n + i] = clamp((SEA - H(x, z)) / 14 + .35) * 255; }
   const dt = new THREE.DataTexture(dp, n, n, THREE.RedFormat); dt.minFilter = dt.magFilter = THREE.LinearFilter; dt.needsUpdate = true;
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .1, metalness: 0, envMapIntensity: 1.1 }); m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { uW: { value: wt }, uD: { value: dt }, uN: { value: noise() }, uT: uTime, hor: su.hor }); s.vertexShader = 'varying vec3 vWP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.)).xyz;');
@@ -45,18 +48,18 @@ export function sea(H, wt, su) {
      {vec2 q=vWP.xz;gD=distance(vWP,cameraPosition);vec4 a=texture2D(uW,q/31.+vec2(.011,.016)*uT),b=texture2D(uW,mat2(.8,.6,-.6,.8)*q/9.3+vec2(-.021,.034)*uT),e=texture2D(uW,mat2(.6,-.8,.8,.6)*q/127.+vec2(.004,.009)*uT);
       vec2 g=(a.xy*2.-1.)*.55+(e.xy*2.-1.)*.42;${lo ? '' : 'vec4 f=texture2D(uW,mat2(.28,.96,-.96,.28)*q/2.9+vec2(.05,-.03)*uT);g+=(f.xy*2.-1.)*.28*(1.-smoothstep(10.,60.,gD));'}g+=(b.xy*2.-1.)*.42*(1.-smoothstep(60.,420.,gD)*.7);
       vec4 w=texture2D(uN,q*.0031+uT*.0011);float cat=.62+.7*w.r;g*=cat*mix(.62,.30,smoothstep(150.,1200.,gD));vec3 N=normalize(vec3(g.x,1.,g.y)),V=normalize(cameraPosition-vWP),R=reflect(-V,N);if(R.y<.03){R.y=.03;N=normalize(normalize(R)+V);}gN=N;
-      vec2 L=(q-vec2(${X0.toFixed(1)},${Z0.toFixed(1)}))/${W}.;float d=(L.x<0.||L.y<0.||L.x>1.||L.y>1.)?1.:texture2D(uD,L).r;float dm=(d-.35)*14.;if(abs(q.x)<62.&&q.y>80.)dm=mix(9.,max(dm,9.),1.);
+      vec2 L=(q-vec2(${X0.toFixed(1)},${Z0.toFixed(1)}))/${W}.;float d=(L.x<0.||L.y<0.||L.x>1.||L.y>1.)?1.:texture2D(uD,L).r;float dm=(d-.35)*14.;${o ? '' : 'if(abs(q.x)<62.&&q.y>80.)dm=mix(9.,max(dm,9.),1.);'}
       float sha=exp(-max(dm,0.)*.42);vec3 c=mix(vec3(.006,.030,.040),vec3(.012,.052,.056),w.g);c=mix(c,vec3(.05,.17,.15),sha*.8);
       float crest=a.a*.5+b.a*.3+e.a*.35;c+=vec3(.004,.022,.02)*smoothstep(.5,.75,crest);
       vec4 s1=texture2D(uN,q*.11+vec2(uT*.012,0.)),s2=texture2D(uN,q*.47-vec2(0.,uT*.02));float lace=s1.b*.55+s2.g*.5;
       float run=sin(dm*2.6-uT*.75+w.b*9.)*.5+.5;float sh=smoothstep(2.6,.1,dm)*smoothstep(.44,.60,lace+run*.22-.10+.12*smoothstep(.8,.0,dm));
-      float qy=abs(q.x)<62.5?smoothstep(1.5,.1,abs(q.y-87.5)+.8*s1.r-.25*sin(uT*.9+q.x*.2)):0.;sh=max(sh,qy*smoothstep(.46,.62,lace+.06));
+      float qy=abs(q.x)<${o ? '-1.' : '62.5'}?smoothstep(1.5,.1,abs(q.y-87.5)+.8*s1.r-.25*sin(uT*.9+q.x*.2)):0.;sh=max(sh,qy*smoothstep(.46,.62,lace+.06));
       float cap=smoothstep(.765,.84,crest+.16*(w.a-.5)+.10*(s1.r-.5))*smoothstep(.42,.6,w.b)*(1.-smoothstep(500.,1100.,gD));
       gF=clamp(sh+cap*.8,0.,1.);diffuseColor.rgb=mix(c,vec3(.72,.77,.78),gF);}`)
       .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);nonPerturbedNormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(.09,.30,smoothstep(40.,900.,gD)),.9,gF);')
-      .replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.rgb=mix(gl_FragColor.rgb,hor*.97,smoothstep(700.,2450.,gD)*.92);'); }; m.customProgramCacheKey = () => 'sea' + lo;
-  const o = new THREE.Mesh(new THREE.PlaneGeometry(6000, 3400), m); o.rotation.x = -PI / 2; o.position.set(0, SEA, 1500); o.receiveShadow = true; return o;
+      .replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.rgb=mix(gl_FragColor.rgb,hor*.97,smoothstep(700.,2450.,gD)*.92);'); }; m.customProgramCacheKey = () => 'sea' + lo + (o ? [X0, Z0, W].join() : '');
+  const e = new THREE.Mesh(o ? bowl() : new THREE.PlaneGeometry(6000, 3400), m); e.rotation.x = -PI / 2; e.position.set(0, SEA, o ? 0 : 1500); e.receiveShadow = true; return e;
 }
 // ---------- sails far out, and gulls ----------
 const LANES = [[236, 760, 1.5, 0, 1], [372, 1100, -1.1, 300, 1.25], [566, 1500, .9, 900, 1.5], [728, 1700, -1.3, 1300, 1.6], [965, 2100, 1, 400, 2]]; // z, how far they go, speed, start, size

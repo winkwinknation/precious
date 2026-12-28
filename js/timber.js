@@ -20,6 +20,10 @@ export const WOOD = {
   walnut: { n: 'Black walnut', reg: 4, hard: 1.8, v: 105, c0: [.27, .155, .085], c1: [.125, .068, .040], ring: 1.0, fig: 1.4, d: 'Dark, quiet and very fine. Everybody who has money wants a table made of it.' },
   moon: { n: 'Moonash', reg: 5, hard: 1.95, v: 240, c0: [.70, .74, .78], c1: [.46, .53, .62], ring: 1.2, fig: 1.1, glow: [.05, .11, .17], d: 'Silver grey, with a grain that you can still see when the lamp is out.' },
   crown: { n: 'Crownwood', reg: 5, hard: 1.95, v: 380, c0: [.86, .58, .20], c1: [.58, .30, .07], ring: 1.0, fig: 1.6, glow: [.10, .055, .01], d: 'From the oldest trees in the Heartwood. It looks as if somebody had left a lamp on inside it.' },
+  seapine: { n: 'Sea pine', reg: 6, hard: 1.5, v: 270, c0: [.80, .47, .20], c1: [.46, .17, .06], ring: 2.1, fig: 1.3, d: 'Red and heavy, with rings as close as the pages of a book. Three hundred years of wind have gone into it, and salt water can\u2019t hurt it.' },
+  cedar: { n: 'High cedar', reg: 7, hard: 1.8, v: 330, c0: [.68, .36, .20], c1: [.44, .18, .085], ring: 1.7, fig: .6, d: 'Straight, light and red, and it keeps moths and water out. The smell stays in it for a hundred years.' },
+  iron: { n: 'Ironwood', reg: 8, hard: 1.95, v: 430, c0: [.255, .185, .115], c1: [.105, .072, .048], ring: 1.9, fig: .9, d: 'So heavy that it goes straight to the bottom when it falls into the water. It takes the edge off every tool in the house.' },
+  king: { n: 'Kingwood', reg: 8, hard: 1.95, v: 620, c0: [.44, .17, .34], c1: [.20, .055, .165], ring: 1.3, fig: 1.5, d: 'Violet all the way through, with dark stripes. There used to be a law that only a king could own a chair made of it.' },
 };
 // Rare grain: about one tree in twelve has it, and only a careful cut keeps it whole. of: the tree it comes from. curl: bands of light across the grain, eye: small knots all over it
 const RARE = (of, n, v, x, d) => ({ ...WOOD[of], of, n, v, d, ...x });
@@ -30,6 +34,10 @@ Object.assign(WOOD, {
   quicherry: RARE('cherry', 'Quilted cherry', 46, { fig: 1.3, curl: .26, eye: .25 }, 'It looks soft, as if you could press a finger into it. It is as hard as any other cherry.'),
   pipyew: RARE('yew', 'Pippy yew', 210, { fig: 1.6, eye: .9 }, 'Full of tiny knots that never became branches. No two boards of it are alike.'),
   feawalnut: RARE('walnut', 'Feathered walnut', 290, { fig: 2.1, curl: .22 }, 'It comes from the place where the trunk divides. The grain spreads out like the feather of a very large bird.'),
+  curlpine: RARE('seapine', 'Storm pine', 590, { fig: 1.8, curl: .32 }, 'The grain runs in waves from one side of the board to the other. That happens when a tree has been pushed from the same side all its life.'),
+  clawcedar: RARE('cedar', 'Bear-claw cedar', 690, { fig: 1.2, curl: .26, eye: .12 }, 'It looks as if a bear had sharpened its claws on it. Nobody knows how it gets like that, and people who build fiddles would sell their beds for it.'),
+  snakeiron: RARE('iron', 'Snake ironwood', 910, { fig: 1.7, eye: .55 }, 'There are dark spots all over it, in rows, like the back of a snake.'),
+  starking: RARE('king', 'Queen\u2019s kingwood', 1290, { fig: 2.1, curl: .24, glow: [.05, .010, .045] }, 'The stripes run through each other like silk in the wind. The king\u2019s wife had one chair, and hers was made of this.'),
   starmoon: RARE('moon', 'Starred moonash', 620, { fig: 1.3, eye: .7, glow: [.09, .17, .25] }, 'Hundreds of small points in it stay bright after the lamp is out.'),
 });
 export const FIGURED = Object.fromEntries(Object.keys(WOOD).filter(k => WOOD[k].of).map(k => [WOOD[k].of, k]));

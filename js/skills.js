@@ -26,7 +26,7 @@ export const BRANCH = {
   magic: { n: 'Magic', s: 'Spells, signs, and the work on the upper floor', c: '#8f8cf2', i: 'star' },
   golem: { n: 'Golemcraft', s: 'Joints, hearts, and one word of silver', c: '#e0a868', i: 'cog' },
 };
-export const ORDER = Object.keys(BRANCH), GATE = [0, 3, 7, 12, 17, 22], LINK = 8; // points that a branch needs before each column opens, and what a shared skill needs from both sides
+export const ORDER = Object.keys(BRANCH), GATE = [0, 3, 7, 12, 17, 22, 27], LINK = 8; // points that a branch needs before each column opens, and what a shared skill needs from both sides
 const one = ['', 'One', 'Two', 'Three'];
 // A branch shows once you have begun with that kind of work, and stays for good once there are points in it.
 const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, arms: () => S.own.smithy, gear: () => S.own.engine, cellar: () => S.own.cellar, tick: () => S.own.clocks, wild: () => S.fo?.hi, wood: () => S.own.wood, crew: () => S.crew?.on, magic: () => S.mg?.ap?.bath, golem: () => S.go?.hall };
@@ -426,6 +426,10 @@ export const SKILL = {
   goodgrain: { b: 'wild', c: 5, r: 1, m: 2, p: ['oldring', 'dawn'], i: 'eye', n: 'An eye for grain', d: r => `You come across trees with rare grain ${40 * r}% more often.` },
   sapling: { b: 'wild', c: 3, r: 3, m: 2, p: ['pry'], i: 'leaf', n: 'Good roots', d: r => `Gerda gives you ${2 * r} more young trees for every trip, you find more tree seeds, and everything in your grove grows ${12 * r}% faster.`, hid: () => !S.fo?.sprout },
   ownpaint: { b: 'wild', c: 5, r: 3, m: 2, p: ['holdon'], i: 'eye', n: 'A pot of your own', d: r => `You can mark ${r} more ${r > 1 ? 'trees' : 'tree'} with your own paint on every trip.`, hid: () => !S.fo?.brush },
+  brake: { b: 'wild', c: 6, r: 2, m: 2, i: 'hand', p: ['ownpaint', 'goodgrain'], n: 'Two turns round the post', d: r => `When you let a bough down from the High Walks, the rope brakes ${r > 1 ? 'twice as' : 'half as much again as'} fast.`, hid: () => !((S.fo?.reg ?? -1) > 6) },
+  shears: { b: 'wild', c: 6, r: 3, m: 2, i: 'leaf', p: ['ownpaint', 'goodgrain'], n: 'Cut close to the ground', d: r => `Creepers that you cut take ${35 * r}% longer to grow back.`, hid: () => !((S.fo?.reg ?? -1) > 7) },
+  gusts: { b: 'wild', c: 6, r: 0, i: 'wind', p: ['longpull'], n: 'Wet finger in the wind', d: () => 'On the cliffs you know how many seconds are left until the wind turns.', hid: () => !((S.fo?.reg ?? -1) > 5) },
+  boatmate: { b: 'wild', c: 6, r: 1, m: 2, i: 'coins', p: ['goodgrain'], n: 'Breakfast for the boatman', d: r => `The boat below the cliffs takes ${4 * r} more logs, and the boatman keeps only one log in ${r > 1 ? 'eight' : 'six'} instead of one in four.`, hid: () => !((S.fo?.reg ?? -1) > 5) },
   stack: { b: 'wild', c: 0, r: 1, m: 3, i: 'logs', n: 'Stacked properly', d: r => `Your sledge holds ${8 * r}% more logs.` },
   leafy: { b: 'wild', c: 0, r: 2, m: 3, i: 'leaf', n: 'Under the ferns', d: r => `You find ${10 * r}% more plants in the forest, and garden flowers that grow wild there have a seed head on them more often.` },
   edgeup: { b: 'wild', c: 1, r: 0, m: 3, p: ['surehand'], i: 'spark', n: 'A clean cut', d: r => `The logs that you bring home are judged ${3 * r} points better.` },
