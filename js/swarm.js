@@ -72,6 +72,7 @@ function poseMother(v, { t, up, i, lift, slam, w, open, heave, dz, dead }) {
   v.T.forEach((o, j) => { const a = o.userData.a, c = Math.cos(a), z = Math.sin(a), on = j === i, L = 1.9 + .35 * Math.sin(j * 2.3), sp = up * (1 - dead); o.set((k, p) => { const wv = Math.sin(t * 1.5 + j * 1.7 - k * 4.2), h = Math.sin(k * PI * .9); p.set(c * (.24 + k * L * (.53 + .4 * k)) + -z * wv * .26 * k, .85 + h * (.62 * sp + .05) - k * k * (.85 + .1 * (1 - sp)) + .10 * wv * k * sp, z * (.24 + k * L * (.53 + .4 * k)) + c * wv * .26 * k + .05); if (p.y < .05) p.y = .05 + .02 * wv * k; if (on && (lift || slam)) { const R = V3(c * .35 + (w.x * .25) * k, .9 + k * 2.1 - .5 * k * k + .1 * Math.sin(t * 20) * k, z * .35 + (w.z * .25) * k), D = V3(lerp(c * .4, w.x, k), .9 * (1 - k) + Math.sin(k * PI) * .55 + .06, lerp(z * .4, w.z, k)); p.lerp(R, lift).lerp(D, slam); } }); });
 }
 
+export { maw, tent, plain, paint, bend, flat, suck, flesh };
 export class Swarm extends Beasts {
   place() {
     const m = this.m, H = m.hive; if (!H || H.quiet) return; const more = 1 + .1 * m.K('spoor'); for (const q of H.nests) { if (q.dead) continue; const b = this.make('nest', q.p); b.yaw = q.yaw; b.q = q; q.b = b; this.L.push(b); m.posts?.push(b.post = { p: q.p, r: .74 }); } if (H.mother && !H.mother.dead) { const b = this.make('mother', H.mother.p); b.yaw = H.mother.yaw; H.mother.b = b; this.boss = b; this.L.push(b); m.posts?.push(b.post = { p: H.mother.p, r: .80 }); }

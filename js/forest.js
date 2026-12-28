@@ -36,7 +36,7 @@ export const isle = { on: () => false }; // circle2.js knows when there is one
 
 export class Forest extends Country {
   // o: { reg, seed, city, sk, axe, can(tree), onLogs, use, quick, fight, plants, ... } see trip() in woodland.js
-  constructor(o) { super(o); this.edge = EDGE; this.K = o.sk || (() => 0); this.F = this.fell = new Felling(this, { axe: o.axe, K: this.K, tol: o.tol, can: t => o.can(t), onLogs: (t, n, q) => o.onLogs(t, n, q), onCrush: t => o.onCrush?.(t), active: () => !this.beasts?.F.near && !this.menu, onDown: t => this.beasts?.startle?.(t) }); this.kick = 0; this.shake = 0; this.leafFx = []; this.wild(o); if (o.fight) { this.beasts = new Wild.Beasts(this, o.fight); Wild.armed(this); } this.things?.ready?.(this); o.people?.(this); }
+  constructor(o) { super(o); this.edge = EDGE; this.K = o.sk || (() => 0); this.F = this.fell = new Felling(this, { axe: o.axe, K: this.K, tol: o.tol, can: t => o.can(t), onLogs: (t, n, q) => o.onLogs(t, n, q), onCrush: t => o.onCrush?.(t), active: () => !this.beasts?.F.near && !(this.bow && this.wOn) && !this.menu, onDown: t => this.beasts?.startle?.(t) }); this.kick = 0; this.shake = 0; this.leafFx = []; this.wild(o); if (o.fight) { this.beasts = new Wild.Beasts(this, o.fight); Wild.armed(this); } this.things?.ready?.(this); o.people?.(this); }
   // What the fighting needs to know about a place (beasts.js and fight.js were made for the mine)
   wild(o) { this.L = { under: 1, pow: o.pow || 1, eq: o.eq || 0, ore: [], gems: o.gems || [], ct: o.ct || [1, 4] }; this.sparks = this.fx; this.finds = { L: [], near: () => false, seals: [] }; this.nF = 1; this.start = V3(0, 0, 77); this.startYaw = 0; this.close = 9; const C = this.cells = new Map(); for (const t of this.trees) { const k = Math.floor(t.x / 4) + ',' + Math.floor(t.z / 4); let L = C.get(k); if (!L) C.set(k, L = []); L.push(t); } }
   floor(x, z) { const y = super.floor(x, z), W = this.def.water; return this.ice && W ? Math.max(y, W.y + .02) : y; } // with Frozen ground you walk on top of the water
@@ -44,7 +44,7 @@ export class Forest extends Country {
   d(x, y, z) { if (Math.hypot(x, z) > EDGE - 2) return 1; const W = this.def.water; if (W && !this.ice && this.H(x, z) < W.y - .5) return 1; let b = 2.5; const i = Math.floor(x / 4), j = Math.floor(z / 4); for (let a = -1; a < 2; a++) for (let c = -1; c < 2; c++) { const L = this.cells.get((i + a) + ',' + (j + c)); if (L) for (const t of L) if (!t.gone) b = Math.min(b, Math.hypot(t.x - x, t.z - z) - t.r * 1.1); } return -b; }
   floorY(x, y, z) { return this.floor(x, z); } depth(p) { return clamp(Math.hypot(p.x, p.z - 77) / 150); } nugget() { }
   gemFor(f, g) { return Mine.prototype.gemFor.call({ L: this.L, K: this.K, r: this.r, o: {}, big: () => 1 }, f, g); } gemBody(G, k) { return Mine.prototype.gemBody.call(this, G, k); } popGem(G, p, w) { Wild.gemOut(this, G, p, w); }
-  axeOut() { return !!this.beasts && !this.vWpn && (this.beasts.F.near || this.t < (this.wT || 0)); }
+  axeOut() { return !!this.beasts && (!this.vWpn || this.bow && !this.wOn) && (this.beasts.F.near || this.t < (this.wT || 0)); }
   make(o) {
     const M = this.map = chart(o.reg, o.seed), R = M.R, r = RNG(o.seed * 7 + 5), T = [], F = [], c = 3.7, fit = this.fit = Fit.plan(M, o, r); this.stumps = []; const clear = (x, z, d) => M.N.some(n => Math.hypot(n.x - x, n.z - z) < n.r + d) || fit.some(f => Math.hypot(f.x - x, f.z - z) < f.r + d);
     for (let z = -EDGE; z < EDGE + 4; z += c) for (let x = -EDGE; x < EDGE; x += c) { const a = r(), b = r(), q = r(), px = x + a * c, pz = z + b * c, d = Math.hypot(px, pz); if (d > EDGE - 1) continue; const p = M.far(px, pz), thick = R.dens * (.55 + .9 * smooth(-.35, .4, noise3(px * .045, 2, pz * .045 + o.seed))) * (d > EDGE - 11 ? 1.9 : 1); if (q > thick || p < 1.55 || clear(px, pz, .4)) continue; const [k, , s0, s1] = pickW(r, R.trees), s = lerp(s0, s1, r()); if (k === 'giant' && (p < 4 || T.some(t => Math.hypot(t.x - px, t.z - pz) < 5))) continue; if (R.wet && M.H(px, pz) < (k === 'willow' || k === 'alder' ? -.45 : .1)) continue; T.push({ k, x: px, z: pz, s, a: r() * TAU }); }
@@ -66,8 +66,8 @@ export class Forest extends Country {
   // light dust between the trees by day, glow-worms by night
   motes(dt) { const n = this.nightK, p = this.w.pos; if (Math.random() < dt * (light() ? 4 : 9)) { const a = Math.random() * TAU, d = 2 + Math.random() * 12, x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d, y = this.H(x, z) + .4 + Math.random() * 2.2; if (n > .5) this.fx.add(x, y, z, (Math.random() - .5) * .5, (Math.random() - .3) * .3, (Math.random() - .5) * .5, { life: 2.5 + Math.random() * 2, size: .03, c: [.7, 1.5, .4], a: .9, fadeIn: .4 }); else this.fx.add(x, y, z, .12, .03, .08, { life: 4, size: .012, c: [.9, .8, .5], a: .35, fadeIn: 1 }); } }
   busyHands() { return this.fell.busy && !this.beasts?.F.near; }
-  armed() { return !!this.beasts?.F.near; }
-  leave() { super.leave(); this.beasts?.F.leave(); }
+  armed() { return !!this.beasts?.F.near || !!(this.bow && this.wOn); }
+  leave() { super.leave(); if (this.xb) Bow.leave(this); this.beasts?.F.leave(); }
 }
 const treeBand = (t, y) => { const T = TREE[t.k], u = (y / t.s + .5) / ((T.H * .92) + .5), r = lerp(T.r, T.r * .16, u) * 1.05 * t.s; return { r: r + .006, x: 0, z: 0 }; };
 void hash; void hud; void input; void MATS;

@@ -15,7 +15,7 @@ const ready = (c, o) => { try { renderer.compile(o, c.camera, c.scene); } catch 
 
 let A = null, veil = null; // A: what belongs to the place where you are fighting
 function rig(c) {
-  const F = c.beasts.F; if (A?.F === F) return A; if (A) dim(0); A = { c, F, n: 0, ice: [], slip: 0, ready: 0 }; if (xp('xback') && F.W && c.vWpn) weapon(c); if (xp('xslip')) for (let i = 0; i < 3; i++) sheet(c); if (xp('xherb') && !trip(F).herbX) plant(c);
+  const F = c.beasts.F; if (A?.F === F) return A; if (A) dim(0); A = { c, F, n: 0, ice: [], slip: 0, ready: 0 }; if (xp('xback') && F.W && !F.W0.bow && c.vWpn) weapon(c); if (xp('xslip')) for (let i = 0; i < 3; i++) sheet(c); if (xp('xherb') && !trip(F).herbX) plant(c);
   F.onHit = b => { const p = xp('xtenth'); if (!p || A?.F !== F || A.busy) return; if (++A.n < 10) return; A.n = 0; hooks.flare?.(c, F.power(false) * p, FIRE); void b; };
   return A;
 }
@@ -25,7 +25,7 @@ function rig(c) {
 function weapon(c) { const m = itemGroup(A.F.o.arms.w, {}), G = new THREE.Group(), S = new THREE.Group(), B = new THREE.Box3().setFromObject(m), k = 1 / 8; m.position.copy(B.getCenter(V3())).multiplyScalar(-1); S.add(m); S.scale.setScalar(k); G.add(S); m.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = false; }); c.scene.add(G); ready(c, G); G.visible = false; return A.wpn = G; }
 // You strike, and nothing is within reach. d: where you look. True when the weapon is on its way
 export function toss(c, d) {
-  const B = c.beasts, F = B?.F, p = F ? xp('xback') : 0; if (!p || !F.W || !c.vWpn || F.out || F.block) return false; const a = rig(c); if (a.fl) return true; if (T(c) < a.ready) return false;
+  const B = c.beasts, F = B?.F, p = F ? xp('xback') : 0; if (!p || !F.W || F.W0.bow || !c.vWpn || F.out || F.block) return false; const a = rig(c); if (a.fl) return true; if (T(c) < a.ready) return false;
   const o = c.camera.position, R = F.W.reach || 2.45; let best = null, bs = input.touch ? .90 : .94; for (const b of foes(c)) { const v = B.mid(b).sub(o), l = v.length(); if (l < R * .8 || l > FAR) continue; const k = v.dot(d) / l; if (k > bs && B.see(b, o, FAR + 1)) { bs = k; best = b; } } if (!best) return false;
   const G = a.wpn || weapon(c); G.position.copy(hand(c)); G.visible = true; a.fl = { b: best, t: 0, out: 1, p, goal: B.mid(best), dir: d.clone() }; sfx('swish'); return true;
 }

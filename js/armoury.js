@@ -32,16 +32,16 @@ export function shown(it, how, h = 0) {
   add(g, new THREE.CylinderGeometry(.026, .032, h + (B.max.y - B.min.y) * K8 * .55, 12), 0, (h + (B.max.y - B.min.y) * K8 * .55) / 2, 0); for (const r of [0, PI / 2]) { const e = new THREE.Mesh(new THREE.BoxGeometry(.4, .045, .05), peg()); e.position.y = .023; e.rotation.y = r; e.castShadow = true; g.add(e); } p.position.y = h - B.min.y * K8; g.add(p); return g;
 }
 const lenOf = it => { const p = BX[it.design]; return p ? (p.max.y - p.min.y) * K8 : 1; };
-const kind = it => { const a = armsSlot(it.design); return a === 'axe' ? 'weapon' : a === 'weapon' || a === 'shield' || a === 'body' ? a : 'small'; };
+const kind = it => { const a = armsSlot(it.design); return it.design === 'crossbow' ? 'xbow' : a === 'axe' ? 'weapon' : a === 'weapon' || a === 'shield' || a === 'body' ? a : 'small'; };
 
 // ---------- where everything goes ----------
 // The stand: weapons in the rack, small things on the trestle, shields against the cloth, and body armour on posts.
 function layStand(L) {
-  const Z = { rack: [], top: [], cloth: [], post: [] }, cap = { rack: 12, top: 5, cloth: 3, post: 6 }, want = { weapon: ['rack'], small: ['top', 'post'], shield: ['cloth', 'top', 'post'], body: ['post', 'top'] }, out = [];
+  const Z = { rack: [], top: [], cloth: [], post: [] }, cap = { rack: 12, top: 5, cloth: 3, post: 6 }, want = { weapon: ['rack'], small: ['top', 'post'], shield: ['cloth', 'top', 'post'], xbow: ['cloth', 'rack'], body: ['post', 'top'] }, out = [];
   for (const it of L) { const z = want[kind(it)].find(z => Z[z].length < cap[z]); if (z) Z[z].push(it); }
-  Z.rack.forEach((it, i) => { const b = i > 5 ? 1 : 0; out.push({ it, how: 'up', p: [1.72 + (i % 6) * .25 + b * .12, .16, .06 - b * .3], r: [-.06, 0, 0] }); });
+  Z.rack.forEach((it, i) => { const b = i > 5 ? 1 : 0; out.push({ it, how: 'up', p: [1.72 + (i % 6) * .25 + b * .12, .16, .06 - b * .3], r: kind(it) === 'xbow' ? [0, 1.2, 0] : [-.06, 0, 0] }); });
   Z.top.forEach((it, i) => { const n = Z.top.length, w = armsSlot(it.design) === 'shield'; out.push({ it, how: w ? 'lean' : 'top', p: [(i - (n - 1) / 2) * Math.min(.48, 2 / n), .862, .06], r: [0, 0, 0] }); });
-  Z.cloth.forEach((it, i) => { const n = Z.cloth.length; out.push({ it, how: 'lean', p: [(i - (n - 1) / 2) * .8, .03, .5], r: [0, 0, 0] }); });
+  Z.cloth.forEach((it, i) => { const n = Z.cloth.length; out.push({ it, how: kind(it) === 'xbow' ? 'top' : 'lean', p: [(i - (n - 1) / 2) * .8, .03, .5], r: [0, 0, 0] }); });
   Z.post.forEach((it, i) => { const b = i > 2 ? 1 : 0; out.push({ it, how: 'post', h: b ? 1.0 : .7, p: [-1.72 - (i % 3) * .62 - b * .3, 0, .22 - b * .62], r: [0, .12, 0] }); });
   return out;
 }

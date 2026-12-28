@@ -97,7 +97,7 @@ export const SMITHY = {
 export const armsIn = L => L.filter(i => isArms(i.design)); const key = () => armsIn(S.items).map(i => i.id).join() + '|' + ['weapon', 'shield', 'axe', 'head', 'body', 'hands', 'feet'].map(s => S.worn?.[s]?.it?.id || 0).join();
 // how a piece stands by itself, with its foot at y = 0. In metres
 export function armsMesh(it) { const g = itemGroup(it, {}); g.scale.multiplyScalar(1 / U); return g; }
-export const LOW = { seax: 1.45, sword: 1.62, axe: 1.98, mace: 1.86, spear: 3.78, sabre: 1.5, hammer: 2.02, greatsword: 2.9, feller: 2.7, broadax: 2.36, twinax: 2.76 };
+export const LOW = { crossbow: 3.0, seax: 1.45, sword: 1.62, axe: 1.98, mace: 1.86, spear: 3.78, sabre: 1.5, hammer: 2.02, greatsword: 2.9, falchion: 1.62, rapier: 1.62, glaive: 3.82, flamberge: 3.12, feller: 2.7, broadax: 2.36, twinax: 2.76 };
 export function dressStand(G, set) { // {head, body, hands, feet} on one wooden figure
   const add = (it, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = armsMesh(it); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); G.add(m); }; if (set.body) add(set.body, 0, 1.3, 0); if (set.head && isArms(set.head.design)) add(set.head, 0, 1.69, 0); if (set.feet) add(set.feet, 0, .36, .02); if (set.hands) add(set.hands, .42, .455 + .19, .1, 0, -.3, PI);
 }
@@ -105,12 +105,12 @@ const spare = n => ['head', 'body', 'hands', 'feet'].some(s => armsIn(S.items).f
 // what goes in your hands, beside the figure: the weapon stands in a block of wood and leans on its arm, the shield leans on its foot
 export function dressHands(G, wp, sh, ax) {
   if (ax) { const m = armsMesh(ax), b = new THREE.Box3().setFromObject(m), g = new THREE.Group(); m.position.y -= b.min.y; g.position.set(wp ? -.86 : -.52, .004, .16); g.rotation.set(-.12, .5, .1, 'YXZ'); g.add(m); G.add(g); }
-  const oak = mat('oak', { vc: false, rep: [1, 2], color: 0xb08a62 }); if (wp) { const m = armsMesh(wp), g = new THREE.Group(), k = new THREE.Mesh(new THREE.CylinderGeometry(.09, .11, .1, 20), oak); m.position.y = (LOW[wp.design] || 1.5) / U; g.position.set(-.5, .07, .02); g.rotation.y = .3; g.add(m); k.position.set(-.5, .05, .02); k.castShadow = true; G.add(g, k); }
+  const oak = mat('oak', { vc: false, rep: [1, 2], color: 0xb08a62 }); if (wp) { const m = armsMesh(wp), g = new THREE.Group(), k = new THREE.Mesh(new THREE.CylinderGeometry(.09, .11, .1, 20), oak); m.position.y = (LOW[wp.design] || 1.5) / U; g.position.set(-.5, .07, .02); g.rotation.y = wp.design === 'crossbow' ? 1.1 : .3; g.add(m); k.position.set(-.5, .05, .02); k.castShadow = true; G.add(g, k); }
   if (sh) { const m = armsMesh(sh), b = new THREE.Box3().setFromObject(m), g = new THREE.Group(); m.position.y -= b.min.y; m.position.z -= b.min.z; g.position.set(.34, .004, .34); g.rotation.set(-.24, -.3, 0, 'YXZ'); g.add(m); G.add(g); }
 }
 export function arrange(I) {
   I.armsN = key(); if (I.armsG) I.scene.remove(I.armsG); const G = I.armsG = new THREE.Group(); I.scene.add(G); const L = armsIn(S.items), by = s => L.filter(i => armsSlot(i.design) === s), on = s => { const q = S.worn?.[s]?.it; return q && isArms(q.design) ? q : null; };
-  const W = [...by('weapon'), ...by('axe')]; W.slice(0, HANG.weapon.length).forEach((it, i) => { const [x, y, z] = HANG.weapon[i], m = armsMesh(it), g = new THREE.Group(); m.position.y = (LOW[it.design] || 1.5) / U; g.add(m); g.position.set(x, y, z - .02); g.rotation.x = -.045; G.add(g); });
+  const W = [...by('weapon'), ...by('axe')]; W.slice(0, HANG.weapon.length).forEach((it, i) => { const [x, y, z] = HANG.weapon[i], m = armsMesh(it), g = new THREE.Group(); m.position.y = (LOW[it.design] || 1.5) / U; g.add(m); if (it.design === 'crossbow') { g.position.set(x, y, z + .05); g.rotation.y = .9; /* too wide to stand like the others */ } else { g.position.set(x, y, z - .02); g.rotation.x = -.045; } G.add(g); });
   by('shield').slice(0, HANG.shield.length).forEach((it, i) => { const [x, y, z] = HANG.shield[i], m = armsMesh(it); m.position.set(x, y, z); m.rotation.x = .06; G.add(m); });
   const P = { head: by('head'), body: by('body'), hands: by('hands'), feet: by('feet') }; HANG.stand.forEach(([x, z, ry], i) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; G.add(g); const own = i === 0, set = {}; for (const s in P) set[s] = own ? on(s) : P[s][i - 1]; dressStand(g, set); if (own) dressHands(g, on('weapon'), on('shield'), on('axe')); });
 }

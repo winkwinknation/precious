@@ -46,12 +46,13 @@ export function shell(W, b, n) {
   { const q = add(W.scene, new THREE.BoxGeometry(wd + 1, 1.3, .22), new THREE.MeshStandardMaterial({ color: 0, shadowSide: THREE.FrontSide }), cx, .28, 4.24); void q; }
   // what goes down the mine with you hangs on the wall between the two houses
   { const Z = -2.0, x = XE - .02, put = Props.put; W2(b, 'oak', .035, .12, 1.9, x, 1.78, Z, { c: [.8, .78, .74] }); for (let i = 0; i < 6; i++) W2(b, 'iron', .1, .018, .018, x - .06, 1.79, Z - .8 + i * .32, {}); put(b, 'pick', x - .1, .62, Z - .48, { rx: .02 }); Room.rope(b, x - .09, 1.56, Z + .16, .16, 4, { rz: PI / 2 }); put(b, 'crate', x - .3, 0, Z - .55, { ry: PI / 2, s: .98 }); put(b, 'bucket', x - .24, 0, Z + .24, { ry: 1.1 }); put(b, 'crate', x - .3, 0, Z + .78, { ry: PI / 2 + .06, s: .9 }); Room.basket(b, x - .3, .345, Z - .6, .15, .17, { sz: .8 }); }
-  put_barrels(b);
+  if (known() <= (n > 1 ? 22 : 20)) put_barrels(b); /* two bins stand there as soon as they are needed */
 }
+const met = k => ['cu', 'ag', 'au', 'pt'].includes(k) || S.seen['m_' + k] || S.ore[k] > 0, known = () => MK.filter(met).length;
 const put_barrels = b => { Props.put(b, 'barrel', -8.36, 0, 3.6, { ry: .4, s: .92, c: [.95, .95, .95] }); Props.put(b, 'barrel', -9.02, 0, 3.64, { ry: 1.4, s: .84, c: [.9, .9, .9] }); };
 // What you can't walk through. The first two take the place of the workshop's west wall
 export function blocks(n) {
-  const L = [], sol = (x0, x1, z0, z1) => L.push({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, y0: -9, y1: 9 }), XW = west(n); sol(-5.66, -4.98, -7, OPEN[0] + .04); sol(-5.66, -4.98, OPEN[1] - .04, 7); sol(XW - 1, XE, 4, 5); sol(XW - 1, XE, -5, -4); sol(XW - 1, XW, -5, 5); sol(-9.36, -8.02, 3.26, 4); sol(-6.2, XE, -3.05, -.8); if (n > 1) for (const z of [-3.86, -.02, 3.86]) sol(X1 - .16, X1 + .16, z - .16, z + .16); return L;
+  const L = [], sol = (x0, x1, z0, z1) => L.push({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, y0: -9, y1: 9 }), XW = west(n); sol(-5.66, -4.98, -7, OPEN[0] + .04); sol(-5.66, -4.98, OPEN[1] - .04, 7); sol(XW - 1, XE, 4, 5); sol(XW - 1, XE, -5, -4); sol(XW - 1, XW, -5, 5); if (known() <= (n > 1 ? 22 : 20)) sol(-9.36, -8.02, 3.26, 4); sol(-6.2, XE, -3.05, -.8); if (n > 1) for (const z of [-3.86, -.02, 3.86]) sol(X1 - .16, X1 + .16, z - .16, z + .16); return L;
 }
 export function lamps(W, n) { W.lamp(-8.9, 2.3, .7, 17); if (n > 1) W.lamp(-15.6, 2.3, -.72, 19); }
 
@@ -64,12 +65,12 @@ function plates(g, L, hgt = .062) {
 }
 
 // ---------- the ore hall ----------
-// Where the bins stand: eight along the north wall, twelve back to back in the middle, and two more by the street once the bed has moved on. [x, z, which way they face]
-const BINS = n => [...Array(8)].map((_, i) => [-6.17 - i * .735, -3.6, 1]).concat([...Array(6)].map((_, i) => [-8.1 - i * .735, -.80, 1]), [...Array(6)].map((_, i) => [-8.1 - i * .735, -1.50, -1]), n > 1 ? [[-10.86, 3.6, -1], [-11.6, 3.6, -1]] : []);
+// Where the bins stand: eight along the north wall, twelve back to back in the middle, two more by the street once the bed has moved on, and two where the barrels were. [x, z, which way they face]
+const BINS = n => [...Array(8)].map((_, i) => [-6.17 - i * .735, -3.6, 1]).concat([...Array(6)].map((_, i) => [-8.1 - i * .735, -.80, 1]), [...Array(6)].map((_, i) => [-8.1 - i * .735, -1.50, -1]), n > 1 ? [[-10.86, 3.6, -1], [-11.6, 3.6, -1]] : [], [[-8.38, 3.6, -1], [-9.12, 3.6, -1]]);
 export function ore(W, g, sol) {
   const b = W.sb, n = W.nx, o = Math.max(2, S.st.ore), h = o > 2 ? .62 : .5, up = h - .34, B = BINS(n), L = []; W.ores = {}; let i = 0;
-  for (const k of MK) { const met = ['cu', 'ag', 'au', 'pt'].includes(k) || S.seen['m_' + k] || S.ore[k] > 0, at = met && i < B.length ? B[i++] : null; if (!at) { W.ores[k] = { set() { } }; continue; } const [x, z, s] = at, c = METALS[k].c.map(v => v * 1.5); b.at(x, 0, z, s > 0 ? 0 : PI); Room.bin(b, 0, 0, h, .69, .64, up, c); b.at(0, 0, 0, 0); W.ores[k] = new OreHeap(g, k, x, up, z, { box: true, full: Math.max(700, cap('ore') / 10), r: .6, w: .293 }); L.push([METALS[k].name, x, h - .125, z + s * .343, s > 0 ? 0 : PI, .30]); sol(x, z, .75, .7); }
-  plates(g, L); /* only where a bin really stands: the rest of the floor stays free until there are more metals */ [[-7.4, -3.4], [-10, -3.4], [-8.9, -.7], [-10.9, -.7], [-8.9, -1.6], [-10.9, -1.6]].forEach(([x, z], j) => W.spot(`v${j}:ore`, x, .5, z, 2.1, 'Look over the ore'));
+  for (const k of MK) { const at = met(k) && i < B.length ? B[i++] : null; if (!at) { W.ores[k] = { set() { } }; continue; } const [x, z, s] = at, c = METALS[k].c.map(v => v * 1.5); b.at(x, 0, z, s > 0 ? 0 : PI); Room.bin(b, 0, 0, h, .69, .64, up, c); b.at(0, 0, 0, 0); W.ores[k] = new OreHeap(g, k, x, up, z, { box: true, full: Math.max(700, cap('ore') / 10), r: .6, w: .293 }); L.push([METALS[k].name, x, h - .125, z + s * .343, s > 0 ? 0 : PI, .30]); sol(x, z, .75, .7); }
+  plates(g, L); /* only where a bin really stands: the rest of the floor stays free until there are more metals */ [[-7.4, -3.4], [-10, -3.4], [-8.9, -.7], [-10.9, -.7], [-8.9, -1.6], [-10.9, -1.6], ...(i > (n > 1 ? 20 : 18) ? [[n > 1 ? -10.2 : -8.75, 3.35]] : [])].forEach(([x, z], j) => W.spot(`v${j}:ore`, x, .5, z, 2.1, 'Look over the ore'));
   if (S.st.ore > 4) { const ir = M.iron(), y = 2.24, z = -3.82; add(g, cyl(.085, .085, 5.9, 20), ir, -8.75, y, z, 0, 0, PI / 2); add(g, cyl(.1, .1, 3.1 - y, 20), ir, -5.86, (3.1 + y) / 2, z); add(g, new THREE.SphereGeometry(.115, 20, 14), ir, -5.86, y, z); for (let q = 0; q < 8; q++) { const x = -6.17 - q * .735; add(g, cyl(.06, .085, .62, 16), ir, x, y - .3, z + .1, -.32); add(g, cyl(.1, .1, .05, 20), M.brass(), x, y, z, 0, 0, PI / 2); } }
 }
 

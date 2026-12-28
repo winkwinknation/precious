@@ -122,15 +122,15 @@ let said = '';
 function hint(k) { const own = HINT[k] || [], L = (own.length && Math.random() < .75 ? own : HINT.any).map(t => typeof t === 'function' ? t() : t).filter(t => t !== said || own.length === 1); return said = L[Math.floor(Math.random() * L.length)] || HINT.any[0]; }
 
 const PIC = {}, picture = k => PIC[k] ||= Object.assign(new Image(), { src: `art/at-${k}.webp`, alt: '', draggable: false });
-let box = null, t0 = 0, late = 0;
+let box = null, t0 = 0, late = 0, trip = 0; // trip: which journey this is. A picture that comes too late for its journey must not be shown any more
 const div = (cls, t, tag = 'div') => { const e = document.createElement(tag); if (cls) e.className = cls; if (t) e.textContent = t; return e; };
 async function show(mode, at) {
-  const [k, n, s, h] = where(mode, at), im = picture(k); if (!im.complete) await Promise.race([im.decode().catch(() => { }), wait(350)]);
+  const my = trip, [k, n, s, h] = where(mode, at), im = picture(k); if (!im.complete) await Promise.race([im.decode().catch(() => { }), wait(350)]); if (my !== trip) return;
   if (!box) { box = div(); box.id = 'load'; document.body.append(box); }
   const pic = div('ld-pic'), txt = div('ld-txt'); pic.append(im); txt.append(div('', n, 'h2'), div('ld-at', s, 'p'), div('ld-tip', hint(h), 'p')); box.replaceChildren(pic, div('ld-dim'), txt, div('ld-run')); void box.offsetWidth; box.classList.add('on'); t0 = performance.now(); await wait(340);
 }
 // Going somewhere. A bench or a wheel is a step away and only gets the dark screen, unless it takes a while.
-export async function away(mode, at, from) { clearTimeout(late); late = 0; if (mode !== 'craft' && from !== 'craft') return show(mode, at); late = setTimeout(() => { late = 0; show(mode, at); }, 900); await fade(true); }
-export async function arrive() { clearTimeout(late); late = 0; if (box?.classList.contains('on')) { const d = 1050 - (performance.now() - t0); if (d > 0) await wait(d); box.classList.remove('on'); setTimeout(() => { if (!box.classList.contains('on')) box.replaceChildren(); /* so that nothing goes on moving out of sight */ }, 600); } await fade(false); }
+export async function away(mode, at, from) { clearTimeout(late); late = 0; trip++; if (mode !== 'craft' && from !== 'craft') return show(mode, at); late = setTimeout(() => { late = 0; show(mode, at); }, 900); await fade(true); }
+export async function arrive() { clearTimeout(late); late = 0; trip++; if (box?.classList.contains('on')) { const d = 1050 - (performance.now() - t0); if (d > 0) await wait(d); box.classList.remove('on'); setTimeout(() => { if (!box.classList.contains('on')) box.replaceChildren(); /* so that nothing goes on moving out of sight */ }, 600); } await fade(false); }
 // The pictures that are wanted first, one after the other, once the game is up.
 export async function fetchPictures() { for (const k of ['city', 'shop', 'citynight', 'mine0', 'garden', 'tavern', 'mine1', 'mine2', 'auction', 'library', 'museum', 'theatre']) { await wait(400); await picture(k).decode().catch(() => { }); } }

@@ -53,6 +53,7 @@ const DO = {
   },
   bolt: (c, f) => shoot(c, f, 'bolt'), shard: (c, f) => shoot(c, f, 'shard'), ...DO2, ...DO3, ...DO5, ...DO6,
 };
+
 function shoot(c, f, k) {
     const C = c.camera, d = dirOf(C), a = hand(C), B = c.beasts; let to = C.position.clone().addScaledVector(d, Math.max(1.5, ray(c, C.position, d, 34))), bs = input.touch ? .975 : .992;
     if (B) for (const b of B.L) { if (!seen(b)) continue; const m = B.mid(b), v = m.clone().sub(C.position), l = v.length(); if (l > 22) continue; const s = v.dot(d) / l + (l < 4 ? .012 : 0); if (s > bs && clear(c, C.position, m)) { bs = s; to = m; } }

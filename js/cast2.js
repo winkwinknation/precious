@@ -8,7 +8,7 @@ import { sk } from './skills.js';
 import { sfx } from './audio.js';
 import { touch } from './pairs.js';
 
-export const fury = c => sk('mbattle') && c.t - (c.beasts?.hitAt ?? -99) < 6 ? 1.25 : 1; // the battle mage: just after a blow with the weapon
+export const fury = c => (1 + (c.K?.('w:far') || 0)) * (sk('mbattle') && c.t - (c.beasts?.hitAt ?? -99) < 6 ? 1.25 : 1); // the battle mage: just after a blow with the weapon
 let H = null; export const wire = h => { H = h; };
 const T = c => c.t || 0, boss = b => b.k === 'king' || b.boss || b.big, planted = b => b.k === 'root' || b.fixed;
 export const col = k => EL[SP[k].el].c;

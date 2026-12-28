@@ -1,6 +1,6 @@
 // Jewellery designs: the first twelve, plus helpers that turn any design into a finished piece. The rest are in designs2.js.
 import { THREE, PI, TAU, clamp, smooth, V3 } from './core.js';
-import { workMaterial, alloy, addWork, tinted } from './metal.js';
+import { workMaterial, alloy, addWork, tinted, folded } from './metal.js';
 import { stoneMesh, meleeMaterial, meleeGeometry, GEMS } from './gems.js'; import { hold, fit, holders, clawsFor, without, regrip } from './setting.js';
 import { band, plate, tube, xf, merge, Q, FRONT, UP, gauss, rad, curveTo, dome } from './shapes.js';
 import { more } from './designs2.js';
@@ -46,9 +46,10 @@ const matCache = new Map();
 // Finished item: {design, comp, pat, eng, polish, gems, melee}
 export function itemGroup(it, o = {}) {
   const b = piece(it.design), D = DESIGNS[it.design], bare = D.wood && !it.gems?.length, al = tinted(D.tone ? D.tone(alloy(it.comp)) : alloy(it.comp), it.pt), g = new THREE.Group(); const sk = it.skip || [], fil = sk.includes('file') ? .12 : Math.round(clamp(it.sc?.file ?? 1) * 5) / 5, pol = sk.includes('polish') ? .06 : Math.round(clamp(it.sc?.polish ?? 1) * 5) / 5; const key = al.key + '|' + (it.pat || 0) + '|' + fil + '|' + pol + '|' + (it.inl || '');
-  let m = matCache.get(key); if (!m) { m = workMaterial(al, { done: 1, pat: it.pat || 0, lump: fil < .5 ? .06 : .015, fil: Math.max(fil, .12), pol, inl: it.inl && GEMS[it.inl].css }); matCache.set(key, m); }
+  const fk = it.ps ? folded(al, it.ps, D.tone) : al, mk = it.ps ? key + fk.key : key; let m = matCache.get(mk); if (!m) { m = workMaterial(fk, { done: 1, pat: it.pat || 0, lump: fil < .5 ? .06 : .015, fil: Math.max(fil, .12), pol: it.ps ? pol * .86 : pol, inl: it.inl && GEMS[it.inl].css, ...(it.ps ? { fs: foldFs(D) } : {}) }); matCache.set(mk, m); }
   let geo = b.done; if (!geo) { geo = b.geo.clone(); geo.userData = {}; without(geo, b.geo.userData.holds); addWork(geo, [1, 1, 1, 0]); b.done = geo; } const F = bare ? { S: [] } : mount(it, b); for (const [q, w] of [[geo, m], [F.H, m], [F.C, m2(al)]]) if (q?.attributes.position.count && q.index?.count !== 0) { const me = new THREE.Mesh(q, w); me.castShadow = true; me.receiveShadow = w === m; g.add(me); }
   setStones(g, F.S, it.gems || [], it.melee === null ? null : it.melee || 'diamond');
   if (it.fg && ROOM[it.design] && !o.noFil) { const q = new THREE.Mesh(filGeo(it.design, geo, b.slots, it.fg.p), m2(alloy(it.fg.c))); q.castShadow = q.receiveShadow = true; g.add(q); } D.extra?.(g, al, it); if (D.chain && !o.noChain) g.add(chainMesh(al, D.chain)); return g;
 }
+export const foldFs = D => D.arms ? D.kind === 'Weapon' ? 1 : .62 : clamp(1.5 / Math.max(.6, D.R || 1.6), .4, 1.1); /* how fine the lines of folded metal are on it */
 const m2c = {}; export const m2 = al => m2c[al.key] ||= shineOf(al); function shineOf(al) { return new THREE.MeshStandardMaterial({ metalness: 1, roughness: .1, color: new THREE.Color(...al.c) }); }

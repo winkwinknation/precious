@@ -5,7 +5,7 @@ import { S, DESIGNS, GEMS, METALS, MK, alloy, onChange, hardOf, changed } from '
 import { meleeSlots } from './designs.js'; import { BLENDS } from './blends.js';
 import { clamp } from './core.js';
 import { bonus, sk } from './skills.js';
-import { ARMS, isArms, armsSlot, blowOf, plateOf, weightOf, lessHurt } from './arms.js';
+import { psPow } from './folded.js'; import { ARMS, isArms, armsSlot, blowOf, plateOf, weightOf, lessHurt } from './arms.js';
 
 // ---------- the bonuses ----------
 // u: what one plain piece of strength 1 gives, in hundredths. cap: the ceiling. w: where it counts. t: in words
@@ -51,6 +51,8 @@ export const STAT = {
   pages: { u: 6, cap: 40, w: 'mine', n: 'Collector', t: v => `Fossils and small animals for your field book turn up ${v}% more often` },
   match: { u: 1.7, cap: 11, w: 'trade', n: 'Well matched', t: v => `Pieces with a metal and a stone of the same element sell for ${v}% more` },
   pals: { u: 6, cap: 38, w: 'fight', n: 'Good company', t: v => `Whoever fights at your side can take ${v}% more` },
+  far: { u: 4, cap: 26, w: 'fight', n: 'Long arm', t: v => `Whatever you throw or shoot hits ${v}% harder` },
+  slip: { u: 7, cap: 45, w: 'fight', n: 'Slippery', t: v => `Whatever takes hold of you holds on for ${v}% less time, and hurts you ${v}% less` },
   spell: { u: 3.5, cap: 22, w: 'fight', mg: 1, n: 'Clear voice', t: v => `Your spells hit ${v}% harder` },
   mana: { u: 3.2, cap: 20, w: 'all', mg: 1, n: 'Deep well', t: v => `You can hold ${v}% more mana` },
   sip: { u: 7, cap: 45, w: 'mine', mg: 1, n: 'Spark in the stone', t: v => `${v} times in a hundred, a lump of ore gives you a little mana` },
@@ -108,7 +110,7 @@ export const METALW = {
   cu: { b: 'steady', s: .7, k: .75, e: 'root' }, ag: { b: 'charm', s: .85, k: .85, e: 'tide' }, au: { b: 'price', s: 1, k: 1, e: 'dawn' }, pt: { b: 'time', s: 1.15, k: 1.1, e: 'storm' },
   ms: { b: 'luck', s: 1.3, k: 1.2, e: 'moon' }, eg: { b: 'dig', s: 1.55, k: 1.35, e: 'ember' }, dk: { b: 'foot', s: 1.8, k: 1.5, e: 'moon' },
   fe: { b: 'guard', s: .8, k: .75, e: 'root' }, sn: { b: 'heat', s: .7, k: .7, e: 'tide' }, co: { b: 'lamp', s: 1.1, k: 1.05, e: 'storm' }, mg: { b: 'learn', s: 1.15, k: 1.15, e: 'root' }, bs: { b: 'life', s: 1.35, k: 1.25, e: 'dawn' }, ri: { b: 'nerve', s: 1.6, k: 1.4, e: 'tide' }, he: { b: 'edge', s: 1.95, k: 1.6, e: 'ember' },
-  ro: { b: 'crack', s: .95, k: .95, e: 'dawn' }, ho: { b: 'pals', s: 1.2, k: 1.2, e: 'root' }, sy: { b: 'spell', s: 1.4, k: 1.28, e: 'storm' }, be: { b: 'calm', s: 1.45, k: 1.3, e: 'dawn' }, pk: { b: 'fame', s: 1.65, k: 1.42, e: 'moon' },
+  ro: { b: 'crack', s: .95, k: .95, e: 'dawn' }, ho: { b: 'pals', s: 1.2, k: 1.2, e: 'root' }, sy: { b: 'spell', s: 1.4, k: 1.28, e: 'storm' }, be: { b: 'calm', s: 1.45, k: 1.3, e: 'dawn' }, pk: { b: 'fame', s: 1.65, k: 1.42, e: 'moon' }, as: { b: 'far', s: 1.7, k: 1.44, e: 'ember' }, ls: { b: 'slip', s: 1.75, k: 1.48, e: 'moon' },
 };
 export const GEMW = {
   citrine: ['coin', 'dawn'], amethyst: ['learn', 'moon'], garnet: ['dig', 'ember'], peridot: ['foot', 'root'], smoky: ['keen', 'root'], rosequartz: ['gift', 'dawn'], moonstone: ['lamp', 'moon'],
@@ -120,7 +122,7 @@ export const GEMW = {
   bloodstone: ['mend', 'ember'], tigereye: ['edge', 'dawn'], malachite: ['guard', 'root'], spessartine: ['heat', 'ember'], zircon: ['swift', 'storm'], lapis: ['learn', 'tide'], iolite: ['trip', 'storm'], chrysoberyl: ['nerve', 'dawn'], sphene: ['melee', 'root'], sporelight: ['lamp', 'root'],
   jet: ['guard', 'moon'], morganite: ['charm', 'dawn'], marrowstone: ['life', 'dawn'], taaffeite: ['spin', 'moon'], wyrmseye: ['nerve', 'ember'], kunzite: ['gift', 'dawn'], euclase: ['touch', 'tide'], grandidierite: ['wheel', 'tide'], rimefire: ['edge', 'storm'], stillwater: ['steady', 'tide'],
   painite: ['order', 'ember'], blackdiamond: ['mighty', 'moon'], musgravite: ['carat', 'storm'], heartstone: ['life', 'ember'], worldseed: ['echo', 'root'], shellopal: ['loot', 'tide'],
-  slagglass: ['bars', 'ember'], hackmanite: ['calm', 'moon'], rhodochrosite: ['match', 'dawn'], labradorite: ['pages', 'storm'], starsapphire: ['mana', 'tide'], aventurine: ['sip', 'root'], honeyopal: ['gol', 'root'], larimar: ['wait', 'tide'], glimmer: ['sight', 'moon'], fluorite: ['morn', 'storm'], dioptase: ['tip', 'root'], ammolite: ['refund', 'ember'], demantoid: ['haste', 'root'], amber: ['kitx', 'dawn'], opalwood: ['spell', 'moon'],
+  slagglass: ['bars', 'ember'], hackmanite: ['calm', 'moon'], rhodochrosite: ['match', 'dawn'], labradorite: ['pages', 'storm'], starsapphire: ['mana', 'tide'], aventurine: ['sip', 'root'], honeyopal: ['gol', 'root'], larimar: ['wait', 'tide'], glimmer: ['sight', 'moon'], fluorite: ['morn', 'storm'], dioptase: ['tip', 'root'], ammolite: ['refund', 'ember'], demantoid: ['haste', 'root'], amber: ['kitx', 'dawn'], opalwood: ['spell', 'moon'], emberglass: ['edge', 'ember'], ashdiamond: ['far', 'dawn'], drownedpearl: ['still', 'tide'], lanternstone: ['slip', 'moon'],
 };
 const TF = [.9, 1, 1.1, 1.22, 1.36, 1.52, 1.7, 1.9]; // rarer stones do more
 export const gemStat = g => GEMW[g]?.[0], gemPow = g => TF[Math.min(7, hardOf(g))] * (GEMS[g].tier > 8 ? 1.1 : 1);
@@ -153,7 +155,7 @@ export function pace() { const p = S.pace?.d === S.day ? S.pace : S.pace = { d: 
 // Arms only do things for you underground. Whatever a metal or a stone in them would otherwise do at a counter or a bench turns into what its element does in a fight.
 const ELF = { ember: 'edge', tide: 'mend', dawn: 'life', root: 'guard', storm: 'nerve', moon: 'loot' }, DOWN = ['mine', 'fight', 'all'], down = p => !STAT[p.b] || DOWN.includes(STAT[p.b].w) ? p : { ...p, b: ELF[p.e] || 'guard' };
 export function partsOf(it) {
-  if (!slotOf(it.design) || DESIGNS[it.design].pet) return []; const arms = isArms(it.design), M = might(it), mix = mixOf(it), T = arms && it.trim ? mixOf({ comp: it.trim }) : null, k0 = L => L.reduce((a, [m, f]) => a + METALW[m].k * f, 0), k = T ? .7 * k0(mix) + .3 * k0(T) : k0(mix), out = [];
+  if (!slotOf(it.design) || DESIGNS[it.design].pet) return []; const arms = isArms(it.design), M = might(it) * psPow(it.ps), mix = mixOf(it), T = arms && it.trim ? mixOf({ comp: it.trim }) : null, k0 = L => L.reduce((a, [m, f]) => a + METALW[m].k * f, 0), k = T ? .7 * k0(mix) + .3 * k0(T) : k0(mix), out = [];
   if (T) for (const [m, f] of T) out.push({ m, trim: 1, b: METALW[m].b, v: M * .55 * METALW[m].s * Math.pow(f, .8) * (1 + .15 * sk('mount')), e: METALW[m].e });
   for (const [m, f] of mix) out.push({ m, b: METALW[m].b, v: M * .8 * METALW[m].s * Math.pow(f, .8), e: METALW[m].e }); { const id = alloy(it.comp).bl, B = id && BLENDS[id]; if (B) out.push({ bl: id, b: B.b, v: M * .85 * B.s * (n => n >= 16 ? 1.3 : n >= 8 ? 1.15 : 1)(Object.keys(S.bl || {}).length), e: METALW[mix.slice().sort((a, b) => b[1] - a[1])[0][0]].e }); } /* a special mixture does one thing more */
   if (TICK[it.design]) { const v = M * (.4 + .75 * ticks(it)) * (1 + .08 * ((DESIGNS[it.design].wheels || 3) - 3)) * (1 + .15 * sk('kwear')); out.push({ cw: 1, b: 'time', v: v * .8 }); for (const b of TICK[it.design]) out.push({ cw: 1, b, v: v * .9 }); }
@@ -196,13 +198,14 @@ export function off(s) { const q = worn()[s]; if (!q?.it) return null; if (!q.it
 // ---------- arms: what they are worth in a fight ----------
 const on = s => { const q = worn()[s]?.it; return q && isArms(q.design) ? q : null; };
 // How hard you hit, how much less you are hurt, and how much of it all you have to carry. half: a piece that you put on today
+export const glowOf = it => clamp(((it?.comp?.ls || 0) / (Object.values(it?.comp || {}).reduce((a, b) => a + b, 0) || 1) - .08) * 1.6); // lanternsilver shines when your lamp is out
 export function fighting() {
   const w = on('weapon'), sh = on('shield'), L = ASLOTS.slice(1).map(on).filter(Boolean), W = w ? ARMS[w.design].w : null, own = i => i.by ? 0 : 1, plate = L.reduce((a, i) => a + plateOf(i) * (1 + .05 * sk('pad') * own(i)), 0), wt = [w, ...L].filter(Boolean).reduce((a, i) => a + weightOf(i), 0) * (1 - .12 * sk('airy'));
-  return { w, W, blow: w ? blowOf(w) * (1 + .04 * sk('hone') * own(w)) : 0, plate, less: lessHurt(plate), wt, block: sh ? ARMS[sh.design].block || .5 : 0, sh, body: on('body') };
+  return { w, W, blow: w ? blowOf(w) * (1 + .04 * sk('hone') * own(w)) : 0, plate, less: lessHurt(plate), wt, block: sh ? ARMS[sh.design].block || .5 : 0, sh, body: on('body'), glow: glowOf(w) };
 }
 // The same in words, for one piece: [[what, how much], ...]
 export function armsLines(it) {
-  const D = ARMS[it.design]; if (DESIGNS[it.design]?.wand) return hooks.wand?.(it) || []; if (!D) return []; const L = [], n = v => Math.round(v * 10) / 10; if (D.w) { L.push(['Hits for', String(n(blowOf(it)))], ['Swings', D.w.spd > 1.15 ? 'Fast' : D.w.spd > .92 ? 'As fast as a pick' : D.w.spd > .75 ? 'Slowly' : 'Very slowly']); if (D.w.shell > 1.05) L.push(['Against shells', `${Math.round((D.w.shell - 1) * 100)}% harder`]); else if (D.w.shell < .95) L.push(['Against shells', `${Math.round((1 - D.w.shell) * 100)}% weaker`]); if (D.w.reach > 2.6) L.push(['Reach', 'Long']); if (D.w.stun > 1.1) L.push(['Stuns', D.w.stun > 1.5 ? 'Very easily' : 'Easily']); if (D.w.two) L.push(['Needs', 'Both hands']); }
+  const D = ARMS[it.design]; if (DESIGNS[it.design]?.wand) return hooks.wand?.(it) || []; if (!D) return []; const L = [], n = v => Math.round(v * 10) / 10; if (D.w?.bow) { const lk = it.sc?.lock ?? .6, sk2 = it.sc?.stock ?? .6; L.push(['A bolt hits for', String(n(blowOf(it) * D.w.shot))], ['Wound up again in', `${n(D.w.wind * (1.3 - .55 * lk))} seconds`], ['Aim', sk2 > .88 ? 'Very steady' : sk2 > .7 ? 'Steady' : sk2 > .5 ? 'A little shaky' : 'Shaky'], ['Reach', `About 24 metres`], ['Needs', 'Both hands, and bolts']); if ((it.en || []).some(q => q.id === 'xback')) L.push(['There and back', 'The bolts never break, and come back by themselves']); { const q = glowOf(it); if (q > .05) L.push(['When your lamp is out', q > .5 ? 'It shines brightly' : 'It glows a little']); } } else if (D.w) { L.push(['Hits for', String(n(blowOf(it)))], ['Swings', D.w.spd > 1.15 ? 'Fast' : D.w.spd > .92 ? 'As fast as a pick' : D.w.spd > .75 ? 'Slowly' : 'Very slowly']); if (D.w.shell > 1.05) L.push(['Against shells', `${Math.round((D.w.shell - 1) * 100)}% harder`]); else if (D.w.shell < .95) L.push(['Against shells', `${Math.round((1 - D.w.shell) * 100)}% weaker`]); if (D.w.reach > 2.6) L.push(['Reach', 'Long']); if (D.w.stun > 1.1) L.push(['Stuns', D.w.stun > 1.5 ? 'Very easily' : 'Easily']); if (D.w.two) L.push(['Needs', 'Both hands']); { const q = glowOf(it); if (q > .05) L.push(['When your lamp is out', q > .5 ? 'It shines brightly' : 'It glows a little']); } }
   if (D.ap) L.push(['Armour', `${n(plateOf(it))}, or ${Math.round(lessHurt(plateOf(it)) * 100)}% less harm by itself`]); if (D.block) L.push(['Held up', `Stops ${Math.round(D.block * 100)}% of a blow`]); if (D.wt) { const w = weightOf(it); L.push(['Weight', w < .9 ? 'Light' : w < 1.7 ? 'You can feel it' : w < 2.8 ? 'Heavy' : 'Very heavy']); } return L;
 }
 export const free = d => { const s = slotOf(d); return s === 'ring' ? !worn().ring?.it ? 'ring' : !worn().ring2?.it ? 'ring2' : 'ring' : s === 'pet' && worn().pet?.it && sk('kpair') && !worn().pet2?.it ? 'pet2' : s; };

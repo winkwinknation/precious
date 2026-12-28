@@ -7,7 +7,7 @@ import * as Fit from './forestfit.js';
 import { REG } from './regions.js';
 import { WOOD, WK, wd, own, addLogs, logs, logPrice, takeLogs, allBoards, LENT, woodN } from './timber.js';
 import { PICK } from './forage.js';
-import { hardness, isAxe } from './arms.js';
+import { hardness, trueHard, isAxe } from './arms.js';
 import { Mine } from './mine.js';
 import { FOLK, KEEPN, TALK2, TRIN, warm } from './folk.js';
 import { OUT, outNow, opens } from './hours.js';
@@ -32,7 +32,7 @@ const list = L => L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' + L[L.lengt
 
 // ---------- the axe ----------
 export const axeIt = () => S.worn?.axe?.it || LENT, axes = () => [...S.items, ...(S.worn?.axe?.it ? [S.worn.axe.it] : []), ...(owns('tally2') && S.worn?.axe?.it?.heir !== 'tally2' ? [mk('tally2')] : [])].filter(i => isAxe(i.design));
-export function axe(it = axeIt()) { const D = DESIGNS[it.design].fell, h = it.lent ? 1 : hardness(it.comp); return { it, hard: h, pow: D.pow * Math.sqrt(h) * (.6 + .5 * it.q) * (rel('whet') ? 1.1 : 1) * (1 + .06 * sk('axeease')), fine: D.fine, name: it.lent ? 'Gerda\u2019s old axe' : `${alloy(it.comp).name} ${DESIGNS[it.design].name.toLowerCase()}` }; }
+export function axe(it = axeIt()) { const D = DESIGNS[it.design].fell, h = it.lent ? 1 : trueHard(it); return { it, hard: h, pow: D.pow * Math.sqrt(h) * (.6 + .5 * it.q) * (rel('whet') ? 1.1 : 1) * (1 + .06 * sk('axeease')), fine: D.fine, name: it.lent ? 'Gerda\u2019s old axe' : `${alloy(it.comp).name} ${DESIGNS[it.design].name.toLowerCase()}` }; }
 const NEEDS = [[1, 'black iron'], [1.15, 'blue steel'], [1.5, 'bonesilver'], [1.8, 'rimesilver'], [1.95, 'nightsteel']], needs = h => (NEEDS.find(q => q[0] >= h - .001) || NEEDS[4])[1];
 const can = t => { const W = WOOD[t.k], a = axe(); if (a.it.lent && fo().reg < 1 && W.hard > .3) return 'Gerda lent you that axe for the birches and the pines. Leave the others standing.'; return W.hard <= a.hard + .001 ? '' : `${W.n} is too hard for this axe. The head has to be ${needs(W.hard)} or something harder.`; };
 
@@ -152,7 +152,7 @@ export function map(F) {
 const PLACE = { camp: 'Camp', hollow: 'Hollow stump', cairn: 'Cairn', shrine: 'Shrine', hide: 'Hunter\u2019s hide', fallen: 'Fallen tree', hive: 'Bees', spring: 'Spring', ruin: 'Ruin', cart: 'Broken cart', ring: 'Mushroom ring', stones: 'Standing stones', clamp: 'Charcoal heap', den: 'Den', grave: 'Grave', bogoak: 'Bog oak', wmark: 'Wilm\u2019s mark', chest: 'Chest', mill: 'The sunken roof', oak: 'The great oak' };
 
 // ---------- Gerda Holt ----------
-const jobs = () => wd().jobs || {}, beat = k => S.fo?.k?.[k] || 0, ownAxe = h => axes().some(i => hardness(i.comp) >= h - .001);
+const jobs = () => wd().jobs || {}, beat = k => S.fo?.k?.[k] || 0, ownAxe = h => axes().some(i => trueHard(i) >= h - .001);
 // Her tasks, one after the other. ok: it is done. opens: the part of the forest that opens with it. hint: what is still missing, for the board at the gate
 const TASK = [
   { t: 'Six logs for the lodge', s: () => `Bring back six logs of birch or pine from the Near Wood. You have ${Math.min(6, S.fo.n || 0)} so far.`, ok: () => (S.fo.n || 0) >= 6, pay: 600,

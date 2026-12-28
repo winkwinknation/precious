@@ -1,0 +1,73 @@
+// Patterned metal: the page at the forge where you choose the two bars, what comes of it, and what Brokk Andvar teaches you for it.
+// He lets you in on it once he has his family's sign back (S.dc.ps, waysin.js). The rules are in folded.js, the work at the anvil in craft_steel.js.
+// S.pw: { k: { which pattern: the best one so far }, t: good ones altogether, d: patterns that Brokk has seen }
+import { S, MK, alloy, changed, room, fullOf, upv, metalValue, stow } from './state.js'; import { tw } from './tw.js';
+import { blendOf } from './blends.js';
+import * as Mixes from './mixes.js';
+import { ARMS, hardness, metalName } from './arms.js';
+import { PATS, PALL, patOf, patName, layers, psWork, NMIN } from './folded.js';
+import { Steel } from './craft_steel.js';
+import { el, btn, crowns, toast, close } from './ui.js';
+import { sfx } from './audio.js';
+import * as P from './panels.js';
+import * as X from './skills.js';
+
+let G = null; export const bind = g => { G = g; G.steel = open; }; const point = () => { tw().sp = (tw().sp || 0) + 1; };
+export const on = () => !!S.dc?.ps, book = () => S.pw ||= { k: {}, t: 0, d: [] }, seen = () => Object.keys(S.pw?.k || {}).length;
+const HEART = 5, LOSS = .94, GOOD = .7, heartQ = () => Math.min(.92, .8 + .015 * X.sk('coal') + .015 * X.sk('even')), C = { a: null, b: null, g: 0, h: -1 };
+// Half of the one and half of the other. If that would be one of the special mixtures, take a little more of one of them: the layers stay layers, they don't become a mixture
+export function halves(a, b) { const fa = alloy(a).f, fb = alloy(b).f; for (const d of [0, .04, -.04, .08, -.08, .12, -.12, .16, -.16]) { const s = .5 + d, c = {}; for (const k of MK) { const v = fa[k] * s + fb[k] * (1 - s); if (v > .0005) c[k] = Math.round(v * 1000) / 1000; } if (!blendOf(alloy(c, 1).f)) return { c, s }; } return null; }
+const apart = (a, b) => { const fa = alloy(a).f, fb = alloy(b).f; return MK.reduce((t, k) => t + Math.abs(fa[k] - fb[k]), 0) >= .16; };
+const tooHard = c => hardness(c) > upv('forge') + .001, short = c => metalName(c).toLowerCase(), r1 = v => Math.round(v * 10) / 10, seedOf = () => 1 + Math.floor(Math.random() * 96);
+// What stands in the way of two bars, or ''
+function why(a, b) { if (a === b) return 'It’s in it already'; if (b.ps) return 'It has a pattern already'; if (tooHard(b.comp)) return 'Your forge can’t work this yet'; if (!apart(a.comp, b.comp)) return 'It’s nearly the same metal'; const h = halves(a.comp, b.comp); if (!h) return 'They would run into each other'; const c = Mixes.badOf(h.c); return Mixes.knows(c) ? 'These two won’t hold together' : ''; }
+
+export function open() {
+  const K = P.kit; P.sheet('Patterned metal', () => seen() ? `Two bars, folded until you can’t count the layers. You have made ${seen()} of ${PALL} patterns` : 'Two bars, folded until you can’t count the layers', draw => {
+    const bars = S.ingots, plain = bars.filter(b => !b.ps && !tooHard(b.comp)), f = book(); if (!plain.includes(C.a)) C.a = plain.slice().sort((x, y) => hardness(y.comp) - hardness(x.comp) || y.mass - x.mass)[0] || null; if (C.a && (!C.b || !bars.includes(C.b) || why(C.a, C.b))) C.b = plain.filter(b => !why(C.a, b)).sort((x, y) => hardness(y.comp) - hardness(x.comp) || y.mass - x.mass)[0] || null;
+    const h = C.a && C.b ? halves(C.a.comp, C.b.comp) : null, most = h ? Math.floor(Math.min(C.a.mass / h.s, C.b.mass / (1 - h.s), Mixes.joint() / LOSS)) : 0, ok = h && most >= 20; if (ok) C.g = Math.min(most, Math.max(20, C.g || Math.min(most, 220))); const ga = ok ? r1(C.g * h.s) : 0, gb = ok ? r1(C.g - ga) : 0, out = Math.round(C.g * LOSS), frees = ok && (C.a.mass - ga < 1 || C.b.mass - gb < 1), full = room('ingot') < 1 && !frees, heart = f.t >= HEART;
+    const known = Object.keys(f.k).map(Number); if (!known.includes(C.h)) C.h = known.sort((x, y) => f.k[y] - f.k[x])[0] ?? -1; const psOf = (id, q, s = 7) => ({ n: id % 4 + NMIN, w: [0, .35, .9][id >> 2], s, q, a: C.a.comp, b: C.b.comp }), go = () => ({ a: C.a, b: C.b, c: h.c, ga, gb, out });
+    const cells = (cur, set, w) => P.grid(...bars.filter(b => !b.ps).map(b => { const no = w(b), c = P.kit.barCell(b, no ? null : () => { set(b); draw(); }, b === cur ? 'on' : no ? 'lock' : '', no || undefined); return c; }));
+    return P.split(el('div', '', P.h4('One bar'), bars.some(b => !b.ps) ? cells(C.a, b => { if (b === C.b) C.b = C.a; C.a = b; }, b => b.ps ? 'It has a pattern already' : tooHard(b.comp) ? 'Your forge can’t work this yet' : '') : P.empty('No bars yet. Melt some ore at the furnace.'),
+      C.a ? P.h4('The other one') : null, C.a ? cells(C.b, b => { C.b = b; }, b => why(C.a, b)) : null, ok ? P.h4('How much') : null, ok ? K.slider('Grams of metal', C.g, 20, most, 1, v => `${v} g, for a bar of ${Math.round(v * LOSS)}`, v => { C.g = v; }, draw) : null,
+      P.h4(`Patterns, ${seen()} of ${PALL}`), seen() ? P.grid(...PATS.flat().map((n, id) => { const q = f.k[id]; return q === undefined ? K.cell(P.pic.blank?.() || el('div', 'noseal', '?'), 'Not found yet', `${layers(id % 4 + NMIN)} layers`, null, null, 'lock') : K.cell(P.pic.bar({ comp: h?.c || { fe: 1 }, mass: 100, q: 1, ps: C.a && C.b ? psOf(id, q) : { ...psIron, n: id % 4 + NMIN, w: [0, .35, .9][id >> 2] } }), n, `${layers(id % 4 + NMIN)} layers. Best: ${Math.round(q * 100)}`, null, heart ? () => { C.h = id; draw(); } : null, heart && id === C.h ? 'on' : ''); })) : el('p', 'note', 'How often you fold it and how far you twist it decides what you’ll see in the end. And no two bars ever look the same.')),
+    el('div', '', ok ? el('div', 'bigpic', P.pic.item({ design: S.arms?.includes('sword') ? 'sword' : 'seax', comp: h.c, trim: { cu: .8, sn: .2 }, gems: [], skip: [], q: .9, sc: {}, ps: psOf(C.h >= 0 ? C.h : 1, .9) })) : null, el('div', 'bigv', ok ? `${metalName(C.a.comp)} and ${short(C.b.comp)}` : 'Two bars'), el('p', 'note', 'The harder one holds the edge and the softer one keeps it from breaking. Whatever you make out of it is worth more, hits harder and does more for you when you wear it. Jewellery can be made of it as well.'),
+      ok ? K.stat('Takes', `${Math.round(ga)} g of the one, ${Math.round(gb)} g of the other`) : null, ok ? K.stat('Makes', `a bar of ${out} grams`) : null, ok ? K.stat('Workmanship is worth', `up to ${Math.round(100 * psWork({ n: 5, w: 1, q: 1 }))}% more`) : null, f.t ? K.stat('Good ones so far', String(f.t)) : null,
+      el('div', 'acts', btn('Start work', () => begin(go(), draw), { pri: 1, key: 'E', code: 'KeyE', off: !ok || full }), heart && C.h >= 0 ? btn(`By heart: ${PATS.flat()[C.h]}, ${Math.round(heartQ() * 100)}`, () => { const o = go(); if (broke(o, draw)) return; close(true); finish(o, { q: heartQ(), n: C.h % 4 + NMIN, w: [0, .35, .9][C.h >> 2], s: seedOf() }, 1); }, { off: !ok || full }) : null),
+      full ? el('p', 'warn', `${fullOf('ingot')}. Use up one of the two, or make room first.`) : !C.a ? el('p', 'warn', bars.length ? 'You need a bar that your forge can work and that has no pattern yet.' : 'You need two bars of different metals.') : !C.b ? el('p', 'warn', 'You need a second bar, of a different metal.') : null, heart ? null : el('p', 'note', f.t ? `After ${HEART - f.t} more good ${HEART - f.t > 1 ? 'ones' : 'one'} you’ll be able to do it by heart.` : 'After five good ones you’ll be able to do it by heart.'), el('div', 'acts', btn('Back to the plan', () => { close(true); G.goPlan(); }))));
+  });
+}
+const psIron = { s: 7, q: .9, a: { fe: 1 }, b: { fe: .8, co: .2 } };
+// Two metals that don't go together: you find that out with two small pieces
+function broke(o, draw) { const c = Mixes.badOf(o.c); if (!c) return false; for (const b of [o.a, o.b]) b.mass = r1(b.mass - Math.min(5, b.mass)); S.ingots = S.ingots.filter(b => b.mass >= 1); S.slag = (S.slag || 0) + 10; Mixes.learn(c); sfx('crack'); toast(`You tried it with two small pieces first, five grams each. They came apart as soon as they were cold. ${c.why}`, 'bad', 9000); changed('stock'); C.b = null; draw(); return true; }
+function begin(o, draw) {
+  if (broke(o, draw)) return; close(true); const home = () => G.toRoom('smithy', 'forge'), s = seedOf(), A = alloy(o.a.comp), B = alloy(o.b.comp);
+  G.stage(() => new Steel({ al: alloy(o.c), a: { ...o.a.comp }, b: { ...o.b.comp }, s, name: `${metalName(o.a.comp)} and ${short(o.b.comp)}`, sk: X.sk, power: upv('hammer') * (1 + .1 * X.sk('arm')) * (1 + X.sk('w:swift') + X.sk('w:haste')), describe: r => { const id = patOf(r), f = book(); return `A bar of ${o.out} grams. What you make out of it: the work is worth ${Math.round(100 * psWork(r))}% more.${f.k[id] === undefined ? ' You haven’t made this pattern before.' : ''}`; },
+    onCancel: begun => { if (!begun) return home(); P.sheet('Put it down?', 'You keep both bars, but you will have to start this again.', () => el('div', 'acts', btn('Keep working', () => close(), { pri: 1 }), btn('Put it down', () => { close(true); home(); })), { size: 'small' }); }, onDone: r => finish(o, r) })); void A; void B;
+}
+function finish(o, r, heart) {
+  const f = book(), id = patOf(r), nw = f.k[id] === undefined, q0 = (o.a.q * o.ga + o.b.q * o.gb) / (o.ga + o.gb), ps = { n: r.n, w: Math.round(r.w * 20) / 20, s: r.s, q: Math.round(r.q * 1000) / 1000, a: { ...o.a.comp }, b: { ...o.b.comp } };
+  for (const [b, g] of [[o.a, o.ga], [o.b, o.gb]]) b.mass = r1(b.mass - g); S.ingots = S.ingots.filter(b => b.mass >= 1); S.ingots.push({ comp: o.c, mass: o.out, q: Math.round(Math.min(1, q0 * (.92 + .1 * r.q)) * 1000) / 1000, ps }); C.a = C.b = null; f.k[id] = Math.max(f.k[id] || 0, ps.q); const was = f.t; if (r.q >= GOOD) f.t++; S.stat.pats = (S.stat.pats || 0) + 1; X.gain(Math.round((heart ? 10 : 22 + 26 * r.q) + (nw ? 25 : 0))); G.clock(heart ? .4 : .7); changed('stock');
+  const news = () => { if (nw) { const n = seen(); toast(n === PALL ? `${patName(ps)}. That was the last one: you have made all ${PALL} patterns.` : `A new pattern: ${patName(ps)}. That’s ${n} of ${PALL}.`, 'good', 7000); if (n === PALL) { X.gain(200); S.rep.renown += 8; changed('own'); } } if (was < HEART && f.t >= HEART) setTimeout(() => toast('You don’t have to think about it any more. From now on you can do the patterns that you know by heart.', 'good', 7000), 1500); };
+  G.save(); if (heart) { sfx('good'); toast(`A patterned bar, ${o.out} grams: ${patName(ps)}, ${Math.round(ps.q * 100)}.`, 'good', 5000); news(); return open(); } return Promise.resolve(G.toRoom('smithy', 'forge')).then(news);
+}
+void metalValue; void crowns;
+
+// ---------- what Brokk teaches ----------
+// Six shapes that his family used to make. One for every new pattern that you bring him on something finished
+export const TEACH = ['falchion', 'barbute', 'glaive', 'rapier', 'kite', 'flamberge'], next = () => TEACH.find(k => ARMS[k] && !S.arms.includes(k));
+export const fitsBrokk = i => i.ps && !i.by && i.q >= .75 && i.ps.q >= GOOD && !book().d.includes(patOf(i.ps));
+export function show(it) { const f = book(), k = next(); f.d.push(patOf(it.ps)); if (k) { S.arms.push(k); changed('buy'); } X.gain(40); changed('own'); return k; }
+const SAYS = {
+  falchion: ['Look at that. It goes round the knot like water round a stone. I could look at it all day.', 'My grandfather had a drawing that belongs to this kind of steel. A sword, but a short, broad one, for people who work in narrow places and have no patience. Take it with you. It has been in the drawer for long enough.'],
+  barbute: ['Another one, and it\u2019s quite different! How does it know which way to go?', 'I found this for you. The pourers wore them at the big furnaces. Only your eyes and your mouth are free. You\u2019d be surprised how fond people are of their eyebrows.'],
+  glaive: ['Don\u2019t say anything, I\u2019m counting the layers. ... No, I\u2019ve lost count. That\u2019s how it should be.', 'We used to have eight of these at the gate. The guards sharpened them every single evening for three hundred years, because there was nothing else to do. Now the blades are as thin as leaves. Somebody ought to make a new one.'],
+  rapier: ['He holds it up against the lamp for a long time. \u201CI\u2019d have liked to show this to my father\u201D, he says.', 'This drawing is Orrin\u2019s own. His sister bet him a barrel of beer that nobody could make a blade longer than her arm and thinner than her thumb. She lost. She paid for the beer, and she wore the sword until she was ninety.'],
+  kite: ['I keep telling my hands about the last one that you brought. They want to try it as well. They can\u2019t, but it\u2019s nice that they want to.', 'Here, a shield. There was one over the door of the great hall. The steel went into the gate when a hinge broke, and since then there has been one of painted wood up there. Nobody ever noticed. It was dark.'],
+  flamberge: ['That makes six. My grandfather managed five in his whole life, and everybody told me that he was the best there ever was.', 'Then you should have this one, too. He called it the flame. It took him a whole winter, and nobody ever used it for anything. He said that it was enough to know that it could be done.'],
+}, MORE = [['I thought that I\u2019d seen all of them by now. I\u2019m glad that I was wrong.', 'I haven\u2019t got any more drawings. But I\u2019ve got this, and it only gathers dust here. You\u2019ll know what to do with it.'], ['Put it here, under the lamp. Yes. That\u2019s a good one. That\u2019s a very good one.', 'Take a bit of ashsteel for it. No, take it. What would I do with it? I\u2019d only polish it.']];
+// What he has to say about the piece, and what you get for it
+export function present(it) { const k = show(it), n = book().d.length; if (k) return { L: SAYS[k], then: () => toast(`You can now make: ${ARMS[k].name.toLowerCase()}. ${ARMS[k].blurb}`, 'good', 8000) };
+  if (n >= PALL) return { L: ['That\u2019s the last one, isn\u2019t it? All twelve. He only had names for the ones that he had seen, and he wrote the others down as question marks.', 'I\u2019m going to write them in now, with your name behind them. And maybe I\u2019ll leave a line free underneath. You never know.'], then: () => { point(); S.rep.renown += 10; changed('own'); toast('You have shown Brokk all twelve patterns. One more skill point for the smithy.', 'good', 8000); } };
+  return { L: MORE[n % 2], then: () => { stow({ as: 150 }); toast('Brokk gives you 150 grams of ashsteel.', 'good', 5000); } }; }
+export const topics = () => { const n = book().d.length; return { note: n >= PALL ? 'He has seen all twelve' : n ? `He has seen ${n} of ${PALL} patterns` : '', L: [...S.items, ...Object.values(S.worn || {}).map(w => w?.it).filter(Boolean)].filter(fitsBrokk), full: n >= PALL }; };

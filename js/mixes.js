@@ -3,7 +3,7 @@ import { S, METALS, MK, known, alloy, changed, room, upk, skimmed } from './stat
 import { el, btn, toast } from './ui.js'; import { sfx } from './audio.js'; import { gain } from './skills.js'; import * as Wear from './wear.js';
 const IDS = Object.keys(BLENDS), low = k => METALS[k].name.toLowerCase(), cap = t => t[0].toUpperCase() + t.slice(1);
 export const has = id => !!S.bl?.[id], count = () => IDS.filter(has).length, all = IDS.length;
-export const any = () => ['ro', 'ho', 'sy', 'be', 'pk'].some(known) || count() > 0; // nobody hears about them before the first of the new metals
+export const any = () => ['ro', 'ho', 'sy', 'be', 'pk', 'as', 'ls'].some(known) || count() > 0; // nobody hears about them before the first of the new metals
 export const parts = id => { const r = BLENDS[id].r; return Object.keys(r).sort((a, b) => r[b] - r[a]).map(k => `${Math.round(r[k] * 100)}% ${low(k)}`).join(', '); };
 // What a mixture does when you wear it, in one line
 export const does = id => { const p = Wear.partsOf({ design: 'bangle', comp: BLENDS[id].r, gems: [], q: .9, sc: {}, skip: [] }).find(p => p.bl); return p ? `In a bracelet: ${Wear.say(p.b, Wear.soft(p.b, p.v)).replace(/^./, c => c.toLowerCase())}.` : ''; };
@@ -17,7 +17,7 @@ export const poured = comp => { const a = alloy(comp); if (a.bl) discover(a.bl);
 
 // ---------- what doesn't go together ----------
 export const knows = c => c && !!S.blc?.[c.id], both = c => c.a ? `${METALS[c.a].name} and ${low(c.b)}` : 'Five metals or more';
-function learn(c) { if (knows(c)) return false; (S.blc ||= {})[c.id] = S.day; changed('own'); return true; }
+export function learn(c) { if (knows(c)) return false; (S.blc ||= {})[c.id] = S.day; changed('own'); return true; }
 export const badOf = comp => clash(alloy(comp).f);
 export const warn = comp => { const c = badOf(comp); return knows(c) ? `${both(c)} don’t go together. This bar would break.` : ''; };
 // A whole bar has broken: a third of it can be saved, and the rest is slag
@@ -32,7 +32,7 @@ export function slag(o, draw, toggle) {
 // How much fits into one bar: the mould holds so much new ore, and bars go on top of it
 export const joint = () => upk('mould').j;
 // Bars of the same metal that could be one bar. pick(list)
-export function join(bars, pick) { const M = new Map(); for (const b of S.ingots) { const a = alloy(b.comp); M.has(a.key) ? M.get(a.key).L.push(b) : M.set(a.key, { n: nameNow(b.comp).name, L: [b] }); } const L = [...M.values()].filter(q => q.L.length > 1); if (!L.length) return null; const mx = joint(); return el('div', 'tabs', ...L.slice(0, 8).map(q => { const P = []; let m = 0; for (const b of q.L.slice().sort((a, b) => a.mass - b.mass)) if (m + b.mass <= mx) { P.push(b); m += b.mass; } const on = P.length > 1 && P.every(b => bars.has(b)); return btn(`${q.n.split(',')[0]}: ${P.length} bars into one, ${Math.round(m)} g`, () => pick(on ? [] : P), { off: P.length < 2, cls: on ? 'on' : '' }); })); }
+export function join(bars, pick) { const M = new Map(); for (const b of S.ingots) { if (b.ps) continue; const a = alloy(b.comp); M.has(a.key) ? M.get(a.key).L.push(b) : M.set(a.key, { n: nameNow(b.comp).name, L: [b] }); } const L = [...M.values()].filter(q => q.L.length > 1); if (!L.length) return null; const mx = joint(); return el('div', 'tabs', ...L.slice(0, 8).map(q => { const P = []; let m = 0; for (const b of q.L.slice().sort((a, b) => a.mass - b.mass)) if (m + b.mass <= mx) { P.push(b); m += b.mass; } const on = P.length > 1 && P.every(b => bars.has(b)); return btn(`${q.n.split(',')[0]}: ${P.length} bars into one, ${Math.round(m)} g`, () => pick(on ? [] : P), { off: P.length < 2, cls: on ? 'on' : '' }); })); }
 
 // A test bar: ten grams of what is on the scales. g: the ore on it, bars: the bars on it, c: all of it together
 export const TEST = 10;
