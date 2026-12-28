@@ -8,7 +8,7 @@ import { CAST, short } from './people.js';
 import { chain, say, topic, bye } from './story.js';
 import * as Errands from './errands.js'; import { outNow, josseAt } from './hours.js';
 import { today, birthday } from './events.js';
-import { sprigs, herbs, takeHerb } from './herbs.js';
+import { sprigs, herbs, takeHerb, PLANT } from './herbs.js';
 
 let G = null; export const bind = g => { G = g; };
 export const nm = short;

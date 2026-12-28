@@ -9,7 +9,7 @@ import { flat } from './felled.js';
 import { MATS } from './world.js';
 import { light } from './tex.js';
 import { hud } from './ui.js';
-import * as Fit from './forestfit.js'; import { course, carve, water, HALF } from './brook.js'; import { Sky } from './skies.js'; import { loop } from './audio.js'; import { Fauna } from './fauna.js'; import { Tend } from './tending.js';
+import * as Fit from './forestfit.js'; import * as Bow from './xbow.js'; import { course, carve, water, HALF } from './brook.js'; import { Sky } from './skies.js'; import { loop } from './audio.js'; import { Fauna } from './fauna.js'; import { Tend } from './tending.js';
 import * as Wild from './wildlife.js';
 import { Mine } from './mine.js'; import { SPEC } from './wilds.js';
 
