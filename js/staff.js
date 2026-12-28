@@ -35,7 +35,16 @@ export const room4 = () => 2 + Math.max(0, (S.rank || 0) - 2) * 2 + sk('cmore') 
 export const WAGE = [0, 120, 200, 330, 550, 900, 1500, 2600, 4500, 8000, 14000], MAXL = 10;
 const abs = () => S.day * 24 + S.hour; export const near = k => { (crew().near ||= {})[k] = abs(); };
 const main = p => POST[p.k].g === 'sell' ? (p.trade * 2 + p.pace) / 3 : (p.hand * 2 + p.pace) / 3;
-export const wage = p => { const w = WAGE[p.lv] * clamp(1 + (main(p) - p.lv) * .04, .85, 1.15) * (1 - .05 * sk('cpay')) * (p.pk.includes('loyal') ? .85 : 1); return w < 1000 ? Math.round(w / 5) * 5 : Math.round(w / 50) * 50; };
+// ---------- Pip Wick ----------
+// He is not on the board: you ask him yourself. He minds the stall or the shop for a few crowns and does no more than that.
+// kid: he doesn't take up one of your places, he learns nothing, and he sells only what you have put out. How well he sells depends on how well you know him
+export const PIPW = 15, KIDAT = ['stall', 'shop'], pip = () => S?.crew?.L.find(p => p.kid) || null, staffN = () => crew().L.filter(p => !p.kid).length, any = () => isOn() || !!(S?.own.stall || S?.own.shop);
+export const pipSells = () => { const l = lvOf('wick'); return { often: l > 2 ? .95 : .8, price: .76 + (l > 2 ? .08 : l ? .04 : 0) + .02 * sk('pip') }; };
+export const pipFree = () => KIDAT.filter(k => POST[k].own() && !at(k));
+export function takePip(post) { const C = crew(); if (pip() || !KIDAT.includes(post) || !POST[post].own()) return null; const p = { id: 'wick', k: 'stall', kid: 1, lv: 1, x: 0, hand: 1, pace: 1, trade: 1, pk: [], mood: 70, post: null, task: {}, p: 0, day: S.day, n: 0, v: 0, own: 0 }; C.L.push(p); send(p, post); return p; }
+// Saves from before he had to be asked: he used to mind the stall and the shop for nothing, and now he stays on at one of them
+export function old() { const C = crew(); if (C.wk) return null; C.wk = 1; const L = pipFree(); if (!L.length) return null; const p = takePip(L.includes('shop') ? 'shop' : 'stall'); return p && { p, left: pipFree() }; }
+export const wage = p => { if (p.kid) return PIPW; const w = WAGE[p.lv] * clamp(1 + (main(p) - p.lv) * .04, .85, 1.15) * (1 - .05 * sk('cpay')) * (p.pk.includes('loyal') ? .85 : 1); return w < 1000 ? Math.round(w / 5) * 5 : Math.round(w / 50) * 50; };
 export const wages = () => S?.crew?.L.reduce((a, p) => a + wage(p), 0) || 0;
 export const needX = l => Math.round(12 * 1.4 ** l), feel = p => p.mood < 30 ? 0 : p.mood > 80 ? 2 : 1, FEEL = ['Unhappy', 'All right', 'Happy'];
 export const tierOf = d => { const D = DESIGNS[d]; if (isArms(d) || isClock(d) || isWood(d)) return Math.min(4, D.rank || 0); const b = D.base; return b < 60 ? 0 : b < 130 ? 1 : b < 260 ? 2 : b < 600 ? 3 : 4; }, tierMax = p => p.gm ? GM.of.tier(p) : Math.min(4, Math.floor((p.lv - 1) / 2) + (p.pk.includes('bold') ? 1 : 0)), lvFor = t => t * 2 + 1;
@@ -45,7 +54,7 @@ export const speed = p => p.gm ? GM.of.speed(p) : (Sw.lasts('hearth') ? 1.12 : 1
 const long = d => { const b = DESIGNS[d].base; return isWood(d) ? 1.15 * (b / 10) ** .5 : isArms(d) ? 4.4 * (b / 380) ** .7 : isClock(d) ? 3 * (b / 90) ** .55 : 2.7 * (b / 26) ** .5; }; // hours for a beginner
 export const hours = (p, d) => long(d) / speed(p);
 // What somebody at the counter does to your sales: how often they sell, and for how much of the price (Pip gets about 80 to 94)
-export function seller(w) { const p = at(w); if (!p || !here(p)) return null; if (p.gm) return GM.of.seller(p); return { p, often: (1 + .07 * p.trade + .02 * p.pace) * (p.pk.includes('regular') ? 1.15 : 1) * (p.pk.includes('known') ? 1.25 : 1) * (sk('csell') ? 1.2 : 1) * (sk('both38') ? 1.1 : 1) * (feel(p) ? 1 : .8), price: clamp(.8 + .017 * p.trade + (p.pk.includes('haggle') ? .04 : 0) + (p.pk.includes('dear') ? .07 : 0) + .01 * sk('cshop'), .8, 1.08), kind: p.pk.includes('kind') ? 1.5 : 1 }; }
+export function seller(w) { const p = at(w); if (!p || !here(p)) return null; if (p.gm) return GM.of.seller(p); if (p.kid) return { p, ...pipSells(), kind: 1 }; return { p, often: (1 + .07 * p.trade + .02 * p.pace) * (p.pk.includes('regular') ? 1.15 : 1) * (p.pk.includes('known') ? 1.25 : 1) * (sk('csell') ? 1.2 : 1) * (sk('both38') ? 1.1 : 1) * (feel(p) ? 1 : .8), price: clamp(.8 + .017 * p.trade + (p.pk.includes('haggle') ? .04 : 0) + (p.pk.includes('dear') ? .07 : 0) + .01 * sk('cshop'), .8, 1.08), kind: p.pk.includes('kind') ? 1.5 : 1 }; }
 
 // ---------- perks: one of two at the third, the sixth and the ninth level ----------
 export const PERK = {
@@ -56,7 +65,7 @@ export const PERK = {
   kind: ['A kind word', 'What they sell earns you half as much renown again.'], loyal: ['Here to stay', 'They work for 15% less, and never leave because of a bad week.'], known: ['Everybody knows them', 'They sell a quarter more often.'], dear: ['An eye for rich people', 'They get 7% better prices.'],
   pick: ['An eye for a tree', 'The wood they bring is ten points better.'], load: ['One more on the sledge', 'They bring back a third more.'],
 };
-export const kindOf = p => POST[p.k].g, dueP = p => { const n = [3, 6, 9].filter(l => p.lv >= l).length; return p.pk.length < n ? PERK[kindOf(p)][p.pk.length] : null; };
+export const kindOf = p => POST[p.k].g, dueP = p => { if (p.kid) return null; const n = [3, 6, 9].filter(l => p.lv >= l).length; return p.pk.length < n ? PERK[kindOf(p)][p.pk.length] : null; };
 export function choose(p, k) { if (!dueP(p)?.includes(k)) return false; p.pk.push(k); changed('crew'); return true; }
 
 // ---------- who is looking for work ----------
@@ -108,12 +117,14 @@ function person(id, lv) {
 export const top = () => Math.min(6, 1 + Math.max(0, (S.rank || 0) - 1) + (S.rep.renown > 90) + (S.rep.renown > 200) + sk('cfind'));
 export function refresh(force) {
   const C = crew(); if (!force && S.day < C.next && C.pool.length) return; C.next = S.day + 3; const busy = new Set(C.L.map(p => p.id)), gone = C.gone || {}, own = open(), t = top(), L = Object.keys(WHO).filter(k => !busy.has(k) && !(gone[k] > S.day) && WHO[k].a <= t && own.includes(WHO[k].k)), out = [], n = 3 + Math.min(1, sk('cfind'));
-  while (L.length && out.length < n) { const need = L.filter(k => !at(WHO[k].k) && !out.some(p => p.k === WHO[k].k)), k = pick(need.length ? need : L); L.splice(L.indexOf(k), 1); out.push(person(k, clamp(WHO[k].a + R(Math.max(1, Math.min(WHO[k].z, t) - WHO[k].a + 1)), 1, 6))); } C.pool = out; changed('crew');
+  while (L.length && out.length < n) { const need = L.filter(k => (!at(WHO[k].k) || at(WHO[k].k).kid) && !out.some(p => p.k === WHO[k].k)), k = pick(need.length ? need : L); L.splice(L.indexOf(k), 1); out.push(person(k, clamp(WHO[k].a + R(Math.max(1, Math.min(WHO[k].z, t) - WHO[k].a + 1)), 1, 6))); } C.pool = out; changed('crew');
 }
 export const fee = p => sk('both39') ? 0 : wage(p) * 3; // a card on the board costs three days' wages
-export function hire(p, post) { const C = crew(), c = fee(p); if (C.L.length >= room4() || S.money < c) return false; S.money -= c; C.pool = C.pool.filter(q => q !== p); p.day = S.day; C.L.push(p); send(p, post && !at(post) ? post : at(p.k) ? null : p.k); changed('money'); changed('crew'); return true; }
+export function hire(p, post) { const C = crew(), c = fee(p), k0 = at(p.k); if (staffN() >= room4() || S.money < c) return false; S.money -= c; C.pool = C.pool.filter(q => q !== p); p.day = S.day; C.L.push(p); send(p, post && !at(post) ? post : k0 && !k0.kid ? null : p.k); changed('money'); changed('crew'); return true; }
 export function fire(p) { const C = crew(); if (p.leads) GM.of?.free(p); C.L = C.L.filter(q => q !== p); (C.gone ||= {})[p.id] = S.day + 12; changed('crew'); }
-export function send(p, post) { if (post && p.leads) GM.of?.free(p); if (post && at(post) && at(post) !== p) { const q = at(post); q.post = null; } p.post = post || null; p.p = 0; p.why = ''; if (post) p.task = { ...first(post), ...(p.old?.[post] || {}) }; changed('crew'); }
+// Somebody has to make room. Pip goes to the other counter by himself if nobody is there
+export function aside(q, from) { q.post = null; if (q.kid) q.post = pipFree().find(k => k !== from) || null; }
+export function send(p, post) { if (p.kid && post && !KIDAT.includes(post)) return; if (post && p.leads) GM.of?.free(p); if (post && at(post) && at(post) !== p) { const q = at(post); p.post = null; aside(q, post); } p.post = post || null; p.p = 0; p.why = ''; if (post) p.task = p.kid ? {} : { ...first(post), ...(p.old?.[post] || {}) }; changed('crew'); }
 export function set(p, t) { Object.assign(p.task, t); (p.old ||= {})[p.post] = { ...p.task }; p.p = Math.min(p.p, 1); p.why = ''; changed('crew'); }
 
 // ---------- what they have been asked to do ----------
@@ -172,7 +183,7 @@ const BZ = {}; export const busy = p => { if (!p.post || !here(p)) return false;
 
 // ---------- an hour of work ----------
 export const hooks = { up: () => { }, did: () => { } };
-function learn(p, n) { if (p.lv >= MAXL) return; p.x += n * (1 + .12 * sk('clearn')); while (p.lv < MAXL && p.x >= needX(p.lv)) { p.x -= needX(p.lv); p.lv++; const g = kindOf(p); const L = g === 'sell' ? ['trade', 'pace', 'trade'] : ['hand', 'pace', 'hand']; for (const a of [L[p.lv % 3], p.lv % 2 ? 'pace' : L[0]]) p[a] = Math.min(10, p[a] + (a === 'pace' && p.lv % 2 ? 1 : a === 'pace' ? 0 : 1)); hooks.up(p); } if (p.lv >= MAXL) p.x = 0; }
+function learn(p, n) { if (p.kid || p.lv >= MAXL) return; p.x += n * (1 + .12 * sk('clearn')); while (p.lv < MAXL && p.x >= needX(p.lv)) { p.x -= needX(p.lv); p.lv++; const g = kindOf(p); const L = g === 'sell' ? ['trade', 'pace', 'trade'] : ['hand', 'pace', 'hand']; for (const a of [L[p.lv % 3], p.lv % 2 ? 'pace' : L[0]]) p[a] = Math.min(10, p[a] + (a === 'pace' && p.lv % 2 ? 1 : a === 'pace' ? 0 : 1)); hooks.up(p); } if (p.lv >= MAXL) p.x = 0; }
 // Somebody at a counter puts out what is finished: only what other people of yours have made, unless you have said that they may take everything
 function fill(p) { const w = p.post, A = S[w], n = fitOf(w).slots; if (!p.task.fill || A.length >= n) return; const it = S.items.filter(i => sellsIn(i, w) && !i.heir && !i.gems?.some(g => g.heart) && (p.task.fill > 1 || i.by && i.by !== 'an unknown maker')).sort((a, b) => itemValue(b) - itemValue(a))[0]; if (!it) return; S.items.splice(S.items.indexOf(it), 1); A.push(it); changed('stock'); }
 // Does whatever can be done in f hours. True if there was something to do
@@ -191,16 +202,16 @@ export const sold = (w, v) => { const p = at(w); if (p) { p.n++; p.v += v; } };
 
 // ---------- every morning ----------
 export function morning(L) {
-  if (!isOn()) { if (may()) { crew().on = S.day; refresh(true); L.push('There is a letter from Tamsin Reeve. \u201cYou have more work than hands now, I hear. People who are looking for a job hang a card on the board in the Commons Hall. Come and have a look.\u201d'); } return; }
-  const C = crew(), made = [], idle = []; refresh(); let sum = 0; for (const p of [...C.L]) {
+  const C = crew(); if (!isOn()) { if (may()) { crew().on = S.day; refresh(true); L.push('There is a letter from Tamsin Reeve. \u201cYou have more work than hands now, I hear. People who are looking for a job hang a card on the board in the Commons Hall. Come and have a look.\u201d'); } if (!C.L.length) return; }
+  const made = [], idle = []; if (isOn()) refresh(); let sum = 0; for (const p of [...C.L]) {
     const n = WHO[p.id].n, w = wage(p); if (p.away && p.away <= S.day) { const a = p.course; p.away = 0; p.course = null; if (a) { p[a] = Math.min(10, p[a] + 1); learn(p, needX(p.lv) * .5); L.push(`${n} is back from the Guild course.`); } }
-    if (S.money >= w) { S.money -= w; sum += w; p.owed = 0; p.mood = clamp(p.mood + (55 + 4 * sk('cmood') + (GM.of?.nice() || 0) - p.mood) * .06 + .5, 0, 100); } else { p.owed = (p.owed || 0) + 1; p.mood = Math.max(0, p.mood - 22); if (p.owed >= 3 && !p.pk.includes('loyal') || p.owed >= 6) { fire(p); L.push(`${n} has not been paid for ${p.owed} days, and has found another job.`); continue; } L.push(`You couldn\u2019t pay ${n} today.`); }
+    if (S.money >= w) { S.money -= w; sum += w; p.owed = 0; p.mood = clamp(p.mood + (55 + 4 * sk('cmood') + (GM.of?.nice() || 0) - p.mood) * .06 + .5, 0, 100); } else { p.owed = (p.owed || 0) + 1; p.mood = Math.max(0, p.mood - 22); if (p.owed >= 3 && !p.pk.includes('loyal') || p.owed >= 6) { fire(p); L.push(`${n} has not been paid for ${p.owed} days, and ${p.kid ? 'has gone back to running errands' : 'has found another job'}.`); continue; } L.push(`You couldn\u2019t pay ${n} today.`); }
     if (sk('ccap') && p.mood < 45 && !p.owed) p.mood = 45; if (p.mood < 12 && !p.pk.includes('loyal') && Math.random() < .3) { fire(p); L.push(`${n} has left. They said they had not been happy for a while.`); continue; }
     if (p.did?.length) { made.push([n, tally(p.did), p.did.length]); p.did = []; } else if (p.why && here(p)) idle.push([n, low(p.why)]);
     if (dueP(p)) L.push(`${n} has learned something new. Talk to them about it.`);
   } if (made.length > 2) L.push(`Your staff finished ${made.reduce((a, q) => a + q[2], 0)} pieces of work yesterday. ${made.map(q => `${q[0].split(' ')[0]}: ${q[1]}`).join('. ')}.`); else for (const q of made) L.push(`${q[0]} made ${q[1]} yesterday.`);
   if (idle.length > 2) L.push(`Some of your staff had nothing to do. ${idle.map(q => `${q[0].split(' ')[0]}: ${q[1]}`).join('. ')}.`); else for (const q of idle) L.push(`${q[0]} had nothing to do: ${q[1]}.`);
-  if (sum) { C.paid += sum; L.push(`Wages for your staff: ${sum.toLocaleString('en-US')} crowns.`); changed('money'); }
+  if (sum) { C.paid += sum; L.push(C.L.length < 2 && pip() ? `Pip Wick got his ${PIPW} crowns.` : `Wages for your staff: ${sum.toLocaleString('en-US')} crowns.`); changed('money'); }
 }
 
 // ---------- being good to them, and teaching them ----------
@@ -208,10 +219,11 @@ export const COURSE = p => wage(p) * 6, cheer = (p, n) => { p.mood = clamp(p.moo
 export const canBonus = p => S.day >= (p.bon || 0), bonus = p => wage(p) * 2, supper = () => 60 + 40 * crew().L.length, canSup = () => S.day >= (crew().sup || 0) + 4 && crew().L.length > 1;
 export function giveBonus(p) { if (!canBonus(p) || S.money < bonus(p)) return false; S.money -= bonus(p); p.bon = S.day + 3; cheer(p, 14); changed('money'); changed('crew'); return true; }
 export function treat() { if (!canSup() || S.money < supper()) return false; S.money -= supper(); crew().sup = S.day; for (const p of crew().L) cheer(p, 9); changed('money'); changed('crew'); return true; }
-export const canTeach = p => p.taught !== S.day && p.lv < MAXL && here(p); // an hour of your own time
+export const canTeach = p => !p.kid && p.taught !== S.day && p.lv < MAXL && here(p); // an hour of your own time
 export function teach(p) { if (!canTeach(p)) return false; p.taught = S.day; learn(p, 3 + needX(p.lv) * .06 + sk('cteach')); cheer(p, 3); changed('crew'); return true; }
 export const canCourse = (p, a) => here(p) && p[a] < 10 && p[a] < p.lv + 3 && S.money >= COURSE(p);
 export function course(p, a) { if (!canCourse(p, a)) return false; S.money -= COURSE(p); p.away = S.day + 2; p.course = a; p.p = 0; changed('money'); changed('crew'); return true; }
+Object.defineProperty(WHO, 'wick', { enumerable: false, configurable: true, value: { n: 'Pip Wick', k: 'stall', kid: 1, a: 99, z: 99, l: {}, b: 'He runs errands and holds horses on Market Square. He sells what you have put out, and that is all he does.', h: '', t: [] } }); // enumerable: false keeps him off the board
 export const lookSpec = id => { const W = WHO[id]; return { h: W.f ? .98 : 1.03, eye: 0x4a5a5a, smile: .16, pitch: W.f ? 1.08 : .86, act: 'idle', neckC: { silas: 0x4a4a58, maren: 0xb89a58, lise: 0x6a5a7a, jory: 0x2c5a4a, nell: 0x4a4f5e, petra: 0x4a6a5a }[id] ?? 0x8a3a2a, ...W.l, ...(W.f ? { f: 1 } : {}), n: W.n, role: POST[W.k].j }; };
 export const rail = RAIL; // busy(post): true while you are standing at that place yourself, so that nobody works through you (game.js)
-void lvOf; void forArms;
+void forArms;

@@ -94,7 +94,7 @@ export function watched(kind) { if (kind === 'clocks' && sk('both40')) for (cons
 // ---------- where they work ----------
 export const posts = p => KIND[p.k].posts.filter(k => POST[k].own());
 // Whoever stands there already: a person has to make room first (golemui.js asks), another golem goes home
-export function send(p, post) { if (post && !KIND[p.k].posts.includes(post)) return; if (post) { const q = C.at(post); if (q && q !== p) q.post = null; } p.post = post || null; p.p = 0; p.why = ''; if (post) p.task = C.first(post); if (!post) unlead(p); changed('crew'); changed('golem'); }
+export function send(p, post) { if (post && !KIND[p.k].posts.includes(post)) return; if (post) { const q = C.at(post); if (q && q !== p) { p.post = null; C.aside(q, post); } } p.post = post || null; p.p = 0; p.why = ''; if (post) p.task = C.first(post); if (!post) unlead(p); changed('crew'); changed('golem'); }
 export const maxLead = () => 2 + sk('ofore'), leads = q => (q.leads || []).map(byId).filter(Boolean);
 export function lead(q, p) { if (leads(q).length >= maxLead()) return false; const o = leader(p); if (o) o.leads = o.leads.filter(i => i !== p.id); q.post = null; q.p = 0; (q.leads ||= []).push(p.id); p.lead = q.id; changed('crew'); changed('golem'); return true; }
 export function unlead(p) { const q = leader(p); if (q) { q.leads = q.leads.filter(i => i !== p.id); if (!q.leads.length) delete q.leads; } delete p.lead; }

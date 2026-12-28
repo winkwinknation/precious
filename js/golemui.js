@@ -147,7 +147,7 @@ function work(p, draw) {
 function go(p, k) { GO.send(p, k); sfx('set'); GHALL.sync(G.cur?.def?.id === 'golems' ? G.cur : null); if (k && at('first', 1)) { close(true); setTimeout(() => at('first', 1) && advance('first', null, `${p.nm}’s first day`), 500); } else if (k) toast(`${p.nm} sets off.`, 'good'); G.save(); }
 // Somebody works there already
 function swap(p, k, q) {
-  const n = C.WHO[q.id].n, s = n.split(' ')[0], f = C.WHO[q.id].f, They = f ? 'She' : 'He', gift = Math.max(5000, Math.round(C.wage(q) * 30 / 100) * 100), nl = GO.leads(q).length;
+  const n = C.WHO[q.id].n, s = n.split(' ')[0], f = C.WHO[q.id].f, They = f ? 'She' : 'He', gift = Math.max(5000, Math.round(C.wage(q) * 30 / 100) * 100), nl = GO.leads(q).length; if (q.kid) { C.aside(q, k); const to = q.post; go(p, k); changed('crew'); toast(to ? `Pip minds ${low(C.POST[to].n)} now.` : 'Pip has nothing to mind now. Tell him where to go, or let him go.', '', 6000); return; }
   sheet(`${n} works there`, C.POST[k].n, () => [el('p', 'note', `If ${p.nm} works here from now on, what will ${s} do?`), rows(
     row(`${s} stays and leads ${p.nm}`, `${They} shows it how things are done and keeps an eye on it. ${p.nm} works a fifth faster and learns more quickly. ${s} still gets ${f ? 'her' : 'his'} wages.`, null, btn('Ask', () => { if (!GO.lead(q, p)) return; close(true); go(p, k); toast(`${s} is happy to do that.`, 'good', 5000); }, { pri: 1, off: nl >= GO.maxLead(), note: nl >= GO.maxLead() ? `${They} leads ${nl} already` : '' })),
     row(`${s} looks for another place in your workshops`, `${They} stays with you, but has nothing to do until you find something.`, null, btn('Make room', () => { q.post = null; q.p = 0; close(true); go(p, k); changed('crew'); })),
