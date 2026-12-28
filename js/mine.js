@@ -9,7 +9,7 @@ import { M, add, cyl, box } from './craft_smelt.js';
 import { hud, toast } from './ui.js';
 import { sfx, loop, stopLoops, setArea, setFight, ready } from './audio.js';
 import { Vox } from './vox.js';
-import { Finds } from './finds.js';
+import { Finds } from './finds.js'; import * as Stray from './stray.js';
 import { Builder } from './world.js';
 import { FLOORS } from './lore.js';
 import * as Pit from './pit.js';
@@ -130,7 +130,7 @@ export class Mine {
   // Everything that stands still. The old halls are built in another way (hallmap.js).
   raise() {
     const o = this.o, h = this.keepable && o.held, K0 = this.K, L0 = o.loot, rec = {}; if (h) o.loot = JSON.parse(JSON.stringify(h.o.loot || {})); this.K = h ? n => h.k[n] ?? K0(n) : n => rec[n] = K0(n); this.kr = h ? h.k : rec; this.o0 = h ? h.o : JSON.parse(JSON.stringify({ loot: o.loot || {}, seek: o.seek || [], more: o.more || 1, coal: !!o.coal, zinc: !!o.zinc, heart: !!o.heart, rum: o.rum || 0 }));
-    this.D = new Vox(NX, NY, NZ, R); this.plan(); this.dig(); this.finds = new Finds(this); Camp.tidy(this, this.finds); this.placeOre(); this.mat = rockMaterial(this.L); this.chunks = new Map(); this.cull = []; this.props(); this.finds.build(); Pit.loose(this, this.site, RNG(this.o.seed * 13 + 9)); this.site.done(); Rock.dressPocket(this); this.lights(); Camp.lit(this); this.sights(); this.K = K0; o.loot = L0; Rock.more(this); Still.back(this); Jobs.enter(this); Wild.live(this, o.seed);
+    this.D = new Vox(NX, NY, NZ, R); this.plan(); this.dig(); this.finds = new Finds(this); Camp.tidy(this, this.finds); this.placeOre(); this.mat = rockMaterial(this.L); this.chunks = new Map(); this.cull = []; this.props(); this.finds.build(); Pit.loose(this, this.site, RNG(this.o.seed * 13 + 9)); this.site.done(); Rock.dressPocket(this); this.lights(); Camp.lit(this); this.sights(); this.K = K0; o.loot = L0; Rock.more(this); Still.back(this); Stray.enter(this); Jobs.enter(this); Wild.live(this, o.seed);
     this.todo = []; for (let c = 0; c < NZ / CH; c++) for (let b = 0; b < NY / CH; b++) for (let a = 0; a < NX / CH; a++) if (this.D.B[this.D.id(a, b, c)]) this.todo.push([a, b, c]); this.near(this.start, 24); Pit.looseNear(this, this.start, 16);
   }
   // A rough stone of its proper size, for the back of a crab. k: a little larger than life, so that you can see it.

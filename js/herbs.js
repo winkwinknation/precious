@@ -45,7 +45,32 @@ export const MOONL = { h: 96, y: 3, p: 240, s: 0 }; Object.assign(PLANT, { /* th
   welllily: { n: 'Well lily', e: 'tide', t: 4, odd: 1, d: 'It belongs to no element. It drinks mana out of the air, and if you put a flower into the well, it gives everything back.' },
   fingerroot: { n: 'Finger root', e: 'root', t: 4, odd: 1, d: 'A root that looks like a hand. The fingers close a little further every night. It takes hold of things, and it doesn’t let go again.' },
 }); for (const k in PLANT) if (PLANT[k].t > 3) PLANT[k] = { id: k, ...MOONL, ...PLANT[k] };
-export const plantsOf = (e, t) => Object.values(PLANT).filter(p => (!e || p.e === e) && (!t || p.t >= t)), TN = ['', 'Common', 'Uncommon', 'Rare', 'Moonlit'];
+// Beyond rare: 5 is Fabled, 6 is Mythical. Nobody sells their seeds. x: opposite elements for the Fabled ones. from: where the others are found. Every one of them always leaves a seed behind, so you can't lose it.
+// need: what it wants before it grows. day, night: only then. wet: not at all when it's dry. alone: nothing next to it. company: something next to it in flower. { f, n }: it waits at a quarter until you've given it that
+const T5 = { 5: { h: 120, y: 3, p: 260, s: 0 }, 6: { h: 170, y: 2, p: 900, s: 0 } }, NEW = {
+  mistlily: { n: 'Mist lily', e: 'tide', t: 5, x: ['ember', 'tide'], tea: 'clear', need: 'wet', d: 'Warm mist comes out of the flowers all day and runs down over the leaves. Your glasses would fog up.' },
+  eclipse: { n: 'Eclipse', e: 'moon', t: 5, x: ['dawn', 'moon'], h: 62, tea: 'luck', need: 'night', d: 'A flower as black as a hole, with a thin ring of light round it. You can look straight at it, but it\u2019s hard to look away again.' },
+  lightning: { n: 'Lightning tree', e: 'storm', t: 5, x: ['root', 'storm'], tea: 'swift', need: 'alone', d: 'A small bare tree that looks as if lightning had struck it. The lightning is still in there, and it runs up and down inside the cracks.' },
+  coalblossom: { n: 'Coal blossom', e: 'ember', t: 5, from: 'mine', tea: 'heat', need: { f: 'coal', n: 4 }, d: 'It grows on lumps of coal and burns with small blue petals. In the ash of the Ash Fields the seeds can wait for a thousand years.' },
+  firstfern: { n: 'First fern', e: 'root', t: 5, from: 'mine', tea: 'carat', need: 'company', d: 'There were ferns like this one before there were any birds. The seed had been lying in a drop of amber all that time.' },
+  beacon: { n: 'Beacon flower', e: 'dawn', t: 5, from: 'ship', h: 86, tea: 'charm', need: 'day', d: 'The flower is a lamp on a tall stalk. On the coast that it comes from, small boats find their way home by it.' },
+  phoenix: { n: 'Phoenix plume', e: 'ember', t: 6, x: ['ember', 'dawn'], tea: 'mighty', need: { f: 'fireweed', n: 1 }, d: 'The petals are long feathers of fire. When you pick them, the whole plant falls to ash, and the next one comes up out of it.' },
+  drownstar: { n: 'Drowned star', e: 'moon', t: 6, x: ['tide', 'moon'], h: 90, tea: 'price', need: 'night', d: 'A ball of water hangs in the air above the leaves, without a glass round it. There\u2019s a small star inside, and it\u2019s swimming.' },
+  goldbough: { n: 'Golden bough', e: 'root', t: 6, from: 'mine', tea: 'bag', need: { f: 'au', n: 40 }, d: 'The bark is brown and ordinary. The leaves are gold, as thin as paper, and they ring when the wind goes through them.' },
+  cloud: { n: 'Tethered cloud', e: 'storm', t: 6, from: 'ship', tea: 'trip', need: 'alone', d: 'A stalk, and on top of it a cloud as big as a pillow. It rains on its own roots every evening, and sometimes it thunders very quietly.' },
+}; for (const k in NEW) PLANT[k] = { id: k, ...T5[NEW[k].t], ...NEW[k] }; export const fabled = k => (PLANT[k]?.t || 0) > 4, FAB = Object.keys(NEW);
+export const plantsOf = (e, t) => Object.values(PLANT).filter(p => p.t < 5 && (!e || p.e === e) && (!t || p.t >= t)), TN = ['', 'Common', 'Uncommon', 'Rare', 'Moonlit', 'Fabled', 'Mythical'];
+// What it is waiting for, in a few words, or nothing. h: the hour. Fed: p.f
+export const waits = (p, i, h = S.hour) => { const N = PLANT[p?.k]?.need; if (!N || p.g >= 1) return ''; if (N.f) return p.f || p.g < .249 ? '' : N.f; if (N === 'day') return h >= 6 && h < 20 ? '' : N; if (N === 'night') return h >= 20 || h < 6 ? '' : N; if (N === 'wet') return p.w > 0 || gd().pipe ? '' : N; const B = beside(i); return N === 'alone' ? B.some(q => q.k) ? N : '' : N === 'company' ? B.some(q => q.k && q.k !== p.k && q.g >= 1) ? '' : N : ''; };
+// A sprig of one of them in an enchantment. k: how much stronger it gets, when the plant belongs to the same element or to a neighbour of it. Otherwise it's half of that. load: how much heavier. calm: opposites leave each other alone. all: what the others on the piece get from it. risk: how much of the danger is left
+export const WITH = {
+  mistlily: { k: 1.36, calm: 1, d: 'Elements that fight leave each other alone completely.' }, eclipse: { k: 1.36, all: .12, d: 'Everything else on the piece gets a little stronger, too.' }, lightning: { k: 1.5, load: 1.25, d: 'It’s stronger than the others of its kind, but it weighs a quarter more on the piece.' },
+  coalblossom: { k: 1.36, risk: .2, d: 'A piece with too much on it is only a fifth as likely to break.' }, firstfern: { k: 1.36, load: .65, d: 'It weighs on the piece a third less.' }, beacon: { k: 1.36, fit: 1.8, d: 'Metal and stones that suit the enchantment help it nearly twice as much.' },
+  phoenix: { k: 1.7, risk: 0, d: 'A piece with too much on it can’t break at all.' }, drownstar: { k: 1.7, all: .2, calm: 1, d: 'Everything else on the piece gets stronger, too, and elements that fight leave each other alone.' }, goldbough: { k: 1.7, load: .5, d: 'It weighs only half as much on the piece.' }, cloud: { k: 1.95, load: 1.2, d: 'Nothing else makes it as strong as this, but it weighs a fifth more on the piece.' },
+}, withSay = k => `${PLANT[k].t > 5 ? 'The enchantment gets much stronger' : 'The enchantment gets a good third stronger'}${k === 'cloud' ? ', nearly twice as strong' : ''}. For elements on the other side of the ring, it only does half as much. ${WITH[k].d} It takes one sprig.`;
+export const withK = (r, L) => { const W = WITH[r]; return !W ? 1 : Math.min(...L.map(e => dist(e, PLANT[r].e))) < 2 ? W.k : 1 + (W.k - 1) / 2; };
+export const FOOD = { coal: 'four lumps of coal', fireweed: 'one sprig of fireweed from the Burnt Hill', au: '40 grams of pure gold' };
+export const NEEDS = { day: 'It only grows while the sun is up.', night: 'It only grows at night.', wet: 'It stops growing as soon as it\u2019s dry, and it drinks twice as much as the others.', alone: 'It doesn\u2019t grow while there is anything next to it.', company: 'It only grows next to another kind of plant that is in flower.' }, needSay = k => { const N = PLANT[k]?.need; return !N ? '' : N.f ? `It stops at a quarter of its size, until you\u2019ve given it ${FOOD[N.f]}.` : NEEDS[N]; };
 
 // ---------- things that help an enchantment along, one at a time. They come from all over the place ----------
 export const REAG = {
@@ -72,7 +97,7 @@ export function takeHerb(h, n) { const H = herbs(), o = H[h]; if (!o) return 0; 
 export const addSeed = (h, n = 1) => { seeds()[h] = (seeds()[h] || 0) + n; bookG().k[h] = 1; changed('garden'); }, addReag = (r, n = 1) => { reags()[r] = (reags()[r] || 0) + n; if (reags()[r] <= 0) delete reags()[r]; changed('garden'); };
 export const qWord = q => q >= .9 ? 'perfect' : q >= .72 ? 'fresh' : q >= .5 ? 'fair' : 'poor', herbPrice = (h, n = 1) => Math.max(1, Math.round(PLANT[h].p * (.5 + .7 * (herbs()[h]?.q ?? .7)) * n * (1 + .08 * sk('bunch'))));
 // Of one element, strong enough, the weakest first and the poorest last: what a recipe takes when you do not choose yourself
-export const herbsFor = (e, t) => Object.keys(herbs()).filter(h => PLANT[h]?.e === e && (t > 3 ? PLANT[h].t > 3 && !PLANT[h].odd : PLANT[h].t >= t && PLANT[h].t < 4)).sort((a, b) => PLANT[a].t - PLANT[b].t || herbs()[b].q - herbs()[a].q);
+export const herbsFor = (e, t) => Object.keys(herbs()).filter(h => PLANT[h]?.e === e && (t > 3 ? PLANT[h].t === 4 && !PLANT[h].odd : PLANT[h].t >= t && PLANT[h].t < 4)).sort((a, b) => PLANT[a].t - PLANT[b].t || herbs()[b].q - herbs()[a].q);
 
 // ---------- the garden itself ----------
 export const KEY = 260, BEDS = 4, PER = 4; // four beds of four plots
@@ -90,31 +115,38 @@ export const bookG = () => S.gb ||= { k: {}, x: {}, g: {} }; // k: seeds that yo
 export const plots = () => gd().beds * PER, plot = i => gd().p[i] ||= {}, canSize = () => [0, 5, 10, 99][gd().can], gardenUp = (k, cost) => { if (!pay(cost)) return false; gd()[k]++; changed('garden'); return true; };
 export const speed = (p, i) => (lawOn('plots') ? 1.25 : 1) * (S.rel?.satchel ? 1.125 : 1) * (p.w > 0 || gd().pipe ? 1 : .42) * (p.d ? .72 : 1) * (1 + .25 * gd().frame) * (1 + .06 * (gd().soil - 1)) * (sk('both21') && S.eng?.coal > 0 ? 1.1 : 1) * (sk('both34') && S.fo?.last >= S.day - 1 ? 1.15 : 1) * (1 + .06 * sk('thumb')) * (PLANT[p.k]?.t > 1 ? 1 + .12 * sk('exotic') : 1) * (sk('company') && beside(i).some(q => q.k && q.k !== p.k) ? 1.15 : 1);
 const beside = i => [i % PER ? i - 1 : -1, i % PER < PER - 1 ? i + 1 : -1].filter(j => j >= 0 && j < plots()).map(j => plot(j));
-export const crossOf = (a, b) => { const A = PLANT[a], B = PLANT[b]; if (!A || !B || A.t !== B.t || A.t > 2) return null; return Object.values(PLANT).find(p => p.t === A.t + 1 && p.x && (p.x[0] === A.e && p.x[1] === B.e || p.x[0] === B.e && p.x[1] === A.e))?.id || null; };
-export const crossOdds = () => Math.min(.75, .16 * (1 + gd().hive) * (1 + .3 * sk('pollen')));
+export const crossOf = (a, b) => { const A = PLANT[a], B = PLANT[b]; const up = A && [0, 2, 3, 5, 0, 6][A.t]; if (!A || !B || A.t !== B.t || !up) return null; return Object.values(PLANT).find(p => p.t === up && p.x && (p.x[0] === A.e && p.x[1] === B.e || p.x[0] === B.e && p.x[1] === A.e))?.id || null; };
+export const crossOdds = (t = 1) => Math.min(.75, .16 * (1 + gd().hive) * (1 + .3 * sk('pollen'))) * (t > 4 ? .3 : t > 2 ? .4 : 1);
 // Everything that has happened out there since the last time anybody looked. Returns what is new.
 export function growOn(r = Math.random) {
   const G = gd(), now = abs(); let h = now - G.t; if (!(h > 0)) { G.t = Math.min(G.t, now); return null; } h = Math.min(h, 24 * 30); let t = now - h; G.t = now; const N = { ripe: 0, cross: 0, wax: 0 }; if (!G.own) return N;
   while (t < now - 1e-6) {
     const st = Math.min(1, now - t), morning = Math.floor((t + st - 6) / 24) > Math.floor((t - 6) / 24); t += st;
-    for (let i = 0; i < plots(); i++) { const p = plot(i); if (!p.k) continue; if (p.g < 1) { const P = PLANT[p.k], v = speed(p, i), was = p.g; p.g = Math.min(1, p.g + st * v / P.h); p.n = (p.n || 0) + st; p.c = (p.c || 0) + st * ((p.w > 0 || G.pipe ? .75 : 0) + (p.d ? 0 : .25)); if (p.g >= 1 && was < 1) N.ripe++; } p.w = Math.max(0, (p.w || 0) - st / (22 * (1 + .2 * sk('mulch')))); }
-    if (morning) { for (let i = 0; i < plots(); i++) { const p = plot(i); if (p.k && !p.d && p.g > .12 && p.g < 1 && r() < .2 * (1 - .3 * sk('hoe')) * ((S.folk?.bettany?.lv || 0) > 2 ? .35 : 1)) p.d = 1; if (p.k && p.g >= 1 && !p.x && i % PER < PER - 1 && i + 1 < plots()) { const q = plot(i + 1); if (q.k && q.g >= 1 && !q.x) { const c = crossOf(p.k, q.k); if (c && r() < crossOdds()) { (r() < .5 ? p : q).x = c; N.cross++; } } } } if (G.hive) { G.wx = (G.wx || 0) + (G.hive > 1 ? 1 : 1 / 3); while (G.wx > .99) { G.wx -= 1; G.wax = Math.min(6, (G.wax || 0) + 1); N.wax++; } } }
+    for (let i = 0; i < plots(); i++) { const p = plot(i); if (!p.k) continue; if (p.g < 1) { const P = PLANT[p.k], v = waits(p, i, (t - st / 2) % 24) ? 0 : speed(p, i), was = p.g; p.g = Math.min(P.need?.f && !p.f ? Math.max(was, .25) : 1, p.g + st * v / P.h); p.n = (p.n || 0) + st; p.c = (p.c || 0) + st * ((p.w > 0 || G.pipe ? .75 : 0) + (p.d ? 0 : .25)); if (p.g >= 1 && was < 1) N.ripe++; } p.w = Math.max(0, (p.w || 0) - st * (PLANT[p.k].need === 'wet' ? 2 : 1) / (22 * (1 + .2 * sk('mulch')))); }
+    if (morning) { for (let i = 0; i < plots(); i++) { const p = plot(i); if (p.k && !p.d && p.g > .12 && p.g < 1 && r() < .2 * (1 - .3 * sk('hoe')) * ((S.folk?.bettany?.lv || 0) > 2 ? .35 : 1)) p.d = 1; if (p.k && p.g >= 1 && !p.x && i % PER < PER - 1 && i + 1 < plots()) { const q = plot(i + 1); if (q.k && q.g >= 1 && !q.x) { const c = crossOf(p.k, q.k); if (c && r() < crossOdds(PLANT[p.k].t)) { (r() < .5 ? p : q).x = c; N.cross++; } } } } if (G.hive) { G.wx = (G.wx || 0) + (G.hive > 1 ? 1 : 1 / 3); while (G.wx > .99) { G.wx -= 1; G.wax = Math.min(6, (G.wax || 0) + 1); N.wax++; } } }
   }
   return N;
 }
 export const qualityOf = p => clamp(.34 + .5 * clamp((p.c || 0) / Math.max(1, p.n || 1)) + .05 * (gd().soil - 1) + .03 * sk('thumb')), dry = p => p.k && p.g < 1 && !(p.w > .02) && !gd().pipe;
 export function sow(i, k) { const L = seeds(); if (!L[k] || plot(i).k) return false; if (--L[k] <= 0) delete L[k]; gd().p[i] = { k, g: sk('sill') ? .25 : 0, w: gd().pipe ? 1 : 0, d: 0, c: 0, n: 0 }; bookG().k[k] = 1; changed('garden'); return true; }
 export function reap(i, r = Math.random) { // everything off one plot. Returns { k, n, q, seed, cross }
-  const p = plot(i), P = PLANT[p.k]; if (!P || p.g < 1) return null; const q = qualityOf(p), out = { k: p.k, q, n: P.y + (gd().soil > 2 ? 1 : 0) + (r() < .25 * sk('armful') ? 1 : 0) + (r() < .25 * sk('armful') ? 1 : 0), seed: r() < [0, .55, .5, .45][P.t] + .1 * sk('saver') ? 1 : 0, cross: p.x || '' };
-  if (P.t < 3 && r() < .18) out.seed++; addHerb(p.k, out.n, q); if (out.seed) addSeed(p.k, out.seed); if (p.x) { out.fresh = !bookG().x[p.x]; bookG().x[p.x] = 1; addSeed(p.x, 1 + (r() < .25 * sk('saver') ? 1 : 0)); } bookG().g[p.k] = (bookG().g[p.k] || 0) + 1; gd().n = (gd().n || 0) + 1; gd().p[i] = sk('ever') ? { k: p.k, g: 0, w: p.w || 0, d: 0, c: 0, n: 0 } : {}; changed('garden'); return out;
+  const p = plot(i), P = PLANT[p.k]; if (!P || p.g < 1) return null; const q = qualityOf(p), out = { k: p.k, q, n: P.y + (gd().soil > 2 ? 1 : 0) + (r() < .25 * sk('armful') ? 1 : 0) + (r() < .25 * sk('armful') ? 1 : 0), seed: P.t > 4 ? 1 : r() < [0, .55, .5, .45][P.t] + .1 * sk('saver') ? 1 : 0, cross: p.x || '' };
+  if (P.t < 3 && r() < .18 || P.t > 4 && r() < .1 + .05 * sk('saver')) out.seed++; addHerb(p.k, out.n, q); if (out.seed) addSeed(p.k, out.seed); if (p.x) { out.fresh = !bookG().x[p.x]; bookG().x[p.x] = 1; addSeed(p.x, 1 + (r() < .25 * sk('saver') ? 1 : 0)); } bookG().g[p.k] = (bookG().g[p.k] || 0) + 1; gd().n = (gd().n || 0) + 1; gd().p[i] = sk('ever') ? { k: p.k, g: 0, w: p.w || 0, d: 0, c: 0, n: 0 } : {}; changed('garden'); return out;
 }
-export const dig = i => { gd().p[i] = {}; changed('garden'); }; // turn it over and start again
+export const dig = i => { const k = plot(i).k; gd().p[i] = {}; if (fabled(k)) addSeed(k); changed('garden'); }; // turn it over and start again. The seed of one that is beyond rare is still in there
+// What some of them have to be given: how much of it you have, and giving it
+export const food = f => f === 'coal' ? Math.floor((S.eng?.heap || 0) + (S.eng?.coal || 0)) : f === 'au' ? Math.floor(S.ore.au || 0) : reags()[f] || 0, SACK = 160;
+export function feed(i, bought) { const p = plot(i), N = PLANT[p.k]?.need; if (!N?.f || p.f || !bought && food(N.f) < N.n) return false; if (N.f === 'coal') { if (!bought) { const a = Math.min(N.n, S.eng.heap || 0); S.eng.heap = (S.eng.heap || 0) - a; S.eng.coal -= N.n - a; changed('engine'); } } else if (N.f === 'au') { S.ore.au -= N.n; changed('stock'); } else addReag(N.f, -N.n); p.f = 1; changed('garden'); return true; }
+// Would something here be in the way of a plant that wants to be alone? And should this one stay a little longer, because of what stands next to it? (for the machine)
+export const crowd = (i, k) => PLANT[k]?.need === 'alone' ? beside(i).some(q => q.k) : beside(i).some(q => PLANT[q.k]?.need === 'alone');
+export const stay = i => { const p = plot(i); return !p.x && beside(i).some(q => { if (!q.k || q.k === p.k || q.x) return false; if (PLANT[q.k].need === 'company' && q.g < 1) return true; const c = crossOf(p.k, q.k); return !!c && !bookG().x[c]; }); };
+export const met = () => FAB.some(k => bookG().k[k]); // have you ever had one of them?
 
 export const bloom = () => mine() && new Set(gd().p.filter(p => p.k && p.g >= 1).map(p => p.k)).size >= 4 ? 1 : 0; // enough of a show for people to talk about
 
 // ---------- a cup of tea: one a day, and it lasts until you go to bed ----------
-export const tea = () => S.tea?.d === S.day ? S.tea : null, tea2 = () => S.tea2?.d === S.day ? S.tea2 : null, teaV = h => [0, 1.1, 1.7, 2.5][PLANT[h].t] * (.6 + .5 * (herbs()[h]?.q ?? .7)) * (1 + .2 * sk('brew'));
-export const thirsty = h => PLANT[h]?.t < 4 && (!tea() || sk('cup2') && !tea2() && tea().h !== h);
+export const tea = () => S.tea?.d === S.day ? S.tea : null, tea2 = () => S.tea2?.d === S.day ? S.tea2 : null, teaV = h => [0, 1.1, 1.7, 2.5, 0, 3.2, 4.2][PLANT[h].t] * (.6 + .5 * (herbs()[h]?.q ?? .7)) * (1 + .2 * sk('brew'));
+export const thirsty = h => PLANT[h] && PLANT[h].t !== 4 && (!tea() || sk('cup2') && !tea2() && tea().h !== h);
 export function drink(h) { if (!thirsty(h) || have(h) < 1) return false; const v = teaV(h); takeHerb(h, 1); S[tea() ? 'tea2' : 'tea'] = { h, b: PLANT[h].tea, v, d: S.day }; changed('wear'); return true; }
 
 // ---------- what Bettany has today ----------

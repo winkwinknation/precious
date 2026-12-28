@@ -6,8 +6,8 @@ import { SOFT } from './green.js';
 
 const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], UP = V3(0, 1, 0), hex = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 export const uGlow = { value: 0 }; // how dark it is outside: some of these shine at night
-let FM = null; export function floraMat() {
-  if (FM) return FM; const m = FM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, side: THREE.DoubleSide, envMapIntensity: .7 });
+const FM = {}; export function floraMat(dim = 0) { /* dim: for underground, where your lamp is very near */
+  if (FM[dim]) return FM[dim]; const m = FM[dim] = new THREE.MeshStandardMaterial({ vertexColors: true, color: dim ? 0x5c5c5c : 0xffffff, roughness: .62, side: THREE.DoubleSide, envMapIntensity: .7 });
   m.onBeforeCompile = s => { s.uniforms.uT = uTime; s.uniforms.uG = uGlow; s.vertexShader = 'uniform float uT;attribute float glow;varying float vG;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
    vG=glow;{vec3 wp=(modelMatrix*vec4(position,1.)).xyz;float h=max(0.,position.y);float g=.6+.4*sin(uT*.41+wp.x*.3);transformed.x+=.05*h*g*sin(uT*1.7+wp.x*2.1+wp.z);transformed.z+=.04*h*g*sin(uT*1.4+wp.z*2.3);}`);
     s.fragmentShader = 'uniform float uG;varying float vG;\n' + s.fragmentShader.replace('#include <lights_physical_pars_fragment>', SOFT).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor.rgb*vG*(.12+1.5*uG);').replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); }; m.customProgramCacheKey = () => 'flora'; return m;
@@ -61,7 +61,7 @@ const KIND = {
 export { KIND, Flo, dirOf, leafy, rosette, mix, hex }; /* for what grows wild: forage.js, and for the moon house: flora4.js */ const CACHE = new Map(); export const STAGES = 7, stageOf = g => g >= 1 ? STAGES : Math.floor(clamp(g) * (STAGES - .01));
 // One plot, 1.15 m wide (x) and 1.0 m deep (z), standing on y = 0
 export function plotGeo(k, g, awake = true, v = 0) {
-  const D = KIND[k], s = stageOf(g), key = k + s + (k === 'moonflower' || k === 'trumpet' || k === 'owlorchid' ? !!awake : '') + v % 3 + light(); let c = CACHE.get(key); if (c) return c; const q = s / STAGES, F = new Flo(), r = RNG(k.length * 131 + v % 3 * 17 + 5), z = .1 + .9 * smooth(0, .85, q), b = smooth(.62, 1, q), N = D.n;
+  const D = KIND[k], s = stageOf(g), key = k + s + (k === 'moonflower' || k === 'trumpet' || k === 'owlorchid' || D.aw ? !!awake : '') + v % 3 + light(); let c = CACHE.get(key); if (c) return c; const q = s / STAGES, F = new Flo(), r = RNG(k.length * 131 + v % 3 * 17 + 5), z = .1 + .9 * smooth(0, .85, q), b = smooth(.62, 1, q), N = D.n;
   for (let i = 0; i < N; i++) { const p = N === 1 ? V3(0, 0, 0) : N === 2 ? V3(i ? .24 : -.24, 0, i ? .12 : -.12) : N === 3 ? V3([-.3, .28, .0][i], 0, [-.16, -.1, .24][i]) : N === 4 ? V3(i % 2 ? .27 : -.27, 0, i > 1 ? .23 : -.23) : V3([-.36, .34, 0, -.3, .32, 0][i], 0, [-.26, -.24, 0, .26, .27, .36][i]); p.x += (r() - .5) * .08; p.z += (r() - .5) * .08; F.k = N > 1 ? 1.22 + r() * .2 : 1.12; if (s === 0) { const d = dirOf(r() * 6, 1.3); F.tube([p, p.clone().addScaledVector(d, .02)], .0018, .0015, G2); for (const a of [0, PI]) F.blade(p.clone().addScaledVector(d, .02), dirOf(a + r(), .5), UP, .016, .01, { c0: G1, c1: G2, n: 2 }); } else { const a = F.P.length; D.f(F, p, r, z, b, awake); for (let j = a; j < F.P.length; j += 3) { F.P[j] = p.x + (F.P[j] - p.x) * F.k; F.P[j + 1] *= F.k; F.P[j + 2] = p.z + (F.P[j + 2] - p.z) * F.k; } } }
   c = F.geo(); CACHE.set(key, c); return c;
 }
