@@ -20,7 +20,7 @@ const glow = c => new THREE.MeshBasicMaterial({ color: new THREE.Color(...c) }),
 
 export class Fit extends Finds {
   constructor(m) { super(m, 1); this.keys = 0; this.anim = []; this.play = []; this.fill(); }
-  put(k, x, z, y, yaw = 0, o = {}) { const f = { k, p: V3(x, y, z), yaw, w: this.m.hall.deep, f: 0, hp: KIND[k].hit || 0, id: this.L.length, ...o }; this.L.push(f); return f; }
+  put(k, x, z, y, yaw = 0, o = {}) { const f = { k, p: V3(x, y, z), yaw, w: this.m.hall.deep, f: 0, hp: KIND[k].hit || 0, id: this.L.length, thin: !KIND[k].solid && (KIND[k].thin || KIND[k].tall < .3) ? 1 : 0, ...o }; /* thin: whatever walks about down here can walk over it */ this.L.push(f); return f; }
   against(k, q, w, off, o) { const p = this.m.byWall(q, w, off); return p && this.put(k, p.x, p.z, q.y, p.ry, { q, ...o }); }
   // Everything that has to be somewhere, before the furniture takes the good places.
   fill() {
