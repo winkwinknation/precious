@@ -312,7 +312,7 @@ export const SKILL = {
   bnose: { b: 'read', c: 0, r: 1, m: 3, i: 'chest', n: 'It smells of paper', d: r => `You find books ${35 * r}% more often, in the mines, in the forest and in the old halls.` },
   bbarg: { b: 'read', c: 0, r: 2, m: 3, i: 'purse', n: 'Second hand', d: r => `Books cost ${12 * r}% less, wherever you buy them.` },
   bmargin: { b: 'read', c: 1, r: 0, m: 5, p: ['bquick', 'bnose'], i: 'pen', n: 'Notes in the margin', d: r => `Everything that you have learned from books counts for ${10 * r}% more. This is true for the books that you have already read as well.` },
-  bglue: { b: 'read', c: 1, r: 1, m: 1, p: ['bnose'], i: 'mix', n: 'Paste and patience', d: () => 'When a page is torn, you only have to put six pieces together instead of nine or twelve.' },
+  bglue: { b: 'read', c: 1, r: 1, m: 1, p: ['bnose'], i: 'mix', n: 'Paste and patience', hid: () => !S.mn?.own && !sk('bglue'), d: () => 'When a page is torn, you only have to put six pieces together instead of nine or twelve.' },
   bunder: { b: 'read', c: 1, r: 2, m: 1, p: ['bbarg'], i: 'shop', n: 'Under the counter', d: () => 'Leonie Pagett shows you two more books on her barrow, and one of them is a rare one.' },
   bcards: { b: 'read', c: 2, r: 1, m: 1, p: ['bglue', 'bunder'], i: 'card', n: 'Card index', d: () => 'Next to your shelf there is a list of the places where you can still find books, and how many.' },
   bheart: { b: 'read', c: 2, r: 0, m: 1, k: 2, p: ['bmargin'], i: 'heart', n: 'By heart', d: () => 'For every ten books that you have read, customers pay 1% more, and you hit 1% harder.' },
