@@ -11,7 +11,7 @@ import * as P from './panels.js';
 
 const SIX = 6, MAX = 3, OIL = 14; // pieces in a pot, things in a pot, what oil costs
 const BASE = { oil: { n: 'Linseed oil', d: 'Anselm buys it by the barrel. Almost everything begins with it.' }, soot: { n: 'Soot', d: 'Out of the stove pipe. There is always enough of it.' } };
-const STUFF = ['oil', 'soot', 'wax', 'resin', 'amber', 'quick', 'bark', 'berry', 'myrtle', 'fireweed', 'ghost', 'mistle', 'thrift', 'beard', 'fernseed', 'snowrose', 'lithop', 'star'];
+const STUFF = ['oil', 'soot', 'wax', 'resin', 'amber', 'quick', 'bark', 'berry', 'myrtle', 'fireweed', 'ghost', 'mistle', 'thrift', 'beard', 'fernseed', 'snowrose', 'lithop', 'hush', 'tooth', 'star'];
 const nameOf = k => BASE[k]?.n || REAG[k]?.n || PICK[k].n, low = k => nameOf(k).toLowerCase();
 const inFd = k => !REAG[k] && !!PICK[k], has = k => k === 'soot' ? 99 : k === 'oil' ? wd().oil || 0 : inFd(k) ? S.fd?.[k] || 0 : reags()[k] || 0;
 const use = k => { if (k === 'soot') return; if (k === 'oil') wd().oil--; else if (inFd(k)) S.fd[k]--; else addReag(k, -1); };

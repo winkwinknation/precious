@@ -91,6 +91,8 @@ export const REAG = {
   beard: { n: 'Beard moss', w: 'Hangs from the old cedars of the High Walks', p: 980, f: 1, k: 1.08, all: .1, d: 'It only grows where the air is clean. Everything else on the piece gets a little stronger, too.' },
   snowrose: { n: 'Snow rose', w: 'Flowers under the snow of the Winter Wood', p: 1900, f: 1, k: 1.26, load: .68, d: 'It doesn\u2019t mind the cold, and it doesn\u2019t need much. The enchantment is a quarter stronger, and weighs a third less on the piece.' },
   lithop: { n: 'Living stones', w: 'Between the pebbles in the Stone Wood. You only see them when they flower', p: 2300, f: 1, k: 1.2, all: .2, d: 'It looks like a stone, and it lives like one. The enchantment is a fifth stronger, and so is everything else on the piece.' },
+  hush: { n: 'Hush lily', w: 'Hangs its head in the Still Wood, where nothing else flowers', p: 2700, f: 1, k: 1.28, load: .85, all: .1, d: 'When you hold it to your ear, you hear nothing at all. The enchantment is a good quarter stronger and a little lighter, and the others on the piece grow with it.' },
+  tooth: { n: 'Root tooth', w: 'From the trees in the Still Wood that aren\u2019t trees', p: 3300, f: 1, k: 1.5, load: 1.3, d: 'It\u2019s as long as your hand, and it isn\u2019t wood. The enchantment is half as strong again, but it also weighs almost a third more on the piece.' },
   fernseed: { n: 'Fern seed', w: 'From the tall ferns of the Fern Valley, and nobody believes that it exists', p: 1650, f: 1, k: 1.42, load: 1.1, d: 'The enchantment is two fifths stronger, and only a little heavier for the piece.' },
 };
 

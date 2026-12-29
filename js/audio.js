@@ -69,7 +69,7 @@ let du = null; export function duet(lv = 0, a = 220, b = 220) { if (!ctx) return
 // ---------- recorded music ----------
 // What is played where, and how loud, is in tunes.js. A fight has music of its own (setFight), which comes in at once and gives way again to the music of the place.
 export { TRACKS };
-const BOSS = ['steward', 'cantor', 'smith', 'miller', 'warden', 'lodger', 'quarter', 'collection', 'tide', 'halvard', 'mother', 'oldeel', 'lighter', 'therose', 'bellwether', 'themaw'], CAVE = ['mine', 'deep', 'under', 'count', 'choir', 'forge', 'below', 'mill', 'oak', 'lodge', 'road', 'grey', 'other', 'lowhall', 'dun', 'dundark', 'dunfree'];
+const BOSS = ['steward', 'cantor', 'smith', 'miller', 'warden', 'foreman', 'lodger', 'quarter', 'collection', 'tide', 'halvard', 'mother', 'oldeel', 'lighter', 'therose', 'bellwether', 'themaw'], CAVE = ['mine', 'deep', 'under', 'count', 'choir', 'forge', 'below', 'mill', 'oak', 'roots', 'lodge', 'road', 'grey', 'other', 'lowhall', 'dun', 'dundark', 'dunfree'];
 let cur = null, rest = .6, lastT = 0, fight = null; const turn = {}, shelf = []; export const nowPlaying = () => cur && !cur.a.paused ? TRACKS[cur.k] : null;
 const ok = k => !TRACKS[k].bad, hot = () => !!fight && (PLAY[fight] || []).some(ok), heard = () => (PLAY[hot() ? fight : mood || area] || []).filter(ok);
 // Only a few recordings are kept at hand. The one that has waited longest is let go
@@ -101,7 +101,7 @@ let area = 'none', tAmb = 0, tBar = 0, bar = 0; const SCORE = {
 export const areaNow = () => area;
 export function setArea(a) { fight = null; if (area === a) return; area = a; mood = null; tAmb = 0; }
 export function musicTick(dt, o = {}) {
-  if (!ctx || ctx.state !== 'running') return; tAmb -= dt; tBar -= dt; recTick(); const sc = heard().length ? null : SCORE[area] || SCORE[CAVE.includes(area) || area.startsWith('lv') ? 'mine' : area === 'garden' ? 'city' : area === 'none' ? '' : 'craft']; if (sc && tBar <= 0) {
+  if (!ctx || ctx.state !== 'running') return; tAmb -= dt; tBar -= dt; recTick(); const sc = heard().length ? null : SCORE[area] || SCORE[CAVE.includes(area) || area.startsWith('lv') ? 'mine' : area === 'garden' ? 'city' : area === 'none' || area === 'still' ? '' : 'craft']; if (sc && tBar <= 0) {
     tBar = sc.sp; const c = sc.ch[bar++ % sc.ch.length]; if (vol.music > 0) {
       for (const n of c.slice(0, 3)) { const t = now(), f = sc.root * 2 ** (n / 12) / (n === c[0] ? 2 : 1); for (const d of [-3, 3]) { const s = ctx.createOscillator(), g = ctx.createGain(), b = ctx.createBiquadFilter(); s.type = 'triangle'; s.frequency.value = f; s.detune.value = d; b.type = 'lowpass'; b.frequency.value = 900; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.038, t + sc.sp * .4); g.gain.linearRampToValueAtTime(0, t + sc.sp * 1.35); s.connect(b); b.connect(g); g.connect(musBus); s.start(t); s.stop(t + sc.sp * 1.4); } }
       for (let i = 0; i < 8; i++) if (rnd() < sc.dens) { const n = c[Math.floor(rnd() * c.length)] + (rnd() < .5 ? 12 : 0) + (rnd() < .15 ? 12 : 0); tone(sc.root * 2 ** (n / 12), .055 + rnd() * .03, 2.4, { at: i * sc.sp / 8 + rnd() * .03, type: 'triangle', bus: musBus, wet: .4 }); }

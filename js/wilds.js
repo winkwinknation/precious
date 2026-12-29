@@ -8,6 +8,7 @@ import * as Walks from './walks.js';
 import * as Ferns from './ferns.js';
 import * as Winter from './winter.js';
 import * as Stone from './stonewood.js';
+import * as Still from './stillwood.js';
 import './landmarks.js'; import * as Lay from './lay.js'; // the six nearer parts: only a different lie of the land, and old places
 
-export const SPEC = { near: Lay, stand: Lay, mere: Lay, burnt: Lay, dark: Lay, heart: Lay, cliff: Cliffs, walks: Walks, fern: Ferns, winter: Winter, stonewood: Stone };
+export const SPEC = { near: Lay, stand: Lay, mere: Lay, burnt: Lay, dark: Lay, heart: Lay, cliff: Cliffs, walks: Walks, fern: Ferns, winter: Winter, stonewood: Stone, still: Still };

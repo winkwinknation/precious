@@ -86,9 +86,10 @@ export const chapters = () => Object.entries(QUEST).filter(([, q]) => q.ch).map(
 // What a favour needs you to say can always be said, even to somebody who has nothing else to talk about (top: the first thing they say to you).
 let top = null;
 export const say = (who, text, opts, o) => {
-  const n = opts.length - 1, first = top !== null && top === who; if (typeof who === 'string') { top = null; const add = opts.some(q => q.t === 'Something else') ? [] : n > 0 && opts[n].t === 'Goodbye' ? [...Events.options(who), ...Folk.options(who)] : first && opts[n]?.bye ? Folk.quests(who) : []; opts = [...opts.slice(0, n), ...add.filter(q => !opts.some(p => p.t === q.t)), ...opts.slice(n)]; }
+  const n = opts.length - 1, first = top !== null && top === who; if (typeof who === 'string') { top = null; const add = opts.some(q => q.t === 'Something else') ? [] : n > 0 && opts[n].t === 'Goodbye' ? [...ASKERS.flatMap(f => f(who) || []), ...Events.options(who), ...Folk.options(who)] : first && opts[n]?.bye ? Folk.quests(who) : []; opts = [...opts.slice(0, n), ...add.filter(q => !opts.some(p => p.t === q.t)), ...opts.slice(n)]; }
   return G.say(who, text, opts, o);
 };
+export const ASKERS = []; // whoever else has something to ask people about: who => options (stilltale.js)
 export function chain(who, lines, end, on) { let i = 0; const step = () => { const last = i === lines.length - 1, t = lines[i++]; say(who, t, [{ t: last && !on ? 'Goodbye' : 'Go on', /* on: the talk goes on afterwards */ fn: () => last ? (G.close(), end?.()) : step() }]); }; step(); }
 export const bye = (t = 'Goodbye') => ({ t, bye: 1, fn: () => G.close() });
 export const topic = (who, q, a, back) => ({ t: q, fn: () => say(who, typeof a === 'function' ? a() : a, [{ t: 'Something else', fn: back }, bye()]) });

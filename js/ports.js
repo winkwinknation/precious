@@ -11,7 +11,7 @@ export const voy = () => { const v = S.voy ||= {}; v.c ||= {}; v.k ||= {}; v.got
 // need: what they are always short of. from: what Philomena Drake says about the journey. news: a story in four parts, one each time (fad: what Caldmere wants because of it). more: afterwards
 export const PORT = {
   sarn: { n: 'Sarn', d: 'A big, hot city in the south, with a governor, a hospital by the harbour, and an observatory on the hill.', g: ['garnet', 'ruby', 'fireopal', 'spinel'], m: ['au', 'ro', 'eg'], e: 'ember', pk: 'Necklace',
-    need: [['kind', 'Tableware'], ['herb', 'tide'], ['ore', ['ag', 'pt']], ['clock'], ['wood', ['oak', 'cedar', 'king']]],
+    need: [['kind', 'Tableware'], ['herb', 'tide'], ['ore', ['ag', 'pt']], ['clock'], ['wood', ['oak', 'cedar', 'king', 'still']]],
     from: ['From Sarn. It was so hot that the tar was dripping from the ropes, and we loaded everything at night.', 'From Sarn. We lay next to a ship full of oranges for four days, and I never want to smell an orange again.'],
     news: [
       ['The governor of Sarn has a new law. Nobody is allowed to wear red in the street except for him. So now everybody is selling their rubies and garnets, and I’ve bought as many as I could carry.', { t: 'gem', k: 'garnet' }],

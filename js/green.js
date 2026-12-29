@@ -8,14 +8,15 @@ import { put } from './props.js';
 let CELL = null; export const green = () => !!CELL;
 export const SOFT = THREE.ShaderChunk.lights_physical_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', 'float dotNL = saturate( dot( geometryNormal, directLight.direction ) * .62 + .38 );').replace('reflectedLight.directSpecular += irradiance *', 'reflectedLight.directSpecular += saturate( dot( geometryNormal, directLight.direction ) ) * directLight.color *');
 // Leaves let light through, so the side turned away from the sun is never black. They move a little in the wind.
+export const AIR = { value: 1 }; // in the Still Wood there is none (stillwood.js)
 function leafMat(t, sway, freq = 1, bloom = 0) {
   const m = new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughness: .72, alphaTest: .4, side: THREE.DoubleSide, vertexColors: true, envMapIntensity: .75, alphaToCoverage: quality.msaa > 0 }); m.normalScale.set(.7, .7);
-  m.onBeforeCompile = s => { s.uniforms.uT = uTime; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  m.onBeforeCompile = s => { s.uniforms.uT = uTime; s.uniforms.uAir = AIR; s.vertexShader = 'uniform float uT,uAir;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
    {vec3 wp=position;
    #ifdef USE_INSTANCING
    wp=(instanceMatrix*vec4(position,1.)).xyz;
    #endif
-   float g=.55+.45*sin(uT*.37+wp.x*.05+wp.z*.07);transformed.x+=${sway.toFixed(3)}*g*sin(uT*${(1.9 * freq).toFixed(2)}+wp.x*1.7+wp.y*2.3);transformed.z+=${sway.toFixed(3)}*g*sin(uT*${(1.5 * freq).toFixed(2)}+wp.z*1.9+wp.y*1.1);}`);
+   float g=.55+.45*sin(uT*.37+wp.x*.05+wp.z*.07);transformed.x+=uAir*${sway.toFixed(3)}*g*sin(uT*${(1.9 * freq).toFixed(2)}+wp.x*1.7+wp.y*2.3);transformed.z+=uAir*${sway.toFixed(3)}*g*sin(uT*${(1.5 * freq).toFixed(2)}+wp.z*1.9+wp.y*1.1);}`);
     s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', SOFT).replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularF90=.16;' /* leaves never turn white against a low sun */).replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'))
       .replace('#include <map_fragment>', '#include <map_fragment>\n' + (bloom ? 'diffuseColor.rgb=vec3(.16+3.4*dot(diffuseColor.rgb,vec3(.3,.6,.1)));' : '')).replace('#include <alphatest_fragment>', '{vec2 dx=dFdx(vMapUv)*2048.,dy=dFdy(vMapUv)*2048.;diffuseColor.a*=1.+.28*max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy))));}\n#include <alphatest_fragment>'); }; m.customProgramCacheKey = () => 'leaf2' + sway + freq + bloom; return m;
 }

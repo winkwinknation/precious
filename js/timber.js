@@ -26,13 +26,15 @@ export const WOOD = {
   king: { n: 'Kingwood', reg: 8, hard: 1.95, v: 620, c0: [.44, .17, .34], c1: [.20, .055, .165], ring: 1.3, fig: 1.5, d: 'Violet all the way through, with dark stripes. There used to be a law that only a king could own a chair made of it.' },
   frost: { n: 'Frost spruce', reg: 9, hard: 2.05, v: 760, c0: [.80, .78, .70], c1: [.50, .53, .54], ring: 2.3, fig: .5, d: 'It takes this tree a hundred years to get as thick as an arm. The rings are so close that you need a glass to count them, and a board of it sings when you knock on it.' },
   rime: { n: 'Rime birch', reg: 9, hard: 2.05, v: 920, c0: [.86, .85, .84], c1: [.68, .71, .77], ring: 1.6, fig: .9, glow: [.018, .030, .042], d: 'White, with a shimmer of blue in it like old ice. It stays cool in your hand, even in August.' },
-  // pal: half stone. Its rings are bands of these colours instead of grain (woodtex.js). fire: colours that move when you walk past
+  // nos: it has no seeds. pal: half stone. Its rings are bands of these colours instead of grain (woodtex.js). fire: colours that move when you walk past
   agate: { n: 'Agate oak', reg: 10, hard: 2.2, v: 1000, c0: [.78, .46, .26], c1: [.42, .13, .08], ring: 1.25, fig: 1.1, pal: [[.78, .44, .20], [.50, .13, .065], [.86, .74, .58], [.36, .17, .22]], nog: 1, d: 'It was an oak once. Water has carried stone into every ring of it, red and yellow and white, and it still floats. Nobody knows why.' },
   opalw: { n: 'Opal ash', reg: 10, hard: 2.2, v: 1220, c0: [.82, .84, .82], c1: [.50, .64, .68], ring: 1.4, fig: .9, pal: [[.82, .83, .79], [.52, .68, .72], [.76, .70, .78], [.90, .86, .76]], fire: .5, nog: 1, d: 'Milky, like the inside of a shell. When the sun is low, small lights go on in it, first green and then red.' },
+  still: { n: 'Still beech', nos: 1, reg: 11, hard: 2.3, v: 1450, c0: [.80, .69, .60], c1: [.60, .49, .43], ring: 3.4, fig: .22, ray: 1.7, d: 'The rings are so close together that you can\u2019t see them. A board of it doesn\u2019t warp, it doesn\u2019t creak, and if you knock on it you hardly hear anything.' },
 };
 // Rare grain: about one tree in twelve has it, and only a careful cut keeps it whole. of: the tree it comes from. curl: bands of light across the grain, eye: small knots all over it
 const RARE = (of, n, v, x, d) => ({ ...WOOD[of], of, n, v, d, ...x });
 Object.assign(WOOD, {
+  heartw: RARE('still', 'Heart beech', 3700, { hard: 2.4, only: 1, c0: [.50, .135, .115], c1: [.235, .040, .055], ring: 1.5, fig: 1.2, ray: 2.4, curl: .10, glow: [.030, .004, .004] }, 'Red all the way through, and warm when you lay your hand on it. There is only one tree in the world that it comes from.'), // before the others: this is not rare grain, it's another tree (stillwood.js)
   flbirch: RARE('birch', 'Flame birch', 14, { fig: 1.1, curl: .30 }, 'Birch with light in it. Tilt a board and flames run from one end to the other.'),
   ripash: RARE('ash', 'Rippled ash', 26, { fig: 1.0, curl: .24 }, 'The grain runs in small waves, like sand under shallow water. Fiddle makers ask for it.'),
   tigoak: RARE('oak', 'Tiger oak', 36, { fig: 1.3, curl: .20, ray: 2.2 }, 'So many bright flecks lie across the grain that it looks striped.'),
@@ -47,6 +49,7 @@ Object.assign(WOOD, {
   icerime: RARE('rime', 'Ice flower birch', 1850, { fig: 1.3, eye: .8, glow: [.03, .06, .09] }, 'The grain looks like the flowers that the frost paints on a window. No two boards are alike.'),
   rainagate: RARE('agate', 'Sunset agate', 2050, { fig: 1.6, pal: [[.86, .30, .08], [.92, .66, .22], [.40, .10, .20], [.88, .80, .68]] }, 'Yellow, orange, red and violet, always in the same order. It\u2019s like a whole evening in one board.'),
   harlequin: RARE('opalw', 'Harlequin opal ash', 2450, { fig: 1.3, fire: 1.5, pal: [[.60, .70, .72], [.34, .46, .54], [.66, .62, .72], [.78, .80, .78]] }, 'Every colour there is, in patches as big as a thumbnail, and all of them move. People stop talking when they see it.'),
+  mapbeech: RARE('still', 'Map beech', 2950, { zone: 1, fig: .5 }, 'Thin black lines run through it, round light places and dark ones, like the borders on a map. People look for a long time to see whether they know the country.'),
   starmoon: RARE('moon', 'Starred moonash', 620, { fig: 1.3, eye: .7, glow: [.09, .17, .25] }, 'Hundreds of small points in it stay bright after the lamp is out.'),
 });
 export const FIGURED = Object.fromEntries(Object.keys(WOOD).filter(k => WOOD[k].of).map(k => [WOOD[k].of, k]));

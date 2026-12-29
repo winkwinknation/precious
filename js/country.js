@@ -17,6 +17,7 @@ const PH = 12, PW = 11; // how high and how wide the picture of a tree is
 const KEEP = new Map(); // shapes and pictures of trees, made once and lent to whichever place is on
 const shape = (k, v) => { const id = k + v + light(); let g = KEEP.get(id); if (!g) { g = grow(k, v + 1); for (const q of [g.wood, g.leaf]) if (q) q.userData.keep = 1; KEEP.set(id, g); } return g; };
 export const treeShape = shape;
+const span = q => q.span ||= (() => { /* how much of a picture it needs, so that no crown is cut off at the edge of it */ let h = q.H, w = 0; for (const e of [q.wood, q.leaf]) if (e) { const P = e.attributes.position; for (let i = 0; i < P.count; i++) { h = Math.max(h, P.getY(i)); w = Math.max(w, Math.abs(P.getX(i)), Math.abs(P.getZ(i))); } } return Math.max(h * 1.01, w * 2 * PH / PW); })();
 // How a tree stands. lq: the way it leans, if it leans (treeread.js)
 export function upright(t, O) { O.position.set(t.x, t.y, t.z); O.rotation.set((t.c - .5) * .05, t.a || 0, (t.c * 7 % 1 - .5) * .05); if (t.lq) O.quaternion.premultiply(t.lq); O.scale.set(t.s, t.s * (.95 + t.c * .1), t.s); }
 
@@ -74,7 +75,7 @@ export class Country {
   pond(w) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w.w || this.def.size, w.d || this.def.size, 1, 1).rotateX(-PI / 2), waterMat(w)); m.position.set(w.x || 0, w.y, w.z || 0); m.receiveShadow = true; m.renderOrder = 2; this.scene.add(m); this.water = m; }
   // ---------- trees ----------
   forest() {
-    const D = this.def, V = this.lo ? 1 : 2, T = this.trees = D.trees || [], K = [...new Set([...T, ...(D.far || [])].map(t => t.k))], kinds = [], at = {}; K.forEach(k => { for (let v = 0; v < V; v++) { at[k + v] = kinds.length; kinds.push({ k, v, ...shape(k, v) }); } }); this.kinds = kinds; const fit = i => { const q = kinds[i]; return PH * .96 / (q.wide ? Math.max(q.high, q.wide * 2 * PH / PW) : q.H); };
+    const D = this.def, V = this.lo ? 1 : 2, T = this.trees = D.trees || [], K = [...new Set([...T, ...(D.far || [])].map(t => t.k))], kinds = [], at = {}; K.forEach(k => { for (let v = 0; v < V; v++) { at[k + v] = kinds.length; kinds.push({ k, v, ...shape(k, v) }); } }); this.kinds = kinds; const fit = i => { const q = kinds[i]; return PH * .96 / (q.wide ? Math.max(q.high, q.wide * 2 * PH / PW) : span(q)); };
     T.forEach((t, i) => { t.i = i; t.y ??= this.H(t.x, t.z); t.v = Math.floor(hash(t.id ?? i, 3, this.o.seed) * V); t.c = hash(t.id ?? i, 8, this.o.seed); t.kd = at[t.k + t.v]; const Q = kinds[t.kd]; t.r = Q.r * t.s; t.h = Q.H * t.s; if (!t.gone && !t.air) t.box = this.solids.add({ x: t.x, z: t.z, hx: t.r * .8, hz: t.r * .8, a: t.a, y0: -99, y1: 99 }); });
     const F = (D.far || []).map((t, i) => ({ ...t, y: t.y ?? this.H(t.x, t.z), v: 0, kd: at[t.k + '0'], c: hash(i, 9, this.o.seed) })), all = [...T, ...F], key = 'pics' + K.join() + V + this.lo;
     const L = all.map(t => [t.x, t.y - .1, t.z, t.s / fit(t.kd), t.kd, t.c]); const pic = this.pic = Gr.pictures(kinds, L, { cells: kinds.map((_, i) => [i]), sz: [PW, PH], fit, bark: i => barkOf(kinds[i].k), tint: () => 1, lean: i => !!kinds[i].wide, bx: D.lean || 1, snow: D.snow }); void key; pic.receiveShadow = true; this.scene.add(pic); this.iP = pic.geometry.attributes.iP; this.full = L.map(q => q[3]);

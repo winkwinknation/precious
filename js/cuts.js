@@ -29,7 +29,10 @@ export const NAMES = [
   [['Warm Step', 'easy'], ['Kettle Row', 'easy'], ['The Green Room', 'thick'], ['Boot Bog', 'brook'], ['Newt Water', 'wild'], ['The Overgrown Path', 'thick'], ['Purple Bank', 'rare'], ['The Steaming Stairs', 'steep'], ['Umbrella Glade', 'glade'], ['The Knotted Row', 'storm'], ['Old Iron', 'old'], ['Feather Hollow', 'glade']],
   [['The Lower Run', 'easy'], ['Bell Bank', 'easy'], ['The Quiet Rows', 'thick'], ['Howling Shoulder', 'wild'], ['Split Ice', 'storm'], ['Lantern Lake', 'glade'], ['The Hundred Steps', 'steep'], ['Grey Paws', 'wild'], ['Curtain Hill', 'rare'], ['The White Row', 'thick'], ['Grandmother Spruce', 'old'], ['Broken Runner', 'storm']],
   [['Striped Hill', 'easy'], ['The Drum Yard', 'easy'], ['Table Rock', 'glade'], ['The Dry Ford', 'glade'], ['Wind Gate', 'storm'], ['The Lizard Rows', 'wild'], ['Hat Stones', 'steep'], ['The Close Pillars', 'thick'], ['Sunset Bank', 'rare'], ['The Oldest Oaks', 'old'], ['Sleeping Stones', 'wild'], ['The Red Stairs', 'steep']],
+  [['The First Row', 'easy'], ['Hat Rack', 'glade'], ['The Quiet Acre', 'easy'], ['Nobody\u2019s Camp', 'glade'], ['The Grey Stairs', 'steep'], ['Father\u2019s Last Row', 'old'], ['The Waiting Rows', 'thick'], ['Left Boot', 'wild'], ['The Long Look', 'easy'], ['The Drawn Border', 'rare'], ['Where the Dog Sat', 'glade'], ['The Middle', 'easy']],
 ];
+export const MID = 11; // the last stretch of the last part is not one of those that Gerda offers. You get there another way (stillwood.js)
+const many = reg => reg === MID ? COUNT - 1 : COUNT;
 export const COUNT = 12, REST = 3, NORMAL = 70, POOR = 30; // days that a stretch rests, how well an untouched one is doing, and below what nobody is sent there
 
 // ---------- what is remembered ----------
@@ -38,7 +41,7 @@ const key = (reg, i) => reg * 100 + i, all = () => S.fo.cuts ||= {}, peek = (reg
 export const health = (reg, i) => { const c = peek(reg, i); if (!c) return NORMAL; return c.h >= NORMAL ? c.h : Math.min(NORMAL, c.h + Math.max(0, S.day - c.hd)); }; // left alone it recovers, one point a day
 export const change = (reg, i, by) => { const c = open(reg, i); c.h = clamp(health(reg, i) + by, 0, 100); c.hd = S.day; return c.h; };
 // Somebody who works for you has planted: it does most good where you have taken most
-export const heal = (reg, by) => { const L = [...Array(COUNT).keys()].filter(i => peek(reg, i)?.v).sort((a, b) => health(reg, a) - health(reg, b)); if (L.length) change(reg, L[0], by); };
+export const heal = (reg, by) => { const L = [...Array(many(reg)).keys()].filter(i => peek(reg, i)?.v).sort((a, b) => health(reg, a) - health(reg, b)); if (L.length) change(reg, L[0], by); };
 export const words = h => h >= 86 ? 'Doing very well' : h >= 62 ? 'Healthy' : h >= 42 ? 'A bit thin' : 'Worn out';
 export const visits = (reg, i) => peek(reg, i)?.v || 0, seedOf = (reg, i) => 101 + reg * 1000 + i * 37, nameOf = (reg, i) => NAMES[reg]?.[i]?.[0] || '', traitOf = (reg, i) => NAMES[reg]?.[i]?.[1] || 'easy';
 export function visit(reg, i) { const c = open(reg, i); c.h = health(reg, i); c.hd = S.day; c.v++; c.d = S.day; return c.v; }
@@ -46,10 +49,10 @@ export function visit(reg, i) { const c = open(reg, i); c.h = health(reg, i); c.
 // Which ones Gerda offers today. The order only depends on the day, so looking twice changes nothing
 export const places = { left: () => [] }; // woodland.js: the stretches of a part that have an old place on them which you haven't seen yet
 export function offers(reg, n = 3) {
-  const r = RNG(S.day * 97 + reg * 13 + 5), L = [...Array(COUNT).keys()].map(i => [i, r()]).sort((a, b) => a[1] - b[1]).map(q => q[0]), last = i => peek(reg, i)?.d ?? -99, fit = i => S.day - last(i) >= REST && health(reg, i) >= POOR;
+  const r = RNG(S.day * 97 + reg * 13 + 5), L = [...Array(many(reg)).keys()].map(i => [i, r()]).sort((a, b) => a[1] - b[1]).map(q => q[0]), last = i => peek(reg, i)?.d ?? -99, fit = i => S.day - last(i) >= REST && health(reg, i) >= POOR;
   const out = L.filter(fit).slice(0, n); if (out.length < 2) for (const i of L.filter(i => !out.includes(i)).sort((a, b) => last(a) - last(b))) { if (out.length >= 2) break; out.push(i); }
   if (S.day % 2 && out.length > 1) { const L = places.left(reg).filter(fit); if (L.length && !L.some(i => out.includes(i))) out[out.length - 1] = L[S.day % 4 > 1 ? 0 : L.length - 1]; } // every other day there is one of them on the list
-  return out;
+  if (reg === MID && S.fo?.mid) out.push(MID); return out; // Wilm has drawn the way to the middle
 }
 
 // ---------- trees that are gone, and what grows in their place ----------
