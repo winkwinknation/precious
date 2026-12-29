@@ -157,7 +157,7 @@ export const metalName = c => { const n = alloy(c).name.split(',')[0]; return n 
 // ---------- what they do in a fight ----------
 const QF = q => .6 + .5 * clamp(q);
 export const blowOf = it => { const w = A[it.design]?.w; return w ? 19 * Math.pow(trueHard(it), .62) * QF(it.q) * w.dmg * (it.tw ? 1.12 : 1) : 0; }; // compare with PICK in nether.js
-export const plateOf = it => (A[it.design]?.ap || 0) * Math.pow(trueHard(it), .6) * QF(it.q) * (it.tw ? 1.12 : 1), weightOf = it => (A[it.design]?.wt || 0) * light(it.comp);
+export const plateOf = it => (A[it.design]?.ap || 0) * Math.pow(trueHard(it), .6) * QF(it.q) * (it.tw ? 1.12 : 1), weightOf = it => it.comp ? (A[it.design]?.wt || 0) * light(it.comp) : .3; /* a bow is made of wood */
 export const lessHurt = p => p / (p + 100) * .94; // so many points of armour, and so much less of every blow
 export const swings = d => A[d].w.dmg * A[d].w.spd;
 void TAU; void smooth;

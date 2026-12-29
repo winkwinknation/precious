@@ -34,9 +34,11 @@ void METALS;
 // ---------- one of them, out in the world ----------
 let L = []; export const here = () => L;
 const tmp = V3(), mid = V3();
-class Guard {
+export class Guard {
+  lives(p) { return life(p); }
+  body(p) { return golem(p); }
   constructor(m, mode, p, i) {
-    this.m = m; this.w = m.w; this.go = p; this.i = i; this.mine = mode === 'mine'; this.wild = ['forest', 'hollin', 'alder', 'dun'].includes(mode); this.D = { real: .42 }; this.p = V3(); this.yaw = 0; this.st = 'with'; this.t = 0; this.still = 3; this.trail = []; this.cd = 1; this.think = .5; this.bl = 0; this.max = life(p); this.hp = this.max * (p.hl ?? 1); this.R = golem(p); if (this.mine) dim(this.R.root); m.scene.add(this.R.root); this.beside(); this.R.place(this.p.x, this.p.y, this.p.z, this.yaw); for (let k = 0; k < 4; k++) this.R.update(.1);
+    this.m = m; this.w = m.w; this.go = p; this.i = i; this.mine = mode === 'mine'; this.wild = ['forest', 'hollin', 'alder', 'dun'].includes(mode); this.D = { real: .42 }; this.p = V3(); this.yaw = 0; this.st = 'with'; this.t = 0; this.still = 3; this.trail = []; this.cd = 1; this.think = .5; this.bl = 0; this.max = this.lives(p); this.hp = this.max * (p.hl ?? 1); this.R = this.body(p); if (this.mine) dim(this.R.root); m.scene.add(this.R.root); this.beside(); this.R.place(this.p.x, this.p.y, this.p.z, this.yaw); for (let k = 0; k < 4; k++) this.R.update(.1);
   }
   get safe() { return this.st !== 'down'; }
   // How far behind you it walks: the animals come first

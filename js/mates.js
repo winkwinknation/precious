@@ -3,7 +3,7 @@
 // And the window for the next journey: what they are short of where she goes next, and what you want her to bring you.
 import { S, GEMS, METALS, DESIGNS, MK, known, itemValue, earn, pay, changed, room, fullOf, moreRoom } from './state.js';
 import * as Ship from './ship.js';
-import * as Ports from './ports.js';
+import * as Ports from './ports.js'; import * as Tim from './timber.js';
 import { SIDE, options as errands } from './errands.js';
 import { el, btn, toast, close, crowns, fmt } from './ui.js';
 import { sfx } from './audio.js';
@@ -110,6 +110,7 @@ export function voyage(t = 'sell') {
         out.push(P.h4(Ports.needName(q)));
         if (q.left <= 0) { out.push(P.empty('They have enough of it now.')); continue; }
         if (q.t === 'ore') { const g = Math.min(q.left, Math.floor(S.ore[q.k] || 0)), c = Math.round(METALS[q.k].price * g * Ports.PAY.ore); out.push(P.rows(P.row(`${fmt(q.left)} grams`, `As clean grain. You have ${fmt(Math.floor(S.ore[q.k] || 0))} grams at the workshop.`, null, btn(g > 0 ? `Sell ${fmt(g)} g, ${fmt(c)}` : 'Sell', () => { S.ore[q.k] -= g; earn(c); sfx('coins', 8); done(q, g); save(); draw(); }, { pri: 1, off: g < 1 })))); }
+        else if (q.t === 'wood') { const h = Tim.dry(q.k), g = Math.min(q.left, h), c = Math.round(Tim.boardWorth(q.k, g) * Ports.PAY.wood); out.push(P.rows(P.row(plur(q.left, 'board', 'boards'), `They have to be dry. You have ${h} of them in the joinery.`, null, btn(g > 0 ? `Sell ${g}, ${fmt(c)}` : 'Sell', () => { Tim.useBoards(q.k, g); earn(c); sfx('coins', 8); done(q, g); save(); draw(); }, { pri: 1, off: g < 1 })))); }
         else if (q.t === 'herb') { const L = Ports.sprigs(q); out.push(L.length ? P.rows(...L.map(k => { const m = Math.min(q.left, Math.floor(herbs()[k].n)), c = Ports.sprigPay(k) * m; return el('div', 'row pr', picPlant(k), el('div', '', el('b', '', PLANT[k].n), el('small', '', `${EL[PLANT[k].e].n}, ${TN[PLANT[k].t].toLowerCase()}. You have ${plur(Math.floor(herbs()[k].n), 'sprig', 'sprigs')}, and they need ${q.left} of any kind.`)), btn(`Sell ${m}, ${fmt(c)}`, () => { takeHerb(k, m); earn(c); sfx('coins', 6); done(q, m); save(); draw(); }, { pri: 1 })); })) : P.empty(`They need ${plur(q.left, 'sprig', 'sprigs')}. You have none from a plant of that element.`)); }
         else { const I = S.items.filter(i => Ports.fitsNeed(q, i) && !i.gems?.some(g => g.heart)); out.push(I.length ? P.grid(...I.map(i => { const c = Math.round(itemValue(i) * Ports.PAY[q.t]), ok = Ship.canCarry(itemValue(i)); return P.itemCell(i, ok ? () => { G.soldIt(i, c, 'ship', `Sold for ${Ports.nameOf(H.to)}`); sfx('coins', 10); done(q); save(); draw(); } : null, ok ? '' : 'lock', ok ? c : 'Too dear for her'); })) : P.empty(`They’ll take ${q.left}. You have nothing like that at the workshop.`)); }
       }

@@ -14,7 +14,7 @@ export function windOf(F) { const s = F.o.vis || F.o.seed || 1; return F.wind ||
 // What a tree is like. o: { reg, eye(): how well you see rare grain }. Everything is a matter of the seed, so that looking twice shows the same thing
 export function read(F, T, o = {}) {
   const s = F.o.seed || 1, h = n => hash(T.id ?? T.i, n, s), reg = F.o.reg || 0; let k = smooth(.30, 1, h(41)) * (reg ? 1 : .45) * (T.k === 'willow' || T.k === 'yew' || T.k === 'alder' ? 1.25 : 1) * (o.lean ?? F.o.lean ?? 1), q0 = F.map?.X?.lean?.(T, h), a = q0 ? q0.a : h(42) * TAU; if (q0) k = q0.k; const t = Math.min(1.15, k) * TILT; T.ln = { a, k: Math.min(1, k) }; T.tx = Math.sin(a) * Math.tan(t); T.tz = Math.cos(a) * Math.tan(t); T.lq = new THREE.Quaternion().setFromAxisAngle(V3(Math.cos(a), 0, -Math.sin(a)), t); T.sink = T.r * 1.35 * Math.sin(t); T.y -= T.sink;
-  if (T.own) { if (T.graft) T.fig = FIGURED[T.k]; return T; } if (T.big) return T; if (reg && h(43) < .10) T.rot = 1; else if (FIGURED[T.k] && h(44) < (o.fig ?? .085)) T.fig = FIGURED[T.k]; return T;
+  if (T.own) { if (T.graft) T.fig = FIGURED[T.k]; return T; } if (T.big) return T; if (reg && !WOOD[T.k]?.pal && h(43) < .10) T.rot = 1; else if (FIGURED[T.k] && h(44) < (o.fig ?? .085)) T.fig = FIGURED[T.k]; return T;
 }
 // Where everything together pulls it: a, and k between nothing and 1
 export function pull(F, T) { const w = windOf(F), wk = F.gale ? .85 : .28 /* in the gusts at the sea it counts three times as much */, [hx, hz] = heavy(T.k, T.v), c = Math.cos(T.a || 0), s = Math.sin(T.a || 0), l = T.ln || { a: 0, k: 0 }, cx = hx * c + hz * s, cz = -hx * s + hz * c, q = F.spc?.pull?.(T) || [0, 0] /* creepers */; const x = q[0] + Math.sin(l.a) * l.k * .9 + cx * .38 + Math.sin(w.a) * w.k * wk, z = q[1] + Math.cos(l.a) * l.k * .9 + cz * .38 + Math.cos(w.a) * w.k * wk; return { a: Math.atan2(x, z), k: Math.min(1, Math.hypot(x, z)), crown: Math.atan2(cx, cz), ck: Math.hypot(cx, cz) }; }
@@ -27,13 +27,13 @@ export function way(F, T, a) {
   const X = F.map?.X, E = X?.over?.(T, dx, dz, L); // is there an edge on the way?
   for (const t of F.trees) { if (t === T || t.gone && !t.hangs || X && Math.abs(t.y - T.y) > 4.5) continue; const x = t.x - T.x, z = t.z - T.z, al = x * dx + z * dz; if (al < .8 || al > L + 1 || E && al > E.s) continue; const si = Math.abs(x * dz - z * dx), th = t.k === 'burnt' || t.r < T.r * .34; if (al < L * .84 && si < T.r * .8 + t.r + .16 && !th && al > 1.3) { if (out.k !== 'hang' || al < out.al) { out.k = 'hang'; out.t = t; out.al = al; } } else if (al > b0 * .8 && si < half + t.r) out.brush++; }
   if (E?.k === 'wall') { out.k = 'wall'; out.al = E.s; return out; } if (out.k === 'hang') return out; if (E) { out.k = 'sea'; out.s = E.s; out.soft = 1; out.full = F.spc && F.spc.left <= 0; return out; } let hard = 0, wet = 0, n = 0; const W = F.def?.water, P = F.map?.P; for (let s = 1.5; s < L * .8; s += .8) { const x = T.x + dx * s, z = T.z + dz * s, y = F.H(x, z); n++; if (W && y < W.y - .05) wet++; else if (P && P(x, z, y)[2] > .55) hard++; for (const f of F.fit || []) if (!f.gone && (f.r || 0) > .5 && Math.hypot(f.x - x, f.z - z) < Math.min(1.1, f.r * .45) && f.k !== 'ring' && f.k !== 'spring') { out.fit = f; hard += 3; break; } }
-  out.soft = wet / n; if (hard / n > .22) out.k = 'hard'; return out;
+  if (X?.bed) { const q = X.bed(T, dx, dz); out.k = out.fit ? 'rock' : q.k; out.lost = out.fit ? 9 : q.lost; return out; } out.soft = wet / n; if (hard / n > .22) out.k = 'hard'; return out;
 }
 // The best way for it, for your animals and for people you have hired: [face, what would happen]
-export function best(F, T, o = {}) { let b = null; for (let i = 0; i < 24; i++) { const f = i / 24 * TAU, G = goes(F, T, f, o), W = way(F, T, G.a), v = (W.k === 'free' ? 0 : W.k === 'hard' ? 4 : 9) + W.brush * .5 + (G.against ? 5 : 0) + (G.fwd ? 1.2 : 0) + Math.abs(G.dv); if (!b || v < b.v) b = { v, f, G, W }; } return b; }
+export function best(F, T, o = {}) { let b = null; for (let i = 0; i < 24; i++) { const f = i / 24 * TAU, G = goes(F, T, f, o), W = way(F, T, G.a), v = ({ free: 0, part: 2, hard: 4, rock: 5 }[W.k] ?? 9) + W.brush * .5 + (G.against ? 5 : 0) + (G.fwd ? 1.2 : 0) + Math.abs(G.dv); if (!b || v < b.v) b = { v, f, G, W }; } return b; }
 
 // ---------- what you see ----------
-const COL = { free: [.45, 1.0, .42], brush: [.95, .9, .4], hard: [1.5, .75, .25], hang: [1.6, .30, .20], wall: [1.6, .30, .20], sea: [.25, .75, 1.75] };
+const COL = { free: [.45, 1.0, .42], brush: [.95, .9, .4], hard: [1.5, .75, .25], part: [1.25, .95, .30], rock: [1.5, .62, .22], hang: [1.6, .30, .20], wall: [1.6, .30, .20], sea: [.25, .75, 1.75] };
 export const stateOf = W => W.k === 'free' && W.brush > 1 ? 'brush' : W.k === 'sea' && W.full ? 'hang' : W.k;
 // A strip of light on the ground, as long as the tree and as wide as its crown
 export class Lane {

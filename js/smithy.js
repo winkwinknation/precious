@@ -9,7 +9,7 @@ import { put } from './props.js';
 import { shell, slabs, beams, chair, mul, W2, rod, inside, lathe, grid, rbox, canvas, tex, OAK, DARK } from './indoors.js';
 import { itemGroup } from './designs.js';
 import { ARMS, armsSlot, isArms, isTool } from './arms.js';
-import { S } from './state.js';
+import { S } from './state.js'; import { wparts } from './joins.js';
 import { valve, mats as brassMats } from './machines.js';
 
 export const U = 8, FLOOR = -4.2; // units to a metre at the anvil, and where the floor is there
@@ -105,7 +105,7 @@ const spare = n => ['head', 'body', 'hands', 'feet'].some(s => armsIn(S.items).f
 // what goes in your hands, beside the figure: the weapon stands in a block of wood and leans on its arm, the shield leans on its foot
 export function dressHands(G, wp, sh, ax) {
   if (ax) { const m = armsMesh(ax), b = new THREE.Box3().setFromObject(m), g = new THREE.Group(); m.position.y -= b.min.y; g.position.set(wp ? -.86 : -.52, .004, .16); g.rotation.set(-.12, .5, .1, 'YXZ'); g.add(m); G.add(g); }
-  const oak = mat('oak', { vc: false, rep: [1, 2], color: 0xb08a62 }); if (wp) { const m = armsMesh(wp), g = new THREE.Group(), k = new THREE.Mesh(new THREE.CylinderGeometry(.09, .11, .1, 20), oak); m.position.y = (LOW[wp.design] || 1.5) / U; g.position.set(-.5, .07, .02); g.rotation.y = wp.design === 'crossbow' ? 1.1 : .3; g.add(m); k.position.set(-.5, .05, .02); k.castShadow = true; G.add(g, k); }
+  const oak = mat('oak', { vc: false, rep: [1, 2], color: 0xb08a62 }); if (wp?.wd) { /* a bow of wood leans on its arm */ const m = itemGroup(wp, {}), g = new THREE.Group(); m.scale.setScalar(1 / wparts(wp.design).U); m.rotation.y = PI / 2; const b = new THREE.Box3().setFromObject(m); m.position.y -= b.min.y; g.position.set(-.52, .004, .10); g.rotation.set(-.10, .35, -.05, 'YXZ'); g.add(m); G.add(g); } else if (wp) { const m = armsMesh(wp), g = new THREE.Group(), k = new THREE.Mesh(new THREE.CylinderGeometry(.09, .11, .1, 20), oak); m.position.y = (LOW[wp.design] || 1.5) / U; g.position.set(-.5, .07, .02); g.rotation.y = wp.design === 'crossbow' ? 1.1 : .3; g.add(m); k.position.set(-.5, .05, .02); k.castShadow = true; G.add(g, k); }
   if (sh) { const m = armsMesh(sh), b = new THREE.Box3().setFromObject(m), g = new THREE.Group(); m.position.y -= b.min.y; m.position.z -= b.min.z; g.position.set(.34, .004, .34); g.rotation.set(-.24, -.3, 0, 'YXZ'); g.add(m); G.add(g); }
 }
 export function arrange(I) {

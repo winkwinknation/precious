@@ -27,6 +27,8 @@ export const NAMES = [
   [['The Last Fence', 'easy'], ['Gull Bank', 'thick'], ['The Bowed Row', 'storm'], ['Lamp Head', 'easy'], ['Rope Ledge', 'steep'], ['Salt Heath', 'glade'], ['The Old Watch', 'old'], ['Ram\u2019s Neck', 'wild'], ['Knee Timber', 'rare'], ['The Broken Keel', 'storm'], ['Widow\u2019s Lookout', 'glade'], ['The Three Bends', 'thick']],
   [['The First Ladder', 'easy'], ['Hanno\u2019s Deck', 'easy'], ['The Long Bridge', 'glade'], ['Cone Yard', 'glade'], ['The Seven Sisters', 'old'], ['Cat\u2019s Landing', 'wild'], ['Creaking Row', 'storm'], ['Rope Yard', 'thick'], ['The Steep Stairs', 'steep'], ['Under the Nets', 'brook'], ['Bear Scratch', 'rare'], ['The Lost Glove', 'thick']],
   [['Warm Step', 'easy'], ['Kettle Row', 'easy'], ['The Green Room', 'thick'], ['Boot Bog', 'brook'], ['Newt Water', 'wild'], ['The Overgrown Path', 'thick'], ['Purple Bank', 'rare'], ['The Steaming Stairs', 'steep'], ['Umbrella Glade', 'glade'], ['The Knotted Row', 'storm'], ['Old Iron', 'old'], ['Feather Hollow', 'glade']],
+  [['The Lower Run', 'easy'], ['Bell Bank', 'easy'], ['The Quiet Rows', 'thick'], ['Howling Shoulder', 'wild'], ['Split Ice', 'storm'], ['Lantern Lake', 'glade'], ['The Hundred Steps', 'steep'], ['Grey Paws', 'wild'], ['Curtain Hill', 'rare'], ['The White Row', 'thick'], ['Grandmother Spruce', 'old'], ['Broken Runner', 'storm']],
+  [['Striped Hill', 'easy'], ['The Drum Yard', 'easy'], ['Table Rock', 'glade'], ['The Dry Ford', 'glade'], ['Wind Gate', 'storm'], ['The Lizard Rows', 'wild'], ['Hat Stones', 'steep'], ['The Close Pillars', 'thick'], ['Sunset Bank', 'rare'], ['The Oldest Oaks', 'old'], ['Sleeping Stones', 'wild'], ['The Red Stairs', 'steep']],
 ];
 export const COUNT = 12, REST = 3, NORMAL = 70, POOR = 30; // days that a stretch rests, how well an untouched one is doing, and below what nobody is sent there
 
@@ -42,9 +44,11 @@ export const visits = (reg, i) => peek(reg, i)?.v || 0, seedOf = (reg, i) => 101
 export function visit(reg, i) { const c = open(reg, i); c.h = health(reg, i); c.hd = S.day; c.v++; c.d = S.day; return c.v; }
 
 // Which ones Gerda offers today. The order only depends on the day, so looking twice changes nothing
+export const places = { left: () => [] }; // woodland.js: the stretches of a part that have an old place on them which you haven't seen yet
 export function offers(reg, n = 3) {
   const r = RNG(S.day * 97 + reg * 13 + 5), L = [...Array(COUNT).keys()].map(i => [i, r()]).sort((a, b) => a[1] - b[1]).map(q => q[0]), last = i => peek(reg, i)?.d ?? -99, fit = i => S.day - last(i) >= REST && health(reg, i) >= POOR;
   const out = L.filter(fit).slice(0, n); if (out.length < 2) for (const i of L.filter(i => !out.includes(i)).sort((a, b) => last(a) - last(b))) { if (out.length >= 2) break; out.push(i); }
+  if (S.day % 2 && out.length > 1) { const L = places.left(reg).filter(fit); if (L.length && !L.some(i => out.includes(i))) out[out.length - 1] = L[S.day % 4 > 1 ? 0 : L.length - 1]; } // every other day there is one of them on the list
   return out;
 }
 

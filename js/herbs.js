@@ -89,6 +89,8 @@ export const REAG = {
   mistle: { n: 'Mistletoe', w: 'High up in the oldest trees of the Heartwood', p: 1400, f: 1, d: 'The enchantment is a third stronger, and no heavier for the piece.' },
   thrift: { n: 'Sea thrift', w: 'Grows on the very edge of the Cliff Pines', p: 760, f: 1, k: 1.16, load: .8, d: 'It lives on wind and salt. The enchantment is a sixth stronger, and weighs a fifth less on the piece.' },
   beard: { n: 'Beard moss', w: 'Hangs from the old cedars of the High Walks', p: 980, f: 1, k: 1.08, all: .1, d: 'It only grows where the air is clean. Everything else on the piece gets a little stronger, too.' },
+  snowrose: { n: 'Snow rose', w: 'Flowers under the snow of the Winter Wood', p: 1900, f: 1, k: 1.26, load: .68, d: 'It doesn\u2019t mind the cold, and it doesn\u2019t need much. The enchantment is a quarter stronger, and weighs a third less on the piece.' },
+  lithop: { n: 'Living stones', w: 'Between the pebbles in the Stone Wood. You only see them when they flower', p: 2300, f: 1, k: 1.2, all: .2, d: 'It looks like a stone, and it lives like one. The enchantment is a fifth stronger, and so is everything else on the piece.' },
   fernseed: { n: 'Fern seed', w: 'From the tall ferns of the Fern Valley, and nobody believes that it exists', p: 1650, f: 1, k: 1.42, load: 1.1, d: 'The enchantment is two fifths stronger, and only a little heavier for the piece.' },
 };
 

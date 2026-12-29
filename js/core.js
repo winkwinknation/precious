@@ -365,7 +365,7 @@ export class Walker {
     if (!this.frozen) { f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0); s = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0); }
     if (!this.frozen && (input.ax || input.ay)) { f = input.ay; s = input.ax; } const l = Math.max(1, Math.hypot(f, s)), sp = (k.ShiftLeft || k.ShiftRight || input.run ? this.run : this.speed) * (world.speed || 1);
     const sx = Math.sin(this.yaw), cx = Math.cos(this.yaw), tx = (-sx * f + cx * s) / l * sp, tz = (-cx * f - sx * s) / l * sp;
-    const a = this.ground ? 11 : 3; this.vel.x = damp(this.vel.x, tx, a, dt); this.vel.z = damp(this.vel.z, tz, a, dt);
+    const a = this.ground ? this.grip || 11 : 3; /* grip: on ice you go on sliding */ this.vel.x = damp(this.vel.x, tx, a, dt); this.vel.z = damp(this.vel.z, tz, a, dt);
     this.vel.y -= 16 * dt;
     if (this.ground && !this.frozen && input.hit.Space) { this.vel.y = 5.2; this.ground = false; }
     const steps = Math.max(1, Math.ceil(Math.hypot(this.vel.x, this.vel.y, this.vel.z) * dt / .15));

@@ -428,6 +428,9 @@ export const SKILL = {
   ownpaint: { b: 'wild', c: 5, r: 3, m: 2, p: ['holdon'], i: 'eye', n: 'A pot of your own', d: r => `You can mark ${r} more ${r > 1 ? 'trees' : 'tree'} with your own paint on every trip.`, hid: () => !S.fo?.brush },
   brake: { b: 'wild', c: 6, r: 2, m: 2, i: 'hand', p: ['ownpaint', 'goodgrain'], n: 'Two turns round the post', d: r => `When you let a bough down from the High Walks, the rope brakes ${r > 1 ? 'twice as' : 'half as much again as'} fast.`, hid: () => !((S.fo?.reg ?? -1) > 6) },
   shears: { b: 'wild', c: 6, r: 3, m: 2, i: 'leaf', p: ['ownpaint', 'goodgrain'], n: 'Cut close to the ground', d: r => `Creepers that you cut take ${35 * r}% longer to grow back.`, hid: () => !((S.fo?.reg ?? -1) > 7) },
+  runner: { b: 'wild', c: 5, r: 4, m: 2, i: 'cart', p: ['ownpaint'], n: 'Wax on the runners', d: r => `The sledge in the Winter Wood answers ${12 * r}% better when you steer, and it runs a little faster.`, hid: () => !((S.fo?.reg ?? -1) > 8) },
+  stillhand: { b: 'wild', c: 6, r: 4, m: 2, i: 'hand', p: ['runner', 'goodgrain'], n: 'A hand on the bark', d: r => `Frozen trees stop ringing ${14 * r}% sooner after a blow, and a blow at the wrong moment does ${20 * r}% less harm.`, hid: () => !((S.fo?.reg ?? -1) > 8) },
+  brushbed: { b: 'wild', c: 4, r: 4, m: 2, i: 'leaf', p: ['holdon'], n: 'A bed of brushwood', d: r => `In the Stone Wood you lay brushwood where a tree will come down. ${r > 1 ? 'Two pieces' : 'One piece'} that would have broken on hard ground ${r > 1 ? 'stay' : 'stays'} whole.`, hid: () => !((S.fo?.reg ?? -1) > 9) },
   gusts: { b: 'wild', c: 6, r: 0, i: 'wind', p: ['longpull'], n: 'Wet finger in the wind', d: () => 'On the cliffs you know how many seconds are left until the wind turns.', hid: () => !((S.fo?.reg ?? -1) > 5) },
   boatmate: { b: 'wild', c: 6, r: 1, m: 2, i: 'coins', p: ['goodgrain'], n: 'Breakfast for the boatman', d: r => `The boat below the cliffs takes ${4 * r} more logs, and the boatman keeps only one log in ${r > 1 ? 'eight' : 'six'} instead of one in four.`, hid: () => !((S.fo?.reg ?? -1) > 5) },
   stack: { b: 'wild', c: 0, r: 1, m: 3, i: 'logs', n: 'Stacked properly', d: r => `Your sledge holds ${8 * r}% more logs.` },
@@ -487,7 +490,7 @@ const upTo = l => (l - 1) * (95 + 18 * l); // and from the start to level l
 export const levelOf = x => Math.max(1, Math.floor((-77 + Math.sqrt(77 * 77 + 72 * (95 + (x || 0)))) / 36 + 1e-9)); // upTo(l) <= x, solved for l
 export const level = () => levelOf(S.xp), into = () => { const l = level(); return { l, x: Math.round(S.xp - upTo(l)), n: need(l), f: (S.xp - upTo(l)) / need(l) }; };
 export const pointsAt = (l, rank = 0) => l - 1 + Math.floor(l / 5) + rank; // one for each level, one more for every fifth, and one for each rank in the Guild
-export const points = () => Math.max(0, pointsAt(level(), S.rank || 0) + (S.tw?.sp || 0) + (S.mg?.pt || 0) - spent()); // sp: earned in the rooms of the city (townlife.js)
+export const points = () => Math.max(0, pointsAt(level(), S.rank || 0) + (S.tw?.sp || 0) + (S.mg?.pt || 0) + (S.fo?.pt || 0) - spent()); // sp: earned in the rooms of the city (townlife.js)
 // Why something cannot be learned yet, in words, or '' if it can.
 export function lockOf(id) {
   const s = SKILL[id], r = sk(id); if (r >= s.m) return 'You know all of it'; if (s.hid?.()) return 'You have no use for this yet';

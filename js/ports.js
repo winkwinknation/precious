@@ -2,7 +2,7 @@
 // S.voy: { c { port: how often she has come from there }, k { port: how well they know you }, got { port: 1 } (for the story of the seven pieces), ord [orders], nw (the visit whose news you know), m { who: { i, v } } (the crew, mates.js), gf { port: 1 } (parcels) }
 // S.ship.port: where she has come from, S.ship.to: where she goes next, S.ship.need: what they're short of there
 import { S, GEMS, METALS, DESIGNS, below, known, deepGems, itemValue, gemValue, roughValue } from './state.js';
-import { RNG } from './core.js';
+import { RNG } from './core.js'; import { WOOD, woodN } from './timber.js';
 import { PLANT, herbs } from './herbs.js';
 
 export const voy = () => { const v = S.voy ||= {}; v.c ||= {}; v.k ||= {}; v.got ||= {}; v.ord ||= []; v.m ||= {}; v.gf ||= {}; return v; };
@@ -11,7 +11,7 @@ export const voy = () => { const v = S.voy ||= {}; v.c ||= {}; v.k ||= {}; v.got
 // need: what they are always short of. from: what Philomena Drake says about the journey. news: a story in four parts, one each time (fad: what Caldmere wants because of it). more: afterwards
 export const PORT = {
   sarn: { n: 'Sarn', d: 'A big, hot city in the south, with a governor, a hospital by the harbour, and an observatory on the hill.', g: ['garnet', 'ruby', 'fireopal', 'spinel'], m: ['au', 'ro', 'eg'], e: 'ember', pk: 'Necklace',
-    need: [['kind', 'Tableware'], ['herb', 'tide'], ['ore', ['ag', 'pt']], ['clock']],
+    need: [['kind', 'Tableware'], ['herb', 'tide'], ['ore', ['ag', 'pt']], ['clock'], ['wood', ['oak', 'cedar', 'king']]],
     from: ['From Sarn. It was so hot that the tar was dripping from the ropes, and we loaded everything at night.', 'From Sarn. We lay next to a ship full of oranges for four days, and I never want to smell an orange again.'],
     news: [
       ['The governor of Sarn has a new law. Nobody is allowed to wear red in the street except for him. So now everybody is selling their rubies and garnets, and I’ve bought as many as I could carry.', { t: 'gem', k: 'garnet' }],
@@ -38,7 +38,7 @@ export const PORT = {
       ['The mirror in Varno has come out of the ash without a single crack! I’ve looked through it. There are mountains on the moon, did you know that? I couldn’t sleep for two nights.', { t: 'gem', k: 'diamond' }]],
     more: ['The brothers in Varno let anybody look at the moon now, on Sundays after the service. There’s a queue all the way down the hill.', 'They’ve found a star in Varno that wasn’t on any of the maps. They can’t agree on a name for it.'] },
   aldemar: { n: 'Aldemar', d: 'The last harbour before the spice islands. Every ship that goes there stops here for water, and for the last letters home.', g: ['aquamarine', 'emerald', 'tourmaline', 'greendiamond'], m: ['cu', 'co', 'pk'], e: 'root', pk: 'Bracelet',
-    need: [['arms'], ['clock'], ['ore', ['ag', 'au']], ['herb', 'moon']],
+    need: [['arms'], ['clock'], ['ore', ['ag', 'au']], ['herb', 'moon'], ['wood', ['ash', 'yew', 'iron']]],
     from: ['From Aldemar, with pepper in every crack. If you have to sneeze, please do it over there.', 'From Aldemar. We waited for the wind for eleven days, and Wilmot cooked beans on every one of them.'],
     news: [
       ['One of the spice islands has begun to smoke. The people there have been taking their goats down to the beach, and every ship in Aldemar is getting ready to fetch them if they have to leave.', { t: 'gem', k: 'emerald' }],
@@ -47,7 +47,7 @@ export const PORT = {
       ['The mountain has gone out, and the first families have gone back. There’s black sand everywhere, and they say that you only have to drop a seed on it. By the time you’ve turned round it’s as high as your knee.', { t: 'gem', k: 'emerald' }]],
     more: ['The island has got a new harbour. The lava built it for them, and it’s better than the old one.', 'Every ship that was there that night gets its pepper for nothing in Aldemar now. The captain always pays anyway.'] },
   halm: { n: 'Halm', d: 'An island in the north with more sheep than people. The wind blows all year round, and the wool is the best there is.', g: ['aquamarine', 'smoky', 'stormstone', 'labradorite'], m: ['fe', 'sn', 'bs'], e: 'storm', pk: 'Hair',
-    need: [['kind', 'Hair'], ['ore', ['cu', 'fe']], ['herb', 'ember'], ['kind', 'Tableware']],
+    need: [['kind', 'Hair'], ['ore', ['cu', 'fe']], ['herb', 'ember'], ['kind', 'Tableware'], ['wood', ['oak', 'seapine', 'iron']], ['wood', ['ash', 'cedar', 'frost']]],
     from: ['From Halm. The wind took my hat on the first day and brought it back on the third.', 'From Halm, with forty sacks of wool. It’s the best cargo there is, because you can sleep on it.'],
     news: [
       ['A whale has stranded on the north beach of Halm, a young one. The whole island is standing in the water with buckets to keep it wet until the tide comes back.', { t: 'kind', k: 'Hair' }],
@@ -65,7 +65,7 @@ export const PORT = {
       ['They’ve found out about the forty-one books in Karelin. People had written them themselves in the winter, about their neighbours, and put them in with the rest. There’s a shelf for them now, next to the door.', { t: 'gem', k: 'tanzanite' }]],
     more: ['There’s a queue for the shelf next to the door in Karelin. I’ve read the one about the baker, and I cried.', 'The harbour in Karelin was frozen again, so we unloaded with sledges.'] },
   belmare: { n: 'Belmare', d: 'A city on canals, with more theatres than bakeries. Everything here is a little crooked, because it’s sinking.', g: ['spinel', 'alexandrite', 'sapphire', 'whalefire'], m: ['au', 'pt', 'pk'], e: 'moon', pk: 'Earrings',
-    need: [['kind', 'Tiara'], ['kind', 'Earrings'], ['ore', ['cu', 'ag']], ['herb', 'storm']],
+    need: [['kind', 'Tiara'], ['kind', 'Earrings'], ['ore', ['cu', 'ag']], ['herb', 'storm'], ['wood', ['cherry', 'walnut', 'king', 'rime', 'opalw']]],
     from: ['From Belmare. I went to the theatre three times, and I fell asleep once, and that was the best evening.', 'From Belmare. A gondola ran into us, and he shouted at us as if we’d been the ones who were moving.'],
     news: [
       ['The oldest theatre in Belmare is sinking. The first row had wet feet at the end of the second act. They went on with the play, and people have been buying tickets for the first row ever since.', { t: 'kind', k: 'Earrings' }],
@@ -99,14 +99,15 @@ export const offOf = k => [1, .92, .92, .85][levelOf(k)];
 const SPENT = [240, 900, 3000, 8000, 18000, 40000, 80000], NUM = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 export const KINDN = { Ring: 'rings', Necklace: 'necklaces', Earrings: 'earrings', Brooch: 'brooches', Bracelet: 'bracelets', Tiara: 'tiaras', Hair: 'combs and hairpins', Keepsake: 'small things to keep', Tableware: 'things for the table' }, ELN = { ember: 'ember', dawn: 'dawn', root: 'root', tide: 'tide', moon: 'moon', storm: 'storm' };
 export const isClockN = { of: () => false, arms: () => false }; // bound in mates.js
+const grows = L => S.own?.wood ? L.filter(k => WOOD[k].reg <= (S.fo?.reg ?? -1)) : []; // the woods in this list that you can get
 export function needs(to, n, p, carried = []) {
-  const r = RNG(n * 91 + 7), L = PORT[to].need.map(q => [r(), q]).sort((a, b) => a[0] - b[0]).map(q => q[1]).filter(([t, k]) => t === 'ore' ? k.some(m => known(m) && !carried.includes(m)) : t === 'kind' ? S.designs.some(d => DESIGNS[d]?.kind === k) : t === 'clock' ? !!S.own?.clocks || (S.clocks || []).length > 0 : t === 'arms' ? !!S.own?.smithy || S.designs.some(isClockN.arms) : !!S.gd?.own);
-  const O = L.slice(0, 2).map(([t, k]) => { if (t === 'ore') { const m = k.filter(q => known(q) && !carried.includes(q)), a = m[Math.floor(r() * m.length)], g = Math.max(100, Math.min(4000, Math.round(SPENT[p] / METALS[a].price / 50) * 50)); return { t, k: a, left: g, all: g }; } const c = t === 'herb' ? 8 : t === 'kind' ? 3 : 2; return { t, k: k || '', left: c, all: c }; });
+  const r = RNG(n * 91 + 7), L = PORT[to].need.map(q => [r(), q]).sort((a, b) => a[0] - b[0]).map(q => q[1]).filter(([t, k]) => t === 'ore' ? k.some(m => known(m) && !carried.includes(m)) : t === 'kind' ? S.designs.some(d => DESIGNS[d]?.kind === k) : t === 'wood' ? grows(k).length > 0 : t === 'clock' ? !!S.own?.clocks || (S.clocks || []).length > 0 : t === 'arms' ? !!S.own?.smithy || S.designs.some(isClockN.arms) : !!S.gd?.own);
+  const O = L.slice(0, 2).map(([t, k]) => { if (t === 'ore') { const m = k.filter(q => known(q) && !carried.includes(q)), a = m[Math.floor(r() * m.length)], g = Math.max(100, Math.min(4000, Math.round(SPENT[p] / METALS[a].price / 50) * 50)); return { t, k: a, left: g, all: g }; } if (t === 'wood') { const w = grows(k).slice(-2), a = w[Math.floor(r() * w.length)], g = 8 + 2 * Math.floor(r() * 4); return { t, k: a, left: g, all: g }; } const c = t === 'herb' ? 8 : t === 'kind' ? 3 : 2; return { t, k: k || '', left: c, all: c }; });
   return O;
 }
-export const PAY = { ore: 1.05, kind: 1.3, arms: 1.3, clock: 1.25, herb: 1.7 };
+export const PAY = { ore: 1.05, kind: 1.3, arms: 1.3, clock: 1.25, herb: 1.7, wood: .9 };
 export const fitsNeed = (q, it) => q.t === 'kind' ? DESIGNS[it.design]?.kind === q.k : q.t === 'arms' ? isClockN.arms(it.design) : q.t === 'clock' ? isClockN.of(it.design) : false;
-export const needName = q => q.t === 'ore' ? METALS[q.k].name : q.t === 'herb' ? `Sprigs of ${ELN[q.k]} plants` : q.t === 'arms' ? 'Weapons and armour' : q.t === 'clock' ? 'Clocks and watches' : KINDN[q.k][0].toUpperCase() + KINDN[q.k].slice(1);
+export const needName = q => q.t === 'ore' ? METALS[q.k].name : q.t === 'wood' ? `Boards of ${woodN(q.k).toLowerCase()}` : q.t === 'herb' ? `Sprigs of ${ELN[q.k]} plants` : q.t === 'arms' ? 'Weapons and armour' : q.t === 'clock' ? 'Clocks and watches' : KINDN[q.k][0].toUpperCase() + KINDN[q.k].slice(1);
 export const sprigs = q => Object.keys(herbs()).filter(k => PLANT[k]?.e === q.k && PLANT[k].t < 4 && herbs()[k].n >= 1).sort((a, b) => PLANT[a].p - PLANT[b].p), sprigPay = k => Math.round(PLANT[k].p * PAY.herb);
 // Something has been sold for the next harbour. When they've got all of one thing, they remember who sent it: once a visit
 export function sent(q, H, n = 1) { q.left = Math.max(0, q.left - n); H.snt = (H.snt || 0) + 1; if (q.left > 0 || H.kn) return false; H.kn = 1; const v = voy(); v.k[H.to] = (v.k[H.to] || 0) + 1; return true; }

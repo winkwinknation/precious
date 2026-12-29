@@ -15,7 +15,7 @@ import { figure, shell, limb } from './woodcarve.js';
 import { barkOf } from './trees.js';
 import { wparts, pieces, dress, big, FITTING } from './joins.js';
 import { joinSet, FLOOR } from './joinery.js';
-import { TriGrid } from './trigrid.js';
+import { TriGrid } from './trigrid.js'; import { wBend } from './bend.js';
 
 export const wplace = { hour: 10 };
 const glow = (c, a = 1, dt = false) => new THREE.MeshBasicMaterial({ color: new THREE.Color(...c), transparent: true, opacity: a, depthTest: dt, depthWrite: false, side: THREE.DoubleSide }), TEAL = [.5, 1.9, 1.6], GOLD = [2.6, 1.9, .6], CY = 3.4;
@@ -30,7 +30,7 @@ function scrollwork(low) {
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = (i / (N - 1) - .5) * W, y = Y0 + (j / (N - 1) - .5) * H, e = Math.min(i, j, N - 1 - i, N - 1 - j), k = j * N + i; if (e === 0) { P.push(x, y, 0); keep[k] = 1; continue; } if (e < N * .045) { P.push(x, y, top); keep[k] = 1; continue; } let z = .1 + .012 * noise3(x * 4, y * 4, 1); for (const [a, b, w, h] of L) { const d = Math.hypot(x - a, y - b) / w; if (d < 1) z = Math.max(z, .1 + h * (Math.sqrt(1 - d * d) * .92 - .17 * Math.exp(-((d / .34) ** 2)) + .08)); } for (const [a, b, w] of EYE) { const d = Math.hypot(x - a, y - b) / w; if (d < 1) z = Math.max(z, .1 + .74 * Math.sqrt(1 - d * d)); } for (const [a, b, t, l, w] of LEAF) { const c = Math.cos(t), s = Math.sin(t), u = ((x - a) * c + (y - b) * s) / l, v = (-(x - a) * s + (y - b) * c) / w; if (u > 0 && u < 1) { const q = Math.pow(Math.sin(PI * Math.pow(u, .72)), .8), d = Math.abs(v) / Math.max(.01, q); if (d < 1) z = Math.max(z, .1 + .5 * (1 - u * .45) * (Math.sqrt(1 - d * d) * .8 - .22 * Math.exp(-((d / .16) ** 2)) + .05 * Math.cos((u * 9 - d * 3) * 2) + .16)); } } P.push(x, y, Math.min(top - .03, z)); }
   for (let j = 0; j < N - 1; j++) for (let i = 0; i < N - 1; i++) { const a = j * N + i; I.push(a, a + 1, a + N + 1, a, a + N + 1, a + N); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return { g, front: 1, keep };
 }
-export const WSTEPS = { log: ['Saw the log', 'wLog'], saw: ['Saw', 'wSaw'], plane: ['Plane', 'wPlane'], turn: ['Turn', 'wTurn'], hollow: ['Hollow out', 'wHollow'], joint: ['Cut the joints', 'wJoint'], inlay: ['Lay in the light wood', 'wInlay'], carve: ['Carve', 'wCarve'], fit: ['Put it together', 'wFit'], finish: ['Rub in the oil', 'wFinish'], set: ['Set the stones', 'sSet'] };
+export const WSTEPS = { log: ['Saw the log', 'wLog'], saw: ['Saw', 'wSaw'], plane: ['Plane', 'wPlane'], bend: ['Bend', 'wBend'], turn: ['Turn', 'wTurn'], hollow: ['Hollow out', 'wHollow'], joint: ['Cut the joints', 'wJoint'], inlay: ['Lay in the light wood', 'wInlay'], carve: ['Carve', 'wCarve'], fit: ['Put it together', 'wFit'], finish: ['Rub in the oil', 'wFinish'], set: ['Set the stones', 'sSet'] };
 
 export class Woodcraft extends Clockwork {
   // o: like Bench, and: wd, wi (the woods), fin (the finish), boardQ, up { saw, plane, lathe, chisel }, name for work that is not for sale
@@ -42,8 +42,8 @@ export class Woodcraft extends Clockwork {
   stand() { this.vise = new THREE.Group(); this.scene.add(this.vise); this.rod = null; }
   get tol() { return this.o.up || {}; } get wd() { return this.o.wd || 'oak'; } get wi() { return this.o.wi || (this.wd === 'holly' ? 'walnut' : 'holly'); }
   plan() { const o = this.o, n = this.B.slots.length && o.gems?.length; return (o.steps || this.D.steps).filter(k => k !== 'set' || n).map(k => { const [t, f] = WSTEPS[k]; return [k === 'inlay' && ['walnut', 'bogoak', 'ember', 'cherry'].includes(this.wi) ? 'Lay in the dark wood' : t, this[f]]; }); }
-  title() { return this.o.name || woodN(this.wd) + ' ' + this.D.name.toLowerCase(); }
-  look0() { return { wd: this.wd, wi: this.wi, fin: this.o.fin, gems: this.o.gems || [], sc: { finish: 0 }, skip: [] }; }
+  title() { return this.o.name || woodN(this.wd) + ' ' + this.D.name.toLowerCase().replace(/^(a|the) /, ''); }
+  look0() { return { ...this.o.more, wd: this.wd, wi: this.wi, fin: this.o.fin, gems: this.o.gems || [], sc: { finish: 0 }, skip: [] }; }
   rough(K = .9, ax = 'y', fin = .1, o = {}) { return oneWood(this.wd, { K, ax, fin, off: [1.7 + (this.o.seed || 0) % 3 * .6, (this.o.seed || 0) * 1.7 % 20, .5], ...o }); }
   col(k = this.wd) { const c = WOOD[k].c0; return [c[0] * 1.1, c[1] * 1.1, c[2] * 1.1]; }
   chips(x, y, z, n, o = {}) { const c = this.col(o.k), { v = 2, up = 1.4, fl = 0, size = .06 } = o; for (let i = 0; i < n; i++) { const a = Math.random() * TAU, q = v * (.3 + Math.random()), s = .7 + Math.random() * .5; this.dust.add(x, y, z, Math.cos(a) * q + (o.vx || 0), up * (.5 + Math.random()) * v * .6, Math.sin(a) * q + (o.vz || 0), { life: .8 + Math.random() * .7, size: size * (.5 + Math.random()), c: c.map(v2 => v2 * s), a: .95, grav: 11, floor: fl, bounce: .2, drag: .8 }); } }
@@ -147,6 +147,7 @@ export class Woodcraft extends Clockwork {
     };
   }
 
+  wBend() { return wBend(this); }
   // ---------- on the lathe ----------
   // where the outline of a turned shape lies: the widest it gets at every place along its length
   outline(N) { const L = this.D.turn, y0 = Math.min(...L.map(p => p[1])), y1 = Math.max(...L.map(p => p[1])), R = new Float32Array(N + 1); for (let i = 0; i + 1 < L.length; i++) { const [ra, ya] = L[i], [rb, yb] = L[i + 1], a = (ya - y0) / (y1 - y0) * N, b = (yb - y0) / (y1 - y0) * N, lo = Math.max(0, Math.ceil(Math.min(a, b) - .5)), hi = Math.min(N, Math.floor(Math.max(a, b) + .5)); for (let q = lo; q <= hi; q++) { const t = Math.abs(b - a) < 1e-4 ? 1 : clamp((q - a) / (b - a)); R[q] = Math.max(R[q], lerp(ra, rb, t), Math.abs(b - a) < 1 ? Math.max(ra, rb) : 0); } } return { R, h: y1 - y0 }; }
@@ -312,6 +313,6 @@ export class Woodcraft extends Clockwork {
   // the lamp only on the piece, so that the words below it can be read on the pale bench
   sReveal() { super.sReveal(); this.key.intensity = 4.2; this.key.angle = .24; this.key.penumbra = 1; this.scene.environmentIntensity = .3; this.front.intensity = 1.5; this.lampL.intensity = this.lampR.intensity = 5; this.rim.intensity = .5; }
   show() { this.gone = null; this.spinBox(); this.tp = 0; const y = this.sz.lo + (this.large ? .02 : .5); this.lift(y, 1); this.pedestal(); this.where(this.large); this.wide(); this.cl.y -= this.camera.aspect > 1.7 ? .1 : .5; }
-  fill(it) { const s = this.score, sc = it.sc = { board: this.o.boardQ ?? .7 }; for (const k of ['saw', 'plane', 'turn', 'hollow', 'joint', 'inlay', 'carve', 'fit', 'finish', 'set']) if (typeof s[k] === 'number') sc[k] = Math.round(s[k] * 1000) / 1000; if (this.K('second')) { const L = Object.keys(sc).filter(k => k !== 'board').sort((a, b) => sc[a] - sc[b]); if (L.length) sc[L[0]] = Math.min(1, sc[L[0]] + .06 * this.K('second')); } if (this.o.damp) sc.damp = this.o.damp; it.wd = this.wd; if (this.D.two) it.wi = this.wi; if (this.o.fin && this.o.fin !== 'oil') it.fin = this.o.fin; it.comp = { ...FITTING }; it.done = 1; for (const k of ['melee', 'inl', 'pat', 'trim', 'eg']) delete it[k]; this.deco = null; }
+  fill(it) { const s = this.score, sc = it.sc = { board: this.o.boardQ ?? .7 }; for (const k of ['saw', 'plane', 'bend', 'turn', 'hollow', 'joint', 'inlay', 'carve', 'fit', 'finish', 'set']) if (typeof s[k] === 'number') sc[k] = Math.round(s[k] * 1000) / 1000; if (this.K('second')) { const L = Object.keys(sc).filter(k => k !== 'board').sort((a, b) => sc[a] - sc[b]); if (L.length) sc[L[0]] = Math.min(1, sc[L[0]] + .06 * this.K('second')); } if (this.o.damp) sc.damp = this.o.damp; it.wd = this.wd; if (this.D.two) it.wi = this.wi; if (this.o.fin && this.o.fin !== 'oil') it.fin = this.o.fin; it.comp = { ...FITTING }; it.done = 1; for (const k of ['melee', 'inl', 'pat', 'trim', 'eg']) delete it[k]; this.deco = null; }
 }
 void damp; void box; void stopLoops;

@@ -119,7 +119,7 @@ const HINT = {
     'Let go when the ring closes. A blow at the right moment goes twice as deep.',
     'Stand to the side when a tree starts to creak.',
     'A trunk that is cut at the marks gives better logs.',
-    'Every trip looks different. The marks on the trees are fresh every time.',
+    'Gerda never sends anybody to the same place two days running, so that the trees can grow back.',
   ],
   alder: [
     'In Low Alder they meet by the fire at seven every evening. Whoever sits down with them hears a story.',
