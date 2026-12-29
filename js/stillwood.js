@@ -49,7 +49,7 @@ export function site(reg, seed) {
 function middle(seed) {
   let y0 = null; const rc = (x, z) => Math.hypot(x - CX, z - CZ);
   const X = {
-    seed, i: MID, mid: 1, raw: null, far: null, nodes(N) { X.N = N; N.push({ x: 0, z: 34, r: 5, own: 1 }, { x: 0, z: 13, r: 8, own: 1 }); for (const a of [.95, -.95, 2.2, -2.2]) N.push({ x: CX + Math.sin(a) * 21, z: CZ + Math.cos(a) * 21, r: 5, own: 1 }); }, ok: () => false,
+    seed, i: MID, mid: 1, raw: null, far: null, song: w => w?.end ? 'wood' : 'middle', nodes(N) { X.N = N; N.push({ x: 0, z: 34, r: 5, own: 1 }, { x: 0, z: 13, r: 8, own: 1 }); for (const a of [.95, -.95, 2.2, -2.2]) N.push({ x: CX + Math.sin(a) * 21, z: CZ + Math.cos(a) * 21, r: 5, own: 1 }); }, ok: () => false,
     ground(x, z, raw) { y0 ??= raw(CX, CZ + 20) + .3; const d = rc(x, z); return lerp(y0 + 1.15 * smooth(11, 3.0, d) + .10 * noise3(x * .2, 4, z * .2) * smooth(4, 8, d), raw(x, z), smooth(RING + 3, RING + 17, d)); },
     lean: (T, h) => ({ a: h(42) * TAU, k: T.belt ? .15 : .40 + .6 * h(41) }), look(A, x, z) { const d = rc(x, z); if (d < RING - 1) { A[0] *= smooth(5, 12, d) * .8; A[1] = clamp(.30 + .55 * smooth(15, 5, d)); A[2] = 0; } return A; },
     clear: (x, z) => rc(x, z) > RING + 4.5 && !(Math.abs(x) < 3 && z > 0), dens: (x, z) => { const d = rc(x, z); return d < 6 ? 0 : d < RING ? .75 : 1; }, lawn: (x, z) => rc(x, z) < RING ? .9 : 0, mayMark: () => false, calm: () => true,
