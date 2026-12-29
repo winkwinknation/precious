@@ -173,7 +173,7 @@ export class Kin extends Beasts { /* its blows: moves.js */
     else if (b.st === 'rise') { this.turn(b, T, 1.6, dt); w.open = smooth(.3, 1.5, b.t) * 1.05; w.hy = 2.25; w.pi = .1; k = 3; if (b.t > .9 && !b.yell) { b.yell = 1; sfx('shriek', .8); m.kick = .7; } if (b.t > 1.9) { b.st = 'circle'; b.t = 0; b.wait = .5; b.yell = 0; } }
     else if (b.st === 'circle') {
       this.turn(b, T, 2.3, dt); if (!b.bud) { w.open = .5 + .12 * Math.sin(m.t * 1.9); if (b.shuts < 2 && b.hp < b.max * (b.shuts ? .34 : .68)) { b.shuts++; if (knots(m).length) { b.bud = 1; b.budT = 0; b.dim = .05; b.cap = b.hp / b.max + .05; swell(m, 1); call(m, 3); sfx('creak'); sfx('slither'); m.kick = .5; if (!S.seen.rose1) { S.seen.rose1 = 1; toast('It has shut itself up! Look at the roots on the floor: something is swelling in them.', 'bad', 6500); } } else call(m, 2); } }
-      if (b.t > b.wait && !F.out && sees && this.see(b, P, 16)) { if (b.bud ? D < 4.7 && Mv.start(this, b, D, ['slam', 'sweep']) : Mv.start(this, b, D)) { b.lead = Math.random() < .5 ? 0 : 1; b.bmd = 0; } }
+      if (b.t > b.wait && !F.out && sees && this.see(b, P, 16)) { if (b.bud ? D < 4.7 && Mv.start(this, b, D, ['slam', 'sweep']) || D < 9 && b.lord9 && Mv.start(this, b, D, ['root', 'ring']) : Mv.start(this, b, D)) { b.lead = Math.random() < .5 ? 0 : 1; b.bmd = 0; } }
     }
     else if (b.st === 'rest') { if (!b.bud) { w.hy = 1.45; w.hz = 1.05; w.pi = .55; w.open = .8; } if (b.t > (b.restT || 1)) { b.st = 'circle'; b.t = 0; b.wait = (b.bud ? 1.3 : half ? .25 : .45) + Math.random() * .6; } }
     else if (b.st === 'dazed') { w.dz = 1; w.hy = 1.05; w.hz = 1.35; w.pi = .8; w.open = 1.05; this.stars(b, 1.7); if (b.t > (b.dzT || 3.6)) { b.st = 'circle'; b.t = 0; b.wait = .4; } }

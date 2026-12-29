@@ -4,7 +4,7 @@ import { toast } from './ui.js';
 import { sfx } from './audio.js';
 import { FOE, HPK, HITK, Beasts } from './beasts.js'; import * as Mv from './moves.js';
 import * as H from './huskkit.js';
-import { rollStone, thorns, WHOLE } from './carvedkit.js'; import { FOES, Brain, lieDown } from './foekit.js'; import './foes1.js'; import './foes2.js'; import './lords1.js'; import './lords2.js'; import * as Den from './den.js';
+import { rollStone, thorns, WHOLE } from './carvedkit.js'; import { FOES, Brain, lieDown } from './foekit.js'; import './foes1.js'; import './foes2.js'; import './foes3.js'; import './lords1.js'; import './lords2.js'; import './lords3.js'; import * as Den from './den.js';
 
 Object.assign(FOE, {
   sword: { n: 'Hollow blade', hp: 88, hit: 14, r: .42 }, mace: { n: 'Hollow shield', hp: 96, hit: 12, r: .46 }, spear: { n: 'Hollow lance', hp: 78, hit: 13, r: .42 }, lamp: { n: 'Loose lantern', hp: 48, hit: 9, r: .34 }, mimic: { n: 'Not a chest', hp: 150, hit: 16, r: .55 },
@@ -25,7 +25,7 @@ Object.assign(BLOW, { T_sweep: { style: 'sweep', reach: 3.6, ang: 1.35, t0: .52,
 Object.assign(BLOW, { H_mace: { style: 'smash', reach: 2.6, ang: .8, t0: .60, t1: .47, run: 2.6, rest: 1.1, wave: 1 }, H_sweep: { style: 'sweep', reach: 3.4, ang: 1.3, t0: .50, t1: .45, run: 2.8, rest: .85 }, H_reach: { style: 'slash', reach: 4.0, ang: .36, t0: .50, t1: .43, run: 4.2, rest: .9 }, H_floor: { style: 'smash', reach: 0, ang: 0, t0: .60, t1: .48, run: 0, rest: 1.0, roots: 5 } });
 Object.assign(BLOW, { low: { style: 'sweep', reach: 1.95, ang: 1.2, t0: .46, t1: .42, run: 2.6, rest: .95 }, butt: { style: 'bash', reach: 1.75, ang: .9, t0: .26, t1: .44, run: 3, rest: .8, soft: .6, push: 1.5 }, B_jab: { style: 'bash', reach: 2.6, ang: .8, t0: .36, t1: .46, run: 3.4, rest: .8, soft: .7, push: 1.6 }, B_back: { style: 'sweep', reach: 3.2, ang: 1.35, t0: .22, t1: .42, run: 2.4, rest: 1.05 } });
 const CALM = ['stand', 'roam', 'dead', 'chest'], ang = a => Math.atan2(Math.sin(a), Math.cos(a));
-const PLAN = { start: [], end: [1.5, .8], hall: [1.6, .7], guard: [2, 0], store: [.7, 0], study: [.7, .5], fount: [], puzzle: [], treasury: [], boss: [], den: [3, 0], mess: [1.6, .3], sorting: [1, .4], strong: [1.2, 0], robes: [1, .4], belfry: [2, 0], sluice: [1, .4], loft: [1.4, .3], bake: [.8, .3], hoist: [2, 0], lift: [.7, 0] }; // [suits, lanterns] in each kind of room
+const PLAN = { start: [], end: [1.5, .8], hall: [1.6, .7], guard: [2, 0], store: [.7, 0], study: [.7, .5], fount: [], puzzle: [], treasury: [], boss: [], den: [3, 0], mess: [1.6, .3], sorting: [1, .4], strong: [1.2, 0], robes: [1, .4], belfry: [2, 0], sluice: [1, .4], loft: [1.4, .3], bake: [.8, .3], hoist: [2, 0], lift: [.7, 0], castroom: [1.7, 0], coolroom: [1, .3], carvery: [1.3, .3], roost: [1.8, 0], cloaks: [1.2, .3], toolroom: [1.7, 0], lensroom: [1, 0], stillpool: [.8, 0] }; // [suits, lanterns] in each kind of room
 
 // A weapon ends up lying along the floor, and a shield on its face or on its back. True when it does
 const AX = V3(), TG = V3(), QA = new THREE.Quaternion(), QB = new THREE.Quaternion();

@@ -39,7 +39,7 @@ export class Beasts extends Base {
   }
   // Whoever hears a big tree come down runs away from it, and forgets about you
   startle(t) { for (const b of this.L) if (!b.gone && b.k !== 'stag' && b.k !== 'root' && b.k !== 'lure' && Math.hypot(b.p.x - t.x, b.p.z - t.z) < 26 && (b.st === 'hide' || b.st === 'roam')) { b.st = 'roam'; b.t = 0; const a = Math.atan2(b.p.x - t.x, b.p.z - t.z); b.home.set(b.p.x + Math.sin(a) * 9, 0, b.p.z + Math.cos(a) * 9); b.goal = b.home.clone(); b.goalT = 5; b.idle = 0; } }
-  leave() { this.F.leave(); this.tn = null; setFight(null); }
+  leave() { this.clear9?.(); this.F.leave(); this.tn = null; setFight(null); }
 }
 
 // ---------- your weapon out here ----------
