@@ -74,7 +74,7 @@ function hit(c, b, B) { // a bolt has arrived
 }
 fight.mana = n => gainMana(n);
 gift.ok = () => !!G && (G.mode === 'mine' || G.mode === 'forest') && !G.busy && !G.cur.gift1 && heir('seal'); gift.use = () => { G.cur.gift1 = 1; }; gift.low = () => { const F = G && (G.mode === 'mine' || G.mode === 'forest') && G.cur.beasts?.F; return !!F && F.hp < F.max / 3 && heir('horse'); };
-fight.rise = (m, p) => { rig(m).blast = { t: 0, p: m.w.pos.clone(), v: p }; }; // Phoenix: it works on the next floor, too
+fight.heirs = () => Object.keys(S.hl?.own || {}).length; fight.rise = (m, p) => { rig(m).blast = { t: 0, p: m.w.pos.clone(), v: p }; }; // Phoenix: it works on the next floor, too
 for (const w of [wire, wire3, wire5, wire6]) w({ dirOf: C => dirOf(C), hand: C => hand(C), ray: (...a) => ray(...a), clear: (...a) => clear(...a), foe: b => foe(b), seen: b => seen(b), room: c => room(c), lightOf: (...a) => lightOf(...a), gain: n => gainMana(n * (sk('mbound') ? 2 : 1)) });
 const chips = (c, p) => { for (let i = 0; i < 20; i++) c.sparks?.add(p.x, p.y, p.z, (Math.random() - .5) * 3, Math.random() * 2.4, (Math.random() - .5) * 3, { life: .5 + Math.random() * .3, size: .016, c: [1.4, 3.2, 4.6], grav: 8 }); };
 function burst(c, p) { for (let i = 0; i < 22; i++) c.sparks?.add(p.x, p.y, p.z, (Math.random() - .5) * 4, Math.random() * 3, (Math.random() - .5) * 4, { life: .5 + Math.random() * .3, size: .022, c: [8, 3, .6], grav: 7 }); }

@@ -4,7 +4,7 @@ import { THREE, V3, PI, TAU, RNG, clamp, lerp, smooth, damp, look } from './core
 import { S, changed } from './state.js';
 import { light } from './tex.js';
 import { MATS } from './world.js';
-import { Halls, THEME, SIDE as DIR, CW, CS, CR, PITCH } from './hallmap.js';
+import { Halls, THEME, SIDE as DIR, CW, CS, CR, PITCH } from './hallmap.js'; import * as Den from './den.js';
 import { Fit } from './hallfit.js';
 import { KIND } from './finds.js';
 import { grid, rbox } from './props.js';
@@ -104,6 +104,7 @@ export class House extends Halls {
   brazier(b, x, y, z, k = 1.2) { b.at(0, y, 0, 0); Fur.stick(b, x, z, 'hpale', 1.5); b.at(0, 0, 0, 0); this.glow(x, y + 1.62, z, k); this.posts.push({ p: V3(x, y, z), r: .26 }); }
   // crystal and candles over the middle of a room
   lustre(b, q) {
+    if (q.kind === 'boss') { this.glow(q.x, q.y + 4.65, q.z, 3.4); return; } /* the one in there isn't a lamp (farhalls.js) */
     const big = q.kind === 'boss', x = q.x, z = q.z, Y = q.y + (big ? 4.6 : Math.min(q.h - 1.5, 3.05)), R = big ? 1.25 : q.kind === 'hall' ? .82 : .62, n = big ? 12 : light() ? 6 : 8, top = q.y + q.h - (q.vault ? 0 : .2); b.at(0, 0, 0, 0); const cr = (X, y, Z, s) => b.geo('hporc', new THREE.OctahedronGeometry(.020), X, y, Z, { s: [.7 * s, 1.5 * s, .7 * s], c: [.93, .96, 1.02] });
     lath(b, 'gilt', [[0, -.42], [.03, -.40], [.05, -.34], [.02, -.27], [.06, -.18], [.11, -.10], [.05, -.02], [.035, .16], [.07, .24], [.03, .34], [.02, .56], [0, .58]].map(p => [p[0] * (big ? 1.7 : 1.1), p[1] * (big ? 1.7 : 1)]), x, Y, z, { c: GO, n: 20 }); for (let y = Y + (big ? .95 : .56), i = 0; y < top; y += .11, i++) b.geo('gilt', new THREE.TorusGeometry(.036, .008, 5, 12), x, y, z, { ry: i % 2 ? PI / 2 : 0, s: [.7, 1.25, 1], c: GO }); const tier = (n, R, y0, h) => { for (let i = 0; i < n; i++) { const a = i / n * TAU + (h ? .2 : 0), s = Math.sin(a), c = Math.cos(a), X = x + s * R, Z = z + c * R; rod(b, 'gilt', [[x + s * .05, y0, z + c * .05], [x + s * R * .5, y0 - .17, z + c * R * .5], [x + s * R * .95, y0 - .08, z + c * R * .95], [X, y0 + .04, Z]], .011, { n: 14, k: 6, c: GO }); lath(b, 'gilt', [[0, 0], [.012, 0], [.042, .016], [.038, .021], [.015, .013], [.016, .038], [0, .038]], X, y0 + .03, Z, { c: GO, n: 12 }); candle(b, X, y0 + .062, Z, .10 + .02 * (i % 2), .012, 'hpale'); cr(X, y0 - .035, Z, 1); const e = a + PI / n, m = light() ? 3 : 6; for (let j = 0; j < m; j++) { const u = (j + .5) / m, ang = lerp(a, a + TAU / n, u), rr = R * (.97 - .10 * Math.sin(u * PI)); cr(x + Math.sin(ang) * rr, y0 + .035 - .16 * Math.sin(u * PI), z + Math.cos(ang) * rr, .62); } cr(x + Math.sin(e) * R * .5, y0 - .20, z + Math.cos(e) * R * .5, .9); } };
     tier(n, R, Y, 0); if (big || !light()) tier(Math.max(4, n >> 1), R * .55, Y + (big ? .55 : .30), 1); this.glow(x, Y + .05, z, big ? 3.4 : 2.3);
@@ -115,8 +116,9 @@ export class House extends Halls {
     for (const p of q.win) { pose(b, p.x, q.y, p.z, 0, p.ry, 0, () => Fur.window(b, Math.min(q.sp - .05, 3.6), undefined, C())); for (const s of [-.52, 0, .52]) this.solid(p.x + Math.cos(p.ry) * s + Math.sin(p.ry) * .14, p.z - Math.sin(p.ry) * s + Math.cos(p.ry) * .14, q.y, .2); /* the seat under the window */ this.glow(p.x + Math.sin(p.ry) * 1.0, q.y + 1.9, p.z + Math.cos(p.ry) * 1.0, .95, 0xdce8ff); }
     const lit = () => { const p = this.byWall(q, .7, .42); if (p) this.brazier(b, p.x, q.y, p.z, 1.15); }; if (kind === 'boss') { for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const X = q.x + x * (q.hx - 1.0), Z = q.z + z * (q.hz - 1.0); this.brazier(b, X, q.y, Z, 1.6); this.keep(q, X, Z, .5); } } else if (!['hall', 'puzzle', 'treasury'].includes(kind)) lit(); else if (kind === 'treasury') this.lit2 = lit();
     const rug = (w, d, c) => pose(b, q.x, q.y, q.z, 0, q.hx > q.hz ? 0 : PI / 2, 0, () => Fur.rug(b, w, d, c));
+    if (Den.dress(this, b, q, W)) { this.lustre(b, q); return; }
     if (kind === 'treasury') { rug(3.2, 2.4, [.20, .26, .44]); W(1.3, .23, p => this.cab(b, p), 2); return; } if (kind === 'puzzle') { W(.6, .29, p => { Fur.bust(b, r); this.solid(p.x, p.z, q.y, .28); }, 2); W(1.0, .03, () => this.hang(b, .7, .9), 3); return; } if (kind === 'fount') { W(.6, .29, p => { Fur.bust(b, r); this.solid(p.x, p.z, q.y, .28); }, 2); W(1.5, .24, p => this.con(b, p)); return; }
-    if (kind === 'boss') { rug(7.6, 6.6, WINE); W(1.5, .23, p => this.cab(b, p, 1.4), 9); return; }
+    if (kind === 'boss') { rug(7.6, 6.6, WINE); W(1.5, .23, p => this.cab(b, p, 1.4), 5); return; }
     if (kind === 'start') { rug(3.0, 2.0, C()); W(1.5, .25, p => this.con(b, p)); W(.7, .33, p => this.cha(b, p, C()), 2); W(1.1, .62, p => { Fur.sheeted(b, r); this.solid(p.x, p.z, q.y, .55); }); W(1, .03, () => this.hang(b, .8, .6)); return; }
     if (kind === 'hall') { if (r() < .5) { const ry = q.hx > q.hz ? 0 : PI / 2, L = 2.3, at = (u, v) => { const c = Math.cos(ry), s = Math.sin(ry); return [q.x + c * u + s * v, q.z - s * u + c * v]; }; rug(3.4, 2.3, C()); pose(b, q.x, q.y, q.z, 0, ry, 0, () => { Fur.dinner(b, r, L); const c = C(); for (let i = 0; i < 3; i++) for (const s of [-1, 1]) if (r() < .85) pose(b, (i - 1) * L * .31 + (r() - .5) * .1, 0, s * (.86 + r() * .14), 0, s > 0 ? PI + (r() - .5) * .5 : (r() - .5) * .5, 0, () => Fur.chair(b, c)); }); for (const u of [-.85, 0, .85]) { const [x, z] = at(u, 0); this.solid(x, z, q.y, .95); } } else { rug(4.2, 3.2, C()); if (r() < .6) { const a = r() * TAU; pose(b, q.x, q.y, q.z, 0, a, 0, () => Fur.piano(b)); this.solid(q.x, q.z, q.y, .85); } } }
     W(1.55, .23, p => this.cab(b, p, 1.3), { store: 3, study: 1, hall: 1, guard: 1 }[kind] || 0); W(1.8, .36, p => { Fur.sofa(b, C()); this.row(p, .5, .36); }, { hall: 1, study: 1 }[kind] || 0); W(.75, .21, p => { Fur.longcase(b, Math.floor(r() * 12), Math.floor(r() * 12) * 5); this.solid(p.x, p.z, q.y, .30); }, { guard: 3, study: 1, hall: 1, end: 1 }[kind] || 0); W(1.5, .25, p => this.con(b, p), { guard: 1, hall: 1, end: 1 }[kind] || 0); W(1.35, .27, p => { Fur.commode(b, r, r() < .5 ? MAH : WAL); this.row(p, .38, .34); }, { store: 1, study: 1 }[kind] || 0); W(1.15, .29, p => { Fur.dollhouse(b, r); this.row(p, .3, .32); }, kind === 'study' && r() < .6 ? 1 : 0);
@@ -147,13 +149,13 @@ export class House extends Halls {
 
   // ---------- the prompts, and what happens ----------
   sayOf(f) {
-    const Z = this.pz; if (f.held) return { portraits: 'Barred. The pictures aren’t in the right order', clocks: 'Barred. The clock shows the wrong time', table: 'Barred. The guests aren’t sitting where they belong' }[this.finds.kind]; switch (f.k) {
+    const Z = this.pz; if (f.held && !OLD9[this.finds.kind]) return undefined; if (f.held) return { portraits: 'Barred. The pictures aren’t in the right order', clocks: 'Barred. The clock shows the wrong time', table: 'Barred. The guests aren’t sitting where they belong' }[this.finds.kind]; switch (f.k) {
       case 'flame': return (S.mg?.mana || 0) > (S.mg?.max || 60) - 3 ? 'You can’t hold any more mana' : 'Warm your hands at the flame'; case 'bowl': return Sw.has('water') ? f.pz && Z.on || !f.pz && mem()[f.n + 1] ? 'Look into the water again' : `Ask the water what it remembers (${mana(W0)})` : 'A bowl of clear water'; case 'cand': return `Light the candles (${mana(Sw.cost('kindle'))})`; case 'grand': return `Push the piano (${mana(Sw.cost('push'))})`;
       case 'gate': return !this.gate_.open && this.hall.floor === 3 && mem()[3] ? 'Knock three times, and then twice' : this.wait() ? this.waitSay() : undefined; case 'mine': return 'Open the glass'; case 'scrap': return 'Pick up the piece of a picture'; default: return PUZ[this.finds.kind]?.say?.(this, Z, f);
     }
   }
   useOf(f) {
-    const F = this.finds, Z = this.pz; if (f.held) { sfx('dull'); toast({ portraits: 'The bars don’t move. There are pictures of a girl in here, and somebody has mixed them up.', clocks: 'The bars don’t move. There’s a tall clock in here that has stopped at the wrong time.', table: 'The bars don’t move. There’s a small table in here with four chairs, and four toys that don’t know where to sit.' }[F.kind], '', 6500); return true; }
+    const F = this.finds, Z = this.pz; if (f.held && !OLD9[F.kind]) return undefined; if (f.held) { sfx('dull'); toast({ portraits: 'The bars don’t move. There are pictures of a girl in here, and somebody has mixed them up.', clocks: 'The bars don’t move. There’s a tall clock in here that has stopped at the wrong time.', table: 'The bars don’t move. There’s a small table in here with four chairs, and four toys that don’t know where to sit.' }[F.kind], '', 6500); return true; }
     if (f.k === 'door' && !f.done && F.keys) { F.keys--; f.done = 1; f.bar.open = 1; f.t1 = undefined; f.t2 = this.t; sfx('tick'); setTimeout(() => sfx('creak'), 200); return true; }
     if (f.k === 'flame') { if ((S.mg?.mana || 0) > (S.mg?.max || 60) - 3) { toast('You can’t hold any more mana at the moment. The candle will still be here later.', '', 3200); return true; } f.done = 1; gainMana(25); sfx('good'); sfx('glint'); this.puff(V3(f.p.x, f.p.y + 1.42, f.p.z), RAIN[f.c], 16); toast('The flame leans towards you, as if it were glad that somebody has come. 25 mana.', 'good', 3600); return true; }
     if (f.k === 'bowl') { if (f.pz) return PUZ[F.kind].use(this, F, Z, f); const k = f.n + 1, seen = mem()[k]; if (!seen && !this.wash()) return true; if (seen) sfx('drip'); this.recall(f.p, 6.6, 30); mem()[k] ||= S.day || 1; const M = MEM[f.n]; setTimeout(() => P.note(M.n, M.t, () => { if (!seen) { hook.water?.(k); if (k === 3 && !this.gate_.open) toast('Three times slowly, and then twice quickly. Now you know how to knock.', 'good', 6500); } }, 'Go on'), 1900); return true; }
@@ -180,6 +182,7 @@ export class House extends Halls {
   }
   slide(f, dt, v = 2.0) { const d = V3(f.to.x - f.p.x, 0, f.to.z - f.p.z), l = d.length(); if (l < .004) { f.v = 0; return true; } f.v = Math.min(v, (f.v || 0) + dt * 3); const s = Math.min(l, f.v * dt * clamp(l * 2.2, .25, 1)); f.p.addScaledVector(d.normalize(), s); f.o.position.copy(f.p); return l - s < .006; }
 }
+const OLD9 = { portraits: 1, clocks: 1, table: 1 };
 void PITCH; void DIR; void CR; void EB; void changed; void rbox; void ring;
 
 // ---------- the things that you find ----------
