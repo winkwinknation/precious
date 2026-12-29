@@ -34,7 +34,7 @@ const hl = () => S.hl ||= { op: {}, deep: {}, own: {}, tab: {}, won: {}, dry: {}
 const point = (t, n = 1) => { S.mg.pt = (S.mg.pt || 0) + n; setTimeout(() => toast(t, 'good', 8000), 1800); }, BR = () => S.sq?.admiral === 'done' ? 'brooch' : 'pendant';
 function cast(k) { if (!Sw.has(k)) { sfx('dull'); toast(`You would need a spell for that. It’s called ${SP[k].n}.`, 'bad', 5000); return false; } if (Sw.cast(k)) return true; sfx('bad'); toast(`You need ${Sw.cost(k)} mana for ${SP[k].n}, and you have ${Math.floor(S.mg?.mana || 0)}.`, 'bad', 4200); return false; }
 const LURE = 30, BIRD = 15, WASH = 15, own = i => !i.by && !i.heart, silver = i => (i.comp?.ag || 0) >= .5;
-const enough = () => (S.mg?.mana || 0) >= LURE, bait = i => own(i) && i.q >= .85 && DESIGNS[i.design]?.kind !== 'Crown' && !DESIGNS[i.design]?.wood && itemValue(i) <= 400000;
+const enough = () => (S.mg?.mana || 0) >= LURE, bait = i => own(i) && i.q >= .85 && DESIGNS[i.design]?.kind !== 'Crown' && !DESIGNS[i.design]?.apart && itemValue(i) <= 400000;
 
 // ---------- the five favours ----------
 Object.assign(SIDE, {

@@ -2,7 +2,7 @@
 // They only work while you are up and about, like the machines (hour(), from game.js), but they have to be paid every morning. The windows are in staffui.js.
 // A machine copies what you can do and stops at about 75. A person starts lower, learns, and a master comes out at 93. Machines are faster.
 // S.crew: on (the day the board opened), L [people], pool [people who are looking for work], next (day when the board changes), gone, paid, made, sup (last supper for everybody)
-import { S, DESIGNS, ORDER, blends, castBy, skimmed, upk, alloy, changed, itemValue, itemName, room, armsRoom, clockRoom, woodRoom, sellsIn, fitOf, forArms, upv, hardOf, wanted, known, roughValue, gemValue, lvOf } from './state.js';
+import { S, DESIGNS, ORDER, blends, castBy, skimmed, upk, alloy, changed, itemValue, itemName, room, armsRoom, clockRoom, woodRoom, glassRoom, sellsIn, fitOf, forArms, upv, hardOf, wanted, known, roughValue, gemValue, lvOf } from './state.js';
 import { clamp } from './core.js';
 import { fitCut, colourOf, GEMS } from './gems.js';
 import { mainSlots } from './designs.js';
@@ -47,7 +47,7 @@ export function old() { const C = crew(); if (C.wk) return null; C.wk = 1; const
 export const wage = p => { if (p.kid) return PIPW; const w = WAGE[p.lv] * clamp(1 + (main(p) - p.lv) * .04, .85, 1.15) * (1 - .05 * sk('cpay')) * (p.pk.includes('loyal') ? .85 : 1); return w < 1000 ? Math.round(w / 5) * 5 : Math.round(w / 50) * 50; };
 export const wages = () => S?.crew?.L.reduce((a, p) => a + wage(p), 0) || 0;
 export const needX = l => Math.round(12 * 1.4 ** l), feel = p => p.mood < 30 ? 0 : p.mood > 80 ? 2 : 1, FEEL = ['Unhappy', 'All right', 'Happy'];
-export const tierOf = d => { const D = DESIGNS[d]; if (isArms(d) || isClock(d) || isWood(d)) return Math.min(4, D.rank || 0); const b = D.base; return b < 60 ? 0 : b < 130 ? 1 : b < 260 ? 2 : b < 600 ? 3 : 4; }, tierMax = p => p.gm ? GM.of.tier(p) : Math.min(4, Math.floor((p.lv - 1) / 2) + (p.pk.includes('bold') ? 1 : 0)), lvFor = t => t * 2 + 1;
+export const tierOf = d => { const D = DESIGNS[d]; if (isArms(d) || isClock(d) || D.apart) return Math.min(4, D.rank || 0); const b = D.base; return b < 60 ? 0 : b < 130 ? 1 : b < 260 ? 2 : b < 600 ? 3 : 4; }, tierMax = p => p.gm ? GM.of.tier(p) : Math.min(4, Math.floor((p.lv - 1) / 2) + (p.pk.includes('bold') ? 1 : 0)), lvFor = t => t * 2 + 1;
 const right = p => p.k === p.post || POST[p.k].g === 'sell' && POST[p.post]?.g === 'sell'; // at the work that they know best
 export const qual = p => p.gm ? GM.of.qual(p) : clamp(.58 + .03 * p.hand + .005 * p.lv + (p.pk.includes('care') ? .03 : 0) + .01 * sk('cteach') + (feel(p) === 2 ? .01 : feel(p) ? 0 : -.05) + (right(p) ? 0 : -.08), .4, .93);
 export const speed = p => p.gm ? GM.of.speed(p) : (Sw.lasts('hearth') ? 1.12 : 1) * (1 + (p.pace - 1) / 9) * (p.pk.includes('quick') ? 1.15 : 1) * (p.pk.includes('both') ? 1.3 : 1) * (1 + .06 * sk('cfast')) * (sk('cmake') && kindOf(p) !== 'sell' ? 1.15 : 1) * (sk('cnear') && p.post && abs() - (crew().near?.[p.post] ?? -99) < 2 ? 1.25 : 1) * (feel(p) === 2 ? 1.05 : feel(p) ? 1 : .8) * (right(p) ? 1 : .7);
@@ -133,7 +133,7 @@ export const first = post => ({ furnace: { c: [recipes().slice(-1)[0]?.n].filter
 export const recipes = () => [...ORDER.filter(o => o.n !== 'steel' && (o.n === 'blue steel' ? S.own.smithy : o.ok()) && Object.keys(o.c).every(known)), ...blends()];
 export const canMake = post => (post === 'bench' ? S.designs.filter(d => !DESIGNS[d]?.secret) : post === 'smithy' ? (S.arms || []).filter(d => !DESIGNS[d]?.need) : post === 'clocks' ? (S.clocks || []).filter(d => !DESIGNS[d]?.secret) : post === 'joinery' ? (S.joins || []).filter(joinable) : []).filter(d => DESIGNS[d]).sort((a, b) => tierOf(a) - tierOf(b) || DESIGNS[a].base - DESIGNS[b].base);
 export const places = d => ['stall', 'shop', 'stand', 'armoury', 'show'].filter(w => POST[w].own() && sellsIn({ design: d }, w));
-const free = (d, to) => to !== 'store' && POST[to]?.own() && sellsIn({ design: d }, to) && S[to].length < fitOf(to).slots ? to : (isArms(d) ? armsRoom() : isClock(d) ? clockRoom() : isWood(d) ? woodRoom(d) : room('piece')) > 0 ? 'store' : '';
+const free = (d, to) => to !== 'store' && POST[to]?.own() && sellsIn({ design: d }, to) && S[to].length < fitOf(to).slots ? to : (isArms(d) ? armsRoom() : isClock(d) ? clockRoom() : isWood(d) ? woodRoom(d) : DESIGNS[d].glass ? glassRoom() : room('piece')) > 0 ? 'store' : '';
 const saves = p => (p.gm ? GM.of.save(p) : p.pk.includes('save') ? .8 : 1) * (1 - .05 * sk('csave')), eat = (b, g) => { b.mass = Math.round((b.mass - g) * 10) / 10; if (b.mass < 2) S.ingots.splice(S.ingots.indexOf(b), 1); };
 // Bars of one metal, the lightest first, until there is enough. Never one that is being kept
 function stack(met, g, ok = () => true) { const by = {}; for (const b of S.ingots) { const n = nameOf(b.comp); if (b.star || b.ps || !n || met && n !== met || !ok(b, n)) continue; (by[n] ||= []).push(b); } for (const L of Object.values(by).sort((a, b) => b.reduce((s, q) => s + q.mass, 0) - a.reduce((s, q) => s + q.mass, 0))) { L.sort((a, b) => a.mass - b.mass); let t = 0, q = 0; const T = []; for (const b of L) { const u = Math.min(b.mass, g - t); T.push(b); q += b.q * u; t += u; if (t >= g - .05) return { L: T, q: q / t, comp: { ...b.comp } }; } } return null; }

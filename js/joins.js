@@ -265,7 +265,7 @@ export const JOINS = A, JK = Object.keys(A), JKINDS = ['Woodware', 'Tool', 'Box'
 // a slot that holds a stone: how many there are, without building the whole thing twice
 export const seats = d => wparts(d).slots.length;
 for (const d in A) {
-  const D = A[d]; Object.assign(D, { id: d, wood: 1, axis: 'p', tone: brassy, R: 3, t: .3, ts: .62, mass: 1, cam: 13, blank: 'clock', plain: 1, cost: D.cost || 0, rank: D.rank || 0, build: () => { const P = wparts(d); return { parts: [...P.brass, ...P.slots.map(s => hold(s))], slots: P.slots, joints: [] }; }, extra: (g, al, it) => dress(g, d, it) }); if (Object.hasOwn(DESIGNS, d)) console.error('Two patterns share the name', d); Object.defineProperty(DESIGNS, d, { value: D, enumerable: false, configurable: true });
+  const D = A[d]; Object.assign(D, { id: d, wood: 1, apart: 1, axis: 'p', tone: brassy, R: 3, t: .3, ts: .62, mass: 1, cam: 13, blank: 'clock', plain: 1, cost: D.cost || 0, rank: D.rank || 0, build: () => { const P = wparts(d); return { parts: [...P.brass, ...P.slots.map(s => hold(s))], slots: P.slots, joints: [] }; }, extra: (g, al, it) => dress(g, d, it) }); if (Object.hasOwn(DESIGNS, d)) console.error('Two patterns share the name', d); Object.defineProperty(DESIGNS, d, { value: D, enumerable: false, configurable: true });
 }
 export const FITTING = { cu: .66, zn: .34 }; // hinges, knobs and rims are brass
 function brassy(al) { return al.name === 'Brass' || !al.c || (al.c[0] - al.c[1] > .2 && al.c[2] > .3) ? { ...al, key: 'wbrass', c: [.80, .575, .27] } : al; }

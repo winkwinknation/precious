@@ -27,7 +27,7 @@ const slit = (b, x, y, z, h = 1.1) => { b.box('hole', x, y, z + .012, .11, h, .0
 const groundOf = (b, H) => (x, z = 0) => { const p = b.world(x, 0, z); return H(p.x, p.z) - p.y; }; // in the frame that is on now
 
 // ---------- a stretch of wall between two towers, from x0 to x1 ----------
-function span(b, x0, x1, H, sd, o = {}) {
+export function span(b, x0, x1, H, sd, o = {}) {
   const lo = LO(), r = RNG(sd * 97 + 3), g = groundOf(b, H), L = x1 - x0, top = o.top ?? TOP; let gl = 99, gh = -99; for (let x = x0; x <= x1; x += .8) { const y = g(x, .3); gl = Math.min(gl, y); gh = Math.max(gh, y); }
   if (o.low) gh = gl; /* the hill lies against one end of it: its foot stays as low as the open ground */
   const pl = gh + .85, bt = gl - .8, sp = []; for (let x = x0 + 3 + r() * 2; x < x1 - 2; x += 7 + r() * 3) sp.push(x); // where the rain runs off the walk
@@ -54,7 +54,7 @@ function pier(b, x, H, r) { const g = groundOf(b, H)(x, 1), c = stone(x, 2.2, 3)
 
 // ---------- a round tower ----------
 // o.h where its battlement begins, o.roof: 'slate' or 'roof', o.fire: an iron basket on top, o.a: angles of the slits, seen from its middle (PI / 2 looks out)
-function tower(b, x, z, R, H, sd, o = {}) {
+export function tower(b, x, z, R, H, sd, o = {}) {
   const lo = LO(), N = lo ? 20 : 32, h = o.h || 9, /* N must divide by 4, or the corners of the rings do not meet the corners of the tower */ t = T('rubble'), g = groundOf(b, H), g0 = Math.min(g(x, z + R), g(x - R, z), g(x + R, z)), r = RNG(sd * 13 + 1), at = (a, q, y) => [Math.cos(a) * q, y, Math.sin(a) * q];
   inside(b, x, 0, z, 0, () => {
     const drum = (m, r0, r1, y0, y1, n, k = () => 1) => { const tt = m === 'rubble' ? t : T(m); for (let j = 0; j < n; j++) { const ya = lerp(y0, y1, j / n), ye = lerp(y0, y1, (j + 1) / n), ra = lerp(r0, r1, j / n), re = lerp(r0, r1, (j + 1) / n), s = (r0 - r1) / (y1 - y0); for (let i = 0; i < N; i++) { const a = i / N * TAU, e = (i + 1) / N * TAU, Q = [[e, ra, ya], [a, ra, ya], [a, re, ye], [e, re, ye]]; b.smooth(m, Q.map(q => at(...q)), Q.map(q => [Math.cos(q[0]), s, Math.sin(q[0])]), Q.map(q => [q[0] * R / tt, q[2] / tt]), { cs: Q.map(q => mul(stone(Math.sin(q[0]) * 3 + q[0] * R + sd * 17, q[2] - g0, sd), k(q[2]) * (.66 + .34 * smooth(-.3, .7, Math.sin(q[0]))))) }); } } };
@@ -111,7 +111,7 @@ function scaffold(b, x, H) { const g = groundOf(b, H), r = RNG(4), W = 5.2, gy =
 
 // ---------- the city behind it ----------
 // Only what shows over the wall: top floors, roofs, chimneys and towers. Gives back where there is smoke
-function roofscape(scene, H) {
+export function roofscape(scene, H) {
   const b = new Builder(), r = RNG(23), lo = LO(), out = []; To.townMats(b); b.at(0, 0, WALLZ, PI);
   const win = (x, y, z, w, h, K) => { To.pane(b, x, y, z + .02, w, h, 1, r() < .6 ? 1 : 0, r()); for (const s of [-1, 1]) b.box('beam', x + s * (w / 2 + .04), y - .05, z + .03, .09, h + .1, .08, { c: K.tim, no: 'nb' }); b.box('beam', x, y + h, z + .035, w + .26, .1, .1, { c: K.tim, no: 'n' }); b.box('dress', x, y - .12, z + .05, w + .24, .08, .14, { c: DR, no: 'n' }); };
   const home = (x, z, e, w, d, h, ry) => inside(b, x, 0, z, ry, () => { const K = To.kit(r, { style: r() < .55 ? 'tim' : 'plain' }), tim = K.style === 'tim', m = 'plaster', c = mul(K.wc, 1.12); b.box(m, 0, e - 5.5, 0, w, 5.5, d, { c, no: 'nbt' }); const sides = [[0, d / 2, w], [PI / 2, w / 2, d], [-PI / 2, w / 2, d]]; for (const [a, q, W] of sides) inside(b, 0, 0, 0, a, () => { const n = Math.max(1, Math.round(W / 2.5)); for (let i = 0; i < n; i++) win((i + .5 - n / 2) * W / n, e - 1.8, q, .85, 1.15, K); if (tim) { for (const y of [e - .16, e - 2.5]) b.box('beam', 0, y, q + .01, W + .1, .18, .1, { c: K.tim, no: 'n' }); for (let i = 0; i <= n; i++) b.box('beam', (i / n - .5) * (W - .1), e - 2.4, q + .005, .16, 2.3, .09, { c: K.tim, no: 'nbt' }); } }); To.roofs(b, K, -w / 2, w / 2, e, 0, d / 2, h, { flat: 1, ov: .4, so: .25 }); for (const s of [-1, 1]) inside(b, s * w / 2, 0, 0, s * PI / 2, () => To.gable(b, K, e, d / 2, h, m, mul(c, .94), { flat: 1 })); const cx = (r() < .5 ? -1 : 1) * w * (.22 + r() * .16), p = To.stack(b, K, cx, .2, e + h * .5, e + h + .9 + r() * .7, { flat: 1 }); if (r() < .34) { const q = b.world(p[0], p[1], p[2]); out.push(q); } });
@@ -147,4 +147,25 @@ export function cityWall(b, I, H) {
   pier(b, 15.6, H); pier(b, -34.6, H); pier(b, 54.8, H); pier(b, -55.6, H); scaffold(b, 34.8, H);
   const Z = y => y < 1.6 ? .4 : .04; climb(b, -20.6, -12.2, H, 5.9, Z, 3); climb(b, 17.2, 22.4, H, 4.8, Z, 6); climb(b, -33.4, -27.0, H, 6.2, Z, 9); climb(b, 47.6, 53.6, H, 5.2, Z, 12); climb(b, -54, -47.6, H, 5.0, Z, 15); climb(b, 57, 62.6, H, 3.8, Z, 18); foot(b, I, H);
   b.solid(0, -.5, 134, 1.6); b.at(0, 0, 0, 0); return roofscape(I.scene, H);
+}
+
+// ---------- the way to the shore ----------
+// At the east end of the quay: a gate where one of the edge stones is missing, a few steps, and a path of planks on posts that goes round the corner of the town wall and off towards the woods
+const WAY = [[64.3, 66.9, -2.5], [67.4, 66.9, -2.5], [75.4, 60.6, -2.5], [76.0, 44, -2.5], [76.4, 10, -2.45], [77, -18, -2.4], [78.4, -34, -1.35], [82, -46, -.8]];
+let shoreSign = null;
+export function quayPath(b) {
+  const lo = LO(), r = RNG(57), O = [1.12, 1.22, 1.26], W = (w, h, d, x, y, z, o = {}) => W2(b, 'oak', w, h, d, x, y, z, { r: .008, ...o, c: mul(o.c || O, .84 + r() * .3) }), gx = 61.55, z0 = 65.72, z1 = 68.08; b.at(0, 0, 0, 0);
+  for (const z of [z0, z1]) { b.box('dress', gx, -1.52, z, .36, 1.57, .36, { c: [.66, .62, .54] }); b.geo('dress', rbox(.46, .12, .46, .03, 1), gx, .11, z, { c: [.72, .68, .60] }); b.solid(gx, z, .4, .4); } b.solid(gx, 66.9, .16, 2.2, { y0: -2, y1: 1 });
+  // the gate: pales on two rails, with a brace across, and a board
+  const y0 = -1.40, w = z1 - z0 - .40, m = (z0 + z1) / 2; for (const y of [.26, .92]) W(.05, .10, w, gx, y0 + y, m, { c: mul(O, .9) }); { const L = Math.hypot(w - .1, .66); b.geo('oak', rbox(.045, .085, L, .008, 1), gx, y0 + .59, m, { rx: -Math.atan2(.66, w - .1), c: mul(O, .84) }); } const np = 9; for (let i = 0; i < np; i++) { const h = 1.16 + .16 * Math.sin(i / (np - 1) * PI) + r() * .02; W(.028, h, .13, gx - .042, y0 + h / 2 - .02, z0 + .30 + (w - .20) * i / (np - 1)); } for (const y of [.26, .92]) b.geo('iron', rbox(.012, .05, .42, .004, 1), gx - .060, y0 + y, z0 + .42, { c: [.42, .42, .42] }); b.geo('iron', new THREE.TorusGeometry(.055, .010, 6, 16), gx - .075, y0 + .80, z1 - .34, { ry: PI / 2, c: [.5, .5, .5] });
+  if (!shoreSign) { const [c, q] = canvas(512, 160); q.fillStyle = '#5d5a50'; q.fillRect(0, 0, 512, 160); for (let i = 0; i < 90; i++) { q.fillStyle = `rgba(${i % 2 ? '30,28,24' : '150,146,132'},${.03 + r() * .06})`; q.fillRect(0, r() * 160, 512, 1 + r() * 2.5); } q.fillStyle = '#e2dccb'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = '700 58px "Alegreya SC", Georgia, serif'; q.fillText('To the shore', 256, 56); q.font = '400 38px "Alegreya SC", Georgia, serif'; q.fillText('Nothing for sale', 256, 114); shoreSign = tex(c, 1); defMat('shoresign', new THREE.MeshStandardMaterial({ map: shoreSign, roughness: .85 })); }
+  W(.03, .36, 1.02, gx - .075, y0 + .62, m, { c: [.9, .95, .95] }); b.geo('shoresign', new THREE.PlaneGeometry(.98, .31), gx - .092, y0 + .62, m, { ry: -PI / 2 });
+  // the steps
+  for (let i = 0; i < 5; i++) { const y = -1.70 - i * .2; b.box('dress', 62.42 + i * .42, -6, 66.9, .44, y + 6, 1.92, { c: mul([.66, .62, .54], .9 + r() * .16), no: 'b' }); } for (const s of [-1, 1]) rod(b, 'iron', [[62.05, -.62, 66.9 + s * .92], [62.5, -.72, 66.9 + s * .92], [64.2, -1.55, 66.9 + s * .92], [64.22, -2.5, 66.9 + s * .92]], .022, { n: 2, c: [.46, .46, .46] });
+  // the planks. Every few yards two posts go down into the water, and on the outer side a rope runs along
+  const st = lo ? .62 : .31; let left = 0, post = 0; const TOPS = []; for (let i = 0; i < WAY.length - 1; i++) {
+    const A = WAY[i], B = WAY[i + 1], dx = B[0] - A[0], dz = B[1] - A[1], L = Math.hypot(dx, dz), ry = Math.atan2(dx, dz); let d = left; for (; d < L; d += st) { const u = d / L; b.at(A[0] + dx * u, lerp(A[2], B[2], u), A[1] + dz * u, ry); W2(b, 'oak', 1.46 + r() * .1, .045, st - .045, (r() - .5) * .06, r() * .008, 0, { r: .006, ry: (r() - .5) * .03, c: mul([1.10, 1.20, 1.24], .92 + r() * .42) }); } left = d - L;
+    const nb = Math.ceil(L / 8); for (let q = 0; q < nb; q++) for (const s of [-1, 1]) { const u = (q + .5) / nb; b.at(A[0] + dx * u, lerp(A[2], B[2], u) - .10, A[1] + dz * u, ry); b.geo('oak', rbox(.10, .16, L / nb + .06, .01, 1), s * .52, 0, 0, { rx: Math.atan2(A[2] - B[2], L), c: mul(OAK, .8) }); }
+    for (; post < L; post += 3.3) { const u = post / L, y = lerp(A[2], B[2], u); b.at(A[0] + dx * u, y, A[1] + dz * u, ry); for (const s of [-1, 1]) { const t = s > 0 ? .92 : .10, bot = -4.2; b.geo('oak', new THREE.CylinderGeometry(.062, .075, t - bot, lo ? 6 : 9), s * .80, (t + bot) / 2, 0, { c: mul(OAK, .8 + r() * .25) }); if (s > 0) TOPS.push(b.world(.80, .84, 0)); } b.box('oak', 0, -.30, 0, 1.72, .12, .09, { c: mul(OAK, .72) }); } post -= L; }
+  b.at(0, 0, 0, 0); for (let i = 0; i < TOPS.length - 1; i++) { const [p, q] = [TOPS[i], TOPS[i + 1]].map(v => Array.isArray(v) ? v : [v.x, v.y, v.z]), mid = p.map((v, k) => (v + q[k]) / 2 - (k === 1 ? .16 : 0)); rod(b, 'soft', [p, mid, q], .017, { n: lo ? 3 : 6, k: 5, c: [.62, .54, .40] }); }
 }

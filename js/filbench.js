@@ -23,7 +23,7 @@ const worth = it => priceParts(it).total;
 const L0 = { it: null, p: 'scroll', b: null };
 
 export function open(where) {
-  const P = L0, all = S.items.filter(i => canFil(i) && !i.fg && !DESIGNS[i.design].wood), back = () => where === 'dun' ? G.toDun('forge') : G.toShop('bench'); if (!all.includes(P.it)) P.it = all.sort((a, b) => worth(b) - worth(a))[0] || null; if (!known().includes(P.p)) P.p = FIRST[0];
+  const P = L0, all = S.items.filter(i => canFil(i) && !i.fg && !DESIGNS[i.design].apart), back = () => where === 'dun' ? G.toDun('forge') : G.toShop('bench'); if (!all.includes(P.it)) P.it = all.sort((a, b) => worth(b) - worth(a))[0] || null; if (!known().includes(P.p)) P.p = FIRST[0];
   sheet('Filigree', 'Twisted wire and grains, laid on a piece that is finished', draw => {
     const it = P.it, need = it ? wire(it.design) : 0, bars = S.ingots.filter(b => !b.ps && !badOf(b.comp)), cold = b => where !== 'dun' && alloy(b.comp).mp > upv('torch'), fits = b => it && b.mass >= need - .05 && !cold(b); if (!P.b || !bars.includes(P.b) || !fits(P.b)) P.b = bars.filter(fits).sort((a, b) => score(b, it) - score(a, it))[0] || null;
     const ok = it && P.b, v0 = it ? worth(it) : 0, v = q => worth(laid(it, P.p, P.b.comp, q)), n = S.fil?.n[P.p] || 0, go = () => ({ it, p: P.p, b: P.b, need, where, back });

@@ -11,16 +11,17 @@ import { pack } from './art.js';
 
 const wait = ms => new Promise(r => setTimeout(r, ms)), touch = () => input.touch;
 const part = h => h < 5 ? 'at night' : h < 11.5 ? 'in the morning' : h < 14 ? 'around noon' : h < 18 ? 'in the afternoon' : h < 21.5 ? 'in the evening' : 'at night', dark = h => h < 5.6 || h > 20.4;
-const LIES = { dunbook: 'Dun Orrin', dunwater: 'Dun Orrin', dunhall: 'Dun Orrin', dunvault: 'Dun Orrin', nursery: 'At the top of the house', gloves: 'Tinker\u2019s Lane', archive: 'Guild Row', cistern: 'Market Square', round: 'On the Miners\u2019 Road', round2: 'On the Miners\u2019 Road', golems: 'Behind the round house', infirmary: 'At the harbour', teahouse: 'Market Square', lamproom: 'High above the harbour', assay: 'Market Square', guildhall: 'Guild Row', locked: 'Tinker\u2019s Lane', observ: 'Guild Row', commons: 'Market Square', chapel: 'St Orrin\u2019s Yard', tavern: 'On the quay', library: 'Down the lane from Market Square', museum: 'Guild Row', gallery: 'In the museum', theatre: 'Guild Row', council: 'In the palace', smithy: 'Next door to your workshop', engine: 'Behind the smithy', cellar: 'Under the engine room', clocks: 'Guild Row', tower: 'High above Guild Row', joinery: 'Hollin End', sawshed: 'Behind the joinery' };
+const LIES = { dunbook: 'Dun Orrin', dunwater: 'Dun Orrin', dunhall: 'Dun Orrin', dunvault: 'Dun Orrin', nursery: 'At the top of the house', gloves: 'Tinker\u2019s Lane', archive: 'Guild Row', cistern: 'Market Square', round: 'On the Miners\u2019 Road', round2: 'On the Miners\u2019 Road', golems: 'Behind the round house', infirmary: 'At the harbour', glassworks: 'On the shore', teahouse: 'Market Square', lamproom: 'High above the harbour', assay: 'Market Square', guildhall: 'Guild Row', locked: 'Tinker\u2019s Lane', observ: 'Guild Row', commons: 'Market Square', chapel: 'St Orrin\u2019s Yard', tavern: 'On the quay', library: 'Down the lane from Market Square', museum: 'Guild Row', gallery: 'In the museum', theatre: 'Guild Row', council: 'In the palace', smithy: 'Next door to your workshop', engine: 'Behind the smithy', cellar: 'Under the engine room', clocks: 'Guild Row', tower: 'High above Guild Row', joinery: 'Hollin End', sawshed: 'Behind the joinery' };
 
 // at: a room, { level, floor }, { hall, n, f }, or nothing, and then it depends on the mode
 function where(mode, at) {
   const h = S.hour % 24;
   if (at?.hall) return ['hall' + at.hall, at.n, at.hall === 'other' ? [, 'The market', 'Lantern Street', 'Guild Row', 'The chapel', 'The harbour'][at.f] : at.hall === 'ferry' ? `Deck ${at.f}` : `Floor ${at.f}`, at.hall === 'grey' || at.hall === 'other' ? at.hall : 'hall'];
   if (at?.level !== undefined) { const L = LEVELS[at.level]; return ['mine' + at.level, at.floor ? at.floor : L.name, at.floor ? L.name : L.sub, L.under ? 'under' : 'mine']; }
-  if (ROOMS[at]?.manor) return [at + (S.mn?.done?.[at] ? '2' : ''), ROOMS[at].n, at === 'mhall' ? 'Hollin End' : 'Hollin House', 'manor']; if (ROOMS[at]) return [at === 'gallery' && Object.values(S.dm?.bk?.p || {}).flatMap(q => Object.values(q)).filter(q => q.s).length < 12 ? 'gallery0' : at === 'round' && !S.mg?.fix?.lab || at === 'round2' && !S.mg?.up ? 'round0' : at === 'golems' && !S.go?.L?.length ? S.go?.hall ? 'golems1' : 'golems0' : at, ROOMS[at].n, LIES[at] || '', at];
+  if (ROOMS[at]?.manor) return [at + (S.mn?.done?.[at] ? '2' : ''), ROOMS[at].n, at === 'mhall' ? 'Hollin End' : 'Hollin House', 'manor']; if (ROOMS[at]) return [at === 'gallery' && Object.values(S.dm?.bk?.p || {}).flatMap(q => Object.values(q)).filter(q => q.s).length < 12 ? 'gallery0' : at === 'round' && !S.mg?.fix?.lab || at === 'round2' && !S.mg?.up ? 'round0' : at === 'glassworks' && !S.gl?.lit ? 'glasscold' : at === 'golems' && !S.go?.L?.length ? S.go?.hall ? 'golems1' : 'golems0' : at, ROOMS[at].n, LIES[at] || '', at];
   if (at?.wood !== undefined) { const R = REG[at.wood]; return ['wood' + at.wood, R.n, `Day ${S.day}, ${part(h)}`, 'wood']; }
   if (mode === 'hollin') return [S?.mn?.done?.out ? 'hollin2' : 'hollin', 'Hollin End', 'Outside the city wall', 'hollin'];
+  if (mode === 'shore') return ['shore', 'The shore', 'Behind the lighthouse', 'shore'];
   if (mode === 'alder') return ['alder', 'Low Alder', 'On the other side of the river', 'alder'];
   if (mode === 'dun') return S?.dc?.sq ? ['dun', 'Dun Orrin', 'Under the mountain', 'dun'] : S?.dc?.seen ? ['dun1', 'Dun Orrin', 'Under the mountain', 'dun'] : ['dun0', 'Behind the wall', 'The Great Drop', 'mine'];
   if (mode === 'garden' || at === 'garden') return ['garden', 'Your garden', 'Behind the workshop', 'garden'];
@@ -135,6 +136,17 @@ const HINT = {
     'A plant that you have watered grows twice as fast.',
     'Two plants that flower side by side can make a new kind of seed.',
   ],
+  shore: [
+    'The sea goes out twice a day. The board next to the path tells you when.',
+    'The white sand lies higher up, where it\u2019s dry. The kelp lies where the waves have left it.',
+    'Everything that you gather on the shore today is there again tomorrow.',
+  ],
+  glassworks: [
+    'You can go back to the fire as often as you like. Nobody counts.',
+    'Glass has to cool down overnight. Whatever you make today is on the shelf tomorrow morning.',
+    'A pipe that keeps turning keeps the glass round.',
+    'Somebody writes on the slate next to the door every morning. Those orders pay more than your stall does.',
+  ],
   chapel: ['Every window shows one of the trades of the city.', 'Brother Osmund keeps bees. If you like honey, get to know him.'],
   commons: ['People who are looking for work hang their cards on the board here.', 'Whoever works for you gets better at it with time. An hour of teaching a day helps a lot.'],
   tavern: ['Have something to eat here. A good meal helps you until the next day.'],
@@ -154,7 +166,7 @@ let said = '';
 function hint(k) { const own = HINT[k] || [], L = (own.length && Math.random() < .75 ? own : HINT.any).map(t => typeof t === 'function' ? t() : t).filter(t => t !== said || own.length === 1); return said = L[Math.floor(Math.random() * L.length)] || HINT.any[0]; }
 
 // Pictures that belong together lie in one file (tools\pack-at.ps1). go: when a picture out of such a file is ready
-const PACKS = [['atmine', /^mine\d+$/], ['athalls', /^(hall|dun)/], ['atmanor', /^m(attic|bed|dining|gallery|garden|hall|kitchen|nurs|study|suite)2?$/], ['atwood', /^wood/], ['attown', /^(archive|assay|auction|chapel|cistern|clocks|commons|council|gallery0?|gloves|guildhall|infirmary|lamproom|library|locked|museum|nursery|observ|tavern|teahouse|theatre|tower)$/]], packOf = k => PACKS.find(q => q[1].test(k))?.[0];
+const PACKS = [['atmine', /^mine\d+$/], ['athalls', /^(hall|dun)/], ['atmanor', /^m(attic|bed|dining|gallery|garden|hall|kitchen|nurs|study|suite)2?$/], ['atwood', /^wood/], ['attown', /^(archive|assay|auction|chapel|cistern|clocks|commons|council|gallery0?|gloves|guildhall|infirmary|lamproom|shore|glassworks|glasscold|library|locked|museum|nursery|observ|tavern|teahouse|theatre|tower)$/]], packOf = k => PACKS.find(q => q[1].test(k))?.[0];
 const PIC = {}, picture = k => PIC[k] ||= (() => { const im = Object.assign(new Image(), { alt: '', draggable: false }), n = packOf(k); if (!n) { im.src = `art/at-${k}.webp`; return im; } im.go = pack(n).then(p => { if (!p?.has(k)) { delete PIC[k]; return; } im.src = URL.createObjectURL(new Blob([p.bytes(k)], { type: 'image/webp' })); return im.decode(); }).catch(() => { }).then(() => { im.ok = 1; }); return im; })();
 let box = null, t0 = 0, late = 0, trip = 0; // trip: which journey this is. A picture that comes too late for its journey must not be shown any more
 const div = (cls, t, tag = 'div') => { const e = document.createElement(tag); if (cls) e.className = cls; if (t) e.textContent = t; return e; };

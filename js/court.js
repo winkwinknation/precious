@@ -52,7 +52,7 @@ export function morning(L) { const k = partner(), q = k && by(k); if (!q || S.da
 const MAX = 3, alone = () => !S.love?.on;
 const canAsk = k => { const q = by(k); return !going(q) && q?.st !== 'told' && alone() && lvOf(k) >= 3 && (!q?.x || S.day >= q.x + 10); };
 export const start = k => { love().p[k] = { h: 1, d: by(k)?.d ? 6 : 0, last: 0, n: 0, st: 'date', at: [], sc: {}, u: {}, since: S.day }; changed('wear'); };
-const face = k => () => (['indoors', 'hollin', 'alder', 'forest'].includes(G.mode) ? G.cur.ppl?.[k]?.p : G.city.npc?.[k])?.headPos();
+const face = k => () => (['indoors', 'hollin', 'alder', 'forest', 'shore'].includes(G.mode) ? G.cur.ppl?.[k]?.p : G.city.npc?.[k])?.headPos();
 function askOut(k) {
   if (sweet().length >= MAX) return G.say(k, 'I\u2019d like that. But don\u2019t you already see rather a lot of people? Ask me again when you\u2019ve made up your mind.', [{ t: 'Goodbye', fn: () => close() }]);
   start(k); sfx('quest'); (S.log ||= []).push(`Day ${S.day}. You asked ${CAST[k].n} to go out with you, and the answer was yes.`); G.save();

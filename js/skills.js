@@ -24,6 +24,7 @@ export const BRANCH = {
   green: { n: 'Gardening', s: 'What grows, and what comes of it', c: '#9ccf62', i: 'leaf' },
   wild: { n: 'The forest', s: 'The axe, the sledge, and what grows out there', c: '#4fae7c', i: 'tree' },
   wood: { n: 'Woodworking', s: 'Boards, joints, and a sharp chisel', c: '#c98b4d', i: 'saw' },
+  glass: { n: 'Glass', s: 'Sand, fire and breath', c: '#7fd6c2', i: 'glass' },
   ench: { n: 'Enchanting', s: 'Dust, smoke, and a steady note', c: '#e594e0', i: 'sigil' },
   magic: { n: 'Magic', s: 'Spells, signs, and the work on the upper floor', c: '#8f8cf2', i: 'star' },
   golem: { n: 'Golemcraft', s: 'Joints, hearts, and one word of silver', c: '#e0a868', i: 'cog' },
@@ -31,7 +32,7 @@ export const BRANCH = {
 export const ORDER = Object.keys(BRANCH), GATE = [0, 3, 7, 12, 17, 22, 27], LINK = 8; // points that a branch needs before each column opens, and what a shared skill needs from both sides
 const one = ['', 'One', 'Two', 'Three'];
 // A branch shows once you have begun with that kind of work, and stays for good once there are points in it.
-const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, delve: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, read: () => S.bk && Object.keys(S.bk.own || {}).length || S.tw?.lib?.read?.length, arms: () => S.own.smithy, gear: () => S.own.engine, cellar: () => S.own.cellar, tick: () => S.own.clocks, wild: () => S.fo?.hi, wood: () => S.own.wood, crew: () => S.crew?.on, magic: () => S.mg?.ap?.bath, golem: () => S.go?.hall };
+const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, delve: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, read: () => S.bk && Object.keys(S.bk.own || {}).length || S.tw?.lib?.read?.length, arms: () => S.own.smithy, gear: () => S.own.engine, cellar: () => S.own.cellar, tick: () => S.own.clocks, wild: () => S.fo?.hi, wood: () => S.own.wood, glass: () => S.own.glass, crew: () => S.crew?.on, magic: () => S.mg?.ap?.bath, golem: () => S.go?.hall };
 const noGuard = () => !S.go?.gd; // the golems that go with you (guards.js)
 const noShed = () => !S.own.shed, noWood = () => !S.own.wood, noForest = () => !S.fo?.hi;
 const noClock = () => !S.own.clocks; // for skills that are of no use before you have a place at the clock workshop
@@ -512,6 +513,23 @@ export const SKILL = {
   wfigure: { b: 'wood', c: 4, r: 2, k: 2, or: 'wfurn', p: ['wfin', 'whumble'], i: 'eye', n: 'It looked at me', d: () => 'Everything that you carve is worth 7% more.' },
   wthrift: { b: 'wood', c: 4, r: 3, k: 2, p: ['wpay', 'whumble'], i: 'layers', n: 'Lay it out first', d: () => 'Everything that takes four boards or more takes one board less.' },
   wcap: { b: 'wood', c: 5, r: 2, k: 3, cap: 1, p: ['wfurn', 'wfigure', 'wthrift'], i: 'star', n: 'The smell of fresh wood', d: () => 'On a day on which you finish something made of wood that is judged 90 or better, people pay 10% more for everything wooden that you sell yourself.' },
+  // ---------- glass (glassworks.js, craft_glass.js) ----------
+  gturn: { b: 'glass', c: 0, r: 0, m: 3, i: 'swirl', n: 'Never let it rest', d: r => `When you let go of the pipe, it keeps turning ${25 * r}% longer.` },
+  gheat: { b: 'glass', c: 0, r: 1, m: 3, i: 'flame', n: 'A deep glow', d: r => `Glass that you have taken out of the fire cools down ${8 * r}% more slowly.` },
+  ggather: { b: 'glass', c: 0, r: 2, m: 3, i: 'hand', n: 'You know where to look', d: r => `Whenever you gather something on the shore, there is a ${25 * r}% chance that you find twice as much.` },
+  gtouch: { b: 'glass', c: 1, r: 0, m: 3, p: ['gturn'], i: 'pin', n: 'A light hand', d: r => `It is ${15 * r}% harder to press too deep with the table, the wooden blocks and the tongs.` },
+  gbreath: { b: 'glass', c: 1, r: 1, m: 2, p: ['gturn', 'gheat'], i: 'wind', n: 'A long breath', d: r => `When you blow, the glass grows ${15 * r}% faster.` },
+  gthrift: { b: 'glass', c: 1, r: 2, m: 3, p: ['ggather'], i: 'layers', n: 'Nothing stays on the pipe', d: r => `Everything that you blow takes ${8 * r}% less glass.` },
+  groom: { b: 'glass', c: 1, r: 3, m: 2, p: ['ggather'], i: 'shop', n: 'One more shelf', d: r => `Room for ${6 * r} more pieces on the shelves in the glassworks, and for ${2 * r} more in the cooling oven.` },
+  gbead: { b: 'glass', c: 2, r: 0, m: 2, p: ['gtouch'], i: 'gem', n: 'A quiet flame', d: r => `Beads that you make are judged ${2 * r} points better.` },
+  gclear: { b: 'glass', c: 2, r: 1, m: 3, p: ['gtouch', 'gbreath'], i: 'eye', n: 'Not a single bubble', d: r => `Everything that you blow is judged ${r === 1 ? 'one point' : `${r} points`} better.` },
+  gorder: { b: 'glass', c: 2, r: 3, m: 2, p: ['groom', 'gthrift'], i: 'scroll', n: 'Everybody needs a bottle', d: r => `Room for ${r > 1 ? 'two more orders' : 'one more order'} on the slate in the glassworks.` },
+  gheart: { b: 'glass', c: 3, r: 0, k: 2, p: ['gbead', 'gclear'], i: 'book', n: 'With your eyes shut', d: () => 'When you have made six pieces of one kind, and one of them was judged 70 or better, you can make the next one by heart. It comes out at 76, and better than that with good tools, but never better than your best one.' },
+  gplain: { b: 'glass', c: 3, r: 2, m: 2, p: ['gclear', 'gthrift'], i: 'leaf', n: 'Honest green', d: r => `Whatever you make of plain green glass is worth ${8 * r}% more.` },
+  gpay: { b: 'glass', c: 3, r: 3, m: 3, p: ['gorder'], i: 'coins', n: 'With a cork in it', d: r => `Orders from the slate in the glassworks pay ${6 * r}% more.` },
+  gvessel: { b: 'glass', c: 4, r: 1, k: 2, or: 'gcup', p: ['gheart', 'gplain'], i: 'chest', n: 'It keeps for years', d: () => 'Bottles and jars that you make are worth 8% more.' },
+  gcup: { b: 'glass', c: 4, r: 2, k: 2, or: 'gvessel', p: ['gheart', 'gplain'], i: 'star', n: 'To your health', d: () => 'Glasses and bowls that you make are worth 8% more.' },
+  gcap: { b: 'glass', c: 5, r: 2, k: 3, cap: 1, p: ['gvessel', 'gcup', 'gpay'], i: 'lamp', n: 'A light on the shore', d: () => 'On a day on which you finish something made of glass that is judged 90 or better, people pay 10% more for everything made of glass that you sell yourself.' },
   both30: { b: 'bench', with: 'wood', k: 2, i: 'gem', n: 'Stones in the grain', hid: noWood, d: () => 'Wooden pieces with stones in them are worth 5% more.' },
   both31: { b: 'tick', with: 'wood', k: 2, i: 'watch', n: 'Everything from one hand', hid: noWood, d: () => 'Clocks in a case that you made yourself are worth 5% more.' },
   both32: { b: 'sell', with: 'wood', k: 2, i: 'chair', n: 'Sit down, try it', hid: noWood, d: () => 'Anselm sells a quarter more from your front room while you are away.' },
@@ -566,6 +584,7 @@ export function pieceGains(it, o = {}) {
     const w = (id, k) => SKILL[id] && add(id, k * sk(id)); if (D.kind === 'Furniture') w('wfurn', .08); if (D.kind === 'Carving' || D.steps.includes('carve')) w('wfigure', .07); if (['pine', 'birch', 'ash', 'oak', 'willow', 'alder'].includes(it.wd)) w('whumble', .06); if (g.length) { w('both30', .05); add('fiddly', g.length > 2 ? .02 * sk('fiddly') : 0); add('match', g.length > 1 && g.every(q => q.gem === g[0].gem && q.cut === g[0].cut) ? .02 * sk('match') : 0); } else add('plain', .02 * sk('plain')); if (S.rel?.ring) L.push(['The first ring', .02]);
     if (o.first) add('slow', .12 * sk('slow')); if ((o.n || 0) >= 5) add('line', .04 * sk('line')); if (o.harmony >= .845) add('both3', .04 * sk('both3')); if (it.q >= .905) add('master', .1 * sk('master')); return L;
   }
+  if (D.glass) { if ((it.gc || 'green') === 'green') add('gplain', .08 * sk('gplain')); if (D.kind === 'Bottle') add('gvessel', .08 * sk('gvessel')); if (D.kind === 'Cup') add('gcup', .08 * sk('gcup')); add('plain', .02 * sk('plain')); if (S.rel?.ring) L.push(['The first ring', .02]); if (o.first) add('slow', .12 * sk('slow')); if ((o.n || 0) >= 5) add('line', .04 * sk('line')); if (it.q >= .905) add('master', .1 * sk('master')); return L; } // glass has its own branch as well
   if (it.pat && !it.skip?.includes('engrave')) add('lines', .02 * sk('lines')); if (g.length > 2) add('fiddly', .02 * sk('fiddly')); if (!g.length) add('plain', .04 * sk('plain')); if (g.length > 1 && g.every(q => q.gem === g[0].gem && q.cut === g[0].cut)) add('match', .02 * sk('match'));
   if (D.arms) { if ((f.fe || 0) + (f.cu || 0) + (f.sn || 0) >= .5 * sum) add('watch', .1 * sk('watch')); if (Object.keys(HARD).reduce((a, k) => a + (HARD[k] >= 1.349 ? f[k] || 0 : 0), 0) >= .5 * sum) add('court2', .08 * sk('court2')); if (g.length) add('both15', .05 * sk('both15')); if (it.tw) add('twice', .1 * sk('twice')); }
   if (D.clk) { if (D.kind === 'Clock' || D.kind === 'Watch') add('kfine', .1 * sk('kfine')); else add('kstar', .14 * sk('kstar')); if (g.length) add('both24', .05 * sk('both24')); if (it.cs) add('both31', .05 * sk('both31')); }
