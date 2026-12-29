@@ -52,7 +52,7 @@ function burst(F, q, p, y) {
 // ---------- the flask ----------
 // Three sips, only where there are halls to fight in. It is full again on every new floor and at every place where you can sit down
 export const SIPS = () => 3 + sk('sips') + (S.kit?.sip || 0);
-export const fill = (F, k = 0) => { F.sips = SIPS() + k; };
+export const fill = (F, k = 0) => { F.sips = F.sipX = SIPS() + k; };
 
 // ---------- the old sword by the door ----------
 let LOAN = null; const loan = () => LOAN ||= { id: 'loan', design: 'sword', comp: { fe: 1 }, q: .36, wt: 900, gems: [], loan: 1, by: 'nobody', nm: 'The old sword from the stand' };
