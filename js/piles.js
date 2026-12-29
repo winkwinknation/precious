@@ -33,6 +33,7 @@ export function coinKit() {
   if (cG) return; cG = new THREE.CylinderGeometry(CR, CR, CT, 12); cG.setIndex([...cG.index.array].slice(0, cG.index.count - 36)); cG.clearGroups(); const u = cG.attributes.uv; for (let i = 0; i < 26; i++) u.setXY(i, .5, .03); const nt = coinTex(); cM = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: .27, normalMap: nt, envMapIntensity: 1.25 }); const [ta, tb] = bedTex(); mM = new THREE.MeshStandardMaterial({ map: ta, normalMap: tb, metalness: 1, roughness: .34, envMapIntensity: 1.15 });
   const a = .078, b = .034, h = .036, k = .82, p = [], ix = [], q = (A, B, D, E) => { const n = p.length / 3; p.push(...A, ...B, ...D, ...E); ix.push(n, n + 1, n + 2, n, n + 2, n + 3); }; const B0 = [[-a, 0, b], [a, 0, b], [a, 0, -b], [-a, 0, -b]], T = B0.map(v => [v[0] * (k + .08), h, v[2] * k]), T2 = B0.map(v => [v[0] * .8, h - .0035, v[2] * .62]); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; q(B0[i], B0[j], T[j], T[i]); q(T[i], T[j], T2[j], T2[i]); } q(...T2); q(B0[3], B0[2], B0[1], B0[0]); iG = new THREE.BufferGeometry(); iG.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); iG.setIndex(ix); iG.computeVertexNormals(); iM = new THREE.MeshStandardMaterial({ metalness: 1, roughness: .4, envMapIntensity: 2.1 });
 }
+export const coinBits = () => { coinKit(); return { cG, cM, mM }; }; // for coinsea.js
 export const heapR = m => .52 * Math.cbrt(m / 1000);
 const prof = q => { q = clamp(q); return Math.pow(1 - Math.pow(q, 1.45), 1.15); };
 
