@@ -4,7 +4,7 @@ import { workMaterial, alloy, addWork, tinted, folded } from './metal.js';
 import { stoneMesh, meleeMaterial, meleeGeometry, GEMS } from './gems.js'; import { hold, fit, holders, clawsFor, without, regrip } from './setting.js';
 import { band, plate, tube, xf, merge, Q, FRONT, UP, gauss, rad, curveTo, dome } from './shapes.js';
 import { more } from './designs2.js';
-export { lathe } from './shapes.js'; export { clawGeo, regrip } from './setting.js';
+export { lathe, hollow } from './shapes.js'; export { clawGeo, regrip } from './setting.js';
 
 import { ROOM, filGeo } from './filwork.js';
 export const DESIGNS = {

@@ -1,6 +1,7 @@
 // What you take into a dungeon where there is nothing to dig: a weapon, a second one on your back, a shield, a flask, and a belt with four places.
-// S.kit = { b: [what hangs on the belt, up to four], i: which one is next, th: { kind: how many you own }, seen }
-import { THREE, V3, clamp } from './core.js';
+// S.kit = { b: [what hangs on the belt, up to four], k: which one is next, i: the place it had, th: { kind: how many you own }, seen }
+// Ordinary salves ('salve') have a place of their own on the belt, in front of those four. The flask is not on the belt: it has a key and a button to itself.
+import { THREE, V3, clamp, input } from './core.js';
 import { S, changed } from './state.js';
 import { el, btn, toast, crowns } from './ui.js';
 import { sfx } from './audio.js';
@@ -19,18 +20,25 @@ export const THROW = {
   frost: { n: 'Frost bottle', ns: 'frost bottles', v: 75, c: [1.4, 4, 7], d: 'Whatever is standing there moves at half its speed for eight seconds.' },
   lure: { n: 'Rattling mouse', ns: 'rattling mice', v: 50, c: [5, 5, 4], d: 'It runs about and rattles, and for seven seconds they go after it instead of you.' },
 };
-const TK = Object.keys(THROW), MAXB = 4, MOST = () => 5 + 2 * sk('bthrow');
-export const owned = k => TIN(k) ? S.nt?.fs?.[TIN(k)] || 0 : kit().th[k] || 0, TIN = k => k?.startsWith('t:') ? k.slice(2) : '', nameOf = k => TIN(k) ? Tins.TIN[TIN(k)].n : THROW[k].n;
-export function gain(k, n = 1) { const T = kit().th, was = T[k] || 0; T[k] = Math.min(MOST(), was + n); const L = kit().b; if (T[k] > was && !L.includes(k) && L.length < MAXB) L.push(k); changed('wear'); return T[k] - was; }
+const TK = Object.keys(THROW), SV = 'salve', MAXB = 4, MOST = () => 5 + 2 * sk('bthrow');
+export const owned = k => k === SV ? S.nt?.salve || 0 : TIN(k) ? S.nt?.fs?.[TIN(k)] || 0 : kit().th[k] || 0, TIN = k => k?.startsWith('t:') ? k.slice(2) : '', nameOf = k => k === SV ? 'Salve' : TIN(k) ? Tins.TIN[TIN(k)].n : THROW[k].n;
+// Hangs something new on the belt, if there is a place left. What has been used up does not take one
+const hang = k => { const L = kit().b.filter(q => owned(q) > 0 || q === k); if (!L.includes(k) && L.length < MAXB) kit().b = [...L, k]; }; Tins.hooks.hang = k => hang('t:' + k);
+const settle = () => { const K = kit(); if (K.v) return; K.v = 1; for (const k of Tins.kinds()) hang('t:' + k); }; // older games: the salves from your best plants used to come out of the flask's button
+export function gain(k, n = 1) { const T = kit().th, was = T[k] || 0; T[k] = Math.min(MOST(), was + n); if (T[k] > was) hang(k); changed('wear'); return T[k] - was; }
 export const any = () => TK[Math.floor(Math.random() * TK.length)], line = (k, n) => n > 1 ? `${n} ${THROW[k].ns}` : `a ${THROW[k].n.toLowerCase()}`;
-const belt = () => kit().b.filter(k => owned(k) > 0);
-export const now = () => { const L = belt(); if (!L.length) return null; const k = L[(kit().i || 0) % L.length]; return { k, n: owned(k), name: nameOf(k), more: L.length > 1 }; };
-export function next() { const L = belt(); if (L.length < 2) return; kit().i = ((kit().i || 0) + 1) % L.length; sfx('tick'); toast(`Next on your belt: ${nameOf(now().k).toLowerCase()}, ${now().n}.`, '', 1500); }
+const belt = () => [...(owned(SV) > 0 ? [SV] : []), ...kit().b.filter(k => owned(k) > 0)];
+const at = L => { const K = kit(), i = L.indexOf(K.k); if (i >= 0) return i; const old = K.k === undefined && K.b.filter(k => owned(k) > 0); return old?.length ? L.indexOf(old[(K.i || 0) % old.length]) : Math.min(K.i || 0, L.length - 1); };
+// k: what is ready, n: how many of it, nx: what comes after it
+export const now = () => { const L = belt(); if (!L.length) return null; const i = at(L), k = L[i], x = L[(i + 1) % L.length]; return { k, n: owned(k), name: nameOf(k), more: L.length > 1, nk: x, nx: nameOf(x) }; };
+export const pick = k => { const L = belt(), i = L.indexOf(k); if (i < 0) return false; kit().k = k; kit().i = i; return true; };
+export function next() { const L = belt(); if (L.length < 2) return; pick(L[(at(L) + 1) % L.length]); sfx('tick'); if (!input.touch) toast(`Ready on your belt: ${nameOf(now().k).toLowerCase()}, ${now().n}.`, '', 1500); }
+export function hint() { if (S.seen.belt4) return; S.seen.belt4 = 1; toast('The small button above your belt shows what comes next. Tap it to change over. Nothing gets used up.', '', 6500); }
 
 // ---------- one of them, on its way ----------
 const G1 = {}; const ball = k => { const T = THROW[k], g = new THREE.Group(), M = G1[k] ||= { b: new THREE.MeshStandardMaterial({ color: { fire: 0x7a2a14, bang: 0x3a342c, frost: 0x4f7f96, lure: 0x8a7a58 }[k], roughness: .3, metalness: k === 'lure' ? .7 : .1, transparent: k === 'frost' || k === 'fire', opacity: .86 }), c: new THREE.MeshBasicMaterial({ color: new THREE.Color(...T.c.map(v => v * .5)) }), k: new THREE.MeshStandardMaterial({ color: 0x6a4a2c, roughness: .8 }) }; if (k === 'lure') { const b = new THREE.Mesh(new THREE.SphereGeometry(.075, 16, 12).scale(.8, .72, 1.35), M.b); g.add(b); for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.03, 10, 8).scale(1, 1, .35), M.b); e.position.set(s * .038, .05, .06); g.add(e); const w = new THREE.Mesh(new THREE.CylinderGeometry(.028, .028, .014, 14).rotateZ(Math.PI / 2), M.k); w.position.set(s * .06, -.045, -.02); g.add(w); } const t = new THREE.Mesh(new THREE.TorusGeometry(.03, .006, 6, 14), M.c); t.position.set(0, .02, -.12); g.add(t); g.key = t; } else { const b = new THREE.Mesh(k === 'bang' ? new THREE.SphereGeometry(.085, 18, 14) : new THREE.SphereGeometry(.078, 18, 14).scale(1, 1.1, 1), M.b), i = new THREE.Mesh(new THREE.SphereGeometry(.045, 12, 10), M.c), n = new THREE.Mesh(new THREE.CylinderGeometry(.022, .03, .06, 12), k === 'bang' ? M.k : M.b), c = new THREE.Mesh(new THREE.CylinderGeometry(.02, .017, .03, 10), M.k); n.position.y = .1; c.position.y = .14; g.add(b, n, c); if (k !== 'bang') g.add(i); } return g; };
 export function use(F) {
-  const m = F.m, q = now(); if (F.out || m.t < (F.belT || 0)) return; if (!q) { sfx('tick'); toast('There is nothing on your belt.', '', 2000); return; } F.belT = m.t + .7; if (TIN(q.k)) { F.salve(TIN(q.k)); return; }
+  const m = F.m, q = now(); if (F.out || m.t < (F.belT || 0)) return; if (!q) { sfx('tick'); toast('There is nothing on your belt.', '', 2000); return; } F.belT = m.t + .7; kit().k = q.k; if (q.k === SV) { F.salve(null, 1); return; } if (TIN(q.k)) { F.salve(TIN(q.k)); return; }
   const T = kit().th; if (F.o.heir?.('chaffr') && Math.random() < 1 / 3) toast('One of them stays on your belt.', 'good', 1800); else T[q.k]--; if (T[q.k] <= 0) delete T[q.k]; changed('wear'); const c = m.camera, d = V3(0, 0, -1).applyQuaternion(c.quaternion), o = ball(q.k), p = c.position.clone().addScaledVector(d, .5).add(V3(0, -.12, 0)); if (F.lock) { const b = F.lock, e = V3(b.p.x, b.p.y + .3, b.p.z).sub(p), l = Math.hypot(e.x, e.z), t = l / 11; d.set(e.x / t / 11, (e.y + 4.9 * t * t) / t / 11, e.z / t / 11); } else d.y += .16; o.position.copy(p); m.scene.add(o); (m.flung ||= []).push({ o, k: q.k, v: d.multiplyScalar(11), t: 0 }); sfx('swish');
 }
 export function tick(F, dt) {
@@ -52,7 +60,7 @@ function burst(F, q, p, y) {
 // ---------- the flask ----------
 // Three sips, only where there are halls to fight in. It is full again on every new floor and at every place where you can sit down
 export const SIPS = () => 3 + sk('sips') + (S.kit?.sip || 0);
-export const fill = (F, k = 0) => { F.sips = F.sipX = SIPS() + k; };
+export const fill = (F, k = 0) => { settle(); F.sips = F.sipX = SIPS() + k; };
 
 // ---------- the old sword by the door ----------
 let LOAN = null; const loan = () => LOAN ||= { id: 'loan', design: 'sword', comp: { fe: 1 }, q: .36, wt: 900, gems: [], loan: 1, by: 'nobody', nm: 'The old sword from the stand' };
@@ -65,9 +73,9 @@ export function change(m) { const F = m.beasts?.F; if (!F || m.t < (F.chT || 0))
 
 // ---------- at the door ----------
 export function doorRows(P, name, draw, dress, dig = 0) {
-  const K = kit(), w = worn(), r = (t, it, none) => P.row(t, it ? name(it) : none, null, el('span')), L = [r('In your hand', w.weapon?.it, 'Nothing yet. You can borrow the old sword from the stand by the door.'), r('On your back', w.weapon2?.it, 'Nothing. A second weapon would fit there, and you can change over in the middle of a fight.'), r('On your arm', w.shield?.it, w.weapon && two(w.weapon.it.design) ? 'Nothing, because your weapon needs both hands.' : 'No shield')];
+  settle(); const K = kit(), w = worn(), nS = owned(SV), sips = `Your flask is full: ${SIPS()} sips. It\u2019s full again on every new floor and at every stove.`, r = (t, it, none) => P.row(t, it ? name(it) : none, null, el('span')), L = [r('In your hand', w.weapon?.it, 'Nothing yet. You can borrow the old sword from the stand by the door.'), r('On your back', w.weapon2?.it, 'Nothing. A second weapon would fit there, and you can change over in the middle of a fight.'), r('On your arm', w.shield?.it, w.weapon && two(w.weapon.it.design) ? 'Nothing, because your weapon needs both hands.' : 'No shield')];
   const all = [...TK.filter(k => owned(k)), ...Tins.kinds().map(k => 't:' + k)], on = K.b.filter(k => owned(k));
-  return [P.h4('What you take with you'), P.rows(...L), el('div', 'acts', btn('Change your arms', dress)), P.h4(`Your belt, ${on.length} of ${MAXB} places`), all.length ? el('div', 'chips', all.map(k => btn(`${nameOf(k)}, ${owned(k)}`, () => { const i = K.b.indexOf(k); if (i >= 0) K.b.splice(i, 1); else { if (on.length >= MAXB) { sfx('tick'); return toast('All four places on your belt are taken. Take something off first.', 'bad', 2600); } K.b = [...on, k]; } K.i = 0; changed('wear'); sfx('set'); draw(); }, { cls: K.b.includes(k) ? 'on' : '' }))) : el('p', 'note', 'You have nothing to hang on it yet. Wren sells things to throw at the head of the shaft, and you find some of them down there.'), el('p', 'note', dig ? `Your flask is full: ${SIPS()} sips. Your pickaxe and your chisel come along, because there is rock in there. You can take them into your hand at any time.` : `Your flask is full: ${SIPS()} sips. Your pick, your chisel and everything else for digging stay up here, because there is nothing to dig in there.`)];
+  return [P.h4('What you take with you'), P.rows(...L), el('div', 'acts', btn('Change your arms', dress)), P.h4(`Your belt, ${on.length} of ${MAXB} places`), all.length ? el('div', 'chips', all.map(k => btn(`${nameOf(k)}, ${owned(k)}`, () => { const i = K.b.indexOf(k); if (i >= 0) K.b.splice(i, 1); else { if (on.length >= MAXB) { sfx('tick'); return toast('All four places on your belt are taken. Take something off first.', 'bad', 2600); } K.b = [...on, k]; } K.i = 0; changed('wear'); sfx('set'); draw(); }, { cls: K.b.includes(k) ? 'on' : '' }))) : el('p', 'note', 'You have nothing to hang on it yet. Wren sells things to throw at the head of the shaft, and you find some of them down there.'), el('p', 'note', nS ? `You also have ${nS} ${nS > 1 ? 'salves' : 'salve'}. ${nS > 1 ? 'They have' : 'It has'} a place of ${nS > 1 ? 'their' : 'its'} own on your belt.` : 'You have no salves with you. Wren sells them at the head of the shaft, and they have a place of their own on your belt.'), el('p', 'note', dig ? `${sips} Your pickaxe and your chisel come along, because there is rock in there. You can take them into your hand at any time.` : `${sips} Your pick, your chisel and everything else for digging stay up here, because there is nothing to dig in there.`)];
 }
 // At the head of the shaft
-export function shopRows(P, rung, draw) { const T = kit().th, most = MOST(); return [P.h4('To throw'), P.rows(...TK.map(k => { const c = Math.round(THROW[k].v * [1, 1, 2, 4, 8, 14, 22, 30][Math.min(7, rung)]), full = (T[k] || 0) >= most; return P.row(`${THROW[k].n}${T[k] ? `, ${T[k]}` : ''}`, `${THROW[k].d} You can carry ${most}.`, null, P.buy(c, () => { gain(k); sfx('set'); draw(); }, { off: full, t: full ? 'You can\u2019t carry any more of these' : `Buy one, ${crowns(c)}` })); }))]; }
+export function shopRows(P, rung, draw) { const T = kit().th, most = MOST(); return [P.h4('To throw'), el('p', 'note', 'These are for the dungeons. They hang on your belt there, next to your salves.'), P.rows(...TK.map(k => { const c = Math.round(THROW[k].v * [1, 1, 2, 4, 8, 14, 22, 30][Math.min(7, rung)]), full = (T[k] || 0) >= most; return P.row(`${THROW[k].n}${T[k] ? `, ${T[k]}` : ''}`, `${THROW[k].d} You can carry ${most}.`, null, P.buy(c, () => { gain(k); sfx('set'); draw(); }, { off: full, t: full ? 'You can\u2019t carry any more of these' : `Buy one, ${crowns(c)}` })); }))]; }

@@ -3,7 +3,7 @@
 import { THREE, RNG, PI, TAU, clamp, lerp, smooth, noise3 } from './core.js';
 import { light } from './tex.js';
 import * as Room from './room.js';
-import { lathe } from './designs.js';
+import { lathe, hollow } from './designs.js';
 import { grid, rbox } from './props.js';
 import { thrift } from './clocks.js';
 import * as M from './machines.js';
@@ -32,7 +32,7 @@ export function hammer(lv, f = []) {
     rod(b, 'copper', [[.3, 2.22, -.04], [.44, 2.22, -.08], [.5, 2.22, -.2], [.5, 2.22, -.86]], .034, { n: 26, k: 12 }); b.geo('brass', CY(.058, .024, 20), .5, 2.22, -.3, FLAT); M.valve(b, .5, 2.33, -.45, .055); rod(b, 'brass', [[.5, 2.22, -.45], [.5, 2.33, -.46]], .014, { n: 1 }); rod(b, 'iron', [[-.1, 2.42, 0], [-.1, 2.6, 0], [-.1, 2.66, -.08], [-.1, 2.66, -.86]], .03, { n: 26, k: 12 });
     M.dial(b, -.2, 1.79, .2, .07); W2(b, 'brass', .3, .1, .01, .12, 1.79, .193, { r: .004 }); for (let i = 0; i < 6; i++) b.box('black', .015 + i * .042, 1.765 + (i % 2) * .008, .1985, .022, .04, .001, { no: 'nbtwe' }); M.cardbox(b, -.43, 1.28, .19, -.06, Math.min(3, lv + 1));
     // the balance with its bell: nothing goes under the hammer that sounds wrong
-    W2(b, 'oak', .36, .035, .32, -.72, .66, .42, { c: WOOD }); for (const [x, z] of [[-.87, .3], [-.57, .3], [-.87, .54], [-.57, .54]]) rod(b, 'iron', [[x, .2, z], [x, .65, z]], .013, { n: 1 }); Room.scales(b, -.72, .678, .42, .35, 1.05); rod(b, 'iron', [[-.56, 1.0, .12], [-.66, 1.08, .2], [-.76, 1.08, .28]], .011, { n: 12 }); b.geo('brass', lathe([[.052, 0], [.048, .008], [.034, .03], [.026, .06], [.008, .075], [0, .08]], 26), -.76, .985, .28); b.geo('brass', new THREE.SphereGeometry(.01, 10, 8), -.76, .982, .28);
+    W2(b, 'oak', .36, .035, .32, -.72, .66, .42, { c: WOOD }); for (const [x, z] of [[-.87, .3], [-.57, .3], [-.87, .54], [-.57, .54]]) rod(b, 'iron', [[x, .2, z], [x, .65, z]], .013, { n: 1 }); Room.scales(b, -.72, .678, .42, .35, 1.05); rod(b, 'iron', [[-.56, 1.0, .12], [-.66, 1.08, .2], [-.76, 1.08, .28]], .011, { n: 12 }); b.geo('brass', lathe(hollow([[.052, 0], [.048, .008], [.034, .03], [.026, .06], [.008, .075], [0, .08]]), 26), -.76, .985, .28); b.geo('brass', new THREE.SphereGeometry(.01, 10, 8), -.76, .982, .28);
     // the little stove that heats the bars, and the arm's bearings behind it
     inside(b, 0, 0, 0, AY, () => { W2(b, 'cast', .1, .44, .2, BOX + .02, .52, 0, { c: BLACK, r: .01 }); for (const s of [-1, 1]) { W2(b, 'cast', .3, .26, .05, BOX, Y + .02, s * .13, { c: BLACK, r: .012 }); for (const x of [-.1, .1]) for (const y of [-.08, .08]) b.geo('brass', RV(), BOX + x, Y + .02 + y, s * .156, { rx: s * PI / 2, s: .8 }); W2(b, 'brass', .3, .016, .008, BOX, Y + .02, s * .156, { r: .002 }); W2(b, 'clay', .29, .16, .03, BOX, Y + .02, s * .092, { c: [.62, .46, .4], r: .006 }); } for (const y of [-.125, .165]) W2(b, 'cast', .32, .06, .33, BOX, Y + y, 0, { c: BLACK, r: .012 }); for (const s of [-1, 1]) W2(b, 'brass', .012, .25, .012, BOX - .152, Y + .02, s * .13, { r: .003 }); W2(b, 'cast', .09, .56, .12, BOX + .32, .55, 0, { c, r: .012 }); W2(b, 'brass', .13, .09, .11, BOX + .32, Y + .035, 0, { r: .014 }); rod(b, 'iron', [[BOX, Y + .19, 0], [BOX, Y + .34, 0], [BOX + .03, Y + .4, -.03]], .03, { n: 8, k: 12 }); });
     // the drive: a pulley at the back, and a shaft to the arm

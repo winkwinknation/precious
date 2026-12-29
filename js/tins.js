@@ -19,13 +19,14 @@ export const TIN = {
   goldbough: { n: 'Golden salve', all: 1, t: 60, d: 'It heals you completely, and for a minute everything hurts you half as much.', on: 'Your skin shines like gold. Everything hurts you half as much.' },
   cloud: { n: 'Thunder salve', all: 1, t: 60, d: 'It heals you completely, and for a minute you hit half as hard again.', on: 'There’s thunder in your ears. You hit half as hard again.' },
 };
+export const hooks = { hang: null }; // fightkit.js: a new kind goes on the belt, if there is a place left
 const box = () => { const n = S.nt ||= { lv: 0, salve: 0, k: {}, free: 0, lost: 0 }; return n.fs ||= {}; }, small = k => TIN[k].n[0].toLowerCase() + TIN[k].n.slice(1);
 export const tins = () => S.nt?.fs ? Object.values(S.nt.fs).reduce((a, b) => a + b, 0) : 0, MAXT = () => 3 + sk('pouch'), list = () => FAB.filter(k => S.nt?.fs?.[k] > 0), can = () => FAB.filter(k => (herbs()[k]?.n || 0) > 0);
 export const kinds = () => S.nt?.fs ? list() : [];
 // Which one is used next: the one you chose, or nothing when you want the ordinary ones first
 export const first = () => { const k = S.nt?.fu; return k && S.nt.fs?.[k] > 0 ? k : null; };
 export const next = plain => first() || (plain > 0 ? null : list()[0] || null);
-export function make(k) { if (tins() >= MAXT() || !herbs()[k]) return false; takeHerb(k, 1); box()[k] = (box()[k] || 0) + 1; S.nt.fu ||= k; changed('garden'); return true; }
+export function make(k) { if (tins() >= MAXT() || !herbs()[k]) return false; takeHerb(k, 1); box()[k] = (box()[k] || 0) + 1; S.nt.fu ||= k; hooks.hang?.(k); changed('garden'); return true; }
 export function spend(k) { const b = box(); if (!b[k]) return false; if (--b[k] <= 0) { delete b[k]; if (S.nt.fu === k) S.nt.fu = ''; } changed('wear'); return true; }
 // What it does to you. F: you, in a fight. v: what an ordinary tin would heal
 export function rub(F, k, v, mana) {
@@ -38,6 +39,6 @@ export const harm = F => on(F, 'goldbough') ? .5 : on(F, 'firstfern') ? .67 : 1,
 // P: the windows. Nothing at all until you have had one of these plants
 export function rows(P, draw) {
   const L = can(), H = list(), n = tins(), M = MAXT(); if (!L.length && !H.length) return [];
-  return [P.h4('Salves from your best plants'), el('p', 'note', `One sprig makes one tin. You have ${n} of the ${M} that you can carry.`), H.length ? el('div', 'chips', btn('Ordinary salve first', () => { S.nt.fu = ''; draw(); }, { cls: first() ? '' : 'on' }), H.map(k => btn(`${TIN[k].n} first, ${S.nt.fs[k]}`, () => { S.nt.fu = k; draw(); }, { cls: first() === k ? 'on' : '' }))) : null, P.rows(...H.filter(k => !L.includes(k)).map(k => P.row(`${TIN[k].n}, ${S.nt.fs[k]}`, `${TIN[k].h ? 'It heals as much as an ordinary tin. ' : ''}${TIN[k].d}`, null, el('span'))), ...L.map(k => P.row(`${TIN[k].n}${S.nt.fs?.[k] ? `, ${S.nt.fs[k]}` : ''}`, `${TIN[k].h ? 'It heals as much as an ordinary tin. ' : ''}${TIN[k].d} You have ${herbs()[k].n} ${herbs()[k].n === 1 ? 'sprig' : 'sprigs'} of ${PLANT[k].n.toLowerCase()}.`, null, btn('Make one', () => { if (!make(k)) return; sfx('leaf'); draw(); }, { pri: 1, off: n >= M, note: n >= M ? 'You can’t carry any more' : '' }))))].filter(Boolean);
+  return [P.h4('Salves from your best plants'), el('p', 'note', `One sprig makes one tin. You have ${n} of the ${M} that you can carry. In the dungeons they hang on your belt, and you choose one there. ${H.length ? 'Under the iron lid and in the forest you use this one first:' : ''}`), H.length ? el('div', 'chips', btn('Ordinary salve first', () => { S.nt.fu = ''; draw(); }, { cls: first() ? '' : 'on' }), H.map(k => btn(`${TIN[k].n} first, ${S.nt.fs[k]}`, () => { S.nt.fu = k; draw(); }, { cls: first() === k ? 'on' : '' }))) : null, P.rows(...H.filter(k => !L.includes(k)).map(k => P.row(`${TIN[k].n}, ${S.nt.fs[k]}`, `${TIN[k].h ? 'It heals as much as an ordinary tin. ' : ''}${TIN[k].d}`, null, el('span'))), ...L.map(k => P.row(`${TIN[k].n}${S.nt.fs?.[k] ? `, ${S.nt.fs[k]}` : ''}`, `${TIN[k].h ? 'It heals as much as an ordinary tin. ' : ''}${TIN[k].d} You have ${herbs()[k].n} ${herbs()[k].n === 1 ? 'sprig' : 'sprigs'} of ${PLANT[k].n.toLowerCase()}.`, null, btn('Make one', () => { if (!make(k)) return; sfx('leaf'); draw(); }, { pri: 1, off: n >= M, note: n >= M ? 'You can’t carry any more' : '' }))))].filter(Boolean);
 }
 void small;

@@ -78,7 +78,7 @@ export const STAT = {
   life: { u: 7, cap: 45, w: 'fight', n: 'Staying power', t: v => `You can take ${v}% more before you go down` },
   guard: { u: 4, cap: 26, w: 'fight', n: 'Thick skin', t: v => `Whatever hits you hurts ${v}% less` },
   edge: { u: 5, cap: 32, w: 'fight', n: 'Hard blows', t: v => `You hit beasts ${v}% harder` },
-  mend: { u: 6, cap: 40, w: 'fight', n: 'Quick healing', t: v => `Salves do ${v}% more for you` },
+  mend: { u: 6, cap: 40, w: 'fight', n: 'Quick healing', t: v => `Salves and your flask heal ${v}% more` },
   nerve: { u: 5, cap: 32, w: 'fight', n: 'Steady nerve', t: v => `The moment to strike back lasts ${v}% longer` },
   loot: { u: 5, cap: 32, w: 'fight', n: 'Good pickings', t: v => `Beasts leave ${v}% more behind` },
   // only from the enchantments for watches (enchant.js)

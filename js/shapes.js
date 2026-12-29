@@ -89,3 +89,5 @@ export function rope(R, off, r, strands, tw, o = {}) {
 export const bend = (g, f) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const q = f(p.getX(i), p.getY(i), p.getZ(i)); p.setXYZ(i, ...q); } const u = g.userData; g.computeVertexNormals(); g.userData = u; return g; };
 export const LIFT = new THREE.Quaternion().setFromUnitVectors(V3(0, 0, 1), V3(0, 1, 0)); // turns a plate to face upwards
 export const roll = a => new THREE.Quaternion().setFromAxisAngle(V3(0, 0, 1), a);
+// A bell from its outer line, which goes from the rim up to the crown: the same line with an inside and a thick rim, for lathe(). t: how thick it is, as a share of the rim
+export function hollow(P, t = .085) { const w = P[0][0] * t, top = P[P.length - 1][1], I = P.slice(0, -1).filter(p => p[0] > w * 1.6 && p[1] < top - w).map((p, i) => [p[0] - w * (i ? 1 : 1.5), i ? p[1] : p[1] + w * .1]); return [[0, top - w], ...I.reverse(), ...P]; }
