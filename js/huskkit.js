@@ -16,6 +16,7 @@ export const MAKE = {
   choir: { a: 'verdi', ca: [.78, 1.05, 1.0], t: 'bronze', ct: [.95, .9, .8], cl: [.06, .2, .3], eye: [.7, 4.2, 5], css: 0x6fe8ff },
   baths: { a: 'bronze', ca: [1.1, .78, .62], t: 'verdi', ct: [.8, 1.0, .92], cl: [.13, .13, .12], eye: [1.2, 4.6, 4.2], css: 0x8ff0e4 }, // copper suits, so that the attendants could stand the steam
   ferry: { a: 'iron', ca: [.42, .5, .62], t: 'bronze', ct: [1.05, .92, .7], cl: [.05, .09, .16], eye: [1.2, 5.4, 2.6], css: 0x7dffb0 },
+  tower9: { a: 'iron', ca: [.44, .43, .46], t: 'bronze', ct: [1.05, .86, .52], cl: [.10, .06, .14], eye: [5.6, 3.3, .6], css: 0xffc060 },
   forge: { a: 'iron', ca: [.62, .5, .48], t: 'copper', ct: [.9, .6, .5], cl: [.16, .05, .03], eye: [8, 2.2, .4], css: 0xff6a20 },
   below: { a: 'iron', ca: [.7, .66, .95], t: 'silver', ct: [.8, .78, 1], cl: [.14, .06, .26], eye: [3.2, 1.9, 7], css: 0xb48cff },
   mill: { a: 'iron', ca: [.8, .66, .56], t: 'iron', ct: [.95, .72, .58], cl: [.3, .3, .22], eye: [1.6, 5.2, 2.3], css: 0x8cf0a4, y: .168, z: .140, w: .046 },

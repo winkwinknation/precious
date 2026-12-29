@@ -254,7 +254,7 @@ function note(B, b, id, ok) {
 // ---------- beginning a blow ----------
 const K = (B, k) => B.m.K(k), far = V3();
 // How long the mark stays. A finger on glass is a little slower than a key, and somebody who sees a mark for the first time needs a moment to think
-export const slow = (B, b, id, M) => (1 + .6 * K(B, 'w:nerve')) * (1 + .06 * K(B, 'eyes')) * (input.touch ? 1.18 : 1) * (sure(b.k, id) ? 1.1 : 1) * (M.a !== 'hit' && (S.seen['mk_' + M.a] || 0) < 2 ? 1.4 : 1);
+export const slow = (B, b, id, M) => (B.o?.heir?.('early9') ? 1.25 : 1) * (1 + .6 * K(B, 'w:nerve')) * (1 + .06 * K(B, 'eyes')) * (input.touch ? 1.18 : 1) * (sure(b.k, id) ? 1.1 : 1) * (M.a !== 'hit' && (S.seen['mk_' + M.a] || 0) < 2 ? 1.4 : 1);
 export const reachMax = (B, b) => { const T = MV[b.k]; if (!T) return 0; let x = 0; const u = B.m.L.pow || B.m.L.under || 1; for (const id in T) if (T[id].r && !(T[id].u > u) && T[id].r[1] < 9) x = Math.max(x, T[id].r[1]); return x; };
 // Chooses one of its blows for this distance and begins it. Returns its name, or nothing when none of them would get there
 export function start(B, b, D, only) {

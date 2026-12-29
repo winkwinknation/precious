@@ -15,6 +15,13 @@ export const WALLS = { ...WWALLS,
     { t: 'The ninth wall', p: ['TODAY THE WATER BROKE IN, JUST WHERE WE SAID IT WOULD. ALL THE LAMPS WENT OUT. WE COULD HEAR PEOPLE CLIMBING IN THE DARK, AND THERE ARE NINE PLACES WHERE THEY COULD TAKE THE WRONG WAY.', 'SO WE SANG AS LOUDLY AS WE COULD.'] },
     { t: 'The tenth wall', p: ['THREE HUNDRED AND SIX PEOPLE CAME OUT. WE COUNTED THEM AS THEY PASSED OUR DOOR. TAM WAS THE LAST.', 'The last lines are just above the mark where the water stood: IF YOU CAN READ THIS, PLEASE TELL US IF EVERYBODY IS SAFE. WE WILL NOT STOP SINGING UNTIL WE KNOW.'] },
   ],
+  tower9: [
+    { t: 'Numbers on the wall', p: ['SIXTY STEPS. That’s painted on the wall in neat white letters, and it’s very old.', 'Underneath somebody has written with a pencil: “312. I’ve counted them twice. B. R.”'] },
+    { t: 'The words above the door', p: ['TIME GIVES NOTHING BACK. SO WIND THE CLOCK, AND THEN GO HOME.', 'The word NOTHING has been crossed out. It has been done very lightly, as if somebody had been afraid of getting caught.'] },
+    { t: 'Strokes in the plaster', p: ['There are strokes in bundles of five, all along the wall. Somebody has added them up at the end: “2 hours and 11 minutes”.', 'Next to that it says: “That’s a whole evening.”'] },
+    { t: 'More numbers', p: ['“1,204. I’ve eaten half of the bread. I hope he doesn’t mind. B. R.”', 'An arrow points up, and another one points down. There’s a question mark next to both of them.'] },
+    { t: 'Letters scratched into the brass', p: ['No hand has written this. All of the letters are exactly the same size, and they’ve been cut with something long and pointed.', 'EVERYTHING THAT IS TAKEN MUST BE PUT BACK. 131 ARE MISSING.'] },
+  ],
   ferry: [
     { t: 'The first brass plate', p: ['S. S. PATIENCE. BUILT IN CALDMERE, SO THAT NOBODY HAS TO WAIT ON THE WRONG SIDE.', 'Somebody still polishes it every day. The letters have nearly worn away.'] },
     { t: 'The second brass plate', p: ['IN THE YEAR OF THE FLOOD SHE CROSSED ELEVEN TIMES IN ONE DAY, AND SHE BROUGHT MORE THAN A THOUSAND PEOPLE TO DRY LAND. THIS PLATE WAS PAID FOR BY HER PASSENGERS.', 'There’s space at the bottom for another line.'] },
