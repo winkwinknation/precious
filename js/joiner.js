@@ -1,11 +1,11 @@
 // Birk's joinery at Hollin End: how you come by it, wood and boards, planning a piece, the slate with the orders, the front room, and Anselm Birk himself.
-import { S, DESIGNS, upv, changed, pay, earn, lvOf, itemName, itemValue, priceParts, stonesValue, later, rng, noteBook, bookOf, GOOD, woodsIn, isBig, woodRoom, WSHELF, WFLOOR, fitOf, shutAt, buyerFor, reach } from './state.js';
+import * as Rp from './repute.js'; import { S, DESIGNS, upv, changed, pay, earn, lvOf, itemName, itemValue, priceParts, stonesValue, later, rng, noteBook, bookOf, GOOD, woodsIn, isBig, woodRoom, WSHELF, WFLOOR, fitOf, shutAt, buyerFor, reach } from './state.js';
 import { JOINS, JKINDS, FIN, FITTING, CASE, big, seats, wparts } from './joins.js';
 import { face } from './fossils.js'; import { WOOD, WK, woodN, PERLOG, logs, logQ, takeLogs, addLogs, boards, boardQ, damp, dry, peek, addBoards, useBoards, allBoards, room as rackRoom, season, logPrice } from './timber.js';
 import { boardPic } from './woodtex.js';
 import { Woodcraft, wplace } from './craft_wood.js';
 import { hooks as roomHooks, STAGE } from './joinery.js';
-import { FOLK, KEEPN, TALK2, more, warm } from './folk.js';
+import { FOLK, KEEPN, TALK2, more, warm } from './folk.js'; import * as Gu from './guilds.js'; import { guildOff } from './state.js';
 import { OUT, KEEPS } from './hours.js';
 import { say, chain, topic, bye } from './story.js';
 import { alloy } from './metal.js';
@@ -19,10 +19,67 @@ import { spots, finds, sellLogs, known as forestKnown } from './woodland.js';
 import { deal as haggle } from './haggle.js';
 import { Person, lookOf } from './people.js';
 import { input } from './core.js';
-import { heir } from './heirs.js'; import * as Guild from './guild.js'; import * as Own from './finish.js'; import { isBow, linesOf } from './longbow.js'; import { FOS, FK } from './fossils.js';
+import { heir } from './heirs.js'; import * as Guild from './guild.js';  import { isBow, linesOf } from './longbow.js'; import { FOS, FK } from './fossils.js';
+
+import { OWNF, OK9 } from './stains.js';
+import { REAG, reags, addReag } from './herbs.js';
+import { PICK } from './forage.js';
+import { wd as wd$finish } from './timber.js';
+// ---- finish.js
+const $finish = (() => {
+// The copper pot on the stove in the joinery: up to three things, stirred together in parts. A good mixture is a finish of your own (stains.js), a bad one is glue.
+
+
+
+
+
+
+
+
+
+
+const SIX = 6, MAX = 3, OIL = 14; // pieces in a pot, things in a pot, what oil costs
+const BASE = { oil: { n: 'Linseed oil', d: 'Anselm buys it by the barrel. Almost everything begins with it.' }, soot: { n: 'Soot', d: 'Out of the stove pipe. There is always enough of it.' } };
+const STUFF = ['oil', 'soot', 'wax', 'resin', 'amber', 'quick', 'bark', 'berry', 'myrtle', 'fireweed', 'ghost', 'mistle', 'thrift', 'beard', 'fernseed', 'snowrose', 'lithop', 'hush', 'tooth', 'star', 'oweink', 'songwax', 'leaven', 'toadst', 'angloil', 'slagglass', 'heartacorn', 'redsap', 'oldlight', 'sparemin', 'oldsalt', 'sealwax', 'lastcol', 'wavedrop', 'lastwatch', 'lastink', 'kingchalk', 'oldvelvet', 'blackhoney', 'ashscale', 'wickfat', 'roseoil', 'bellrust', 'mawpearl'];
+const nameOf = k => BASE[k]?.n || REAG[k]?.n || PICK[k].n, low = k => nameOf(k).toLowerCase();
+const inFd = k => !REAG[k] && !!PICK[k], has = k => k === 'soot' ? 99 : k === 'oil' ? wd$finish().oil || 0 : inFd(k) ? S.fd?.[k] || 0 : reags()[k] || 0;
+const use = k => { if (k === 'soot') return; if (k === 'oil') wd$finish().oil--; else if (inFd(k)) S.fd[k]--; else addReag(k, -1); };
+const seen = k => has(k) > 0 || k === 'oil' || !!(wd$finish().sk9 ||= {})[k];
+const pots = () => wd$finish().pots ||= {}, left = k => OWNF[k] ? pots()[k] || 0 : 9, known = k => !!(wd$finish().fk ||= {})[k], mine = () => OK9.filter(k => left(k) > 0);
+// A piece is finished: a sixth of the pot is gone
+function used(k) { if (!OWNF[k]) return; const p = pots(); p[k] = Math.max(0, (p[k] || 0) - 1); if (!p[k]) { delete p[k]; toast(`That was the last of the pot: ${OWNF[k].n.toLowerCase()}.`, '', 4200); } }
+// Glue holds a joint better than anything you can buy
+const glue = () => wd$finish().glue || 0, glued = () => { if (glue()) wd$finish().glue--; };
+
+// ---------- does it go together ----------
+const share = m => { const t = Object.values(m).reduce((a, b) => a + b, 0); return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v / t])); };
+function stir(m) { // m: { thing: parts }. Gives { ok: id } or { say: what went wrong }
+  const K = Object.keys(m), A = share(m); for (const id of OK9) { const R = OWNF[id].mix, N = Object.keys(R); if (N.length !== K.length || !N.every(k => m[k])) continue; const B = share(R); let w = null, d = 0; for (const k of N) { const e = A[k] - B[k]; if (e > d) { d = e; w = k; } } return d < .045 ? { ok: id } : { near: id, say: d < .13 ? `That was nearly right. A little less ${low(w)}, perhaps.` : `These things do go together, but there is far too much ${low(w)} in it.` }; }
+  let best = null, n = 0; for (const id of OK9) { const N = Object.keys(OWNF[id].mix), c = K.filter(k => N.includes(k)); if (c.length > n) { n = c.length; best = [id, c, N]; } } if (n > 1) { const [, c, N] = best, odd = K.find(k => !c.includes(k)); return { say: odd ? `${nameOf(c[0])} and ${low(c[1])} get on well. The ${low(odd)} doesn\u2019t belong in there.` : N.length > K.length ? `${nameOf(c[0])} and ${low(c[1])} get on well, but something is missing.` : 'It goes hard at once.' }; }
+  return { say: ['It separates while you watch, and then it smells of fish.', 'It turns into grey lumps, and they sink.', 'It boils over, and what stays in the pot is as thick as porridge.'][(K.join('').length + S.day) % 3] };
+}
+
+// ---------- the sheet ----------
+let M = {};
+function sheet() {
+  if (!wd$finish().pot9) { wd$finish().pot9 = S.day; return P.note('The pot on the stove', ['It\u2019s a small copper pot, and something brown is moving in it very slowly. Next to it lies a notebook with a burn mark on the cover. The writing in it is Joren Birk\u2019s.', '\u201cAnybody can buy a stain. Every one of these is my own, and each of them took me a winter. Three things at the most, and the parts are what matters. Nobody ever believes me about the parts.\u201d', 'Anselm looks over your shoulder. \u201cHe never told me how he made them,\u201d he says. \u201cGo on, try it. If it goes wrong we\u2019ve got glue. We can always use glue.\u201d'], sheet); }
+  for (const k of STUFF) if (has(k) > 0) (wd$finish().sk9 ||= {})[k] = 1; const K = P.kit;
+  P.sheet('The pot on the stove', () => `You know ${OK9.filter(known).length} of ${OK9.length} finishes of your own${glue() ? `. Glue for ${glue()} ${glue() > 1 ? 'pieces' : 'piece'}` : ''}`, draw => {
+    for (const k in M) if (has(k) < 1) delete M[k]; const L = Object.keys(M), can = L.length > 1, may = OK9.filter(k => !known(k) && Object.keys(OWNF[k].mix).every(q => q === 'soot' || seen(q))), hints = may.slice(0, 3), later9 = OK9.filter(k => !known(k)).length - may.length;
+    const pot = m => { for (const k in m) use(k); const r = stir(m); sfx('hiss', .6); if (r.ok) { const first = !known(r.ok); wd$finish().fk[r.ok] = wd$finish().fk[r.ok] || S.day; pots()[r.ok] = left(r.ok) + SIX; sfx(first ? 'quest' : 'good'); if (first) { gain(XP.page); toast(`A finish of your own: ${OWNF[r.ok].n}. ${OWNF[r.ok].d} The pot is enough for ${SIX} pieces.`, 'good', 9000); M = {}; } else toast(`Another pot of ${OWNF[r.ok].n.toLowerCase()}. You have enough for ${left(r.ok)} pieces.`, 'good', 4500); } else { wd$finish().glue = Math.min(9, glue() + 1); sfx('dull'); toast(`${r.say} Anselm boils it down to glue.${wd$finish().gl1 ? '' : ' The next thing that you put together will hold a little better.'}`, 'bad', 8000); wd$finish().gl1 = 1; } changed('own'); draw(); };
+    return P.split(el('div', '', P.h4('What goes in'), P.grid(...STUFF.filter(seen).map(k => { const n = has(k), on = !!M[k]; return K.cell(null, nameOf(k), k === 'soot' ? 'As much as you like' : n ? `You have ${n}` : 'You have none left', null, !on && (n < 1 || L.length >= MAX) ? null : () => { if (on) delete M[k]; else M[k] = 1; sfx('tick'); draw(); }, on ? 'on' : n < 1 || L.length >= MAX ? 'lock' : ''); })), el('div', 'acts', btn('Five measures of linseed oil', () => { pay(OIL * 5); wd$finish().oil = (wd$finish().oil || 0) + 5; sfx('coins', 3); draw(); }, { note: crowns(OIL * 5), off: S.money < OIL * 5 }))),
+      el('div', '', P.h4('In the pot'), L.length ? P.rows(...L.map(k => P.row(nameOf(k), `${M[k]} ${M[k] > 1 ? 'parts' : 'part'}`, null, el('span', 'two', btn('Less', () => { M[k]--; if (M[k] < 1) delete M[k]; draw(); }), btn('More', () => { M[k]++; draw(); }, { off: M[k] > 5 }))))) : el('p', 'note', 'Nothing yet. Choose two or three things.'), el('div', 'acts', btn('Stir it', () => pot({ ...M }), { pri: 1, key: 'E', code: 'KeyE', off: !can })), el('p', 'note', 'Every pot takes one measure of each thing, however many parts it has in it.'),
+        ...(OK9.some(known) ? [P.h4('What you can make'), P.rows(...OK9.filter(known).map(k => { const R = OWNF[k].mix, miss = Object.keys(R).filter(q => has(q) < 1); return P.row(OWNF[k].n, `${Object.entries(R).map(([q, n]) => `${n} ${low(q)}`).join(', ')}. ${miss.length ? `You have no ${miss.map(low).join(' and no ')}` : left(k) ? `Enough for ${left(k)} pieces` : OWNF[k].d}`, swatch(k), btn('Make a pot', () => pot({ ...R }), { off: miss.length > 0 || left(k) > 30 })); }))] : []),
+        ...(hints.length ? [P.h4('In Joren Birk\u2019s notebook'), ...hints.map(k => el('p', 'note', `\u201c${OWNF[k].h}\u201d`))] : []), may.length > 3 ? el('p', 'note', 'The pages after that stick together. You\u2019ll get them open when you have made one of these.') : later9 > 0 ? el('p', 'note', `${later9 === 1 ? 'One recipe needs something' : `${later9} recipes need something`} that you have never had in your hands.`) : null));
+  }, { size: 'wide' });
+}
+const swatch = k => { const i = el('i', 'dotc'), c = OWNF[k].st, b = [.62, .44, .27]; i.style.cssText = `display:inline-block;width:26px;height:26px;border-radius:50%;background:rgb(${b.map((v, j) => Math.round(255 * Math.min(1, Math.pow(v * c[j], .8)))).join(',')})`; return i; };
+return { known, mine, pots, left, used, glued, glue, stir, sheet };
+})();
+const Own = $finish;
 
 let G = null; export const bind = g => { G = g; G.woodPage = page; people(); wire(); };
-export const wd = () => { const w = S.wd ||= {}; w.q ??= 0; w.ord ||= []; w.jobs ||= {}; w.fins ||= ['oil']; return w; }, COST = later(45000), off10 = c => lvOf('anselm') > 0 ? Math.round(c * .9 / 10) * 10 : c, own = () => !!S.own.wood;
+export const wd = () => { const w = S.wd ||= {}; w.q ??= 0; w.ord ||= []; w.jobs ||= {}; w.fins ||= ['oil']; return w; }, COST = later(45000), off10 = c => { const k = (lvOf('anselm') > 0 ? .9 : 1) * guildOff('wood'); return k < 1 ? Math.round(c * k / 10) * 10 : c; }, own = () => !!S.own.wood;
 export const made = () => S.stat.wood || 0, goodOnes = () => Object.keys(JOINS).filter(k => !JOINS[k].secret && JOINS[k].kind !== 'Job' && (S.book[k] || 0) >= GOOD).length; const point = () => { cityTw().sp = (cityTw().sp || 0) + 1; };
 export const learn = k => { if (S.joins.includes(k)) return 0; S.joins.push(k); return 1; };
 const stage = f => G.stage(f, 'joinery'), nBoards = n => `${n} ${n === 1 ? 'board' : 'boards'}`, need = d => { const D = JOINS[d], n = D.boards; if (D.also === 'long') return 0; return Math.max(1, n - (n >= 4 ? sk('wthrift') : 0)); }, two = d => JOINS[d].two || 0;
@@ -80,7 +137,7 @@ function talk() {
   if (t?.when?.() && !idle(t)) return chain('anselm', lines(t.say), () => { finish(t); back(); });
   if (t?.ok && !idle(t)) { const L = [...woodsIn(S.items), ...S.show].filter(t.ok), show = it => chain('anselm', lines(t.say), () => { finish(t, it); back(); }); o.push({ t: L.length ? `Show him ${L.length > 1 ? 'one of them' : `the ${JOINS[L[0].design].name.toLowerCase()}`}` : 'Ask what he wants to see', note: L.length ? t.t : null, fn: () => L.length > 1 ? G.choose('Which one?', L, show) : L.length ? show(L[0]) : say('anselm', `I\u2019d like to see ${t.ask}.`, [{ t: 'All right', fn: back }]) }); }
   else if (t) o.push(topic('anselm', 'Ask what comes next', t.s(), back));
-  o.push(topic('anselm', 'Ask about wood', () => WOODTALK(), back)); if (made() > 4) o.push(topic('anselm', 'Ask about prices', 'Nobody pays much for a pine chair, and they\u2019re right. There are a thousand of them. What people pay for is what they can\u2019t get anywhere else. Good wood, carving, inlay, a stone in the right place. It takes longer, but not ten times longer.', back));
+  o.push(...Gu.options('wood', back)); o.push(topic('anselm', 'Ask about wood', () => WOODTALK(), back)); if (made() > 4) o.push(topic('anselm', 'Ask about prices', 'Nobody pays much for a pine chair, and they\u2019re right. There are a thousand of them. What people pay for is what they can\u2019t get anywhere else. Good wood, carving, inlay, a stone in the right place. It takes longer, but not ten times longer.', back));
   if (q > 3) o.push(topic('anselm', 'Ask about his father', 'He wasn\u2019t a big talker. He\u2019d put his hand on your work and leave it there for a moment, and then you knew it was good. He kept a drawing of everything he ever made. They\u2019re in that chest over there. Take what you need.', back));
   o.push(...(finds.anselm?.(back) || []), bye());
   say('anselm', m.end && S.day % 2 ? 'Somebody asked me yesterday which of us is Birk. I told them to guess.' : ['Good morning. The kettle\u2019s on.', 'I\u2019ve turned the boards on the rack. They\u2019re drying nicely.', 'Seven and three quarters. Remember that for me, will you? Seven and three quarters.', 'Watch your step, I\u2019ve just swept, but I haven\u2019t swept there.'][S.day % 4], o);
@@ -123,7 +180,7 @@ export function make(d) {
   const D = JOINS[d.d], n = need(d.d), n2 = two(d.d), W = woodFor(d.d, d.wd, n, d.x), W2 = n2 ? peek(d.wi, n2) : null, bq = W2 ? (W.q * n + W2.q * n2) / (n + n2) : W.q, wet = (W2 ? (W.wet * n + W2.wet * n2) / (n + n2) : W.wet) * dampK(), home = () => G.toRoom('joinery', 'bench'); wplace.hour = S.hour; const glueOn = Own.glue() > 0 && D.steps.includes('fit');
   return stage(() => new Woodcraft({ ...base(), design: d.d, wd: d.wd, wi: d.wi, fin: d.fin, gems: d.gems, more: slabOf(d), boardQ: bq, damp: wet, seed: 1 + Math.floor(Math.random() * 90), onCancel: stop(home),
     describe: it => { const p = priceParts(it), o = wd().ord.find(q => fitsOrd(q, it)); return `Worth about ${crowns(p.total)}: ${p.stones ? `stones ${fmt(p.stones)}, ` : ''}wood ${fmt(p.metal)}, workmanship ${fmt(p.work)}.${gainText(it.L || [])}${o ? ` This is just what ${o.who} ordered.` : ''}`; },
-    finish: (it, J) => { Object.assign(it, slabOf(d)); const fine = (glueOn ? .018 : 0) + (heir('spark') && ready('h:spark') ? .02 : 0) + (heir('carver') && ready('h:carver') ? .03 : 0) + (heir('leaf9') ? .01 : 0) + sk('w:touch') + (ready('best') ? sk('w:best') : 0); if (fine) it.q = Math.min(1, Math.round((it.q + fine) * 1000) / 1000); it.L = X.pieceGains(it, { n: S.mk?.[d.d] || 0, first: ready('slow'), harmony: J.harmony }); X.bake(it, it.L); if (it.q >= .895 && sk('wcap')) { if (wd().glow !== S.day) setTimeout(() => toast('The whole house smells of fresh wood. Until tonight, people pay 10% more for everything wooden that you sell yourself.', 'good', 8000), 2500); wd().glow = S.day; } if (wd().end) it.b = Math.round((it.b || 1) * 1060) / 1000; },
+    finish: (it, J) => { Object.assign(it, slabOf(d)); const fine = (glueOn ? .018 : 0) + (heir('spark') && ready('h:spark') ? .02 : 0) + (heir('carver') && ready('h:carver') ? .03 : 0) + (heir('leaf9') ? .01 : 0) + Gu.hand('wood') + sk('w:touch') + (ready('best') ? sk('w:best') : 0); if (fine) it.q = Math.min(1, Math.round((it.q + fine) * 1000) / 1000); it.L = X.pieceGains(it, { n: S.mk?.[d.d] || 0, first: ready('slow'), harmony: J.harmony }); X.bake(it, it.L); if (it.q >= .895 && sk('wcap')) { if (wd().glow !== S.day) setTimeout(() => toast('The whole house smells of fresh wood. Until tonight, people pay 10% more for everything wooden that you sell yourself.', 'good', 8000), 2500); wd().glow = S.day; } if (wd().end) it.b = Math.round((it.b || 1) * 1060) / 1000; },
     onDone: it => { delete it.L; X.used('slow'); X.used('best'); if (heir('spark')) X.used('h:spark'); if (heir('carver')) X.used('h:carver'); if (n) useBoards(d.wd, n); if (n2) useBoards(d.wi, n2); if (D.also === 'long') wd().long = trunks().filter(t => t.id !== d.x.id); if (D.also === 'slab') slabs()[d.x.k][d.x.c]--; if (D.steps.includes('finish') && !it.skip?.includes('finish')) Own.used(d.fin); if (glueOn) Own.glued(); S.stones = S.stones.filter(s => !d.gems.includes(s)); it.id = S.id++; it.day = S.day; const M = S.mk ||= {}, q = S.book[d.d] || 0; M[d.d] = (M[d.d] || 0) + 1; gain(XP.make(d.d, it.q) + (M[d.d] > 1 ? 0 : XP.newDesign)); S.stat.made++; S.stat.wood = (S.stat.wood || 0) + 1; S.items.push(it); Guild.finished(it); G.golem?.made(it); if (q < GOOD && (S.book[d.d] || 0) >= GOOD) gain(XP.page); if (S.stat.wood === 1) setTimeout(() => toast('Your first piece of woodwork. Small things sell at your stall and in your shop. Furniture sells in the front room, over by the window.', 'good', 10000), 2600); changed('stock'); G.workTime(.6); G.story.check(); return home(); } }));
 }
 // Work that is not for sale: a bridge, posts, or something for the house on the hill. j: { d, wd, n boards, name, word, done(q) }
@@ -158,7 +215,7 @@ export function plan(pre) {
 // The drawings of Joren Birk
 const NEED = [0, 3, 8, 15, 24], lock = k => { const n = NEED[JOINS[k].rank || 0]; return JOINS[k].wild ? 'This one isn\u2019t in the chest. It\u2019s said to be somewhere in the forest.' : JOINS[k].hall ? 'This one isn\u2019t in the chest. Anselm doesn\u2019t know where his father left it.' : JOINS[k].gift ? JOINS[k].gift : JOINS[k].from === 'sefa' ? S.vl ? 'You can\u2019t learn this from a drawing. Ask Sefa Lind in Low Alder.' : 'You can\u2019t learn this from a drawing. A bowmaker would have to show you.' : made() >= n ? '' : `Make ${n} things of wood first. ${made()} of ${n} done.`; };
 export function patterns() {
-  if (!own()) return hers(); const K = P.kit, ALL = Object.keys(JOINS).filter(k => !JOINS[k].secret && JOINS[k].kind !== 'Job'); P.sheet('Joren Birk\u2019s drawings', () => `You know ${S.joins.length} of ${ALL.length}`, draw => [K.tabs([...TAB, ['fin', 'Finishes']], pk, k => { pk = k; draw(); }), pk === 'fin' ? P.rows(...Object.keys(FIN).filter(k => !FIN[k].mix).map(k => P.row(FIN[k].n, FIN[k].d, null, wd().fins.includes(k) ? el('span', '', 'Known') : P.buy(off10(FINC[k]), () => { wd().fins.push(k); toast(`You can now use this finish: ${FIN[k].n.toLowerCase()}.`, 'good', 5000); draw(); })))) : P.grid(...ALL.filter(k => JOINS[k].kind === pk).sort((a, b) => JOINS[a].cost - JOINS[b].cost).map(k => { const d = JOINS[k], has = S.joins.includes(k), no = has ? '' : lock(k), c = off10(d.cost || 60), q = S.book[k] || 0, n = seats(k); return K.cell(look(k), d.name, no || `${d.blurb} ${nBoards(d.boards)}${n ? `, room for ${n} ${n > 1 ? 'stones' : 'stone'}` : ''}.`, has ? q ? `Best: ${Math.round(q * 100)}` : 'Known' : crowns(c), has || no || S.money < c ? null : () => { pay(c); sfx('coins', 6); learn(k); toast(`You can now make: ${d.name.toLowerCase()}.`, 'good', 5000); changed('buy'); draw(); }, has ? 'has' : no || S.money < c ? 'lock' : ''); }))]);
+  if (!own()) return hers(); const K = P.kit, ALL = Object.keys(JOINS).filter(k => !JOINS[k].secret && JOINS[k].kind !== 'Job' && (!JOINS[k].gu || S.joins.includes(k))); P.sheet('Joren Birk\u2019s drawings', () => `You know ${S.joins.length} of ${ALL.length}`, draw => [K.tabs([...TAB, ['fin', 'Finishes']], pk, k => { pk = k; draw(); }), pk === 'fin' ? P.rows(...Object.keys(FIN).filter(k => !FIN[k].mix).map(k => P.row(FIN[k].n, FIN[k].d, null, wd().fins.includes(k) ? el('span', '', 'Known') : P.buy(off10(FINC[k]), () => { wd().fins.push(k); toast(`You can now use this finish: ${FIN[k].n.toLowerCase()}.`, 'good', 5000); draw(); })))) : P.grid(...ALL.filter(k => JOINS[k].kind === pk).sort((a, b) => JOINS[a].cost - JOINS[b].cost).map(k => { const d = JOINS[k], has = S.joins.includes(k), no = has ? '' : lock(k), c = off10(d.cost || 60), q = S.book[k] || 0, n = seats(k); return K.cell(look(k), d.name, no || `${d.blurb} ${nBoards(d.boards)}${n ? `, room for ${n} ${n > 1 ? 'stones' : 'stone'}` : ''}.`, has ? q ? `Best: ${Math.round(q * 100)}` : 'Known' : crowns(c), has || no || S.money < c ? null : () => { pay(c); sfx('coins', 6); learn(k); toast(`You can now make: ${d.name.toLowerCase()}.`, 'good', 5000); changed('buy'); draw(); }, has ? 'has' : no || S.money < c ? 'lock' : ''); }))]);
 }
 export function tools(then) { if (!own()) return hers(); P.sheet('Tools for woodworking', () => lvOf('anselm') > 0 ? 'Anselm orders them for you. A tenth off everything' : 'Anselm orders them for you', draw => [P.kit.upRows(['wsaw', 'wplane', 'wlathe', 'wchisel', ...(S.up.wsteam || made() > 7 || S.joins.some(k => JOINS[k].bend) ? ['wsteam'] : []), 'rack'], draw, {}, 'anselm'), typeof then === 'function' ? el('div', 'acts', btn('Back', () => { close(true); then(); })) : null], { size: 'mid' }); }
 // Arrows are quick work: one board, and a drawer full of goose feathers that Anselm has been keeping for years
@@ -180,7 +237,7 @@ export const extraJobs = [() => arrowJob()]; const JOBS = () => { const J = [], 
 export function slate() {
   if (!own()) return hers(); P.sheet('The slate', () => wd().ord.length ? 'People write up what they need' : 'Nothing on it today', draw => { const J = JOBS(), L = wd().ord; return [J.length ? P.rows(...J.map(j => P.row(j.t, `${j.note}.`, null, btn('Start', () => { close(true); j.go(); }, { pri: 1, off: j.off })))) : null, L.length ? P.rows(...L.map(o => { const M = [...woodsIn(S.items), ...S.show].filter(i => fitsOrd(o, i)).sort((a, b) => itemValue(a) - itemValue(b)); return P.row(`${JOINS[o.d].name} for ${o.who}`, `\u201c${o.say}\u201d ${wish(o)[0].toUpperCase()}${wish(o).slice(1)}. Wanted by day ${o.due}.`, look(o.d, { wd: o.wd }), M.length ? btn('Hand it over', () => { const it = M[0], give = i => { deliver(o, i); draw(); }; M.length > 1 ? G.choose2('Which one?', M, i => { deliver(o, i); slate(); }, slate) : give(it); }, { pri: 1, note: crowns(payOf(o)) }) : btn('Make it', () => plan(o.d), { note: `Pays ${crowns(payOf(o))}` })); })) : P.empty('No orders today. People come by every morning.')]; }, { size: 'mid' });
 }
-function deliver(o, it) { const w = wd(), p = payOf(o); G.take(it); w.ord = w.ord.filter(q => q !== o); w.dn = (w.dn || 0) + 1; earn(p); sfx('coins', 8); gain(XP.order + XP.sold(p)); S.stat.sold++; S.rep.commons += 1; S.rep.renown += .5 + it.q; warm('anselm', 1); (S.today ||= []).push([itemName(it), p, `You made it for ${o.who}`]); toast(`${o.who} paid ${crowns(p)}.`, 'good', 5000); changed('stock'); G.save(); }
+function deliver(o, it) { const w = wd(), p = payOf(o); G.take(it); w.ord = w.ord.filter(q => q !== o); w.dn = (w.dn || 0) + 1; earn(p); sfx('coins', 8); gain(XP.order + XP.sold(p)); S.stat.sold++; Rp.did('prompt', 1.2); Rp.did('wood', .8); S.rep.commons += 1; S.rep.renown += .5 + it.q; warm('anselm', 1); (S.today ||= []).push([itemName(it), p, `You made it for ${o.who}`]); toast(`${o.who} paid ${crowns(p)}.`, 'good', 5000); changed('stock'); G.save(); }
 
 // ---------- customers in the front room ----------
 export async function serve() { if (!S.show.length) return; if (G.cur?.def?.id !== 'joinery') await G.toRoom('joinery', 'stage'); const I = G.cur; if (I?.def?.id !== 'joinery') return; I.w.pos.set(1.75, 0, -1.05); I.w.yaw = Math.PI + .28; I.w.pitch = -.06; I.sv = { w: 'show', st: 'wait', t: 1.2, n: 0 }; toast('You take over the front room from Anselm.', '', 4000); }

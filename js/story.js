@@ -7,7 +7,7 @@ import { judge, bestWorst, PRAISE } from './judge.js';
 import { CAST } from './people.js';
 import * as Folk from './folk.js';
 import * as Events from './events.js';
-import * as Guild from './guild.js';
+import * as Guild from './guild.js'; import * as Gu from './guilds.js';
 
 let G = null; export const bind = g => { G = g; };
 export const STALL_COST = 320, SHOP_COST = later(14000);
@@ -136,7 +136,7 @@ const TALK = {
   },
   ysolde() {
     const back = TALK.ysolde, o = []; f().ysolde = 1; if (S.debt <= 0) o.push({ t: 'Buy patterns, or learn a cut', fn: () => G.trade('ysolde') });
-    o.push(...Guild.options(back, (t, q) => say('ysolde', t, q), bye));
+    o.push(...Gu.ysolde(back)); o.push(...Guild.options(back, (t, q) => say('ysolde', t, q), bye));
     o.push(topic('ysolde', 'Ask about Thale', f().box ? 'I struck his name off this roll myself, and I was wrong. I keep thinking about that day. If there is a way to put it right, I want to do it.' : 'He was the best goldsmith this Guild ever had. When the crown turned out to be full of glass, it was my duty to strike him off the roll, and I did. It was the hardest thing I have had to do in this post.', back)); o.push(topic('ysolde', 'Ask what makes a masterpiece', 'We judge eight things: the metal, the form, the joints, the finish, the ornament, the setting, the stones, and how well they all go together. Neglect one of them and it pulls the whole piece down.', back));
     say('ysolde', f().end ? 'His name is back on the roll, right at the top. Several members complained that it was against the rules, so I had the rules changed.' : S.debt > 0 ? 'I\u2019m afraid the Guild can\u2019t deal with you while there is a debt on the workshop. Settle it with Miss Quill at the Assay House, and then come and see me.' : S.rank > 4 ? 'Good morning. We are all very proud of the masterpiece, you know. New apprentices ask to see it on their first day.' : S.rank > 3 ? 'Good morning, Warden. The next meeting is on the first of the month. I hope you\u2019ll come, because we could use your advice on the new apprentices.' : f().master ? 'Good morning, goldsmith. You\u2019ve earned that title, and it\u2019s a pleasure to use it.' : S.rank === 2 ? 'Good morning, Journeyman. How is the work coming along? If you want to know what the next rank takes, just ask.' : S.rank === 1 ? 'Good morning, Apprentice. Everybody starts here, me included. Keep practising, and show me what you make.' : 'You\u2019re the one who has Thale\u2019s workshop. He was a great goldsmith, whatever else they say about him. I\u2019m curious to see what you can do.', [...o, bye()]);
   },

@@ -9,7 +9,7 @@ import { put } from './props.js';
 import { shell, slabs, beams, chair, mul, W2, rod, inside, lathe, grid, rbox, canvas, tex, OAK, DARK } from './indoors.js';
 import { itemGroup } from './designs.js';
 import { ARMS, armsSlot, isArms, isTool } from './arms.js';
-import { S } from './state.js'; import { wparts } from './joins.js';
+import { S, thirdHere } from './state.js'; import { wparts } from './joins.js';
 import { valve, mats as brassMats } from './machines.js';
 
 export const U = 8, FLOOR = -4.2; // units to a metre at the anvil, and where the floor is there
@@ -88,7 +88,7 @@ export const SMITHY = {
     building(b, I); const [fx, fz] = AT.forge, y = TOP.forge; I.fire(V3(fx, y + .02, fz), V3(fx, y + .5, fz + .75), 17); I.lamp(-.2, 2.45, .2, 7, { f: 0 }); I.lamp(2.6, 2.45, .9, 7, { f: 0 });
     I.spot('out', -4.3, 1.2, 2.05, 'Back to the workshop', 2); I.spot('city', 2.6, 1.3, 3.2, 'Out into the lane', 2.1); I.spot('forge', AT.anvil[0], 1.0, AT.anvil[1], 'Work at the forge', 2.2); I.spot('forge2', fx, 1.0, fz + .3, 'Work at the forge', 2.2); I.spot('patterns', -4.36, 1.6, -.55, 'Look through the patterns', 2.3); I.spot('rack', 2.3, 1.2, NW, 'Look at what you have made', 2.5); /* the stand beside the rack has on what you wear. The other two keep the armour that you don't */ I.spot('stand1', 3.72, 1.35, -2.0, 'What you wear to fight', 2.2); I.spot('stand', 3.75, 1.35, .95, () => spare(0), 2.0); I.spot('stand2', -3.88, 1.35, -1.7, () => spare(1), 2.0); I.spot('engine', 4.3, 1.2, 2.3, () => S.own.engine ? 'Go through to the engine room' : S.seen.philo ? 'The iron door' : 'An iron door with a wheel on it', 2.1); I.spot('stone', AT.wheel[0], .8, AT.wheel[1], 'The grindstone', 1.7); I.spot('bench', -1.5, .95, 2.9, 'Tools for the smithy', 2.1);
   },
-  people(I) { I.who('sunniva', -3.62, .72, 2.0, 'sit', { r: 2.6, turn: 0, when: () => S.hour % 24 < 21 && S.hour % 24 >= 6 }); },
+  people(I) { I.who('dunstan', 1.95, .95, -2.4, 'idle', { r: 2.6, when: () => thirdHere('smith') }); I.who('sunniva', -3.62, .72, 2.0, 'sit', { r: 2.6, turn: 0, when: () => S.hour % 24 < 21 && S.hour % 24 >= 6 }); },
   enter(I) { arrange(I); if (!I.wheel) { I.wheel = wheelMesh(); I.wheel.position.set(AT.wheel[0], TOP.wheel, AT.wheel[1]); I.scene.add(I.wheel); } },
   tick(I, dt) { if (I.wheel) I.wheel.rotation.x += dt * .15; if (I.armsN !== key()) arrange(I); },
 };
@@ -97,7 +97,7 @@ export const SMITHY = {
 export const armsIn = L => L.filter(i => isArms(i.design)); const key = () => armsIn(S.items).map(i => i.id).join() + '|' + ['weapon', 'shield', 'axe', 'head', 'body', 'hands', 'feet'].map(s => S.worn?.[s]?.it?.id || 0).join();
 // how a piece stands by itself, with its foot at y = 0. In metres
 export function armsMesh(it) { const g = itemGroup(it, {}); g.scale.multiplyScalar(1 / U); return g; }
-export const LOW = { crossbow: 3.0, seax: 1.45, sword: 1.62, axe: 1.98, mace: 1.86, spear: 3.78, sabre: 1.5, hammer: 2.02, greatsword: 2.9, falchion: 1.62, rapier: 1.62, glaive: 3.82, flamberge: 3.12, feller: 2.7, broadax: 2.36, twinax: 2.76, longsaw: .5, wedges: .1, loghook: 3.56, irons: 2.2, bknife: 1.6 };
+export const LOW = { crossbow: 3.0, seax: 1.45, sword: 1.62, axe: 1.98, mace: 1.86, star: 1.88, spear: 3.78, sabre: 1.5, hammer: 2.02, greatsword: 2.9, falchion: 1.62, rapier: 1.62, glaive: 3.82, flamberge: 3.12, feller: 2.7, broadax: 2.36, twinax: 2.76, longsaw: .5, wedges: .1, loghook: 3.56, irons: 2.2, bknife: 1.6 };
 export function dressStand(G, set) { // {head, body, hands, feet} on one wooden figure
   const add = (it, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = armsMesh(it); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); G.add(m); }; if (set.body) add(set.body, 0, 1.3, 0); if (set.head && isArms(set.head.design)) add(set.head, 0, 1.69, 0); if (set.feet) add(set.feet, 0, .36, .02); if (set.hands) add(set.hands, .42, .455 + .19, .1, 0, -.3, PI);
 }

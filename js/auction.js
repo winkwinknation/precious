@@ -8,7 +8,7 @@ import { M, add, cyl, box } from './craft_smelt.js';
 import { Person, CAST, CROWD, GUESTS } from './people.js';
 import { standFor, velvet, BarStack } from './piles.js';
 import { stoneMesh, roughMesh, roughName, clarityGrade, colourGrade, colourOf } from './gems.js';
-import { extra, S, GEMS, CUTS, DESIGNS, UP, alloy, itemValue, itemName, metalValue, gemValue, pay, earn, room, changed, houseCut, deepGems, deepMetals } from './state.js';
+import { knownFor, extra, S, GEMS, CUTS, DESIGNS, UP, alloy, itemValue, itemName, metalValue, gemValue, pay, earn, room, changed, houseCut, deepGems, deepMetals } from './state.js';
 import * as Sw from './spellwork.js';
 import { craft as ui, el, crowns, fmt, toast } from './ui.js';
 import { mainSlots } from './designs.js';
@@ -37,7 +37,7 @@ export function makeLots() {
 }
 export const lotName = l => l.kind === 'rough' ? `Rough ${GEMS[l.x.gem].name.toLowerCase()}, ${l.x.ct.toFixed(1)} carats` : l.kind === 'stone' ? `${l.x.nm ? `${l.x.nm}: ` : ''}${GEMS[l.x.gem].name}, ${l.x.ct.toFixed(2)} carats` : l.kind === 'bar' ? `${alloy(l.x.comp).name} bar` : l.kind === 'piece' ? itemName(l.x) : l.kind === 'novel' ? `\u201c${extra.bk.get(l.x).n}\u201d` : l.kind === 'book' ? `Pattern book: ${DESIGNS[l.x].name.toLowerCase()}` : "Osric Thale's strongbox";
 export const lotText = l => l.kind === 'rough' ? `${roughName(l.x)}. ${clarityGrade(l.x.clarity)}, ${colourGrade(l.x.gem, colourOf(l.x)).toLowerCase()} colour.` : l.kind === 'stone' ? `${CUTS[l.x.cut].name}, cut ${Math.round(l.x.quality * 100)}. ${clarityGrade(l.x.clarity)}, ${colourGrade(l.x.gem, colourOf(l.x)).toLowerCase()} colour.` : l.kind === 'bar' ? `${Math.round(l.x.mass)} grams, quality ${Math.round(l.x.q * 100)}.` : l.kind === 'piece' ? (() => { const j = judge(l.x), [b, w] = bestWorst(j); return `Judged ${Math.round(j.q * 100)}. Best for ${ATTR[b].toLowerCase()}, weakest for ${ATTR[w].toLowerCase()}.`; })() : l.kind === 'novel' ? `A book, by ${extra.bk.get(l.x).by.replace(/^A /, 'a ')}.${extra.bk.get(l.x).dm ? ' It has come apart, but it is complete.' : ''}` : l.kind === 'book' ? 'Drawings and measurements. Buy it and you can make it.' : 'A sealed box. Nobody has opened it.';
-const myK = () => (1 + Math.min(.3, S.rep.renown / 260)) * (1 + .03 * sk('write')) * (1 + sk('w:sale')) * (sk('fave') ? 1.05 : 1) * (grandDay() ? 1.25 : 1); // how much further people go for something of yours
+const myK = () => (1 + Math.min(.3, S.rep.renown / 260)) * (1 + .03 * (knownFor('deep') + knownFor('brave'))) * (1 + .03 * sk('write')) * (1 + sk('w:sale')) * (sk('fave') ? 1.05 : 1) * (grandDay() ? 1.25 : 1); // how much further people go for something of yours
 const roomFor = l => l.kind === 'rough' || l.kind === 'stone' ? 'gem' : l.kind === 'bar' ? 'ingot' : l.kind === 'piece' ? 'piece' : null;
 
 export class Auction {

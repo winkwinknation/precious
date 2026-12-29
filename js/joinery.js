@@ -12,7 +12,7 @@ import { itemGroup } from './designs.js';
 import { woodMat } from './woodtex.js';
 import { WK, boards as have, damp, logs, wd } from './timber.js';
 import { wparts, big, isWood } from './joins.js';
-import { S } from './state.js';
+import { S, thirdHere } from './state.js';
 
 const SIZE = { w: 11, d: 8.4, h: 3.6 }, N = -SIZE.d / 2, E = SIZE.w / 2, TOP = .84, W0 = -E;
 export const BENCH = [0, N + .66], FLOOR = { bench: BENCH, top: TOP, free: [0, N + 2.75] };
@@ -117,7 +117,7 @@ export const JOINERY = {
     building(b, I); I.lamp(-1.6, 2.5, -1.2, 8, { f: 0, day: .5, r: 9 }); I.lamp(2.2, 2.5, -1.2, 8, { f: 0, day: .5, r: 9 }); I.lamp(-2.6, 2.5, 1.9, 8, { f: 0, day: .5, r: 8 }); I.lamp(3.1, 2.6, 1.7, 9, { f: 0, day: .6, r: 7 }); for (const [x, z] of [[-1.6, -1.2], [2.2, -1.2], [-2.6, 1.9], [3.1, 1.7]]) Room.lantern(b, x, 2.5, z, SIZE.h - .1);
     I.spot('out', -1.0, 1.2, SIZE.d / 2 - .1, 'Out to the lane', 2.1); I.spot('bench', BENCH[0], 1.0, BENCH[1], 'Work at the bench', 2.3); I.spot('rack', W0 + .4, 1.3, RZ, 'Look at the wood', 2.4); I.spot('saw', SAWAT[0], 1.05, SAWAT[1], 'Saw logs into boards', 2.3); I.spot('shelf', E - .3, 1.4, SZ, 'Look at your things', 2.5); I.spot('stage', STAGE.x, .9, STAGE.z - STAGE.d / 2 + .1, 'Look at the furniture', 2.4); I.spot('jobs', -2.55, 1.6, SIZE.d / 2 - .1, 'The slate with the orders', 2.1); I.spot('patterns', -3.45, 1.1, N + .4, 'Look through the drawings', 2.0); I.spot('tools', 1.72, 1.7, N + .1, 'Tools for woodworking', 1.9); I.spot('lathe', 3.5, 1.2, N + .5, 'The lathe', 1.8); I.spot('pot', E - .59, 1.05, N + .67, 'The pot on the stove', 1.9); I.spot('shed', W0 + .1, 1.2, SHEDZ, () => hooks.shed?.() || 'The door to the old shed', 1.6);
   },
-  people(I) { I.who('anselm', ANS[0] + .1, ANS[1] - .72, 0, 'smith', { r: 2.6, when: () => S.hour % 24 < 20 && S.hour % 24 >= 7 }); },
+  people(I) { I.who('lund', 1.2, -1.2, 0, 'idle', { r: 2.6, when: () => thirdHere('wood') }); I.who('anselm', ANS[0] + .1, ANS[1] - .72, 0, 'smith', { r: 2.6, when: () => S.hour % 24 < 20 && S.hour % 24 >= 7 }); },
   enter(I) { arrange(I); }, tick(I, dt) { if (I.jwN !== key()) arrange(I); hooks.rest?.(I, dt); }, leave(I) { hooks.leave?.(I); },
 };
 

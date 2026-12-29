@@ -5,7 +5,7 @@ import { clamp } from './core.js';
 import { toast } from './ui.js';
 import { sfx } from './audio.js';
 import { CAST, short } from './people.js';
-import { chain, say, topic, bye } from './story.js';
+import { chain, say, topic, bye } from './story.js'; import * as Rp from './repute.js';
 import * as Errands from './errands.js'; import { outNow, josseAt } from './hours.js';
 import { today, birthday } from './events.js';
 import { sprigs, herbs, takeHerb, PLANT } from './herbs.js';
@@ -126,7 +126,7 @@ export const perkText = (k, l) => FOLK[k].perk[l] || (l === 4 ? 'Something of th
 // ---------- how well you know them ----------
 export const fk = k => S.folk[k] ||= { p: 0, lv: 0, met: 0 };
 export const tierOf = p => TIER.reduce((a, t, i) => p >= t ? i : a, 0), due = k => tierOf(S.folk[k]?.p || 0) > lvOf(k), open = k => !!FOLK[k] && (!FOLK[k].gate || !!FOLK[k].gate()) && (k !== 'perpetua' || !!S.q.f.askpendant);
-export function warm(k, n) { if (!FOLK[k]) return; const f = fk(k); f.p = clamp(f.p + n, 0, 240); } // no level is ever lost
+export function warm(k, n) { if (!FOLK[k]) return; const f = fk(k); f.p = clamp(f.p + (n > 0 && S.op?.k?.includes('giving') ? n * 1.1 : n), 0, 240); } // no level is ever lost
 export const met = () => Object.keys(FOLK).filter(k => S.folk[k]?.met);
 // Everything a present could be called, so that tastes can be written as a list of words.
 export function tokens(t) {
@@ -141,7 +141,7 @@ export function gain(k, t) { const s = taste(k, t), f = fk(k), made = t.kind ===
 
 export function give(k, t) {
   const f = fk(k), s = taste(k, t), n = gain(k, t), T = tokens(t); f.g = S.day; f.last = nameOf(t); const word = T.find(q => (s === 3 ? FOLK[k].love : s === 2 ? FOLK[k].like : s === 0 ? FOLK[k].hate : []).includes(q)); if (word) { f.know ||= []; if (!f.know.includes(word)) f.know.push(word); }
-  if (t.kind === 'trin') S.trin[t.x]--; else { const A = t.kind === 'piece' ? S.items : t.kind === 'stone' ? S.stones : t.kind === 'bar' ? S.ingots : S.rough, i = A.indexOf(t.x); if (i >= 0) A.splice(i, 1); } if (s && sk('both9') && sprigs() >= 3) { let m = 3; for (const h of Object.keys(herbs()).filter(h => PLANT[h].t < 4).sort((a, b) => herbs()[a].q - herbs()[b].q)) { const u = Math.min(m, herbs()[h].n); takeHerb(h, u); m -= u; if (m <= 0) break; } } warm(k, n); G.loved?.(k, n, s); changed('stock'); sfx(s > 1 ? 'good' : s ? 'set' : 'bad');
+  if (t.kind === 'trin') S.trin[t.x]--; else { const A = t.kind === 'piece' ? S.items : t.kind === 'stone' ? S.stones : t.kind === 'bar' ? S.ingots : S.rough, i = A.indexOf(t.x); if (i >= 0) A.splice(i, 1); } if (s && sk('both9') && sprigs() >= 3) { let m = 3; for (const h of Object.keys(herbs()).filter(h => PLANT[h].t < 4).sort((a, b) => herbs()[a].q - herbs()[b].q)) { const u = Math.min(m, herbs()[h].n); takeHerb(h, u); m -= u; if (m <= 0) break; } } if (s) Rp.did('giving', .9); warm(k, n); G.loved?.(k, n, s); changed('stock'); sfx(s > 1 ? 'good' : s ? 'set' : 'bad');
   const same = f.last2 === f.last && t.kind === 'trin' && s; f.last2 = f.last; const bd = birthday(k) && s ? 'You remembered my birthday! Thank you! ' : ''; toast(`${nm(k)} ${['did not care for that', 'did not mind that', 'liked that', 'loved that'][s]}.${n > 24 ? ' It meant a great deal.' : ''}`, s ? 'good' : 'bad'); G.save();
   say(k, bd + FOLK[k].g[3 - s] + (same ? ' You gave me one of these last time as well, did you know?' : ''), [{ t: 'Go on', fn: () => due(k) ? grow(k) : G.talkTo(k) }]);
 }

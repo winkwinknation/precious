@@ -9,7 +9,7 @@ import { put, candle } from './props.js';
 import { shell, boards, beams, chair, mul, W2, rod, inside, lathe, rbox, canvas, tex, framedPic, OAK, DARK, grid, roundTop } from './indoors.js';
 import { itemGroup } from './designs.js';
 import { CLOCKS, gear, scape, runClock, thrift } from './clocks.js';
-import { S, clocksIn } from './state.js';
+import { S, clocksIn, thirdHere } from './state.js';
 
 export const U = 20; const SIZE = { w: 7.6, d: 6.2, h: 3.1 }, N = -SIZE.d / 2, E = SIZE.w / 2, TOP = .86;
 export const BENCH = [.85, N + .42]; // the middle of your bench, in metres
@@ -82,14 +82,15 @@ function building(b, I) {
 }
 export const PETBED = [-1.1, -2.72];
 const DOORS = { city: [1.85, 2.3, 0], bench: [BENCH[0], BENCH[1] + 1.05, 0], shelf: [-2.4, .35, PI / 2], jobs: [2.55, -.95, -PI / 2], patterns: [2.4, -2.1, -PI / 2 + .3], brass: [-2.5, 1.55, PI * .82], tower: [1.85, 2.3, 0] };
+const CHAIR = [2.35, .55, -1.9]; // where Caspar Penrose sits in the afternoon
 export const CLOCKROOM = {
   id: 'clocks', n: 'The clock workshop', at: DOORS.city, from: DOORS, sun: [-4, 7, -10], hemi: 1.75, hemiN: .5, sunK: 5, mood: { exposure: 1.3, bloom: .07, vig: .5, sat: 1.02 }, step: 'wood', noCast: ['clkdraw', 'clkface', 'bulb', 'glass'],
   build(b, I) {
     building(b, I); I.lamp(-.9, 2.3, -.5, 7, { f: 0, day: .45 }); I.lamp(1.9, 2.3, .2, 7, { f: 0, day: .4 }); I.lamp(-2.35, 2.28, .55, 9, { f: 0, day: .7, r: 6 }); I.lamp(BENCH[0] - .46, 1.16, BENCH[1] - .2, 2.6, { f: 0, day: .35, r: 4, c: 0xffd9a0 }); I.lamp(-2.7, 1.12, N + .3, 2.4, { f: 0, day: .35, r: 4, c: 0xffd9a0 }); I.lamp(-3.1, 1.15, 2.4, 3.2, { f: 1, day: .8, r: 4, c: 0xff8a40 });
     I.spot('out', 1.85, 1.2, 3.1, 'Out to Guild Row', 2.1); I.spot('brass', -2.9, .95, 2.45, 'Make brass for wheels', 2.1); I.spot('bench', BENCH[0], 1.0, BENCH[1], 'Work at the clock bench', 2.2); I.spot('shelf', -E + .3, 1.4, SZ, 'Look at your clocks', 2.4); I.spot('jobs', E - .25, 1.05, -.95, () => { const n = (S.clk?.jobs || []).length; return n ? `Clocks to repair: ${n}` : 'The shelf for repairs'; }, 2.2); I.spot('patterns', E - .3, 1.1, -2.62, 'Look through the drawings', 2.1); I.spot('tools', BENCH[0] + 1.15, 1.1, BENCH[1], 'Tools for clockmaking', 1.7); I.spot('drawing', E - .05, 1.92, -2.32, 'The drawing on the wall', 1.9); I.spot('wheel', -E + .1, 1.9, -2.4, 'The large wheel on the wall', 2.2); I.spot('petbed', PETBED[0], .15, PETBED[1], 'The basket between the benches', 1.7);
   },
-  people(I) { I.who('henrike', -2.35, N + 1.05, PI, 'sit', { r: 2.6, turn: 0, when: () => !S.clk?.up && S.hour % 24 < 20.5 && S.hour % 24 >= 7 }); },
-  enter(I) { arrange(I); }, tick(I, dt = 1 / 60) { if (I.clkN !== key()) arrange(I); hooks.rest?.(I, dt); for (const g of I.clkR || []) runClock(g, S.hour, I.t + (g.userData.ph || 0)); },
+  people(I) { I.who('caspar', CHAIR[0], CHAIR[1], CHAIR[2], 'seat', { r: 2.4, turn: 0, when: () => thirdHere('clock') }); I.who('henrike', -2.35, N + 1.05, PI, 'sit', { r: 2.6, turn: 0, when: () => !S.clk?.up && S.hour % 24 < 20.5 && S.hour % 24 >= 7 }); },
+  enter(I) { arrange(I); if ((S.gu?.clock?.st || 0) >= 4 && !I.chair3) { const g = I.chair3 = new THREE.Group(), b = new Builder(); chair(b, CHAIR[0], CHAIR[1], CHAIR[2], { c: OAK, pad: 1, seat: [.16, .22, .34] }); b.build(g, {}); g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); I.scene.add(g); } }, tick(I, dt = 1 / 60) { if (I.clkN !== key()) arrange(I); hooks.rest?.(I, dt); for (const g of I.clkR || []) runClock(g, S.hour, I.t + (g.userData.ph || 0)); },
 };
 
 // ---------- everything you have made ----------

@@ -75,7 +75,7 @@ export function useBoards(k, n) { const h = heap('bd', k), a = Math.min(n, h.n);
 export const peek = (k, n) => { const h = wd().bd?.[k] || { n: 0, q: 0 }, a = Math.min(n, h.n); let q = h.q * a, left = n - a, wet = 0; for (const w of wd().wet || []) { if (w.k !== k || left <= 0) continue; const c = Math.min(left, w.n); q += w.q * c; wet += c; left -= c; } return { q: n - left > 0 ? q / (n - left) : 0, wet: n ? wet / n : 0, short: left }; }; // what useBoards would give you, without taking any
 export const boardWorth = (k, n = 1) => WOOD[k].v * n;
 // What Birk pays for logs that you do not want to work yourself: never much. Working the wood is what brings the money.
-export const logX = { f: () => 1 }, logPrice = (k, q = .7) => Math.max(1, Math.round(WOOD[k].v * PERLOG * .3 * (.6 + .5 * q) * logX.f()));
+export const logX = { f: () => 1 }, logPrice = (k, q = .7) => Math.max(1, Math.round(WOOD[k].v * PERLOG * .3 * (.6 + .5 * q) * logX.f() * (S.op?.m?.forest ? 1.05 : 1)));
 
 // ---------- axes ----------
 // An axe is a pattern of the smithy (arms.js, kind 'Axe'). What it cuts is a matter of its metal, how fast is a matter of its weight, its edge and how well it was made.

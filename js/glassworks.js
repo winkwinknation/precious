@@ -1,6 +1,6 @@
 // The old glassworks on the shore: how you come by it, what you gather, the pot and the oven, planning a piece, the slate with the orders, and Astrid Dorrit herself.
 // The place is in shore.js, the work at the bench in craft_glass.js, the pieces in glass.js.
-import { S, DESIGNS, upv, changed, pay, earn, lvOf, itemName, itemValue, priceParts, later, rng, GOOD, glassIn, glassRoom, glassMax } from './state.js';
+import * as Rp from './repute.js'; import { S, DESIGNS, upv, changed, pay, earn, lvOf, itemName, itemValue, priceParts, later, rng, GOOD, glassIn, glassRoom, glassMax } from './state.js';
 import { GLASS, GK, GKINDS, KINDN, NOMETAL, spec, pack, tintOf, drawn } from './glass.js';
 import { GlassBench, BeadBench } from './craft_glass.js';
 import { Shore, works, isLow, tideText } from './shore.js';
@@ -172,7 +172,7 @@ export function slate() {
   if (!own()) return; if (gl().q < 3) return P.note('The slate', ['Somebody has wiped it clean, a long time ago. You can still read a bit of it if you look at it from the side: “12 bott” and “before Easter”.']);
   P.sheet('The slate', () => gl().ord.length ? 'People write up what they need' : 'Nothing on it today', draw => { const L = gl().ord; return [L.length ? P.rows(...L.map(o => { const M = [...glassIn(S.items), ...glassIn(S.stall), ...glassIn(S.shop)].filter(i => fitsOrd(o, i)).sort((a, b) => itemValue(a) - itemValue(b)), cooling = gl().cool.some(i => fitsOrd(o, i)); return P.row(`${GLASS[o.d].name} for ${o.who.replace(/^(A|An|The) /, m => m.toLowerCase())}`, `“${o.say}” ${wish(o)[0].toUpperCase()}${wish(o).slice(1)}. Wanted by day ${o.due}.${!M.length && cooling ? ' Yours is still in the oven.' : ''}`, el('i', 'rpic', look(o.d)), M.length ? btn('Hand it over', () => { M.length > 1 ? G.choose2('Which one?', M, i => { deliver(o, i); slate(); }, slate) : (deliver(o, M[0]), draw()); }, { pri: 1, note: crowns(payOf(o)) }) : btn('Make it', () => plan(o.d), { note: `Pays ${crowns(payOf(o))}` })); })) : P.empty('No orders today. People come by every morning.')]; }, { size: 'mid' });
 }
-function deliver(o, it) { const g = gl(), p = payOf(o); G.take(it); g.ord = g.ord.filter(q => q !== o); g.dn++; earn(p); sfx('coins', 8); gain(XP.order + XP.sold(p)); S.stat.sold++; S.rep.commons += 1; S.rep.renown += .5 + it.q; warm('astrid', 1); (S.today ||= []).push([itemName(it), p, `You made it for ${o.who.replace(/^(A|An|The) /, m => m.toLowerCase())}`]); toast(`${o.who} paid ${crowns(p)}.`, 'good', 5000); changed('stock'); G.save(); }
+function deliver(o, it) { const g = gl(), p = payOf(o); G.take(it); g.ord = g.ord.filter(q => q !== o); g.dn++; earn(p); sfx('coins', 8); gain(XP.order + XP.sold(p)); S.stat.sold++; Rp.did('prompt', 1.2); Rp.did('glass', .8); S.rep.commons += 1; S.rep.renown += .5 + it.q; warm('astrid', 1); (S.today ||= []).push([itemName(it), p, `You made it for ${o.who.replace(/^(A|An|The) /, m => m.toLowerCase())}`]); toast(`${o.who} paid ${crowns(p)}.`, 'good', 5000); changed('stock'); G.save(); }
 
 // ---------- every morning ----------
 export function morning(L) {

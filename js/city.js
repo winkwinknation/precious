@@ -2,7 +2,7 @@ import { signs } from './fronts.js'; import { bookSigns, roundHouse, rhSync } fr
 // Caldmere: harbour, lanes, market, Guild Row, Crown Terrace and the road to the mine. Everything here is generated.
 import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, damp, noise3, fbm3, GLSL_NOISE, input, look, resetLook, Walker, Particles, envFromScene, quality, upClose } from './core.js';
 import { mat } from './tex.js';
-import { Builder, Solids, MATS, defMat } from './world.js'; import { SunMap } from './sunmap.js';
+import { Builder, Solids, MATS, defMat } from './world.js'; 
 import { matsInit } from './workshop.js';
 import { M, cyl } from './craft_smelt.js';
 import { Person, CAST, CROWD, GUESTS, short, ready } from './people.js';
@@ -11,7 +11,7 @@ import { S, lvOf, fitOf, shutAt } from './state.js';
 import { today } from './events.js';
 import { shipIn, ferryIn } from './ship.js';
 import { outNow, opens, opensAt, KEEPS, ROUND, josseAt } from './hours.js';
-import * as Works from './works.js'; import * as Arms from './armoury.js'; import { clockFit, clockLamps, setHands } from './clockfront.js'; import { towerHour, going } from './towerroom.js';
+import * as Works from './works.js'; import * as Arms from './armoury.js';  import { towerHour, going } from './towerroom.js';
 import { hud } from './ui.js';
 import { PANE, townMats } from './town.js';
 import { Build } from './build.js';
@@ -19,9 +19,165 @@ import { Marks } from './marks.js'; import { nextStreet, nextSync } from './next
 import { cartBlooms } from './flora.js';
 import { sfx, loop, stopLoops, setArea } from './audio.js';
 import { Smith } from './smith.js';
-import * as Lid from './lid.js'; import * as Jobs from './postings.js';
+ import * as Jobs from './postings.js';
 import { skyMat, sea, waves, Afar } from './sea.js';
 import { cutBank, quayPath } from './cityside.js'; import { lie, landMesh, woodsIn, undergrowth } from './land.js';
+
+import { renderer } from './core.js';
+
+import { light as LO } from './tex.js';
+import { rod } from './room.js';
+import { W2, lathe, grid, mul } from './indoors.js';
+import { gear } from './clocks.js';
+import { put } from './props.js';
+
+import { canvas, tex } from './props.js';
+// ---- lid.js
+const $lid = (() => {
+// What stands over the old shaft in the mine yard: a stone collar with an iron lid, the winding frame, the drum, and the board where people hang their tallies.
+
+
+
+
+
+const LID = [-116.6, -11.7], Y = 5;
+const rod = (b, m, a, c, r, o = {}, n = 7) => { const A = V3(...a), C = V3(...c), d = C.clone().sub(A), l = d.length(), g = new THREE.CylinderGeometry(o.r1 ?? r, r, l, n, 1, !!o.open); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), d.normalize())); const p = A.add(C).multiplyScalar(.5); return b.geo(m, g, p.x, p.y, p.z, { uvs: [1, l], ...o }); };
+const lathe = (P, n = 32) => new THREE.LatheGeometry(P.map(p => new THREE.Vector2(p[0], p[1])), n), OAK = [.62, .48, .36], OLD = [.5, .4, .32];
+let hole = null; const holeM = () => hole ||= (() => { const [c, x] = canvas(256, 256), g = x.createRadialGradient(128, 128, 20, 128, 128, 128); g.addColorStop(0, '#000'); g.addColorStop(.72, '#020202'); g.addColorStop(1, '#151210'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); return new THREE.MeshBasicMaterial({ map: tex(c, 1) }); })();
+
+function shaft() {
+  const g = new THREE.Group(), b = new Builder(); g.position.set(LID[0], Y, LID[1]);
+  // the collar: two courses of worn stone round the hole
+  for (const [y, h, r1, n, t] of [[0, .3, 1.72, 13, 0], [.29, .26, 1.64, 12, .26]]) for (let i = 0; i < n; i++) { const a = (i + t) / n * TAU, w = r1 * TAU / n * .985, k = .82 + .3 * Math.abs(Math.sin(i * 7.3 + y * 9)); b.box('stone', Math.sin(a) * (r1 - .2), y, Math.cos(a) * (r1 - .2), w, h - .012 + .014 * Math.sin(i * 3.1), .42, { ry: a, c: [k * .56, k * .52, k * .46] }); }
+  for (let i = 0; i < 3; i++) b.geo('stone', new THREE.BoxGeometry(.5, .18, .36), 1.1 + i * .26, .06, 1.35 + i * .2, { ry: i * 1.3, rz: .1 * i, c: [.45, .42, .37] });
+  // four legs, two rails, and the head
+  const F = [1.62, .5], T = [.36, 4.7]; for (const sx of [-1, 1]) for (const sz of [-1, 1]) { rod(b, 'bark', [sx * (F[0] + .32), -.1, sz * 1.5], [sx * T[0], T[1], sz * .34], .13, { r1: .105, c: OAK }, 9); b.box('stone', sx * (F[0] + .32), 0, sz * 1.5, .5, .12, .5, { c: [.42, .39, .35] }); } const at = (y, sx, sz, z0 = 1.5) => { const k = (y + .1) / (T[1] + .1); return [sx * (F[0] + .32 + (T[0] - F[0] - .32) * k), y, sz * (z0 + (.34 - z0) * k)]; };
+  for (const y of [1.75, 3.2]) { for (const s of [-1, 1]) { rod(b, 'bark', at(y, -1, s), at(y, 1, s), .075, { c: OAK }); rod(b, 'bark', at(y + .1, s, -1), at(y + .1, s, 1), .075, { c: OAK }); } } for (const s of [-1, 1]) { rod(b, 'bark', at(.45, s, -1), at(1.8, s, 1), .055, { c: OLD }); rod(b, 'bark', at(1.85, -s, s * .999), at(3.2, s, s), .055, { c: OLD }); }
+  for (const s of [-1, 1]) b.box('wood', 0, 4.62, s * .34, 1.5, .2, .16, { c: OAK }); for (const s of [-1, 1]) b.box('iron', 0, 4.82, s * .3, .24, .3, .07); for (const s of [-1, 1]) for (const q of [-1, 1]) b.box('iron', s * .36, 4.55, q * .435, .16, .3, .03);
+  // the winding drum, on two trestles, with its crank and its brake
+  for (const s of [-1, 1]) { for (const q of [-1, 1]) rod(b, 'bark', [2.75 + q * .46, 0, s * .72], [2.75, 1.02, s * .72], .065, { c: OAK }); b.box('wood', 2.75, .22, s * .72, .8, .1, .08, { c: OLD }); b.box('iron', 2.75, .94, s * .72, .2, .16, .13); } for (const s of [-1, 1]) b.box('wood', 2.75 + s * .4, .02, 0, .12, .1, 1.7, { c: OLD });
+  // the board: a row of hooks, and a brass tally on most of them
+  { b.at(-2.55, 0, .9, 1.15); for (const s of [-1, 1]) rod(b, 'bark', [s * .5, -.1, 0], [s * .5, 1.95, 0], .05, { c: OLD }); b.box('wood', 0, 1.05, .05, 1.15, .72, .045, { c: [.42, .36, .31] }); b.box('wood', 0, 1.77, .06, 1.3, .06, .2, { c: OLD }); for (let i = 0; i < 12; i++) { const x = -.42 + (i % 6) * .168, y = 1.56 - Math.floor(i / 6) * .3; b.geo('iron', new THREE.TorusGeometry(.016, .004, 5, 10, PI * 1.3), x, y, .092, { rz: PI }); if (i !== 6 && i !== 9) b.geo('gilt', new THREE.CylinderGeometry(.046, .046, .006, 18), x, y - .062, .09, { rx: PI / 2 - .05, rz: Math.sin(i * 5) * .1 }); } b.at(0, 0, 0); }
+  b.build(g); const iron = mat('iron', { vc: false }), add = (p, geo, m = iron, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+  const dark = add(g, new THREE.CircleGeometry(1.3, 36).rotateX(-PI / 2), holeM(), 0, .1, 0); dark.castShadow = false;
+  // the wheel at the top, and the drum, both of which turn
+  const wheel = new THREE.Group(); wheel.position.set(0, 5.02, 0); g.add(wheel); add(wheel, lathe([[.44, -.05], [.52, -.05], [.46, 0], [.52, .05], [.44, .05], [.44, -.05]], 36).rotateX(PI / 2)); add(wheel, new THREE.CylinderGeometry(.07, .07, .62, 12).rotateX(PI / 2)); for (let i = 0; i < 6; i++) { const o = add(wheel, new THREE.BoxGeometry(.05, .9, .03)); o.rotation.z = i * PI / 6 * 2; }
+  const drum = new THREE.Group(); drum.position.set(2.75, 1.02, 0); g.add(drum); add(drum, new THREE.CylinderGeometry(.27, .27, 1.2, 20).rotateX(PI / 2), mat('wood', { vc: false })); for (const s of [-1, 1]) add(drum, new THREE.CylinderGeometry(.4, .4, .05, 24).rotateX(PI / 2), iron, 0, 0, s * .6); add(drum, new THREE.CylinderGeometry(.035, .035, 1.95, 10).rotateX(PI / 2)); for (const s of [-1, 1]) { const c = new THREE.Group(); c.position.z = s * .97; c.rotation.z = s > 0 ? 0 : PI; drum.add(c); add(c, new THREE.BoxGeometry(.05, .44, .035), iron, 0, .19, 0); add(c, new THREE.CylinderGeometry(.022, .026, .3, 10).rotateX(PI / 2), mat('wood', { vc: false }), 0, .38, s * .15); }
+  const ropeM = new THREE.MeshStandardMaterial({ color: 0x8a7250, roughness: 1 }), coil = new THREE.Group(); drum.add(coil); for (let i = 0; i < 17; i++) add(coil, new THREE.TorusGeometry(.29, .024, 6, 24), ropeM, 0, 0, -.42 + i * .05);
+  // the lid, hinged at the back
+  const lid = new THREE.Group(); lid.position.set(0, .56, -1.44); g.add(lid); const disc = add(lid, lathe([[0, 0], [1.42, 0], [1.44, .03], [1.42, .07], [1.3, .085], [0, .1]], 40), iron, 0, 0, 1.44); void disc; for (let i = 0; i < 3; i++) { const o = add(lid, new THREE.BoxGeometry(2.6 - Math.abs(i - 1) * .55, .05, .14), iron, 0, .1, .66 + i * .78); void o; } add(lid, new THREE.BoxGeometry(.16, .05, 2.6), iron, 0, .118, 1.44); const riv = new THREE.InstancedMesh(new THREE.SphereGeometry(.035, 8, 6, 0, TAU, 0, PI / 2), iron, 26), O = new THREE.Object3D(); for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; O.position.set(Math.sin(a) * 1.32, .08, 1.44 + Math.cos(a) * 1.32); O.updateMatrix(); riv.setMatrixAt(i, O.matrix); } riv.castShadow = true; lid.add(riv); add(lid, new THREE.TorusGeometry(.13, .024, 8, 22), iron, 0, .16, 2.35).rotation.x = -PI / 2 + .3; for (const s of [-1, 1]) add(g, new THREE.CylinderGeometry(.05, .05, .3, 10).rotateZ(PI / 2), iron, s * .5, .57, -1.46);
+  const chain = new THREE.Group(); g.add(chain); { const lk = new THREE.TorusGeometry(.062, .018, 7, 14); lk.scale(1, 1.45, 1); const run = (a, c, sag) => { const n = Math.round(V3(...a).distanceTo(V3(...c)) / .125), M = new THREE.InstancedMesh(lk, iron, n + 1), p = V3(), q = V3(), W = t => V3(...a).lerp(V3(...c), t).add(V3(0, sag * 4 * t * (1 - t), 0)); for (let i = 0; i <= n; i++) { p.copy(W(i / n)); q.copy(W(Math.min(1, i / n + .02))).sub(W(Math.max(0, i / n - .02))).normalize(); O.position.copy(p); O.quaternion.setFromUnitVectors(V3(0, 1, 0), q); O.rotateY(i % 2 * PI / 2); O.scale.setScalar(1); O.updateMatrix(); M.setMatrixAt(i, O.matrix); } M.castShadow = true; chain.add(M); }; run([-1.66, .3, .5], [1.66, .3, -.5], .47); run([-1.6, .3, -.75], [1.6, .3, .75], .5); const pl = new THREE.Group(); pl.position.set(0, .83, .02); pl.rotation.set(-PI / 2 + .08, 0, .4); chain.add(pl); add(pl, new THREE.BoxGeometry(.26, .3, .1)); add(pl, new THREE.TorusGeometry(.09, .024, 8, 18, PI), iron, 0, .15, 0); add(pl, new THREE.CylinderGeometry(.022, .022, .11, 10).rotateX(PI / 2), new THREE.MeshStandardMaterial({ color: 0x0a0806, roughness: 1 }), 0, -.02, 0); }
+  // the cage, and the rope that holds it
+  const cage = new THREE.Group(); cage.position.set(0, .66, 0); g.add(cage); const bar = (x0, y0, z0, x1, y1, z1, r = .02) => { const A = V3(x0, y0, z0), C = V3(x1, y1, z1), d = C.clone().sub(A), q = new THREE.CylinderGeometry(r, r, d.length(), 7); q.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), d.normalize())); const p = A.add(C).multiplyScalar(.5); add(cage, q, iron, p.x, p.y, p.z); }; add(cage, new THREE.CylinderGeometry(.78, .78, .07, 24), mat('wood', { vc: false })); for (const y of [.02, 1.0, 1.95]) add(cage, new THREE.TorusGeometry(.79, .025, 7, 36).rotateX(PI / 2), iron, 0, y, 0); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; if (i > 0 && i < 3 || i === 0) continue; bar(Math.sin(a) * .79, 0, Math.cos(a) * .79, Math.sin(a) * .79, 1.95, Math.cos(a) * .79, .016); } for (let i = 0; i < 4; i++) { const a = PI / 4 + i * PI / 2; bar(Math.sin(a) * .79, 1.95, Math.cos(a) * .79, 0, 2.45, 0, .02); } add(cage, new THREE.TorusGeometry(.07, .018, 7, 16), iron, 0, 2.5, 0);
+  const lg = new THREE.Group(); lg.position.set(.42, 1.55, .42); cage.add(lg); add(lg, new THREE.CylinderGeometry(.06, .075, .03, 12)); add(lg, new THREE.CylinderGeometry(.03, .08, .06, 12), iron, 0, .2, 0); const glow = add(lg, new THREE.CylinderGeometry(.05, .05, .15, 12), new THREE.MeshStandardMaterial({ color: 0x3a2410, emissive: 0xffa040, emissiveIntensity: 2.2 }), 0, .1, 0); glow.castShadow = false;
+  const rope = new THREE.Group(); g.add(rope); { const seg = (a, c) => { const A = V3(...a), C = V3(...c), d = C.clone().sub(A), q = new THREE.CylinderGeometry(.022, .022, d.length(), 6); q.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), d.normalize())); const p = A.add(C).multiplyScalar(.5); add(rope, q, ropeM, p.x, p.y, p.z); }; seg([-.0, 5.02, 0], [0, 3.2, 0]); seg([.42, 5.22, 0], [2.92, 1.27, 0]); }
+  const s = { g, lid, chain, cage, rope, coil, wheel, drum, o: null }; s.set = (open, now) => { s.to = open ? 1 : 0; if (now || s.o === null) s.o = s.to; s.pose(); }; s.pose = () => { lid.rotation.x = -s.o * 1.86; lid.position.z = -1.44 - .06 * s.o; chain.visible = s.o < .02; cage.visible = rope.visible = s.o > .9; }; s.tick = dt => { if (Math.abs(s.o - s.to) > .001) { s.o = damp(s.o, s.to, 1.6, dt); if (Math.abs(s.o - s.to) < .004) s.o = s.to; s.pose(); } }; s.set(false, 1); return s;
+}
+// What you cannot walk through, in the city's own coordinates.
+const SOLID = [[0, 0, 1.66, 1.66], [2.75, 0, .6, 1.05], [-2.55, .9, .35, .6]].map(([x, z, hx, hz]) => ({ x: LID[0] + x, z: LID[1] + z, hx, hz, a: 0, y0: -99, y1: 99 }));
+return { Y, LID, shaft, SOLID };
+})();
+const Lid = $lid;
+// ---- clockfront.js
+const $clockfront = (() => {
+// The clock workshop from the street: the last house in the west terrace of Guild Row, right beside the tower. Its two windows are small rooms with clocks in them, and all of the clocks show the right time.
+
+
+
+
+
+
+
+
+const OAK = [.6, .44, .32], DK = [.4, .27, .19], BLUE = [.09, .13, .2], DEEP = 1.1, SILL = .74, H = 2.42;
+const NUM = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+let FM = null; const faceMat = () => FM ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#efe6d0'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#1b1510'; x.textAlign = 'center'; x.textBaseline = 'middle'; for (let i = 0; i < 60; i++) { x.save(); x.translate(128, 128); x.rotate(i / 60 * TAU); x.fillRect(-1, -121, i % 5 ? 1.4 : 3, 8); x.restore(); } x.font = '700 27px Georgia, serif'; NUM.forEach((t, i) => { x.save(); x.translate(128, 128); x.rotate(i / 12 * TAU); x.translate(0, -96); x.scale(.8, 1); x.fillText(t, 0, 0); x.restore(); }); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return new THREE.MeshStandardMaterial({ map: t, roughness: .5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .06 }); })();
+const HM = {}; const hand = l => HM[l] ||= new THREE.BoxGeometry(l > .8 ? .035 : .055, l, .02).translate(0, l * .42, 0);
+let IRON = null, GLASS = null;
+
+// A: where the house stands (city.js this.tick)
+function clockFit(A, name, signMat) {
+  const g = new THREE.Group(), b = new Builder(), lo = LO(), zf = A.d / 2, zb = zf - DEEP, r = RNG(41), cs = Math.cos(A.ry), sn = Math.sin(A.ry), at = () => b.at(A.x, A.y0, A.z, A.ry), W = (x, y, z) => V3(A.x + x * cs + z * sn, A.y0 + y, A.z - x * sn + z * cs), hands = g.userData.hands = []; at(); IRON ||= new THREE.MeshStandardMaterial({ color: 0x14110f, roughness: .5, metalness: .4 });
+  const board = (t, w, h, x, y, z, o) => { const m = signMat(t, o), s = new THREE.Mesh(new THREE.BoxGeometry(w, h, .02), [m, m, m, m, m, m]); s.position.copy(W(x, y, z)); s.rotation.y = A.ry; g.add(s); };
+  // a dial with hands that move, R across
+  const dial = (x, y, z, R, ring = 'gilt') => { const f = new THREE.Mesh(new THREE.CircleGeometry(R, lo ? 20 : 36), faceMat()); f.position.copy(W(x, y, z)); f.rotation.y = A.ry; g.add(f); b.geo(ring, new THREE.TorusGeometry(R, R * .09, 6, lo ? 20 : 36), x, y, z + .002); const q = new THREE.Group(); q.position.copy(W(x, y, z + .012)); q.rotation.y = A.ry; const L = [.58, .86].map((l, i) => { const m = new THREE.Mesh(hand(l), IRON); m.scale.set(R, R, 1); m.position.z = i * .006; q.add(m); return m; }); g.add(q); hands.push(L); };
+  const box = (m, w, h, d, x, y, z, c, o = {}) => W2(b, m, w, h, d, x, y, z, { c, ...o });
+  const tallCase = (x, z, c) => { const y = SILL; box('oak', .3, .3, .2, x, y + .15, z, c, { r: .012 }); box('oak', .24, .72, .16, x, y + .66, z, mul(c, 1.1), { r: .01 }); box('oak', .13, .54, .02, x, y + .66, z + .085, mul(c, .8), { r: .01 }); b.geo('gilt', new THREE.CircleGeometry(.036, 18), x, y + .62, z + .098, {}); box('oak', .32, .34, .2, x, y + 1.19, z, c, { r: .012 }); box('oak', .36, .035, .24, x, y + 1.03, z, mul(c, 1.2)); box('oak', .37, .04, .25, x, y + 1.37, z, mul(c, 1.2)); for (const s of [-1, 1]) b.geo('gilt', new THREE.SphereGeometry(.022, 10, 8), x + s * .14, y + 1.415, z + .06); dial(x, y + 1.2, z + .104, .12); };
+  const mantelClock = (x, y, z, c, k = 1) => { box('oak', .3 * k, .035 * k, .16 * k, x, y + .018 * k, z, mul(c, 1.2)); b.geo('oak', new THREE.CylinderGeometry(.115 * k, .115 * k, .12 * k, lo ? 14 : 28, 1, false, 0, TAU), x, y + .15 * k, z, { rx: PI / 2, c }); box('oak', .23 * k, .12 * k, .12 * k, x, y + .09 * k, z, c); dial(x, y + .15 * k, z + .063 * k, .088 * k); };
+  const skeleton = (x, y, z, k = 1) => { b.geo('oak', lathe([[0, 0], [.13, 0], [.135, .01], [.12, .025], [0, .028]].map(p => p.map(v => v * k)), 24), x, y, z, { c: DK }); for (const s of [-1, 1]) rod(b, 'brass', [[x + s * .07 * k, y + .02, z], [x + s * .05 * k, y + .16 * k, z], [x, y + .29 * k, z]], .006 * k, { n: 10, k: 6 }); for (const [X, Y, R, n] of [[0, .11, .062, 36], [.045, .2, .036, 22], [-.038, .19, .028, 18]]) b.geo('brass', gear(n, 1, { th: .12, sp: 5 }), x + X * k, y + Y * k, z + R * .2, { s: R * k, c: [1, .84, .55] }); };
+  A.bays.forEach((B, k) => {
+    const w = B.w - .42, X = B.x, N = lo ? 4 : 8; for (let i = 0; i < N; i++) box('oak', (w + .1) / N - .006, H - .6, .03, X + (i + .5 - N / 2) * (w + .1) / N, .6 + (H - .6) / 2, zb, mul(OAK, 1.1 + (i * 5 % 4) * .1)); for (const s of [-1, 1]) box('oak', .03, H - .6, DEEP, X + s * (w + .1) / 2, .6 + (H - .6) / 2, zf - DEEP / 2 - .1, mul(OAK, 1.05)); box('oak', w + .1, .03, DEEP, X, H, zf - DEEP / 2 - .1, mul(OAK, .5)); box('oak', w + .1, .03, DEEP, X, SILL - .012, zf - DEEP / 2 - .1, mul(OAK, .75)); b.geo('soft', grid(lo ? 6 : 16, lo ? 6 : 14, (u, v) => [X + (u - .5) * (w - .05), SILL + .008 + .003 * Math.sin(u * 17 + v * 9), zf - .14 - (1 - v) * .5, u, v, 1], { exact: 1, flip: 1 }), 0, 0, 0, { c: [.16, .2, .3], uvs: [1.4, 1.4] });
+    box('oak', w - .06, .24, .3, X, SILL + .12, zb + .24, mul(OAK, .85), { r: .01 }); // the step at the back
+    if (k % 2 === 0) { tallCase(X - w * .32, zb + .24, [.5, .3, .19]); mantelClock(X + w * .12, SILL + .24, zb + .24, [.44, .26, .17], 1.15); mantelClock(X + w * .38, SILL + .24, zb + .22, [.2, .22, .26], .8); skeleton(X + w * .22, SILL, zf - .42, 1.1); mantelClock(X - w * .12, SILL, zf - .4, [.62, .42, .26], .8); dial(X + w * .08, 1.86, zb + .03, .2); dial(X + w * .36, 1.78, zb + .03, .15, 'brass'); }
+    else { tallCase(X + w * .34, zb + .24, [.58, .36, .22]); skeleton(X - w * .3, SILL + .24, zb + .24, 1.25); mantelClock(X, SILL + .24, zb + .24, [.5, .32, .2], 1.05); dial(X - w * .34, 1.84, zb + .03, .17); dial(X, 1.9, zb + .03, .21, 'oak'); mantelClock(X + w * .1, SILL, zf - .42, [.18, .2, .24], .85); for (let i = 0; i < 4; i++) b.geo('brass', gear(18 + i * 8, 1, { th: .14, sp: i > 1 ? 5 : 0 }), X - w * .34 + i * .13, SILL + .03 + .012 * i, zf - .3 + (i % 2) * .05, { rx: -PI / 2 + .3, s: .035 + i * .008, c: [1, .84, .55] }); }
+    { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 1.68), GLASS ||= new THREE.MeshStandardMaterial({ color: 0x5a6870, roughness: .06, transparent: true, opacity: .07, envMapIntensity: .7, depthWrite: false })); m.position.copy(W(X, SILL + .84, zf - .075)); m.rotation.y = A.ry; g.add(m); }
+    for (const s of [-1, 1]) if (!lo || s < 0) put(b, 'lantern', X + s * (w / 2 - .18), 2.02, zf - .42, { s: .7, alt: () => { } });
+  });
+  board(name ? `TACK & ${name.toUpperCase()}` : 'TACK, CLOCKMAKER', Math.min(A.w - .9, name ? 4.4 : 3.6), .36, 0, 2.7, zf + .115, { bg: '#18222e', fg: '#e8c878', s: 78 });
+  // a clock on an iron arm over the door that can be read from both ends of the street
+  { const x = A.door + (A.bays.some(q => q.x > A.door) ? 1 : -1) * A.dw / 2, y = 3.36, z = zf + A.J; rod(b, 'iron', [[x, y + .34, z], [x, y + .34, z + .86]], .018, { n: 1, k: 8 }); rod(b, 'iron', [[x, y - .1, z + .01], [x, y + .1, z + .2], [x, y + .33, z + .38]], .013, { n: 10, k: 6 }); b.geo('iron', new THREE.CylinderGeometry(.27, .27, .16, 32), x, y - .02, z + .66, { rz: PI / 2 }); for (const s of [-1, 1]) { const P = W(x + s * .083, y - .02, z + .66), f = new THREE.Mesh(new THREE.CircleGeometry(.235, 32), faceMat()), q = new THREE.Group(); for (const e of [f, q]) { e.position.copy(P); e.rotation.y = A.ry + s * PI / 2; g.add(e); } const L = [.58, .86].map((l, i) => { const m = new THREE.Mesh(hand(l), IRON); m.scale.set(.235, .235, 1); m.position.z = .012 + i * .006; q.add(m); return m; }); hands.push(L); } for (const s of [-1, 1]) b.geo('gilt', new THREE.TorusGeometry(.25, .02, 6, 32), x + s * .083, y - .02, z + .66, { ry: PI / 2 }); }
+  for (const s of [-1, 1]) { const x = s * (A.w / 2 - .16), z = zf + .2; rod(b, 'iron', [[x, 2.2, z - .14], [x, 2.3, z + .04], [x, 2.22, z + .16]], .012, { n: 8, k: 6 }); put(b, 'lantern', x, 1.86, z + .16, { s: 1, alt: () => b.box('lampg', x, 1.9, z + .16, .14, .22, .14) }); }
+  void DK; void BLUE; void r; b.build(g); return g;
+}
+const clockLamps = A => { const w = (x, y, z) => V3(A.x + x * Math.cos(A.ry) + z * Math.sin(A.ry), A.y0 + y, A.z - x * Math.sin(A.ry) + z * Math.cos(A.ry)); return [...A.bays.map(B => w(B.x, 2.15, A.d / 2 - .3)), w(A.door, 2.2, A.d / 2 + .8)]; };
+// h in hours
+const setHands = (g, h) => { for (const [a, b] of g.userData.hands) { a.rotation.z = -(h % 12) / 12 * TAU; b.rotation.z = -(h % 1) * TAU; } };
+return { clockFit, clockLamps, setHands };
+})();
+const { clockFit, clockLamps, setHands } = $clockfront;
+// ---- sunmap.js
+const $sunmap = (() => {
+// Shadows of the sun over a big, mostly still place.
+// Drawing the shadow of every house and bush afresh for every picture costs more than anything else in the city. So the
+// still things are drawn into a map of their own, a slice in each picture, and that map is used until the sun has moved on
+// or you have walked away from it. Only people and whatever else moves are added to a copy of it every time.
+
+
+const STEP = .0018, FAR = 6, AGE = 1100, SLICES = 9; // how far the sun turns (radians), how far you walk (metres), how old a map may get (ms), and over how many pictures a new one is spread
+const X = V3(), Y = V3(), Z = V3(), P = V3();
+class SunMap {
+  constructor(scene, light, half) {
+    this.scene = scene; this.l = light; const n = light.shadow.mapSize.x, rt = () => new THREE.WebGLRenderTarget(n, n, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); this.n = n; this.tx = half * 2 / n; this.A = rt(); this.B = rt(); this.M = rt(); light.shadow.map = this.M; light.shadow.camera.updateProjectionMatrix();
+    this.seen = new WeakMap(); this.fake = new THREE.Object3D(); this.movers = []; this.want = { c: V3(), d: V3(0, 1, 0) }; this.cur = null; this.job = null; this.all = true; this.k = 0; scene.userData.sun = this; hook();
+  }
+  // Every picture: where you are, and which way the sun is.
+  aim(c, d) { this.want.c.copy(c); this.want.d.copy(d); if (!this.cur || c.distanceTo(this.cur.c) > 24) { this.cur = this.plan(); this.put(this.cur); this.all = true; } }
+  redraw() { this.all = true; }
+  // The centre keeps to whole dots of the map, so that the edges of shadows stay where they are when it moves.
+  plan() { const { c, d } = this.want, q = { c: c.clone(), d: d.clone(), s: V3(), at: performance.now() }, t = this.tx; Z.copy(d); X.crossVectors(P.set(0, 1, 0), Z).normalize(); Y.crossVectors(Z, X); q.s.copy(c); const a = c.dot(X), b = c.dot(Y); q.s.addScaledVector(X, Math.round(a / t) * t - a).addScaledVector(Y, Math.round(b / t) * t - b); return q; }
+  put(q) { const l = this.l; l.target.position.copy(q.s); l.position.copy(q.s).addScaledVector(q.d, 160); l.target.updateMatrixWorld(); l.updateMatrixWorld(); }
+  // What stands still, and what moves. Anything that is found somewhere else than last time counts as moving from then on.
+  sort() {
+    const L = [], V = []; const go = o => {
+      if (!o.visible) return; if (o.userData.live || o.isSkinnedMesh) { V.push(o); return; }
+      if (o.castShadow && (o.isMesh || o.isPoints)) { const e = o.matrixWorld.elements, was = this.seen.get(o); if (!was) this.seen.set(o, [e[0], e[2], e[5], e[8], e[12], e[13], e[14]]); else if (Math.abs(was[0] - e[0]) + Math.abs(was[1] - e[2]) + Math.abs(was[2] - e[5]) + Math.abs(was[3] - e[8]) + Math.abs(was[4] - e[12]) + Math.abs(was[5] - e[13]) + Math.abs(was[6] - e[14]) > 1e-3) { o.userData.live = 1; V.push(o); return; } L.push(o); return; }
+      for (const k of o.children) go(k);
+    }; go(this.scene); this.movers = V; return L;
+  }
+  draw(orig, lights, scene, camera) {
+    const s = this.l.shadow, one = (rt, list, clear) => { s.map = rt; this.fake.children = list; const keep = renderer.clear; if (clear !== true) renderer.clear = clear || (() => { }); try { orig(lights, this.fake, camera); } finally { renderer.clear = keep; } };
+    if (!this.cur) return;
+    if (this.all) { this.all = false; this.job = null; this.cur = this.plan(); this.put(this.cur); one(this.A, this.sort(), true); }
+    else {
+      const q = this.cur; if (!this.job && (this.want.c.distanceTo(q.c) > FAR || this.want.d.angleTo(q.d) > STEP || performance.now() - q.at > AGE)) { const L = this.sort(), w = o => { const g = o.geometry, n = g?.index ? g.index.count : g?.attributes.position?.count || 0; return 300 + n * (o.count || 1); }; let sum = 0; for (const o of L) sum += w(o); const S = []; let b = [], k = 0; for (const o of L) { b.push(o); k += w(o); if (k > sum / SLICES) { S.push(b); b = []; k = 0; } } if (b.length) S.push(b); this.job = { q: this.plan(), S, i: 0 }; }
+      else if (!this.job && ++this.k % 12 === 0) this.sort();
+      const j = this.job; if (j) { this.put(j.q); one(this.B, j.S[j.i] || [], j.i === 0 ? true : null); if (++j.i >= j.S.length) { [this.A, this.B] = [this.B, this.A]; this.cur = j.q; this.job = null; } this.put(this.cur); }
+    }
+    const e = camera.matrixWorld.elements, near = this.movers.filter(o => { const m = o.matrixWorld.elements; if ((m[12] - e[12]) ** 2 + (m[14] - e[14]) ** 2 > 3600) return false; for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; });
+    one(this.M, near, () => { const gl = renderer.getContext(), f = t => renderer.properties.get(t).__webglFramebuffer, n = this.n; gl.bindFramebuffer(gl.READ_FRAMEBUFFER, f(this.A)); gl.blitFramebuffer(0, 0, n, n, 0, 0, n, n, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, f(this.M)); });
+  }
+}
+let on = false;
+function hook() {
+  if (on) return; on = true; const sm = renderer.shadowMap, orig = sm.render;
+  sm.render = function (lights, scene, camera) {
+    const u = scene.userData?.sun; if (!u || !u.cur || lights.length !== 1 || lights[0] !== u.l) return orig.call(this, lights, scene, camera);
+    if (sm.autoUpdate === false && sm.needsUpdate === false) return; const a = sm.autoUpdate; sm.autoUpdate = true; try { u.draw((l, s, c) => orig.call(sm, l, s, c), lights, scene, camera); } finally { sm.autoUpdate = a; sm.needsUpdate = false; }
+  };
+}
+return { SunMap };
+})();
+const { SunMap } = $sunmap;
 
 // where the player may walk: x0,z0,x1,z1
 export const Z = { market: [-26, -30, 26, 24], lantern: [-5, 23, 5, 63], tinker: [-60, 41, -4, 47], chapel: [4, 41, 28, 47], yard: [27, 30, 66, 58], harbour: [-60, 61.5, 60, 87.4], road: [-63, -6, -25, 6], out: [-131, -7, -62, 7], mine: [-129, -16, -98, 18], rh: [-74.6, 5, -71.4, 9.4], st1: [-6, -45, 6, -29], guild: [-13, -112.5, 13, -43.5], gw: [-16.5, -73, -12, -51], ge: [12, -76, 17, -52], st2: [-6, -127, 6, -111.5], crown: [-44, -174, 44, -125.5], cw: [-44, -126, -7.4, -113.5], ce: [7.4, -126, 44, -113.5] };
@@ -158,7 +314,7 @@ export class City {
     const c = this.civ; c.traverse(m => m.geometry?.dispose()); c.clear(); const cv = S.civic; if (S.sq?.lamp === 'done') { // the old bracket at the Assay House, lit again
       const o = new THREE.Group(), ir = new THREE.MeshStandardMaterial({ color: 0x1c1a1a, roughness: .5, metalness: .7 }), A = (g, m, x, y, z, rx = 0, rz = 0) => { const q = new THREE.Mesh(g, m); q.position.set(x, y, z); q.rotation.set(rx, 0, rz); q.castShadow = true; o.add(q); return q; }; o.position.set(25.4, 3.1, -2.2); c.add(o); A(new THREE.TorusGeometry(.325, .025, 8, 28), ir, 0, .3, 0, PI / 2); A(new THREE.BoxGeometry(.62, .035, .035), ir, -.62, .3, 0); A(new THREE.BoxGeometry(.5, .025, .025), ir, -.52, .13, 0, 0, -.7); A(new THREE.CylinderGeometry(.006, .006, .1, 6), ir, -.86, .25, 0); A(new THREE.CylinderGeometry(.04, .17, .13, 6), ir, -.86, .15, 0); A(new THREE.CylinderGeometry(.12, .09, .03, 6), ir, -.86, -.215, 0); this.citr ||= new THREE.MeshBasicMaterial(); A(new THREE.CylinderGeometry(.135, .1, .29, 6), this.citr, -.86, -.055, 0).castShadow = false; for (let i = 0; i < 6; i++) { const a = i * PI / 3; A(new THREE.CylinderGeometry(.007, .007, .3, 4), ir, -.86 + Math.sin(a) * .12, -.055, Math.cos(a) * .12); } if (!this.lamps.some(p => p.cit)) { const p = V3(24.54, 3.05, -2.2); p.cit = 1; this.lamps.push(p); }
     }
-    for (const [k, make, at, r] of [['lens', () => Works.beams(), [], 0], ['garden', () => Works.garden(this.leaf), Works.BED, 1.05], ['column', () => Works.column(), [Works.COLUMN], 1.5]]) { const W = this.wk ||= {}; if ((cv[k] || k === 'lens' && S.tale?.turns) && !W[k]) { W[k] = { g: make(), s: at.map(([x, z]) => this.solids.add({ x, z, hx: r, hz: r, a: 0, y0: -99, y1: 99 })) }; this.scene.add(W[k].g); } if (W[k]) { W[k].g.visible = !!cv[k]; W[k].s.forEach(q => { q.off = !cv[k]; }); } } this.lit('column', cv.column, [Works.COLUMN_LAMP]); this.ship();
+    for (const [k, make, at, r] of [['lens', () => Works.beams(), [], 0], ['garden', () => Works.garden(this.leaf), Works.BED, 1.05], ['column', () => Works.column(), [Works.COLUMN], 1.5], ['ring', () => Works.ring(), [Works.RING], .95]]) { const W = this.wk ||= {}, cv = { ...S.civic, ring: S.rep.renown >= 1000 }; if ((cv[k] || k === 'lens' && S.tale?.turns) && !W[k]) { W[k] = { g: make(), s: at.map(([x, z]) => this.solids.add({ x, z, hx: r, hz: r, a: 0, y0: -99, y1: 99 })) }; this.scene.add(W[k].g); } if (W[k]) { W[k].g.visible = !!cv[k]; W[k].s.forEach(q => { q.off = !cv[k]; }); } } this.lit('column', cv.column, [Works.COLUMN_LAMP]); this.ship();
     if (cv.fountain) { const w = new THREE.Mesh(new THREE.CircleGeometry(2.68, 32), this.basinM ||= new THREE.MeshStandardMaterial({ color: 0x1c4a4c, roughness: .05, normalMap: this.wt, normalScale: new THREE.Vector2(.25, .25), transparent: true, opacity: .85 })); w.rotation.x = -PI / 2; w.position.set(0, .7, -4); c.add(w); const w2 = w.clone(); w2.scale.setScalar(.44); w2.position.y = 1.93; c.add(w2); } if (!cv.infirmary) { const m = mat('wood', { vc: false, color: 0xa08868 }); const box = (w, h, d, x, y, z) => { const p = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); p.position.set(x, y, z); p.castShadow = true; c.add(p); }, X = [-39.4, -36.1, -32.85, -27.75, -24.5, -21.2]; /* the poles stand beside the sign and the boards run below and above it */ for (const y of [.56, 3.4]) { for (let i = 0; i < 5; i++) for (const q of [-.2, .2]) box(X[i + 1] - X[i] + (i % 2 ? .5 : .3), .05, .38, (X[i] + X[i + 1]) / 2, y + (i % 2) * .05, 62.9 + q); for (const x of X) box(.08, .08, 1.35, x + .09, y - .065, 62.72); } for (const x of X) box(.1, 5.8, .1, x, 1.4, 63.3); } const end = S.q.f.end; const ban = end ? { linnet: [0xe8e2d0, 0xc89a3c], voss: [0x1e2c4c, 0xb9b2a0], commons: [0x2f5a3c, 0xe0cfa0] }[end] : [0x8a2a2a, 0xd8b866]; for (const [x, y, z] of [[-6.8, 5.35, -29.31], [6.8, 5.35, -29.31], [-6.8, 12.35, -111.31], [6.8, 12.35, -111.31], [-8.3, 23.6, -174.6], [8.3, 23.6, -174.6]]) { const k = z < -170 ? 1 : .62, m = new THREE.Mesh(new THREE.PlaneGeometry(1.5 * k, 4 * k, 1, 10), this.banner(ban)); m.position.set(x, y - 2 * k, z + .07); { const q = new THREE.Mesh(cyl(.022, .022, 1.5 * k + .16, 8), M.brass()); q.rotation.z = PI / 2; q.position.set(x, y + .01, z + .07); c.add(q); } m.castShadow = true; c.add(m); }
   }
   lit(tag, on, L) { this.lamps = this.lamps.filter(p => p.tag !== tag); if (on) for (const q of L) { const p = q.clone(); p.tag = tag; this.lamps.push(p); } }

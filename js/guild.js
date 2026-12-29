@@ -1,5 +1,5 @@
 // The Guild of Goldsmiths: five ranks, a trial for each, and the pattern book.
-import { gain, XP } from './skills.js';
+import * as Rp from './repute.js'; import { gain, XP } from './skills.js';
 import { S, DESIGNS, RANKS, GOOD, itemValue, noteBook, bookOf, kindsOf, onChange, changed } from './state.js';
 import { judge, bestWorst, PRAISE } from './judge.js';
 import { crowns, toast } from './ui.js';
@@ -47,7 +47,7 @@ export function options(back, say, bye) {
 }
 function raise(it, T) { S.rank++; gain(XP.rank); S.tr = {}; S.trOk = null; watch(); if (S.rank === 3) S.q.f.master = 1; S.rep.guild += 10 * S.rank; S.rep.renown += [0, 4, 8, 20, 25, 40][S.rank]; const r = S.rank; G.story.chain('ysolde', [praise(it), ...T.say], () => { sfx('done'); toast(`You are now ${aRank(r)}. ${PERK[r]}.`, 'good', 11000); changed('rank'); G.story.check(); G.save(); }); }
 // A finished piece goes into the pattern book if it is good enough.
-export function finished(it) {
+export function finished(it) { Rp.made(it);
   if (it.q >= .596) count('good'); const r = noteBook(it); if (!r.first) return; const D = DESIGNS[it.design], b = bookOf(D.kind); toast(`${D.name}: in your pattern book. That is ${b.n} of ${b.L.length} ${KN[D.kind]}.`, 'good', 6000);
   if (r.full) { S.rep.renown += 5; setTimeout(() => { sfx('quest'); toast(`You have mastered every pattern for ${KN[r.full]}. From now on, all of yours are worth 8% more.`, 'good', 10000); }, 1500); } if (r.all) setTimeout(() => { sfx('done'); toast('The book is full. You can make every pattern there is, and nobody has managed that before.', 'good', 12000); }, 5000);
 }

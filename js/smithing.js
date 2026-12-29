@@ -1,7 +1,7 @@
 // The smithy next door: how you come by it, what there is to buy for it, planning a piece of work, where arms are sold, and Sunniva Garrow, who used to make them.
 import { S, DESIGNS, alloy, upv, changed, pay, earn, lvOf, itemName, barName, itemValue, armsIn, armsRoom, RACKS, TRIM, FIT, GOOD, stonesValue, hardOnes } from './state.js';
-import { ARMS, hardness, trueHard, metalName, forgeable } from './arms.js'; import { PARTS } from './parts.js'; import * as Eng from './engine.js'; import * as Bm from './bowman.js';
-import { FOLK, KEEPN, TALK2, warm } from './folk.js';
+import { ARMS, hardness, trueHard, metalName, forgeable } from './arms.js';  import * as Eng from './engine.js'; 
+import { FOLK, KEEPN, TALK2, warm } from './folk.js'; import * as Gu from './guilds.js'; import { guildOff } from './state.js';
 import { OUT } from './hours.js';
 import { say, chain, topic, bye } from './story.js';
 import { mainSlots } from './designs.js';
@@ -14,8 +14,105 @@ import { armsLines } from './wear.js'; import { WOOD, WT as WK } from './timber.
 import { tw } from './tw.js';
 import { sfx } from './audio.js';
 
+import { THREE, PI, TAU, V3, clamp, lerp, smooth } from './core.js';
+import { DESIGNS as DESIGNS$parts, m2 } from './designs.js';
+import { alloy as alloy$parts } from './metal.js';
+import { sheet, loft, tone, parts } from './arms.js';
+import { lathe, xf, merge, plate, ball, hoop, FRONT, tube } from './shapes.js';
+
+import { barValue } from './state.js';
+import { WK as WK$bowman, woodN, boards, peek } from './timber.js';
+import { extraJobs, makeJob } from './joiner.js';
+import * as Clk from './clockwork.js';
+// ---- bowman.js
+const $bowman = (() => {
+// What a crossbow needs from the other benches: a stock from the joinery and a lock from the clock bench. And the bolts.
+// The bow itself is forged like any other weapon (smithing.js, craft_forge.js). The parts lie in S.xb.P until they are used: { k: 'stock' | 'lock', q, wd, id }. S.xb.n: how many bolts you have.
+
+
+
+
+
+
+
+
+
+
+let G = null; const xb = () => S.xb ||= { n: 0, P: [] }, MAXB = 60, BOARDS = 3, SHEETS = 2, PLAIN = .45;
+const COST = { stock: 900, lock: 1400 }, pct = q => Math.round(q * 100), knows = () => !!S.arms?.includes('crossbow');
+const best = k => xb().P.filter(p => p.k === k).sort((a, b) => b.q - a.q)[0] || null;
+const add = (k, q, wd) => { xb().P.push({ k, q: Math.round(q * 1000) / 1000, ...(wd ? { wd } : {}), id: S.id++ }); changed('stock'); };
+const pic = p => p.k === 'stock' ? P.pic.item({ design: 'wdstock', comp: {}, wd: p.wd, fin: 'oil', q: .8, sc: {}, gems: [] }) : P.pic.item({ design: 'xlock', comp: { cu: .7, zn: .3 }, trim: { cu: .7, zn: .3 }, q: .8, sc: {}, gems: [] });
+
+const ones = k => { const n = xb().P.filter(p => p.k === k).length; return n ? `. ${n > 1 ? `${n} are` : 'One is'} waiting at the forge` : ''; };
+
+// ---------- the stock ----------
+function wood() { P.sheet('A stock for a crossbow', `Takes ${BOARDS} boards of one kind`, () => { const L = WK$bowman.filter(k => boards(k)); return [el('p', 'note', 'Any wood will do. It only changes how the crossbow looks. The better the stock is made, the steadier you can aim.'), L.length ? P.grid(...L.map(k => P.kit.cell(P.pic.item({ design: 'wdstock', comp: {}, wd: k, fin: 'oil', q: .8, sc: {}, gems: [] }), woodN(k), boards(k) < BOARDS ? `Only ${boards(k)} ${boards(k) === 1 ? 'board' : 'boards'}` : `${boards(k)} boards, judged ${pct(peek(k, BOARDS).q)}`, null, boards(k) < BOARDS ? null : () => { close(true); makeJob({ d: 'wdstock', wd: k, n: BOARDS, name: 'A stock for a crossbow', done: q => { add('stock', q, k); toast(`The stock is judged ${pct(q)}. It\u2019s waiting for you at the forge.`, 'good', 6000); } }); }, boards(k) < BOARDS ? 'lock' : ''))) : P.empty('You have no boards. Saw some logs first.')]; }, { size: 'mid' }); }
+const stockJob = () => knows() ? [{ t: 'A stock for a crossbow', note: `Takes ${BOARDS} boards of any wood${ones('stock')}`, off: !WK$bowman.some(k => boards(k) >= BOARDS), go: wood }] : [];
+
+// ---------- the lock ----------
+const lockRow = () => { if (!knows()) return []; const c = Clk.clk(); return [P.rows(P.row('A lock and a winder', `Four wheels, a toothed bar and a crank. Takes ${SHEETS} sheets of brass, and you have ${c.br.n}. The better it is, the faster you can wind up the crossbow${ones('lock')}.`, null, btn('Begin', () => { if (c.br.n < SHEETS) return toast(`You need ${SHEETS} sheets of brass for this. You have ${c.br.n}.`, 'bad'); close(true); G.craft('house', { T: { design: 'xlock', steps: ['wheels', 'turn', 'train', 'polish'], name: 'A lock for a crossbow' }, done: q => { c.br.n -= SHEETS; add('lock', q); toast(`The lock is judged ${pct(q)}. It\u2019s waiting for you at the forge.`, 'good', 6000); G.save(); } }); }, { pri: 1, off: c.br.n < SHEETS })))]; };
+
+// ---------- at the forge ----------
+const bar60 = () => S.ingots.filter(b => !b.ps && forgeable(b.comp) && b.mass >= 60).sort((a, b) => barValue(a) / a.mass - barValue(b) / b.mass || a.mass - b.mass)[0];
+function rows(C, draw) {
+  const K = P.kit, one = (k, t, d, where) => { const L = xb().P.filter(p => p.k === k).sort((a, b) => b.q - a.q); return [P.h4(t), el('p', 'note', d), L.length ? P.grid(...L.map(p => K.cell(pic(p), k === 'stock' ? woodN(p.wd) : 'Lock and winder', `Judged ${pct(p.q)}`, null, () => { C[k] = p; draw(); }, C[k]?.id === p.id ? 'on' : ''))) : null, P.rows(P.row(k === 'stock' ? 'A plain stock' : 'A plain lock', `Judged ${pct(PLAIN)}. ${where}`, null, P.buy(COST[k], () => { add(k, PLAIN, k === 'stock' ? 'oak' : 0); C[k] = xb().P.at(-1); draw(); })))]; };
+  return [...one('stock', 'The stock', 'The better it is, the steadier you can aim.', S.own.wood ? 'You can make a better one yourself: ask for it at the slate in the joinery.' : 'With a joinery of your own you could make a better one yourself.'), ...one('lock', 'The lock and the winder', 'The better they are, the faster you can wind it up again.', S.own.clocks ? 'You can make a better one yourself at the clock bench.' : 'With a clock workshop of your own you could make a better one yourself.'), P.h4('Bolts'), quiver(draw)];
+}
+// Bolts are quick work, so there is no craft to go through
+function quiver(draw) { const b = bar60(), n = xb().n, full = n + 10 > MAXB; return P.rows(P.row(`You have ${n} ${n === 1 ? 'bolt' : 'bolts'}`, full ? `The quiver holds ${MAXB}.` : 'Ten of them take 60 grams of anything that is hard enough for arms, and half an hour. After a fight you can pick most of them up again.', null, el('span', 'two', btn('Make ten', () => { const q = bar60(); if (!q) return; q.mass = Math.round((q.mass - 60) * 10) / 10; if (q.mass < 1) S.ingots = S.ingots.filter(i => i !== q); xb().n += 10; sfx('clank'); setTimeout(() => sfx('hiss'), 350); gain(XP.melt ? XP.melt * .2 : 4); G.clock(.5); changed('stock'); draw(); }, { pri: 1, off: !b || full, note: b ? `From your cheapest bar` : 'No bar is hard enough' }), P.buy(500, () => { xb().n += 10; changed('stock'); draw(); }, { off: full, t: 'Buy ten, 500' })))); }
+const ready = C => !!C.stock && !!C.lock, pick = C => { for (const k of ['stock', 'lock']) if (!C[k] || !xb().P.some(p => p.id === C[k].id)) C[k] = best(k); };
+// The crossbow is finished: the two parts are in it now. The first one comes with a few bolts
+function spent(d) { xb().P = xb().P.filter(p => p.id !== d.stock?.id && p.id !== d.lock?.id); if (!xb().got) { xb().got = 1; xb().n = Math.max(xb().n, 10); toast('Sunniva has made you ten bolts for it. You can make more at the forge.', 'good', 7000); } }
+
+const bind = g => { G = g; g.bow = { rows, ready, pick, spent, lockRow, best, quiver }; extraJobs.push(stockJob); };
+void DESIGNS; void WOOD; void crowns;
+return { MAXB, xb, SHEETS, PLAIN, BOARDS, best, quiver, bind };
+})();
+const Bm = $bowman;
+// ---- parts.js
+const $parts = (() => {
+// What you forge for the engine room: boiler ends, cogwheels and connecting rods. They are made at the same forge as arms (craft_forge.js) and by the same steps, but nobody wears them or buys them.
+// They live next to the other patterns in DESIGNS, hidden from everything that goes through all of them.
+
+
+
+
+
+
+const turned = (p, n = 26) => lathe(p, n), put = (g, geo, m) => { const e = new THREE.Mesh(geo, m); e.castShadow = e.receiveShadow = true; g.add(e); return e; }, UP = new THREE.Quaternion();
+const disc = (R, F, nu, nv) => ({ F, R: (u, v) => { const a = u * TAU, r = R * .92 * (1 - v); return [Math.cos(a) * r, Math.sin(a) * r, 0]; }, nu, nv, kind: 'sheet', closed: 1, len: R * 2 });
+const nail = (x, y, z, r = .06) => ball(x, y, z, r, 12, [1, 1, .6]), ring = (n, R, z, r, a0 = 0) => [...Array(n)].map((_, i) => nail(Math.cos(a0 + i / n * TAU) * R, Math.sin(a0 + i / n * TAU) * R, z, r));
+// The teeth of a wheel: how far out the rim is at this angle
+const TEETH = 16; const tooth = a => { const t = ((a / TAU * TEETH) % 1 + 1) % 1; return smooth(.33, .17, Math.abs(t - .5)); }, cogR = a => 1.32 + .24 * tooth(a);
+
+const A = {
+  bend: { name: 'Boiler end', n2: 'boiler ends', mass: 240, base: 900, blurb: 'The round end of a boiler. It has to hold all of the pressure.', make() {
+    const R = 1.62, F = (u, v) => { const a = u * TAU, k = Math.max(.0006, 1 - v), r = R * k, z = .82 * Math.pow(Math.max(0, 1 - Math.pow(k / .84, 2.3)), .62); return [Math.cos(a) * r, Math.sin(a) * r, z]; };
+    return { W: disc(R, F, 72, 26), parts: [sheet(F, 72, 30, .07, { closed: 1 }), ...ring(18, 1.49, .02, .062), ...ring(10, .47, .845, .032, .2)], joints: [[1.05, 1.05, .06], [-1.05, 1.05, .06], [1.05, -1.05, .06], [-1.05, -1.05, .06]], trim: [hoop(R - .02, .062, [0, 0, 0], UP, 84, 10), hoop(.4, .055, [0, 0, .84], UP, 48, 10), xf(turned([[0, 0], [.33, 0], [.34, .03], [.3, .07], [.12, .1], [.1, .16], [0, .17]], 36), [0, 0, .82], FRONT)] };
+  } },
+  cog: { name: 'Cogwheel', n2: 'cogwheels', mass: 160, base: 700, blurb: 'Sixteen teeth. They all have to be the same, or the machine jams.', make() {
+    const F = (u, v) => { const a = u * TAU, k = Math.max(.0006, 1 - v), r = k > .84 ? lerp(1.32 * .98, cogR(a), (k - .84) / .16) : 1.32 * .98 * k / .84; return [Math.cos(a) * r, Math.sin(a) * r, .26 - .08 * smooth(.3, .38, k) * smooth(.78, .7, k)]; };
+    const web = [...Array(5)].map((_, i) => { const a = i / 5 * TAU + .31; return tube([[Math.cos(a) * .38, Math.sin(a) * .38, .16], [Math.cos(a) * 1.02, Math.sin(a) * 1.02, .16]], .1, 6, 10); });
+    return { W: disc(1.56, F, 128, 20), parts: [plate(cogR, .26, s => 1 - .5 * smooth(.28, .36, s) * smooth(.86, .79, s), { ns: 26, na: 192, rep: 1 }), ...web], joints: [[.29, .29, .3], [-.29, .29, .3], [.29, -.29, .3], [-.29, -.29, .3]], trim: [xf(turned([[.13, -.26], [.3, -.26], [.32, -.22], [.32, -.13], [.5, -.12], [.52, -.08], [.52, .27], [.5, .31], [.33, .32], [.32, .43], [.3, .47], [.15, .47], [.13, .44], [.13, -.26]], 40), [0, 0, 0], FRONT), ...ring(4, .41, .31, .05, PI / 4)] };
+  } },
+  rod: { name: 'Connecting rod', n2: 'connecting rods', kind: 'Weapon', mass: 180, base: 800, blurb: 'It turns the movement of the piston into a turning wheel.', make() {
+    const y0 = -.6, L = 5.4, F = (u, v) => { const a = v * TAU, c = Math.cos(a), s = Math.sin(a), e = Math.min(1, Math.sqrt(Math.max(0, Math.sin(PI * clamp(u, .002, .998)) * 9))), w = lerp(.25, .17, u) + .16 * smooth(.12, 0, u) + .11 * smooth(.9, 1, u), t = .13 * (1 - .52 * Math.pow(Math.max(0, 1 - Math.abs(c) * 1.7), .7) * smooth(.1, .17, u) * smooth(.9, .84, u)); return [w * e * Math.sign(c) * Math.pow(Math.abs(c), .6), y0 + L * u, t * e * Math.sign(s) * Math.pow(Math.abs(s), .4)]; };
+    const Rw = (u, v) => { const a = v * TAU, c = Math.cos(a), s = Math.sin(a), q = .2 * Math.min(1, Math.sqrt(Math.max(.05, Math.sin(PI * clamp(u, .004, .996)) * 8))); return [Math.sign(c) * Math.pow(Math.abs(c), .5) * q, y0 + L * (.2 + .6 * u), Math.sign(s) * Math.pow(Math.abs(s), .5) * q]; };
+    const eye = (y, R, d) => xf(turned([[R * .55, -d], [R * .94, -d], [R, -d + .03], [R, d - .03], [R * .94, d], [R * .55, d], [R * .55, -d]], 40), [0, y, 0], FRONT), bush = (y, R, d) => xf(turned([[R * .34, -d], [R * .6, -d], [R * .62, -d + .03], [R * .62, d - .03], [R * .6, d], [R * .34, d], [R * .34, -d]], 34), [0, y, 0], FRONT);
+    return { W: { F, R: Rw, nu: 80, nv: 32, kind: 'loft', len: L }, parts: [loft(F, 96, 36), eye(y0 - .3, .62, .19), eye(y0 + L + .2, .42, .16)], joints: [[.42, y0 - .3, .2], [-.42, y0 - .3, .2], [0, y0 + .12, .2], [0, y0 + L - .08, .18]], trim: [bush(y0 - .3, .62, .23), bush(y0 + L + .2, .42, .2), nail(.43, y0 - .3, .2, .05), nail(-.43, y0 - .3, .2, .05), nail(0, y0 + .12, .15, .05), nail(0, y0 + L - .08, .15, .045)] };
+  } },
+};
+const PARTS = A, isPart = d => !!A[d], partName = (d, n = 1) => n > 1 ? A[d].n2 : A[d].name.toLowerCase();
+
+for (const d in A) { const D = A[d]; if (Object.hasOwn(DESIGNS$parts, d)) console.error('Two patterns share the name', d); Object.assign(D, { id: d, part: 1, arms: 1, kind: D.kind || 'Part', axis: 'p', R: 3, t: .3, ts: .5, cam: 12, blank: 'arms', plain: 1, build: () => { const P = parts(d); return { parts: P.parts, slots: [], joints: P.joints.map(p => ({ p })) }; }, tone, extra: (g, al, it) => { const P = parts(d); P.tm ||= merge(P.trim); const e = put(g, P.tm, m2(alloy$parts(it?.trim || { cu: .7, sn: .3 }))); e.userData.trim = 1; } }); Object.defineProperty(DESIGNS$parts, d, { value: D, enumerable: false, configurable: true }); }
+void V3;
+return { TEETH, PARTS, partName, isPart };
+})();
+const { PARTS } = $parts;
+
 let G = null; export const bind = g => { G = g; g.goPlan = plan; g.won = won; people(); Bm.bind(g); }; // people() at the end of her part: the other files have to be ready first
-export const smi = () => S.smi ||= {}, COST = 64000, STAND = 30000, ARMOURY = 280000, off10 = c => lvOf('sunniva') > 0 ? Math.round(c * .9 / 100) * 100 : c;
+export const smi = () => S.smi ||= {}, COST = 64000, STAND = 30000, ARMOURY = 280000, off10 = c => { const k = (lvOf('sunniva') > 0 ? .9 : 1) * guildOff('smith'); return k < 1 ? Math.round(c * k / 100) * 100 : c; };
 const made = () => S.stat.arms || 0, ironSeen = () => !!S.seen.m_fe || S.ore.fe > 0 || S.bag.ore.fe > 0 || S.ingots.some(b => (b.comp.fe || 0) > .4);
 const goodOnes = () => Object.keys(ARMS).filter(k => (S.book[k] || 0) >= GOOD).length;
 
@@ -72,7 +169,7 @@ function talk() {
   if (t?.ok) { const L = armsIn(S.items).filter(t.ok), show = it => chain('sunniva', t.say, () => { finish(t, it); back(); }); o.push({ t: L.length ? `Show her ${L.length > 1 ? 'one of them' : `the ${itemName(L[0]).toLowerCase()}`}` : 'Ask what she wants to see', note: L.length ? t.t : null, fn: () => L.length > 1 ? G.choose('Which one?', L, show) : L.length ? show(L[0]) : say('sunniva', `I want to see ${t.ask}.`, [{ t: 'Right', fn: back }]) }); }
   else if (t) o.push(topic('sunniva', 'Ask what comes next', t.s(), back));
   if (axeWanted()) o.unshift({ t: 'Ask for the pattern for a felling axe', note: 'For Gerda Holt', fn: () => chain('sunniva', ['A felling axe? Then Gerda Holt has lent you her father\u2019s. I used to sharpen it for him, every autumn.', 'Here\u2019s the drawing. No, put your money away. Black iron is good enough for oak and ash. The head is narrow, so watch the corners when you heat it. They get hot first.', 'I\u2019ve got two bigger ones as well, for later. All my drawings are on the shelf over there, and you can look through them whenever you like.'], () => { newPattern('feller'); sfx('page'); toast(`You can now make: felling axe. You find it at the anvil, under \u201c${TAB.find(q => q[0] === 'Axe')[1]}\u201d.`, 'good', 9000); changed('own'); G.save(); back(); }) });
-  o.push({ t: 'Ask to see her patterns', note: 'Drawings for weapons, armour and axes', fn: () => patterns(back) }); o.push(topic('sunniva', 'Ask about metals', 'Start with steel, it\u2019s the easiest. Bronze looks nice, but it\u2019s softer. If you mix a bit of cobalt into the iron, you get blue steel, and that\u2019s better than both. Embergold is very heavy. For bonesilver, rimesilver and nightsteel you\u2019ll need a better forge. And there\u2019s one called heartiron. I\u2019ve only seen it once. It was warm when I touched it.', back), topic('sunniva', 'Ask what to go down there in', 'Take a mace or a hammer for the ones with shells, because a sword just slides off. For the moths, anything will do. Take a shield for the big ones, and don\u2019t hold it up all the time. Lift it just before they hit you.', back));
+  o.push(...Gu.options('smith', back)); o.push({ t: 'Ask to see her patterns', note: 'Drawings for weapons, armour and axes', fn: () => patterns(back) }); o.push(topic('sunniva', 'Ask about metals', 'Start with steel, it\u2019s the easiest. Bronze looks nice, but it\u2019s softer. If you mix a bit of cobalt into the iron, you get blue steel, and that\u2019s better than both. Embergold is very heavy. For bonesilver, rimesilver and nightsteel you\u2019ll need a better forge. And there\u2019s one called heartiron. I\u2019ve only seen it once. It was warm when I touched it.', back), topic('sunniva', 'Ask what to go down there in', 'Take a mace or a hammer for the ones with shells, because a sword just slides off. For the moths, anything will do. Take a shield for the big ones, and don\u2019t hold it up all the time. Lift it just before they hit you.', back));
   if (m.end) o.push(topic('sunniva', 'Ask how the procession went', 'It rained the whole time, but nobody went home. Wren read out all the forty names. She knew them by heart. And afterwards we all went for pies.', back)); else if (q > 3) o.push(topic('sunniva', 'Ask about the forty plates', 'Twenty-nine of them came back up, and eleven didn\u2019t. Wren\u2019s grandfather had the list. I\u2019d never dared to ask him for it.', back)); o.push(bye());
   const h = m.end ? 'I\u2019ve forged four things this morning. My arm hurts, but I haven\u2019t felt this good in years.' : q > 3 ? 'I\u2019ve moved my chair a bit closer to the fire. It\u2019s nice and warm here.' : ['Good morning. The fire\u2019s ready, you can start straight away.', 'Careful, you\u2019re standing on my drawing. ... Never mind, it\u2019s only chalk.', 'I\u2019ve been looking at your racks. You\u2019ve made quite a lot by now, haven\u2019t you?', 'I\u2019ve made some tea. Would you like a cup? Blow the dust off first.'][S.day % 4]; say('sunniva', h, o);
 }
@@ -86,7 +183,7 @@ export function plan(pre) {
   const K = P.kit, ALL = [...S.arms, ...(Eng.own() ? Object.keys(PARTS) : []), ...(G.house?.irons() || []), ...(G.golem?.irons() || [])], kd = d => DESIGNS[d].gol ? 'Golem' : DESIGNS[d].house ? 'House' : PARTS[d] ? 'Part' : kindOf(d), C = { d: ALL.includes(pre) ? pre : ALL.includes(sun?.d) ? sun.d : S.arms.at(-1), bar: null, trim: null, gems: [], blank: 0 }; kt = kd(C.d); sun = C; const head = () => { const h = DESIGNS[C.d].part ? null : Eng.headStart('drop'); return h && { ...h, on: C.blank && !h.why }; };
   const okBar = b => b.mass >= DESIGNS[C.d].mass - .05 && forgeable(b.comp) && !tooHard(b.comp) && !(b.ps && DESIGNS[C.d].part), okTrim = b => b.ps ? false : b !== C.bar ? b.mass >= DESIGNS[C.d].mass * TRIM - .05 : b.mass >= DESIGNS[C.d].mass * (1 + TRIM) - .05;
   const setup = () => { if (!C.bar || !S.ingots.includes(C.bar) || !okBar(C.bar)) C.bar = S.ingots.filter(okBar).sort((a, b) => trueHard(b) * b.q - trueHard(a) * a.q)[0] || null; if (C.trim && (!S.ingots.includes(C.trim) || !okTrim(C.trim))) C.trim = null; C.gems = C.gems.slice(0, mainSlots(C.d)); if (DESIGNS[C.d].need) G.bow.pick(C); else C.stock = C.lock = null; };
-  const mock = v => { const it = { design: C.d, comp: C.bar.comp, ...(C.bar.ps ? { ps: C.bar.ps } : {}), trim: C.trim?.comp, gems: C.gems, skip: [], ...(C.stock ? { xw: C.stock.wd } : {}), sc: { ...(DESIGNS[C.d].need ? { stock: C.stock?.q ?? .45, lock: C.lock?.q ?? .45 } : {}), ingot: C.bar.q, forge: head()?.on ? head().q : v, temper: v, fit: v, set: v, ...(['Weapon'].includes(DESIGNS[C.d].kind) && !['mace', 'hammer', 'rod', 'crossbow'].includes(C.d) ? { grind: v } : { polish: v }) } }, J = judge(it); it.q = J.q; bake(it, pieceGains(it, { bar: C.bar, n: S.mk?.[C.d] || 0, first: ready('slow'), harmony: J.harmony })); if (smi().end) it.b = (it.b || 1) * 1.06; return it; };
+  const mock = v => { const it = { design: C.d, comp: C.bar.comp, ...(C.bar.ps ? { ps: C.bar.ps } : {}), trim: C.trim?.comp, gems: C.gems, skip: [], ...(C.stock ? { xw: C.stock.wd } : {}), sc: { ...(DESIGNS[C.d].need ? { stock: C.stock?.q ?? .45, lock: C.lock?.q ?? .45 } : {}), ingot: C.bar.q, forge: head()?.on ? head().q : v, temper: v, fit: v, set: v, ...(['Weapon'].includes(DESIGNS[C.d].kind) && !['mace', 'star', 'hammer', 'rod', 'crossbow'].includes(C.d) ? { grind: v } : { polish: v }) } }, J = judge(it); it.q = J.q; bake(it, pieceGains(it, { bar: C.bar, n: S.mk?.[C.d] || 0, first: ready('slow'), harmony: J.harmony })); if (smi().end) it.b = (it.b || 1) * 1.06; return it; };
   P.sheet('Plan a piece of work', 'What to make, what to make it of, and what to put on it', draw => {
     setup(); const D = DESIGNS[C.d], n = mainSlots(C.d), F = K.sift('forge', S.stones.filter(s => !C.gems.includes(s)), draw, { max: 4 }), full = !D.part && armsRoom() < 1, some = C.gems.length > 0 && C.gems.length < n, parts = !D.need || G.bow.ready(C), ok = C.bar && !full && !some && parts, it = C.bar ? mock(.8) : null, T = [...TAB, ['Part', 'For machines'], ['House', 'For the house'], ['Golem', 'For a golem']].filter(([k]) => ALL.some(d => kd(d) === k)), ord = S.orders.filter(o => o.design === C.d); if (!T.some(q => q[0] === kt)) kt = kd(C.d);
     const why = b => b.mass < D.mass - .05 ? '' : !forgeable(b.comp) ? 'Too soft for arms' : b.ps && D.part ? 'Nobody would see the pattern' : tooHard(b.comp) ? 'Your forge cannot work this yet' : '';
@@ -102,7 +199,7 @@ export function plan(pre) {
 const partLines = d => { if (DESIGNS[d].gol) return G.golem.lines(d).map(q => q[0] ? P.kit.stat(...q) : el('p', 'note', q[1])); if (DESIGNS[d].house) return G.house.ironText(d).map(q => q[0] ? P.kit.stat(...q) : el('p', 'note', q[1])); const L = Eng.wants(d), n = Eng.partsOf(d).length; return [P.kit.stat('You have', n ? `${n} finished` : 'none yet'), ...L.map(([t, k, h]) => P.kit.stat(t, `${k}${h ? ', ' + Eng.HARDW(h) : ''}`)), el('p', 'note', 'Nobody buys these. The better they are made, the faster your machines will run.')]; };
 // How much of the pattern book is open depends on how many arms you have made
 const NEED = [0, 3, 8, 15, 24], lock = k => { const n = NEED[ARMS[k].rank || 0]; return made() >= n ? '' : `Make ${n} pieces of your own first. ${made()} of ${n} done.`; };
-const shown = k => !ARMS[k].brokk || S.dc?.ps || S.arms.includes(k); let pk = 'Weapon'; export function patterns(back) { back = typeof back === 'function' ? back : null; /* from the shelf, or out of a talk with her */
+const shown = k => (!ARMS[k].brokk && !ARMS[k].gu) || (ARMS[k].brokk && S.dc?.ps) || S.arms.includes(k); let pk = 'Weapon'; export function patterns(back) { back = typeof back === 'function' ? back : null; /* from the shelf, or out of a talk with her */
   const K = P.kit; P.sheet('Sunniva\u2019s patterns', () => `Forty years of drawings. You know ${S.arms.length} of ${Object.keys(ARMS).filter(shown).length}`, draw => [K.tabs(TAB.filter(t => t[0] !== 'Axe' || S.fo?.st), pk, k => { pk = k; draw(); }), P.grid(...Object.keys(ARMS).filter(k => kindOf(k) === pk && shown(k)).sort((a, b) => ARMS[a].cost - ARMS[b].cost).map(k => { const d = ARMS[k], has = S.arms.includes(k), no = has ? '' : d.brokk ? 'I haven\u2019t got a drawing of this one. The smiths in Dun Orrin used to make it. Ask Brokk Andvar.' : lock(k), c = off10(d.cost), q = S.book[k] || 0; return K.cell(look(k), d.name, no || `${d.blurb} ${d.mass} grams, room for ${mainSlots(k)} ${mainSlots(k) > 1 ? 'stones' : 'stone'}.${d.w ? d.w.two ? ' Needs both hands.' : '' : ''}`, has ? q ? `Best: ${Math.round(q * 100)}` : 'Known' : d.brokk ? 'Not for sale' : crowns(c), has || no || S.money < c ? null : () => { pay(c); sfx('coins', 6); S.arms.push(k); toast(`You can now make: ${d.name.toLowerCase()}.`, 'good', 5000); changed('buy'); draw(); }, has ? 'has' : no || S.money < c ? 'lock' : ''); })), back ? el('div', 'acts', btn('Back', () => { close(true); back(); })) : null]);
 }
 export function tools() { P.sheet('Tools for the smithy', () => lvOf('sunniva') > 0 ? 'Sunniva still knows the people who sell them. A tenth off everything' : 'Sunniva knows where to get them', draw => [P.kit.upRows(['forge', 'mould'], draw, {}, 'sunniva'), el('p', 'note', `The forge decides which metals you can work. Now: ${['bronze', 'steel', 'cobalt', 'embergold', 'bonesilver', 'rimesilver', 'nightsteel', 'heartiron'].filter((n, i) => [.83, 1, 1.2, 1.2, 1.5, 1.8, 1.95, 2.35][i] <= upv('forge')).join(', ')}. Your hand tools and what you wear at the bench help you here as well.`)], { size: 'mid' }); }

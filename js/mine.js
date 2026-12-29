@@ -1,21 +1,154 @@
 // The mine: a volume of rock you can really dig, with metal veins and gem pockets behind the quartz.
 import { PLAY } from './tunes.js';
 import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, damp, noise3, fbm3, pick, input, look, resetLook, Walker, Particles, GLSL_NOISE, uTime } from './core.js';
-import { surfaceNets } from './sdf.js'; import * as Cast from './cast.js'; import * as Xe from './xench.js'; import { toss } from './xact.js'; import { begun } from './spells.js';
+ import * as Cast from './cast.js'; import * as Xe from './xench.js'; import { toss } from './xact.js'; import { begun } from './spells.js';
 import { mat, maps, light } from './tex.js';
 import { METALS } from './metal.js';
 import { GEMS, kinds, roughMesh, roughPlanes, polyhedron, volume, shapeOf, clarityGrade, knock, shards } from './gems.js';
 import { M, add, cyl, box } from './craft_smelt.js';
 import { hud, toast } from './ui.js';
 import { sfx, loop, stopLoops, setArea, setFight, ready } from './audio.js';
-import { Vox } from './vox.js';
+
 import { Finds } from './finds.js'; import * as Stray from './stray.js';
 import { Builder } from './world.js';
 import { FLOORS } from './lore.js';
 import * as Pit from './pit.js';
-import * as Under from './under.js'; import * as Hold from './hold.js'; import * as Cleave from './cleave.js'; import * as Rock from './rockwork.js'; import * as Moves from './moves.js'; import * as Camp from './camp.js'; import * as Still from './still.js'; import * as Wild from './wild.js'; import * as Field from './fieldbook.js'; import * as Jobs from './postings.js'; import * as Beside from './beside.js'; import { CRACKS } from './wind.js'; import { LAKE, WORMS } from './lake.js'; import { SONG, RIP } from './sing.js'; import { MURK } from './murk.js'; import { STORM, COLUMNS } from './storm.js'; import * as Rope from './rope.js'; import * as Kit from './fightkit.js'; import * as Bow from './xbow.js'; import * as Rails from './rails.js'; import { HEX } from './salt.js';
+import * as Under from './under.js'; import * as Hold from './hold.js'; import * as Cleave from './cleave.js'; import * as Rock from './rockwork.js'; import * as Moves from './moves.js'; import * as Camp from './camp.js'; import * as Still from './still.js'; import * as Wild from './wild.js'; import * as Field from './fieldbook.js'; import * as Jobs from './postings.js'; import * as Beside from './beside.js'; import { CRACKS } from './wind.js'; import { LAKE, WORMS } from './lake.js'; import { SONG, RIP } from './sing.js'; import { MURK } from './murk.js'; import { STORM, COLUMNS } from './storm.js'; import * as Rope from './rope.js'; import * as Kit from './fightkit.js'; import * as Bow from './xbow.js';  import { HEX } from './salt.js';
 import { Beasts } from './beasts.js';
 import { hand, aim, pickaxe, chisel, hammer, inHand, straps, LEAD, nearSide, slash } from './hands.js'; import { itemGroup } from './designs.js';
+
+import { S, MK, METALS as METALS$rails, upv, stow, changed } from './state.js';
+// ---- rails.js
+const $rails = (() => {
+// Cart and rails, once you have paid Bram for them. The rails run along the main way, further down with every step, and the cart stands on them beside the lift.
+// It takes your ore, and it takes you: down as far as the rails go, and back up to the lift, where whatever is in it goes home. The clockwork cart does that by itself.
+// The load is kept in S.kart, so it comes home whichever way you leave. m.kart: { T: the track, tab: a place every STEP metres, s: how far down it stands, on: 1 riding down, -1 riding up, au: rolling by itself }
+  
+    
+
+const STEP = .25, TOPS = 5.4, SIT = .36, MAX = [0, 7.5, 9, 11, 12.5], TIMES = [0, 1.5, 2, 2.5, 2.5];
+const lv = () => S.up.cart || 0;
+const load = () => MK.reduce((a, k) => a + (S.kart?.[k] || 0), 0);
+const capOf = m => Math.round((m.o.bagCap?.() ?? upv('bag')) * TIMES[lv()]), bagOre = () => MK.reduce((a, k) => a + (S.bag.ore[k] || 0), 0);
+
+// How many stretches of the main way get rails. Without the upgrade it is the old bit by the lift, with nothing on it that runs.
+function reach(m) {
+  const L = m.segs.filter(q => q.main), v = lv(); if (!v) return 5; let n = 5; for (let i = 0; i < L.length; i++) { const q = L[i]; if (i >= 5 && m.L.water !== undefined && m.L.water && (q.ramp || q.f > 0)) break; if (!q.ramp && (q.f || 0) <= (v > 2 ? 99 : v - 1)) n = Math.max(n, i + 1); } return n;
+}
+function init(m, T, tint, r) {
+  if (!lv()) return false; const K = m.kart = { T, tab: [], s: TOPS, on: 0, au: 0, v: 0, br: 0, full: -1, t: 0 }; let last = 0; for (let s = 0; s <= T.len; s += STEP) { const f = T.fr(Math.min(s, T.len - .05)); let y = Math.atan2(f.t.x, f.t.z); while (y - last > PI) y -= PI * 2; while (y - last < -PI) y += PI * 2; last = y; K.tab.push({ x: f.p.x, y: f.p.y + .122, z: f.p.z, a: y }); }
+  K.end = (K.tab.length - 1) * STEP - 1.5; clear(m, K); const g = K.g = new THREE.Group(), b = new Builder(), h = Pit.heap(.74, 1.1, .2, light() ? 30 : 60, mat('rock', { vc: false, rep: [.6, .6], color: new THREE.Color(...tint).lerp(new THREE.Color(1, 1, 1), .35).getHex() }), r, .1); Pit.cart(b, { seed: 9 }); b.build(g); g.rotation.order = 'YXZ'; K.h = h; g.add(h); m.scene.add(g); m.cull.push([g, g.position, 1.6]); K.p = V3(); K.q = V3(); put(m, K); heapOf(K, m);
+  m.fix ||= []; m.fix.push({ p: K.p, rad: 2.1, any: () => K.on, say: () => say(m, K), act: () => act(m, K) }, { p: K.q, rad: 1.9, aim: 1, say: () => lv() > 3 && !K.on && !K.au && load() >= 1 && K.s > TOPS + 6 ? 'Wind it up and send it to the lift' : '', act: () => send(m, K) }); return true;
+}
+// Whoever laid the rails has cleared away what grew there.
+function clear(m, K) {
+  const own = new Set(K.T.P.map(e => e.q)), GR = new Map(), key = (x, z) => Math.floor(x / 3) * 4096 + Math.floor(z / 3); for (let i = 0; i < K.tab.length; i += 2) { const k = key(K.tab[i].x, K.tab[i].z); if (!GR.has(k)) GR.set(k, []); GR.get(k).push(K.tab[i]); }
+  const hit = q => { for (const [a, b, r] of q.caps) for (let u = 0; u <= 1; u += .25) { const x = lerp(a.x, b.x, u), y = lerp(a.y, b.y, u), z = lerp(a.z, b.z, u); for (const i of [-3, 0, 3]) for (const j of [-3, 0, 3]) for (const t of GR.get(key(x + i, z + j)) || []) if (Math.abs(y - t.y - .95) < 1 + r * .6 && Math.hypot(x - t.x, z - t.z) < .46 + r) return true; } return false; };
+  for (const q of m.stuff || []) if (!q.gone && !own.has(q) && !['timber', 'iron', 'wood', 'lamp', 'rope'].includes(q.k) && q.caps && hit(q)) Hold.vanish(m, q);
+}
+const at = (K, s) => { const f = clamp(s / STEP, 0, K.tab.length - 1.001), i = Math.floor(f), u = f - i, a = K.tab[i], b = K.tab[i + 1]; return { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), z: lerp(a.z, b.z, u), a: lerp(a.a, b.a, u) }; };
+function put(m, K) { const q = at(K, K.s), a = at(K, K.s - .5), b = at(K, K.s + .5), g = K.g; K.sl = (b.y - a.y) / Math.max(.2, Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z)); g.position.set(q.x, q.y, q.z); g.rotation.set(-Math.asin(clamp(K.sl, -.8, .8)), q.a, K.lean || 0); K.p.set(q.x, q.y + .9, q.z); K.q.set(q.x + Math.cos(q.a) * .5, q.y + .55, q.z - Math.sin(q.a) * .5); K.yaw = q.a; }
+function heapOf(K, m) { const n = load(), c = capOf(m), k = clamp(n / c); if (Math.abs(k - K.full) < .004) return; K.full = k; K.h.visible = n >= 1; K.h.position.y = lerp(.44, .84, Math.sqrt(k)); K.h.scale.set(lerp(.8, 1, k), 1, lerp(.85, 1, k)); }
+
+// ---------- what you can do with it ----------
+const down = (m, K) => { const w = m.w; return -Math.sin(w.yaw) * Math.sin(K.yaw) - Math.cos(w.yaw) * Math.cos(K.yaw) >= 0; }; // are you looking the way that leads down?
+const dirOf = (m, K) => K.s <= TOPS + .4 ? 1 : K.s >= K.end - .4 ? -1 : down(m, K) ? 1 : -1;
+function say(m, K) { if (K.au) return ''; if (K.on) return K.br ? '' : 'Pull the brake'; const n = bagOre(), free = capOf(m) - load(); if (n >= 1 && free >= 1) return `Put your ore in the cart, ${Math.round(load())} of ${capOf(m)} g`; return dirOf(m, K) > 0 ? 'Get in and ride down' : 'Get in and ride up to the lift'; }
+function act(m, K) {
+  if (K.on) { K.br = 1; sfx('creak'); return; } if (K.au) return; const n = bagOre(), free = capOf(m) - load();
+  if (n >= 1 && free >= 1) { let r = free; S.kart ||= {}; for (const k of [...MK].sort((a, b) => METALS$rails[b].price - METALS$rails[a].price)) { const g = Math.min(S.bag.ore[k] || 0, r); if (g > 0) { S.bag.ore[k] -= g; S.kart[k] = (S.kart[k] || 0) + g; r -= g; } } sfx('drop'); sfx('set'); changed('stock'); heapOf(K, m); if (K.s < TOPS + 1) empty(m, K); return; }
+  K.on = dirOf(m, K); K.br = 0; K.v = .4; K.seat = 0; K.from = m.w.pos.clone(); K.gone = 0; m.rider = dt => ride(m, K, dt); m.w.vel.set(0, 0, 0); m.fell = null; sfx('creak'); sfx('set');
+  if (!S.seen.cart1) { S.seen.cart1 = 1; toast('Look where you want to go, and the cart takes you there. You can pull the brake anywhere on the way.', '', 7000); }
+}
+function send(m, K) { K.au = -1; K.back = K.s; K.v = .3; K.gone = 0; sfx('set'); sfx('creak'); }
+// At the lift the load goes up, as far as there is room for it at home.
+function empty(m, K) {
+  const n = load(); if (n < 1) return 0; const got = stow(S.kart), o = Object.values(got.ore).reduce((a, b) => a + b, 0); heapOf(K, m); m.o.onCart?.(got); if (o >= 1) { sfx('drop'); sfx('good'); }
+  toast(o < 1 ? 'Your ore store at home is full, so the ore stays in the cart.' : n - o >= 1 ? `${Math.round(o)} grams of ore have gone home. There\u2019s no room for the rest, so it stays in the cart.` : `${Math.round(o)} grams of ore have gone home.`, o < 1 ? 'bad' : 'good', 4600); return o;
+}
+// The next bit of rail in this direction: is it still there?
+const open = (K, d) => { const s = K.s + d * 1.15; for (const q of K.T.P) if (q.q.gone && s > q.a - .1 && s < q.b + .1) return false; return true; };
+function roll(m, K, d, dt, top, stop) { // moves it, and says whether it has come to the end
+  const lim = d > 0 ? K.end : TOPS, left = Math.max(0, stop === undefined ? (lim - K.s) * d : (stop - K.s) * d), cur = Math.abs(at(K, K.s + d * 1.2).a - at(K, K.s).a); let v = top * (1 - .45 * clamp(cur * 1.3)) * (1 - d * K.sl * .55); v = Math.min(v, Math.sqrt(2 * 3.2 * left) + .12); if (K.br || !open(K, d)) v = 0;
+  K.v = damp(K.v, v, v < K.v ? 3.4 : 1.15, dt); const a0 = at(K, K.s).a; K.s = clamp(K.s + d * K.v * dt, TOPS, K.end); const a1 = at(K, K.s).a; K.lean = damp(K.lean || 0, clamp((a1 - a0) / Math.max(dt, .001) * .02 * d, -.035, .035) + Math.sin(K.s * 6) * .003, 6, dt); put(m, K); return left < .06 || K.v < .12 && (K.br || !open(K, d));
+}
+const noise = (m, K) => { const far = m.w.pos.distanceTo(K.g.position); loop('cart', clamp(K.v / 6) * clamp(1.25 - far / 26), .7 + K.v * .06); };
+function ride(m, K, dt) {
+  const w = m.w, a0 = K.yaw, was = K.s; w.look(); m.sw = 9; m.did = true; const end = roll(m, K, K.on, dt, MAX[lv()]); noise(m, K); w.yaw += K.yaw - a0; K.seat = Math.min(1, K.seat + dt * 2.6); const k = smooth(0, 1, K.seat), q = K.g.position, y = q.y + SIT + .012 * Math.sin(K.s * 7.3) * clamp(K.v / 5); w.pos.set(lerp(K.from.x, q.x, k), lerp(K.from.y, y, k) + .35 * Math.sin(k * PI) * (k < 1 ? 1 : 0), lerp(K.from.z, q.z, k)); w.vel.set(0, 0, 0); w.eye = damp(w.eye, 1.22, 6, dt); w.ground = true;
+  { const want = K.on > 0 ? K.yaw + PI : K.yaw, d = Math.atan2(Math.sin(want - w.yaw), Math.cos(want - w.yaw)); if (K.seat < 1) w.yaw += d * Math.min(1, dt * 3.5); } K.click = (K.click || 0) + Math.abs(K.s - was); if (K.click > 1.04) { K.click = 0; sfx('tick', .25 + K.v * .03); }
+  if (!end || K.seat < 1) return; const gap = !open(K, K.on) && !K.br; out(m, K); if (gap) toast('There\u2019s a piece of rail missing here, so this is as far as it goes.', 'bad', 4600); if (K.s < TOPS + .8) empty(m, K);
+}
+// Out of the cart, on the side where there is more room
+function out(m, K) {
+  const w = m.w, q = K.g.position, d0 = K.on; K.on = K.br = 0; K.v = 0; K.lean = 0; m.rider = null; loop('cart', 0); sfx('clank', .5); put(m, K); let best = null; for (const [x, z] of [[1.02, 0], [-1.02, 0], [1.1, .7], [-1.1, .7], [1.1, -.7], [-1.1, -.7], [0, 1.35 * d0], [0, -1.35 * d0]]) { const c = Math.cos(K.yaw), s = Math.sin(K.yaw), px = q.x + x * c + z * s, pz = q.z - x * s + z * c, y = m.floorY(px, q.y + .9, pz); if (Math.abs(y - q.y) > .75) continue; const f = Math.min(...[.5, 1.1, 1.6].map(h => -m.d(px, y + h, pz))) - (x ? 0 : .25); if (!best || f > best.f + .06) best = { f, x: px, y, z: pz }; } if (best) w.pos.set(best.x, best.y + .04, best.z); else w.pos.set(q.x, q.y + .1, q.z); w.vel.set(0, 0, 0); w.ground = true;
+}
+function tick(m, dt) {
+  const K = m.kart; if (!K) return; K.t += dt; if (K.on) return;
+  if (K.au) { const w = m.w, end = roll(m, K, K.au, dt, w.pos.distanceTo(K.g.position) > 24 ? 14 : 6.5, K.au > 0 ? K.back : undefined); noise(m, K); if (end) { if (K.au < 0 && K.s < TOPS + .8) { empty(m, K); K.au = 1; K.v = .2; } else if (K.au < 0) { K.au = 1; toast('The cart can\u2019t get past a gap in the rails, so it\u2019s coming back.', 'bad', 4600); } else { K.au = 0; K.v = 0; loop('cart', 0); sfx('clank', .4); if (w.pos.distanceTo(K.g.position) > 6) toast('The cart is back.', '', 2600); } } }
+  { /* nobody walks through it */ const w = m.w, q = K.g.position, dx = w.pos.x - q.x, dz = w.pos.z - q.z, c = Math.cos(K.yaw), s = Math.sin(K.yaw), x = dx * c - dz * s, z = dx * s + dz * c, ax = .44 + .30, az = .66 + .30; if (!m.rider && w.pos.y < q.y + .8 && w.pos.y > q.y - 1.6 && Math.abs(x) < ax && Math.abs(z) < az) { let nx = x, nz = z; if (ax - Math.abs(x) < az - Math.abs(z)) nx = (x < 0 ? -1 : 1) * ax; else nz = (z < 0 ? -1 : 1) * az; w.pos.x = q.x + nx * c + nz * s; w.pos.z = q.z - nx * s + nz * c; } }
+  heapOf(K, m);
+}
+return { lv, load, reach, init, empty, tick };
+})();
+const Rails = $rails;
+
+// ---- vox.js
+const $vox = (() => {
+// The rock of a mine: a very large grid of densities, kept only where somebody has dug. Everything else is solid.
+const SOLID = 2.5;
+class Vox {
+  constructor(nx, ny, nz, R) { this.nx = nx; this.ny = ny; this.nz = nz; this.R = R; this.bx = nx >> 4; this.by = ny >> 4; this.bz = nz >> 4; this.B = new Array(this.bx * this.by * this.bz); this.n = 0; }
+  id(a, b, c) { return a + (b + c * this.by) * this.bx; }
+  brick(a, b, c) { const o = this.id(a, b, c); let q = this.B[o]; if (!q) { q = this.B[o] = new Float32Array(4096).fill(SOLID); this.n++; } return q; }
+  get(i, j, k) { const q = this.B[(i >> 4) + ((j >> 4) + (k >> 4) * this.by) * this.bx]; return q ? q[(i & 15) | (j & 15) << 4 | (k & 15) << 8] : SOLID; }
+  set(i, j, k, v) { this.brick(i >> 4, j >> 4, k >> 4)[(i & 15) | (j & 15) << 4 | (k & 15) << 8] = v; }
+  // Density at a point in metres, smoothly between the grid points. Above 0 is rock.
+  at(x, y, z) {
+    x /= this.R; y /= this.R; z /= this.R; const a = Math.floor(x), b = Math.floor(y), c = Math.floor(z); if (a < 0 || b < 0 || c < 0 || a >= this.nx - 1 || b >= this.ny - 1 || c >= this.nz - 1) return 2; x -= a; y -= b; z -= c; const u = 1 - x; let p, q, r, s, t, v, w, m;
+    if ((a & 15) < 15 && (b & 15) < 15 && (c & 15) < 15) { const D = this.B[(a >> 4) + ((b >> 4) + (c >> 4) * this.by) * this.bx]; if (!D) return SOLID; const o = (a & 15) | (b & 15) << 4 | (c & 15) << 8; p = D[o]; q = D[o + 1]; r = D[o + 16]; s = D[o + 17]; t = D[o + 256]; v = D[o + 257]; w = D[o + 272]; m = D[o + 273]; }
+    else { p = this.get(a, b, c); q = this.get(a + 1, b, c); r = this.get(a, b + 1, c); s = this.get(a + 1, b + 1, c); t = this.get(a, b, c + 1); v = this.get(a + 1, b, c + 1); w = this.get(a, b + 1, c + 1); m = this.get(a + 1, b + 1, c + 1); }
+    return ((p * u + q * x) * (1 - y) + (r * u + s * x) * y) * (1 - z) + ((t * u + v * x) * (1 - y) + (w * u + m * x) * y) * z;
+  }
+  // Every number in the open says how far the nearest rock is. Bites overlap, and between two of them the numbers went on saying "right here" long after the rock had gone, so that you walked into nothing.
+  // So after digging they are counted afresh in a box of cells: the points that touch rock stay as they are (they make the surface), and all the others are worked out from them.
+  even(x0, y0, z0, x1, y1, z1) {
+    const m = 5; x0 = Math.max(2, x0 - m); y0 = Math.max(2, y0 - m); z0 = Math.max(2, z0 - m); x1 = Math.min(this.nx - 3, x1 + m); y1 = Math.min(this.ny - 3, y1 + m); z1 = Math.min(this.nz - 3, z1 + m); const w = x1 - x0 + 1, h = y1 - y0 + 1, l = z1 - z0 + 1; if (w < 3 || h < 3 || l < 3) return; const wh = w * h, n = wh * l, T = this._T?.length >= n ? this._T : this._T = new Float32Array(n), F = this._F?.length >= n ? this._F : this._F = new Uint8Array(n), R = this.R, FAR = 3;
+    let o = 0; for (let k = z0; k <= z1; k++) for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1;) { const q = this.B[(i >> 4) + ((j >> 4) + (k >> 4) * this.by) * this.bx], e = Math.min(x1, i | 15), c = (j & 15) << 4 | (k & 15) << 8; for (; i <= e; i++) T[o++] = q ? q[(i & 15) | c] : SOLID; }
+    let any = 0; F.fill(0, 0, n); for (let k = 1; k < l - 1; k++) for (let j = 1; j < h - 1; j++) for (let i = 1, p = 1 + j * w + k * wh; i < w - 1; i++, p++) if (T[p] <= 0 && T[p - 1] <= 0 && T[p + 1] <= 0 && T[p - w] <= 0 && T[p + w] <= 0 && T[p - wh] <= 0 && T[p + wh] <= 0) { F[p] = 1; any++; } if (!any) return; for (let p = 0; p < n; p++) if (F[p]) T[p] = -FAR;
+    for (let s = 0; s < 8; s++) { const dx = s & 1 ? -1 : 1, dy = s & 2 ? -1 : 1, dz = s & 4 ? -1 : 1; for (let kk = 1; kk < l - 1; kk++) { const k = dz > 0 ? kk : l - 1 - kk; for (let jj = 1; jj < h - 1; jj++) { const j = dy > 0 ? jj : h - 1 - jj; for (let ii = 1; ii < w - 1; ii++) { const p = (dx > 0 ? ii : w - 1 - ii) + j * w + k * wh; if (!F[p]) continue;
+      let a = -Math.max(T[p - 1], T[p + 1]), b = -Math.max(T[p - w], T[p + w]), c = -Math.max(T[p - wh], T[p + wh]), t; if (a > b) { t = a; a = b; b = t; } if (b > c) { t = b; b = c; c = t; } if (a > b) { t = a; a = b; b = t; } let v = a + R; if (v > b) { t = a - b; v = (a + b + Math.sqrt(Math.max(0, 2 * R * R - t * t))) / 2; if (v > c) { const S = a + b + c, D = S * S - 3 * (a * a + b * b + c * c - R * R); if (D > 0) v = (S + Math.sqrt(D)) / 3; } } if (-v > T[p]) T[p] = -v; } } } }
+    o = 0; for (let k = z0; k <= z1; k++) for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1;) { const q = this.B[(i >> 4) + ((j >> 4) + (k >> 4) * this.by) * this.bx], e = Math.min(x1, i | 15), c = (j & 15) << 4 | (k & 15) << 8; for (; i <= e; i++, o++) if (F[o]) q[(i & 15) | c] = T[o]; }
+  }
+  // A cube of the grid with one extra layer all round, for the surface builder.
+  copy(a, b, c, T) { const N = 18, x = a * 16 - 1, y = b * 16 - 1, z = c * 16 - 1; let o = 0, neg = 0, pos = 0; for (let k = 0; k < N; k++) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const v = this.get(x + i, y + j, z + k); T[o++] = v; if (v > 0) pos = 1; else neg = 1; } return neg && pos; }
+}
+return { Vox };
+})();
+const { Vox } = $vox;
+
+// ---- sdf.js
+const $sdf = (() => {
+// Naive surface nets: turns a density grid into a smooth mesh. Positive is solid.
+
+const buf = new Int32Array(80 * 80 * 80);
+// D: Float32Array, dims [nx,ny,nz], cell range x0..x1 etc. Returns {pos,idx,nor} in grid units.
+function surfaceNets(D, nx, ny, nz, x0, y0, z0, x1, y1, z1) {
+  const pos = [], nor = [], idx = [], sx = x1 - x0 + 2, sy = y1 - y0 + 2, L = (x, y, z) => (x - x0 + 1) + (y - y0 + 1) * sx + (z - z0 + 1) * sx * sy; const X = 1, Y = nx, Z = nx * ny; const map = sx * sy * (z1 - z0 + 2) > buf.length ? new Int32Array(sx * sy * (z1 - z0 + 2)) : buf; let n = 0; const c = new Float32Array(8);
+  for (let z = Math.max(0, z0 - 1); z < Math.min(z1, nz - 1); z++) for (let y = Math.max(0, y0 - 1); y < Math.min(y1, ny - 1); y++) { let i = x0 > 0 ? x0 - 1 : 0; let o = i + y * Y + z * Z; for (let x = i; x < Math.min(x1, nx - 1); x++, o++) {
+    c[0] = D[o]; c[1] = D[o + X]; c[2] = D[o + Y]; c[3] = D[o + X + Y]; c[4] = D[o + Z]; c[5] = D[o + X + Z]; c[6] = D[o + Y + Z]; c[7] = D[o + X + Y + Z]; let m = 0; for (let k = 0; k < 8; k++) if (c[k] > 0) m |= 1 << k; if (m === 0 || m === 255) { map[L(x, y, z)] = -1; continue; }
+    let px = 0, py = 0, pz = 0, e = 0; for (let k = 0; k < 12; k++) { const a = EA[k], b = EB[k]; if ((c[a] > 0) === (c[b] > 0)) continue; const t = c[a] / (c[a] - c[b]); px += (a & 1) + ((b & 1) - (a & 1)) * t; py += (a >> 1 & 1) + ((b >> 1 & 1) - (a >> 1 & 1)) * t; pz += (a >> 2) + ((b >> 2) - (a >> 2)) * t; e++; } px /= e; py /= e; pz /= e; pos.push(x + px, y + py, z + pz);
+    const gx = (c[1] - c[0]) * (1 - py) * (1 - pz) + (c[3] - c[2]) * py * (1 - pz) + (c[5] - c[4]) * (1 - py) * pz + (c[7] - c[6]) * py * pz, gy = (c[2] - c[0]) * (1 - px) * (1 - pz) + (c[3] - c[1]) * px * (1 - pz) + (c[6] - c[4]) * (1 - px) * pz + (c[7] - c[5]) * px * pz, gz = (c[4] - c[0]) * (1 - px) * (1 - py) + (c[5] - c[1]) * px * (1 - py) + (c[6] - c[2]) * (1 - px) * py + (c[7] - c[3]) * px * py, l = Math.hypot(gx, gy, gz) || 1; nor.push(-gx / l, -gy / l, -gz / l); map[L(x, y, z)] = n++;
+  } }
+  const q = (a, b, c2, d, f) => { if (a < 0 || b < 0 || c2 < 0 || d < 0) return; if (f) idx.push(a, b, c2, a, c2, d); else idx.push(a, c2, b, a, d, c2); };
+  for (let z = z0; z < Math.min(z1, nz - 1); z++) for (let y = y0; y < Math.min(y1, ny - 1); y++) for (let x = x0; x < Math.min(x1, nx - 1); x++) {
+    const o = x + y * Y + z * Z, s = D[o] > 0; if (y > 0 && z > 0 && (D[o + X] > 0) !== s) q(map[L(x, y - 1, z - 1)], map[L(x, y, z - 1)], map[L(x, y, z)], map[L(x, y - 1, z)], s); if (x > 0 && z > 0 && (D[o + Y] > 0) !== s) q(map[L(x - 1, y, z - 1)], map[L(x - 1, y, z)], map[L(x, y, z)], map[L(x, y, z - 1)], s) || 0; if (x > 0 && y > 0 && (D[o + Z] > 0) !== s) q(map[L(x - 1, y - 1, z)], map[L(x, y - 1, z)], map[L(x, y, z)], map[L(x - 1, y, z)], s);
+  }
+  return { pos, nor, idx, n };
+}
+const EA = [0, 2, 4, 6, 0, 1, 4, 5, 0, 1, 2, 3], EB = [1, 3, 5, 7, 2, 3, 6, 7, 4, 5, 6, 7];
+return { surfaceNets };
+})();
+const { surfaceNets } = $sdf;
 
 const R = .3, NX = 512, NY = 224, NZ = 512, CH = 16, FH = 9; // the grid in cells of R metres, the size of one piece of the surface, and how far one floor is below the last
 // How big a gem looks in the rock: its weight decides that and nothing else, and it is drawn as the very stone that you take home. All of them are far
@@ -312,7 +445,7 @@ export class Mine {
   rearm(A) { const F = this.beasts?.F; if (!F || !A) return; F.o.arms = A; F.heavy = null; for (const k of ['vWpn', 'vShd']) if (this[k]) { this.vm.remove(this[k]); this[k] = null; } this.bow = false; this.hW = this.hS = null; this.arming(this.vm); this.vm.traverse(o => { o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false; }); this.wWas = this.only ? 1 : 0; this.sw = 1; }
   // The weapon and the shield that you brought, if you brought any
   arming(v) {
-    const A = this.o.fight?.arms; if (!A || !this.L.under) return; const D = { seax: [-.095, 0], sword: [-.105, 0], sabre: [-.1, 0], axe: [-.12, 0], mace: [-.13, 0], hammer: [-.13, 0], spear: [-.02, 2], greatsword: [-.07, 1], falchion: [-.1, 0], rapier: [-.1, 0], glaive: [-.02, 1], flamberge: [-.08, 1] };
+    const A = this.o.fight?.arms; if (!A || !this.L.under) return; const D = { seax: [-.095, 0], sword: [-.105, 0], sabre: [-.1, 0], axe: [-.12, 0], mace: [-.13, 0], star: [-.13, 0], hammer: [-.13, 0], spear: [-.02, 2], greatsword: [-.07, 1], falchion: [-.1, 0], rapier: [-.1, 0], glaive: [-.02, 1], flamberge: [-.08, 1] };
     this.bow = !!A.W?.bow; if (A.w) { const [gy, k] = D[A.w.design] || [-.1, 0], P = this.vWpn = new THREE.Group(), m = inHand(itemGroup(A.w, {})); m.scale.multiplyScalar(1 / 8); m.position.y = -gy; P.add(m); v.add(P); this.wk = 0; this.wKind = k; this.wM = m; this.wL = LEAD[A.w.design]; if (this.wL?.[0]) nearSide(m); if (this.bow) this.hW = Bow.hold(this, P, m); else this.hW = [hand('r', P, [0, 0, 0], k === 2 ? [.4, -.42, .3] : [.42, -.5, .06])]; if (k && !this.bow) this.hW.push(hand('l', P, [0, k === 2 ? .42 : -.17, 0], k === 2 ? [-.3, -.5, .1] : [-.2, -.6, .04])); }
     if (A.sh) { const P = this.vShd = new THREE.Group(), m = inHand(itemGroup(A.sh, {})); m.scale.multiplyScalar(1 / 8); m.rotation.y = PI; P.add(m); v.add(P); const q = new THREE.Group(); q.position.set(.02, .02, .045); q.rotation.z = PI / 2; if (A.sh.design !== 'round') { const s = new THREE.Group(), big = ['heater', 'kite'].includes(A.sh.design); s.position.set(0, .02, big ? .012 : .004); straps(s, big ? .4 : .26); P.add(s); } P.add(q); this.hS = [hand('l', q, [0, 0, 0], [-.42, -.5, .1])]; this.sk = 0; this.sb = 0; }
   }
