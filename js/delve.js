@@ -26,6 +26,7 @@ export const MARKS = {
   road: { n: 'A carrier\u2019s badge', v: .22, s: 'A wheel with a number under it.' },
   grey: { n: 'A visiting card in silver', v: .24, s: 'It is as thin as paper. There is no name on it.' },
   other: { n: 'A mark from the old harbour', v: .26, s: 'An anchor, the wrong way round.' },
+  stacks9: { n: 'A library stamp', v: .30, s: 'An O with a line through it. It says that this belongs to somebody, and that they’d like to have it back.' },
   lowhall: { n: 'A crown mark of Dun Orrin', v: .28, s: 'Three points and a line. They only put it on the best that they made.' },
   below: { n: 'A mark that nobody knows', v: .30, s: 'You have shown it to the museum, the Guild and the archive. They would all like to keep it.' },
 };
@@ -34,7 +35,7 @@ export function setMark(it, id) { const M = dv().mk; if (!(M[id] > 0) || (it.ok?
 
 // ---------- broken old pieces: which patterns they are, what they are made of, and how much more they are worth once they are whole again ----------
 const T1 = ['trilogy', 'crownring', 'drops', 'starfall', 'brooch', 'medallion', 'compass', 'cluster', 'locketring', 'bangle', 'charm', 'buckle', 'signet', 'sunburst'], T2 = ['cocktail', 'clasp', 'scarab', 'cuff', 'tiara', 'circlet', 'chandelier', 'mirror', 'peacock', 'fivestone', 'serpent'], T3 = ['laurel', 'fantiara', 'asp', 'casket', 'dagger', 'peacock', 'tiara', 'radiant'], T4 = ['crown', 'radiant', 'imperial', 'sceptre', 'casket', 'dagger', 'fantiara', 'asp'];
-const OLD = { count: [T1, { au: .75, cu: .25 }, .5], mill: [T1, { au: .9, ag: .1 }, .5], choir: [T2, { ms: .5, ag: .5 }, .55], baths: [T1, { cu: .3, au: .7 }, .52], ferry: [T2, { ag: .6, bs: .4 }, .56], tower9: [T3, { au: .7, bs: .3 }, .6], salt9: [T3, { ro: .6, au: .4 }, .64], lodge: [T2, { bs: .5, ag: .5 }, .55], oak: [T2, { mg: .4, au: .6 }, .55], roots: [T3, { mg: .5, au: .5 }, .6], forge: [T3, { he: .15, au: .85 }, .6], road: [T3, { eg: .3, au: .7 }, .62], grey: [T4, { pt: .6, ms: .4 }, .65], other: [T4, { ms: .6, pt: .4 }, .65], lowhall: [T4, { ls: .2, au: .8 }, .7], below: [T4, { dk: .3, pt: .7 }, .7] };
+const OLD = { count: [T1, { au: .75, cu: .25 }, .5], mill: [T1, { au: .9, ag: .1 }, .5], choir: [T2, { ms: .5, ag: .5 }, .55], baths: [T1, { cu: .3, au: .7 }, .52], ferry: [T2, { ag: .6, bs: .4 }, .56], tower9: [T3, { au: .7, bs: .3 }, .6], salt9: [T3, { ro: .6, au: .4 }, .64], lodge: [T2, { bs: .5, ag: .5 }, .55], oak: [T2, { mg: .4, au: .6 }, .55], roots: [T3, { mg: .5, au: .5 }, .6], forge: [T3, { he: .15, au: .85 }, .6], road: [T3, { eg: .3, au: .7 }, .62], grey: [T4, { pt: .6, ms: .4 }, .65], other: [T4, { ms: .6, pt: .4 }, .65], stacks9: [T4, { au: .6, dk: .4 }, .72], lowhall: [T4, { ls: .2, au: .8 }, .7], below: [T4, { dk: .3, pt: .7 }, .7] };
 export const fromOf = id => X?.HALL[id]?.n || 'the old halls', mendV = o => (o.v + .08 * sk('dmend')) * (1 + sk('w:mendk')) * (X?.heir?.('sack9') ? 1.25 : 1);
 export function newOld(id) { const [L, c, v] = OLD[id] || OLD.count, d = one(L.filter(k => DESIGNS[k] && mainSlots(k) > 0 && mainSlots(k) <= 6)); return { i: S.id++, d, c: { ...c }, v, from: id, day: S.day, pt: 1 + Math.floor(rnd() * 6) }; }
 export function mendDone(it, o) { it.old = { v: Math.round(mendV(o) * 100) / 100, from: o.from }; const h = .03 * sk('dhand'); if (h) it.q = Math.min(1, Math.round((it.q + h) * 1000) / 1000); }

@@ -89,7 +89,7 @@ export class Ferry extends Halls {
     b.geo('iron', lathe([[.24, 0], [.24, .03], [.12, .07], [.04, .13], [.028, .3], [.026, 1.42], [.05, 1.46], [.05, 1.49], [0, 1.49]], light() ? 14 : 24), x, y, z, { c: IRN }); lamp9(b, x, y + 1.66, z, 1.7); glow(this, x, y + 1.66, z, k); this.posts.push({ p: V3(x, y, z), r: .24 });
   }
   // a lantern in the middle of a room. It hangs straight, and the ship moves round it
-  hoop(b, q) { const top = q.y + (q.sp || q.h) + (q.vault ? Math.max(0, Math.min(1.2, q.h - q.sp)) * .82 : 0), y = q.y + 2.55, L = top - y; if (L < .3) return; const g = new THREE.Group(); g.position.set(q.x, top, q.z); own(g, b => { rod(b, 'iron', [[0, .05, 0], [0, -L + .34, 0]], .009, { n: 1, k: 6, c: IRN }); lamp9(b, 0, -L, 0, 1.6); }); this.scene.add(g); this.cull.push([g, g.position, 2]); this.swing9.push({ g, a: this.r() * 6 }); glow(this, q.x, y - .1, q.z, 1.15); }
+  hoop(b, q) { const top = q.y + (q.sp || q.h) + (q.vault ? Math.max(0, Math.min(1.2, q.h - q.sp)) * .82 : 0), y = q.y + 2.55, L = top - y; if (L < .3) return; const g = new THREE.Group(); g.position.set(q.x, top, q.z); own(g, b => { rod(b, 'iron', [[0, .05, 0], [0, -L + .34, 0]], .009, { n: 1, k: 6, c: IRN }); lamp9(b, 0, -L, 0, 1.6); }); this.scene.add(g); this.cull.push([g, g.position, 2]); (this.swing9 ||= []).push({ g, a: this.r() * 6 }); glow(this, q.x, y - .1, q.z, 1.15); }
   banner(b, q) { let p = this.byWall(q, 1.1, .06); if (p) inside(b, p.x, q.y, p.z, p.ry, () => ringbuoy(b, 0, 1.72, .07)); p = this.byWall(q, .8, .02); if (p) inside(b, p.x, q.y, p.z, p.ry, () => port(b, 0, 1.76, .22)); }
   furnish(b, q, W, N) {
     b.at(0, 0, 0, 0); if (q.kind === 'boss') { W(1.2, .62, p => THING.coil.d(b, p, this, this.r), 2); return; }

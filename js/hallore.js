@@ -15,6 +15,13 @@ export const WALLS = { ...WWALLS,
     { t: 'The ninth wall', p: ['TODAY THE WATER BROKE IN, JUST WHERE WE SAID IT WOULD. ALL THE LAMPS WENT OUT. WE COULD HEAR PEOPLE CLIMBING IN THE DARK, AND THERE ARE NINE PLACES WHERE THEY COULD TAKE THE WRONG WAY.', 'SO WE SANG AS LOUDLY AS WE COULD.'] },
     { t: 'The tenth wall', p: ['THREE HUNDRED AND SIX PEOPLE CAME OUT. WE COUNTED THEM AS THEY PASSED OUR DOOR. TAM WAS THE LAST.', 'The last lines are just above the mark where the water stood: IF YOU CAN READ THIS, PLEASE TELL US IF EVERYBODY IS SAFE. WE WILL NOT STOP SINGING UNTIL WE KNOW.'] },
   ],
+  stacks9: [
+    { t: 'A brass plate by the stairs', p: ['SILENCE, PLEASE.', 'Somebody has scratched into the brass underneath: “No. Talk. It can’t write while you’re talking.”'] },
+    { t: 'Chalk on the end of a shelf', p: ['“Sunday 12, up to here. Sunday 13, up to here. Sunday 14, nothing. Had to go home, because something was reading over my shoulder.”'] },
+    { t: 'A sign over a gap', p: ['BOOKS THAT HAVEN’T GOT AN ENDING. PLEASE DON’T FINISH THEM.', 'The sign is very old. The gap underneath it is fifteen books wide.'] },
+    { t: 'Writing in the grain of the wood', p: ['It looks like the grain of the wood, until you hold your lamp close to it. “This shelf will hold for eleven more years. Then there’s a night in February.”', 'You’d swear that it said ten when you looked at it first.'] },
+    { t: 'Low down, next to the floor', p: ['“C. Barlow. 1,204 put back, 1,204 thrown down again. I’m beginning to take it personally.”'] },
+  ],
   salt9: [
     { t: 'Words above the stairs', p: ['WE DON’T PROMISE ANYTHING. WE KEEP.', 'The letters have been cut with a chisel, and then somebody has polished them with a wet thumb.'] },
     { t: 'Short lines on the wall', p: ['There’s a row of short lines on the wall with dates next to them, the way you do it when you want to know how tall a child is. “14, in May.” “14, a year later.” “14, ten years later.”', 'All of the lines are at the same height.'] },

@@ -117,6 +117,8 @@ export class Halls extends Mine {
     b.geo(T.m.st, grid(light() ? 8 : 14, 1, (u, v) => { const a = u * PI, z = lerp(-D, -.28, v); return [Math.cos(a) * W, CS + Math.sin(a) * CR + (up ? 1 : -1) * Math.max(0, -z - .6) * .52, z, u * 1, v, up ? .7 : .35 + .5 * v]; }, { exact: 1 }), 0, 0, 0, { c: c2, uvs: [1, 1] }); if (!up) b.quad('dusk', [-W, -3, -D], [W, -3, -D], [W, 3, -D], [-W, 3, -D]); else b.quad('dusk', [-W, 0, -D], [W, 0, -D], [W, 6, -D], [-W, 6, -D]);
   }
   // a barrel vault with ribs that stand on flat pillars against the walls
+  // How high the ceiling is right above a spot on the floor
+  ceil9(q, x, z) { if (!q.vault) return q.y + q.h; const X = q.hx > q.hz, d = Math.min(1, Math.abs(X ? z - q.z : x - q.x) / Math.min(q.hx, q.hz)); return q.y + (q.sp ?? q.h) + Math.sqrt(1 - d * d) * Math.min(1.9, q.h * .42); }
   barrel(b, q, sp, rise, R, alongX) {
     const T = this.T, L = alongX ? q.hx : q.hz, TL = 3.6, n = light() ? 12 : 22; inside(b, q.x, q.y, q.z, alongX ? PI / 2 : 0, () => {
       b.geo(T.m.cl, grid(n, light() ? 3 : 6, (u, v) => { const a = u * PI, z = lerp(-L, L, v); return [Math.cos(a) * R, sp + Math.sin(a) * rise, z, u * (R + rise) * 1.6 / TL, z / TL, .5 + .22 * Math.sin(a)]; }, { exact: 1 }), 0, 0, 0, { c: T.cl });
