@@ -7,7 +7,7 @@ import { CELLAR } from './cellar.js';
 import { MUSEUM, THEATRE, COUNCIL } from './rooms2.js';
 import { CLOCKROOM } from './clockroom.js';
 import { TOWER } from './towerroom.js';
-import { JOINERY } from './joinery.js'; import { SAWSHED } from './sawshed.js'; import { MANOR } from './manorrooms.js'; import './familyrooms.js';
+import { JOINERY } from './joinery.js'; import { SAWSHED } from './sawshed.js'; import { MANOR } from './manorrooms.js'; import './familyrooms.js'; import './libwing.js';
 
 import { COMMONS } from './rooms3.js'; import { CHAPEL } from './rooms4.js'; import { INFIRMARY, TEAHOUSE, LAMPROOM } from './rooms5.js'; import { ASSAY, GUILDHALL } from './rooms6.js'; import { LOCKED, OBSERV } from './rooms7.js'; import { GLOVES, ARCHIVE, CISTERN } from './rooms8.js'; import { ROUND } from './roundhouse.js'; import { ROUND2 } from './roundhouse2.js'; import { GHALL } from './golemhall.js'; import { NURSERY } from './nursery.js'; import { DRYBOOT } from './alderinn.js'; import { DUNBOOK } from './dunbook.js'; import { DUNWATER } from './dunwater.js'; import { DUNHALL } from './dunhall.js'; import { DUNVAULT } from './dunvault.js';
 export const ROOMS = { dryboot: DRYBOOT, dunbook: DUNBOOK, dunwater: DUNWATER, dunhall: DUNHALL, dunvault: DUNVAULT, nursery: NURSERY, round: ROUND, round2: ROUND2, golems: GHALL, gloves: GLOVES, archive: ARCHIVE, cistern: CISTERN, commons: COMMONS, chapel: CHAPEL, infirmary: INFIRMARY, teahouse: TEAHOUSE, lamproom: LAMPROOM, assay: ASSAY, guildhall: GUILDHALL, locked: LOCKED, observ: OBSERV, smithy: SMITHY, engine: ENGINE, cellar: CELLAR, tavern: TAVERN, library: LIBRARY, museum: MUSEUM, theatre: THEATRE, council: COUNCIL, clocks: CLOCKROOM, tower: TOWER, joinery: JOINERY, sawshed: SAWSHED, ...MANOR };

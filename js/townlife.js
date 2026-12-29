@@ -1,5 +1,5 @@
 // The rooms of the city, and what comes of using them. This file holds what they share: what you have done there, who works there, when the doors are open, and the small bonuses.
-import { S, changed, lvOf, lawOn } from './state.js';
+import { extra as extra9, S, changed, lvOf, lawOn } from './state.js';
 import { FOLK, KEEPN, TALK2, more } from './folk.js'; import * as Works from './works2.js';
 import { hooks, STAT } from './wear.js';
 import { hud, toast, el, btn, close, crowns } from './ui.js';
@@ -57,7 +57,7 @@ export const tick = () => { const id = G.cur?.def?.id; if (id && (!annex[id] || 
 
 // ---------- what it all adds up to ----------
 // Everything here goes through the same limits as what you wear, so that it all counts as one (wear.js).
-hooks.from = () => gives().map(([n, L]) => `${n}: ${[...new Set(L.map(q => STAT[q[0]]?.n?.toLowerCase()).filter(Boolean))].slice(0, 6).join(', ')}${new Set(L.map(q => q[0])).size > 6 ? ', and more' : ''}`);
+hooks.from = () => [...(extra9.bk?.nRead() ? [[`What you have read, ${extra9.bk.nRead()} books`, Object.keys(extra9.bk.sum()).map(b => [b])]] : []), ...gives()].map(([n, L]) => `${n}: ${[...new Set(L.map(q => STAT[q[0]]?.n?.toLowerCase()).filter(Boolean))].slice(0, 6).join(', ')}${new Set(L.map(q => q[0])).size > 6 ? ', and more' : ''}`);
 hooks.city = () => [Inn, Read, Mus, Stage, Cou, ...extra.map(e => e[1])].flatMap(m => m.gives?.() || []);
 export const gives = () => [['Supper', Inn], ['What you have read', Read], ['The museum', Mus], ['The playhouse', Stage], ['Laws of the city', Cou], ...extra].map(([n, m]) => [n, m.gives?.() || []]).filter(q => q[1].length);
 export function morning(L, tot) { for (const m of [Inn, Read, Mus, Stage, Cou]) m.morning?.(L); if (lawOn('tax') && tot > 0) { const c = Math.round(tot * .04); S.money -= c; L.push(`The Luxury Tax took ${crowns(c)} out of yesterday.`); } changed('wear'); }

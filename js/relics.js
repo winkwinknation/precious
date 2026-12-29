@@ -1,6 +1,6 @@
 // What there is to stumble on in the mines: coins, old patterns, diaries, and two or three rare things for each level that nobody sells.
 import { sk } from './skills.js';
-import { S, DESIGNS, CUTS, designLock, earn } from './state.js';
+import { extra, S, DESIGNS, CUTS, designLock, earn } from './state.js';
 import { DIARY } from './lore.js';
 import { PLANT, addSeed, addReag } from './herbs.js'; import { inChest, learn as learnPet, an } from './pets.js';
 // A strongbox holds about this many crowns. All the coins in a whole mine come to about nine times as much, two or three minutes of good work at the bench: a bonus, never a living (testmine.js).
@@ -54,6 +54,7 @@ export function open(kind, level, f, st, names) {
   if (kind === 'coffer' && st.relic) { S.rel = { ...S.rel, [st.relic]: S.day }; S.dry = { ...S.dry, [level]: 0 }; out.relic = RELICS[st.relic]; st.relic = null; st.got = 1; }
   if (kind === 'camp' && st.page !== null) { S.dia = { ...S.dia, [level]: st.page + 1 }; out.page = { who: DIARY[level].who, n: st.page + 1, p: DIARY[level].p[st.page] }; st.page = null; }
   if (kind === 'cache') { S.dia = { ...S.dia, [level]: 4 }; st.cache = false; }
+  { const b9 = extra.bk?.fromMine(kind, dp); if (b9) out.text.push(b9); }
   return out;
 }
 export const leave = (level, st, seen) => { if (!st.got && seen > .15 && relicsOf(level).some(k => !rel(k))) S.dry = { ...S.dry, [level]: (S.dry?.[level] || 0) + 1 }; }; // only a proper look round counts

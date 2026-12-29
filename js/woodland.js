@@ -1,6 +1,6 @@
 // The forest, as far as the rules go: how you get in, what you may cut, the load, everything there is to find, and Gerda Holt, who looks after it.
 // The place itself is in forest.js and country.js, the wood in timber.js, the plants in forage.js.
-import { S, GEMS, DESIGNS, alloy, changed, pay, earn, lvOf, upv, hardOf, METALS } from './state.js';
+import { extra, S, GEMS, DESIGNS, alloy, changed, pay, earn, lvOf, upv, hardOf, METALS } from './state.js';
 import { Forest } from './forest.js';
 import { Hollin } from './hollin.js';
 import * as Fit from './forestfit.js';
@@ -113,6 +113,7 @@ function box(F, reg, grade, text) {
   if (Math.random() < .1 * grade) { const L = Object.keys(TRIN), t = L[Math.floor(Math.random() * L.length)]; S.trin[t] = (S.trin[t] || 0) + 1; out.push(TRIN[t].n.toLowerCase()); }
   if (grade > 2) { const r = RELIC[reg]; if (!rel(r.id) && Math.random() < Math.min(.6, (.16 + .07 * (f.dry?.[reg] || 0)) * (1 + sk('w:luck')))) { f.rel = { ...f.rel, [r.id]: S.day }; big = r; } else if (!rel(r.id)) f.dry = { ...f.dry, [reg]: (f.dry?.[reg] || 0) + 1 }; const p = !big && finds.pattern?.(reg); if (p) out.push(p); }
   { const p = grade > 1 && Pets.inWood(reg); if (p) setTimeout(() => { Pets.learn(p, ' It is a page out of Matthias Tack\u2019s notebook.'); sfx('page'); }, 1500); }
+  { const b9 = extra.bk?.fromWood(grade, reg); if (b9) out.push(b9); }
   got(out); if (text) setTimeout(() => toast(text, '', 5000), 900); if (big) { sfx('quest'); setTimeout(() => P.note(big.n, [big.d], () => G.save()), 1200); } void at; changed('own');
 }
 export const finds = { pattern: null }; // joiner.js adds the patterns that lie hidden in the forest

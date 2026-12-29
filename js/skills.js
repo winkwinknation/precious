@@ -9,6 +9,7 @@ export const BRANCH = {
   beast: { n: 'Under the lid', s: 'For when the rocks have legs', c: '#d8705c', i: 'claw' },
   hall: { n: 'The old halls', s: 'Doors, keys and empty suits of armour', c: '#b79a6a', i: 'key' },
   delve: { n: 'Treasure hunting', s: 'What you bring up, and what it is worth', c: '#cfd45a', i: 'chest' },
+  read: { n: 'Reading', s: 'Your books, and what you take out of them', c: '#c98a6a', i: 'book' },
   arms: { n: 'Forging', s: 'Weapons, armour, and how you fight', c: '#a9bccb', i: 'sword' },
   cut: { n: 'Gem cutting', s: 'The wheel, the angle and the light', c: '#62c4e6', i: 'gem' },
   fire: { n: 'Metal', s: 'The furnace, the pour and the dust', c: '#f0714e', i: 'flame' },
@@ -30,7 +31,7 @@ export const BRANCH = {
 export const ORDER = Object.keys(BRANCH), GATE = [0, 3, 7, 12, 17, 22, 27], LINK = 8; // points that a branch needs before each column opens, and what a shared skill needs from both sides
 const one = ['', 'One', 'Two', 'Three'];
 // A branch shows once you have begun with that kind of work, and stays for good once there are points in it.
-const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, delve: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, arms: () => S.own.smithy, gear: () => S.own.engine, cellar: () => S.own.cellar, tick: () => S.own.clocks, wild: () => S.fo?.hi, wood: () => S.own.wood, crew: () => S.crew?.on, magic: () => S.mg?.ap?.bath, golem: () => S.go?.hall };
+const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, delve: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, read: () => S.bk && Object.keys(S.bk.own || {}).length || S.tw?.lib?.read?.length, arms: () => S.own.smithy, gear: () => S.own.engine, cellar: () => S.own.cellar, tick: () => S.own.clocks, wild: () => S.fo?.hi, wood: () => S.own.wood, crew: () => S.crew?.on, magic: () => S.mg?.ap?.bath, golem: () => S.go?.hall };
 const noGuard = () => !S.go?.gd; // the golems that go with you (guards.js)
 const noShed = () => !S.own.shed, noWood = () => !S.own.wood, noForest = () => !S.fo?.hi;
 const noClock = () => !S.own.clocks; // for skills that are of no use before you have a place at the clock workshop
@@ -307,6 +308,16 @@ export const SKILL = {
   dstory: { b: 'delve', c: 4, r: 2, k: 2, or: 'dgold', p: ['dhand', 'dpick'], i: 'gem', n: 'For the workshop', d: () => 'You find old marks and broken old pieces 35% more often.' },
   dcap: { b: 'delve', c: 5, r: 1, k: 3, cap: 1, p: ['dgold', 'dstory'], i: 'crown', n: 'All of it', d: () => 'When you beat whoever is in charge of a dungeon, you get a quarter more on top of everything in your purse.' },
   both43: { b: 'hall', with: 'delve', k: 2, i: 'chest', n: 'Behind the wall', d: () => 'There are twice as many coins in the chests in hidden rooms.' },
+  bquick: { b: 'read', c: 0, r: 0, m: 2, i: 'clock', n: 'A quick reader', d: r => r > 1 ? 'Reading a book of your own takes no time at all.' : 'You read a book of your own in a quarter of an hour instead of half an hour.' },
+  bnose: { b: 'read', c: 0, r: 1, m: 3, i: 'chest', n: 'It smells of paper', d: r => `You find books ${35 * r}% more often, in the mines, in the forest and in the old halls.` },
+  bbarg: { b: 'read', c: 0, r: 2, m: 3, i: 'purse', n: 'Second hand', d: r => `Books cost ${12 * r}% less, wherever you buy them.` },
+  bmargin: { b: 'read', c: 1, r: 0, m: 5, p: ['bquick', 'bnose'], i: 'pen', n: 'Notes in the margin', d: r => `Everything that you have learned from books counts for ${10 * r}% more. This is true for the books that you have already read as well.` },
+  bglue: { b: 'read', c: 1, r: 1, m: 1, p: ['bnose'], i: 'mix', n: 'Paste and patience', d: () => 'When a page is torn, you only have to put six pieces together instead of nine or twelve.' },
+  bunder: { b: 'read', c: 1, r: 2, m: 1, p: ['bbarg'], i: 'shop', n: 'Under the counter', d: () => 'Leonie Pagett shows you two more books on her barrow, and one of them is a rare one.' },
+  bcards: { b: 'read', c: 2, r: 1, m: 1, p: ['bglue', 'bunder'], i: 'card', n: 'Card index', d: () => 'Next to your shelf there is a list of the places where you can still find books, and how many.' },
+  bheart: { b: 'read', c: 2, r: 0, m: 1, k: 2, p: ['bmargin'], i: 'heart', n: 'By heart', d: () => 'For every ten books that you have read, customers pay 1% more, and you hit 1% harder.' },
+  bfull: { b: 'read', c: 3, r: 0, k: 3, p: ['bheart', 'bcards'], i: 'layers', n: 'It all belongs together', d: () => 'What you get for a whole set of books counts twice.' },
+  both45: { b: 'read', with: 'delve', k: 2, i: 'book', n: 'What the librarian saw', d: () => 'In the old halls you find books half as often again, and each one that you find down there brings you a few coins as well.' },
   both44: { b: 'delve', with: 'bench', k: 2, i: 'star', n: 'Front and back', d: () => 'There is room for two old marks on every piece.' },
   both17: { b: 'hall', with: 'arms', k: 2, i: 'shield', n: 'How they were made', d: () => 'Guards in armour hurt you a tenth less.' },
   // ---------- the smithy (craft_forge.js, wear.js) ----------

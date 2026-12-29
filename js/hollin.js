@@ -18,7 +18,7 @@ export const WAYS = [[[0, 74], [0, 50], [1, 36], [0, 24], [0, 6], [0, -20]], [[0
 const seg = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
 const far = (x, z) => { let d = 99; for (const W of WAYS) for (let i = 0; i < W.length - 1; i++) d = Math.min(d, seg(x, z, W[i], W[i + 1])); return Math.min(d, Math.max(0, Math.hypot(x, z - (HOUSE.z + 18.5)) - 8.2), Math.max(0, Math.hypot(x + 31, z - 13) - 6), Math.max(0, Math.hypot(x - 33, z - 5) - 3)); };
 // Level ground: x0, z0, x1, z1, how high, how soft the edge is
-const PADS = [[-19, -61, 19, -21, 2.3, 11], [-46, -3, -20, 19, .35, 6], [24, -4, 40, 10, .6, 6], [44, -17, 60, -6, .8, 5], [-9, 66, 9, 80, 0, 8]];
+const PADS = [[-19, -61, 25, -21, 2.3, 11], [-46, -3, -20, 19, .35, 6], [24, -4, 40, 10, .6, 6], [44, -17, 60, -6, .8, 5], [-9, 66, 9, 80, 0, 8]];
 const H = (x, z) => { const p = far(x, z); let h = noise3(x * .021, 3, z * .021) * 2.2 + noise3(x * .07, 9, z * .07) * .55 * smooth(0, 6, p) + noise3(x * .22, 5, z * .22) * .16 * smooth(.6, 3, p); h += 7 * smooth(62, 92, Math.abs(x)) + 9 * smooth(-66, -96, z); for (const [a, b, c, d, y, e] of PADS) { const dx = Math.max(a - x, 0, x - c), dz = Math.max(b - z, 0, z - d), k = smooth(e, 0, Math.hypot(dx, dz)); if (k > 0) h = lerp(h, y, k); } return h; };
 const P = (x, z) => { const p = far(x, z), e = .6, sl = Math.hypot(H(x + e, z) - H(x - e, z), H(x, z + e) - H(x, z - e)) / (2 * e); return [1 - smooth(1.0, 2.5, p), clamp(.03 + .42 * smooth(48, 62, Math.abs(x)) + .42 * noise3(x * .06, 2, z * .06)), smooth(.8, 1.3, sl), 0]; };
 

@@ -356,7 +356,7 @@ export function charge(c, k, dur, dt) {
 }
 // Every blow goes through here: what it counts for is set just before it lands, and forgotten right after, so that golems, animals and spells never get any of it
 export function blow(B, fn) {
-  const F = B.F, H = F.heavy, cut = F.cutT > B.m.t && !F.W?.bow, hv = !!H && !H.on || cut, R = rhythm(F), t = B.m.t; F.cutT = -9; F.dnT = 0; F.heavy = null; if (hv) { F.hv = 1; F.hk = LIGHT * R.h * (1 + .08 * K(B, 'bboth')) * (R.after && F.stepT > t - 1 ? R.after : 1); F.rx = R.rx || 0; F.ci = 0; } else { F.ci = t - (F.cT ?? -9) < 1.25 ? ((F.ci || 0) + 1) % R.L.length : 0; F.hk = LIGHT * R.L[F.ci]; F.hv = 0; } F.R = R; F.lnd = 0; if (F.winded) F.hk *= .5; if (F.fresh2 > t && K(B, 'bswap')) { F.hk *= 1.4; F.fresh2 = 0; } if (F.near && !F.W?.bow) F.spend?.((hv ? 18 : 8) / clamp(F.W?.spd || 1, .6, 1.5));
+  const F = B.F, H = F.heavy, cut = F.cutT > B.m.t && !F.W?.bow, hv = !!H && !H.on || cut, R = rhythm(F), t = B.m.t; F.cutT = -9; F.dnT = 0; F.heavy = null; if (hv) { F.hv = 1; F.hk = LIGHT * R.h * (1 + .08 * K(B, 'bboth')) * (1 + K(B, 'w:heavy')) * (R.after && F.stepT > t - 1 ? R.after : 1); F.rx = R.rx || 0; F.ci = 0; } else { F.ci = t - (F.cT ?? -9) < 1.25 ? ((F.ci || 0) + 1) % R.L.length : 0; F.hk = LIGHT * R.L[F.ci]; F.hv = 0; } F.R = R; F.lnd = 0; if (F.winded) F.hk *= .5; if (F.fresh2 > t && K(B, 'bswap')) { F.hk *= 1.4; F.fresh2 = 0; } if (F.near && !F.W?.bow) F.spend?.((hv ? 18 : 8) / clamp(F.W?.spd || 1, .6, 1.5));
   try { fn(); } finally { if (F.lnd) F.cT = t; else F.ci = -1; F.hk = 1; F.hv = 0; F.rx = 0; }
 }
 // Everybody else within reach of a heavy blow

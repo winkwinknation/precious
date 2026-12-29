@@ -25,13 +25,13 @@ export const MARKS = {
   lowhall: { n: 'A crown mark of Dun Orrin', v: .28, s: 'Three points and a line. They only put it on the best that they made.' },
   below: { n: 'A mark that nobody knows', v: .30, s: 'You have shown it to the museum, the Guild and the archive. They would all like to keep it.' },
 };
-export const markOf = id => MARKS[id] || MARKS.count, markV = id => markOf(id).v + .03 * sk('dtale'), marks = () => Object.keys(dv().mk).filter(k => dv().mk[k] > 0), places = () => 1 + (sk('both44') ? 1 : 0);
+export const markOf = id => MARKS[id] || MARKS.count, markV = id => (markOf(id).v + .03 * sk('dtale')) * (1 + sk('w:marksk')), marks = () => Object.keys(dv().mk).filter(k => dv().mk[k] > 0), places = () => 1 + (sk('both44') ? 1 : 0);
 export function setMark(it, id) { const M = dv().mk; if (!(M[id] > 0) || (it.ok?.length || 0) >= places()) return false; M[id]--; (it.ok ||= []).push({ id, v: Math.round(markV(id) * 100) / 100 }); sfx('hammer'); setTimeout(() => sfx('stampit'), 260); changed('stock'); return true; }
 
 // ---------- broken old pieces: which patterns they are, what they are made of, and how much more they are worth once they are whole again ----------
 const T1 = ['trilogy', 'crownring', 'drops', 'starfall', 'brooch', 'medallion', 'compass', 'cluster', 'locketring', 'bangle', 'charm', 'buckle', 'signet', 'sunburst'], T2 = ['cocktail', 'clasp', 'scarab', 'cuff', 'tiara', 'circlet', 'chandelier', 'mirror', 'peacock', 'fivestone', 'serpent'], T3 = ['laurel', 'fantiara', 'asp', 'casket', 'dagger', 'peacock', 'tiara', 'radiant'], T4 = ['crown', 'radiant', 'imperial', 'sceptre', 'casket', 'dagger', 'fantiara', 'asp'];
 const OLD = { count: [T1, { au: .75, cu: .25 }, .5], mill: [T1, { au: .9, ag: .1 }, .5], choir: [T2, { ms: .5, ag: .5 }, .55], lodge: [T2, { bs: .5, ag: .5 }, .55], oak: [T2, { mg: .4, au: .6 }, .55], roots: [T3, { mg: .5, au: .5 }, .6], forge: [T3, { he: .15, au: .85 }, .6], road: [T3, { eg: .3, au: .7 }, .62], grey: [T4, { pt: .6, ms: .4 }, .65], other: [T4, { ms: .6, pt: .4 }, .65], lowhall: [T4, { ls: .2, au: .8 }, .7], below: [T4, { dk: .3, pt: .7 }, .7] };
-export const fromOf = id => X?.HALL[id]?.n || 'the old halls', mendV = o => o.v + .08 * sk('dmend');
+export const fromOf = id => X?.HALL[id]?.n || 'the old halls', mendV = o => (o.v + .08 * sk('dmend')) * (1 + sk('w:mendk'));
 export function newOld(id) { const [L, c, v] = OLD[id] || OLD.count, d = one(L.filter(k => DESIGNS[k] && mainSlots(k) > 0 && mainSlots(k) <= 6)); return { i: S.id++, d, c: { ...c }, v, from: id, day: S.day, pt: 1 + Math.floor(rnd() * 6) }; }
 export function mendDone(it, o) { it.old = { v: Math.round(mendV(o) * 100) / 100, from: o.from }; const h = .03 * sk('dhand'); if (h) it.q = Math.min(1, Math.round((it.q + h) * 1000) / 1000); }
 export function mended(o) { const d = dv(); d.old = d.old.filter(q => q !== o); d.done = (d.done || 0) + 1; }
@@ -87,7 +87,7 @@ export function jobs() {
   const d = dv(), J = d.jobs, L = Object.keys(X.HALL).filter(id => X.isOpen(id)); if (J && S.day < J.d + 3 && J.L.length) return J.L; if (!L.length) return []; if (J?.L.some(j => j.ok)) return J.L; const out = [], used = []; for (let i = 0, t = 0; out.length < 3 + (sk('djobs') ? 1 : 0) && t < 60; t++) { const id = one(L), h = X.HALL[id], q = one(Object.keys(JOB)), T = JOB[q]; if (used.includes(q) || T.g && !X.grown(id) || T.ok && !T.ok(h, id) || t < 40 && L.length > out.length && out.some(j => j.h === id)) continue; used.push(q); const n = T.n(); out.push({ k: q, h: id, n, have: 0, by: one(WHO), pay: Math.max(20, Math.round(X.unit(h, Math.min(3, h.floors)) * T.w(n) * 1.35 / 10) * 10) }); i++; }
   d.jobs = { d: S.day, L: out }; return out;
 }
-const say = j => JOB[j.k].t(j.n, X.HALL[j.h]), payFor = j => Math.round(j.pay * (1 + .04 * rank()) * (1 + .25 * sk('djobs')));
+const say = j => JOB[j.k].t(j.n, X.HALL[j.h]), payFor = j => Math.round(j.pay * (1 + sk('w:jobk')) * (1 + .04 * rank()) * (1 + .25 * sk('djobs')));
 function job(q, id, v, set) { for (const j of dv().jobs?.L || []) { if (j.k !== q || j.h !== id || j.ok) continue; j.have = Math.min(j.n, set ? Math.max(j.have, v) : j.have + v); if (j.have >= j.n) { j.ok = 1; sfx('quest'); toast(`Done: ${low(say(j))}. You get ${crowns(payFor(j))} for it when you are back up.`, 'good', 6000); } } }
 // For the window at the door
 export function board(id) {
