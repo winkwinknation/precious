@@ -85,7 +85,7 @@ Object.assign(Mv.SHAPES, {
 });
 Mv.SHAPES.stone = (B, b, e, len, M, c) => { if (!b.hitDone && e > .35) { b.hitDone = 1; const n = M.num || 1; for (let i = 0; i < n; i++) B.roll(b, c.T + (i - (n - 1) / 2) * (M.wide || .4), b.hit * (M.hit || .9)); } };
 // brought to its knees
-export const knock = (B, b, t, msg) => { b.st = 'dazed'; b.t = 0; b.dzT = t * (b.big ? 1 + .15 * B.m.K('hmore') : 1); b.mv = null; b.held9 = 0; Mv.unfloor(B, b); b.v.gl.scale.setScalar(0); sfx('ring2'); sfx('thud'); B.m.kick = Math.max(B.m.kick || 0, .6); B.spark(B.mid(b), 26, b.D.c || [7, 6, 3.4], 5); if (msg) toast(msg, 'good', 4200); };
+export const knock = (B, b, t, msg) => { B.wring?.(b); b.st = 'dazed'; b.t = 0; b.dzT = t * (b.big ? 1 + .15 * B.m.K('hmore') : 1); b.mv = null; b.held9 = 0; Mv.unfloor(B, b); b.v.gl.scale.setScalar(0); sfx('ring2'); sfx('thud'); B.m.kick = Math.max(B.m.kick || 0, .6); B.spark(B.mid(b), 26, b.D.c || [7, 6, 3.4], 5); if (msg) toast(msg, 'good', 4200); };
 // it ran into a wall on its way
 export const crash = (B, b, dt, t, msg) => { const v = Math.hypot(b.p.x - (b.cx ?? b.p.x), b.p.z - (b.cz ?? b.p.z)) / Math.max(dt, .001); b.cx = b.p.x; b.cz = b.p.z; b.cn = b.ownT > .2 && v < (b.mv.M.run || 6) * .3 ? (b.cn || 0) + dt : 0; if (b.cn > .07) { b.cn = 0; b.hop = 0; sfx('boom2'); sfx('rubble'); puff(B, b.p, 1.6); knock(B, b, t, (B.toldC ||= {})[b.k] ? '' : msg); B.toldC[b.k] = 1; return true; } return false; };
 // everything in the room slides towards it
