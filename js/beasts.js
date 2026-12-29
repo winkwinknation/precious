@@ -92,7 +92,7 @@ export class Beasts {
   // The music for a fight. It needs half a second of being watched to begin, and stays for five after the last of them has lost you
   tune(dt, near) {
     const t = this.m.t, B = this.boss, big = B && !B.gone && !CALM.includes(B.st), T = this.tn ||= { k: null, on: 0, end: 0 }; T.on = near || big ? T.on + dt : 0; if (T.on > .5 || big) T.end = t + 5;
-    if (T.big && !big) T.end = T.on = 0; T.big = big; const k = this.F.out || t >= T.end ? null : big ? B.k : this.m.hall?.th === 'lodge' ? 'hunted' : this.m.hall ? 'brawl' : 'fight'; if (k !== T.k) { T.k = k; setFight(k); }
+    if (T.big && !big) T.end = T.on = 0; T.big = big; const k = this.F.out || t >= T.end ? null : big ? B.D?.semi ? 'semi9' /* the ones halfway down share theirs */ : B.k : this.m.hall?.th === 'lodge' ? 'hunted' : this.m.hall ? 'brawl' : 'fight'; if (k !== T.k) { T.k = k; setFight(k); }
   }
   turn(b, T, k, dt) { b.yaw += clamp(ang(T - b.yaw), -k * dt, k * dt); }
   roam(b, dt, sp) { if (!b.goal || b.t > b.goalT) { const a = Math.random() * TAU, d = 1.5 + Math.random() * 4; b.goal = V3(b.home.x + Math.cos(a) * d, 0, b.home.z + Math.sin(a) * d); b.goalT = b.t + 2 + Math.random() * 5; b.idle = Math.random() < .4; } const dx = b.goal.x - b.p.x, dz = b.goal.z - b.p.z; if (b.idle || Math.hypot(dx, dz) < .3) { b.amt = damp(b.amt, 0, 6, dt); return; } this.turn(b, Math.atan2(dx, dz) + (b.k === 'crab' ? PI / 2 : 0), 3, dt); if (!this.go(b, dx, dz, sp, dt)) b.goalT = 0; }
