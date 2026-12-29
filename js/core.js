@@ -305,7 +305,7 @@ canvas.addEventListener('pointerdown', e => {
   if (fingers(e)) return;
   input.x = e.clientX / innerWidth * 2 - 1; input.y = -(e.clientY / innerHeight * 2 - 1);
   gestureAt = performance.now(); if (input.wantLock && !input.locked && !input.paused && e.button === 0) { requestLock(true); if (!input.lockFailed && !input.everLocked) return; }
-  if (e.button === 0) { input.down = true; input.press = true; if (input.lockFailed && input.wantLock) input.drag = true; } if (e.button === 2) { input.rdown = true; input.rpress = true; }
+  if (e.button === 0) { input.down = true; input.press = true; if (input.lockFailed && input.wantLock) input.drag = true; } if (e.button === 1) input.hit.KeyZ = true; if (e.button === 2) { input.rdown = true; input.rpress = true; }
 });
 addEventListener('pointerup', e => { if (fingers(e)) return; if (e.button === 0) { if (input.down) input.release = true; input.down = false; input.drag = false; } if (e.button === 2) input.rdown = false; });
 // Nothing the mouse does by accident may open the browser's own menu or leave the page, wherever the pointer is.

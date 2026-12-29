@@ -11,7 +11,7 @@ import { el, btn, toast, close, crowns, fmt } from './ui.js';
 import * as P from './panels.js'; import { heir } from './heirs.js';
 import { sk, gain, XP } from './skills.js'; import { isBow } from './longbow.js';
 const shotOf = () => isBow(S.worn?.weapon?.it?.design) ? 'a' : 'n'; // arrows or bolts
-import { herbs, PLANT } from './herbs.js'; import * as Tins from './tins.js';
+import { herbs, PLANT } from './herbs.js'; import * as Tins from './tins.js'; import * as Kit from './fightkit.js';
 import { sfx } from './audio.js';
 
 let G = null; export const bind = g => { G = g; }; export const ext = { rows: () => [], says: () => [], here: () => '' }; // the old halls (halls.js) put themselves in here
@@ -49,7 +49,7 @@ const HERB = ['marigold', 'chamomile']; // two sprigs of either make one salve
 export function shop() {
   P.sheet('The winding shed', 'Rope to reach the deeper levels, and salves', draw => { const n = nt(), next = LEVELS.find(l => l.under === n.lv + 1 && l.by === undefined), c = SALVE_COST(), full = n.salve >= maxSalve(), sp = HERB.map(k => [k, herbs()[k]?.n || 0]).filter(q => q[1] > 1).sort((a, b) => b[1] - a[1])[0], out = [P.h4('Rope')];
     out.push(P.rows(...LEVELS.map((l, i) => !l.under || l.by !== undefined || l.under > n.lv + 2 ? null : P.row(l.name, l.sub + '.' + (S.up.pick < l.pick ? ` The rock there is too hard for your pick.` : ''), null, n.lv >= l.under ? el('span', '', 'The rope reaches') : P.buy(l.cost, () => { n.lv = l.under; sfx('winch'); gain(XP.rank * .5); toast(`The rope reaches ${l.name.replace(/^The /, 'the ')} now.`, 'good', 6000); changed('wear'); G.save(); draw(); }, { off: n.lv < l.under - 1 })))));
-    out.push(P.h4('Salves'), P.rows(P.row('A tin of salve', `Gives you back 45 of your life, or more if you are good with it. ${input() ? 'Tap Salve' : 'Press Q'} underground. You carry ${n.salve} of ${maxSalve()}.`, null, P.buy(c, () => { n.salve++; sfx('set'); draw(); }, { off: full, t: full ? 'Your belt is full' : `Buy one, ${fmt(c)}` })), sp ? P.row('Made from your own garden', `Wren will make you a salve from two sprigs of ${PLANT[sp[0]].n.toLowerCase()}, for nothing. You have ${sp[1]}.`, null, btn('Make one', () => { const h = herbs(); h[sp[0]].n -= 2; if (h[sp[0]].n < 1) delete h[sp[0]]; n.salve++; sfx('leaf'); draw(); }, { pri: 1, off: full })) : P.row('Made from your own garden', 'Bring her two sprigs of marigold or chamomile, and she will make you a salve for nothing.', null, el('span'))), ...Tins.rows(P, draw)); return out; }, { size: 'mid' });
+    out.push(P.h4('Salves'), P.rows(P.row('A tin of salve', `Gives you back 45 of your life, or more if you are good with it. ${input() ? 'Tap Salve' : 'Press Q'} underground. You carry ${n.salve} of ${maxSalve()}.`, null, P.buy(c, () => { n.salve++; sfx('set'); draw(); }, { off: full, t: full ? 'Your belt is full' : `Buy one, ${fmt(c)}` })), sp ? P.row('Made from your own garden', `Wren will make you a salve from two sprigs of ${PLANT[sp[0]].n.toLowerCase()}, for nothing. You have ${sp[1]}.`, null, btn('Make one', () => { const h = herbs(); h[sp[0]].n -= 2; if (h[sp[0]].n < 1) delete h[sp[0]]; n.salve++; sfx('leaf'); draw(); }, { pri: 1, off: full })) : P.row('Made from your own garden', 'Bring her two sprigs of marigold or chamomile, and she will make you a salve for nothing.', null, el('span'))), ...Tins.rows(P, draw), ...Kit.shopRows(P, n.lv, draw)); return out; }, { size: 'mid' });
 }
 const input = () => document.documentElement.classList.contains('touch') || document.body.classList.contains('touch');
 
@@ -61,7 +61,7 @@ let W = null; export const wire = w => { W = w; }; // from game.js: { go, wanted
 const mine = () => [...S.items, ...(hooks.own?.() || [])], idle = s => S.worn?.[s] ? null : mine().find(i => fitsIn(i.design, s)), its = i => (DESIGNS[i.design]?.name || 'weapon').toLowerCase();
 const anyArms = () => ASLOTS.some(s => S.worn?.[s] || idle(s));
 function gearRow() {
-  const w = idle('weapon'), rest = ASLOTS.filter(s => s !== 'weapon' && idle(s)); if (!w && !rest.length) return null;
+  const w = idle('weapon'), rest = ASLOTS.filter(s => s !== 'weapon' && s !== 'weapon2' && idle(s)); if (!w && !rest.length) return null;
   return el('div', 'rows', el('div', 'row', el('div', '', el('b', '', w ? `You aren\u2019t wearing your ${its(w)}` : 'You have armour that you aren\u2019t wearing'), el('small', 'want', w ? 'Put it on here before you go down. It comes out by itself when something attacks you.' : 'Put it on here before you go down.')), el('span'), btn('Put it on', () => dressAtLid(() => shaftSheet()), { pri: 1 })));
 }
 export const rockHint = () => { const on = S.worn?.weapon?.it; if (!on || (S.seen.swRock || 0) > 1) return; S.seen.swRock = (S.seen.swRock || 0) + 1; toast(`Your ${its(on)} doesn\u2019t dig. When nothing is close to you any more, you take up the pick again by yourself.`, '', 7000); };

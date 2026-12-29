@@ -1,0 +1,73 @@
+// What you take into a dungeon where there is nothing to dig: a weapon, a second one on your back, a shield, a flask, and a belt with four places.
+// S.kit = { b: [what hangs on the belt, up to four], i: which one is next, th: { kind: how many you own }, seen }
+import { THREE, V3, clamp } from './core.js';
+import { S, changed } from './state.js';
+import { el, btn, toast, crowns } from './ui.js';
+import { sfx } from './audio.js';
+import { sk } from './skills.js';
+import * as Tins from './tins.js';
+import { isBow } from './longbow.js';
+import { fighting, worn, swapArms, two } from './wear.js';
+
+export const kit = () => { const k = S.kit ||= {}; k.b ||= []; k.th ||= {}; return k; };
+
+// ---------- things to throw ----------
+// v: what one costs at Wren's, for each rung of the rope. n: how it is called, in the plural as well
+export const THROW = {
+  fire: { n: 'Fire flask', ns: 'fire flasks', v: 60, c: [7, 2.6, .5], d: 'It bursts where it lands and burns for six seconds. Everything that stands in it burns with it, and so do you.' },
+  bang: { n: 'Thunder pot', ns: 'thunder pots', v: 90, c: [7, 6, 3], d: 'A bang that knocks everything within three steps off balance.' },
+  frost: { n: 'Frost bottle', ns: 'frost bottles', v: 75, c: [1.4, 4, 7], d: 'Whatever is standing there moves at half its speed for eight seconds.' },
+  lure: { n: 'Rattling mouse', ns: 'rattling mice', v: 50, c: [5, 5, 4], d: 'It runs about and rattles, and for seven seconds they go after it instead of you.' },
+};
+const TK = Object.keys(THROW), MAXB = 4, MOST = () => 5 + 2 * sk('bthrow');
+export const owned = k => TIN(k) ? S.nt?.fs?.[TIN(k)] || 0 : kit().th[k] || 0, TIN = k => k?.startsWith('t:') ? k.slice(2) : '', nameOf = k => TIN(k) ? Tins.TIN[TIN(k)].n : THROW[k].n;
+export function gain(k, n = 1) { const T = kit().th, was = T[k] || 0; T[k] = Math.min(MOST(), was + n); const L = kit().b; if (T[k] > was && !L.includes(k) && L.length < MAXB) L.push(k); changed('wear'); return T[k] - was; }
+export const any = () => TK[Math.floor(Math.random() * TK.length)], line = (k, n) => n > 1 ? `${n} ${THROW[k].ns}` : `a ${THROW[k].n.toLowerCase()}`;
+const belt = () => kit().b.filter(k => owned(k) > 0);
+export const now = () => { const L = belt(); if (!L.length) return null; const k = L[(kit().i || 0) % L.length]; return { k, n: owned(k), name: nameOf(k), more: L.length > 1 }; };
+export function next() { const L = belt(); if (L.length < 2) return; kit().i = ((kit().i || 0) + 1) % L.length; sfx('tick'); toast(`Next on your belt: ${nameOf(now().k).toLowerCase()}, ${now().n}.`, '', 1500); }
+
+// ---------- one of them, on its way ----------
+const G1 = {}; const ball = k => { const T = THROW[k], g = new THREE.Group(), M = G1[k] ||= { b: new THREE.MeshStandardMaterial({ color: { fire: 0x7a2a14, bang: 0x3a342c, frost: 0x4f7f96, lure: 0x8a7a58 }[k], roughness: .3, metalness: k === 'lure' ? .7 : .1, transparent: k === 'frost' || k === 'fire', opacity: .86 }), c: new THREE.MeshBasicMaterial({ color: new THREE.Color(...T.c.map(v => v * .5)) }), k: new THREE.MeshStandardMaterial({ color: 0x6a4a2c, roughness: .8 }) }; if (k === 'lure') { const b = new THREE.Mesh(new THREE.SphereGeometry(.075, 16, 12).scale(.8, .72, 1.35), M.b); g.add(b); for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.03, 10, 8).scale(1, 1, .35), M.b); e.position.set(s * .038, .05, .06); g.add(e); const w = new THREE.Mesh(new THREE.CylinderGeometry(.028, .028, .014, 14).rotateZ(Math.PI / 2), M.k); w.position.set(s * .06, -.045, -.02); g.add(w); } const t = new THREE.Mesh(new THREE.TorusGeometry(.03, .006, 6, 14), M.c); t.position.set(0, .02, -.12); g.add(t); g.key = t; } else { const b = new THREE.Mesh(k === 'bang' ? new THREE.SphereGeometry(.085, 18, 14) : new THREE.SphereGeometry(.078, 18, 14).scale(1, 1.1, 1), M.b), i = new THREE.Mesh(new THREE.SphereGeometry(.045, 12, 10), M.c), n = new THREE.Mesh(new THREE.CylinderGeometry(.022, .03, .06, 12), k === 'bang' ? M.k : M.b), c = new THREE.Mesh(new THREE.CylinderGeometry(.02, .017, .03, 10), M.k); n.position.y = .1; c.position.y = .14; g.add(b, n, c); if (k !== 'bang') g.add(i); } return g; };
+export function use(F) {
+  const m = F.m, q = now(); if (F.out || m.t < (F.belT || 0)) return; if (!q) { sfx('tick'); toast('There is nothing on your belt.', '', 2000); return; } F.belT = m.t + .7; if (TIN(q.k)) { F.salve(TIN(q.k)); return; }
+  const T = kit().th; if (F.o.heir?.('chaffr') && Math.random() < 1 / 3) toast('One of them stays on your belt.', 'good', 1800); else T[q.k]--; if (T[q.k] <= 0) delete T[q.k]; changed('wear'); const c = m.camera, d = V3(0, 0, -1).applyQuaternion(c.quaternion), o = ball(q.k), p = c.position.clone().addScaledVector(d, .5).add(V3(0, -.12, 0)); if (F.lock) { const b = F.lock, e = V3(b.p.x, b.p.y + .3, b.p.z).sub(p), l = Math.hypot(e.x, e.z), t = l / 11; d.set(e.x / t / 11, (e.y + 4.9 * t * t) / t / 11, e.z / t / 11); } else d.y += .16; o.position.copy(p); m.scene.add(o); (m.flung ||= []).push({ o, k: q.k, v: d.multiplyScalar(11), t: 0 }); sfx('swish');
+}
+export function tick(F, dt) {
+  const m = F.m, B = m.beasts; if (!m.flung && !m.blaze) return;
+  if (m.flung) m.flung = m.flung.filter(q => {
+    const p = q.o.position; q.t += dt; if (q.run) { /* the mouse, on the floor */ q.a += (Math.random() - .5) * dt * 9; const x = p.x + Math.sin(q.a) * dt * 2.4, z = p.z + Math.cos(q.a) * dt * 2.4; if (m.d(x, p.y + .2, z) < -.2) { p.x = x; p.z = z; } else q.a += 2.2; q.o.rotation.y = q.a; if (q.o.key) q.o.key.rotation.z += dt * 12; if ((q.s = (q.s || 0) - dt) < 0) { q.s = .22; sfx('tick', .5); } if (B?.lure) B.lure.p.copy(p); if (q.t > 7) { m.scene.remove(q.o); return false; } return true; }
+    q.v.y -= 9.8 * dt; p.addScaledVector(q.v, dt); q.o.rotation.x += dt * 9; const hit = B?.L.find(b => !b.gone && b.st !== 'dead' && !b.hid && Math.hypot(b.p.x - p.x, b.p.z - p.z) < b.r + .2 && p.y > b.p.y - .1 && p.y < b.p.y + (b.tall ? 1.9 * b.s : (b.fly || 0) + 1)), y = m.floorY(p.x, p.y + .5, p.z); if (!hit && m.d(p.x, p.y, p.z) < -.03 && p.y > y + .07 && q.t < 4) return true; if (p.y < y + .07) p.y = y + .07; burst(F, q, p.clone(), y); if (q.run) return true; m.scene.remove(q.o); return false; });
+  if (m.blaze) m.blaze = m.blaze.filter(q => { q.t += dt; const k = Math.min(1, q.t / .25) * clamp((6 - q.t) / .8); for (let i = 0; i < 2; i++) if (Math.random() < dt * 60 * k) { const a = Math.random() * 6.3, r = Math.sqrt(Math.random()) * 1.7; m.sparks.add(q.p.x + Math.cos(a) * r, q.p.y + .05, q.p.z + Math.sin(a) * r, 0, 1.2 + Math.random(), 0, { life: .7, size: .05, c: [7, 2.4, .5], drag: 1 }); } if ((q.n = (q.n || 0) - dt) < 0) { q.n = .5; for (const b of B?.L || []) if (!b.gone && b.st !== 'dead' && b.st !== 'sit' && !b.hid && Math.hypot(b.p.x - q.p.x, b.p.z - q.p.z) < 1.8 + b.r && Math.abs(b.p.y - q.p.y) < 1.6) { b.hp -= F.power() * .28 * (b.chill || 1); b.jolt = .6; if (b.hp <= 0) B.kill(b); else if (b.st === 'stand' || b.st === 'roam') B.wake(b); } if (Math.hypot(m.w.pos.x - q.p.x, m.w.pos.z - q.p.z) < 1.5 && Math.abs(m.w.pos.y - q.p.y) < 1) F.hurt(F.max * .05, null); } if (q.t < 6) return true; return false; });
+}
+function burst(F, q, p, y) {
+  const m = F.m, B = m.beasts, near = r => (B?.L || []).filter(b => !b.gone && !b.hid && !['dead', 'sit', 'chest', 'tame'].includes(b.st) && Math.hypot(b.p.x - p.x, b.p.z - p.z) < r + b.r && Math.abs(b.p.y - p.y) < 2.4), T = THROW[q.k];
+  if (q.k === 'lure') { q.run = 1; q.t = 0; q.a = Math.random() * 6; q.o.rotation.set(0, q.a, 0); q.o.position.set(p.x, y + .075, p.z); if (B) { B.lure = { p: p.clone(), t: m.t + 7, n: 6 }; } return; }
+  sfx('shard'); for (let i = 0; i < 26; i++) m.sparks.add(p.x, p.y + .1, p.z, (Math.random() - .5) * 5, Math.random() * 3.4, (Math.random() - .5) * 5, { life: .7, size: .03, c: T.c, grav: 6 });
+  if (q.k === 'fire') { sfx('ignite'); sfx('burst'); (m.blaze ||= []).push({ p: V3(p.x, y, p.z), t: 0 }); }
+  if (q.k === 'bang') { sfx('boom2'); m.kick = 1; for (const b of near(3)) { b.jolt = 1; if (b.st === 'stand' || b.st === 'roam') B.wake(b); else if (b.big || b.boss || b.k === 'king') B.shaken?.(b, .5) ?? (b.stun = (b.stun || 0) + .5); else if (b.st !== 'dazed' && b.k !== 'moth') B.daze(b, 1); } }
+  if (q.k === 'frost') { sfx('gem', .6); for (let i = 0; i < 30; i++) { const a = i / 30 * 6.283; m.dust.add(p.x + Math.cos(a) * .4, y + .15, p.z + Math.sin(a) * .4, Math.cos(a) * 3, .3, Math.sin(a) * 3, { life: 1.1, size: .16, size1: .7, c: [.75, .9, 1], a: .4, drag: 2.6 }); } for (const b of near(2.6)) { b.cold = m.t + 8; b.ck = b.big || b.boss ? .3 : .5; if (b.st === 'stand' || b.st === 'roam') B.wake(b); } }
+}
+
+// ---------- the flask ----------
+// Three sips, only where there are halls to fight in. It is full again on every new floor and at every place where you can sit down
+export const SIPS = () => 3 + sk('sips') + (S.kit?.sip || 0);
+export const fill = (F, k = 0) => { F.sips = SIPS() + k; };
+
+// ---------- the old sword by the door ----------
+let LOAN = null; const loan = () => LOAN ||= { id: 'loan', design: 'sword', comp: { fe: 1 }, q: .36, wt: 900, gems: [], loan: 1, by: 'nobody', nm: 'The old sword from the stand' };
+const shoots = it => it && (it.design === 'crossbow' || isBow(it.design) || it.design === 'wdlongbow' || it.design === 'wdrecurve');
+// Which weapon it is going to be: the one in your hand, unless it shoots and there is nothing left to shoot with
+export function arms(m) { const a = worn().weapon?.it, b = worn().weapon2?.it, has = it => it && (!shoots(it) || ammo(it) > 0 || m?.stuckN > 0); return fighting(has(a) ? undefined : has(b) ? b : loan()); }
+const ammo = it => it.design === 'crossbow' ? S.xb?.n || 0 : (S.xb?.a || 0);
+export const others = () => !!worn().weapon2?.it;
+export function change(m) { const F = m.beasts?.F; if (!F || m.t < (F.chT || 0)) return; if (!others()) { sfx('tick'); toast('You only have the one weapon with you. You can carry a second one on your back.', '', 2600); return; } F.chT = m.t + .45; swapArms(); m.rearm(arms(m)); F.fresh2 = m.t + 2.2; sfx('swish'); }
+
+// ---------- at the door ----------
+export function doorRows(P, name, draw, dress) {
+  const K = kit(), w = worn(), r = (t, it, none) => P.row(t, it ? name(it) : none, null, el('span')), L = [r('In your hand', w.weapon?.it, 'Nothing yet. You can borrow the old sword from the stand by the door.'), r('On your back', w.weapon2?.it, 'Nothing. A second weapon would fit there, and you can change over in the middle of a fight.'), r('On your arm', w.shield?.it, w.weapon && two(w.weapon.it.design) ? 'Nothing, because your weapon needs both hands.' : 'No shield')];
+  const all = [...TK.filter(k => owned(k)), ...Tins.kinds().map(k => 't:' + k)], on = K.b.filter(k => owned(k));
+  return [P.h4('What you take with you'), P.rows(...L), el('div', 'acts', btn('Change your arms', dress)), P.h4(`Your belt, ${on.length} of ${MAXB} places`), all.length ? el('div', 'chips', all.map(k => btn(`${nameOf(k)}, ${owned(k)}`, () => { const i = K.b.indexOf(k); if (i >= 0) K.b.splice(i, 1); else { if (on.length >= MAXB) { sfx('tick'); return toast('All four places on your belt are taken. Take something off first.', 'bad', 2600); } K.b = [...on, k]; } K.i = 0; changed('wear'); sfx('set'); draw(); }, { cls: K.b.includes(k) ? 'on' : '' }))) : el('p', 'note', 'You have nothing to hang on it yet. Wren sells things to throw at the head of the shaft, and you find some of them down there.'), el('p', 'note', `Your flask is full: ${SIPS()} sips. Your pick, your chisel and everything else for digging stay up here, because there is nothing to dig in there.`)];
+}
+// At the head of the shaft
+export function shopRows(P, rung, draw) { const T = kit().th, most = MOST(); return [P.h4('To throw'), P.rows(...TK.map(k => { const c = Math.round(THROW[k].v * [1, 1, 2, 4, 8, 14, 22, 30][Math.min(7, rung)]), full = (T[k] || 0) >= most; return P.row(`${THROW[k].n}${T[k] ? `, ${T[k]}` : ''}`, `${THROW[k].d} You can carry ${most}.`, null, P.buy(c, () => { gain(k); sfx('set'); draw(); }, { off: full, t: full ? 'You can\u2019t carry any more of these' : `Buy one, ${crowns(c)}` })); }))]; }

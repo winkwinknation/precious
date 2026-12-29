@@ -21,6 +21,7 @@ export const TIN = {
 };
 const box = () => { const n = S.nt ||= { lv: 0, salve: 0, k: {}, free: 0, lost: 0 }; return n.fs ||= {}; }, small = k => TIN[k].n[0].toLowerCase() + TIN[k].n.slice(1);
 export const tins = () => S.nt?.fs ? Object.values(S.nt.fs).reduce((a, b) => a + b, 0) : 0, MAXT = () => 3 + sk('pouch'), list = () => FAB.filter(k => S.nt?.fs?.[k] > 0), can = () => FAB.filter(k => (herbs()[k]?.n || 0) > 0);
+export const kinds = () => S.nt?.fs ? list() : [];
 // Which one is used next: the one you chose, or nothing when you want the ordinary ones first
 export const first = () => { const k = S.nt?.fu; return k && S.nt.fs?.[k] > 0 ? k : null; };
 export const next = plain => first() || (plain > 0 ? null : list()[0] || null);

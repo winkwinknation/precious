@@ -10,6 +10,7 @@ import { lathe } from './designs.js';
 import { flames, rod, W2, inside, mul } from './indoors.js';
 import { wall, townMats } from './town.js';
 import { Fit } from './hallfit.js';
+import * as Den from './den.js';
 import { hud } from './ui.js';
 import { loop, setArea, ready } from './audio.js';
 
@@ -39,24 +40,26 @@ export class Halls extends Mine {
   }
   // ---------- which rooms there are, and which way they lead ----------
   layout() {
-    const r = this.r, p = this.hall, N = 7; let G, main; const free = (x, z) => x >= 0 && z >= 0 && x < N && z < N && !G.has(x + ',' + z);
+    const r = this.r, p = this.hall, W9 = p.grow, N = W9 ? 9 : 7, M0 = N >> 1; let G, main; const free = (x, z) => x >= 0 && z >= 0 && x < N && z < N && !G.has(x + ',' + z);
     for (let t = 0; t < 200; t++) { // the way through: from the stair that you came down to the one that goes on
-      G = new Map(); main = [[3, 6]]; G.set('3,6', 0); const len = p.boss ? 5 : 5 + Math.floor(r() * 2); while (main.length < len) { const [x, z] = main[main.length - 1], D = Object.keys(SIDE).filter(k => free(x + SIDE[k][0], z + SIDE[k][1])); if (!D.length) break; const k = D.includes('n') && r() < .42 ? 'n' : pick(r, D); main.push([x + SIDE[k][0], z + SIDE[k][1], k]); G.set(main[main.length - 1].slice(0, 2).join(), main.length - 1); } if (main.length === len) break;
+      G = new Map(); main = [[M0, N - 1]]; G.set(M0 + ',' + (N - 1), 0); const len = (p.boss ? 5 : 5 + Math.floor(r() * 2)) + (W9?.rest ? 1 : 0); while (main.length < len) { const [x, z] = main[main.length - 1], D = Object.keys(SIDE).filter(k => free(x + SIDE[k][0], z + SIDE[k][1])); if (!D.length) break; const k = D.includes('n') && r() < .42 ? 'n' : pick(r, D); main.push([x + SIDE[k][0], z + SIDE[k][1], k]); G.set(main[main.length - 1].slice(0, 2).join(), main.length - 1); } if (main.length === len) break;
     }
     const R = this.rooms = [], Lk = this.links = [], add = (x, z, o = {}) => { const q = { i: R.length, gx: x, gz: z, deg: 0, ...o }; R.push(q); G.set(x + ',' + z, q); return q; }, join = (a, b, k) => { const l = { a, b, k }; Lk.push(l); a.deg++; b.deg++; return l; };
-    main.forEach(([x, z, k], i) => { const q = add(x, z, { main: 1, kind: i ? i === main.length - 1 ? p.boss ? 'boss' : 'end' : '' : 'start' }); if (i) join(R[i - 1], q, k); });
-    for (let t = 0; t < 900 && (R.length < p.rooms || R.filter(q => q.deg === 1 && !q.main).length < 3); t++) { const q = pick(r, R); if (q.kind === 'boss' || q.kind === 'end' || q.deg > 2 && r() < .8) continue; const k = pick(r, Object.keys(SIDE)), x = q.gx + SIDE[k][0], z = q.gz + SIDE[k][1]; if (free(x, z)) join(q, add(x, z), k); }
+    main.forEach(([x, z, k], i) => { const q = add(x, z, { main: 1, kind: i ? i === main.length - 1 ? p.boss ? 'boss' : W9?.court ? 'court' : 'end' : W9?.rest && i === main.length - 2 ? 'rest' : '' : 'start' }); if (i) join(R[i - 1], q, k); });
+    if (W9) Den.wings(this, { r, R, G, N, add, join }); const n9 = R.filter(q => q.wing || q.kind === 'rest').length;
+    for (let t = 0; t < 900 && (R.length < p.rooms + n9 || R.filter(q => q.deg === 1 && !q.main && !q.kind).length < 3); t++) { const q = pick(r, R); if (q.kind === 'boss' || q.kind === 'end' || q.wing || q.kind === 'court' || q.kind === 'rest' || q.deg > 2 && r() < .8) continue; const k = pick(r, Object.keys(SIDE)), x = q.gx + SIDE[k][0], z = q.gz + SIDE[k][1]; if (free(x, z)) join(q, add(x, z), k); }
     // what each of them is for
-    const leaf = R.filter(q => q.deg === 1 && !q.main).sort(() => r() - .5), take = k => { const q = leaf.pop(); if (q) q.kind = k; return q; }; const tr = take('treasury'); take('puzzle'); if (p.fount) take('fount'); const rest = R.filter(q => !q.kind).sort(() => r() - .5); rest.forEach((q, i) => { q.kind = q.deg > 1 && (i % 3 === 0) ? 'hall' : ['store', 'study', 'guard', 'study'][i % 4]; }); if (!R.some(q => q.kind === 'hall') && rest[0]) rest[0].kind = 'hall';
-    for (let t = 0, n = 0; t < 60 && n < 3; t++) { const a = pick(r, R), k = pick(r, ['e', 's']), b = G.get((a.gx + SIDE[k][0]) + ',' + (a.gz + SIDE[k][1])); if (!b || Lk.some(l => l.a === a && l.b === b || l.a === b && l.b === a) || [a, b].some(q => ['treasury', 'puzzle', 'boss', 'end', 'fount'].includes(q.kind))) continue; join(a, b, k).extra = 1; n++; } // and a few ways round
+    const leaf = R.filter(q => q.deg === 1 && !q.main && !q.kind).sort(() => r() - .5), take = k => { const q = leaf.pop(); if (q) q.kind = k; return q; }; const tr = take('treasury'); if (!R.some(q => q.kind === 'puzzle')) take('puzzle'); if (p.fount) take('fount'); const rest = R.filter(q => !q.kind).sort(() => r() - .5); rest.forEach((q, i) => { q.kind = q.deg > 1 && (i % 3 === 0) ? 'hall' : ['store', 'study', 'guard', 'study'][i % 4]; }); if (!R.some(q => q.kind === 'hall') && rest[0]) rest[0].kind = 'hall';
+    for (let t = 0, n = 0; t < 60 && n < 3; t++) { const a = pick(r, R), k = pick(r, ['e', 's']), b = G.get((a.gx + SIDE[k][0]) + ',' + (a.gz + SIDE[k][1])); if (!b || Lk.some(l => l.a === a && l.b === b || l.a === b && l.b === a) || [a, b].some(q => ['treasury', 'puzzle', 'boss', 'end', 'fount', 'rest', 'court'].includes(q.kind) || q.wing)) continue; join(a, b, k).extra = 1; n++; } // and a few ways round
+    if (W9) Den.hidden(this, { r, R, G, N, add, join });
     // how big, and how high up. The first and the last have a stair in the wall opposite the way in, so there must be a wall
     const size = { start: [3.5, 3.5, 4], end: [4, 4, 4.4], boss: [7.4, 7.4, 6.6], hall: [6.3, 5.6, 5.4], treasury: [3.4, 3.4, 3.9], puzzle: [5, 5, 4.6], fount: [3.6, 3.6, 4.4], store: [4.2, 3.6, 3.8], study: [4.8, 4.1, 4.3], guard: [5.2, 4.6, 4.6] };
-    for (const q of R) { const s = size[q.kind], sw = r() < .5; q.hx = (sw ? s[1] : s[0]) * r.range(.94, 1.04); q.hz = (sw ? s[0] : s[1]) * r.range(.94, 1.04); q.h = s[2]; const j = q.kind === 'boss' ? .3 : .8; q.x = (q.gx + .5) * PITCH + r.range(-j, j); q.z = (q.gz + .5) * PITCH + r.range(-j, j); q.y = null; q.holes = { n: [], s: [], e: [], w: [] }; q.vault = q.kind !== 'hall' && q.kind !== 'boss'; }
-    const Y0 = 10; R[0].y = Y0; for (let n = 0; n < R.length; n++) for (const l of Lk) { if (l.extra) continue; const [a, b] = l.a.y !== null ? [l.a, l.b] : [l.b, l.a]; if (a.y === null || b.y !== null) continue; b.y = clamp(a.y + pick(r, [-.8, -.8, 0, 0, .8]) * (this.long(l) > 2.9 ? 1 : 0), Y0 - 2.4, Y0 + 2.4); }
+    for (const q of R) { const s = Den.size(q) || size[q.kind], sw = r() < .5; q.hx = (sw ? s[1] : s[0]) * r.range(.94, 1.04); q.hz = (sw ? s[0] : s[1]) * r.range(.94, 1.04); q.h = s[2]; const j = q.kind === 'boss' ? .3 : .8; q.x = (q.gx + .5) * PITCH + r.range(-j, j); q.z = (q.gz + .5) * PITCH + r.range(-j, j); q.y = null; q.holes = { n: [], s: [], e: [], w: [] }; q.vault = q.kind !== 'hall' && q.kind !== 'boss' && q.kind !== 'court'; }
+    const Y0 = 10; R[0].y = Y0; for (let n = 0; n < R.length; n++) for (const l of Lk) { if (l.extra) continue; const [a, b] = l.a.y !== null ? [l.a, l.b] : [l.b, l.a]; if (a.y === null || b.y !== null) continue; b.y = clamp(a.y + pick(r, b.kind === 'rest' ? [0, .8] : [-.8, -.8, 0, 0, .8]) * (this.long(l) > 2.9 ? 1 : 0), Y0 - (W9 && p.th === 'choir' ? b.main ? .8 : 1.6 : 2.4), Y0 + 2.4); }
     this.links = Lk.filter(l => !l.extra || Math.abs(l.a.y - l.b.y) < .3 * this.long(l) && (this.long(l) > 2.2 || l.a.y === l.b.y)); for (const l of this.links) { // the passages between them
       const { a, b, k } = l, z = SIDE[k][1] !== 0, m = 1.95, lo = z ? Math.max(a.x - a.hx, b.x - b.hx) + m : Math.max(a.z - a.hz, b.z - b.hz) + m, hi = z ? Math.min(a.x + a.hx, b.x + b.hx) - m : Math.min(a.z + a.hz, b.z + b.hz) - m; l.c = lerp(lo, hi, r.range(.25, .75)); l.z = z; const s = SIDE[k][0] + SIDE[k][1]; l.p0 = z ? a.z + s * a.hz : a.x + s * a.hx; l.p1 = z ? b.z - s * b.hz : b.x - s * b.hx; l.s = s; l.L = Math.abs(l.p1 - l.p0); a.holes[k].push({ at: l.c, l }); b.holes[BACK[k]].push({ at: l.c, l }); l.lock = (l.a === tr || l.b === tr) && !!tr;
     }
-    this.stairs(R[0], 'up'); const E = R.find(q => q.kind === 'end' || q.kind === 'boss'); this.stairs(E, 'down'); this.first = R[0]; this.end = E; this.treasury = tr;
+    this.stairs(R[0], 'up'); const E = R.find(q => q.kind === 'end' || q.kind === 'boss' || q.kind === 'court'); this.stairs(E, 'down'); this.first = R[0]; this.end = E; this.treasury = tr;
     this.segs = [...R.map(q => ({ a: V3(q.x, q.y + 1.3, q.z), b: V3(q.x + .1, q.y + 1.3, q.z), r: Math.min(q.hx, q.hz) - .6, room: 1, f: 0, R: q, w0: .6, w1: .6 })), ...this.links.map(l => { const P = u => l.z ? V3(l.c, 0, u) : V3(u, 0, l.c), A = P(l.p0), B = P(l.p1); A.y = l.a.y + 1.3; B.y = l.b.y + 1.3; return { a: A, b: B, r: CW, f: 0, l, w0: .6, w1: .6 }; })]; this.metres = this.segs.reduce((q, s) => q + (s.room ? 0 : s.a.distanceTo(s.b)), 0); this.yOf = () => Y0 + 1.3; const u = R[0].up; this.start = V3(u.x - u.dx * 1.5, R[0].y + .05, u.z - u.dz * 1.5); this.startYaw = Math.atan2(u.dx, u.dz); this.exit = V3(u.x, R[0].y, u.z);
   }
   long(l) { const d = SIDE[l.k], a = l.a, b = l.b; return d[0] ? Math.abs(b.x - a.x) - a.hx - b.hx : Math.abs(b.z - a.z) - a.hz - b.hz; }
@@ -81,7 +84,7 @@ export class Halls extends Mine {
   // ---------- what it looks like ----------
   stone() {
     const b = this.B = new Builder(PITCH); for (const q of this.rooms) this.room(b, q); for (const l of this.links) this.passage(b, l); const g = new THREE.Group(); b.build(g, { noCast: ['lava', 'dusk'] }); this.scene.add(g); for (const m of g.children) { m.geometry.computeBoundingSphere(); this.cull.push([m, m.geometry.boundingSphere.center, 14]); }
-    if (this.pools) { const M = waterMaterial(); for (const [x, y, z, w, d] of this.pools) { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-PI / 2), M); p.position.set(x, y, z); p.renderOrder = 3; this.scene.add(p); this.cull.push([p, p.position, 9]); } }
+    Den.pour(this); if (this.pools) { const M = waterMaterial(); for (const [x, y, z, w, d] of this.pools) { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-PI / 2), M); p.position.set(x, y, z); p.renderOrder = 3; this.scene.add(p); this.cull.push([p, p.position, 9]); } }
   }
   // which stretches of a wall are free of openings: [[from, to], ...] along the wall
   gaps(q, k, pad = .62) { const L = (k === 'n' || k === 's' ? q.hx : q.hz), H = q.holes[k].map(h => this.along(q, k, h.at)).sort((a, b) => a - b), out = []; let x = -L; for (const h of H) { if (h - CW - pad > x + .1) out.push([x, h - CW - pad]); x = h + CW + pad; } if (L > x + .1) out.push([x, L]); return out; }
@@ -94,10 +97,10 @@ export class Halls extends Mine {
       const L = k === 'n' || k === 's' ? q.hx : q.hz, end = !q.vault || (alongX ? k === 'e' || k === 'w' : k === 'n' || k === 's'), H = end ? q.h : sp; this.face(b, q, k, L, H, q.holes[k].map(h => ({ x: this.along(q, k, h.at), y: 0, w: CW * 2, h: HEAD, d: .3, arch: CR })));
       if (!T.wild) for (const [a, e] of this.gaps(q, k)) { const w = e - a, m = (a + e) / 2; W2(b, T.m.tr, w, .3, .1, m, .15, .05, { c: mul(T.tr, .8), r: .02 }); W2(b, T.m.tr, w, .07, .14, m, .335, .07, { c: T.tr, r: .02 }); } // a plinth
       if (!T.wild) for (const [a, e] of sp < HEAD + .62 && end ? this.gaps(q, k, .36) : [[-L, L]]) { W2(b, T.m.tr, e - a, .13, .16, (a + e) / 2, sp - .065, .08, { c: T.tr, r: .025 }); W2(b, T.m.tr, e - a, .06, .09, (a + e) / 2, sp - .19, .045, { c: mul(T.tr, .85), r: .015 }); } // and a string course where the roof begins
-      for (const h of q.holes[k]) inside(b, this.along(q, k, h.at), 0, 0, 0, () => this.frame(b, h)); });
+      for (const h of q.holes[k]) inside(b, this.along(q, k, h.at), 0, 0, 0, () => h.l?.hide && q.kind !== 'secret' ? b.quad(T.m.fl, [-CW, 0, .001], [CW, 0, .001], [CW, 0, -.3], [-CW, 0, -.3], { c: mul(T.fl, .92) }) : this.frame(b, h)); }); // nobody frames a door that isn't supposed to be seen
     if (q.vault) this.barrel(b, q, sp, rise, short, alongX); else this.beams(b, q);
     if (!T.wild) { const w = .34, c = mul(T.tr, .8), y = q.y + .006, m = .62; for (const [x, z, sx, sz] of [[0, -q.hz + m, q.hx * 2 - m * 2 + w, w], [0, q.hz - m, q.hx * 2 - m * 2 + w, w], [-q.hx + m, 0, w, q.hz * 2 - m * 2 - w], [q.hx - m, 0, w, q.hz * 2 - m * 2 - w]]) b.quad(T.m.in, [q.x + x - sx / 2, y, q.z + z + sz / 2], [q.x + x + sx / 2, y, q.z + z + sz / 2], [q.x + x + sx / 2, y, q.z + z - sz / 2], [q.x + x - sx / 2, y, q.z + z - sz / 2], { c }); } // a border in the floor
-    if (['boss', 'hall', 'puzzle', 'treasury'].includes(q.kind)) this.rose(b, q);
+    if (['boss', 'hall', 'puzzle', 'treasury', 'court'].includes(q.kind)) this.rose(b, q);
     this.dressing(b, q);
   }
   ground(b, q) { const r = this.r, T = this.T; b.at(0, 0, 0, 0); b.quad(T.m.fl, [q.x - q.hx, q.y, q.z + q.hz], [q.x + q.hx, q.y, q.z + q.hz], [q.x + q.hx, q.y, q.z - q.hz], [q.x - q.hx, q.y, q.z - q.hz], { c: T.fl, uv: [r(), r()] }); }
@@ -166,6 +169,7 @@ export class Halls extends Mine {
   solid(x, z, y, r) { this.posts.push({ p: V3(x, y, z), r }); }
   dressing(b, q) {
     const r = this.r, th = this.hall.th, W = (w, off, f, n = 1) => { for (let i = 0; i < n; i++) { const p = this.byWall(q, w, off); if (p) inside(b, p.x, q.y, p.z, p.ry, () => f(p)); } };
+    if (Den.dress(this, b, q, W)) return;
     // fires first, so that there is light in every room
     const fires = q.kind === 'boss' ? 4 : q.kind === 'hall' ? 2 : 1; if (q.kind === 'boss') { for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const X = q.x + x * (q.hx - 1.1), Z = q.z + z * (q.hz - 1.1); this.brazier(b, X, q.y, Z, 1.6); this.keep(q, X, Z, .5); } } else for (let i = 0; i < fires; i++) { const p = this.byWall(q, .9, .62); if (p) this.brazier(b, p.x, q.y, p.z, q.kind === 'treasury' ? 1.5 : 1.2); }
     if (q.kind === 'start' || q.kind === 'treasury' || q.kind === 'puzzle' || q.kind === 'fount') return void this.banner(b, q); const N = { hall: 4, boss: 2, store: 4, study: 4, guard: 3, end: 2 }[q.kind] || 2;
@@ -198,7 +202,7 @@ export class Halls extends Mine {
   update(dt) {
     super.update(dt); if (this.stir) this.stir(dt); const t = this.t, c = this.camera.position; for (const f of this.fires) { if (!f.g.visible) continue; f.g.rotation.y = Math.atan2(c.x - f.x, c.z - f.z); const k = 1 + .12 * Math.sin(t * 9 + f.a) + .07 * Math.sin(t * 23 + f.a * 3); f.g.children[0].scale.y = f.s * 1.15 * k; f.g.children[1].scale.y = f.s * .85 * (2 - k); f.g.children[1].position.x = .03 * Math.sin(t * 7 + f.a); if (Math.random() < dt * 1.4) this.sparks.add(f.x + (Math.random() - .5) * f.s * .4, f.y + f.s * .3, f.z + (Math.random() - .5) * f.s * .4, (Math.random() - .5) * .2, .7 + Math.random() * .6, (Math.random() - .5) * .2, { life: .9, size: .012, c: this.T.fire.map(v => v * 1.6) }); }
     const p = this.w.pos, F = this.beasts?.F; if (this.hot && F && this.w.ground) for (const q of this.hot) if (p.x > q[0] && p.x < q[2] && p.z > q[1] && p.z < q[3] && t > (this.burnT || 0)) { this.burnT = t + .8; F.hurt(6 * this.hall.hit, null); }
-    { const q = this.roomAt(p); if (q) q.seen = 1; } this.finds.tick(dt);
+    { const q = this.roomAt(p); if (q) q.seen = 1; } this.finds.tick(dt); Den.tick(this, dt);
   }
   unstick() { super.unstick(); this.p1 = this.p2 = this.eyeP = this.okAt = this.sy = undefined; }
 }

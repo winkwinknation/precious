@@ -263,7 +263,9 @@ export function start(B, b, D, only) {
   if (!L.length || !only && D > 2.8 && !b.big && !b.fly && b.k !== 'beetle' && b.k !== 'hog' && Math.random() > .035) return null; /* from further away it takes its time */ let q = Math.random() * W, id = L[0][0]; for (const [i, w] of L) if ((q -= w) <= 0) { id = i; break; } begin(B, b, id, T[id]); return id;
 }
 export function begin(B, b, id, M) { tag(B, b, id, M); b.G = M.old ? 0 : 1; b.st = 'wind'; b.t = 0; b.flash = 0; b.hitDone = 0; const late = b.hp < b.max * .5 && (b.big || b.boss || b.k === 'king') && Math.random() < .3 ? .35 : 0; /* it waits a moment longer than usual */ b.tell0 = M.t[0] + late; b.tell1 = b.tell0 + M.t[1] * slow(B, b, id, M); }
-export function tag(B, b, id, M = MV[b.k]?.[id]) { if (b.lm === id) b.ln++; else { b.lm = id; b.ln = 1; } b.mv = { id, M, a: M?.a || 'hit' }; if (!b.v.gl) { b.v.gl = new THREE.Sprite(star()); b.v.gl.scale.setScalar(0); b.v.gl.position.set(0, .4, .2); b.v.g.add(b.v.gl); } b.v.gl.material = sign(b.mv.a); return b.mv; }
+// What somebody has chosen in the settings (game.js). mark 2: the coloured signs are always there. 1: whoever is strongest down there uses them less, the longer it goes on. 0: never
+export const opt = { set: () => ({}) }; const marked = (b, id) => { const s = opt.set().mark ?? 1; return s === 2 || s === 1 && (!(b.big || b.boss) || !learnt(b.k, id) || (b.phase || (b.half ? 2 : 1)) < 2 || (b.phase || 2) < 3 && !sure(b.k, id)); };
+export function tag(B, b, id, M = MV[b.k]?.[id]) { b.nomk = !marked(b, id); if (b.lm === id) b.ln++; else { b.lm = id; b.ln = 1; } b.mv = { id, M, a: M?.a || 'hit' }; if (!b.v.gl) { b.v.gl = new THREE.Sprite(star()); b.v.gl.scale.setScalar(0); b.v.gl.position.set(0, .4, .2); b.v.g.add(b.v.gl); } b.v.gl.material = sign(b.mv.a); return b.mv; }
 export const answer = b => b.mv?.a || 'hit';
 
 // ---------- the circle on the floor ----------
@@ -275,22 +277,27 @@ export const unfloor = (B, b) => { if (b.fl9) b.fl9.visible = false; };
 const facing = (b, T) => Math.abs(Math.atan2(Math.sin(T - b.yaw), Math.cos(T - b.yaw)));
 const say = { guard: t => `A white ring means that your blow won\u2019t stop it. ${t.sh ? t.tc ? 'Hold Shield at the last moment and catch it' : 'Hold C at the last moment and catch it on your shield' : 'Hold your own blow back'}${t.sh ? ', or hold your own blow back' : ''} and let the two meet.`, step: t => `Red: nothing stops this one. ${t.tc ? 'Tap Step' : 'Press Space and a direction'}, and it stumbles past you.`, back: () => 'Do you see the circle on the floor? Get out of it, and go back in when the blow has come down.' };
 export function flash(B, b) { b.flash = 1; sfx('glint'); const a = answer(b); if (a === 'step') sfx('growl', .35); else if (a === 'back') sfx('rumble', .5); else if (a === 'guard') sfx('bell', 1175); if (b.mv) { const n = 'mk_' + a, c = S.seen[n] || 0; if (c < 3) S.seen[n] = c + 1; if (!c && say[a] && !B.o.quiet) toast(say[a]({ sh: !!B.F.arm?.block, tc: input.touch }), '', 7500); } }
+export const SHAPES = {}; // blows of other kinds (foekit.js): how one of them goes on while it lasts
+// One blow leads straight to the next. If you had the right answer to the first of them, that counts for something, but it isn't over yet
+function link(B, b, M, c) { const nx = M.nx && (b.phase || 1) >= (M.nxp || 1) && Math.random() < (M.nxc ?? .8) && c.D < (M.nxr || 6.5) ? Array.isArray(M.nx) ? M.nx[Math.floor(Math.random() * M.nx.length)] : M.nx : 0; if (!nx || !MV[b.k][nx] || b.hp <= 0) return false; const v = b.mv; unfloor(B, b); if (v && !v.hurt && !v.done && v.out && (v.a === 'step' && v.step || v.a === 'back' && v.near && v.away !== false)) { note(B, b, v.id, 1); B.F.rested?.(10); B.F.goodT = B.m.t; b.stun = (b.stun || 0) + .22; } if (B.strikeOut && b.D) B.strikeOut(b, nx, M.nxq || .5); else begin(B, b, nx, MV[b.k][nx]); return true; }
 export function act(B, b, dt, c) {
   const m = B.m, M = b.mv.M, F = B.F, U = m.w.pos, s = b.v.g.scale.x || 1;
   if (b.st === 'wind') {
     const on = b.t > b.tell0; B.turn(b, c.T, on ? .9 : 5, dt); b.amt = damp(b.amt, 0, 10, dt); if (on && !b.flash) flash(B, b); const q = B.mid(b); B.glint(b, on, 0, (q.y - b.v.g.position.y) / s + .32, (b.r + .18) / s); if (on && (b.big || b.boss)) b.v.gl?.scale.multiplyScalar(1.4);
     if (M.eye && b.t > .08) stareOn(b); if (M.shake) { if (Math.random() < dt * 22) sfx('skit', .22); b.jolt = Math.max(b.jolt, .45); }
+    if (b.t > b.tell1 && b.feint) { b.feint = 0; b.t = b.tell0 * .45; b.flash = 0; B.glint(b, 0); if (b.mv.at && M.sh === 'pounce') b.mv.at.set(c.P.x, b.p.y, c.P.z); return; } /* not yet. You moved too early */
     if (b.t > b.tell1) { b.st = 'snap'; b.t = 0; b.hitDone = 0; b.go0 = c.D; b.gy = Math.sin(b.yaw); b.gz = Math.cos(b.yaw); B.glint(b, 0); sfx(M.snd || 'swish'); if (M.fx === 'tongue') tongue(B, b, c.P); } return;
   }
   const len = M.len || .28, e = b.t / len, sh = M.sh || 'front', hit = M.hit || 1, push = M.push || (b.big ? 1.4 : 1);
-  if (sh === 'front') { if (M.run && e < .85 && (M.cont || c.D > .9 + b.r * .5)) { const ok = B.go(b, b.gy, b.gz, M.run * (b.fast || 1), dt); b.amt = 1; if (!ok && M.cont && e > .12) { b.t = len; sfx('boom2'); m.kick = Math.max(m.kick || 0, .5); if (b.mv.step || c.D > 1) b.mv.wall = 1; } } if (!b.hitDone && (M.cont ? e > .08 : e > .45) && c.D < M.reach && facing(b, c.T) < (M.ang || .9) && (c.sees || M.ang > 3)) { b.hitDone = 1; F.hurt(b.hit * hit, b.p, push); } else if (!M.cont && e > .45) b.hitDone = 1; }
+  if (SHAPES[sh]) SHAPES[sh](B, b, e, len, M, c, dt);
+  else if (sh === 'front') { if (M.run && e < .85 && (M.cont || c.D > .9 + b.r * .5)) { const ok = B.go(b, b.gy, b.gz, M.run * (b.fast || 1), dt); b.amt = 1; if (!ok && M.cont && e > .12) { b.t = len; sfx('boom2'); m.kick = Math.max(m.kick || 0, .5); if (b.mv.step || c.D > 1) b.mv.wall = 1; } } if (!b.hitDone && (M.cont ? e > .08 : e > .45) && c.D < M.reach && facing(b, c.T) < (M.ang || .9) && (c.sees || M.ang > 3)) { b.hitDone = 1; F.hurt(b.hit * hit, b.p, push); } else if (!M.cont && e > .45) b.hitDone = 1; }
   else if (sh === 'leap') { const v = Math.min(M.run || 8, Math.max(1.5, b.go0 / len)); if (e < 1) B.go(b, b.gy, b.gz, v, dt); if (!b.hitDone && e > .82) { b.hitDone = 1; sfx('thud'); m.kick = Math.max(m.kick || 0, clamp(1 - c.D * .2, 0, .6)); if (c.D < M.reach) F.hurt(b.hit * hit, b.p, push); } }
   else if (sh === 'around') { if (!b.hitDone && e > (M.lift ? .8 : .3)) { b.hitDone = 1; sfx('boom2'); m.kick = Math.max(m.kick || 0, clamp(1.3 - c.D * .15, .1, 1)); const f = M.fx, C = f === 'fire' ? [1.8, .7, .2] : f === 'ash' ? [.37, .36, .35] : f === 'water' ? [.34, .44, .43] : f === 'snow' ? [.78, .86, .94] : [.4, .34, .28]; for (let i = 0; i < 44; i++) { const a = i / 44 * TAU, r = M.reach * .3; (f === 'fire' ? m.sparks : m.dust).add(b.p.x + Math.cos(a) * r, b.p.y + .12 + (f === 'fire' ? Math.random() * .8 : 0), b.p.z + Math.sin(a) * r, Math.cos(a) * M.reach * 2, .5, Math.sin(a) * M.reach * 2, f === 'fire' ? { life: .5, size: .05, c: [7, 2.6, .6], drag: 2.4 } : { life: .8, size: .16, size1: .8, c: C, a: .4, drag: 2.6 }); } if (c.D < M.reach && Math.abs(U.y - b.p.y) < 1.8) { const h0 = F.hp; F.hurt(b.hit * hit, b.p, push); if (M.cold && F.hp < h0) m.chill = M.cold; } } }
   else if (sh === 'gaze') { if (!b.hitDone && e > .35) { b.hitDone = 1; const y = m.w.yaw, dx = b.p.x - U.x, dz = b.p.z - U.z, l = Math.hypot(dx, dz) || 1, look = (-Math.sin(y) * dx - Math.cos(y) * dz) / l; if (c.sees && c.D < M.reach) { if (look < .45) { if (!B.away) { B.away = 1; m.o.onAway?.(); } } else { const h0 = F.hp; F.hurt(b.hit * hit, b.p, push); if (F.hp < h0) m.chill = M.cold; } } } }
   else if (sh === 'shots') { if (!b.hitDone && e > .2) { b.hitDone = 1; const n = M.fan || 3; for (let i = 0; i < n; i++) B.shot(b, c.P, (i - (n - 1) / 2) * .26, hit); } }
   if (M.fx === 'water' && Math.random() < dt * 40) B.splash?.(b.p, 1); if (M.spin) b.yaw += M.spin * dt * (b.side || 1);
   if (M.eye) stareOff(b);
-  if (b.t >= len + (M.cont ? 0 : .08)) { b.st = 'rest'; b.t = 0; b.restT = (M.rest || 1) * (b.mv.wall ? 1.5 : 1); }
+  if (b.t >= len + (M.cont ? 0 : .08)) { if (M.nx && !b.mv?.wall && link(B, b, M, c)) return; b.st = 'rest'; b.t = 0; b.restT = (M.rest || 1) * (b.mv.wall ? 1.5 : 1); }
 }
 // Eyes that light up before it stares at you
 let EY = null; const stareOn = b => { const v = b.v; if (!v.eyes || v.eye0) return; v.eye0 = v.eyes.material; v.eyes.material = EY ||= new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 5.2, .9) }); v.eyes.scale.setScalar(1.35); sfx('ignite', .5); }, stareOff = b => { const v = b.v; if (v.eye0 && b.st === 'snap' && b.t > .3) { v.eyes.material = v.eye0; v.eye0 = null; v.eyes.scale.setScalar(1); } };
@@ -310,18 +317,18 @@ export const pose = b => b.G && b.mv && (b.st === 'wind' || b.st === 'snap') ? (
 // ---------- did you find the right answer? ----------
 const ACT = new Set(['wind', 'snap', 'charge', 'leap', 'sweep', 'burst', 'mark']);
 export function judge(B, b, D) {
-  const v = b.mv; if (!v) return false; const R = v.M?.reach || 2.4; if (v.a === 'back' && b.st === 'wind') floor(B, b, b.p.x, B.m.floorY(b.p.x, b.p.y + .5, b.p.z), b.p.z, R, b.t / b.tell1); if (b.st === 'wind' && b.flash && !v.on) { v.on = 1; v.near = D < R + .3; } if (b.st !== 'wind' && ACT.has(b.st)) { v.out = 1; if (b.hitDone && v.away === undefined) v.away = D > R * .96; } if (ACT.has(b.st)) return false; return over(B, b);
+  const v = b.mv; if (!v) return false; const R = v.M?.reach || 2.4; if ((v.a === 'back' || v.at) && b.st === 'wind') { const p = v.at || b.p; floor(B, b, p.x, B.m.floorY(p.x, p.y + .5, p.z), p.z, R, b.t / b.tell1, v.a); if (v.at) D = Math.hypot(p.x - B.m.w.pos.x, p.z - B.m.w.pos.z); } if (b.st === 'wind' && b.flash && !v.on) { v.on = 1; v.near = D < R + .3; } if (b.st !== 'wind' && ACT.has(b.st)) { v.out = 1; if (b.hitDone && v.away === undefined) v.away = D > R * .96; } if (ACT.has(b.st)) return false; return over(B, b);
 }
 export function over(B, b) {
   const v = b.mv; if (!v) return false; b.mv = null; unfloor(B, b); if (v.done || b.st === 'dead' || b.st === 'flee' || b.hp <= 0) return false; if (v.hurt) { note(B, b, v.id, 0); return false; } if (!v.out) return false;
   if (v.a === 'step' && v.step || v.a === 'back' && v.near && v.away !== false) { right(B, b, v); return b.st === 'dazed' || b.st === 'dead'; } return false;
 }
 // You did what helps: it loses its balance
-export function right(B, b, v, ch = 0) { if (v) { if (v.done) return; v.done = 1; note(B, b, v.id, 1); } const F = B.F, dz = b.st === 'dazed'; F.goodT = B.m.t; if (K(B, 'bfoot')) { F.next = 0; F.heal(F.max * .03); } if (!dz && b.st !== 'dead') B.daze(b, ch); if (b.st === 'dazed') b.fresh = 1; }
+export function right(B, b, v, ch = 0) { if (v) { if (v.done) return; v.done = 1; note(B, b, v.id, 1); } const F = B.F, dz = b.st === 'dazed'; F.goodT = B.m.t; F.rested?.(16); if (K(B, 'bfoot')) { F.next = 0; F.heal(F.max * .03); } if (!dz && b.st !== 'dead') B.daze(b, ch); if (b.st === 'dazed') b.fresh = 1; }
 export const hurtBy = (b, v = b?.mv) => { if (v) v.hurt = 1; };
 export const stepped = (B, w) => { for (const b of B.L) if (b.mv && !b.gone && (b.st !== 'wind' || b.t > b.tell0 - .1) && b.p.distanceTo(w.pos) < 7) b.mv.step = 1; };
 // How far it is off balance, 0 to 1, for the thin line under its name
-export const need = b => b.k === 'king' || b.big || b.boss ? 2 : 1;
+export const need = b => b.need || b.k === 'king' || b.big || b.boss ? 2 : 1;
 export const tilt = b => b.st === 'dazed' ? 1 : clamp(((b.nerve || 0) % need(b) + Math.min(1, b.stun || 0)) / need(b));
 export const word = (B, b) => b.mv && b.st === 'wind' && K(B, 'bread') && learnt(b.k, b.mv.id) ? [b.mv.M.n, b.mv.a] : null;
 
@@ -349,7 +356,7 @@ export function charge(c, k, dur, dt) {
 }
 // Every blow goes through here: what it counts for is set just before it lands, and forgotten right after, so that golems, animals and spells never get any of it
 export function blow(B, fn) {
-  const F = B.F, H = F.heavy, hv = !!H && !H.on, R = rhythm(F), t = B.m.t; F.dnT = 0; F.heavy = null; if (hv) { F.hv = 1; F.hk = LIGHT * R.h * (1 + .08 * K(B, 'bboth')) * (R.after && F.stepT > t - 1 ? R.after : 1); F.rx = R.rx || 0; F.ci = 0; } else { F.ci = t - (F.cT ?? -9) < 1.25 ? ((F.ci || 0) + 1) % R.L.length : 0; F.hk = LIGHT * R.L[F.ci]; F.hv = 0; } F.R = R; F.lnd = 0;
+  const F = B.F, H = F.heavy, cut = F.cutT > B.m.t && !F.W?.bow, hv = !!H && !H.on || cut, R = rhythm(F), t = B.m.t; F.cutT = -9; F.dnT = 0; F.heavy = null; if (hv) { F.hv = 1; F.hk = LIGHT * R.h * (1 + .08 * K(B, 'bboth')) * (R.after && F.stepT > t - 1 ? R.after : 1); F.rx = R.rx || 0; F.ci = 0; } else { F.ci = t - (F.cT ?? -9) < 1.25 ? ((F.ci || 0) + 1) % R.L.length : 0; F.hk = LIGHT * R.L[F.ci]; F.hv = 0; } F.R = R; F.lnd = 0; if (F.winded) F.hk *= .5; if (F.fresh2 > t && K(B, 'bswap')) { F.hk *= 1.4; F.fresh2 = 0; } if (F.near && !F.W?.bow) F.spend?.((hv ? 18 : 8) / clamp(F.W?.spd || 1, .6, 1.5));
   try { fn(); } finally { if (F.lnd) F.cT = t; else F.ci = -1; F.hk = 1; F.hv = 0; F.rx = 0; }
 }
 // Everybody else within reach of a heavy blow
