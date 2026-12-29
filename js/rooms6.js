@@ -47,7 +47,7 @@ export const ASSAY = {
     for (const [x, zz] of [[-2.6, .9], [2.6, .9]]) { rod(b, 'brass', [[x, h - .02, zz], [x, 3.0, zz]], .01, { n: 1, k: 6 }); put(b, 'lantern', x, 2.66, zz, { s: .95 }); I.lamp(x, 2.72, zz, 6, { f: 0, r: 9, day: .2 }); I.flame(x, 2.9, zz, 1.4); } b.geo('carpet', grid(20, 30, (u, v) => [(u - .5) * 2.2, .007, lerp(-.4, D - .5, v), u * 2.2, v * 5]), 0, 0, 0, { c: [.42, .95, .8] });
     I.spot('out', 0, 1.3, D, 'Go back out to the square', 2.3); I.spot('coins', tx, 1.15, tz, 'Try the large scales', 2.6); I.spot('vault', -2.3, 1.7, z + .1, 'Look at the strong room', 3.2);
   },
-  people(I) { I.who('hesper', 0, -1.95, 0, 'idle', { r: 3.4, lim: 1, when: () => late(7, 19.5) }); const g = (i, x, z, yaw, a, e, act = 'idle') => I.who('a' + i, x, z, yaw, act, { mute: 1, spec: CROWD[i], when: () => late(a, e) }); g(6, 2.3, -.1, PI, 9, 11.5); g(1, 4.95, 1.2, -PI / 2, 9, 12, 'sit'); g(9 % CROWD.length, -2.1, 0, PI, 14, 16.5); },
+  people(I) { I.who('hesper', 0, -1.95, 0, 'idle', { r: 3.4, lim: 1, when: () => late(7, 19.5) }); const g = (i, x, z, yaw, a, e, act = 'idle') => I.who('a' + i, x, z, yaw, act, { mute: 1, spec: CROWD[i], when: () => late(a, e) }); g(6, 2.3, -.1, PI, 9, 11.5); g(1, 5.33, 1.2, -PI / 2, 9, 12, 'sit'); g(9 % CROWD.length, -2.1, 0, PI, 14, 16.5); },
 };
 
 // ---------- the Guild Hall ----------
