@@ -15,6 +15,13 @@ export const WALLS = { ...WWALLS,
     { t: 'The ninth wall', p: ['TODAY THE WATER BROKE IN, JUST WHERE WE SAID IT WOULD. ALL THE LAMPS WENT OUT. WE COULD HEAR PEOPLE CLIMBING IN THE DARK, AND THERE ARE NINE PLACES WHERE THEY COULD TAKE THE WRONG WAY.', 'SO WE SANG AS LOUDLY AS WE COULD.'] },
     { t: 'The tenth wall', p: ['THREE HUNDRED AND SIX PEOPLE CAME OUT. WE COUNTED THEM AS THEY PASSED OUR DOOR. TAM WAS THE LAST.', 'The last lines are just above the mark where the water stood: IF YOU CAN READ THIS, PLEASE TELL US IF EVERYBODY IS SAFE. WE WILL NOT STOP SINGING UNTIL WE KNOW.'] },
   ],
+  salt9: [
+    { t: 'Words above the stairs', p: ['WE DON’T PROMISE ANYTHING. WE KEEP.', 'The letters have been cut with a chisel, and then somebody has polished them with a wet thumb.'] },
+    { t: 'Short lines on the wall', p: ['There’s a row of short lines on the wall with dates next to them, the way you do it when you want to know how tall a child is. “14, in May.” “14, a year later.” “14, ten years later.”', 'All of the lines are at the same height.'] },
+    { t: 'Strokes next to a pillow', p: ['Somebody has sat here and made a stroke on the wall for every visit. They go all the way round the bed.', 'The last ones are very shaky, and they’re much lower down than the first.'] },
+    { t: 'A shopping list', p: ['“Potato peel. A bigger box. A much bigger box.”', 'Somebody else has written underneath: “We’ve put him in the big chapel for the time being.”'] },
+    { t: 'Small writing, low down', p: ['“I’ve written to them forty-four times now, and they’ve always answered. I wish that they’d stop being so polite about it. J. M.”'] },
+  ],
   tower9: [
     { t: 'Numbers on the wall', p: ['SIXTY STEPS. That’s painted on the wall in neat white letters, and it’s very old.', 'Underneath somebody has written with a pencil: “312. I’ve counted them twice. B. R.”'] },
     { t: 'The words above the door', p: ['TIME GIVES NOTHING BACK. SO WIND THE CLOCK, AND THEN GO HOME.', 'The word NOTHING has been crossed out. It has been done very lightly, as if somebody had been afraid of getting caught.'] },

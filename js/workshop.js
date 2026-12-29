@@ -17,7 +17,7 @@ import { sfx, loop, stopLoops, setArea } from './audio.js';
 
 const std = (c, r = .6, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
 const glow = (r, g, b) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b) });
-export function matsInit() { if (MATS.glass) return; defMat('dark', new THREE.MeshStandardMaterial({ color: 0x14100e, roughness: .9, vertexColors: true })); defMat('glass', new THREE.MeshStandardMaterial({ color: 0x9fb2ba, roughness: .08, metalness: 0, transparent: true, opacity: .16, envMapIntensity: 1.6, depthWrite: false })); defMat('paint', new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .62, vertexColors: true })); defMat('steel', new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: .3, metalness: 1, vertexColors: true })); defMat('day', glow(2.2, 2.7, 3.4)); }
+export function matsInit() { if (MATS.dark) return; defMat('dark', new THREE.MeshStandardMaterial({ color: 0x14100e, roughness: .9, vertexColors: true })); defMat('glass', new THREE.MeshStandardMaterial({ color: 0x9fb2ba, roughness: .08, metalness: 0, transparent: true, opacity: .16, envMapIntensity: 1.6, depthWrite: false })); defMat('paint', new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .62, vertexColors: true })); defMat('steel', new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: .3, metalness: 1, vertexColors: true })); defMat('day', glow(2.2, 2.7, 3.4)); }
 
 // Marks left by things that are gone: dark unworn boards and dents where a bench stood, clean plaster where a picture hung.
 const ghosts = {}; function ghost(k) {

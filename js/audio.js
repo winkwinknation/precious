@@ -72,7 +72,7 @@ let du = null; export function duet(lv = 0, a = 220, b = 220) { if (!ctx) return
 // ---------- recorded music ----------
 // What is played where, and how loud, is in tunes.js. A fight has music of its own (setFight), which comes in at once and gives way again to the music of the place.
 export { TRACKS };
-const BOSS = ['steward', 'toad9', 'angler9', 'mantis9', 'cantor', 'smith', 'miller', 'warden', 'foreman', 'lodger', 'quarter', 'collection', 'tide', 'halvard', 'mother', 'oldeel', 'lighter', 'therose', 'bellwether', 'themaw'], CAVE = ['mine', 'deep', 'under', 'count', 'choir', 'baths', 'ferry', 'tower9', 'forge', 'below', 'mill', 'oak', 'roots', 'lodge', 'road', 'grey', 'other', 'lowhall', 'dun', 'dundark', 'dunfree'];
+const BOSS = ['steward', 'toad9', 'angler9', 'mantis9', 'button9', 'cantor', 'smith', 'miller', 'warden', 'foreman', 'lodger', 'quarter', 'collection', 'tide', 'halvard', 'mother', 'oldeel', 'lighter', 'therose', 'bellwether', 'themaw'], CAVE = ['mine', 'deep', 'under', 'count', 'choir', 'baths', 'ferry', 'tower9', 'salt9', 'forge', 'below', 'mill', 'oak', 'roots', 'lodge', 'road', 'grey', 'other', 'lowhall', 'dun', 'dundark', 'dunfree'];
 let cur = null, rest = .6, lastT = 0, fight = null; const turn = {}, shelf = []; export const nowPlaying = () => cur && !cur.a.paused ? TRACKS[cur.k] : null;
 const ok = k => !TRACKS[k].bad, hot = () => !!fight && (PLAY[fight] || []).some(ok), heard = () => (PLAY[hot() ? fight : mood || area] || []).filter(ok);
 // Only a few recordings are kept at hand. The one that has waited longest is let go
