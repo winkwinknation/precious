@@ -90,7 +90,7 @@ export function take(id, quiet) { const b = bk(), q = get(id), first = !any(); i
 export function roll(w, p, deep = 5) { const L = left(w).filter(k => BOOK2[k].d <= deep); if (!L.length) return ''; const D = bk().dry; if (Math.random() > p * (X.HALL?.[w] && sk('both45') ? 1.5 : 1) * (1 + .35 * sk('bnose')) * (1 + .2 * (D[w] || 0))) { D[w] = (D[w] || 0) + 1; return ''; } D[w] = 0; const m = Math.min(...L.map(k => BOOK2[k].d)), near = L.filter(k => BOOK2[k].d <= m + 1); return take(near[Math.floor(Math.random() * near.length)], 1); }
 export const fromMine = (kind, dp) => roll('mine', { iron: .09, coffer: .1, camp: .14, box: .035, vault: .4, cache: .6 }[kind] || 0, dp);
 export const fromWood = (grade, reg) => roll('wood', .075 * grade, reg);
-export const fromHall = (kind, id) => roll(id, { box: .04, iron: .08, coffer: .08, vault: .4 }[kind] || .03);
+export const fromHall = (kind, id) => roll(id, { box: .04, iron: .08, coffer: .08, vault: .4, locker9: .16, tub9: .05, case9: .14 }[kind] || .03);
 const FROM = { album: 'barnaby', recipes: 'roz', charts: 'capt', wrenb: 'wren', hespb: 'hesper', philib: 'philippa' };
 export function morning(L) { const b = bk(); if (b.gd === S.day) return; for (const id in FROM) if (!has(id) && lvOf(FROM[id]) > 2) { b.gd = S.day; take(id, 1); L.push(`There’s a parcel in front of your door. It’s a book, “${BOOK2[id].n}”, and it’s from ${BOOK2[id].by.replace(/,.*$/, '')}.`); break; } }
 

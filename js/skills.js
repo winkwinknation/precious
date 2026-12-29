@@ -551,7 +551,7 @@ export const respecCost = () => S.skd.free ? 0 : 60 * level(), respec = () => { 
 let up = null; export const onLevel = f => { up = f; };
 export function gain(n) { if (!S || !(n > 0)) return 0; const a = level(), q = n * (1 + .04 * sk('study')) * (1 + sk('w:learn')); S.xp += q; const b = level(); up?.(q, a, b); return q; }
 export const XP = {
-  ore: l => .55 * (1 + .2 * l), gem: (t, ct) => 5 + 2 * t + Math.min(8, ct), find: (k, l) => ({ heap9: 40, safe9: 50, holes9: 14, grain9: 10, oven9: 10, box: 18, iron: 30, cache: 80, vault: 80, coffer: 60, camp: 24, geode: 20, shrine: 10, cart: 12, floor: 12 }[k] || 3) * (1 + .15 * l),
+  ore: l => .55 * (1 + .2 * l), gem: (t, ct) => 5 + 2 * t + Math.min(8, ct), find: (k, l) => ({ heap9: 40, safe9: 50, holes9: 14, grain9: 10, oven9: 10, tub9: 8, locker9: 36, case9: 26, load9: 30, box: 18, iron: 30, cache: 80, vault: 80, coffer: 60, camp: 24, geode: 20, shrine: 10, cart: 12, floor: 12 }[k] || 3) * (1 + .15 * l),
   melt: q => 20 + 25 * q, cut: (q, t) => 24 + 32 * q + 5 * t, make: (d, q) => (28 + (DESIGNS[d].arms ? 5.6 : 8) * Math.sqrt(DESIGNS[d].base)) * (.4 + q), sold: v => 6 * Math.log2(1 + Math.max(0, v) / 20),
   enchant: (t, q) => (26 + 14 * t) * (.4 + q), newDesign: 40, page: 60, newCut: 25, order: 35, lot: 12, favour: 45, rank: 160, friend: 30,
 };

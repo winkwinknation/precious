@@ -201,7 +201,7 @@ class Eel extends Body {
   }
 }
 let EM = null; const eelM = () => EM ||= new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .16, metalness: .1, vertexColors: true, side: THREE.DoubleSide });
-foe('eel', { n: 'A floor eel', hp: 70, hit: 13, r: .36, sp: 2.7, keep: 1.8, mat: 'flesh', sea: 1, wakeS: ['slither', 'plunge'], body: o => new Eel(o), mid: .4, eye: .5, spots: [[0, .35, .3, .3], [0, .15, -.2, .3], [0, .12, -.8, .26]], foot: 'slither', starY: .8, dieT: .7, dieS: 'squelch', c: [.6, 3, 3.4],
+foe('eel9', { n: 'A floor eel', hp: 70, hit: 13, r: .36, sp: 2.7, keep: 1.8, mat: 'flesh', sea: 1, wakeS: ['slither', 'plunge'], body: o => new Eel(o), mid: .4, eye: .5, spots: [[0, .35, .3, .3], [0, .15, -.2, .3], [0, .12, -.8, .26]], foot: 'slither', starY: .8, dieT: .7, dieS: 'squelch', c: [.6, 3, 3.4],
   die(B, b) { B.splash?.(b.p, 6); },
   mv: {
     lunge: { n: 'Snap', a: 'hit', r: [0, 3], t: [.32, .44], reach: 2.0, ang: .7, run: 5.4, len: .3, rest: .95, w: 3, how: 'Its head goes back and up, and its mouth opens.' },

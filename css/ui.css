@@ -403,4 +403,5 @@ button.hol{cursor:pointer}.hol.ok{outline:2px solid rgba(233,196,134,.55);outlin
 .bko{display:grid;grid-template-columns:minmax(120px,210px) 1fr;gap:26px;align-items:start}.bko .letter p{margin-bottom:12px}.bko .note.good{font-weight:700}
 .bkr{align-items:center}.two9{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
 @media (max-height:520px){.bko{grid-template-columns:118px 1fr;gap:16px}.bkg{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:12px}.bko .letter p{font-size:17px;line-height:1.36;margin-bottom:8px}}
-@media (max-width:560px){.bko{grid-template-columns:84px 1fr}}
+@media (max-width:560px){.bko{grid-template-columns:84px 1fr}}.lock24{display:grid;grid-template-columns:repeat(8,1fr);gap:.45rem;margin:.9rem auto}.lock24 button{min-width:0;padding:.6rem 0;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}@media (max-height:560px){.lock24{gap:.3rem;margin:.3rem auto}.lock24 button{padding:.42rem 0}}
+#night9{position:absolute;left:50%;top:54px;transform:translateX(-50%);font:600 14px/1 var(--sans);color:#a9dcc6;text-shadow:0 1px 4px #000,0 0 2px #000;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}

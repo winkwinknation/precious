@@ -15,6 +15,18 @@ export const WALLS = { ...WWALLS,
     { t: 'The ninth wall', p: ['TODAY THE WATER BROKE IN, JUST WHERE WE SAID IT WOULD. ALL THE LAMPS WENT OUT. WE COULD HEAR PEOPLE CLIMBING IN THE DARK, AND THERE ARE NINE PLACES WHERE THEY COULD TAKE THE WRONG WAY.', 'SO WE SANG AS LOUDLY AS WE COULD.'] },
     { t: 'The tenth wall', p: ['THREE HUNDRED AND SIX PEOPLE CAME OUT. WE COUNTED THEM AS THEY PASSED OUR DOOR. TAM WAS THE LAST.', 'The last lines are just above the mark where the water stood: IF YOU CAN READ THIS, PLEASE TELL US IF EVERYBODY IS SAFE. WE WILL NOT STOP SINGING UNTIL WE KNOW.'] },
   ],
+  ferry: [
+    { t: 'The first brass plate', p: ['S. S. PATIENCE. BUILT IN CALDMERE, SO THAT NOBODY HAS TO WAIT ON THE WRONG SIDE.', 'Somebody still polishes it every day. The letters have nearly worn away.'] },
+    { t: 'The second brass plate', p: ['IN THE YEAR OF THE FLOOD SHE CROSSED ELEVEN TIMES IN ONE DAY, AND SHE BROUGHT MORE THAN A THOUSAND PEOPLE TO DRY LAND. THIS PLATE WAS PAID FOR BY HER PASSENGERS.', 'There’s space at the bottom for another line.'] },
+    { t: 'Letters scratched into the wall', p: ['These weren’t made by an engraver. Somebody used a nail, and they were in a hurry.', 'THERE’S ONLY ONE LIGHT ON THE OTHER SIDE. I’VE LIVED THERE ALL MY LIFE. TONIGHT WE CAN SEE TWO.'] },
+    { t: 'The last brass plate', p: ['It’s new, and the screws are still shiny. There’s only one word on it: ARRIVED.', 'Next to that there’s an empty space for a date.'] },
+  ],
+  baths: [
+    { t: 'The picture by the stairs', p: ['It is made of thousands of small stones. Men with nets stand in the snow, and in the middle there is a dark round spot without any snow on it.', 'The writing underneath says: IN THE FIRST WINTER THE FISHERMEN FOUND A PLACE WHERE THE SNOW DIDN’T STAY. TOADS WERE SITTING ALL ROUND IT, SO THEY KNEW THAT THE WATER WAS GOOD.'] },
+    { t: 'The second picture', p: ['This one shows a small house with steam coming out of the door. A toad sits in front of it, and somebody is holding out a towel to her.', 'THEY BUILT A BATH OVER THE SPRING, AND THEY LEFT A HOLE IN THE WALL FOR THE TOADS. ONE OF THEM ALWAYS STAYED. NOBODY EVER SAW HER EAT.'] },
+    { t: 'The third picture', p: ['Half the town is on fire at the top. At the bottom people are sitting in the water, very close together, and the toad behind them is as large as a dog.', 'IN GOOD YEARS SHE WOULD FIT INTO YOUR HAND. IN THE YEAR OF THE FIRE EVERYBODY CAME HERE. SHE GROWS WHEN PEOPLE ARE COLD.'] },
+    { t: 'The picture that isn’t finished', p: ['There is a small sun, and people are walking up a flight of stairs towards it. The toad has only been drawn on the plaster in charcoal. She is very small, and her eyes are closed.', 'WHEN SPRING COMES, OPEN THE DOORS AND LET HER GO DOWN AGAIN. A box with the rest of the stones is still standing on the floor.'] },
+  ],
   forge: [
     { t: 'The eleventh wall', p: ['LONG BEFORE THERE WERE ANY TOOLS, A MAN PICKED UP A WARM STONE HERE AND WANTED TO MAKE SOMETHING OUT OF IT.', 'The outline of a hand is cut into the rock. It is the same size as yours.'] },
     { t: 'The twelfth wall', p: ['THE FIRST THING HE EVER MADE WAS A RING. IT WAS CROOKED, BUT IT WAS ALL HE HAD, AND HE GAVE IT TO THE MOUNTAIN TO THANK IT FOR THE STONE.', 'NOBODY HAD EVER GIVEN THE MOUNTAIN ANYTHING BEFORE. THE NEXT MORNING THERE WERE GEMS ALL OVER THE FLOOR.'] },

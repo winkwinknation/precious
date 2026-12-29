@@ -96,6 +96,8 @@ export const REAG = {
   // only from whoever is in charge of a dungeon (halls.js)
   oweink: { n: 'Ledger ink', w: 'From the Steward of the Counting House, and from nobody else', p: 2400, k: 1.34, load: .9, all: .06, d: 'It\u2019s four hundred years old, and it still isn\u2019t dry. The enchantment is a third stronger and a little lighter, and it helps the others on the piece as well.' },
   songwax: { n: 'Singing wax', w: 'From the Cantor of the Drowned Choir, and from nobody else', p: 3000, k: 1.38, all: .12, d: 'It hums when you hold it in your hand. The enchantment is almost two fifths stronger, and everything else on the piece hums along.' },
+  toadst: { n: 'Toadstone', w: 'From the Toad of the Old Baths, and from nobody else', p: 2100, k: 1.32, load: .85, d: 'A smooth brown stone that is always as warm as a hand. The enchantment is almost a third stronger, and it weighs less on the piece.' },
+  angloil: { n: 'Oil from the green lantern', w: 'From the Angler on the Night Ferry, and from nobody else', p: 3300, k: 1.42, all: .08, d: 'It gives light without burning. The enchantment is two fifths stronger, and it helps the others on the piece as well.' },
   leaven: { n: 'The Miller\u2019s leaven', w: 'From the Miller of the Drowned Mill, and from nobody else', p: 2200, k: 1.4, load: 1.12, d: 'It has been rising for a hundred years. The enchantment is two fifths stronger, and slightly heavier for the piece.' },
   fernseed: { n: 'Fern seed', w: 'From the tall ferns of the Fern Valley, and nobody believes that it exists', p: 1650, f: 1, k: 1.42, load: 1.1, d: 'The enchantment is two fifths stronger, and only a little heavier for the piece.' },
 };

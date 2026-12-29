@@ -9,6 +9,9 @@ import { PLANT } from './herbs.js'; import { aboard } from './pets.js'; import *
 const stays = () => 2 + (S.civic?.lens ? 1 : 0) + (tre('wind') ? 1 : 0);
 export function shipIn(d = S.day) { const f = S.mg?.fair, r = usual(d); if (!f || d < f.d) return r; const e = f.d + stays(), n = 100000 + f.d; return d < e || r && d < e + 5 && (usual(e - 1) === r || usual(e) === r) ? n : r; }
 function usual(d) { const b = Math.floor(d / 7), a = b * 7 + (b ? Math.floor(RNG(b * 71 + 3)() * 4) : 3), stay = 2 + (S.civic?.lens ? 1 : 0) + (tre('wind') ? 1 : 0); if (d >= a && d < a + stay) return b + 1; if (!b) return 0; const p = b - 1, q = p * 7 + (p ? Math.floor(RNG(p * 71 + 3)() * 4) : 3); return d < q + stay && d >= q ? b : 0; }
+// The other ship. She comes at night only, on the evening of the day on which you first heard of her (hl.fe0) and then on every third one. ferryNext: how many nights you still have to wait
+export const ferryIn = (d = S.day, h = S.hour) => { const a = S.hl?.fe0; return a !== undefined && d >= a && (d - a) % 3 === 0 && h >= 21 && h < 28; };
+export const ferryNext = () => { const a = S.hl?.fe0 ?? S.day; let n = 0; while (S.day + n < a || (S.day + n - a) % 3 || !n && S.hour >= 28) n++; return n; };
 export const lastDay = () => shipIn() > 0 && shipIn(S.day + 1) !== shipIn();
 
 // One of each in the whole world. at: the permit you need before the purser thinks of showing it to you.
