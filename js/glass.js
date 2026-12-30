@@ -1,7 +1,7 @@
 // Everything that is made of glass: the kinds of glass, the pieces, what they need, what they are worth and how they are judged. The work itself is in craft_glass.js, the glass in hotglass.js.
 // Like arms, clocks and things of wood, these live next to the jewellery patterns in DESIGNS, but hidden from everything that goes through all patterns. GLASS is the list of them.
 import { THREE, PI, clamp, lerp, smooth, RNG } from './core.js';
-import { css } from './shades.js';
+import { css, rareK as rare9 } from './shades.js';
 import { DESIGNS } from './designs.js';
 import { curve, shelfGlass, turnedGlass, rodGlass, joinGlass } from './hotglass.js';
 import { light, mat } from './tex.js';
@@ -14,7 +14,7 @@ export const TINT = {
   green: { n: 'Green', d: 'Plain glass from the shore. The iron in the sand makes it green.', abs: [.95, .22, .42], v: 1 },
 };
 // A piece in a colour of your own carries it along: gt = { n: name, a: what it takes away, v: worth, o: milky, g: shining, h: family }
-export const TK = Object.keys(TINT), tintOf = it => it?.gt ? { n: it.gt.n, abs: it.gt.a, v: it.gt.v, o: it.gt.o || 0, g: it.gt.g || 0, h: it.gt.h } : TINT.green;
+export const rareK = v => rare9(v), TK = Object.keys(TINT), tintOf = it => it?.gt ? { n: it.gt.n, abs: it.gt.a, v: it.gt.v, o: it.gt.o || 0, g: it.gt.g || 0, h: it.gt.h } : TINT.green;
 export const gtOf = q => ({ n: q.n, a: q.a, v: q.v, h: q.h, ...(q.o ? { o: q.o } : {}), ...(q.g ? { g: q.g } : {}) });
 
 // ---------- pieces ----------

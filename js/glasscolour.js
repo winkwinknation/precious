@@ -47,6 +47,13 @@ function start(i, L) { const g = st(), old = g.sm[i], more = old?.un; if (!more)
   const s = g.sm[i], done = ({ m, f, used }) => { take(Object.fromEntries(Object.entries(used).map(([k, v]) => [k, v * cheap()]))); s.m = m; s.f = f; s.q = brew(m, f, 0); G.clock(.7); changed('stock'); };
   close(true); G.stage(() => new ColourPot({ jars: L.map(k => ({ k, name: METALS[k].name, c: METALS[k].c, g: DYE[k].g, have: (S.ore[k] || 0) / cheap() })), base: s.m, green: 0, exact: sk('gproof') > 0, names: q => near(q)?.n || null, sub: 'Astrid’s soap has taken the green out of it', onDone: r => { done(r); delete s.un; W.home('colour').then(() => settle(i)); }, onCancel: used => { done({ m: Object.fromEntries(Object.entries(used).map(([k, v]) => [k, Math.round(((s.m[k] || 0) + v) * 10) / 10]).concat(Object.entries(s.m).filter(([k]) => !(k in used)))), f: s.f, used }); W.home('colour').then(() => cupboard()); } }), 'glassworks');
 }
+// Mixes a shade from the book again in one of the small pots, for somebody who works for you (glasscrew.js). Gives back why not: 'pot' means that the big pot has to be filled first
+export const POT9 = POT;
+export function again(id, go) {
+  const s = shade(id), g = st(); if (!s) return 'That shade is not in your book any more'; let k = g.sm.findIndex(q => q && q.sid === id && !q.un); if (k < 0) k = slotNo(); if (k < 0) return 'All the small pots are full of other colours'; const c = costOf(s.m);
+  for (const m in c) if ((S.ore[m] || 0) < c[m]) return `There is not enough ${METALS[m].name.toLowerCase()} ore for that shade`; if ((g.pot || 0) < POT) return 'pot'; if (S.money < SOAP) return 'There is no money for the soap';
+  if (go) { take(c); S.money -= SOAP; g.pot = r2(g.pot - POT); g.sm[k] = { lb: POT, m: { ...s.m }, f: s.f, v: mixOf(g.mix).v, q: brew(s.m, s.f, 0), sid: id }; changed('stock'); } return '';
+}
 // A finished pot: is it a shade that is already in the book, or does it need a name?
 function settle(i) {
   const g = st(), s = g.sm[i], q = s.q, old = near(q); if (old) { s.sid = old.id; toast(`${old.n}. That one is already in your book.`, 'good', 4500); G.save(); return cupboard(); } let name = ''; const pl = plainName(q), keep = u => { const f = famOf(), n = { id: S.id++, n: (u && name.trim()) || pl, ...(u && name.trim() ? { u: 1 } : {}), m: s.m, f: s.f, a: q.a, o: q.o, g: q.g, v: q.v, h: q.h, d: S.day }; g.sh.push(n); s.sid = n.id; gain(30 + 60 * Math.max(0, q.v - 1.2)); sfx('quest'); if (f < FAM && famOf() >= FAM && !g.fam) { g.fam = 1; cityTw().sp = (cityTw().sp || 0) + 1; changed('own'); toast('Your book has shades from eight different families of colour in it. That’s worth a skill point.', 'good', 8000); } G.save(); close(true); cupboard(); W.found?.(n); };

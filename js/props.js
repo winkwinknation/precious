@@ -5,6 +5,12 @@ import { pack } from './art.js';
 import { MATS, defMat } from './world.js';
 import { lathe } from './designs.js';
 
+// A rosette of pleated ribbon with two tails, which is what the winner of a contest gets. About one unit wide
+export function rosette(c = 0xb02a2a, c2 = 0xf0e2c0) {
+  const g = new THREE.Group(), n = light() ? 40 : 76, M = q => new THREE.MeshStandardMaterial({ color: q, roughness: .62, side: 2, flatShading: true }), m1 = M(c), m2 = M(c2), ring = (r0, r1, z, a, m) => { const P = [], I = []; for (let i = 0; i <= n; i++) { const t = i / n * TAU, o = i % 2 ? a : -a; P.push(Math.cos(t) * r0, Math.sin(t) * r0, z + o * .4, Math.cos(t) * r1, Math.sin(t) * r1, z - .02 + o); if (i < n) { const k = i * 2; I.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } } const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setIndex(I); G.computeVertexNormals(); const q = new THREE.Mesh(G, m); q.castShadow = q.receiveShadow = true; g.add(q); };
+  for (const s of [-1, 1]) { const T = new THREE.PlaneGeometry(.19, .95, 2, 10), p = T.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), v = .5 - y / .95; p.setXYZ(i, p.getX(i) + s * v * .24, y - .52 + (v > .97 && Math.abs(p.getX(i)) > .05 ? -.07 : 0), -.03 + .022 * Math.sin(v * 9 + s)); } T.computeVertexNormals(); const q = new THREE.Mesh(T, s < 0 ? m1 : m2); q.castShadow = true; g.add(q); }
+  ring(.18, .50, .02, .026, m1); ring(.09, .33, .07, .02, m2); const b = new THREE.Mesh(new THREE.SphereGeometry(.13, 22, 12).scale(1, 1, .42), new THREE.MeshStandardMaterial({ color: 0xd9a94a, metalness: 1, roughness: .28 })); b.position.z = .09; b.castShadow = true; g.add(b); return g;
+}
 // ---------- scanned things ----------
 // Barrels, chairs, tools, fruit: every one is a shape in a pack, and they all wear the same sheet, so they merge like everything else.
 const SHAPE = {};

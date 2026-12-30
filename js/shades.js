@@ -39,6 +39,8 @@ export function brew(m, f = 1, k = 0) {
   const c = shine(a, .9), top = Math.max(...c), low = Math.min(...c), full = clamp((top - low) / Math.max(.05, top) * 1.15), light = smooth(.10, .42, top), b = light * lerp(.30, 1, Math.max(full, o * .9)) * (1 - .55 * mud), v = Math.round((1.10 + (w ? .10 + r * 1.25 : .10) * b) * 100) / 100;
   return { a, o, g: l, v, h: hue(a, o) };
 }
+// What the colour does to the work that goes into a piece. Colours from the upper mine add a third or so, and the ones from the deepest metals many times that: there is hardly any glass like it (measured against jewellery from the same depth, testecon.js perGlass)
+export const rareK = v => Math.pow(v, .45) * Math.exp(Math.min(2.05, 2.87 * Math.max(0, v - 1.85)));
 // What is left of white light behind d of this glass
 export const shine = (a, d = 1) => a.map(v => Math.exp(-v * d));
 export function hsl(c) { const mx = Math.max(...c), mn = Math.min(...c), d = mx - mn, l = (mx + mn) / 2; let h = 0; if (d > 1e-4) { h = mx === c[0] ? ((c[1] - c[2]) / d) % 6 : mx === c[1] ? (c[2] - c[0]) / d + 2 : (c[0] - c[1]) / d + 4; h = (h * 60 + 360) % 360; } return [h, mx > 0 ? d / mx : 0, l, mx]; }

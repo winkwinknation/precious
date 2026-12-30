@@ -14,9 +14,12 @@ import { shipIn, lastDay } from './ship.js'; import { saleDay, grandDay, nextSal
 let G = null; export const bind = g => { G = g; };
 
 // ---------- the calendar ----------
-const WHEN = { market: d => d % 7 === 6, lantern: d => d % 14 === 10, cup: d => d % 10 === 8, ship: d => d % 6 === 3, magpie: d => shipIn(d) > 0 };
+export const con = { on: () => false, n: () => '', d: () => '' }; // the contests of the guilds: contest.js puts itself in here
+const WHEN = { contest: d => con.on(d), market: d => d % 7 === 6, lantern: d => d % 14 === 10, cup: d => d % 10 === 8, ship: d => d % 6 === 3, magpie: d => shipIn(d) > 0 };
 export const today = (k, d = S.day) => WHEN[k](d), dom = (d = S.day) => (d - 1) % 30 + 1, birthday = (k, d = S.day) => FOLK[k]?.bd === dom(d);
+const evN = (k, d) => k === 'contest' ? con.n(d) : EV[k].n;
 export const EV = {
+  contest: { get n() { return con.n(S.day); }, d: (d = S.day) => con.d(d) },
   market: { n: 'Market Day', d: () => 'Twice the crowd in the square. Your stall and shop sell faster, and Nettie Marsh takes a quarter off.' },
   lantern: { n: 'Lantern Night', d: () => 'From six o\u2019clock, half the city comes to the fountain with lanterns. A present given today counts twice.' },
   cup: { n: 'The Goldsmiths\u2019 Cup', d: (d = S.day) => `At the Guild Hall, from nine until eight. This time: ${theme(d).n.toLowerCase()}. Speak to Ysolde Marchetti to enter.` },
@@ -54,7 +57,7 @@ function enter(it) {
 // ---------- the noticeboard ----------
 export function board() {
   ensure(); const row = (a, b, c) => el('div', 'row', el('div', '', el('b', '', a), b ? el('small', '', b) : null), el('span', 'v', c || ''), el('span')), now = [], soon = []; for (const k in EV) if (today(k)) now.push(row(EV[k].n, EV[k].d(), 'Today')); for (const k in FOLK) if (birthday(k) && open(k) && k !== 'marrow') now.push(row(`${CAST[k].n} has a birthday`, 'A present given on a birthday means three times as much.', 'Today'));
-  for (let i = 1; i < 9; i++) { const d = S.day + i, w = i === 1 ? 'Tomorrow' : `In ${i} days`; for (const k in EV) if (today(k, d) && (k !== 'magpie' || (i <= (S.civic.lens || S.op?.m?.harbour ? 3 : 1) && !today(k, d - 1)))) soon.push(row(k === 'magpie' ? 'The Magpie, a trading ship' : EV[k].n, k === 'cup' ? `This time: ${theme(d).n.toLowerCase()}.` : k === 'magpie' ? 'She was seen from the lighthouse, heading this way.' : '', w)); for (const k in FOLK) if (birthday(k, d) && open(k) && k !== 'marrow') soon.push(row(`${CAST[k].n} has a birthday`, '', w)); }
+  for (let i = 1; i < 9; i++) { const d = S.day + i, w = i === 1 ? 'Tomorrow' : `In ${i} days`; for (const k in EV) if (today(k, d) && (k !== 'magpie' || (i <= (S.civic.lens || S.op?.m?.harbour ? 3 : 1) && !today(k, d - 1)))) soon.push(row(k === 'magpie' ? 'The Magpie, a trading ship' : evN(k, d), k === 'contest' ? con.d(d) : k === 'cup' ? `This time: ${theme(d).n.toLowerCase()}.` : k === 'magpie' ? 'She was seen from the lighthouse, heading this way.' : '', w)); for (const k in FOLK) if (birthday(k, d) && open(k) && k !== 'marrow') soon.push(row(`${CAST[k].n} has a birthday`, '', w)); }
   const ask = Object.keys(FOLK).filter(k => open(k) && k !== 'marrow' && waiting(k)).map(k => row(CAST[k].n, `${CAST[k].role}. ${FOLK[k].at}.`));
   G.sheet('The noticeboard', `Market Square, day ${S.day}`, () => [now.length ? el('h4', '', 'Today') : null, now.length ? el('div', 'rows', now) : null, el('h4', '', 'What people are wearing'), el('p', '', fashText()), el('h4', '', 'Sales at Gaunt & Daughters'), sales(), el('h4', '', 'Coming up'), el('div', 'rows', soon), ask.length ? el('h4', '', 'Looking for a goldsmith') : null, ask.length ? el('p', 'note', 'These people have put up a card here because they would like to talk to you.') : null, ask.length ? el('div', 'rows', ask) : null], { size: 'mid' });
 }

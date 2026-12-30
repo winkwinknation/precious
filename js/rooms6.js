@@ -73,10 +73,11 @@ export const GU9 = [['smith', 'anvil', [.16, .17, .18], 'Smiths'], ['clock', 'ge
 const HANG = { smith: [-2.75, 4.4, -GH.d / 2, 0], clock: [2.75, 4.4, -GH.d / 2, 0], wood: [-4.75, 4.85, -GH.d / 2, 0], glass: [-GH.w / 2, 4.5, -1.5, PI / 2], mine: [-GH.w / 2, 4.5, 1.5, PI / 2], forest: [-GH.w / 2, 4.5, 4.35, PI / 2], garden: [GH.w / 2, 4.5, -1.35, -PI / 2], delve: [GH.w / 2, 4.5, 1.2, -PI / 2], trade: [0, 5.32, GH.d / 2, PI] };
 const rollG = r => new THREE.CylinderGeometry(r, r, 1.0, light() ? 12 : 22).rotateZ(PI / 2);
 function hangAll(I) {
-  const on = k => S.gu?.[k]?.r > 0, key = GU9.map(q => on(q[0]) ? 1 : 0).join(''); if (I.banK === key) return; I.banK = key; I.banG?.removeFromParent(); const all = I.banG = new THREE.Group(); I.unroll = [];
+  const on = k => S.gu?.[k]?.r > 0, key = GU9.map(q => on(q[0]) ? 1 + Math.min(3, S.ct?.w?.[q[0]] || 0) : 0).join(''); if (I.banK === key) return; I.banK = key; I.banG?.removeFromParent(); const all = I.banG = new THREE.Group(); I.unroll = [];
   for (const [k, e, c] of GU9) { const h = HANG[k]; if (!h) continue; const g = new THREE.Group(), b = new Builder(), put9 = q => { q.position.set(h[0], h[1], h[2]); q.rotation.y = h[3]; all.add(q); };
     if (on(k)) { banner(b, e, 0, 0, 0, 0, c); b.build(g, {}); if (!S.gu[k].ban) { const r = new THREE.Group(), b2 = new Builder(); b2.geo('damask', rollG(.085), 0, 0, .09, { c }); b2.build(r, {}); put9(r); r.userData.y = h[1]; g.scale.y = .03; I.unroll.push({ g, r, k, t: -1.4 - I.unroll.length * .8 }); } }
     else { rod(b, 'brass', [[-.62, 0, .07], [.62, 0, .07]], .018, { n: 1, k: 8 }); for (const s of [-1, 1]) b.geo('gilt', new THREE.SphereGeometry(.036, 14, 10), s * .63, 0, .07); b.geo('damask', rollG(.085), 0, -.1, .09, { c }); for (const s of [-1, 1]) { b.geo('gilt', new THREE.TorusGeometry(.089, .008, 6, 22).rotateY(PI / 2), s * .3, -.1, .09); rod(b, 'gilt', [[s * .3, -.18, .1], [s * .3 + .03, -.27, .12], [s * .3 + .015, -.36, .1]], .007, { n: 6, k: 5 }); } b.build(g, {}); }
+    if (on(k)) for (let i = 0; i < Math.min(3, S.ct?.w?.[k] || 0); i++) { const r = Props.rosette([0xb02a2a, 0x27508a, 0x2c6a44][i]); r.scale.setScalar(.27); r.position.set([.30, -.30, 0][i], -1.62 - (i > 1 ? .06 : 0), .125); r.rotation.z = [-.05, .06, 0][i]; g.add(r); } /* what you have won in the contests of this guild (contest.js) */
     put9(g); }
   I.scene.add(all);
 }

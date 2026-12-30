@@ -21,12 +21,12 @@ export const byId = id => all().find(p => p.id === id), rom = g => ['', 'I', 'II
 // ---------- the eight kinds ----------
 // posts: where it can work. w: what its word needs from the enchanting table: two elements and what else goes in. d: what it does. a: what people say about it
 export const KIND = {
-  tender: { n: 'Tender', posts: ['furnace'], e: ['ember', 'dawn'], d: 'Looks after the furnace, and pours bars.', a: 'It isn’t afraid of the fire, and it never forgets the time.' },
-  handler: { n: 'Handler', posts: ['bench', 'wheel', 'clocks'], e: ['dawn', 'moon'], d: 'Has four arms, and works at the jeweller’s bench, the cutting wheel or the clock bench.', a: 'Two of its hands hold the work, and the other two hold the tools.' },
+  tender: { n: 'Tender', posts: ['furnace', 'blow'], e: ['ember', 'dawn'], d: 'Looks after the furnace, and pours bars.', a: 'It isn’t afraid of the fire, and it never forgets the time.' },
+  handler: { n: 'Handler', posts: ['bench', 'wheel', 'clocks', 'cutg'], e: ['dawn', 'moon'], d: 'Has four arms, and works at the jeweller’s bench, the cutting wheel or the clock bench.', a: 'Two of its hands hold the work, and the other two hold the tools.' },
   hammerer: { n: 'Hammerer', posts: ['smithy'], e: ['ember', 'root'], d: 'Forges weapons and armour in the smithy.', a: 'It hits the same spot every time.' },
   joiner: { n: 'Joiner', posts: ['joinery'], e: ['root', 'tide'], d: 'Saws, planes and builds in the joinery.', a: 'It keeps a pencil behind its ear, because Hugh does.' },
   woodward: { n: 'Woodward', posts: ['forest'], e: ['root', 'moon'], d: 'Fells trees and brings the logs to your yard.', a: 'Birds sit down on it when it stands still for long enough.' },
-  clerk: { n: 'Clerk', posts: ['stall', 'shop', 'stand', 'armoury', 'show'], e: ['dawn', 'storm'], d: 'Looks after your customers at any of your counters.', a: 'It can’t speak, but it listens so well that hardly anybody notices.' },
+  clerk: { n: 'Clerk', posts: ['stall', 'shop', 'stand', 'armoury', 'show', 'gshow'], e: ['dawn', 'storm'], d: 'Looks after your customers at any of your counters.', a: 'It can’t speak, but it listens so well that hardly anybody notices.' },
   digger: { n: 'Digger', posts: ['dig'], e: ['root', 'storm'], d: 'Goes down into the mine by itself, and brings back ore and coal.', a: 'It wipes its feet before it comes in.' },
   steward: { n: 'Steward', posts: ['house'], e: ['tide', 'dawn'], d: 'Waters the garden, winds what has to be wound, and fills up the other golems.', a: 'It knows where everything is, and it puts things back.' },
   // The four that go with you (guards.js)
@@ -64,7 +64,7 @@ const NK = Object.keys(NAT); export const natOf = gem => NK[(GK.indexOf(gem) * 5
 const CAP = [0, .80, .86, .91, .95], SPEED = [0, 1.3, 1.8, 2.4, 3.2], DAY = [0, 25, 40, 60, 90];
 const avg5 = L => { const T = L.filter(q => q > 0).sort((a, b) => b - a).slice(0, 5); while (T.length < 5) T.push(Math.min(.62, (T.at(-1) || .62))); return T.reduce((a, b) => a + b, 0) / 5; };
 // The average of your own five best in that craft
-export function maker(post) { const B = S.book || {}, by = f => avg5(Object.keys(B).filter(d => DESIGNS[d] && f(d)).map(d => B[d])); return post === 'furnace' ? avg5(Object.values(S.pr || {})) : post === 'wheel' ? avg5(Object.values(S.cq || {})) : post === 'smithy' ? by(isArms) : post === 'clocks' ? by(isClock) : post === 'joinery' ? by(isWood) : post === 'bench' ? by(d => !isArms(d) && !isClock(d) && !DESIGNS[d].apart) : 1; }
+export function maker(post) { const B = S.book || {}, by = f => avg5(Object.keys(B).filter(d => DESIGNS[d] && f(d)).map(d => B[d])); return post === 'furnace' ? avg5(Object.values(S.pr || {})) : post === 'wheel' ? avg5(Object.values(S.cq || {})) : post === 'smithy' ? by(isArms) : post === 'clocks' ? by(isClock) : post === 'joinery' ? by(isWood) : post === 'blow' ? by(d => DESIGNS[d].glass && !DESIGNS[d].cold) : post === 'cutg' ? avg5(Object.values(S.gl?.ck || {}).map(q => q.q || 0)) : post === 'bench' ? by(d => !isArms(d) && !isClock(d) && !DESIGNS[d].apart) : 1; }
 export const IMP = { // your own spells, pressed into the silver of a golem. k: which kinds can use it
   quick: { d: 'It works 12% faster.', sp: .12, gd: 'Everything it does comes round 12% sooner.' },
   edge: { gd: 'Whatever it hits goes on burning for three seconds.' }, shard: { gd: 'Whatever it hits is a third slower for three seconds.' }, spark: { gd: 'Its blows jump over to a second enemy, with half the force.' }, skin: { gd: 'Blows do a fifth less harm to it.' }, mendl: { gd: 'It gives you a third more life each time.', gk: ['lamper'] }, hearth: { d: 'It works 8% faster, and people like to be near it.', sp: .08, nice: 1 }, eye: { d: 'What it makes is judged a point and a half better.', q: .015, k: ['tender', 'handler', 'hammerer', 'joiner'] }, warm: { d: 'It wastes less: every piece takes a tenth less metal.', save: .1, k: ['handler', 'hammerer'] },
