@@ -69,7 +69,7 @@ export function figure(it, s) { // a piece as it looks in the room, with its foo
 }
 export function arrange(I) {
   I.mnN = keyOf(I); if (I.mnG) { I.scene.remove(I.mnG); for (const q of I.mnS) q.off = 1; } const G = I.mnG = new THREE.Group(); I.mnS = []; I.scene.add(G);
-  for (const s of I.slots || []) { const it = S.mn?.put?.[s.id]; if (!it || !DESIGNS[it.design]) { if (s.kind !== 'wall' && s.y < .1 && finished(I.def.id)) G.add(mark(s)); continue; } const g = figure(it, s), [w, h, d] = g.userData.box, back = g.userData.zero ? .02 : s.wall ? d / 2 + .03 : 0; g.position.set(s.x + Math.sin(s.ry) * back, s.kind === 'wall' && DESIGNS[it.design].wood ? s.y - h / 2 : s.y, s.z + Math.cos(s.ry) * back); g.rotation.y = s.ry; G.add(g); const mid = g.userData.zero ? d / 2 : 0; if (s.y < .1 && s.kind !== 'wall') I.mnS.push(I.solids.add({ x: g.position.x + Math.sin(s.ry) * mid, z: g.position.z + Math.cos(s.ry) * mid, hx: w / 2 * .92, hz: d / 2 * .92, a: s.ry, y0: 0, y1: Math.max(.6, h) })); }
+  for (const s of I.slots || []) { const it = S.mn?.put?.[s.id]; if (!it || !DESIGNS[it.design]) { if (s.kind !== 'wall' && s.y < .1 && finished(I.def.id)) G.add(mark(s)); continue; } const g = figure(it, s), [w, h, d] = g.userData.box; g.userData.slot = s.id; const back = g.userData.zero ? .02 : s.wall ? d / 2 + .03 : 0; g.position.set(s.x + Math.sin(s.ry) * back, s.kind === 'wall' && DESIGNS[it.design].wood ? s.y - h / 2 : s.y, s.z + Math.cos(s.ry) * back); g.rotation.y = s.ry; G.add(g); const mid = g.userData.zero ? d / 2 : 0; if (s.y < .1 && s.kind !== 'wall') I.mnS.push(I.solids.add({ x: g.position.x + Math.sin(s.ry) * mid, z: g.position.z + Math.cos(s.ry) * mid, hx: w / 2 * .92, hz: d / 2 * .92, a: s.ry, y0: 0, y1: Math.max(.6, h) })); }
 }
 // The book of the house on its stand (book: 1), or an easel with a slate that says what is still to be done. The front is local +z.
 export function notice(b, x, z, ry, book) {
@@ -119,9 +119,9 @@ const MH = room('mhall', 'Hollin House', { hemi: 2.1, hemiN: .7,
 });
 
 // ---------- 2 the kitchen ----------
-const KIT = { e: [{ x: 0, y: 0, w: 1.05, h: 2.15, door: 1, c: DARK }], w: [{ x: -.6, y: 1.05, w: 1.5, h: 1.35, c: HOL }], s: [{ x: 1.95, y: 1.05, w: 1.2, h: 1.35, c: HOL }] };
+const KIT = { e: [{ x: 0, y: 0, w: 1.05, h: 2.15, door: 1, c: DARK }], w: [{ x: -.6, y: 1.05, w: 1.5, h: 1.35, c: HOL }, { x: 1.45, y: 0, w: .95, h: 2.05, door: 1, c: DARK }], s: [{ x: 1.95, y: 1.05, w: 1.2, h: 1.35, c: HOL }] };
 const MK2 = room('mkitchen', 'The kitchen', {
-  at: [2.6, 0, PI / 2], sun: [-9, 7, 4], step: 'stone',
+  at: [2.6, 0, PI / 2], from: { mcellar: [-2.65, -1.45, -PI / 2] }, sun: [-9, 7, 4], step: 'stone',
   build(b, I) {
     const w = 7.2, d = 6, h = 3.3, ok = fx('kfloor'), rg = fx('krange'), pu = fx('kpump'), sh = fx('kshelf'), gl = fx('glass'); shell(b, I, { w, d, h, wall: 'plaster', wc: sh ? [1, .95, .84] : [.76, .7, .6], dc: sh ? OAK : GREY, holes: glaze(I, 'mkitchen', w, d, KIT, gl) }); beams(b, w, d, h, { c: sh ? DARK : mul(DARK, .75), gap: 1.1 }); panes(b, w, d, KIT, gl, 4);
     if (ok) slabs(b, 'flag', -3.6, -3, 3.6, 3, 0, .6, [.86, .8, .7], [.72, .62, .54], { seed: 3, gap: .008 }); else { const r = RNG(6); b.quad('soil', [-3.6, -.05, 3], [3.6, -.05, 3], [3.6, -.05, -3], [-3.6, -.05, -3], { c: [.5, .42, .34] }); for (let i = 0; i < 12; i++) for (let k = 0; k < 10; k++) { const q = r(); if (q < .24) continue; b.box('flag', -3.3 + i * .6, -.05, -2.7 + k * .6, .57, .05, .57, { ry: (r() - .5) * .08, rz: q > .86 ? (r() - .5) * .08 : 0, c: mul([.6, .56, .5], .75 + r() * .3) }); } }
@@ -136,7 +136,7 @@ const MK2 = room('mkitchen', 'The kitchen', {
     if (!ok) litter(b, w, d, 4, 36); if (!sh) { worn(b, w, d, [['n', 2.4, 2.1, .4], ['e', 1.9, 1.6, .42], ['s', 2.4, 2.2, .4]]); corners(b, w, d, h); rubble(b, 2.8, -2.3, .5, 12, { no: 1 }); } if (sh && ok) Room.lantern(b, .3, 2.35, .3, h - .1); I.lamp(.3, 2.3, .3, 9, { f: 0, day: .45, r: 8 }); if (!sh) Room.lantern(b, .3, 2.35, .3, h - .1);
     slot(I, 'kit1', 'table', .55, 0, .5, 0); slot(I, 'kit2', 'seat', 2.0, 0, .75, -1.5); slot(I, 'kit3', 'tall', 3.6, 0, -2.0, -PI / 2, { wall: 1 }); slot(I, 'kit4', 'top', 2.05, .905, 2.72, PI, { k: 1.2 }); slot(I, 'kit5', 'top', -2.35, 1.0, -2.45, 0, { shelf: 1 });
     inside(b, -2.35, 0, -3, 0, () => { b.box('dress', 0, 0, .28, .78, .98, .5, { c: STONE, no: 'b' }); b.solid(0, .28, .78, .5); });
-    I.spot('out:mhall', 3.5, 1.3, 0, 'Back to the hall'); if (rg) I.spot('cook', -.4, 1.1, -2.1, 'Cook something', 2.2);
+    I.spot('out:mhall', 3.5, 1.3, 0, 'Back to the hall'); I.spot('to:mcellar', -3.5, 1.2, -1.45, () => finished('mkitchen') ? 'Go down to the cellar' : 'Try the small door', 1.9); if (rg) I.spot('cook', -.4, 1.1, -2.1, 'Cook something', 2.2);
   },
 });
 

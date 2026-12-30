@@ -77,7 +77,7 @@ function axeOf(o) {
 }
 // ---------- blades ----------
 // o: L length, w half width, t half thickness, tip where it starts to narrow, taper, bend sideways, fuller, one: only one edge
-function blade(o) {
+export function blade(o) {
   const { L, w, t = .045, tip = .82, taper = .3, bend = 0, full = .5, one = 0, y0 = 0, leaf = 0 } = o; const F = (u, v) => { const a = v * TAU, c = Math.cos(a), s = Math.sin(a), pt = u < tip ? 1 : Math.pow(Math.max(0, 1 - ((u - tip) / (1 - tip)) ** (o.round || 1.7)), o.pt || .62), W = Math.max(.002, w * (1 - taper * u) * pt * (1 + leaf * Math.sin(PI * clamp(u * 1.02)) ** 2)), k = Math.max(.12, 1 - .45 * u) * Math.sqrt(Math.max(.02, pt)), f = full && u < .72 ? full * gauss(c, .26) * smooth(.72, .6, u) : 0; let x = W * Math.sign(c) * Math.pow(Math.abs(c), .8), z = t * k * Math.sign(s) * Math.pow(1 - Math.pow(Math.abs(c), 1.3), .9) * (1 - f); if (one) { x = W * (c * .5 + .5) * 2 - W; z = t * k * Math.sign(s) * Math.min(1, (1 - (c * .5 + .5)) * 1.5) * (Math.abs(s) < .02 ? 0 : 1) * (c < -.96 ? Math.abs(s) * 3.4 : 1); if (o.clip) x -= Math.max(0, u - .7) / .3 * W * 0; } return [x + bend * u * u + (one ? (o.drop || 0) * smooth(.7, 1, u) : 0), y0 + L * u, z]; };
   const l = o.raw || .62, R = (u, v) => { const a = v * TAU, c = Math.cos(a), s = Math.sin(a), q = .15 * Math.min(1, Math.sqrt(Math.max(.05, Math.sin(PI * clamp(u, .004, .996)) * 8))); return [Math.sign(c) * Math.pow(Math.abs(c), .5) * q, y0 + L * (.5 - l / 2 + l * u), Math.sign(s) * Math.pow(Math.abs(s), .5) * q]; }; return { F, R, nu: 90, nv: 32, kind: 'loft', len: L };
 }

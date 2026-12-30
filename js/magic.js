@@ -573,7 +573,7 @@ Look.extra.push(w => {
 function use(id) { if (!id.startsWith('m3:')) return false; const k = id.slice(3); if (k === 'loud') loud(); else if (k.startsWith('w_')) water(k.slice(2)); return true; }
 const tick = dt => { if (G?.mode === 'city' && G.cur?.crowd) figure(G.cur, dt); };
 function bind(g) { G = g; g.tick3 = tick; Object.assign(Sw.more, { white, poured, join, yester, cutDone, canEarly, early, like, likeK }); }
-return { poured, white, join, cutDone, yester, canEarly, early, likeOn, likeK, like, morning, use, tick, bind };
+return { poured, white, join, cutDone, yester, canEarly, early, likeK, likeOn, like, morning, use, tick, bind };
 })();
 const Third = $circle3;
 // ---- crack1.js
@@ -764,7 +764,7 @@ class SandPlate extends Macro {
   }
 }
 void mat; void stopLoops; void TAU;
-return { trace, LightTable, figure, MODES, SandPlate };
+return { trace, LightTable, MODES, figure, SandPlate };
 })();
 const { LightTable, SandPlate } = $craft_lab2;
 // ---- crack.js
@@ -818,7 +818,7 @@ function use(id) { if (id !== 'mc:crack') return false; const c = now(); if (!c)
 Look.extra.push(w => { const c = now(); if (!c || SPOT[c.w].w !== w) return []; const [x, z] = SPOT[c.w].p; return [{ id: 'mc:crack', p: [x, null, z, 1.3], r: 3.2, label: 'Step into the crack', bare: 1, prop: () => { const g = new THREE.Group(), m = split(2.7); g.add(m); if (w !== 'city') m.position.y = -1.3; return g; } }]; });
 function tick(dt) { if (now() && (G.mode === 'city' || G.mode === 'hollin')) splitTime(dt); }
 function bind(g) { G = g; const was = g.tick3; g.tick3 = dt => { was?.(dt); tick(dt); }; }
-return { IDS, KIND, SPOT, now, morning, def, enter, use, tick, bind };
+return { KIND, IDS, SPOT, now, morning, def, enter, use, tick, bind };
 })();
 const Crack = $crack;
 

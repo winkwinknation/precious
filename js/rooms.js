@@ -7,7 +7,7 @@ import { SMITHY } from './smithy.js';
 import { MUSEUM, THEATRE, COUNCIL } from './rooms2.js'; import { GALLERY } from './gallery.js';
 import { CLOCKROOM } from './clockroom.js';
 import { TOWER } from './towerroom.js';
-import { JOINERY } from './joinery.js';  import { GLASSWORKS } from './shore.js'; import { WINROOM } from './winroom.js'; import { COLDROOM } from './coldroom.js'; import { GSHOW } from './glassshow.js'; import { MANOR } from './manorrooms.js'; import './familyrooms.js'; import './libwing.js'; import './summer.js';
+import { JOINERY } from './joinery.js';  import { GLASSWORKS } from './shore.js'; import { WINROOM } from './winroom.js'; import { COLDROOM } from './coldroom.js'; import { GSHOW } from './glassshow.js'; import { MANOR } from './manorrooms.js'; import './familyrooms.js'; import './libwing.js'; import './summer.js'; import './manorcellar.js';
 
 import { COMMONS } from './rooms3.js'; import { CHAPEL } from './rooms4.js'; import { INFIRMARY, TEAHOUSE, LAMPROOM } from './rooms5.js';  import { LOCKED, OBSERV } from './rooms7.js'; import { GLOVES, ARCHIVE, CISTERN } from './rooms8.js'; import { ROUND } from './roundhouse.js'; import { ROUND2 } from './roundhouse2.js'; import { GHALL } from './golemhall.js'; import { NURSERY } from './nursery.js'; import { DRYBOOT } from './alderinn.js'; import { DUNBOOK } from './dunbook.js'; import { DUNWATER } from './dunwater.js'; import { DUNHALL } from './dunhall.js'; import { DUNVAULT } from './dunvault.js';
  import { FARMHOUSE } from './farmhouse.js';
@@ -351,7 +351,7 @@ function arrange(I) {
   drop1(I, I.gg); const G = I.gg = new THREE.Group(); I.scene.add(G); E.turn.slice(0, 18).forEach((it, i) => { const m = woodMesh(it, 1), s = m.userData.size, k = Math.min(1, .29 / Math.max(s.x, s.z)), up = i >= 9; m.scale.setScalar(k); m.position.set(TABLE[0] + 1.2 - (i % 9) * .3, up ? 1.458 : .828, TABLE[1] + (up ? .1 : -.02)); m.rotation.y = PI + ((i * 37) % 10 - 5) * .06; m.traverse(o => { o.userData.keep = 1; }); G.add(m); });
 }
 void sfx; void rbox; void S;
-return { POS, TABLE, FIRE, DESK, frameSaw, copyLathe, stove, SAWSHED, arrange };
+return { TABLE, FIRE, POS, DESK, frameSaw, copyLathe, stove, SAWSHED, arrange };
 })();
 const { SAWSHED } = $sawshed;
 // ---- cellar.js
@@ -444,7 +444,7 @@ function arrange(I) {
   E.shelf.slice(0, 12).forEach((it, i) => { const row = Math.floor(i / 6), x = SHELF[0] - .82 + (i % 6) * .328, small = CLOCKS[it.design].real < .16, y = [1.378, .898][row], m = keep(small ? onStand(it, 1.6) : clockMesh(it, Math.min(1, .34 / CLOCKS[it.design].real))); m.position.set(x, y, SHELF[1] - .02); m.rotation.y = PI; G.add(m); });
 }
 void rbox; void RNG;
-return { POS, CRATE, SHELF, CELLAR, arrange };
+return { SHELF, POS, CRATE, CELLAR, arrange };
 })();
 const { CELLAR } = $cellar;
 // ---- engineroom.js

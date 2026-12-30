@@ -88,7 +88,7 @@ export function deliver(o) { const f = fm(), e = f.st[o.k]; if (!e || e.n < o.n)
 
 // ---------- building ----------
 export const nextUp = k => UP[k].lv[lv(k)] || null;
-export const upCost = (k, wood) => { const u = nextUp(k); return u ? Math.round(u[1] * (wood ? .66 : 1)) : 0; };
+export const upCost = (k, wood) => { const u = nextUp(k); return u ? Math.round(u[1] * (wood ? .66 : 1) * (lv(k) ? 1 : hooks.cheap?.(k) || 1)) : 0; };
 export function build(k, wood) { if (!pay(upCost(k, wood))) return false; const f = fm(); f.up[k] = lv(k) + 1; if (k === 'orchard') f.tr = Array(12).fill(S.day - 4); changed('farm'); return true; }
 export function buy() { if (!pay(PRICE)) return false; const f = fm(); f.own = S.day; f.k ||= S.day; f.t = now(); f.f = []; for (let i = 0; i < 6; i++) strip(i); f.st = {}; changed('farm'); return true; }
 

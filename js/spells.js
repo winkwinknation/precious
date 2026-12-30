@@ -10,6 +10,7 @@ import { GEMW, hooks as wearHooks } from './wear.js';
 import { X4, QU4, ORDER4 } from './xdata.js';
 
 
+import { SP7, QU7, ORDER7 } from './spells7.js';
 
 import { sign } from './signs.js';
 
@@ -476,7 +477,7 @@ export const SP = {
   kindle: { n: 'Kindle', el: 'ember', k: 'M', cost: 3, cd: .5, b: 'Lights lamps, candles and fires from a distance. Look at one of them and cast it.', w: 'In the mine and in the round house. It also lights your own lamp again when something has put it out, and gets the furnace hot at once.' },
   glimmer: { n: 'Glimmer', el: 'dawn', k: 'M', cost: 8, cd: .6, b: 'A small light that floats beside you for four minutes. Cast it again, and it flies ahead to where you are looking.', w: 'In the mine, in the halls below it and in the forest.' },
   bolt: { n: 'Ember bolt', el: 'ember', k: 'F', cost: 9, cd: .75, b: 'A ball of embers that flies to where you are looking. Whatever it hits goes on burning for a few seconds.', w: 'In a fight. It is as strong as a good blow with your weapon, and it reaches much further. If it brings something down, you get five mana back.' },
-  ...SP2, ...SP3, ...SP5, ...SP6, ...Object.fromEntries(ORDER4.map(k => [k, { n: X4[k].n, el: X4[k].e, k: 'X', cost: 0, cd: 0, b: X4[k].d, w: 'For the fourth circle of the enchanting table.' }])), // X: not a spell but an enchantment that was found in the same way
+  ...SP2, ...SP3, ...SP5, ...SP6, ...SP7, ...Object.fromEntries(ORDER4.map(k => [k, { n: X4[k].n, el: X4[k].e, k: 'X', cost: 0, cd: 0, b: X4[k].d, w: 'For the fourth circle of the enchanting table.' }])), // X: not a spell but an enchantment that was found in the same way
 };
 export const hooks = { xp: () => 0, xlearn: () => { } }, isX = k => SP[k]?.k === 'X'; // xench.js and enchant.js fill these in
 // The places for a fight, the mine and the forest: four, more with skills. All other spells are cast where they belong.
@@ -529,6 +530,8 @@ for (const k of ORDER) QU[k] = { ...QU2[k], up: 1, cost: Object.fromEntries([...
 // and those of the second circle even more, but nothing for what you do outside the round house
 const COST3 = { flame: 40, light: 40, sand: 35, bath: 60, still: 60, stars: 55, wheel: 60, scales: 60, sign: 40 };
 for (const k of ORDER3) QU[k] = { ...QU3[k], up: 2, cost: Object.fromEntries([...QU3[k].ex, 'sign'].map(e => [e, COST3[e] || 0])) };
+// the four for the kitchen, the larder, the farm and the brewhouse cost the same
+for (const k of ORDER7) QU[k] = { ...QU7[k], up: 2, cost: Object.fromEntries([...QU7[k].ex, 'sign'].map(e => [e, COST3[e] || 0])) };
 // and the ones for the fourth circle of the table, which are not spells
 const COST4 = { flame: 55, light: 55, sand: 50, bath: 80, still: 80, stars: 75, wheel: 80, scales: 80, sign: 60 };
 const COST5 = { flame: 80, light: 80, sand: 75, bath: 120, still: 120, stars: 110, wheel: 120, scales: 120, sign: 90 };
@@ -539,7 +542,7 @@ for (const k of ORDER5) QU[k] = { ...QU5[k], up: 4, cost: Object.fromEntries([..
 const COST6 = { flame: 160, light: 160, sand: 150, bath: 240, still: 240, stars: 220, wheel: 240, scales: 240, sign: 200 };
 for (const k of ORDER6B) QU[k] = { ...QU6[k], up: 5, cost: Object.fromEntries([...QU6[k].ex, 'sign'].map(e => [e, COST6[e] || 0])) };
 Object.assign(FIELD, FIELD5, FIELD6);
-export { ORDER, ORDER3, ORDER4, ORDER5, ORDER6B, FIELD };
+export { ORDER, ORDER3, ORDER4, ORDER5, ORDER6B, ORDER7, FIELD };
 // The spells of the fourth circle work once a day, and twice for a mage of the fourth rank. S.mg.o4: { d: day, k: { id: how often } }
 export const daily = k => !!SP[k]?.big, left = k => daily(k) ? Math.max(0, ((S.mg?.rank || 0) > 3 ? 2 : 1) - (S.mg?.o4?.d === S.day ? S.mg.o4.k[k] || 0 : 0)) : 99;
 export function used(k) { if (!daily(k)) return; const m = S.mg; if (m.o4?.d !== S.day) m.o4 = { d: S.day, k: {} }; m.o4.k[k] = (m.o4.k[k] || 0) + 1; }

@@ -8,7 +8,7 @@ import { say, bye } from './story.js';
 import { el, btn, toast, close } from './ui.js';
 import { sfx } from './audio.js';
 import { sheet, note, row, rows } from './panels.js';
-import { SP, QU, ORDER, ORDER3, ORDER5, ORDER6B, FIELD, knows, open, res, inHand } from './spells.js';
+import { SP, QU, ORDER, ORDER3, ORDER5, ORDER6B, ORDER7, FIELD, knows, open, res, inHand } from './spells.js';
 import { ask, max } from './upstairs.js';
 import * as Sw from './spellwork.js'; import { near } from './xench.js';
 import * as Look from './lookat.js';
@@ -576,7 +576,7 @@ const { Crossing } = $craft_cross;
 
 let G = null, M = null; // M.noted(k, e, q): what magic.js writes into the notebook after an experiment
 const at = (id, n) => S.sq?.[id] === n, gone = id => S.sq?.[id] === 'done', point = t => { S.mg.pt = (S.mg.pt || 0) + 1; setTimeout(() => toast(t, 'good', 8000), 1800); };
-const all = () => [...ORDER, ...ORDER3, ...ORDER5, ...ORDER6B].filter(knows), good = () => all().filter(k => (S.mg.q[k] || 0) >= .85);
+const all = () => [...ORDER, ...ORDER3, ...ORDER5, ...ORDER6B, ...ORDER7].filter(knows), good = () => all().filter(k => (S.mg.q[k] || 0) >= .85);
 
 // ---------- the experiments out there ----------
 // w: the place, p: where you stand, h: from when to when (hours after midnight count on: 25 is one in the morning), t: what the prompt says
