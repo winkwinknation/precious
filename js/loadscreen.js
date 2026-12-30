@@ -27,6 +27,7 @@ function where(mode, at) {
   if (mode === 'dun') return S?.dc?.sq ? ['dun', 'Dun Orrin', 'Under the mountain', 'dun'] : S?.dc?.seen ? ['dun1', 'Dun Orrin', 'Under the mountain', 'dun'] : ['dun0', 'Behind the wall', 'The Great Drop', 'mine'];
   if (mode === 'garden' || at === 'garden') return ['garden', 'Your garden', 'Behind the workshop', 'garden'];
   if (mode === 'auction') return ['auction', 'Gaunt & Daughters', 'The auction house', 'auction'];
+  if (at === 'mirror' && mode === 'craft') return ['inn', S?.me?.look ? 'In front of the mirror' : 'The Three Posts', S?.me?.look ? '' : 'The last inn before Caldmere', 'any'];
   if (mode === 'shop' || mode === 'craft') return ['shop', 'Your workshop', 'Tinker\u2019s Lane', 'shop'];
   return [dark(h) ? 'citynight' : 'city', 'Caldmere', `Day ${S.day}, ${part(h)}`, 'city'];
 }

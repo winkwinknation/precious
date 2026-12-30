@@ -972,7 +972,7 @@ class Live {
   loading(L, dt) { const F = this.F, k0 = L.lt; L.lt += dt; if (Math.floor(L.lt * 3) !== Math.floor(k0 * 3)) { sfx(this.F.fell.X.has('longsaw') ? 'saw' : 'chop', .8); this.needles(L, 4); } const k = smooth(.7, 1.5, L.lt); L.M.scale.setScalar(Math.max(.001, 1 - k)); if (L.lt < 1.5) return; L.st = 'gone'; F.scene.remove(L.M); F.o.onLogs(L.T, L.n + (F.o.boughs || 0), L.ql, L.T.c0 && L.ql > .7 ? 'clawcedar' : undefined); }
   leave() { loop('wind', 0); }
 }
-return { EL, UP, HI, DK, CUT, site, PAGES, Live };
+return { CUT, DK, EL, HI, UP, site, PAGES, Live };
 })();
 const Walks = $walks;
 // ---- cliffs.js
@@ -1163,7 +1163,7 @@ class Live {
   // the lane over the edge goes on straight, instead of down the rock
   lane(T, y, s, W) { return W.k === 'sea' ? Math.max(y, T.y - .35 - s * .03) : y; }
 }
-return { SEA, DEEP, LH, LW, site, Live };
+return { DEEP, LH, LW, SEA, site, Live };
 })();
 const Cliffs = $cliffs;
 // ---- ferns.js

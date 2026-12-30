@@ -1,3 +1,4 @@
+import { GAME } from './title.js';
 // Playing by touch: a thumb stick on the left, the view on the right, and buttons for what the keys do on a computer.
 // Whatever was used last decides: a finger brings these controls up, a mouse click puts them away. ?touch=1 or ?touch=0 fixes it.
 import { input, canvas, fingers, full, clamp, releaseLock } from './core.js';
@@ -92,7 +93,7 @@ addEventListener('popstate', e => { if (!input.touch || e.state?.precious || !pl
 // Chrome on Android offers to put the game on the home screen. The offer is kept for the menu.
 let offer = null; addEventListener('beforeinstallprompt', e => { if (input.touch) e.preventDefault(); offer = e; }); addEventListener('appinstalled', () => { offer = null; }); export const canInstall = () => !!offer && !alone(), install = () => { const o = offer; offer = null; o?.prompt(); };
 // Held upright there is no room to play.
-const turnIt = el('div', 'turnit', el('div', '', el('i'), el('h2', '', 'Turn your phone sideways'), el('p', '', 'Precious is played in landscape.'), full.can() && !framed ? el('button', 'pri', 'Turn it for me') : null)); document.body.append(turnIt); turnIt.querySelector('button')?.addEventListener('click', wide);
+const turnIt = el('div', 'turnit', el('div', '', el('i'), el('h2', '', 'Turn your phone sideways'), el('p', '', `${GAME} is played in landscape.`), full.can() && !framed ? el('button', 'pri', 'Turn it for me') : null)); document.body.append(turnIt); turnIt.querySelector('button')?.addEventListener('click', wide);
 export const upright = () => input.touch && innerHeight > innerWidth * 1.02; const check = () => turnIt.classList.toggle('on', upright()); addEventListener('resize', check);
 // A phone may take the graphics memory back while another app is in front. The game was saved when it went out of sight, so start clean.
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); window.__lost = 1; try { window.__G?.save(); } catch { } const again = () => { if (!document.hidden) { window.__go = 1; location.reload(); } }; document.addEventListener('visibilitychange', again); setTimeout(again, 1200); });
@@ -104,7 +105,7 @@ export function initTouch() { set(fixed ?? matchMedia('(pointer: coarse)').match
 export function needsHome() { return IOS && !alone() && !framed; }
 export function homeGate() {
   const safari = !/CriOS|FxiOS|EdgiOS|OPT\/|DuckDuckGo|Instagram|FBA[NV]|Line\//.test(navigator.userAgent); const share = el('span', 'shareicon');
-  share.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M8 7l4-4 4 4M7 10.5H5.5v10h13v-10H17"/></svg>'; const g = el('div', 'gate', el('div', '', el('h1', '', 'Precious'), el('p', '', 'On an iPhone or iPad, the game needs to be on your home screen before you can play. It takes a few seconds, and it is free.'),
-    el('ol', '', safari ? null : el('li', '', 'Open this page in Safari.'), el('li', '', 'Tap Share ', share, ' in Safari. You may have to tap the \u2026 button first.'), el('li', '', 'Choose \u201cAdd to Home Screen\u201d, then \u201cAdd\u201d.'), el('li', '', 'Open Precious from your home screen, and turn your phone sideways.')), el('p', 'dim', 'Your games are kept in the app on your home screen, not in Safari.')));
+  share.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M8 7l4-4 4 4M7 10.5H5.5v10h13v-10H17"/></svg>'; const g = el('div', 'gate', el('div', '', el('h1', '', GAME), el('p', '', 'On an iPhone or iPad, the game needs to be on your home screen before you can play. It takes a few seconds, and it is free.'),
+    el('ol', '', safari ? null : el('li', '', 'Open this page in Safari.'), el('li', '', 'Tap Share ', share, ' in Safari. You may have to tap the \u2026 button first.'), el('li', '', 'Choose \u201cAdd to Home Screen\u201d, then \u201cAdd\u201d.'), el('li', '', `Open ${GAME} from your home screen, and turn your phone sideways.`)), el('p', 'dim', 'Your games are kept in the app on your home screen, not in Safari.')));
   document.body.append(g); return g;
 }

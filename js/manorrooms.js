@@ -1,5 +1,6 @@
 // Hollin House from the inside: eight rooms, and each of them in two states for every repair, broken and mended.
 // What has been mended is in S.mn.fx, what you made for it is in S.mn.it, and what stands on the places for furniture is in S.mn.put. The rules are in manor.js.
+import * as Glass9 from './you.js';
 import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, noise3 } from './core.js';
 import { light } from './tex.js';
 import { MATS, defMat } from './world.js';
@@ -204,6 +205,7 @@ const MB = room('mbed', 'The bedroom', {
     if (gl && wl) { inside(b, 3.2, 0, .5, -PI / 2, () => { Sale.drape?.(b, -.95, .05, .55, .1, 2.95, -1, 3); Sale.drape?.(b, .95, .05, .55, .1, 2.95, 1, 7); }); inside(b, -1.75, 0, -2.8, 0, () => { Sale.drape?.(b, -.85, .05, .5, .1, 2.95, -1, 4); Sale.drape?.(b, .85, .05, .5, .1, 2.95, 1, 8); }); }
     if (fx('bwin')) made(b, I, 'bwin', 'hknob', [-.62, 1.05, 2.755], .035, { ry: PI }); if (!wl) { worn(b, w, d, [['n', 1.3, 2.0, .5], ['w', 1.9, 1.9, .42], ['e', -1.5, 2.2, .4], ['s', 2, 1.8, .4]]); corners(b, w, d, h); litter(b, w, d, 24, 30); sheeted(b, 2.4, 2.1, 0, .8, .9, .7, 1); } if (!fl) rubble(b, -2.5, -2.1, .5, 31); if (fl && wl) Room.rug(b, .4, .5, 2.8, 1.9);
     I.lamp(-.6, 2.35, .4, 7, { f: 0, day: .35, r: 8 }); Room.lantern(b, -.6, 2.4, .4, h - .02);
+    if (wl) { Glass9.standing(b, I, -2.72, -1.98, .78); b.solid(-2.72, -1.98, .8, .5); I.spot('mirror', -2.72, 1.3, -1.98, 'Look in the mirror', 2.1); }
     slot(I, 'bed', 'bed', .75, 0, -2.8, 0, { wall: 1 }); slot(I, 'bed2', 'tall', 3.2, 0, -1.55, -PI / 2, { wall: 1 }); slot(I, 'bed3', 'chest', 2.1, 0, 2.8, PI, { wall: 1 }); slot(I, 'bed4', 'seat', -1.75, 0, 1.35, 1.9); slot(I, 'bed5', 'top', -2.82, 1.34, .32, PI / 2); slot(I, 'bed6', 'top', -2.82, 1.34, 1.08, PI / 2); slot(I, 'bed7', 'wall', -1.9, 1.75, 2.8, PI);
     I.spot('out:mgallery', 0, 1.3, 2.7, 'Back to the gallery');
   },

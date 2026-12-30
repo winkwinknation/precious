@@ -21,6 +21,7 @@ export const CIVIC = {
   column: { n: 'The miners\u2019 column', cost: 300000, d: 'A marble column on Crown Terrace, with a lamp on top, for the miners who died underground. In return the miners will show you where to dig: a sixth more gems on every level.' },
 };
 for (const k in CIVIC) CIVIC[k].cost = later(CIVIC[k].cost);
+export const letterTo = n => n ? `To ${n}, who dug at the Old Adit,` : LETTER[0]; // the name that you chose (me.js)
 export const LETTER = ['To the miner who dug at the Old Adit,',
   'You won\u2019t know my name. Nine winters ago the roof came down in the Old Adit, and you dug a stranger out of the rubble with your bare hands. He never told you who he was, and you were kind enough not to ask.',
   'His name was Osric Thale. He was the finest goldsmith in Caldmere and made crowns for two kings. Then the Guild threw him out. They said he had sold the stones from the last crown and put glass in their place. He died in the debtors\u2019 ward on the ninth of this month.',

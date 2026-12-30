@@ -1,9 +1,10 @@
+import { GAME } from './title.js';
 // The same saved games on every device, without anybody having to carry them. They are kept in one unlisted gist on the
 // player's own GitHub account. The player makes the key for it on GitHub, and it may do nothing but write gists.
 // Nothing here ever replaces a game that has been played on since the devices last agreed: both are kept, or the player is asked.
 import { S, load, save, putRaw, slots } from './state.js';
 
-const API = 'https://api.github.com', IDS = ['1', '2', '3'], KEY = 'precious.sync', PAIR = 'precious.pair', GAP = 120000, MARK = 'precious.json', file = n => `precious-${n}.json`, ABOUT = 'Saved games of Precious. The game looks after this by itself.';
+const API = 'https://api.github.com', IDS = ['1', '2', '3'], KEY = 'precious.sync', PAIR = 'precious.pair', GAP = 120000, MARK = 'precious.json', file = n => `precious-${n}.json`, ABOUT = `Saved games of ${GAME}. The game looks after this by itself.`;
 const read = k => { try { return JSON.parse(slots.store?.getItem(k) || 'null'); } catch { return null; } }, write = (k, v) => { try { v ? slots.store.setItem(k, JSON.stringify(v)) : slots.store.removeItem(k); } catch { } };
 let D = read(KEY), dirty = new Set(), checked = 0, last = 0, timer = 0, busy = null, live = () => false, news = () => { };
 // state: none, wait, ready, away (GitHub cannot be reached) or bad (the key is not accepted any more). clash: a game that went on in two places
@@ -57,9 +58,9 @@ export const spare = () => free(null);
 
 // ---------- linking ----------
 const WHY = { 401: 'GitHub did not accept that key. Copy it again, all of it.', 403: 'That key is not allowed to write gists. Make a new one with the button above.', 404: 'That key is not allowed to write gists. Make a new one with the button above.' }, why = e => new Error(WHY[e.status] || (e.status ? `GitHub said no (${e.status}). Try again in a minute.` : 'GitHub could not be reached. Are you online?'));
-export const KEYPAGE = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({ name: 'Precious saved games', description: 'Lets the game Precious keep your saved games in a gist, so that they are the same on every device.', expires_in: '365', gists: 'write' });
+export const KEYPAGE = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({ name: `${GAME} saved games`, description: `Lets the game ${GAME} keep your saved games in a gist, so that they are the same on every device.`, expires_in: '365', gists: 'write' });
 async function home(k = D.t) { // find the gist, or make it
-  const L = await api('/gists?per_page=100', { k }); let g = L.find(q => q.files?.[MARK] && !q.public); g = g ? await seal(api('/gists/' + g.id, { m: 'PATCH', k, body: { description: ABOUT } })) : await seal(api('/gists', { m: 'POST', k, body: { description: ABOUT, public: false, files: { [MARK]: { content: '{"about":"Saved games of Precious. Please leave these files as they are."}' } } } })); if (D) { D.g = g.id; D.who = g.owner?.login || ''; } return g;
+  const L = await api('/gists?per_page=100', { k }); let g = L.find(q => q.files?.[MARK] && !q.public); g = g ? await seal(api('/gists/' + g.id, { m: 'PATCH', k, body: { description: ABOUT } })) : await seal(api('/gists', { m: 'POST', k, body: { description: ABOUT, public: false, files: { [MARK]: { content: JSON.stringify({ about: `Saved games of ${GAME}. Please leave these files as they are.` }) } } } })); if (D) { D.g = g.id; D.who = g.owner?.login || ''; } return g;
 }
 export async function link(t) { t = t.trim(); await busy; if (!/^(github_pat_|gh[a-z]_)\w{20,}$/.test(t)) throw new Error('That does not look like a key from GitHub. It starts with github_pat_.'); let g; try { g = await home(t); } catch (e) { throw why(e); } const same = D?.g === g.id; D = { t, g: g.id, who: g.owner?.login || '', base: same ? D.base : {}, sent: same ? D.sent : {} }; keep(); sync.state = 'wait'; await run(); }
 export function unlink() { D = null; write(KEY, null); sync.state = 'none'; sync.clash = null; dirty.clear(); clearTimeout(timer); timer = 0; news(); }
@@ -69,7 +70,7 @@ const b64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\/
 const page = () => /\.github\.io$/.test(location.hostname) ? new URL('./', location.href).href.split(/[?#]/)[0] : 'https://winkwinknation.github.io/precious/';
 export async function invite() {
   const raw = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']), until = Date.now() + 900000, box = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, new TextEncoder().encode(JSON.stringify({ t: D.t, g: D.g, who: D.who, until }))));
-  let g; try { g = await seal(api('/gists', { m: 'POST', body: { description: 'Precious: links one device, then deletes itself', public: false, files: { 'link.txt': { content: b64(iv) + '.' + b64(box) } } } })); } catch (e) { throw why(e); } write(PAIR, g.id);
+  let g; try { g = await seal(api('/gists', { m: 'POST', body: { description: `${GAME}: links one device, then deletes itself`, public: false, files: { 'link.txt': { content: b64(iv) + '.' + b64(box) } } } })); } catch (e) { throw why(e); } write(PAIR, g.id);
   return { url: `${page()}#link=${g.id}.${b64(raw)}`, until, used: async () => { try { await api('/gists/' + g.id); return false; } catch (e) { if (e.status === 404) { write(PAIR, null); return true; } return false; } }, end: () => { if (read(PAIR) === g.id) write(PAIR, null); return api('/gists/' + g.id, { m: 'DELETE' }).catch(() => { }); } };
 }
 export const linkIn = t => /#link=([0-9a-f]{16,40})\.([\w-]{22})/.exec(t || '');

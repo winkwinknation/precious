@@ -818,7 +818,7 @@ function use(id) { if (id !== 'mc:crack') return false; const c = now(); if (!c)
 Look.extra.push(w => { const c = now(); if (!c || SPOT[c.w].w !== w) return []; const [x, z] = SPOT[c.w].p; return [{ id: 'mc:crack', p: [x, null, z, 1.3], r: 3.2, label: 'Step into the crack', bare: 1, prop: () => { const g = new THREE.Group(), m = split(2.7); g.add(m); if (w !== 'city') m.position.y = -1.3; return g; } }]; });
 function tick(dt) { if (now() && (G.mode === 'city' || G.mode === 'hollin')) splitTime(dt); }
 function bind(g) { G = g; const was = g.tick3; g.tick3 = dt => { was?.(dt); tick(dt); }; }
-return { KIND, IDS, SPOT, now, morning, def, enter, use, tick, bind };
+return { IDS, KIND, SPOT, now, morning, def, enter, use, tick, bind };
 })();
 const Crack = $crack;
 

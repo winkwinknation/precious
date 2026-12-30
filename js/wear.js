@@ -181,7 +181,7 @@ export function partsOf(it) {
 }
 // What one piece does alone, strongest first: [[bonus, share], ...]
 // The first piece counts for most: the curve starts steeply and flattens out below the ceiling. up() turns "so much stronger" into what goes in at the bottom.
-const BEND = .78; export const up = k => Math.pow(k, 1 / BEND); export const soft = (b, x) => { const s = STAT[b]; return s.cap * (1 - Math.exp(-Math.pow(x * s.u / s.cap, BEND))); };
+const BEND = .78; export const up = k => Math.pow(k, 1 / BEND); export const soft = (b, x) => { const s = STAT[b]; return s.cap * (1 - Math.exp(-Math.pow(x * s.u / s.cap, BEND))); }; queueMicrotask(() => { hooks.alone = soft; });
 export const hooks = { books: () => null, over: () => [], parts: L => L, more: () => null, name: () => '', city: () => [], from: () => [] }; // enchantments change what a piece does (enchant.js)
 export const doing = it => { const L = hooks.parts(partsOf(it), it); return isArms(it.design) ? L.map(down) : L; };
 export const alone = it => { const T = {}; for (const p of doing(it)) T[p.b] = (T[p.b] || 0) + p.v; return Object.entries(T).map(([b, x]) => [b, soft(b, x)]).filter(q => q[1] >= .05).sort((a, b) => b[1] / STAT[b[0]].cap - a[1] / STAT[a[0]].cap); };
@@ -202,7 +202,7 @@ export function sums() { // everything together, before the hour of the day: { b
   for (const c of [S.tea, S.tea2]) if (c?.d === S.day && STAT[c.b]) T[c.b] = (T[c.b] || 0) + c.v; /* a cup of something from the garden (herbs.js) */ for (const [b, v] of hooks.city()) if (STAT[b]) T[b] = (T[b] || 0) + v; /* supper, books, the museum and the council (townlife.js) */ const K9 = hooks.books() || {}, e = (T.echo ? soft('echo', T.echo) / 100 : 0) + (K9.echo || 0) / 100, R = {}; for (const b in T) R[b] = soft(b, T[b] * (b === 'echo' || b === 'night' ? 1 : up(1 + e))); /* What you have read is added straight on top, without a ceiling (books.js). Where more than everything makes no sense, the rest turns into something else */ R.worn = { ...R }; R.lim = {}; const bk = { ...K9 }; for (const [b, lim, to, q] of hooks.over()) { R.lim[b] = lim; const x = Math.min(bk[b] || 0, (R.worn[b] || 0) + (bk[b] || 0) - lim); if (x > 0) { bk[b] -= x; bk[to] = (bk[to] || 0) + x * q; } } for (const b in bk) if (bk[b] > 0) R[b] = (R[b] || 0) + bk[b]; R.bk = bk; R.raw = T; return memo = R;
 }
 export const dark = () => S.hour >= 20 || S.hour < 6 || S.hour >= 26;
-export const get = b => { if (!S) return 0; const R = sums(), v = R.worn[b] || 0; return Math.min(R.lim[b] ?? 1e9, (v && R.night && b !== 'night' && b !== 'echo' && dark() ? Math.min(STAT[b].cap, v * (1 + R.night / 100)) : v) + (R.bk[b] || 0)) / 100; }; export const fromBooks = b => S ? (sums().bk[b] || 0) / 100 : 0;
+export const get = b => { if (!S) return 0; const R = sums(), v = R.worn[b] || 0; return Math.min(R.lim[b] ?? 1e9, (v && R.night && b !== 'night' && b !== 'echo' && dark() ? Math.min(STAT[b].cap, v * (1 + R.night / 100)) : v) + (R.bk[b] || 0)) / 100 + (hooks.flaw ? hooks.flaw(b) / 100 : 0); }; export const fromBooks = b => S ? (sums().bk[b] || 0) / 100 : 0;
 bonus.of = b => get(b);
 // What you wear against beasts, in one line.
 export const fightLine = () => Object.keys(STAT).filter(b => STAT[b].w === 'fight' && get(b) > .004).map(b => say(b, get(b) * 100).replace(/^You /, 'you ').replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())).join('; ');
