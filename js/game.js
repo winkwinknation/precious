@@ -226,7 +226,7 @@ function finish(o, q, heart) {
   G.save(); if (heart) { sfx('good'); toast(`${itemName(it)}: judged ${Math.round(it.q * 100)}, worth ${crowns(worth(it))}.`, 'good', 5000); return o.where === 'dun' ? open('dun') : open('bench'); }
   const gift = good && !f.home && o.where === 'dun'; if (gift) f.home = 1; return Promise.resolve(o.back()).then(() => { if (news) toast(`There was a bit of wire left, and you played with it. That turned into a new pattern: ${FPAT[news].n.toLowerCase()}.`, 'good', 8000); if (gift) G.filGift?.(); });
 }
-return { bind, known, atHome, learnt, open };
+return { bind, known, learnt, atHome, open };
 })();
 const Fil = $filbench;
 // ---- movebook.js
