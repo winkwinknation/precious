@@ -22,6 +22,7 @@ function where(mode, at) {
   if (at?.wood !== undefined) { const R = REG[at.wood]; return ['wood' + at.wood, R.n, `Day ${S.day}, ${part(h)}`, 'wood']; }
   if (mode === 'hollin') return [S?.mn?.done?.out ? 'hollin2' : 'hollin', 'Hollin End', 'Outside the city wall', 'hollin'];
   if (mode === 'shore') return ['shore', 'The shore', 'Behind the lighthouse', 'shore'];
+  if (mode === 'farm') return [S?.fm?.own ? 'farm' : 'farm0', S?.fm?.own ? S.fm.nm : 'The last farm', 'Past Hollin End', 'farm'];
   if (mode === 'alder') return ['alder', 'Low Alder', 'On the other side of the river', 'alder'];
   if (mode === 'dun') return S?.dc?.sq ? ['dun', 'Dun Orrin', 'Under the mountain', 'dun'] : S?.dc?.seen ? ['dun1', 'Dun Orrin', 'Under the mountain', 'dun'] : ['dun0', 'Behind the wall', 'The Great Drop', 'mine'];
   if (mode === 'garden' || at === 'garden') return ['garden', 'Your garden', 'Behind the workshop', 'garden'];
@@ -141,6 +142,14 @@ const HINT = {
     'The white sand lies higher up, where it\u2019s dry. The kelp lies where the waves have left it.',
     'Everything that you gather on the shore today is there again tomorrow.',
   ],
+  farm: [
+    'Nothing on a farm dies while you’re away. A dry strip only grows more slowly, and what is ripe waits for you.',
+    'Don’t sow the same family twice in a row. The soil gets tired of it.',
+    'Peas and beans leave the soil better than they found it.',
+    'If you bring a lot of the same thing to the market, the price goes down. It recovers in a few days.',
+    'Whatever you’ve done well three times on the farm, you can do by heart, a whole field at once.',
+    'The people who write on the slate at your gate pay more than the market does.',
+  ],
   glassworks: [
     'You can go back to the fire as often as you like. Nobody counts.',
     'Glass has to cool down overnight. Whatever you make today is on the shelf tomorrow morning.',
@@ -169,7 +178,7 @@ let said = '';
 function hint(k) { const own = HINT[k] || [], L = (own.length && Math.random() < .75 ? own : HINT.any).map(t => typeof t === 'function' ? t() : t).filter(t => t !== said || own.length === 1); return said = L[Math.floor(Math.random() * L.length)] || HINT.any[0]; }
 
 // Pictures that belong together lie in one file (tools\pack-at.ps1). go: when a picture out of such a file is ready
-const PACKS = [['atmine', /^mine\d+$/], ['athalls', /^(hall|dun)/], ['atmanor', /^m(attic|bed|dining|gallery|garden|hall|kitchen|nurs|study|suite|summer)2?$/], ['atwood', /^wood/], ['attown', /^(archive|assay|auction|chapel|cistern|clocks|commons|council|gallery0?|gloves|guildhall|infirmary|lamproom|shore|glassworks|glasscold|library|locked|museum|nursery|observ|tavern|teahouse|grocer|kitchen|myinn|myinnup|myinncellar|theatre|tower|winroom|coldroom|gshow)$/]], packOf = k => PACKS.find(q => q[1].test(k))?.[0];
+const PACKS = [['atmine', /^mine\d+$/], ['athalls', /^(hall|dun)/], ['atmanor', /^m(attic|bed|dining|gallery|garden|hall|kitchen|nurs|study|suite|summer)2?$/], ['atwood', /^wood/], ['attown', /^(archive|assay|auction|chapel|cistern|clocks|commons|council|gallery0?|gloves|guildhall|infirmary|lamproom|shore|farm0?|farmhouse|glassworks|glasscold|library|locked|museum|nursery|observ|tavern|teahouse|grocer|kitchen|myinn|myinnup|myinncellar|theatre|tower|winroom|coldroom|gshow)$/]], packOf = k => PACKS.find(q => q[1].test(k))?.[0];
 const PIC = {}, picture = k => PIC[k] ||= (() => { const im = Object.assign(new Image(), { alt: '', draggable: false }), n = packOf(k); if (!n) { im.src = `art/at-${k}.webp`; return im; } im.go = pack(n).then(p => { if (!p?.has(k)) { delete PIC[k]; return; } im.src = URL.createObjectURL(new Blob([p.bytes(k)], { type: 'image/webp' })); return im.decode(); }).catch(() => { }).then(() => { im.ok = 1; }); return im; })();
 let box = null, t0 = 0, late = 0, trip = 0; // trip: which journey this is. A picture that comes too late for its journey must not be shown any more
 const div = (cls, t, tag = 'div') => { const e = document.createElement(tag); if (cls) e.className = cls; if (t) e.textContent = t; return e; };

@@ -35,14 +35,14 @@ export const UP = {
 export const lv = k => inn().up[k] || 0, UK = Object.keys(UP);
 export const nextUp = k => { const u = UP[k], l = lv(k); return l >= u.c.length ? null : { l, cost: u.c[l], d: u.d[l], s: u.s[l] }; };
 export function build(k) { const n = nextUp(k); if (!n || stars() < n.s || !pay(n.cost)) return false; inn().up[k] = n.l + 1; if (k === 'rooms') inn().bed[n.l] = { ok: 1 }; XP.favour(); changed('own'); return true; }
-export const TABLES = () => 3 + 2 * lv('tables'), STOOLS = () => 2 + 2 * Math.min(1, lv('tables')), HOBS = () => 2 + lv('hobs'), TRAY = () => [3, 4, 6][lv('tray')] + Math.round(sk('w:tray') * 10 || 0), PLATES = () => [24, 36, 60][lv('plates')], CASKS = () => lv('cellar') ? 8 : 3, ROOMS = () => lv('rooms');
+export const TABLES = () => 3 + 2 * lv('tables'), STOOLS = () => 2 + 2 * Math.min(1, lv('tables')), HOBS = () => 2 + lv('hobs'), TRAY = () => [3, 4, 6][lv('tray')] + sk('iserve') + Math.round(sk('w:tray') * 10 || 0), PLATES = () => [24, 36, 60][lv('plates')], CASKS = () => lv('cellar') ? 8 : 3, ROOMS = () => lv('rooms');
 export const MENU = () => 4 + Math.min(2, lv('hobs')) + Math.floor(stars() / 2) + (sk('imenu') || 0), BATCH = () => 4 + 2 * lv('hobs');
 
 // ---------- how good it is: comfort, and what people say about it ----------
 const nice = it => { const v = itemValue(it) || 1; return 1.5 + 5 * (it.q || .7) * clamp(Math.log10(v + 10) / 5, .2, 1.1); };
 export const PLACES9 = { mantel: ['On the mantelpiece', d => ['Clock', 'Automaton', 'Carving', 'Ornament', 'Figurine', 'Tableware', 'Box'].includes(d.kind) && !/longcase|regulator|cuckoo|great|gwork|xlock|glchand|glstorm/.test(d.id)], wall: ['On the wall by the fire', d => /^(regulator|cuckoo|glmirror|wdpanel|glpanel)$/.test(d.id)], floor: ['In the corner by the stairs', d => /^(longcase|wdglobe|wdcabin|wddress|wdshelf|wdchest)$/.test(d.id)], bar: ['On the bar', d => ['Carving', 'Figurine', 'Ornament', 'Bottle', 'Automaton'].includes(d.kind) && !/glchand|glcloche|gldome/.test(d.id)], window: ['In the window next to the door', d => /^(glpanel|glwindow|glstorm|glflower)$/.test(d.id)], glasses: ['The glasses you pour into', d => /^(glmug|gltumbler|glwine|glgoblet|glwelcome|wdcup|goblet)$/.test(d.id)] };
 export const fitsAt = (k, it) => !!DESIGNS[it.design] && PLACES9[k][1]({ ...DESIGNS[it.design], id: it.design });
-export const comfort = () => { const q = inn(); return Math.round(10 + [0, 12, 26, 44][lv('look')] + 3 * lv('tables') + 6 * lv('yard') + 5 * lv('stage') + 2 * lv('plates') + Object.values(q.put).reduce((a, it) => a + nice(it), 0) + 10 * sk('w:guest')); };
+export const comfort = () => { const q = inn(); return Math.round(10 + [0, 12, 26, 44][lv('look')] + 3 * lv('tables') + 6 * lv('yard') + 5 * lv('stage') + 2 * lv('plates') + Object.values(q.put).reduce((a, it) => a + nice(it), 0) + 10 * sk('w:guest') + 4 * sk('icomf')); };
 // Six steps, from no star to five. For each you need a name in the town and a house that goes with it
 const NEED = [[0, 0], [60, 0], [220, 24], [620, 42], [1500, 62], [3200, 82]];
 export const stars = () => { const q = inn(), c = comfort(); let n = 0; for (let i = 1; i < 6; i++) if (q.rep >= NEED[i][0] && c >= NEED[i][1]) n = i; else break; return n; };
@@ -53,7 +53,7 @@ export function repute(n) { const q = inn(), a = stars(); q.rep = Math.max(0, q.
 
 // ---------- the menu and the prices ----------
 export const STEP = [['Cheap', .8, 14], ['Fair', 1, 0], ['Dear', 1.25, -12], ['Very dear', 1.5, -26]];
-export const priceOf = (r, i = inn().m[r] ?? 1) => Math.round(DISH[r].v * K() * STEP[i][1] * (1 + sk('w:taste') * .5));
+export const priceOf = (r, i = inn().m[r] ?? 1) => Math.round(DISH[r].v * K() * STEP[i][1] * (1 + sk('w:taste') * .5 + (DISH[r].t === 'meal' ? .08 * sk('kmain') : .10 * sk('ksweet')) + (F.goodDay() ? .10 : 0)));
 export const onMenu = () => Object.keys(inn().m).filter(r => DISH[r]);
 export const left = r => inn().c.filter(c => c.r === r && !c.nm).reduce((a, c) => a + c.n, 0);
 export const best = r => inn().c.filter(c => c.r === r && !c.nm && c.n > 0).sort((a, b) => a.d - b.d || b.q - a.q)[0];
@@ -74,7 +74,7 @@ export const DRINK = {
 };
 export const DRK = () => Object.keys(DRINK), MUGS = 30;
 export const mugs = k => Math.floor(inn().dr[k]?.n || 0), casks = () => Object.values(inn().dr).reduce((a, q) => a + Math.ceil((q.n || 0) / MUGS), 0);
-export const drinkPrice = k => Math.round(DRINK[k].v * K() * (1 + setBonus()));
+export const drinkPrice = k => Math.round(DRINK[k].v * K() * (1 + setBonus() + .06 * sk('both48') + (F.goodDay() ? .10 : 0)));
 export const caskPrice = k => Math.round(DRINK[k].v * K() * MUGS * .3);
 export const setBonus = () => { const s = inn().put.glasses; return s ? .06 + .12 * clamp((s.q || .7)) * clamp(Math.log10((itemValue(s) || 1) + 10) / 5, .2, 1) : 0; };
 export function buyCask(k) { const q = inn(); if (casks() >= CASKS() || !pay(caskPrice(k))) return false; const e = q.dr[k] ||= { n: 0, q: .7 }; e.q = (e.q * e.n + .7 * MUGS) / (e.n + MUGS); e.n += MUGS; changed('own'); return true; }
@@ -109,7 +109,7 @@ export const wage = k => Math.round(JOB[HANDS[k].j][2] * (1 + .12 * (lvl(k) - 1)
 export const need9 = j => j === 'rooms' ? ROOMS() > 0 : j === 'music' ? lv('stage') > 0 : true;
 export function hire(k) { const q = inn(), j = HANDS[k].j, W = HK.filter(k => q.people[k]?.on && HANDS[k].j === j); if (W.length >= most(j)) q.people[W[W.length - 1]].on = 0; (q.people[k] ||= { x: 0, d: S.day }).on = 1; changed('own'); }
 export const dismiss = k => { inn().people[k].on = 0; changed('own'); };
-export const grow = (k, n) => { const a = lvl(k), p = inn().people[k]; if (!p) return 0; p.x += n * (1 + sk('w:learn')); return lvl(k) > a ? lvl(k) : 0; };
+export const grow = (k, n) => { const a = lvl(k), p = inn().people[k]; if (!p) return 0; p.x += n * (1 + sk('w:learn') + .2 * sk('icrew')); return lvl(k) > a ? lvl(k) : 0; };
 export const speed = k => .75 + .05 * HANDS[k].a + .045 * lvl(k), skill = k => clamp(.62 + .05 * HANDS[k].z + .022 * lvl(k), 0, .98);
 export const lookSpec = k => { const W = HANDS[k]; return { h: W.f ? .98 : 1.03, eye: 0x4a5a5a, smile: .2, pitch: W.f ? 1.07 : .87, act: 'idle', neckC: { constance: 0x5c2a2a, jonas: 0x2f4250, tilda: 0x3f5a48, rafe: 0x2a2430, winnie: 0x6a5a34, lars: 0x34485c, harriet: 0x5a3a52, ned: 0x6a3226, sorrel: 0x7a6226, matteo: 0x4a1f28 }[k] ?? 0x3a3a40, ...W.l, ...(W.f ? { f: 1 } : {}), n: W.n, role: JOB[W.j][1] }; };
 
@@ -133,7 +133,7 @@ export function catchUp() {
   if (!own()) return null; const q = inn(), t1 = now(), out = { g: 0, t: 0, lost: 0, ran: [], n: {} }; let t = q.at ?? t1; if (t1 - t > 72) t = t1 - 72; if (t1 <= t) { q.at = t1; return out; }
   const w = at('serve'), c = at('cook'), h = at('hand'), m = at('music'), care = w ? clamp(.42 + .055 * lvl(w) + (h ? .1 : 0) + (c ? .08 : 0) + (all('serve').length > 1 ? .14 : 0) + (all('cook').length > 1 ? .05 : 0), 0, .95) : 0; let frac = 0;
   while (t < t1) {
-    const dt = Math.min(.5, t1 - t), h9 = t % 24; t += dt; if (!w || !isOpen(h9)) continue; frac += flow(h9) * dt * care * (m && h9 > 18 ? 1.12 : 1) * 1.7;
+    const dt = Math.min(.5, t1 - t), h9 = t % 24; t += dt; if (!w || !isOpen(h9)) continue; frac += flow(h9) * dt * care * (m && h9 > 18 ? 1.12 : 1) * 1.7 * (1 + .08 * sk('iaway'));
     while (frac >= 1) {
       frac--; const M = onMenu().filter(r => left(r) > 0), D = drinks(); if (!M.length && !D.length) { out.lost++; continue; } let v = 0, mood = 58 + comfort() * .2 + 14 * (skill(w) - .7);
       if (M.length) { const r = M[Math.floor(Math.random() * M.length)], p = takeOne(r), sg = STEP[q.m[r] ?? 1]; v += priceOf(r) * (.86 + .14 * p.q); mood += (p.q - .6) * 60 + sg[2] * .6; out.n[r] = (out.n[r] || 0) + 1; if (!left(r) && !out.ran.includes(r)) out.ran.push(r); } else mood -= 16;

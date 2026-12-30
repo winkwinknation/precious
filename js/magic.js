@@ -764,7 +764,7 @@ class SandPlate extends Macro {
   }
 }
 void mat; void stopLoops; void TAU;
-return { trace, LightTable, MODES, figure, SandPlate };
+return { trace, LightTable, figure, MODES, SandPlate };
 })();
 const { LightTable, SandPlate } = $craft_lab2;
 // ---- crack.js

@@ -12,6 +12,7 @@ import { sfx, loop, stopLoops } from './audio.js';
 import { ING, DISH, WORK } from './foodstuff.js';
 import { LOFT, piece, whole, plain, leaf, Heap, leafy, crown } from './foodkit.js';
 import { served, LOOK, bit } from './dishkit.js';
+import { sk } from './skills.js';
 
 const K = .2, say = (m, t) => input.touch ? t : m, mix = (a, b, t) => a.map((v, i) => lerp(v, b[i], t)), PAN = [9.2, .32, .3], POT = [13.6, .32, -.3], FIRE = [23, 1.5, .1], OVEN = [9.2, -5.3, 3.2], isHome = at => at !== 'fire';
 
@@ -68,7 +69,7 @@ const right = (d, w = 1) => clamp(1 - Math.max(0, Math.abs(d - 1) - .10) * 1.45 
 export const chops = k => LOFT[k] && !['bacon', 'butter', 'truffle'].includes(k) || leafy(k) && k !== 'tea' && k !== 'samphire';
 
 // ---------- one kind of work each ----------
-class Station { constructor(C, o) { this.C = C; this.o = o; this.g = new THREE.Group(); C.scene.add(this.g); this.t = 0; this.tight = 1 + .07 * ((o.l || 1) - 1); } btns(L = []) { this.C.btns(L); } end(q, t) { if (this.over) return; this.over = 1; stopLoops(); this.C.stepDone(clamp(q), t); } dispose() { this.g.removeFromParent(); this.g.traverse(m => { if (m.isMesh && !m.userData.keep) { m.geometry.dispose(); if (!m.material.userData?.keep) m.material.dispose?.(); } }); } }
+class Station { constructor(C, o) { this.C = C; this.o = o; this.g = new THREE.Group(); C.scene.add(this.g); this.t = 0; this.tight = (1 + .07 * ((o.l || 1) - 1)) * (1 - .08 * sk('kknife')); } btns(L = []) { this.C.btns(L); } end(q, t) { if (this.over) return; this.over = 1; stopLoops(); this.C.stepDone(clamp(q), t); } dispose() { this.g.removeFromParent(); this.g.traverse(m => { if (m.isMesh && !m.userData.keep) { m.geometry.dispose(); if (!m.material.userData?.keep) m.material.dispose?.(); } }); } }
 
 // Cutting. The first piece decides how thick all the others should be
 class Cut extends Station {

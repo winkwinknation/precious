@@ -182,7 +182,7 @@ function armsFit(l, A, name, signMat) {
   b.build(g); return g;
 }
 const armsLamps = (l, A) => { const w = (x, y, z) => V3(A.x + x * Math.cos(A.ry) + z * Math.sin(A.ry), A.y0 + y, A.z - x * Math.sin(A.ry) + z * Math.cos(A.ry)); return [...A.bays.map(B => w(B.x, 2.2, A.d / 2 - .35)), ...(l > 0 ? [w(A.door, 2.3, A.d / 2 + .9)] : [])]; };
-return { PITCH, EXTRA_SOLIDS, PITCH_SOLIDS, shown, goods, banner, swords, standFit, standLamps, esc, armsFit, armsLamps };
+return { PITCH, PITCH_SOLIDS, EXTRA_SOLIDS, shown, goods, banner, swords, standFit, standLamps, esc, armsFit, armsLamps };
 })();
 const Arms = $armoury;
 // ---- lid.js
@@ -228,7 +228,7 @@ function shaft() {
 }
 // What you cannot walk through, in the city's own coordinates.
 const SOLID = [[0, 0, 1.66, 1.66], [2.75, 0, .6, 1.05], [-2.55, .9, .35, .6]].map(([x, z, hx, hz]) => ({ x: LID[0] + x, z: LID[1] + z, hx, hz, a: 0, y0: -99, y1: 99 }));
-return { Y, LID, shaft, SOLID };
+return { LID, Y, shaft, SOLID };
 })();
 const Lid = $lid;
 // ---- clockfront.js

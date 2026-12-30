@@ -10,7 +10,7 @@ import { TOWER } from './towerroom.js';
 import { JOINERY } from './joinery.js';  import { GLASSWORKS } from './shore.js'; import { WINROOM } from './winroom.js'; import { COLDROOM } from './coldroom.js'; import { GSHOW } from './glassshow.js'; import { MANOR } from './manorrooms.js'; import './familyrooms.js'; import './libwing.js'; import './summer.js';
 
 import { COMMONS } from './rooms3.js'; import { CHAPEL } from './rooms4.js'; import { INFIRMARY, TEAHOUSE, LAMPROOM } from './rooms5.js';  import { LOCKED, OBSERV } from './rooms7.js'; import { GLOVES, ARCHIVE, CISTERN } from './rooms8.js'; import { ROUND } from './roundhouse.js'; import { ROUND2 } from './roundhouse2.js'; import { GHALL } from './golemhall.js'; import { NURSERY } from './nursery.js'; import { DRYBOOT } from './alderinn.js'; import { DUNBOOK } from './dunbook.js'; import { DUNWATER } from './dunwater.js'; import { DUNHALL } from './dunhall.js'; import { DUNVAULT } from './dunvault.js';
-
+ import { FARMHOUSE } from './farmhouse.js';
 
 import { saleMats } from './saleroom.js';
 import { THREE, RNG, TAU } from './core.js';
@@ -204,7 +204,7 @@ function arrange(I) {
   drop1(I, I.gg); const G = I.gg = new THREE.Group(); I.scene.add(G); E.turn.slice(0, 18).forEach((it, i) => { const m = woodMesh(it, 1), s = m.userData.size, k = Math.min(1, .29 / Math.max(s.x, s.z)), up = i >= 9; m.scale.setScalar(k); m.position.set(TABLE[0] + 1.2 - (i % 9) * .3, up ? 1.458 : .828, TABLE[1] + (up ? .1 : -.02)); m.rotation.y = PI + ((i * 37) % 10 - 5) * .06; m.traverse(o => { o.userData.keep = 1; }); G.add(m); });
 }
 void sfx; void rbox; void S;
-return { TABLE, POS, DESK, FIRE, frameSaw, copyLathe, stove, SAWSHED, arrange };
+return { DESK, POS, FIRE, TABLE, frameSaw, copyLathe, stove, SAWSHED, arrange };
 })();
 const { SAWSHED } = $sawshed;
 // ---- rooms6.js
@@ -438,7 +438,7 @@ function arrange(I) {
   E.shelf.slice(0, 12).forEach((it, i) => { const row = Math.floor(i / 6), x = SHELF[0] - .82 + (i % 6) * .328, small = CLOCKS[it.design].real < .16, y = [1.378, .898][row], m = keep(small ? onStand(it, 1.6) : clockMesh(it, Math.min(1, .34 / CLOCKS[it.design].real))); m.position.set(x, y, SHELF[1] - .02); m.rotation.y = PI; G.add(m); });
 }
 void rbox; void RNG;
-return { POS, SHELF, CRATE, CELLAR, arrange };
+return { POS, CRATE, SHELF, CELLAR, arrange };
 })();
 const { CELLAR } = $cellar;
 // ---- engineroom.js
@@ -610,5 +610,5 @@ const GROCER = {
 return { GROCER };
 })();
 const { GROCER } = $grocery;
-export const ROOMS = { grocer: GROCER, glassworks: GLASSWORKS, winroom: WINROOM, coldroom: COLDROOM, gshow: GSHOW, dryboot: DRYBOOT, dunbook: DUNBOOK, dunwater: DUNWATER, dunhall: DUNHALL, dunvault: DUNVAULT, nursery: NURSERY, round: ROUND, round2: ROUND2, golems: GHALL, gloves: GLOVES, archive: ARCHIVE, cistern: CISTERN, commons: COMMONS, chapel: CHAPEL, infirmary: INFIRMARY, teahouse: TEAHOUSE, lamproom: LAMPROOM, assay: ASSAY, guildhall: GUILDHALL, guildrolls: ROLLROOM, locked: LOCKED, observ: OBSERV, smithy: SMITHY, engine: ENGINE, cellar: CELLAR, tavern: TAVERN, library: LIBRARY, museum: MUSEUM, gallery: GALLERY, theatre: THEATRE, council: COUNCIL, clocks: CLOCKROOM, tower: TOWER, joinery: JOINERY, sawshed: SAWSHED, ...MANOR };
+export const ROOMS = { grocer: GROCER, farmhouse: FARMHOUSE, glassworks: GLASSWORKS, winroom: WINROOM, coldroom: COLDROOM, gshow: GSHOW, dryboot: DRYBOOT, dunbook: DUNBOOK, dunwater: DUNWATER, dunhall: DUNHALL, dunvault: DUNVAULT, nursery: NURSERY, round: ROUND, round2: ROUND2, golems: GHALL, gloves: GLOVES, archive: ARCHIVE, cistern: CISTERN, commons: COMMONS, chapel: CHAPEL, infirmary: INFIRMARY, teahouse: TEAHOUSE, lamproom: LAMPROOM, assay: ASSAY, guildhall: GUILDHALL, guildrolls: ROLLROOM, locked: LOCKED, observ: OBSERV, smithy: SMITHY, engine: ENGINE, cellar: CELLAR, tavern: TAVERN, library: LIBRARY, museum: MUSEUM, gallery: GALLERY, theatre: THEATRE, council: COUNCIL, clocks: CLOCKROOM, tower: TOWER, joinery: JOINERY, sawshed: SAWSHED, ...MANOR };
 Object.assign(ROUND, { door: [-73, 8.4, 0], exit: [-73, 8.4, PI] }); Object.assign(ROUND2, { exit: ROUND.exit }); Object.assign(GLOVES, { door: [25.75, 45.2, 0], exit: [25.75, 45.2, PI] }); Object.assign(ARCHIVE, { door: [-10.9, -49.9, -PI / 2], exit: [-10.9, -49.9, PI / 2] }); Object.assign(CISTERN, { door: [-10.97, -28.4, PI], exit: [-10.97, -28.4, 0] }); Object.assign(TAVERN, { door: [21.07, 64, PI] }); Object.assign(LIBRARY, { door: [20.2, 42.4, PI] }); Object.assign(MUSEUM, { door: [10.4, -105, PI / 2] }); Object.assign(THEATRE, { door: [-10.4, -105.4, -PI / 2] }); Object.assign(COUNCIL, { door: [0, -168, PI] }); Object.assign(CLOCKROOM, { door: [-10.6, -82.8, -PI / 2] }); Object.assign(TOWER, { door: [0, -75.6, PI] }); Object.assign(COMMONS, { door: [24.1, 11.45, PI / 2], exit: [24.1, 11.45, -PI / 2] }); Object.assign(CHAPEL, { door: [48, 49.6, PI], exit: [48, 49.6, 0] }); Object.assign(INFIRMARY, { door: [-29.1, 63.8, PI], exit: [-29.1, 63.8, 0] }); Object.assign(GROCER, { door: [21.46, 22.2, 0], exit: [21.46, 22.2, PI] }); Object.assign(TEAHOUSE, { door: [17.6, 22.2, 0], exit: [17.6, 22.2, PI] }); Object.assign(LOCKED, { door: [-29.2, 45.4, 0], exit: [-29.2, 45.4, PI] }); Object.assign(OBSERV, { door: [-10.9, -78.8, -PI / 2], exit: [-10.9, -78.8, PI / 2] }); Object.assign(LAMPROOM, { door: [49.4, 75.6, PI / 2], exit: [49.4, 75.6, -PI / 2] }); Object.assign(ASSAY, { door: [23.2, -9.7, PI / 2], exit: [23.2, -9.7, -PI / 2] }); Object.assign(GUILDHALL, { door: [-13.4, -60.2, -PI / 2], exit: [-13.4, -60.2, PI / 2], from: { ...(GUILDHALL.from || {}), guildrolls: [-4.75, -4.3, PI] } });

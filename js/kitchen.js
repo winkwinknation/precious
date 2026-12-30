@@ -6,7 +6,7 @@ import * as F from './food.js';
 import { ING, IK, DISH, DK, WORK, WAY, GROUP, FROM } from './foodstuff.js';
 import { Cook } from './craft_cook.js';
 import { sfx } from './audio.js';
-import { gain, XP } from './skills.js';
+import { gain, XP, sk } from './skills.js';
 import { clamp } from './core.js';
 
 let G = null; export const bind = g => { G = g; }; const K = P.kit, cap = t => t[0].toUpperCase() + t.slice(1), lc = t => t[0].toLowerCase() + t.slice(1), pct = q => String(Math.round(q * 100));
@@ -18,7 +18,7 @@ export const PLACE = {
   home: { n: 'Your kitchen', st: () => F.home() }, manor: { n: 'The manor kitchen', st: () => F.home(), get max() { return 1 + Math.max(1, S.mn?.done?.mkitchen || 1); } }, inn: { n: 'The kitchen of your inn', st: () => PLACE.inn.of?.() || F.home(), get max() { return PLACE.inn.many?.() || 4; } },
   camp: { n: 'The stove at the camp', st: () => F.basket(), w: () => ['cut', 'pan', 'fire', 'plate', ...((S.up.camp || 0) >= 3 ? ['pot', 'mix', 'whip'] : []), ...((S.up.camp || 0) >= 4 ? ['oven', 'dough'] : [])], get max() { return (S.up.camp || 0) >= 3 ? 2 : 1; } }, fire: { n: 'The fire', st: () => F.basket(), w: () => ['cut', 'pan', 'pot', 'mix', 'fire', 'plate'], max: 1 },
 };
-const canAt = (r, at) => { const w = PLACE[at].w?.(); return !w || DISH[r].w.every(k => w.includes(k)); }, most = at => PLACE[at].max || 1 + (S.up.stove || 1);
+const canAt = (r, at) => { const w = PLACE[at].w?.(); return !w || DISH[r].w.every(k => w.includes(k)); }, most = at => (PLACE[at].max || 1 + (S.up.stove || 1)) + sk('kbatch');
 export const STOVE = [null, ['A small iron stove', 0, 'Two rings, a small oven, and a narrow cupboard next to it.'], ['A larger stove', 1400, 'An oven that keeps its heat, and pans for three times the amount.'], ['A cook’s range', 9500, 'Four rings, two ovens, and very large pots. You can cook four times the amount at once.']];
 
 // ---------- cooking ----------
@@ -36,7 +36,7 @@ function done(o, r, Q, bars, n, name, text = '') {
 }
 const eatC = c => { F.eat(c.r, c.q * F.dfresh(c)); if (c.r === 'odd') F.oddly(); changed('larder'); };
 // without standing at the stove: for something that you could cook in your sleep
-export const heartQ = r => Math.min((F.ck().k[r]?.b || 0) * .92, .9);
+export const heartQ = r => Math.min((F.ck().k[r]?.b || 0) * (sk('kheart') ? .97 : .92), sk('kheart') ? .95 : .9);
 function byHeart(o, r, m, sw) { const st = PLACE[o.at].st(), L = F.needs(r, st, m, sw), g = used(st, L), Q = clamp(heartQ(r) * (.55 + .5 * g) + F.skill9()), f = F.finish(st, r, Q, m, { heart: 1 }); G.clock?.(.35 + .15 * m); sfx('set'); toast(DISH[r].mk ? `Done: ${lc(DISH[r].n)}. It’s in the larder.` : `${f.p} portions of ${lc(DISH[r].n)}. ${GRADE(Q)}.`, 'good', 4200); G.save?.(); }
 
 // ---------- without a recipe ----------
@@ -48,7 +48,7 @@ function trial(o, L, way) {
   scene(o, () => new Cook({ r: null, L: E.map(e => e.k), w: WAY[way][1].split(' '), l: 2, at: o.at, look, show: look, free: 1, title: 'Something new', sub: 'Nobody can tell you how it goes', onCancel: () => leave(o), onDone: (q, parts) => {
     const g = used(st, E), Q = clamp(q * (.55 + .5 * g) + F.skill9()); F.note(L, way, J.o, J.r, J.hint); const bars = [...parts, ['Ingredients', g]];
     if (D) { const nu = F.learn(J.r, 'You worked it out by yourself.'), Q2 = J.o === 'few' ? Q * .75 : Q; if (nu) gain(XP.newDesign); const f = F.finish(st, J.r, Q2, J.o === 'few' ? .5 : 1); done(o, J.r, Q2, bars, f.p, D.n, `${nu ? 'That’s a real dish. You write down how you did it.' : 'You know this one already.'}${J.o === 'few' ? ' There was too little of some things in it, so there isn’t much of it.' : ''}`); return; }
-    gain(XP.page * .25); const c = F.ck(); if (J.o === 'ruin') { c.scraps = (c.scraps || 0) + E.reduce((a, e) => a + e.n, 0); sfx('bad'); cui.reveal({ name: 'Ruined', grade: 'It goes on the compost', bars, text: [OUT.ruin, J.why, J.hint].filter(Boolean).join(' '), buttons: [{ label: 'Throw it away', pri: 1, key: 'Enter', code: 'Enter', fn: () => leave(o) }, { label: 'Try something else', key: 'R', code: 'KeyR', fn: () => leave(o, () => kitchen({ ...o, tab: 'try' })) }] }); return; }
+    gain(XP.page * .25); const c = F.ck(); if (J.o === 'ruin') { if (sk('kfind')) for (const e of E) { const b = Math.floor(e.n / 2 + Math.random() * .99); if (b) F.add(st, e.k, b, .7); } c.scraps = (c.scraps || 0) + E.reduce((a, e) => a + e.n, 0); sfx('bad'); cui.reveal({ name: 'Ruined', grade: 'It goes on the compost', bars, text: [OUT.ruin, J.why, J.hint].filter(Boolean).join(' '), buttons: [{ label: 'Throw it away', pri: 1, key: 'Enter', code: 'Enter', fn: () => leave(o) }, { label: 'Try something else', key: 'R', code: 'KeyR', fn: () => leave(o, () => kitchen({ ...o, tab: 'try' })) }] }); return; }
     const nm = ownName(L, way), Q3 = Q * (J.o === 'ok' ? .8 : .5); F.made(st, J.o, Q3, 2, { nm }); changed('larder'); cui.reveal({ name: nm, grade: J.o === 'ok' ? 'Not bad at all' : J.o === 'odd' ? 'Strange' : 'Dull', bars, text: [OUT[J.o], J.why, J.hint].filter(Boolean).join(' '), buttons: [{ label: 'Keep it', pri: 1, key: 'Enter', code: 'Enter', fn: () => leave(o) }, { label: 'Eat it now', key: 'F', code: 'KeyF', fn: () => { const q = st.c.find(q => q.nm === nm); if (q) { F.lose(st, q); eatC(q); } leave(o); } }, { label: 'Try something else', key: 'R', code: 'KeyR', fn: () => leave(o, () => kitchen({ ...o, tab: 'try' })) }] });
   } }));
 }
@@ -68,7 +68,7 @@ export function kitchen(o = {}) {
     return P.split(left, el('div', 'gside', big(F.dpic(cur)), el('div', 'bigv', D.n), el('p', 'note', D.d), ...F.effect(cur, e.b || .7).map(t => el('p', 'fx', t)), P.rows(...N.map(q => { const g = q.g && F.ANY[q.g], alt = q.g ? IK.filter(k => F.fits(q.g, k) && F.have(st, k) >= q.n) : []; return P.row(q.k ? cap(ING[q.k].n[q.n === 1 ? 0 : 1]) : cap(g), q.k ? q.have < q.n ? `You have ${fmt(Math.floor(q.have))}. From ${where(q.k)}` : `You have ${fmt(Math.floor(q.have))}. ${F.FRESH(F.freshOf(st, q.k))}${g ? `. Any ${g} will do` : ''}` : 'You have none. Any kind will do', el('span', q.k && q.have >= q.n ? 'v' : 'v no', fmt(q.n)), alt.length > 1 ? btn('Other', () => { sw[q.g] = alt[(alt.indexOf(q.k) + 1) % alt.length]; draw(); }) : null); })),
       K.stat('Makes', D.mk ? F.many(D.mk[0], D.mk[1] * m) : `${F.portions(cur) * m} portions`), K.stat('How hard', HARD[D.l] || HARD[6]), K.stat('Lasts', `${F.hoursFor(cur, e.b || .7)} hours. ${eats(cur)}`), e.n ? K.stat('You’ve cooked it', e.n === 1 ? 'once' : `${fmt(e.n)} times`) : null, K.stat('The work', D.w.map(k => WORK[k]).join(', ')),
       mx > 1 ? el('div', 'way', el('span', '', 'How much'), Array.from({ length: mx }, (_, i) => btn(`${i + 1}×`, () => { m = i + 1; draw(); }, { cls: m === i + 1 ? 'on' : '' }))) : null,
-      el('div', 'acts', btn('Cook it', () => cook(o, cur, m, sw), { pri: 1, key: 'E', code: 'KeyE', off: !ok || full }), h ? btn(`By heart: ${pct(heartQ(cur))}`, () => { byHeart(o, cur, m, sw); draw(); }, { off: !ok || full }) : null, ok || away ? null : btn('Put what’s missing on the list', () => { const n = F.onList(cur, m); toast(`${n} ${n === 1 ? 'thing is' : 'things are'} on your shopping list now.`, 'good'); draw(); })), full ? el('p', 'note', 'There’s no room for it in your basket.') : h ? null : el('p', 'note', `Cook it ${F.HEART - e.n === 1 ? 'once more' : `${F.HEART - e.n} more times`}, and you’ll know it by heart.`)));
+      el('div', 'acts', btn('Cook it', () => cook(o, cur, m, sw), { pri: 1, key: 'E', code: 'KeyE', off: !ok || full }), h ? btn(`By heart: ${pct(heartQ(cur))}`, () => { byHeart(o, cur, m, sw); draw(); }, { off: !ok || full }) : null, ok || away ? null : btn('Put what’s missing on the list', () => { const n = F.onList(cur, m); toast(`${n} ${n === 1 ? 'thing is' : 'things are'} on your shopping list now.`, 'good'); draw(); })), full ? el('p', 'note', 'There’s no room for it in your basket.') : h ? null : el('p', 'note', `Cook it ${F.heartAt() - e.n === 1 ? 'once more' : `${F.heartAt() - e.n} more times`}, and you’ll know it by heart.`)));
   }
   function tryIt(draw) {
     const w9 = pl.w?.(), ways = Object.keys(WAY).filter(k => !w9 || WAY[k][1].split(' ').every(q => w9.includes(q))); if (!ways.includes(way)) way = ways[0]; const inn = Object.keys(T), av = IK.filter(k => F.have(st, k) >= 1), G9 = {}; for (const k of av) (G9[GROUP[ING[k].g]] ||= []).push(k); const was = inn.length && F.tried(T, way), up = k => { if (!T[k] && inn.length >= 6) { toast('Six different things are enough.', 'bad'); return; } T[k] = (T[k] || 0) + 1; if (T[k] > Math.min(3, F.have(st, k))) delete T[k]; draw(); };

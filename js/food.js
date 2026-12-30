@@ -27,7 +27,7 @@ const until = e => { const d = Math.floor(e / 18), h = 6 + e % 18, H = Math.floo
 
 // ---------- the larder, and the basket ----------
 export const home = () => ck(), basket = () => ck().bk;
-export const ROOM = [12, 18, 26, 36], room = () => ROOM[ck().bs || 0], inBasket = () => Object.values(basket().l).reduce((a, q) => a + q.n, 0) + basket().c.reduce((a, q) => a + q.n, 0);
+export const ROOM = [12, 18, 26, 36], room = () => ROOM[ck().bs || 0] + 4 * sk('kbask'), inBasket = () => Object.values(basket().l).reduce((a, q) => a + q.n, 0) + basket().c.reduce((a, q) => a + q.n, 0);
 // what you have picked in the forest is kept somewhere else (S.fd), and counts as well. A comb of honey is eight spoons
 const FD = { chanterelle: ['chant', 1], blackberry: ['berry', 1], honey: ['honey', 8], truffle: ['truffle', 1], samphire: ['samph', 1], ginger: ['ginger', 1], cloudberry: ['cloudb', 1], char: ['icefish', 1], pricklypear: ['pear', 1], hazelnut: ['nut', 1] };
 export const out9 = { wild: 0 }; // 1: you are cooking in the forest, and have what you have picked there with you
@@ -35,7 +35,7 @@ export const cooks = () => !!(S.own?.stove || S.mn?.done?.mkitchen || (S.up?.cam
 export const pocket = (k, n, q = .8) => add(inBasket() + n <= room() ? basket() : home(), k, n, q); // what you find on the way
 const wild = (st, k) => (st === S.ck || out9.wild) && FD[k] ? Math.floor((S.fd?.[FD[k][0]] || 0) * FD[k][1]) : 0;
 export const have = (st, k) => (st.l[k]?.n || 0) + wild(st, k);
-export const keeps = (k, st) => ING[k].k * (st === S.ck ? [1, 1.5, 2.5][ck().ice || 0] : 1) * (1 + sk('w:fresh'));
+export const keeps = (k, st) => ING[k].k * (st === S.ck ? [1, 1.5, 2.5][ck().ice || 0] : 1) * (1 + sk('w:fresh') + .15 * sk('kkeep'));
 export const fresh = (k, d, st = S.ck) => { const K = keeps(k, st), a = S.day - d; return !K || a <= K ? 1 : Math.max(.35, 1 - .65 * (a - K) / (K * 2)); };
 export const freshOf = (st, k) => st.l[k] ? fresh(k, st.l[k].d, st) : 1;
 export const FRESH = f => f > .97 ? 'Fresh' : f > .75 ? 'Past its best' : f > .5 ? 'Wilting' : 'Old';
@@ -60,7 +60,8 @@ export const portions = r => ({ meal: 2, snack: 3, drink: 2 })[DISH[r]?.t || 'me
 export const lose = (st, c, n = 1) => { c.n -= n; if (c.n <= 0) st.c.splice(st.c.indexOf(c), 1); };
 
 // ---------- eating ----------
-export const amount = q => .6 + .6 * clamp(q), hoursFor = (r, q) => Math.round((DISH[r].h * (.7 + .5 * clamp(q))) * 2) / 2;
+export const goodDay = () => !!sk('kcap') && S.ck?.gd === S.day; // you have cooked something very good today
+export const amount = q => (.6 + .6 * clamp(q)) * (1 + .08 * sk('kstrong') + (goodDay() ? .10 : 0)), hoursFor = (r, q) => Math.round((DISH[r].h * (.7 + .5 * clamp(q)) * (1 + .10 * sk('klast'))) * 2) / 2;
 export const effect = (r, q = .7, x = null) => (x || DISH[r]?.e || []).map(([b, v]) => sayStat(b, soft(b, v * amount(q))));
 export const active = () => { const f = ck().fx, t = now(), L = []; for (const k in f) if (f[k].e > t) L.push({ slot: k, ...f[k] }); else delete f[k]; return L; };
 export const gives = () => !S ? [] : active().flatMap(f => (f.x || DISH[f.r]?.e || []).map(([b, v]) => [b, v * amount(f.q) * (f.m || 1)]));
@@ -90,11 +91,11 @@ export const BOOKS = [
 ];
 export const readBook = b => { const L = b.r.filter(r => !knows(r)); (ck().bks ||= {})[b.k] = 1; for (const r of L) { ck().k[r] = { n: 0, b: 0 }; delete ck().hn[r]; } gain(XP.page); sfx('page'); changed('recipes'); toast(`Now you know how to make ${list(L.map(r => lc(DISH[r].n)))}.`, 'good', 8000); for (const r of L) for (const f of hooks.learnt) f(r); };
 // one is enough for a good cook who has done it often: by heart
-export const HEART = 3, byHeart = r => (ck().k[r]?.n || 0) >= HEART;
+export const HEART = 3, heartAt = () => HEART - sk('kheart'), byHeart = r => (ck().k[r]?.n || 0) >= heartAt();
 // the dish is done
-export const skill9 = () => sk('w:taste') + .5 * sk('w:touch'); // what you wear and know, on top of how well it went
+export const skill9 = () => sk('w:taste') + .5 * sk('w:touch') + .01 * sk('ktaste'); // what you wear and know, on top of how well it went
 export function finish(st, r, q, n, o = {}) {
-  const c = ck(), e = c.k[r]; c.n += 1; if (e) { e.n += 1; e.b = Math.max(e.b, q); } const p = Math.max(1, Math.round(portions(r) * n)), it = made(st, r, q, p, o); gain((14 + 9 * (DISH[r]?.l || 1)) * (.4 + q) * (o.heart ? .35 : 1)); changed('larder'); for (const f of hooks.made) f(r, q, p, o); return { it, p };
+  const c = ck(), e = c.k[r]; c.n += 1; if (e) { e.n += 1; e.b = Math.max(e.b, q); } if (q >= .9) c.gd = S.day; const p = Math.max(1, Math.round(portions(r) * n)) + (Math.random() < .15 * sk('kport') ? 1 : 0), it = made(st, r, q, p, o); gain((14 + 9 * (DISH[r]?.l || 1)) * (.4 + q) * (o.heart ? .35 : 1)); changed('larder'); for (const f of hooks.made) f(r, q, p, o); return { it, p };
 }
 
 // ---------- shops ----------
@@ -104,7 +105,7 @@ export const SELLS = {
   bakery: { n: 'Dorcas Finch', sub: 'Bread, still warm', s: 'b' }, ship: { n: 'From the hold', sub: 'Things that don’t grow here', s: 'i', q: .82 }, village: { n: 'From the forest', sub: 'What people in Low Alder have picked, and what they have shot', s: 'w', q: .85, not: ['truffle', 'char', 'cloudberry', 'pricklypear'] },
 };
 const seed = (w, k) => RNG((S.day * 131 + w.length * 977 + [...(w + k)].reduce((a, c) => (a * 33 + c.charCodeAt(0)) % 99991, 7)) >>> 0);
-export const counter = w => { const s = SELLS[w], sh = ck().sh; if (sh.d !== S.day) { for (const k in sh) delete sh[k]; sh.d = S.day; } const got = sh[w] ||= {}; return IK.filter(k => ING[k].s.includes(s.s) && !s.not?.includes(k)).map(k => { const r = seed(w, k), here = r() < (ING[k].k ? .82 : .96) || w === 'bakery', n = Math.round((ING[k].k ? 6 : 14) + r() * 10), deal = r() < .1 ? .7 : .9 + r() * .25; return here ? { k, n: Math.max(0, n - (got[k] || 0)), p: Math.max(1, Math.round(ING[k].p * foodK() * deal * friend(w)[0] * 10) / 10), q: clamp((s.q || .62) + r() * .24 + friend(w)[1]), deal: deal < .75 } : null; }).filter(Boolean); };
+export const counter = w => { const s = SELLS[w], sh = ck().sh; if (sh.d !== S.day) { for (const k in sh) delete sh[k]; sh.d = S.day; } const got = sh[w] ||= {}; return IK.filter(k => ING[k].s.includes(s.s) && !s.not?.includes(k)).map(k => { const r = seed(w, k), here = r() < (ING[k].k ? .82 : .96) || w === 'bakery', n = Math.round((ING[k].k ? 6 : 14) + r() * 10), deal = r() < .1 ? .7 : .9 + r() * .25; return here ? { k, n: Math.max(0, n - (got[k] || 0)), p: Math.max(1, Math.round(ING[k].p * foodK() * deal * friend(w)[0] * (1 - .05 * sk('kbuy')) * 10) / 10), q: clamp((s.q || .62) + r() * .24 + friend(w)[1]), deal: deal < .75 } : null; }).filter(Boolean); };
 export const cost = (o, n) => Math.max(1, Math.ceil(o.p * n));
 const friend = w => hooks.friend?.(w) || [1, 0]; // somebody you know sells it to you: [price, how much better]
 export function buyIt(w, o, n) { n = Math.min(n, o.n); if (n < 1) return false; if (!pay(cost(o, n))) { toast('You don’t have enough money for it.', 'bad'); return false; } add(home(), o.k, n, o.q); const g = ck().sh[w]; g[o.k] = (g[o.k] || 0) + n; const ls = ck().ls; if (ls[o.k]) { ls[o.k] -= n; if (ls[o.k] <= 0) delete ls[o.k]; } sfx('coins', 2); changed('larder'); return true; }
@@ -126,7 +127,7 @@ export function judge(L, way) {
   if (G9('fish') && (sweet || G9('fruit') && !is('lemon', 'orange'))) no(2, 'Fish and sweet things don’t like each other.'); if (is('cocoa') && (G9('fish') || is('garlic', 'cabbage', 'mustard', 'cucumber'))) no(3, 'Not everything gets better with cocoa.'); if (is('mustard', 'garlic', 'onion', 'leek') && sweet && !G9('meat')) no(1, 'That was too sweet for onions, and too much onion for a pudding.'); if (K.length > 5) no(1, 'There was too much in it, and you couldn’t taste any of it.');
   if (way === 'fire' && G9('dairy', 'grain', 'leaf', 'sweet') && !is('loaf', 'cheese')) no(3, 'Half of it ran into the fire, and the other half caught fire.'); if (way === 'cold' && K.some(k => RAW.includes(k))) no(3, 'You really can’t eat that raw.'); if (way === 'oven' && is('milk', 'tea') && !G9('grain', 'egg')) no(1, 'Most of it boiled over.'); if (way === 'pan' && is('milk', 'tea', 'cocoa', 'sugar') && !is('flour', 'egg')) no(2, 'It burned before it was hot.'); if (!G9('root', 'veg', 'meat', 'fish', 'grain', 'dairy', 'egg', 'fungus', 'fruit', 'nut')) no(2, 'Spices on their own aren’t a meal.');
   const good = +G9('fat') + +G9('herb') + +G9('spice') + +/t/.test(t) + +/a/.test(t) + (G9('meat', 'fish', 'egg', 'fungus') ? 1 : 0) + (G9('root', 'veg', 'fruit') ? 1 : 0); const o = bad >= 3 ? 'ruin' : bad === 2 ? 'odd' : good >= 3 && !bad ? 'ok' : 'dull'; let hint = '';
-  if (near && o !== 'ruin') { const D = DISH[near.r]; if (!near.miss.length && !near.over) hint = 'Those are the right things. It has to be cooked in another way.'; else if (near.miss.length) { const m = near.miss[0], q = m[0] === '@' ? ANY[m] : null, x = q || (ING[m].x ? TASTE[ING[m].x[0]] : 'something to hold it together'); hint = near.over ? 'Part of it is very good. One thing in it doesn’t belong there.' : `It’s nearly something. It’s still missing ${x}${near.miss.length > 1 ? ', and maybe one more thing' : ''}.`; } else hint = 'It would be very good, if you left one thing out.'; void D; }
+  if (near && o !== 'ruin') { const D = DISH[near.r]; if (!near.miss.length && !near.over) hint = 'Those are the right things. It has to be cooked in another way.'; else if (near.miss.length) { const m = near.miss[0], q = m[0] === '@' ? ANY[m] : null, x = q || (ING[m].x ? TASTE[ING[m].x[0]] : 'something to hold it together'); hint = !near.over && sk('kfind') > 1 ? `It’s nearly something. What’s missing is ${near.miss.map(m => m[0] === '@' ? ANY[m] : lc(ING[m].n[1])).join(' and ')}.` : near.over ? 'Part of it is very good. One thing in it doesn’t belong there.' : `It’s nearly something. It’s still missing ${x}${near.miss.length > 1 ? ', and maybe one more thing' : ''}.`; } else hint = 'It would be very good, if you left one thing out.'; void D; }
   return { o, hint, near: near?.r, why: why[0] };
 }
 // 'odd' food does something to you for a while. Nothing that hurts, and nothing that stays

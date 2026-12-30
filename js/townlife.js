@@ -256,7 +256,7 @@ function use(id) {
 COUNCIL.open = () => { }; const arrive = () => { if (open() && allowed() && T().done !== S.day) toast('The council is meeting. Talk to any of them, or to Mr Pell, if you want to speak.', 'good', 7000); };
 // In here, anybody at the table will do.
 const seated = k => COUNCIL.sits(k) && T().done !== S.day; void chain; void crowns; void pay; void METALS;
-return { bind, SEAT, LAW, VOICE, next, today, allowed, SITS, open, motions, lean, favours, moves, sit, gives, pickVoice, morning, register, use, arrive, seated };
+return { bind, SEAT, LAW, VOICE, open, allowed, next, SITS, today, motions, lean, favours, moves, sit, gives, pickVoice, morning, register, use, arrive, seated };
 })();
 const Cou = $council;
 

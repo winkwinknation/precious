@@ -93,7 +93,7 @@ const G = {
   } },
 };
 const GOLD = G; for (const d in G) { if (Object.hasOwn(DESIGNS, d)) console.error('Two patterns share the name', d); Object.defineProperty(DESIGNS, d, { value: Object.assign(G[d], { id: d, house: 1 }), enumerable: false, configurable: true }); } void box4;
-return { IRON, isHouse, GOLD };
+return { isHouse, IRON, GOLD };
 })();
 const { IRON, GOLD } = $houseparts;
 

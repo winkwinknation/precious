@@ -445,3 +445,4 @@ button.hol{cursor:pointer}.hol.ok{outline:2px solid rgba(233,196,134,.55);outlin
 .innmeter { position: absolute; left: 50%; bottom: 66px; transform: translateX(-50%); width: min(280px, 50vw); height: 12px; border-radius: 6px; background: rgba(20, 15, 13, .78); overflow: hidden; pointer-events: none; z-index: 4; }
 .innmeter i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #e6b84e; } .innmeter u { position: absolute; top: 0; bottom: 0; left: 78.3%; width: 12.1%; background: rgba(143, 214, 176, .45); border-left: 2px solid #8fd6b0; border-right: 2px solid #8fd6b0; }
 @media (max-height: 480px) { .slips { top: 24%; width: 178px; gap: 4px; } .slip { font-size: 11px; padding: 4px 8px 6px; } .slip b { font-size: 9.5px; } .innhelp { bottom: 40px; font-size: 12px; padding: 5px 12px; } .innmeter { bottom: 22px; height: 10px; } }
+.meter.fm9 { width: 150px; height: 9px; } .meter.fm9 i { display: block; height: 100%; }

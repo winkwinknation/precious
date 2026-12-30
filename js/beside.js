@@ -294,7 +294,7 @@ function tick(m, dt) {
 const pack = m => m.chasm && [m.chasm.king ? 0 : 1];
 function again() { }
 const leave = m => { m.gone = 1; document.getElementById('dark')?.remove(); };
-return { top, at, site, dig, inside, over, near, blocks, foes, finds, ore, mats, dress, broken, quiet, tick, pack, again, leave };
+return { top, at, site, dig, inside, over, blocks, near, foes, finds, ore, mats, dress, broken, quiet, tick, pack, again, leave };
 })();
 const Chasm = $chasm;
 // ---- ash.js
@@ -664,7 +664,7 @@ function fill(m, q, e, dt, run, D) {
   else if (!run && b.k > .22 && b.st === 0) { b.st = 1; b.t = 0; } if (b.st === 1) { b.t += dt; if (run) { /* the river has come back before it was cold */ b.st = 0; return; } if (b.t > COOL) slab(m, q); }
   const hot = b.st === 0 ? 1 : 1 - smooth(0, COOL, b.t); b.U.uK.value = damp(b.U.uK.value, b.k > 0 ? hot : 0, 6, dt); b.fl.position.y = b.y0 + .17 * Math.min(1.12, b.k); b.fl.scale.setScalar(.55 + .45 * smooth(0, .25, b.k)); b.bl = 0; q.bl.k = 2 * (b.k > 0 ? hot : 0) * smooth(0, .3, b.k) + .001; q.bl.col = 0xff6a22;
 }
-return { dig, near, blocks, finds, ore, pack, again, dress, tick };
+return { dig, blocks, near, finds, ore, pack, again, dress, tick };
 })();
 const Lava = $lava;
 // ---- drop.js

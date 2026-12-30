@@ -25,6 +25,8 @@ export const BRANCH = {
   wild: { n: 'The forest', s: 'The axe, the sledge, and what grows out there', c: '#4fae7c', i: 'tree' },
   wood: { n: 'Woodworking', s: 'Boards, joints, and a sharp chisel', c: '#c98b4d', i: 'saw' },
   glass: { n: 'Glass', s: 'Sand, fire and breath', c: '#7fd6c2', i: 'glass' },
+  food: { n: 'Cooking', s: 'The stove, the larder and the inn', c: '#f2a65a', i: 'pan' },
+  farm: { n: 'Farming', s: 'Fields, animals and the barn', c: '#c4b13f', i: 'wheat' },
   ench: { n: 'Enchanting', s: 'Dust, smoke, and a steady note', c: '#e594e0', i: 'sigil' },
   magic: { n: 'Magic', s: 'Spells, signs, and the work on the upper floor', c: '#8f8cf2', i: 'star' },
   golem: { n: 'Golemcraft', s: 'Joints, hearts, and one word of silver', c: '#e0a868', i: 'cog' },
@@ -32,11 +34,12 @@ export const BRANCH = {
 export const ORDER = Object.keys(BRANCH), GATE = [0, 3, 7, 12, 17, 22, 27], LINK = 8; // points that a branch needs before each column opens, and what a shared skill needs from both sides
 const one = ['', 'One', 'Two', 'Three'];
 // A branch shows once you have begun with that kind of work, and stays for good once there are points in it.
-const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, delve: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, read: () => S.bk && Object.keys(S.bk.own || {}).length || S.tw?.lib?.read?.length, arms: () => S.own.smithy, gear: () => S.own.engine, cellar: () => S.own.cellar, tick: () => S.own.clocks, wild: () => S.fo?.hi, wood: () => S.own.wood, glass: () => S.own.glass, crew: () => S.crew?.on, magic: () => S.mg?.ap?.bath, golem: () => S.go?.hall };
+const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, delve: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, read: () => S.bk && Object.keys(S.bk.own || {}).length || S.tw?.lib?.read?.length, arms: () => S.own.smithy, gear: () => S.own.engine, cellar: () => S.own.cellar, tick: () => S.own.clocks, wild: () => S.fo?.hi, wood: () => S.own.wood, glass: () => S.own.glass, food: () => S.own.stove || S.inn?.own || S.mn?.done?.mkitchen, farm: () => S.fm?.own, crew: () => S.crew?.on, magic: () => S.mg?.ap?.bath, golem: () => S.go?.hall };
 const noKiln = () => !S.own?.ekiln; const noCold = () => !S.up?.gcold; // and the grinding room later still
 const noColour = () => (S.gl?.q || 0) < 5 && !S.gl?.co; // colours come a little later
 const noGuard = () => !S.go?.gd; // the golems that go with you (guards.js)
 const noShed = () => !S.own.shed, noWood = () => !S.own.wood, noForest = () => !S.fo?.hi;
+const noInn = () => !S.inn?.own, noPen = () => !['hen', 'sty', 'fold', 'byre', 'stable', 'bees'].some(k => S.fm?.up?.[k]); // the inn, and the animals on the farm
 const noClock = () => !S.own.clocks; // for skills that are of no use before you have a place at the clock workshop
 export const shown = () => ORDER.filter(b => !HAS[b] || HAS[b]() || spent(b) > 0);
 export function opened() { const L = shown(), had = S.skd.br; if (!had) { S.skd.br = L; return []; } const n = L.filter(b => !had.includes(b)); if (n.length) S.skd.br = [...had, ...n]; return n; } // the branches that have come up since the last time
@@ -545,6 +548,54 @@ export const SKILL = {
   gvessel: { b: 'glass', c: 4, r: 1, k: 2, or: 'gcup', p: ['gheart', 'gplain'], i: 'chest', n: 'It keeps for years', d: () => 'Bottles and jars that you make are worth 8% more.' },
   gcup: { b: 'glass', c: 4, r: 2, k: 2, or: 'gvessel', p: ['gheart', 'gplain'], i: 'star', n: 'To your health', d: () => 'Glasses, goblets and bowls that you make are worth 8% more.' },
   gcap: { b: 'glass', c: 5, r: 2, k: 3, cap: 1, p: ['gvessel', 'gcup', 'gpay'], i: 'lamp', n: 'A light on the shore', d: () => 'On a day on which you finish something made of glass that is judged 90 or better, people pay 10% more for everything made of glass that you sell yourself.' },
+  // ---------- cooking, and the inn (food.js, craft_cook.js, kitchen.js, tavern.js, tavernlife.js) ----------
+  kknife: { b: 'food', c: 0, r: 0, m: 3, i: 'thermo', n: 'Not a moment too soon', d: r => `The right moment is ${8 * r}% easier to hit when you cook, whatever you are doing.` },
+  kkeep: { b: 'food', c: 0, r: 1, m: 3, i: 'moon', n: 'A cool, dark corner', d: r => `Ingredients keep ${15 * r}% longer.` },
+  kbuy: { b: 'food', c: 0, r: 2, m: 3, i: 'purse', n: 'First at the stall', d: r => `Ingredients cost ${5 * r}% less.` },
+  ktaste: { b: 'food', c: 1, r: 0, m: 2, p: ['kknife'], i: 'spoon', n: 'A pinch more', d: r => `Everything that you cook is judged ${r === 1 ? 'one point' : `${r} points`} better.` },
+  kport: { b: 'food', c: 1, r: 1, m: 3, p: ['kknife', 'kkeep'], i: 'bowl', n: 'Enough for one more', d: r => `When you cook, there is a ${15 * r}% chance that you get one more portion.` },
+  kfind: { b: 'food', c: 1, r: 2, m: 2, p: ['kkeep', 'kbuy'], i: 'eye', n: 'There is something missing', d: r => r > 1 ? 'When you cook without a recipe and it’s nearly something, you taste exactly what’s missing. And if it’s ruined, you save half of the ingredients.' : 'When you cook without a recipe and it’s ruined, you save half of the ingredients.' },
+  kbask: { b: 'food', c: 1, r: 3, m: 2, p: ['kbuy'], i: 'basket', n: 'Bread for the road', d: r => `There is room for ${4 * r} more things in your basket.` },
+  klast: { b: 'food', c: 2, r: 0, m: 3, p: ['ktaste'], i: 'clock', n: 'It keeps you going', d: r => `What a meal, a snack or a drink does for you lasts ${10 * r}% longer.` },
+  kheart: { b: 'food', c: 2, r: 1, k: 2, p: ['ktaste', 'kport'], i: 'book', n: 'You could do it asleep', d: () => 'You know a dish by heart when you have cooked it twice, and then it turns out nearly as good as your best one.' },
+  kbatch: { b: 'food', c: 2, r: 2, m: 2, p: ['kport', 'kfind'], i: 'layers', n: 'For the whole table', d: r => `You can cook ${r > 1 ? 'two times' : 'one time'} the amount more at once.` },
+  imenu: { b: 'food', c: 2, r: 3, m: 2, hid: noInn, p: ['kbask', 'kfind'], i: 'scroll', n: 'In white chalk', d: r => `Room for ${r > 1 ? 'two more dishes' : 'one more dish'} on the menu of your inn.` },
+  kstrong: { b: 'food', c: 3, r: 0, m: 2, p: ['klast'], i: 'heart', n: 'It does you good', d: r => `What a meal, a snack or a drink does for you is ${8 * r}% stronger.` },
+  icrew: { b: 'food', c: 3, r: 1, m: 2, hid: noInn, p: ['kheart'], i: 'who', n: 'They look over your shoulder', d: r => `Everybody who works at your inn learns ${20 * r}% faster.` },
+  itip: { b: 'food', c: 3, r: 2, m: 3, hid: noInn, p: ['kbatch', 'imenu'], i: 'coins', n: 'Keep the change', d: r => `Your guests leave ${15 * r}% more on the table.` },
+  ipat: { b: 'food', c: 3, r: 3, m: 3, hid: noInn, p: ['imenu'], i: 'candle', n: 'It won’t be long', d: r => `Your guests wait ${10 * r}% longer before they lose patience.` },
+  kmain: { b: 'food', c: 4, r: 0, k: 2, or: 'ksweet', hid: noInn, p: ['kstrong', 'icrew'], i: 'pan', n: 'Something proper', d: () => 'Your guests pay 8% more for meals.' },
+  ksweet: { b: 'food', c: 4, r: 1, k: 2, or: 'kmain', hid: noInn, p: ['kstrong', 'icrew'], i: 'cake', n: 'There’s always room for that', d: () => 'Your guests pay 10% more for snacks, sweets and hot drinks.' },
+  iaway: { b: 'food', c: 4, r: 2, m: 2, hid: noInn, p: ['itip'], i: 'door', n: 'It runs without you', d: r => `While you are somewhere else, your people look after ${8 * r}% more guests.` },
+  icomf: { b: 'food', c: 4, r: 3, m: 3, hid: noInn, p: ['ipat'], i: 'chair', n: 'The table by the window', d: r => `Your inn is ${4 * r} points more comfortable.` },
+  iserve: { b: 'food', c: 5, r: 3, m: 2, hid: noInn, p: ['iaway', 'icomf'], i: 'tray9', n: 'Two plates on each arm', d: r => `Room for ${r > 1 ? 'two more things' : 'one more thing'} on your tray.` },
+  kcap: { b: 'food', c: 5, r: 1, k: 3, cap: 1, p: ['kstrong', 'kheart', 'kbatch', 'kmain', 'ksweet'], i: 'star', n: 'You can smell it from the street', d: () => `On a day on which you cook something that is judged 90 or better, whatever you eat is 10% stronger${noInn() ? '' : ', and your guests pay 10% more for everything'}.` },
+  // ---------- farming (farm.js, farmwork.js, livestock.js, herdwork.js) ----------
+  fgrow: { b: 'farm', c: 0, r: 0, m: 3, i: 'leaf', n: 'In a straight line', d: r => `Everything on your fields grows ${6 * r}% faster, and seed potatoes and seedlings go into the ground ${6 * r}% faster too.` },
+  fwater: { b: 'farm', c: 0, r: 1, m: 3, i: 'drop', n: 'Water it in the evening', d: r => `Your fields stay wet ${[0, 25, 65, 150][r]}% longer.` },
+  fseed: { b: 'farm', c: 0, r: 2, m: 3, i: 'seed', n: 'Always buy a sackful', d: r => `Seeds cost ${15 * r}% less, and feed that you have brought costs ${10 * r}% less.` },
+  fweed: { b: 'farm', c: 1, r: 0, m: 3, p: ['fgrow'], i: 'fork', n: 'With the root', d: r => `Weeds come back ${20 * r}% more slowly.` },
+  fsoil: { b: 'farm', c: 1, r: 1, m: 3, p: ['fgrow', 'fwater'], i: 'dust', n: 'Good, dark earth', d: r => `A harvest takes ${22 * r}% less out of the soil.` },
+  frot: { b: 'farm', c: 1, r: 2, m: 2, p: ['fseed'], i: 'loop', n: 'Something else this time', d: r => `If something from another family stood on a strip before, the harvest is ${1.5 * r} points better than it would be anyway.` },
+  fcare: { b: 'farm', c: 1, r: 3, m: 3, hid: noPen, p: ['fseed'], i: 'cow', n: 'They know your step', d: r => `Your animals eat ${10 * r}% less, are in a better mood, and stay in it for longer.` },
+  fyield: { b: 'farm', c: 2, r: 0, m: 3, p: ['fweed', 'fsoil'], i: 'wheat', n: 'Not an ear left behind', d: r => `Your harvests are ${5 * r}% larger.` },
+  fheart: { b: 'farm', c: 2, r: 1, k: 2, p: ['fweed', 'fsoil', 'frot'], i: 'book', n: 'Your hands know the way', d: () => 'Any work on the farm that has gone well twice can be done by heart, and then it’s nearly as good as your best try.' },
+  forch: { b: 'farm', c: 2, r: 2, m: 2, p: ['frot'], i: 'tree', n: 'The good ones are at the top', d: r => `Your fruit trees bear ${20 * r}% more.` },
+  fyoung: { b: 'farm', c: 2, r: 3, m: 2, hid: noPen, p: ['fcare'], i: 'egg', n: 'On shaky legs', d: r => `Young animals come ${25 * r}% sooner, grow up ${20 * r}% faster, and are of slightly better stock.` },
+  fsell: { b: 'farm', c: 3, r: 0, m: 3, p: ['fyield', 'fheart'], i: 'coins', n: 'The first cart at the market', d: r => `Whatever you sell from the barn brings ${4 * r}% more.` },
+  forder: { b: 'farm', c: 3, r: 1, m: 2, p: ['fheart', 'forch'], i: 'scroll', n: 'Word gets round', d: r => `Room for ${r > 1 ? 'two more orders' : 'one more order'} on the slate at the gate.` },
+  fmilk: { b: 'farm', c: 3, r: 2, m: 3, hid: noPen, p: ['fyoung', 'forch'], i: 'drop', n: 'Warm hands', d: r => `Milk, eggs and wool: ${6 * r}% more of them, and slightly better.` },
+  fbee: { b: 'farm', c: 3, r: 3, m: 2, hid: noPen, p: ['fyoung'], i: 'bee', n: 'No sudden movements', d: r => `Your bees fill the combs ${12 * r}% faster, and there is ${10 * r}% more honey in them.` },
+  forpay: { b: 'farm', c: 4, r: 0, m: 3, p: ['fsell', 'forder'], i: 'purse', n: 'Weighed out generously', d: r => `Orders from the slate pay ${6 * r}% more.` },
+  fglass: { b: 'farm', c: 4, r: 1, m: 2, hid: () => !S.fm?.up?.green, p: ['forder', 'fmilk'], i: 'sun', n: 'Close the door behind you', d: r => `Whatever only grows under glass is ${r === 1 ? 'one point' : 'two points'} better.` },
+  fdairy: { b: 'farm', c: 4, r: 2, m: 2, hid: noPen, p: ['fmilk'], i: 'cheese', n: 'A clean cloth', d: r => `Butter, cream and cheese: ${5 * r}% more of them, and ${5 * r} points better.` },
+  fbutch: { b: 'farm', c: 4, r: 3, m: 2, hid: noPen, p: ['fbee', 'fmilk'], i: 'shop', n: 'Nothing is wasted', d: r => `The butcher sends you back ${8 * r}% more, and it’s slightly better.` },
+  fbig: { b: 'farm', c: 5, r: 0, m: 2, p: ['forpay', 'fsell'], i: 'pumpkin', n: 'It took two people to carry', d: r => `One harvest in ${r > 1 ? 'seven' : 'fourteen'} has something gigantic in it. People will want to see that.` },
+  fcap: { b: 'farm', c: 5, r: 2, k: 3, cap: 1, p: ['forpay', 'fglass', 'fdairy', 'fbutch', 'forder'], i: 'star', n: 'Up before the sun', d: () => 'On a day on which you do some work on the farm that is judged 90 or better, everything that you sell from the barn brings 10% more.' },
+  both48: { b: 'glass', with: 'food', k: 2, i: 'cup', n: 'It tastes better from a good glass', hid: noInn, d: () => 'Your guests pay 6% more for everything that you pour.' },
+  both49: { b: 'food', with: 'farm', k: 2, i: 'basket', n: 'Still warm from the sun', d: () => 'Whatever you send from your barn to one of your kitchens is 6 points better when it gets there.' },
+  both50: { b: 'farm', with: 'green', k: 2, i: 'fork', n: 'It’s all the same earth', d: () => 'Everything in your garden and on your fields grows 4% faster.' },
+  both51: { b: 'farm', with: 'sell', k: 2, i: 'cart', n: 'Help yourself, coins in the tin', hid: () => !S.fm?.up?.stand, d: () => 'The stand at your gate sells a quarter more.' },
   both30: { b: 'bench', with: 'wood', k: 2, i: 'gem', n: 'Stones in the grain', hid: noWood, d: () => 'Wooden pieces with stones in them are worth 5% more.' },
   both31: { b: 'tick', with: 'wood', k: 2, i: 'watch', n: 'Everything from one hand', hid: noWood, d: () => 'Clocks in a case that you made yourself are worth 5% more.' },
   both32: { b: 'sell', with: 'wood', k: 2, i: 'chair', n: 'Sit down, try it', hid: noWood, d: () => 'Anselm sells a quarter more from your front room while you are away.' },
