@@ -151,7 +151,7 @@ export function cityWall(b, I, H) {
 
 // ---------- the way to the shore ----------
 // At the east end of the quay: a gate where one of the edge stones is missing, a few steps, and a path of planks on posts that goes round the corner of the town wall and off towards the woods
-const WAY = [[64.3, 66.9, -2.5], [67.4, 66.9, -2.5], [75.4, 60.6, -2.5], [76.0, 44, -2.5], [76.4, 10, -2.45], [77, -18, -2.4], [78.4, -34, -1.35], [82, -46, -.8]];
+const WAY = [[64.3, 66.9, -2.5], [67.4, 66.9, -2.5], [75.4, 60.6, -2.5], [76.0, 44, -2.5], [76.4, 10, -2.45], [76, -12, -2.45], [73.4, -25, -2.45]];
 let shoreSign = null;
 export function quayPath(b) {
   const lo = LO(), r = RNG(57), O = [1.12, 1.22, 1.26], W = (w, h, d, x, y, z, o = {}) => W2(b, 'oak', w, h, d, x, y, z, { r: .008, ...o, c: mul(o.c || O, .84 + r() * .3) }), gx = 61.55, z0 = 65.72, z1 = 68.08; b.at(0, 0, 0, 0);
