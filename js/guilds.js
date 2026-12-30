@@ -9,7 +9,7 @@ import { clamp } from './core.js';
 import { WOOD } from './timber.js';
 import { NEW5, MORE, WHAT5, PERK5, trial5, bind5, gifts, sow, rolls5, token9 } from './guilds2.js'; // the five that do not look at a piece of work
 
-let G = null; export const bind = g => { G = g; bind5(g, { options, tryOpt, ranks, raise, cut: houseCut }); const was = TALK2.lund; Object.assign(TALK2, { dunstan: () => talkThird('smith'), caspar: () => talkThird('clock'), ivar: () => talkThird('glass'), lund: () => G.mode === 'indoors' && G.cur?.def?.id === 'joinery' ? lundHere() : was() }); };
+let G = null; export const bind = g => { G = g; bind5(g, { options, tryOpt, ranks, raise, cut: houseCut }); const was = TALK2.lund; Object.assign(TALK2, { dunstan: () => talkThird('smith'), caspar: () => talkThird('clock'), ivar: () => G.ivar9 ? G.ivar9(() => talkThird('glass')) : talkThird('glass'), lund: () => G.mode === 'indoors' && G.cur?.def?.id === 'joinery' ? lundHere() : was() }); };
 export const gu = k => (S.gu ||= {})[k] ||= { st: 0, r: 0 }, rankOf = k => S.gu?.[k]?.r || 0, back = k => rankOf(k) > 0, KEYS = ['smith', 'clock', 'wood', 'glass', 'mine', 'forest', 'garden', 'delve', 'trade'], five5 = k => KEYS.indexOf(k) > 3, keyOf = d => ({ steel: 'smith', clock: 'clock', wood: 'wood', glass: 'glass' })[tradeOf(d)];
 const book = k => Object.keys(DESIGNS).filter(d => keyOf(d) === k && (S.book[d] || 0) >= GOOD).length, pages = k => kindsOf().filter(q => S.full[q] && keyOf(Object.keys(DESIGNS).find(d => DESIGNS[d].kind === q)) === k).length;
 const step = (t, v, n) => ({ t, v: Math.min(v, n), n, ok: v >= n }), art = t => (/^[AEIOU]/.test(t) ? 'an ' : 'a ') + t, small = t => t.charAt(0).toLowerCase() + t.slice(1);

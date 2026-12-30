@@ -11,6 +11,8 @@ import { frame } from './manorwin.js';
 import { through } from './windowpics.js'; import { waves } from './windowglass.js';
 import { S } from './state.js';
 
+import { harpIn } from './glassharp.js';
+
 const { litter, rubble, slot, room, wheelLight, hookOnly, glassDoor } = kit;
 export const AP = 3.5, SIDE = 2 * AP * Math.tan(PI / 8), EAVE = 3.06, TOP = 5.15; // from the middle to the middle of a side, how long a side is, where the roof starts, and how high it is
 const RC = AP / Math.cos(PI / 8), WHITE = [.93, .95, .9], RUST = [.58, .42, .32], angle = i => -PI / 2 + i * PI / 4; // side 0 has the door in it
@@ -71,6 +73,7 @@ const MU = room('msummer', 'The summer room', {
     // ---------- stones for things made of glass, one in each corner between two windows ----------
     for (let i = 1; i < 7; i++) { const a = angle(i) + PI + PI / 8, [x, z] = at(a, RC - .52), h = .98; if (fl) { inside(b, x, 0, z, a + PI, () => { b.geo('marble', lathe([[.21, 0], [.21, .07], [.15, .11], [.12, .4], [.15, .82], [.20, .87], [.20, h - .02], [.185, h], [0, h]], 30), 0, 0, 0, { c: STONE }); b.solid(0, 0, .4, .4); }); } slot(I, 'sum' + i, 'top', x, h, z, a + PI); }
     slot(I, 'sum7', 'seat', -2.15, 0, -.95, 1.25); slot(I, 'sum8', 'seat', -2.15, 0, .95, 1.9); slot(I, 'sum9', 'table', -2.55, 0, 0, PI / 2);
+    if (cl) harpIn(b, I, 0, -2.42, 0);
     I.spot('out:mgarden', AP - .15, 1.3, 0, 'Back to the winter garden');
   },
 });

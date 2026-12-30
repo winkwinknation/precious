@@ -33,6 +33,7 @@ export const ORDER = Object.keys(BRANCH), GATE = [0, 3, 7, 12, 17, 22, 27], LINK
 const one = ['', 'One', 'Two', 'Three'];
 // A branch shows once you have begun with that kind of work, and stays for good once there are points in it.
 const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, delve: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, read: () => S.bk && Object.keys(S.bk.own || {}).length || S.tw?.lib?.read?.length, arms: () => S.own.smithy, gear: () => S.own.engine, cellar: () => S.own.cellar, tick: () => S.own.clocks, wild: () => S.fo?.hi, wood: () => S.own.wood, glass: () => S.own.glass, crew: () => S.crew?.on, magic: () => S.mg?.ap?.bath, golem: () => S.go?.hall };
+const noKiln = () => !S.own?.ekiln; const noCold = () => !S.up?.gcold; // and the grinding room later still
 const noColour = () => (S.gl?.q || 0) < 5 && !S.gl?.co; // colours come a little later
 const noGuard = () => !S.go?.gd; // the golems that go with you (guards.js)
 const noShed = () => !S.own.shed, noWood = () => !S.own.wood, noForest = () => !S.fo?.hi;
@@ -320,6 +321,8 @@ export const SKILL = {
   bheart: { b: 'read', c: 2, r: 0, m: 1, k: 2, p: ['bmargin'], i: 'heart', n: 'By heart', d: () => 'For every ten books that you have read, customers pay 1% more, and you hit 1% harder.' },
   bfull: { b: 'read', c: 3, r: 0, k: 3, p: ['bheart', 'bcards'], i: 'layers', n: 'It all belongs together', d: () => 'What you get for a whole set of books counts twice.' },
   both45: { b: 'read', with: 'delve', k: 2, i: 'book', n: 'What the librarian saw', d: () => 'In the old halls you find books half as often again, and each one that you find down there brings you a few coins as well.' },
+  both46: { b: 'cut', with: 'glass', k: 2, hid: noCold, i: 'gem', n: 'It is all stone to the wheel', d: () => 'Glass with a pattern cut into it is worth 10% more.' },
+  both47: { b: 'bench', with: 'glass', k: 2, hid: noKiln, i: 'star', n: 'Something shines through', d: () => 'Pieces that you decorate with enamel are worth 8% more, and if you do it by heart, it turns out a little better.' },
   both44: { b: 'delve', with: 'bench', k: 2, i: 'star', n: 'Front and back', d: () => 'There is room for two old marks on every piece.' },
   both17: { b: 'hall', with: 'arms', k: 2, i: 'shield', n: 'How they were made', d: () => 'Guards in armour hurt you a tenth less.' },
   // ---------- the smithy (craft_forge.js, wear.js) ----------
@@ -525,6 +528,9 @@ export const SKILL = {
   gdye: { b: 'glass', c: 0, r: 3, m: 3, hid: noColour, p: ['ggather'], i: 'pin', n: 'Not a grain too much', d: r => `Colours take ${12 * r}% less metal.` },
   gproof: { b: 'glass', c: 2, r: 2, hid: noColour, p: ['gclear', 'gthrift'], i: 'eye', n: 'You read the numbers', d: () => 'At the scales and at the small pot, you see exactly how much there is of everything, and how hot the fire is.' },
   gdeco: { b: 'glass', c: 4, r: 0, m: 2, hid: noColour, p: ['gheart'], i: 'swirl', n: 'Threads, feathers, flowers', d: r => `Everything made of glass that has a decoration is judged ${2 * r} points better.` },
+  gcut: { b: 'glass', c: 3, r: 1, m: 3, hid: noCold, p: ['gheart', 'gplain'], i: 'spark', n: 'Follow the chalk', d: r => `Patterns that you cut into glass are judged ${2 * r} points better.` },
+  glens: { b: 'glass', c: 5, r: 1, m: 2, hid: noCold, p: ['gvessel', 'gcut'], i: 'lens', n: 'Round and round', d: r => `Lenses and mirrors that you make are judged ${2 * r} points better.` },
+  gquill: { b: 'glass', c: 5, r: 0, m: 2, hid: noKiln, p: ['gdeco'], i: 'leaf', n: 'A goose, a swan, a crow', d: r => `With enamel, the powder takes ${r > 1 ? 'much' : 'a little'} longer to run over the wire, and the glass ${r > 1 ? 'much' : 'a little'} longer to turn black in the kiln.` },
   gcane: { b: 'glass', c: 4, r: 3, m: 2, hid: noColour, p: ['gpay'], i: 'layers', n: 'All the way through', d: r => `A long rod gives you ${25 * r}% more slices.` },
   gtouch: { b: 'glass', c: 1, r: 0, m: 3, p: ['gturn'], i: 'pin', n: 'A light hand', d: r => `It is ${15 * r}% harder to press too deep with the table, the wooden blocks and the tongs.` },
   gbreath: { b: 'glass', c: 1, r: 1, m: 2, p: ['gturn', 'gheat'], i: 'wind', n: 'A long breath', d: r => `When you blow, the glass grows ${15 * r}% faster.` },

@@ -72,6 +72,10 @@ let hm = null; export function hum(lv = 0, f = 174) { if (!ctx) return; if (!hm)
 // Two notes at once, and you hear how they beat against each other. a: the tuning fork, b: the crystal
 let du = null; export function duet(lv = 0, a = 220, b = 220) { if (!ctx) return; if (!du) { if (lv <= 0) return; du = [[0, 1, .5], [0, 2, .10], [1, 1, .5], [1, 2, .10]].map(([w, k, g]) => { const o = ctx.createOscillator(), e = ctx.createGain(), r = ctx.createGain(); e.gain.value = 0; r.gain.value = .25; o.connect(e); e.connect(sfxBus); e.connect(r); r.connect(verb); o.start(); return { w, k, g, o, e }; }); } for (const h of du) { h.e.gain.setTargetAtTime(lv * h.g, now(), lv ? .10 : .05); if (lv) h.o.frequency.setTargetAtTime((h.w ? b : a) * h.k, now(), .02); } }
 
+// The glass harp: ten bowls that you stroke with a wet finger. Each one goes on ringing for a while. lv 0 to 1, f: how high
+let bw = []; export function bowl(i, lv = 0, f = 440) { if (!ctx) return; let q = bw[i]; if (!q) { if (lv <= 0) return; const e = ctx.createGain(), r = ctx.createGain(), l = ctx.createOscillator(), lg = ctx.createGain(); e.gain.value = 0; r.gain.value = .75; e.connect(sfxBus); e.connect(r); r.connect(verb); l.frequency.value = 3.1 + i * .23; const o = [[1, .5], [1.0024, .24], [2.004, .055], [3.02, .02], [5.4, .006]].map(([k, g]) => { const a = ctx.createOscillator(), b = ctx.createGain(); b.gain.value = g; a.frequency.value = f * k; a.connect(b); b.connect(e); a.start(); return [a, b]; }); lg.gain.value = .10; l.connect(lg); lg.connect(o[0][1].gain); l.start(); q = bw[i] = { e, o, l, lv: 0 }; } if (Math.abs(lv - q.lv) < .004 && lv) return; q.e.gain.setTargetAtTime(lv * .34, now(), lv > q.lv ? .07 : .16); q.lv = lv; }
+export function bowlsOff() { const B = bw; bw = []; for (const q of B) if (q) { q.e.gain.setTargetAtTime(0, now(), .3); for (const [a] of q.o) a.stop(now() + 2); q.l.stop(now() + 2); } }
+
 // ---------- recorded music ----------
 // What is played where, and how loud, is in tunes.js. A fight has music of its own (setFight), which comes in at once and gives way again to the music of the place.
 export { TRACKS };

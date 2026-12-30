@@ -161,7 +161,7 @@ export class GlassBench extends Macro {
   // How well it matches, how even the walls are, and how straight it is: each 0 to 1
   measure(L, from) {
     const g = this.g; let best = 9; const pts = []; for (let i = 0; i < NP; i++) if (g.X[i] >= from) pts.push([g.X[i], g.R[i]]); const goal = L.filter(p => p[0] >= from), R = Math.max(...goal.map(p => p[1])); for (let s = -.24; s <= .241; s += .04) { let a = 0, b = 0; for (const p of pts) a += away(goal, p[0] + s, p[1]); for (const p of goal) b += away(pts, p[0] - s, p[1]); best = Math.min(best, (a / pts.length + b / goal.length) / 2); }
-    const shape = clamp(1.06 - Math.pow(best / (R * .20), .9)); const H = []; for (let i = 4; i < NP - 4; i++) if (g.X[i] > from + .15 && g.nr[i] > .7 && g.R[i] > g.top * .66) H.push(g.H[i]); const m = H.reduce((a, b) => a + b, 0) / (H.length || 1), sd = Math.sqrt(H.reduce((a, b) => a + (b - m) ** 2, 0) / (H.length || 1)) / (m || 1), side = Math.hypot(...g.E); return { shape, walls: clamp(1.12 - sd * .62 - side * 1.1), straight: clamp(1.05 - g.off * 1.5), err: best };
+    const shape = clamp(1.06 - Math.pow(best / (R * .20 * (this.T.ease || 1)), .9)); const H = []; for (let i = 4; i < NP - 4; i++) if (g.X[i] > from + .15 && g.nr[i] > .7 && g.R[i] > g.top * .66) H.push(g.H[i]); const m = H.reduce((a, b) => a + b, 0) / (H.length || 1), sd = Math.sqrt(H.reduce((a, b) => a + (b - m) ** 2, 0) / (H.length || 1)) / (m || 1), side = Math.hypot(...g.E); return { shape, walls: clamp(1.12 - sd * .62 - side * 1.1), straight: clamp(1.05 - g.off * 1.5), err: best };
   }
 
   // ---------- 3. off the pipe ----------

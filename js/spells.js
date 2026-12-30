@@ -9,7 +9,70 @@ import { SP2, QU2, ORDER } from './spells2.js';
 import { SP3, QU3, ORDER3, FIELD } from './spells3.js';
 import { X4, QU4, ORDER4 } from './xdata.js';
 import { SP5, QU5, ORDER5, FIELD5 } from './spells5.js';
-import { SP6, QU6, ORDER6B, FIELD6 } from './spells6.js';
+
+
+import { sign } from './signs.js';
+// ---- spells6.js
+const $spells6 = (() => {
+// The fourth circle: six spells, and the questions that lead to them. Only words and numbers. The rules are in spells.js.
+// What the spells do is in cast6.js. The experiments outside the round house (FIELD6) are in craft_field5.js.
+// Every spell of this circle works once a day, and twice for a mage of the fourth rank (left() in spells.js).
+
+
+const SP6 = {
+  sun: { n: 'Sun in a bottle', el: 'ember', cost: 45, cd: 2, k: 'F', big: 1, b: 'A small bottle flies to where you’re looking and stays in the air there. There’s a sun in it. It gets brighter and hotter for nine seconds, and then the bottle can’t hold it any longer.', w: 'In a fight, in a large room. Everything within seven metres of it burns. You don’t.' },
+  noon: { n: 'Noon', el: 'dawn', cost: 35, cd: 2, k: 'F', big: 1, b: 'For ten seconds the light comes from everywhere at once, and nothing has a shadow any more. Whatever lives in the dark stands still and covers its eyes, and even the largest of them are slow, hit you less hard, and get burnt by the light.', w: 'In a fight, when you can’t see where they’re coming from. Nothing can hide from it, and everything feels your blows more.' },
+  door: { n: 'Through the wall', el: 'root', cost: 50, cd: 2, k: 'M', big: 1, b: 'You walk through a wall as if it were a curtain. There are rooms in the mountain that have never had a door.', w: 'In the mine and in the old halls, at a place where the wall sounds hollow. You can hear it when you’re standing next to it.' },
+  tidal: { n: 'Tidal wave', el: 'tide', cost: 35, cd: 2, k: 'F', big: 1, b: 'A wave as high as a door rises in front of you and runs through the room. It takes everything along that stands in its way, and then it comes back.', w: 'In a fight, down a long room or a street. They’re all wet afterwards.' },
+  eclips: { n: 'Eclipse', el: 'moon', cost: 40, cd: 2, k: 'F', big: 1, b: 'A black disc moves in front of the light. For twelve seconds they can’t find you, they move as if they were asleep, and their blows are weaker. A part of what you take from them comes back to you as strength.', w: 'In a fight, when you’re hurt. The larger they are, the better.' },
+  tstorm: { n: 'Thunderstorm', el: 'storm', cost: 45, cd: 2, k: 'F', big: 1, b: 'Clouds gather under the ceiling, and then it begins. Lightning strikes one of them after the other for twelve seconds. The last one is meant for the largest.', w: 'In a fight against many of them, and even better after they’ve got wet.' },
+};
+
+const P = (...L) => L;
+const QU6 = {
+  sun: { q: 'How much sun fits into one drop?', el: 'ember', ex: P('lens', 'flame', 'still'), salts: ['yellow', 'red', 'white', 'violet'], goal: [5, 4, 2, 0], sc: [.94, .86, .72], sign: sign(['flower', 5, 45, 1, 'curl']),
+    from: 'There was a smell of burning in the round house this morning. A water bottle was standing on the windowsill in the sun, and next to it there was a small black hole in the wood.',
+    page: P('“I’ve set the curtain on fire again, and this time I wasn’t even in the room! It was the glass bowl. It had collected the sun all morning, and it put everything into one place that’s no bigger than a lentil.”', '“You can do the same with a reading glass. The old gentleman at the observatory lights his pipe with it. He says that you’ve got to have a very steady hand, and that the clouds always come when you’ve nearly finished.”', '“If I catch it at the moment when it’s smallest, there must be a way to keep it. I’ll mix the colour that it has in there. And then I need something to put it into, and it mustn’t boil. I think I’ll buy a new curtain afterwards, and not before.”'),
+    got: { lens: 'Figure: the whole sun, round and complete, on a spot as small as a lentil.', flame: 'Element: Ember. Yellow and red, and so much of both that it looks white in the middle.', still: 'Figure: a clear drop, nearly too hot to hold. It shines when you put it down in the dark.' },
+    first: P('The bottle stops in the air over the well and turns round slowly. First it’s as bright as a candle, and then you have to look away. All the plants in the room turn their leaves towards it.', 'You manage to open the shutters just in time. A gentleman down on the road looks at his watch, looks at the sky, and starts walking faster.') },
+  noon: { q: 'Where do the shadows go at noon?', el: 'dawn', ex: P('dial', 'light', 'scales'), want: [1, 1, 1], stone: [.92, .92, .92], sign: sign(['comb', 2, 0, 0, 'back']),
+    from: 'You crossed the palace garden at noon, and for a moment you couldn’t find your shadow. You were standing on it.',
+    page: P('“It’s shortest at noon, but it never goes away completely. I’ve watched it for a whole week. There’s always a bit left on the north side, like a crust that nobody wants.”', '“Then I had an idea. A shadow is only a place where the light can’t get to from where it is. So the light has to come from somewhere else as well! I’ve borrowed all the mirrors in the house, and one from the hairdresser.”', '“If I put them up in the right places, the stone on the lawn forgets that it’s got a back. I’ll do the same with the three colours on the table afterwards. And the scales, because in the end it has to be equally much on every side.”'),
+    got: { dial: 'Figure: a stone without a shadow. It looks as if it were floating a little.', light: 'Element: Dawn. All three colours, equally strong, from all three sides.', scales: 'Figure: two stones that go round each other in a perfect circle, and neither of them leads.' },
+    first: P('Everything in the room looks as if somebody had drawn it: the desk, the well, your own hands. There’s nothing under the table except the floor. A mouse stands in the middle of it and doesn’t know what to do.', 'It lasts for ten seconds. Then all the shadows come back, a little out of breath, and yours is the last one.') },
+  door: { q: 'Who needs a door?', el: 'root', ex: P('knock', 'bath', 'sand'), form: 'cube', bc: [.50, .42, .90], fig: [2, 3, 1], sign: sign(['square', 3, 45, 1, 'back']),
+    from: 'You leaned against the wall in the mine yesterday to tie your shoe. It felt cold, as it should. And then, just for a moment, you felt a draught on your back.',
+    page: P('“A house has rooms, and every room has a door. That’s what I thought. But I’ve measured the round house from the outside and from the inside, and there’s a piece missing, about as big as a wardrobe.”', '“You can hear it. A wall that has something behind it answers in a deeper voice. I’ve knocked on every wall in the street, and two people have opened their windows and asked me who’s there.”', '“Bram says that the mountain is full of rooms like that. The water made them, or the fire did, and nobody has ever been in there. Stone is mostly gaps, if you look at it closely enough. I only have to find out how to go through them all at the same time.”'),
+    got: { knock: 'Element: Root. The wall isn’t a wall all the way. There’s a place in it that’s waiting for somebody to come in.', bath: 'Figure: a cube. You can look right into it, and there’s nothing in there but room.', sand: 'Figure: a pattern with a square in the middle where no sand wants to lie.' },
+    first: P('You walk up to the wall between the bookcase and the window, and you don’t stop. It’s like walking through very cold flour. On the other side there’s a room as big as a wardrobe, with a shelf in it, and on the shelf there’s a blue bowl.', 'It’s been broken once, and somebody has mended it with great care. You leave it where it is, and go back the way you came.') },
+  tidal: { q: 'Which wave is the biggest one?', el: 'tide', ex: P('ninth', 'still', 'sand'), sc: [.24, .56, .92], fig: [3, 5, -1], sign: sign(['wave', 3, 0, 1, 'line']),
+    from: 'You sat down on the edge of the quay, and the waves were quite small. Your feet were dry for ten minutes. Then one came that was twice as high as all the others, and now your boots are standing next to the stove.',
+    page: P('“Every fisherman tells you that it’s the ninth. I’ve counted, and it isn’t true. Sometimes it’s the fifth, and once it was the fourteenth. But there’s always one, and it takes the others along!”', '“They run at different speeds, that’s what it is. When a quick one catches up with a slow one, they’re one wave for a moment, and it’s as high as both of them together. If you gave them a push at exactly the right time, you could make one yourself.”', '“I’ve tried it in the bath. I had to dry the ceiling. I’ll go down to the harbour next time, with a board. And I’d like to see how far apart the crests are, on the plate.”'),
+    got: { ninth: 'Figure: small waves that set out one after the other, and all arrive at the same time.', still: 'Element: Tide. It comes over in one rush, after a very long wait.', sand: 'Figure: long ridges, one behind the other, and the last one is the highest.' },
+    first: P('The water in the well goes down by a hand’s width. That should have warned you. Then it comes up over the edge like a blue wall, walks once through the whole room, turns round at the door, and goes home.', 'The floor hasn’t been this clean for forty years. Your slippers are lying on top of the bookcase.') },
+  eclips: { q: 'What do the birds do when it gets dark at noon?', el: 'moon', ex: P('mirror', 'stars', 'light'), want: [0, 0, 1], sign: sign(['eight', 1, 45, 1, 'back']),
+    from: 'A cloud passed over the sun while you were in the garden. The bees stopped, and so did the blackbird, and you noticed that you’d stopped as well.',
+    page: P('“I’ve seen a real one! I was nine years old. It got cold, the cows lay down, and all the birds went quiet in the middle of a song. My grandmother held my hand very tightly. And then it was over, and everybody laughed and talked much too loudly.”', '“I’ve thought about it a lot. Nobody was in danger. The moon had only walked past. But for four minutes nobody in the whole valley could have lifted a hand against anybody else.”', '“That’s what I’d like to have. A dark that’s in between, and that puts everything to sleep for a moment. I’ll need the window at night again, then the sky, and in the end only the blue light, without the others.”'),
+    got: { mirror: 'Figure: a round, dark face that moves in front of yours until you can’t see yourself any more.', stars: 'Element: Moon. You can see stars that are always there in the daytime. They only need somebody to turn down the lamp.', light: 'Figure: blue, and nothing else. It’s the colour that’s left when the sun has gone behind something.' },
+    first: P('A black disc comes out of the wall and moves in front of the window, very slowly and without any noise. The fire in the hearth gets small and blue. A moth that was flying round the lamp sits down on your sleeve and folds its wings.', 'You notice that you’re holding your breath. When it gets light again, you feel as if you’d slept for a whole night.') },
+  tstorm: { q: 'Who starts a thunderstorm?', el: 'storm', ex: P('kite', 'wheel', 'stars'), sign: sign(['bolt', 4, 0, 0, 'curl']),
+    from: 'You counted the seconds between the lightning and the thunder last night. Ten, then seven, then four. After that you stopped counting and put your head under the pillow.',
+    page: P('“There’s no wind before a thunderstorm, and that’s the strange thing about it. The air stands still, and your hair feels as if somebody were stroking it. It hasn’t rained yet, and there’s nothing to see. But everything has been decided already.”', '“So it’s not the lightning that starts it. The lightning is what happens in the end, when the sky up there has held something back for too long. I know people like that.”', '“I want to feel the moment before. I’ll let the kite go right up into the clouds this time. Then I’ll wind the wheel for as long as I dare, and I’ll look where the stars are standing when it breaks. And I’m going to take my hairpins out first.”'),
+    got: { kite: 'Element: Storm. The string hums, and it’s quiet everywhere else. It’s waiting for you.', wheel: 'Figure: a dozen sparks that hold each other back, until one of them lets go.', stars: 'Figure: one star after the other goes out. Something large is moving in front of them.' },
+    first: P('Clouds come out of the chimney, against all the rules, and fill the dome. It begins to hum. You’ve still got enough time to think that you should have done this outside.', 'There’s lightning in eleven places. It strikes the weathercock from below. When it’s over, a few drops of rain fall on the desk, exactly on the page where you wanted to write it all down.') },
+};
+for (const k in QU6) QU6[k].lv = 3;
+// From the third rank on, one after the other: the order in which the questions come up
+const ORDER6B = ['tidal', 'noon', 'door', 'tstorm', 'sun', 'eclips'];
+const FIELD6 = {
+  lens: { n: 'The burning glass', go: 'At the balustrade by the palace, where you can look out over the whole city, between ten in the morning and four in the afternoon' },
+  dial: { n: 'The stone without a shadow', go: 'In the palace garden, next to the sundial that’s made of brass rings, between eleven in the morning and three in the afternoon' },
+  knock: { n: 'The hollow wall', go: 'At the old stone wall in the churchyard, across from the chapel, between six in the morning and nine in the evening' },
+  ninth: { n: 'The ninth wave', go: 'On the quay, where the small fishing boats are tied up, at any time' },
+};
+return { SP6, QU6, ORDER6B, FIELD6 };
+})();
+const { SP6, QU6, ORDER6B, FIELD6 } = $spells6;
 
 export const EL = { ember: { n: 'Ember', c: [1, .42, .10] }, dawn: { n: 'Dawn', c: [1, .90, .62] }, root: { n: 'Root', c: [.36, .92, .24] }, tide: { n: 'Tide', c: [.18, .62, 1] }, moon: { n: 'Moon', c: [.58, .46, 1] }, storm: { n: 'Storm', c: [.30, .94, .96] } };
 export const SP = {
@@ -35,9 +98,9 @@ export function begin() { S.mg ||= { key: S.day, fix: {}, sp: { kindle: 1 }, q: 
 // What a spell costs you: some skills make it cheaper
 const SCHOOL = { mfire: ['ember', 'storm'], mice: ['tide', 'root'], mlight: ['dawn', 'moon'] };
 export const gift = { ok: () => false, use() { }, hit: 0 }; // the Carriers' Seal: the first spell in every place costs nothing (cast.js)
-export const price = k => { const s = SP[k]; gift.hit = 0; if (k === 'glimmer' && hooks.xp('xlamp')) return 0; if (gift.ok()) { gift.hit = 1; return 0; } let c = s.cost; for (const q in SCHOOL) if (sk(q) && SCHOOL[q].includes(s.el)) c *= .75; if (sk('mpurse') && 'CPH'.includes(s.k)) c *= .5; c *= 1 - (wand()?.save || 0); if (gift.low?.()) c *= .5; return Math.max(1, Math.round(c)); };
+export const price = k => { const s = SP[k]; gift.hit = 0; if (k === 'glimmer' && hooks.xp('xlamp')) return 0; if (gift.ok()) { gift.hit = 1; return 0; } if (hooks.ball?.ok(k)) { gift.hit = 2; return 0; } /* a glass ball with this spell in it (glasslinks.js) */ let c = s.cost; for (const q in SCHOOL) if (sk(q) && SCHOOL[q].includes(s.el)) c *= .75; if (sk('mpurse') && 'CPH'.includes(s.k)) c *= .5; c *= 1 - (wand()?.save || 0); if (gift.low?.()) c *= .5; return Math.max(1, Math.round(c)); };
 export const drain = (k, e) => e === 'sign' && sk('mschol') && knows(k) ? 0 : Math.round(QU[k].cost[e] * (1 - .12 * sk('mtry'))); // what an experiment takes out of the well
-export const spend = n => { const m = S.mg; if (!m || m.mana < n) return false; if (!n && gift.hit) { gift.hit = 0; gift.use(); } m.mana = Math.max(0, m.mana - n); return true; };
+export const spend = n => { const m = S.mg; if (!m || m.mana < n) return false; if (!n && gift.hit) { const h = gift.hit; gift.hit = 0; h === 2 ? hooks.ball.use() : gift.use(); } m.mana = Math.max(0, m.mana - n); return true; };
 export const gainMana = n => { const m = S.mg; if (m) m.mana = Math.min(m.max, m.mana + n); };
 // ---------- the well ----------
 // What a stone turns into: heavy, clear and rare ones give more, but small ones are worth it too. That is what they are for.

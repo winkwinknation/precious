@@ -18,6 +18,11 @@ export const KIND = {
 const ODDS = [[.18, .20, .10], [.22, .20, .08], [.10, .26, .26], [.36, .10, .06], [.10, .20, .22], [.14, .18, .18], [.42, .18, .14], [.26, .16, .22], [.05, .34, .30], [.20, .36, .08], [.24, .05, .12], [.10, .22, .20]], COLD = 9, NONE = 11; // COLD: where it snows instead of raining
 export function at(day, hour, reg = 0) { if (reg === NONE && S.fo?.end !== 'fell') return 'still'; while (hour >= 24) { hour -= 24; day++; } const q = Math.floor(hour / 6), a = hash(day * 4 + q, 17, 991 + reg * 7), b = hash(Math.floor((day * 4 + q) / 2), 29, 997 + reg * 7), v = b < .55 ? hash(Math.floor((day * 4 + q) / 2), 31, 983 + reg * 7) : a, o = ODDS[reg] || ODDS[0], f = o[2] * (q === 1 || q === 0 ? 1.6 : .6); /* fog likes the morning */ return v < o[0] ? 'wind' : v < o[0] + o[1] ? reg === COLD ? 'snow' : 'rain' : v < o[0] + o[1] + f ? 'fog' : 'clear'; }
 const PART = ['before dawn', 'in the morning', 'in the afternoon', 'in the evening'];
+// What a storm glass on your wall knows: tomorrow, and the day after as well if it is a very good one
+export function ahead(reg) {
+  const q = S.gk?.s; if (!q || reg === NONE) return ''; const of = d => { const L = [1, 2, 3].map(i => at(S.day + d, i * 6 + 1, reg)), one = k => KIND[k].n; return L.every(k => k === L[0]) ? `${one(L[0])} all day` : L[0] === L[1] ? `${one(L[0])}, and ${one(L[2])} in the evening` : L[1] === L[2] ? `${one(L[0])} in the morning, and then ${one(L[1])}` : `${one(L[0])} in the morning, ${one(L[1])} in the afternoon, and ${one(L[2])} in the evening`; };
+  return ` Your storm glass says for tomorrow: ${of(1)}.${q.q >= .8 ? ` The day after: ${of(2)}.` : ''}`;
+}
 export function forecast(reg) { const h = S.hour, now = at(S.day, h, reg), q = Math.floor(h / 6), then = at(S.day, (q + 1) * 6, reg); return `${KIND[now].n[0].toUpperCase()}${KIND[now].n.slice(1)}${then !== now ? `, ${KIND[then].n} ${q === 3 ? 'after midnight' : PART[q + 1]}` : ''}`; }
 
 // ---------- falling water ----------

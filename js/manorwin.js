@@ -42,7 +42,7 @@ export function sheet(id) {
 async function again() { close(true); X.moved(); changed('stock'); await fade(true); X.G.clock?.(.5); await X.redo(); }
 // 0 to .12: how much more comfortable the windows make a room, and .04 for glass on the chandelier
 const LAMP = { mhall: 'hlight', mdining: 'dlight', msuite: 'slamp', mlibrary: 'lfire', msummer: 'xlight' };
-export const bonus = r => WIN[r] ? .12 * inRoom(r).reduce((a, i) => a + clamp(i.q || .5), 0) / WIN[r].length : 0, extra = r => bonus(r) + (S.mn?.dr?.[LAMP[r]] ? .04 : 0), whole = r => !!WIN[r] && inRoom(r).length === WIN[r].length;
+export const bonus = r => WIN[r] ? .12 * inRoom(r).reduce((a, i) => a + clamp(i.q || .5), 0) / WIN[r].length : 0, extra = r => bonus(r) + (S.mn?.ch?.[LAMP[r]] ? .05 + .06 * S.mn.ch[LAMP[r]].q : S.mn?.dr?.[LAMP[r]] ? .04 : 0), whole = r => !!WIN[r] && inRoom(r).length === WIN[r].length;
 
 // ---------- your own panes ----------
 export const knows = () => (S.gl?.wq || 0) > 2; // Ludo Pym has shown you how to cut them
@@ -67,9 +67,11 @@ export function hangDrops(I, rep, x, y, z, R = .69) {
   const add = (g, L, f) => { const q = new THREE.InstancedMesh(g, m, L.length); L.forEach((e, i) => { f(e); O.updateMatrix(); q.setMatrixAt(i, O.matrix); }); q.castShadow = false; q.renderOrder = 3; q.userData.keep = 1; q.frustumCulled = false; I.scene.add(q); };
   add(GD, D, e => { O.position.set(e[0], e[1], e[2]); O.rotation.set(0, e[5], 0); O.scale.set(e[3], e[4], e[3]); }); add(GB, B, e => { O.position.set(e[0], e[1], e[2]); O.rotation.set(0, e[4], 0); O.scale.setScalar(e[3] * 1.5); });
 }
-export const dropSpot = (I, rep, x, y, z) => I.spot('drop:' + rep, x, y - .15, z, () => Gc?.colours() ? S.mn?.dr?.[rep] ? 'Change the glass on the chandelier' : 'Hang glass drops on the chandelier' : '', 3.1);
+export const dropSpot = (I, rep, x, y, z) => I.spot('drop:' + rep, x, y - .15, z, () => Gc?.colours() ? S.mn?.ch?.[rep] ? 'Look at your chandelier' : S.mn?.dr?.[rep] ? 'Change the glass on the chandelier' : 'Hang glass drops on the chandelier' : '', 3.1);
 export function dropSheet(rep) {
+  const own = S.mn?.ch?.[rep], CH = S.items.filter(i => i.design === 'glchand' && (!i.hung || i.hung.done)).sort((a, b) => b.q - a.q); if (own) return P.sheet('Your own chandelier', `Judged ${Math.round(own.q * 100)}`, () => [el('div', 'bigpic', P.pic.item(own)), el('p', 'note', 'Six arms of glass, and more drops than anybody will ever count. Everybody looks up when they come in.'), el('div', 'acts', btn('Leave it there', () => close(), { pri: 1 }), btn('Take it down', async () => { if (glassRoom() < 1) return toast('There is no space left on your shelves in the glassworks.', 'bad'); delete S.mn.ch[rep]; S.items.push(own); await again(); }))], { size: 'small' });
   P.sheet('The chandelier', () => { const t = S.mn?.dr?.[rep]; return t ? `Glass drops: ${t.n}` : 'Iron and candles'; }, () => { const g = Wr.st(), L = ['w', ...Object.keys(g.rods || {})].filter(k => Gc.shade(k === 'w' ? 'w' : +k)); return [
+    CH.length ? P.rows(...CH.slice(0, 3).map(i => P.row('A chandelier that you made', `Judged ${Math.round(i.q * 100)}. The wheel comes down, and this one goes up in its place.`, P.pic.item(i), btn('Hang it up', async () => { X.G.take(i); (S.mn.ch ||= {})[rep] = i; sfx('glint'); await again(); }, { pri: 1 })))) : null,
     el('p', 'note', `You cut ${DROPS} rods into short pieces, melt the ends into drops, and hang them round the wheel and along the chains. When the candles are burning, you can see the colour on the whole ceiling.`),
     P.rows(...L.map(k => { const id = k === 'w' ? 'w' : +k, n = Gc.rods(id), t = Gc.shade(id), now = String(S.mn?.dr?.[rep]?.k) === String(k); return P.row(t.n, k === 'w' ? 'White glass. There is always enough of it.' : `You have ${n} ${n === 1 ? 'rod' : 'rods'}.`, Wr.spot(k), now ? el('span', 'v ok', '✓') : btn('Hang them up', async () => { Gc.spend(id, DROPS); (S.mn.dr ||= {})[rep] = { k, n: t.n, a: t.a, o: t.o || 0, g: t.g || 0, d: S.day }; sfx('glint'); await again(); }, { pri: 1, off: n < DROPS, note: n < DROPS ? `Takes ${DROPS}` : '' })); })), el('p', 'note', 'It makes the room a little more comfortable.')]; }, { size: 'small' });
 }

@@ -79,7 +79,7 @@ function game(i) {
   }, { size: 'wide', onClose: () => { live = false; } });
 }
 void changed; void KEEPN;
-return { fresh, play, over, moves, total, think, bind, best, gives, choose, game };
+return { fresh, play, moves, over, total, think, bind, best, gives, choose, game };
 })();
 const Hollows = $hollows;
 

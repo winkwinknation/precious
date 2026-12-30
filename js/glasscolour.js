@@ -5,7 +5,7 @@ import { METALS } from './metal.js';
 import { clamp, lerp, smooth } from './core.js';
 import { DYE, DK, POT, SOAP, brew, HUES, plainName, skin, patch } from './shades.js';
 import { CANE, CK, DECO, slice, plan9 } from './deco.js';
-import { GLASS, DECOS, RINGS, gtOf, small } from './glass.js';
+import { GLASS, DECOS, RINGS, gtOf, small, SCENES } from './glass.js';
 import { MixBench, ColourPot } from './craft_mix.js';
 import { CanePull, CaneCut, StrainTest } from './craft_cane.js';
 import { el, btn, toast, close, crowns } from './ui.js';
@@ -89,17 +89,20 @@ export const fresh = d => ({ g: 'green', de: GLASS[d].must || GLASS[d].on2 || nu
 export function forWish(d, o) { const C = fresh(d), g = st(); if (o.de) C.de = o.de; if (o.c && colours()) { if (small(d)) { const id = Object.keys(g.rods).find(id => shade(+id)?.h === o.c); if (id) C.g = 'r' + id; } else { const i = g.sm.findIndex(s => s?.q?.h === o.c && !s.un); if (i >= 0) C.g = 'p' + i; } } return C; }
 export const allowed = (d, k) => DECOS(d).includes(k), SAMPLE = { k: 'flower', c: [[.90, .70, .12], [.90, .90, .86], [.10, .20, .60]] };
 const bodyRods = d => GLASS[d].figure ? 2 : 1, tidy = (C, d) => { const g = st(), k = small(d) ? 'r' : 'p'; if (C.g !== 'green' && (C.g[0] !== k || (k === 'p' ? !(g.sm[+C.g.slice(1)]?.q && !g.sm[+C.g.slice(1)].un) : !rods(+C.g.slice(1))))) C.g = 'green'; const A = DECOS(d); if (GLASS[d].must) C.de = GLASS[d].must; else if (GLASS[d].on2) C.de = GLASS[d].on2; else if (C.de && (!A.includes(C.de) || !open(C.de))) C.de = null; if (C.c !== 'w' && !rods(C.c)) C.c = 'w'; if (!g.cane.some(q => q.id === C.cane && q.n > 0)) C.cane = g.cane.find(q => q.n > 0)?.id; if (C.c2 && !g.cane.some(q => q.id === C.c2)) C.c2 = null; if (C.two && !rods(C.two)) C.two = null; return C; };
-const open = k => k === 'slices' ? !!st().long : (S.gl?.q || 0) > 6 || !!st().deco;
+const caseOf = q => ({ k: 'case', abs: q.a.map(v => r2(v * 1.15)), n: q.n, h: q.h, ...(q.u ? { u: 1 } : {}) });
+const open = k => k === 'case' ? !!st().skin : k === 'slices' ? !!st().long : (S.gl?.q || 0) > 6 || !!st().deco;
 export const CLEAR = { n: 'Clear', a: [.05, .045, .05], o: 0, g: 0, v: 1.06, h: 'clear' }; // what a meadow is poured into, if you don't choose anything else
 const bodyOf = C => C.g === 'green' ? null : C.g[0] === 'p' ? st().sm[+C.g.slice(1)]?.q : shade(+C.g.slice(1)), nameOf = C => { const q = C.g[0] === 'p' ? shade(st().sm[+C.g.slice(1)]?.sid) : shade(+C.g.slice(1)); return nm(q) || potName(+C.g.slice(1)); }, caneOf = id => st().cane.find(q => q.id === id);
 export const LAY = [['ring', 'A ring of the second one'], ['star', 'Taking turns'], ['one', 'Only the first one']];
 const layOut = (C) => RINGS.map((p, i) => [r2(p[0]), r2(p[1]), !C.c2 || C.lay === 'one' ? 0 : C.lay === 'star' ? (i ? i % 2 : 1) : i > 0 && i < 7 ? 1 : 0]), meadowOf = C => { const a = caneOf(C.cane), b = caneOf(C.c2), q = C.c === 'w' ? [.10, .30, .10] : skin(shade(C.c)).map(v => r2(v * .35)); return { g: q, c: [a, b].filter(Boolean).map(x => ({ k: x.k, c: x.c })), L: layOut(C) }; };
 // The chips on the planning sheet
 export function choices(d, C, draw) {
-  if (!colours()) return []; tidy(C, d); const g = st(), D = GLASS[d], out = [], row = (t, L) => el('div', 'sift', el('span', 'lbl', t), el('div', 'chips', L)), R = Object.keys(g.rods).map(Number).filter(id => shade(id)), set = (k, v) => () => { C[k] = v; draw(); };
+  if (!colours()) return []; tidy(C, d); const g = st(), D = GLASS[d]; if (C.de === 'case' && (C.c === 'w' || !shade(C.c))) C.c = Object.keys(g.rods).map(Number).find(id => shade(id)) ?? 'w'; const out = [], row = (t, L) => el('div', 'sift', el('span', 'lbl', t), el('div', 'chips', L)), R = Object.keys(g.rods).map(Number).filter(id => shade(id)), set = (k, v) => () => { C[k] = v; draw(); };
   out.push(row('Glass', [D.weight ? chip('Clear', C.g === 'green', set('g', 'green'), CLEAR) : chip('Green', C.g === 'green', set('g', 'green'), { a: [.95, .22, .42], o: 0 }), ...(small(d) ? R.map(id => chip(shade(id).n, C.g === 'r' + id, set('g', 'r' + id), shade(id), plur(rods(id), 'rod'))) : g.sm.map((s, i) => s?.q && !s.un && s.lb >= .05 ? chip(potName(i), C.g === 'p' + i, set('g', 'p' + i), s.q, lb(s.lb)) : null).filter(Boolean))]));
   const A = DECOS(d).filter(open); if (!D.bead && !D.figure && !D.must && A.length && (open('thread'))) out.push(row('Decoration', [chip('None', !C.de, set('de', null)), ...A.map(k => chip(DECO[k].n, C.de === k, set('de', k)))]));
   if (D.figure && R.length) out.push(row('Second colour', [chip('The same', !C.two, set('two', null)), ...R.map(id => chip(shade(id).n, C.two === id, set('two', id), shade(id), plur(rods(id), 'rod')))])); const dk = C.de;
+  if (dk === 'case') out.push(row('The skin', R.length ? R.map(id => chip(shade(id).n, C.c === id, set('c', id), shade(id), plur(rods(id), 'rod'))) : [btn('Draw coloured rods first', () => cupboard())]));
+  if (D.ex === 'dome') { C.sn ||= 'ship'; out.push(row('Under it', Object.entries(SCENES).map(([k, n]) => chip(n, C.sn === k, set('sn', k))))); }
   if (['thread', 'feather', 'frit', 'stripe', 'eye'].includes(dk) || D.weight) out.push(row(D.weight ? 'The ground' : dk === 'eye' ? 'The drops' : dk === 'frit' ? 'The splinters' : 'The threads', [chip(D.weight ? 'Grass' : 'White', C.c === 'w', set('c', 'w'), D.weight ? { a: [2.3, 1.2, 2.3], o: 0 } : WHITE), ...R.map(id => chip(shade(id).n, C.c === id, set('c', id), shade(id), plur(rods(id), 'rod')))]));
   if (dk === 'slices') { const cs = (k, no) => [...(no ? [chip('None', !C[k], set(k, null))] : []), ...g.cane.filter(q => q.n > 0).map(q => { const p = canePic(q, 200); p.className = 'cane8'; return chip(caneName(q), C[k] === q.id, set(k, q.id), p, `${q.n}`); })]; out.push(row('Slices', g.cane.length ? cs('cane') : [btn('Pull a long rod first', () => long())])); if (D.weight && g.cane.length > 1) { out.push(row('Second slices', cs('c2', 1))); if (C.c2) out.push(row('How they lie', LAY.slice(0, 2).map(([k, n]) => chip(n, (C.lay || 'ring') === k, set('lay', k))))); } }
   return out;
@@ -107,6 +110,7 @@ export function choices(d, C, draw) {
 // Why it can't be made at the moment, if it can't
 export function lack(d, C, need) {
   if (!colours()) return ''; tidy(C, d); const g = st(), D = GLASS[d]; if (C.g !== 'green') { if (small(d)) { const n = bodyRods(d) + (C.c === +C.g.slice(1) && C.de ? 1 : 0); if (rods(+C.g.slice(1)) < n) return `You need ${plur(n, 'rod')} of ${nameOf(C)} for this.`; } else if (g.sm[+C.g.slice(1)].lb < need - .005) return `There isn’t enough ${nameOf(C)} in the small pot. It takes ${lb(need)}.`; }
+  if (C.de === 'case' && (C.c === 'w' || rods(C.c) < 2)) return 'You need two coloured rods for the skin. You can draw them at the colour cupboard.';
   if (C.de === 'slices') { const a = caneOf(C.cane); if (!a) return 'You need a long rod for this. You can pull one at the colour cupboard.'; if (D.weight) { const L = layOut(C), n = [0, 0]; L.forEach(q => n[q[2]]++); const b = caneOf(C.c2); if (a.n < n[0] || b && b.n < n[1]) return 'You don’t have enough slices for this.'; } else if (a.n < NEED9(d)) return `It takes ${NEED9(d)} slices, and there are only ${a.n} of these.`; } return '';
 }
 // What the benches need to know about it
@@ -116,12 +120,13 @@ export function forBench(d, C) {
 }
 // What stays in the finished piece. res: what the bench says, or nothing if it is only a picture of what it could look like
 export function dress(it, C, res) {
+  if (GLASS[it.design].ex === 'dome') it.sn = C?.sn || 'ship';
   const d = it.design, D = GLASS[d], g = st(); if (!C) return it; tidy(C, d); const q = colours() && bodyOf(C); if (q) { const s = C.g[0] === 'p' ? shade(g.sm[+C.g.slice(1)].sid) : shade(+C.g.slice(1)); it.gc = 'own'; it.gt = gtOf({ ...q, n: s?.n || plainName(q) }); if (s) it.gt.s = s.id; if (s?.u) it.gt.u = 1; } else if (D.weight) { it.gc = 'own'; it.gt = gtOf(CLEAR); } const v = D.bead || D.figure ? 1 : C.g[0] === 'p' ? g.sm[+C.g.slice(1)].v || 1 : g.mixon ? mixOf(g.mix).v : 1; if (Math.abs(v - 1) > .004) it.gm = v;
-  const c = skin(shade(C.c)).map(r2), cane = caneOf(C.cane) || (!res && D.must ? SAMPLE : null); if (res) { for (const [k, v] of [['ps', 'sv'], ['st', 'st'], ['hd', 'hd'], ['pf', 'pf']]) if (res[k] !== undefined) it[v] = res[k]; if (D.weight) it.de = { k: 'slices', mw: res.mw || meadowOf(C) }; else if (res.de) it.de = res.de; } else if (D.weight) it.de = { k: 'slices', mw: caneOf(C.cane) ? meadowOf(C) : undefined }; else if (C.de && (C.de !== 'slices' || cane)) it.de = plan9(C.de, c, cane, { bead: D.bead, as: D.bead ? 3.3 : undefined }); if (C.de === 'slices' && cane && !D.weight) it.de.cn = cane.k; if (D.figure && C.two && shade(C.two)) it.g2 = gtOf(shade(C.two)); return it;
+  const c = skin(shade(C.c)).map(r2), cane = caneOf(C.cane) || (!res && D.must ? SAMPLE : null); if (res) { for (const [k, v] of [['ps', 'sv'], ['st', 'st'], ['hd', 'hd'], ['pf', 'pf']]) if (res[k] !== undefined) it[v] = res[k]; if (D.weight) it.de = { k: 'slices', mw: res.mw || meadowOf(C) }; else if (C.de === 'case') it.de = caseOf(shade(C.c)); else if (res.de) it.de = res.de; } else if (D.weight) it.de = { k: 'slices', mw: caneOf(C.cane) ? meadowOf(C) : undefined }; else if (C.de === 'case') { if (shade(C.c) && C.c !== 'w') it.de = caseOf(shade(C.c)); } else if (C.de && (C.de !== 'slices' || cane)) it.de = plan9(C.de, c, cane, { bead: D.bead, as: D.bead ? 3.3 : undefined }); if (C.de === 'slices' && cane && !D.weight) it.de.cn = cane.k; if (D.figure && C.two && shade(C.two)) it.g2 = gtOf(shade(C.two)); return it;
 }
 // Takes what a piece has cost. Says whether the glass came out of a small pot
 export function spendFor(d, C, need) {
-  if (!C || !colours()) return false; tidy(C, d); const g = st(), D = GLASS[d]; let own = false; if (C.g !== 'green') { own = true; if (C.g[0] === 'p') { const i = +C.g.slice(1), s = g.sm[i]; s.lb = r2(Math.max(0, s.lb - need)); if (s.lb < .05) g.sm[i] = null; } else spend(+C.g.slice(1), bodyRods(d)); } const D2 = C.de; if (['thread', 'feather', 'frit', 'stripe', 'eye'].includes(D2) || D.weight && C.c !== 'w') spend(C.c, 1); if (C.two) spend(C.two, 1);
+  if (!C || !colours()) return false; tidy(C, d); const g = st(), D = GLASS[d]; let own = false; if (C.g !== 'green') { own = true; if (C.g[0] === 'p') { const i = +C.g.slice(1), s = g.sm[i]; s.lb = r2(Math.max(0, s.lb - need)); if (s.lb < .05) g.sm[i] = null; } else spend(+C.g.slice(1), bodyRods(d)); } const D2 = C.de; if (['thread', 'feather', 'frit', 'stripe', 'eye'].includes(D2) || D.weight && C.c !== 'w') spend(C.c, 1); if (D2 === 'case') spend(C.c, 2); if (C.two) spend(C.two, 1);
   if (D2 === 'slices') { const a = caneOf(C.cane), b = caneOf(C.c2); if (D.weight) { const n = [0, 0]; layOut(C).forEach(q => n[q[2]]++); if (a) a.n -= n[0]; if (b) b.n -= n[1]; } else if (a) a.n -= NEED9(d); g.cane = g.cane.filter(q => q.n > 0); } return own;
 }
 export const caneQ = C => C?.de === 'slices' ? caneOf(C.cane)?.q ?? .7 : null;
