@@ -203,7 +203,7 @@ function cupboard() {
 // ---------- planning: at the wheel ----------
 const HEART = 6, learnt = (k, q) => { const h = st().ck[k] ||= { n: 0, q: 0 }; h.n++; h.q = Math.max(h.q, Math.round(q * 1000) / 1000); }, heartK = k => { const h = st().ck[k]; return sk('gheart') > 0 && h && h.n >= HEART && h.q >= GOOD ? Math.min(h.q, .76 + (lvl() > 1 ? .03 : 0) + sk('w:touch')) : 0; }, steady = () => Math.min(.75, .10 * (S.up.gtools || 0) + .10 * sk('gtouch') + (lvl() > 1 ? .22 : 0));
 // the piece as it will be with a pattern in it
-export function withCut(it, r) { const was = judge(it).q, q0 = it.q ?? was, n = { ...it, cu: r.cu, sc: { ...(it.sc || {}), cut: Math.min(1, Math.round((r.cut + .02 * sk('gcut')) * 1000) / 1000), polish: Math.round(r.polish * 1000) / 1000 } }; n.q = Math.min(1, Math.max(.05, Math.round((judge(n).q + (q0 - was)) * 1000) / 1000)); if (sk('both46')) n.b = r2((it.b || 1) + .10); return n; }
+export function withCut(it, r) { const was = judge(it).q, q0 = it.q ?? was, n = { ...it, cu: r.cu, sc: { ...(it.sc || {}), cut: Math.min(1, Math.round((r.cut + .02 * sk('gcut') + sk('w:grit')) * 1000) / 1000), polish: Math.round(r.polish * 1000) / 1000 } }; n.q = Math.min(1, Math.max(.05, Math.round((judge(n).q + (q0 - was)) * 1000) / 1000)); if (sk('both46')) n.b = r2((it.b || 1) + .10); return n; }
 export const good9 = (p, v) => ({ cut: v, polish: Math.min(1, v + .05), cu: { p, d: 1, w: r2(1 - v) } });
 const CH = { it: null, p: null };
 export function wheel(pre, p0) {

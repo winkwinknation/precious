@@ -18,20 +18,8 @@ let G = null; export const bind = g => { G = g; };
 const T = () => tw().inn, rk = L => L[Math.min(L.length - 1, S.rank || 0)];
 
 // ---------- supper ----------
-export const DISH = {
-  stew: { n: 'Fish stew with saffron', b: 'trip', v: 1.8, d: 'Fresh from the harbour this morning. Watch out for the bones.' }, pie: { n: 'Harbour pie', b: 'bag', v: 1.7, d: 'Fish, potatoes and a very thick crust. It fills you up for the whole day.' }, eel: { n: 'Smoked eel and mustard', b: 'keen', v: 1.7, d: 'A strong flavour that wakes you up. The harbour pilots eat it before a night shift.' },
-  onion: { n: 'Onion soup, the famous one', b: 'steady', v: 1.8, d: 'Made from the same recipe that fed half the city in the Hunger Winter.' }, lamb: { n: 'Lamb and rosemary', b: 'charm', v: 1.8, d: 'Tender, and full of rosemary. The smell stays on your coat until tomorrow.' }, oyster: { n: 'A dozen oysters', b: 'luck', v: 1.9, d: 'Served on ice, with lemon. Now and then somebody finds a pearl in one.' },
-  beans: { n: 'Beans and bacon', b: 'dig', v: 1.6, d: 'What the miners have before their shift. Simple, and it keeps you going.' }, pudding: { n: 'Burnt honey pudding', b: 'price', v: 1.5, d: 'Sweet, with a dark, crunchy top. It puts everybody in a good mood.' }, crab: { n: 'Dressed crab', b: 'wheel', v: 1.7, d: 'It takes patience to get all the meat out, but it\u2019s worth it.' },
-};
-const menu = () => { const K = Object.keys(DISH), r = RNG(S.day * 77 + 5), L = []; while (L.length < 3) { const k = K[Math.floor(r() * K.length)]; if (!L.includes(k)) L.push(k); } return L; };
-export const meal = () => S.meal && S.day <= S.meal.d ? S.meal : null;
-const plateV = k => DISH[k].v * (lvOf('roz') > 1 ? 1.25 : 1), price = () => Math.round(rk([8, 14, 30, 70, 160, 400]) * (lvOf('roz') > 0 ? .5 : 1));
-export function supper() {
-  sheet('What is on tonight', 'One supper a day. It lasts until you go to bed tomorrow.', () => {
-    const m = meal(), ate = T().ate === S.day; return [m ? el('p', 'note', `You have had: ${DISH[m.k].n.toLowerCase()}. ${sayStat(m.b, soft(m.b, m.v))}${S.day < m.d ? ', until tomorrow night' : ', until tonight'}.`) : null, rows(...menu().map(k => { const q = DISH[k]; return row(q.n, `${q.d} ${sayStat(q.b, soft(q.b, plateV(k)))}.`, price(), btn('Eat it', () => { if (!pay(price())) return toast('You don\u2019t have enough money for it.', 'bad'); S.meal = { k, b: q.b, v: plateV(k), d: S.day + 1 }; T().ate = S.day; warm('roz', 2); changed('wear'); close(true); sfx('coins', 3); G.clock(.6); if (k === 'oyster' && Math.random() < .04) { S.rg ||= {}; S.rg.pearl = (S.rg.pearl || 0) + 1; toast('You bit on something hard. There was a pearl in it!', 'good', 8000); } toast(`${q.n}. ${sayStat(q.b, soft(q.b, S.meal.v))}, until tomorrow night.`, 'good', 7000); }, { pri: 1, off: ate || S.money < price(), note: ate ? 'You are full' : '' })); }))];
-  }, { size: 'mid' });
-}
-export const gives = () => { const L = [], m = meal(); if (m) L.push([m.b, m.v]); if (T().tale >= 5) L.push(['luck', .8]); else if (T().tale) L.push(['luck', .3]); return L; };
+export const food9 = { supper: null, tonight: () => [] }, supper = () => food9.supper?.(); // what there is, and what it does for you: foodinns.js
+export const gives = () => T().tale >= 5 ? [['luck', .8]] : T().tale ? [['luck', .3]] : [];
 
 // ---------- a round for the house, and what comes back across the bar ----------
 const PERIL = i => LEVELS[i]?.name || 'the mine';
@@ -65,7 +53,7 @@ TALK2.thorne = () => {
 TALK2.roz = () => {
   const back = TALK2.roz, met = T().met; T().met = 1; const late = S.hour >= 18, rd = T().rd === S.day;
   say('roz', !met ? 'Come in, love, and shut the door, it\u2019s foggy out there! I\u2019m Roz, and this is the Drowned Lantern. Sit anywhere you like. That\u2019s old Isaac over there in the corner. He\u2019s a bit grumpy, but he doesn\u2019t mean it.' : ['Evening, love. What can I get you?', 'Sit down, sit down! I\u2019ll be with you in a minute.', 'You look worn out. Have you been down the mine again? You need something hot.', 'Hello again! It\u2019s been busy tonight, but I\u2019ve kept some supper for you.'][S.day % 4], [
-    { t: 'What is there to eat?', note: T().ate === S.day ? 'You are full until tomorrow' : 'One supper a day', fn: supper }, { t: 'Buy a round for everybody', note: rd ? 'You have already bought a round today' : !late ? 'After six, when there are more people here' : `${crowns(roundCost())}. People tell you things when you buy them a drink`, off: rd || !late || S.money < roundCost(), fn: drinks },
+    { t: 'What is there to eat?', note: T().free ? 'The next one is free' : '', fn: supper }, { t: 'Buy a round for everybody', note: rd ? 'You have already bought a round today' : !late ? 'After six, when there are more people here' : `${crowns(roundCost())}. People tell you things when you buy them a drink`, off: rd || !late || S.money < roundCost(), fn: drinks },
     topic('roz', 'Ask about the green lantern', lvOf('roz') > 2 ? 'You know as much about it as I do, love. Sometimes it gets a bit brighter just before a ship goes down. I don\u2019t tell the captains that, it would only scare them.' : ['That? My granny won it in a card game.', 'A mermaid left it here, love. She couldn\u2019t pay her bill.', 'It fell out of the sky one night and landed in the soup.', 'An old captain gave it to my mother. He was in love with her.'][S.day % 4], back), bye()]);
 };
 
@@ -103,11 +91,11 @@ function start(foe, bet) {
   };
   next();
 }
-const PRIZE = { roz: ['You get a free supper from Roz, whenever you like.', () => { T().ate = 0; }], thorne: ['Isaac pushes a cave pearl across the table. He found it in his old boot.', () => { S.rg ||= {}; S.rg.pearl = (S.rg.pearl || 0) + 1; }], bram: ['Bram has no more money on him, so he pays you with a bottle of quicksilver.', () => { S.rg ||= {}; S.rg.quick = (S.rg.quick || 0) + 1; }], soraya: ['Soraya adds a piece of amber from Tamar to your winnings.', () => { S.rg ||= {}; S.rg.amber = (S.rg.amber || 0) + 1; }], marrow: ['Marrow looks at the board for a long time. Then he puts a small packet of star ash down in front of you, and actually smiles.', () => { S.rg ||= {}; S.rg.star = (S.rg.star || 0) + 1; }] };
+const PRIZE = { roz: ['The next thing you eat here is free. Roz has written it on the wall behind the bar.', () => { T().free = 1; }], thorne: ['Isaac pushes a cave pearl across the table. He found it in his old boot.', () => { S.rg ||= {}; S.rg.pearl = (S.rg.pearl || 0) + 1; }], bram: ['Bram has no more money on him, so he pays you with a bottle of quicksilver.', () => { S.rg ||= {}; S.rg.quick = (S.rg.quick || 0) + 1; }], soraya: ['Soraya adds a piece of amber from Tamar to your winnings.', () => { S.rg ||= {}; S.rg.amber = (S.rg.amber || 0) + 1; }], marrow: ['Marrow looks at the board for a long time. Then he puts a small packet of star ash down in front of you, and actually smiles.', () => { S.rg ||= {}; S.rg.star = (S.rg.star || 0) + 1; }] };
 const first = k => { const [t, f] = PRIZE[k]; f(); changed('garden'); setTimeout(() => toast(t, 'good', 9000), 900); };
 
 export function use(id) {
   if (id === 'shove') return board(); if (id === 'lantern') return G.note('The green lantern', ['An old ship\u2019s lantern, green with age, hangs from a beam on a chain. It is full of water, and something in the water is shining.', 'If you put your ear close to the glass, you can hear the sea.']);
-  if (id === 'notice') return G.note('Chalked on the board', [`Tonight: ${menu().map(k => DISH[k].n.toLowerCase()).join(', ')}.`, 'No credit. No singing after one o\u2019clock. No live crabs.', S.hour >= 16 || S.hour % 24 < 1 ? 'Isaac is here. He doesn\u2019t like to be asked about the crabs.' : 'Isaac usually comes in at four.', `Day ${dom()} of the month.`]);
+  if (id === 'notice') return G.note('Chalked on the board', [`Tonight: ${food9.tonight().map(n => n[0].toLowerCase() + n.slice(1)).join(', ')}.`, 'No credit. No singing after one o\u2019clock. No live crabs.', S.hour >= 16 || S.hour % 24 < 1 ? 'Isaac is here. He doesn\u2019t like to be asked about the crabs.' : 'Isaac usually comes in at four.', `Day ${dom()} of the month.`]);
 }
 export const arrive = () => { if (!T().met) toast('It is warm in here, and it smells of onions and wood smoke. Roz does the cooking. Ask her what there is tonight.', 'good', 7000); }; void STAT;

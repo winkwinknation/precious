@@ -90,6 +90,22 @@ export const STAT = {
   again: { u: 4, cap: 24, w: 'all', n: 'Wound back', t: v => `${v} times in a hundred, something that works once a day works again` },
   still: { u: 7, cap: 45, w: 'fight', n: 'Held breath', t: v => `${v} times in a hundred when something hits you, everything around you slows down for three seconds` },
   step: { u: 5, cap: 32, w: 'fight', n: 'Half a second', t: v => `You can step aside again ${v}% sooner` },
+  // for the glassworks, the kitchen, the inn, the farm and the brewhouse: from books, candles, enchantments, treasures and rooms
+  glow: { u: 4, cap: 26, w: 'glass', n: 'Long glow', t: v => `Glass stays hot ${v}% longer` },
+  breath: { u: 5, cap: 32, w: 'glass', n: 'Even breath', t: v => `You need ${v}% less breath to blow glass` },
+  gtouch: { u: .5, cap: 3.2, w: 'glass', n: 'Clear glass', t: v => `Everything you make of glass is judged ${v} points better` },
+  grit: { u: .6, cap: 4, w: 'glass', n: 'Sure grinding', t: v => `What you grind and cut in glass is judged ${v} points better` },
+  taste: { u: .6, cap: 4, w: 'food', n: 'A fine tongue', t: v => `Everything you cook is judged ${v} points better` },
+  feast: { u: 4, cap: 26, w: 'food', n: 'Good appetite', t: v => `What you eat works ${v}% better` },
+  fresh: { u: 8, cap: 50, w: 'food', n: 'A cool larder', t: v => `Food stays fresh ${v}% longer` },
+  guest: { u: 4, cap: 26, w: 'food', n: 'A warm welcome', t: v => `Guests at your inn wait ${v}% longer before they get annoyed` },
+  tray: { u: 1.5, cap: 10, w: 'food', n: 'A full tray', t: v => `Guests at your inn pay ${v}% more` },
+  green: { u: 3, cap: 20, w: 'farm', n: 'A green thumb', t: v => `${v}% more from every harvest` },
+  herd: { u: 3, cap: 20, w: 'farm', n: 'Gentle hands', t: v => `Your animals give ${v}% more` },
+  rain: { u: 5, cap: 32, w: 'farm', n: 'Good soil', t: v => `Your fields stay wet ${v}% longer` },
+  yeast: { u: .6, cap: 4, w: 'brew', n: 'Lively yeast', t: v => `Everything you brew is judged ${v} points better` },
+  cellar: { u: 5, cap: 32, w: 'brew', n: 'A quiet cellar', t: v => `What lies in your barrels ripens ${v}% faster` },
+  potent: { u: 4, cap: 26, w: 'brew', n: 'Strong mixtures', t: v => `Your potions work ${v}% longer` },
   // only for the clockwork animals, and only from enchantments. Each counts for the one animal that it is on (pets.js)
   pbite: { u: 12.5, cap: 80, w: 'pet', n: 'Sharp teeth', t: v => `It hits ${v}% harder` },
   pquick: { u: 8, cap: 50, w: 'pet', n: 'Wound tight', t: v => `It strikes ${v}% more often` },
@@ -102,7 +118,7 @@ export const STAT = {
   pstone: { u: 14, cap: 90, w: 'pet', n: 'Good nose', t: v => `On ${v} trips in a hundred, it brings you a gem` },
   pglow: { u: 15, cap: 95, w: 'pet', n: 'Lantern heart', t: v => `It glows, and the tunnel around you is ${v}% brighter` },
 };
-export const WHERE = { fight: 'Against beasts', mine: 'In the mine', work: 'At work', trade: 'Buying and selling', folk: 'Among people', all: 'On everything' };
+export const WHERE = { fight: 'Against beasts', mine: 'In the mine', work: 'At work', trade: 'Buying and selling', folk: 'Among people', glass: 'At the glassworks', food: 'Food and guests', farm: 'On the farm', brew: 'In the brewhouse', all: 'On everything' };
 
 // ---------- metals and stones ----------
 // k: how well the metal carries the bonus of the stones in it. s: how strong its own is. e: its element, which matters for enchanting (enchant.js)

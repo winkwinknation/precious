@@ -30,7 +30,7 @@ function turn(dx, dy, ms) { const v = Math.hypot(dx, dy) / Math.max(4, ms || 16)
 function lean(f, e) { const x = (e.clientX - f.x) / R, y = (e.clientY - f.y) / R, m = Math.hypot(x, y), c = Math.min(1, m), v = Math.max(0, (c - .13) / .87), n = m || 1; input.ax = x / n * v; input.ay = -y / n * v; input.run = !f.pad && (input.run ? m > 1.02 : m > 1.24); knob.style.transform = `translate(${(x / n * c * R).toFixed(1)}px,${(y / n * c * R).toFixed(1)}px)`; stick.classList.toggle('run', input.run); }
 const rest = () => { input.ax = input.ay = 0; input.run = false; knob.style.transform = ''; stick.classList.remove('held', 'run'); stick.style.left = stick.style.top = ''; };
 function drop() { F.clear(); rest(); input.down = input.two = false; late = lift = 0; for (const k in B) B[k].end(); } // the screen has changed: let go of everything
-const walking = () => input.wantLock && !input.paused, working = () => !input.wantLock && !modal();
+let G9 = null; const hands = () => !!G9?.cur?.hands, walking = () => input.wantLock && !input.paused && !hands(), working = () => (!input.wantLock || hands() && !input.paused) && !modal(); /* hands: something is being done by hand in the middle of a room */
 const home = () => { const r = stick.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
 canvas.addEventListener('pointerdown', e => {
   if (!fingers(e)) return; e.preventDefault(); const f = { r: '', x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, t: e.timeStamp, lt: e.timeStamp, far: 0 }; F.set(e.pointerId, f);
@@ -64,7 +64,7 @@ addEventListener('touchmove', e => { if (e.touches.length > 1 && e.cancelable) e
 
 // ---------- every frame, after the game ----------
 let was = '';
-export function touchTick(G) {
+export function touchTick(G) { G9 = G;
   const p = input.pad; input.pad = ''; if (!input.touch) { if (!pad._off) { pad._off = 1; pad.classList.add('off'); } return; } pad._off = 0;
   if (lift && !--lift) { input.release = true; input.down = false; } if (late && (late -= G.dt) <= 0) { late = 0; input.down = input.press = true; }
   const w = walking() && !G.busy, k = !w && working() && !G.busy && G.mode !== 'title' && p, now = w ? 'walk' + G.mode : k ? 'work' + p : working() ? 'craft' : 'no'; pad._p = k || '';

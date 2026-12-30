@@ -31,6 +31,7 @@ const why = it => { const L = doing(it).filter(p => STAT[p.b]).sort((a, b) => b.
 
 let lid = null; // set while you change at the iron lid, before you go down. Only what you fight in can be changed there
 export function dressAtLid(back) { lid = back; dress('', 1); }
+export const sheetMore = []; // what other files want to show below it: draw => [nodes]
 export function dress(slot, arms = 0) {
   at = slot || ''; mode = arms ? 1 : 0; sheet(arms ? 'What you wear to fight' : 'What you wear', () => { const L = ord(), n = L.filter(s => worn()[s]).length; return n ? `${n} of ${L.length} places` : 'Nothing yet'; }, draw => {
     const left = el('div', 'wleft', mode ? face2() : face()), right = el('div', 'wright'); left.dataset.k = 'A'; right.dataset.k = 'B';
@@ -41,7 +42,7 @@ export function dress(slot, arms = 0) {
       return el('div', 'wear', left, right);
     }
     if ((S.own.smithy || worn().weapon || all().some(i => i.wd && fitsIn(i.design, 'weapon'))) && !lid) right.append(el('div', 'tabs', btn('Every day', () => dress('', 0), { cls: mode ? '' : 'on' }), btn('To fight', () => dress('', 1), { cls: mode ? 'on' : '' }))); right.append(el('div', 'wslots', ord().map(s => { const q = worn()[s], n = home(s) ? all().filter(i => fitsIn(i.design, s)).length : 0; return bt('wslot' + (q ? ' on' : ''), () => { sfx('click'); at = s; draw(); }, q ? pic.item(q.it) : el('i', 'wno'), el('div', '', el('small', '', SLOT[s].n), el('b', '', q ? itemName(q.it) : 'Nothing'), q && !settled(q) ? el('small', 'new', 'Half strength until tomorrow') : !q && n ? el('small', 'new', SLOT[s].pet ? n > 1 ? `${n} are waiting` : 'One is waiting' : n > 1 ? `${n} things would go here` : 'One thing would go here') : null)); })));
-    if (mode) right.append(...fightBox(), el('p', 'note gap', 'What the metals and the stones in your arms do counts together with everything else that you wear, and only underground.')); const T = total(); right.append(...(T.length ? [...T, ...setLine(), dark() && get('night') ? el('p', 'note', 'It is dark out, so all of it is a little stronger.') : null].filter(Boolean) : [el('p', 'note', 'Keep some of the things you make, and wear them. Every metal and every stone does something different for you, and larger and better pieces do more. A new piece works fully from the next day.')])); return el('div', 'wear', left, right);
+    if (mode) right.append(...fightBox(), el('p', 'note gap', 'What the metals and the stones in your arms do counts together with everything else that you wear, and only underground.')); const T = total(); right.append(...(T.length ? [...T, ...setLine(), dark() && get('night') ? el('p', 'note', 'It is dark out, so all of it is a little stronger.') : null].filter(Boolean) : [el('p', 'note', 'Keep some of the things you make, and wear them. Every metal and every stone does something different for you, and larger and better pieces do more. A new piece works fully from the next day.')])); for (const f of sheetMore) right.append(...[f(draw)].flat(9).filter(Boolean)); return el('div', 'wear', left, right);
   }, { size: 'wide', onClose: () => { const b = lid; lid = null; if (b) setTimeout(() => modal() || b(), 0); } });
 }
 const sum = it => alone(it).reduce((a, [b, v]) => a + v / STAT[b].cap, 0);

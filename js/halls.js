@@ -6,7 +6,7 @@ import { Halls } from './hallmap.js';
 import { Host, OLD } from './husks.js';
 import { LOOKS } from './foresthall.js';
 import { WHALL, WFALLEN, WPRIZE, WLORD, WMEET, PROMPT } from './deepwood.js';
-import { DO as GATE } from './forestdoors.js'; import './rootcellar.js';
+import { DO as GATE } from './forestdoors.js'; 
 import { wd, woodN } from './timber.js';
 import { HEIR, HALLOF, have, got, mk, heir } from './heirs.js';
 import * as Nether from './nether.js'; import { tins } from './tins.js';
@@ -20,13 +20,576 @@ import { sk, gain, XP } from './skills.js';
 import * as Herbs from './herbs.js';
 import { sfx } from './audio.js';
 import { WALLS } from './hallore.js';
-import { Lodge, Watch, LODGE, LWALLS, LFALLEN } from './lodge.js'; LOOKS.lodge = Lodge; WALLS.lodge = LWALLS; WMEET.lodge = LODGE.meet;
+import { Lodge, Watch, LODGE, LWALLS, LFALLEN } from './lodge.js';
+import { THREE, RNG, PI, TAU, clamp, lerp, smooth, damp, look } from './core.js';
+import { light } from './tex.js';
+import { Builder } from './world.js';
+import { THEME } from './hallmap.js';
+import { Fit } from './hallfit.js';
+import { KIND } from './finds.js';
+import { MAKE, DRESS } from './huskkit.js';
+import { lathe } from './designs.js';
+import { rod, W2, inside, mul } from './indoors.js';
+import { mats9, Limbs, Maw, Eyes, erupt } from './horror.js';
+import { dunMats, sign, SIGN_NAMES, PALE, BZ } from './dunstone.js';
+
+import { noise3 } from './core.js';
+import { mat } from './tex.js';
+import { MATS, defMat } from './world.js';
+import { Grove, mats as oakMats } from './foresthall.js';
+import { PARTS, ARMS, LAMPS } from './carvedkit.js';
+import { grid, rbox } from './props.js';
+import { barkOf } from './trees.js';
+import { trunk, root } from './forestfit.js';
+import { hat, boot, axe, sledge } from './stillwood.js';
+import { rootM } from './lurekit.js';
+
+import { pick, uTime, GLSL_NOISE } from './core.js';
+import { CW, CS, CR, HEAD, mats as base } from './hallmap.js';
+import { house, kit, signSheet, PANE } from './town.js';
+import * as St from './street.js';
+import { own } from './roadkit.js';
+import { Person, CROWD } from './people.js';
+import { hum, loop } from './audio.js';
+import * as T4 from './tidekit.js';
+// ---- tide.js
+const $tide = (() => {
+// The Other Caldmere: the town as the people who sing down there remember it. Every room is a small square between houses, and the sky over it is the harbour, seen from below.
+// Here is where the houses stand, what has to be worked out, who sings on which floor, and what they say. The weed, the lamps and the creatures are in tidekit.js, the people who sent you here in warden.js.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+THEME.other = { wild: 1, st: [.74, .74, .68], fl: [.66, .68, .62], tr: [.78, .76, .68], cl: [.62, .62, .56], col: 0xffb45e, fire: [3.4, 2.05, .82], fog: [.0065, .034, .040], pier: 8, m: { st: 'rubble', tr: 'ashlar', cl: 'rubble', fl: 'cobble', in: 'ashlar', rf: 'wood', bm: 'beam' } };
+Object.assign(KIND, {
+  singer: { rad: .5, solid: .30, say: 'Listen', name: 'Somebody who is singing', tall: 1.6, r: 0 }, booth: { rad: .6, solid: .52, say: 'Take down the sign', name: 'A small shop', tall: 1.8, r: 0 }, dbell: { rad: .6, solid: .54, say: 'Look at the bell', name: 'A diving bell', tall: 1.7, r: 0 }, pump: { rad: .45, solid: .32, say: 'Turn the wheel', name: 'A pump', tall: 1.1, r: 0 }, glamp: { rad: .4, solid: .22, say: 'Light the lantern', name: 'A lantern', tall: 1.3, r: 0 }, basin: { rad: .8, solid: .74, say: 'Look into the water', name: 'A basin', tall: .6, r: 0 },
+});
+const hl = () => S.hl ||= { op: {}, deep: {}, own: {}, tab: {}, won: {}, dry: {}, n: 0, runs: 0, purse: 0 };
+const heard = () => hl().sung ||= {}; // which of the four you have listened to, by floor
+
+// ---------- what they sing, and what is written on the walls ----------
+const SONG = {
+  1: ['A woman on the market square', ['She’s standing in the middle of the square with a basket on her arm, and her eyes are shut. From far away it sounds like a song. Now that you’re next to her you can hear the words.', '“Anna Merrit,” she sings. “Josef Merrit, and his brother. Old Mrs Gull, with the two goats. Little Peter Marsh.” She takes a breath. Then she starts again from the beginning.', 'Somewhere behind you an iron gate creaks open.']],
+  2: ['A man in Lantern Street', ['He’s holding up one arm as if he had a lantern in his hand. His voice is so deep that you can feel it in your stomach.', '“Lisbeth Tack, this way. Henrik Birk, this way, and mind the step. Mr Orme, this way.” He listens for a while, but nobody answers, and he sings the same names again.', 'At the other end of the street a gate creaks open.']],
+  3: ['A young woman in Guild Row', ['She’s so hoarse that she has to stop after every name and swallow.', '“Rosa Wick,” she sings. “Rosa Wick, turn left. Rosa, it’s left, where you can hear me.” Then she puts her hands round her mouth and does it once more, as loudly as she can.', 'A gate creaks open in front of the next street.']],
+  4: ['An old man at the chapel', ['He’s standing at the very end of the steps, and he has left a gap next to him that’s just wide enough for one more person.', '“Tam!” he sings. “Tam, you’re the last one! It’s this way! Can you hear me? You’re out of tune, but I don’t care, just come up!” He’s laughing, and his whole face is wet.', 'The last gate opens. You can hear the harbour behind it.']],
+};
+const TWALLS = [
+  { t: 'A notice on the market', p: ['THE MARKET IS TOMORROW. PLEASE SWEEP THE SQUARE IN FRONT OF YOUR OWN DOOR.', 'Somebody has crossed out the word TOMORROW and written it again underneath. They have done that so often that there’s hardly any room left on the paper.'] },
+  { t: 'A notice in Lantern Street', p: ['THE LAMPS IN THIS STREET WILL NOT BE PUT OUT AT NIGHT ANY MORE. SOMEBODY MIGHT STILL BE ON THEIR WAY HOME.', 'Below that there’s a list of who fills up the oil on which day. All the days have the same number.'] },
+  { t: 'A notice from the guild', p: ['THREE HUNDRED AND SIX PEOPLE HAVE NOT COLLECTED THEIR WAGES. WE ARE KEEPING THE MONEY FOR THEM. THEY CAN COME AT ANY TIME OF THE DAY OR NIGHT.', 'If nobody has come for the money, then nobody down here can know that they were saved.'] },
+  { t: 'A page from the chapel book', p: ['THE CHILDREN KEEP ASKING WHAT IS ABOVE THE WATER. WE TELL THEM THAT IT IS THE SKY. SOMETIMES THERE ARE LIGHTS IN IT, AND THEY MOVE ABOUT AS IF SOMEBODY WERE CARRYING THEM.', 'LAST NIGHT ONE OF THEM STOOD STILL FOR A LONG TIME, JUST OVER THE HARBOUR.'] },
+  { t: 'Chalk on the harbour wall', p: ['DO NOT STAND ON THE QUAY WHEN IT GETS QUIET. IT TOOK EVERYTHING FROM US ONCE, AND IT KEEPS COMING BACK TO SEE IF THERE IS ANYTHING LEFT.', 'IT CANNOT STAND THE SINGING. DO NOT STOP SINGING.'] },
+];
+const TMEET = 'There’s nobody inside that coat, only water and a great many arms. Wait for the golden star, and hit it then.';
+const TLORD = ['The Tide', 'It came once, and it took everything', 'The wooden face splits down the middle. Behind you, forty people begin to sing.', 1100];
+const TFALLEN = [
+  'It stands still, and for a moment it keeps its shape: a wave as high as a house, with the front of a ship in the middle of it. Then there’s nothing left that could hold it up.', 'The water runs away over the edge of the quay. It leaves a lot of things behind, chairs and doors, a bell, and a whole heap of coats.', 'You wait for the next wave, but it doesn’t come. The harbour is as smooth as a table.',
+];
+const CARRIED = { at: 'steps', wake: 'You wake up on the old steps in the harbour wall. Your coat is dry.', title: 'Carried up the steps', first: 'You were knocked out in the Other Caldmere. You remember that somebody sang your name, over and over again, until you knew which way was up.', last: 'There’s a tin of salve next to you, and it’s so old that you can’t read the label. It still smells good.' };
+
+// ---------- the five parts of the town ----------
+const DIST = {
+  1: { n: 'the market', fl: 'cobble', fc: [.68, .70, .62], st: 'rubble', fls: [2, 2, 3], shop: .5, kit: r => kit(r, { style: pick(r, ['tim', 'tim', 'plain']) }), stuff: ['barrels', 'crates', 'sacks', 'baskets', 'crocks', 'bench'], mid: 'fountain' },
+  2: { n: 'Lantern Street', fl: 'cobble', fc: [.60, .62, .58], st: 'plaster', fls: [3, 3, 2], shop: .3, kit: r => kit(r, { style: 'tim' }), stuff: ['bench', 'baskets', 'ladder', 'butt', 'crocks', 'wood'], mid: 'well', more: 1 },
+  3: { n: 'Guild Row', fl: 'flag', fc: [.70, .72, .68], st: 'ashlar', fls: [2, 3], shop: .4, kit: r => kit(r, { style: 'stone', g: 'ashlar' }), stuff: ['bench', 'crates', 'barrels', 'crocks'], mid: 'cross' },
+  4: { n: 'the chapel', fl: 'flag', fc: [.80, .80, .74], st: 'sand', fls: [2, 2, 3], shop: 0, kit: r => kit(r, { style: 'stone', g: 'sand', gc: [1.04, 1, .92] }), stuff: ['bench', 'baskets', 'bench', 'crocks'], mid: 'bell' },
+  5: { n: 'the harbour', fl: 'cobble', fc: [.56, .60, .58], st: 'brick', fls: [2, 3], shop: .15, kit: r => kit(r, { style: r() < .7 ? 'plain' : 'tim', g: 'brick' }), stuff: ['crates', 'barrels', 'crates', 'sacks', 'ladder', 'wheels'], mid: 'boat', boats: 1 },
+};
+const Part = f => ['', 'The market', 'Lantern Street', 'Guild Row', 'The chapel', 'The harbour'][f] || '';
+const part = f => ['', 'the market', 'Lantern Street', 'Guild Row', 'the chapel', 'the harbour'][f];
+
+// ---------- the sky: the harbour, from below ----------
+let SKY = null; const sky = () => SKY ||= new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: { uTime, h: { value: 15 }, fog: { value: new THREE.Color(...THEME.other.fog) }, eye: { value: V3() } }, vertexShader: 'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 vD;uniform float uTime,h;uniform vec3 fog,eye;
+${GLSL_NOISE}
+void main(){vec3 d=normalize(vD);if(d.y<.02){gl_FragColor=vec4(fog,1.);return;}
+float t=h/d.y;vec2 p=eye.xz+d.xz*t;float T=uTime*.32;
+float a=pNoise(vec3(p*.22+vec2(T*.5,0.),T*.6)),b=pNoise(vec3(p*.55-vec2(0.,T*.7),T+3.)),e=pNoise(vec3(p*1.4+vec2(T,-T)*.6,T*1.7+7.));
+float w=(a-.5)*1.1+(b-.5)*.6+(e-.5)*.25;float up=d.y+w*.20;
+float win=smoothstep(.60,.74,up),rim=win*(1.-smoothstep(.74,.86,up));
+vec3 deep=mix(fog*1.15,vec3(.010,.060,.068),smoothstep(.05,.55,d.y))*(.75+.9*b*b);
+float ra=1.-abs(a*2.-1.),rb=1.-abs(b*2.-1.);vec3 night=vec3(.045,.155,.170)*(.45+.8*a+.35*e)+vec3(.16,.36,.35)*pow(clamp(ra*.55+rb*.45,0.,1.),7.)*.85;
+vec2 m=d.xz-vec2(.17,-.12)+vec2(b-.5,e-.5)*.09;night+=vec3(1.5,1.75,1.55)*smoothstep(.10,.045,length(m));night+=vec3(.20,.34,.32)*smoothstep(.46,.0,length(m));
+vec2 g=p*.42+vec2(b,e)*.42,c=floor(g),f=fract(g)-.5;float r=pHash(vec3(c,3.));float ld=length((f+vec2(r-.75,.3*sin(r*40.)))*vec2(1.,.62)),lam=step(.55,r)*(.35*smoothstep(.34,.0,ld)+1.1*smoothstep(.12,.0,ld));
+vec3 col=mix(deep,night,win)+vec3(1.9,.95,.32)*lam*rim*(.5+.6*e);gl_FragColor=vec4(mix(fog,col,smoothstep(.02,.24,d.y)),1.);}` });
+
+const VERD = [.34, .48, .43], MEMO = new Map();
+// one wing of an iron gate. It hangs at x = 0 and reaches to x = s * w
+const wing = (b, s) => { const w = CW - .025, h = CS - .02, R = (P, r, n = 1) => rod(b, 'iron', P.map(p => [s * p[0], p[1], p[2] || 0]), r, { n, k: 6, c: VERD }); for (const x of [.03, w - .03]) R([[x, .04], [x, h]], .026); for (const y of [.10, .92, h - .05]) R([[.03, y], [w - .03, y]], .020); for (let i = 1; i < 7; i++) { const x = .03 + (w - .06) * i / 7; R([[x, .10], [x, h - .05]], .0105); if (i % 2) b.geo('iron', new THREE.TorusGeometry(.062, .009, 5, 16), s * x, 1.02, 0, { c: VERD }); b.geo('iron', new THREE.ConeGeometry(.022, .08, 4), s * x, h - .01, 0, { c: VERD }); } R([[.05, .14], [w * .30, .50], [w * .5, .52], [w * .7, .50], [w - .05, .86]], .013, 16); b.geo('iron', lathe([[0, 0], [.055, 0], [.05, .02], [0, .026]], 14), s * (w - .09), 1.0, .02, { rx: PI / 2, c: VERD }); };
+const grille = b => { rod(b, 'iron', [[-CW, CS + .02, 0], [CW, CS + .02, 0]], .026, { n: 1, k: 6, c: VERD }); for (let i = 1; i < 8; i++) { const a = i / 8 * PI, q = i % 2 ? 1 : .55; rod(b, 'iron', [[Math.cos(a) * .22, CS + .06 + Math.sin(a) * .16, 0], [Math.cos(a) * lerp(.22, CW, q), CS + .05 + Math.sin(a) * lerp(.16, CR + .03, q), 0]], .011, { n: 1, k: 5, c: VERD }); } for (const [r, t] of [[1, .022], [.55, .012], [.19, .016]]) rod(b, 'iron', [...Array(15)].map((_, i) => { const a = i / 14 * PI; return [Math.cos(a) * CW * r, CS + .05 + Math.sin(a) * CR * r, 0]; }), t, { n: light() ? 14 : 28, k: 5, c: VERD }); };
+
+class Under extends Halls {
+  raise() { base(); T4.mats(); signSheet(); this.fish = []; this.vents = []; this.gates = []; this.choir = []; super.raise(); const s = this.sky = new THREE.Mesh(new THREE.SphereGeometry(20, 32, 20), sky()); s.renderOrder = -10; s.frustumCulled = false; this.scene.add(s); this.shoals(); }
+  puzzleKind(k) { return { chimes: 'signs', light: 'basin', weigh: 'bells' }[k] || k; }
+  layout() {
+    super.layout(); const D = this.D = DIST[this.hall.floor] || DIST[1]; this.T = { ...this.T, fl: D.fc, m: { ...this.T.m, fl: D.fl, st: D.st, cl: D.st === 'plaster' ? 'rubble' : D.st } };
+    for (const q of this.rooms) { q.y = 10 + (q.y - 10) * .5; q.vault = false; q.h = q.kind === 'boss' ? 7.2 : 5.4; } const T = this.treasury, l = T && this.links.find(l => l.a === T || l.b === T); if (l) T.y = (l.a === T ? l.b : l.a).y;
+    for (const s of this.segs) if (s.R) s.a.y = s.b.y = s.R.y + 1.3; else if (s.l) { s.a.y = s.l.a.y + 1.3; s.b.y = s.l.b.y + 1.3; }
+  }
+  glow(x, y, z, k, col = 0xffb45e) { const p = V3(x, y, z); p.k = k; p.col = col; this.lampP.push(p); return p; }
+  // ---------- the houses ----------
+  face(b, q, k, L, H, holes) {
+    const r = this.r, gw = 1.95, cut = []; let x = -L; for (const h of holes.map(h => h.x).sort((a, c) => a - c)) { let a = Math.max(-L, h - gw), e = Math.min(L, h + gw); if (a - x < 1.7) a = x; if (L - e < 1.7) e = L; if (a > x + .01) cut.push([x, a]); cut.push([a, e, h]); x = e; } if (L - x > .01) cut.push([x, L]);
+    for (const [a, e, h] of cut) { const n = h !== undefined ? 1 : Math.max(1, Math.round((e - a) / r.range(3.3, 4.8))), w = (e - a) / n; for (let i = 0; i < n; i++) this.one(b, q, k, a + w * (i + .5), w, h); }
+  }
+  // where a place on a wall is
+  onto(q, k, x) { return k === 'n' ? [q.x + x, q.z - q.hz] : k === 's' ? [q.x - x, q.z + q.hz] : k === 'e' ? [q.x + q.hx, q.z + x] : [q.x - q.hx, q.z - x]; }
+  one(b, q, k, cx, w, h) {
+    const r = this.r, D = this.D, Q = D.kit(r), d = 1.05, n = Math.max(1, Math.floor(w / 2.15)), o = { fl: pick(r, D.fls), plain: 1, wet: 1, dorm: 0, oriel: 0, front: Q.style !== 'stone' && w < 5 && r() < .38 ? 1 : 0 };
+    if (h !== undefined) Object.assign(o, { h0: 3.45, fl: 2, pass: { x: h - cx, w: CW * 2, h: HEAD, arch: CR } });
+    else { // no door behind a chest, and nothing in front of a door
+      const ok = []; for (let i = 0; i < n; i++) { const x = cx - w / 2 + (i + .5) * w / n, [X, Z] = this.onto(q, k, x); if (!(q.things || []).some(p => Math.hypot(p[0] - X, p[1] - Z) < p[2] + .75)) ok.push([i, X, Z]); } if (!ok.length) o.blind = 1; else { const [i, X, Z] = pick(r, ok); o.door = i; this.keep(q, X, Z, .75); if (n > 1 && r() < D.shop) o.shop = Math.floor(r() * 12); } if (light() && !o.blind) o.lite = 1;
+    }
+    inside(b, cx, 0, -d / 2, 0, () => house(b, Q, w, d, o));
+  }
+  jambs(b) { super.jambs(b); inside(b, 1.62, 0, 0, 0, () => T4.arm(b, 2.52)); const p = b.world(1.62, 2.25, .62); this.glow(p.x, p.y, p.z, .62); }
+  beams(b, q) { q.pil = []; } rose() { } banner() { }
+  // ---------- the alleys between them ----------
+  passage(b, l) { this.pl = l; super.passage(b, l); }
+  tube(b, l, W, L, Y) {
+    const T = this.T, r = this.r, c = .77, side = (a, e) => { const cut = [a, ...[.5, L - .5].filter(v => v > a + .01 && v < e - .01), e]; for (let i = 0; i < cut.length - 1; i++) { const z0 = cut[i], z1 = cut[i + 1], y0 = Y(z0), y1 = Y(z1); b.quad(T.m.st, [-W, y1 - .05, z1], [-W, y0 - .05, z0], [-W, y0 + CS, z0], [-W, y1 + CS, z1], { c: T.st, ao: .5 }); b.quad(T.m.st, [W, y0 - .05, z0], [W, y1 - .05, z1], [W, y1 + CS, z1], [W, y0 + CS, z0], { c: T.st, ao: .5 }); } b.geo(T.m.cl, grid(light() ? 8 : 14, Math.max(2, Math.ceil(e - a)), (u, v) => { const g = u * PI, z = lerp(a, e, v); return [Math.cos(g) * W, Y(z) + CS + Math.sin(g) * CR, z, u, z / 3.6, .5 + .16 * Math.sin(g)]; }, { exact: 1 }), 0, 0, 0, { c: T.cl }); };
+    if (L <= 3.2) return side(0, L); side(0, c); side(L - c, L); const y = Math.min(l.a.y, l.b.y), w = L - 2 * c, n = Math.max(1, Math.round(w / 4.4)), sl = l.a.y !== l.b.y;
+    for (const s of [-1, 1]) for (let i = 0; i < n; i++) inside(b, s * W, y - .02, c + w * (i + .5) / n, -s * PI / 2, () => { const Q = this.D.kit(r), o = { fl: 2, j: Q.style === 'tim' ? .20 : 0, plain: 1, wet: 1, dorm: 0, oriel: 0 }; if (sl || r() < .45) o.blind = 1; else if (light()) o.lite = 1; inside(b, 0, 0, -.35, 0, () => house(b, Q, w / n, .7, o)); });
+  }
+  sconce(b, x, y, z, ry) {
+    const l = this.pl, r = this.r, s = Math.sin(ry), c = Math.cos(ry), X = x + s * CW, Z = z + c * CW, f = y - 1.72; b.at(0, 0, 0, 0); if (!l || this.inRoom9) { /* in a room it hangs on an arm */ const A = x + s * .34, B = z + c * .34, Y = f + 1.62; rod(b, 'iron', [[x, Y + .42, z], [A, Y + .42, B], [A, Y + .35, B]], .011, { n: 5, k: 5, c: VERD }); T4.lantern(b, A, Y, B, .9); this.glow(A, Y - .05, B, .7); return; } if (l.L - .56 > 3.2) { const Y = f + 2.90; T4.line(b, [x, Y, z], [x + s * CW * 2, Y, z + c * CW * 2], 1, .07, r); this.glow(X, Y - .4, Z, .75); } else { const Y = f + 2.44; rod(b, 'iron', [[X, Y + .35, Z], [X, f + HEAD, Z]], .010, { n: 1, k: 5, c: VERD }); T4.lantern(b, X, Y, Z, .9); this.glow(X, Y - .05, Z, .7); }
+  }
+  brazier(b, x, y, z, k = 1.2) { b.at(0, 0, 0, 0); T4.post(b, x, y, z); this.glow(x, y + 2.75, z, k); this.posts.push({ p: V3(x, y, z), r: .22 }); }
+  rubble(b, q) { const r = this.r; b.at(0, 0, 0, 0); for (let i = 0; i < 9; i++) { const x = q.x + (r() * 2 - 1) * (q.hx - .3), z = q.z + (r() * 2 - 1) * (q.hz - .3), k = r(); if (k < .4) b.geo('limestone', lathe([[0, 0], [.05, .004], [.062, .018], [.04, .03], [0, .034]], 10), x, q.y, z, { ry: r() * 6, rx: (r() - .5) * .5, c: mul([.74, .70, .62], .7 + r() * .5) }); else if (k < .7) { const c = mul([.62, .24, .12], .7 + r() * .6), a0 = r() * 6; for (let j = 0; j < 5; j++) { const a = a0 + j / 5 * TAU; b.geo('soft', new THREE.ConeGeometry(.026, .13, 6), x + Math.sin(a) * .06, q.y + .014, z + Math.cos(a) * .06, { ry: a, rx: PI / 2, s: [1, 1, .5], c }); } } else b.geo('rubble', rbox(.12 + r() * .1, .07, .10, .02, 1), x, q.y + .03, z, { ry: r() * 6, c: mul([.7, .7, .64], .7 + r() * .4), uo: r() }); } }
+  row(p, q, w, d) { const n = Math.max(1, Math.round(w / .7)); for (let i = 0; i < n; i++) { const v = V3((i + .5) / n * w - w / 2, 0, d / 2).applyAxisAngle(V3(0, 1, 0), p.ry); this.solid(p.x + v.x, p.z + v.z, q.y, Math.max(.26, d * .42)); } }
+
+  // ---------- what stands about ----------
+  dressing(b, q) {
+    const r = this.r, D = this.D, kind = q.kind, big = kind === 'boss', W = (w, off, f, n = 1) => { for (let i = 0; i < n; i++) { const p = this.byWall(q, w, off); if (p) inside(b, p.x, q.y, p.z, p.ry, () => f(p)); } }, wet = (w, off, f, n) => { for (let i = 0; i < n; i++) { const p = this.byWall(q, w, off, 12); if (p) { q.things.pop(); b.at(0, 0, 0, 0); f(p); } } }; b.at(0, 0, 0, 0);
+    if (big) for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const X = q.x + x * (q.hx - 1.3), Z = q.z + z * (q.hz - 1.3); this.brazier(b, X, q.y, Z, 1.6); this.keep(q, X, Z, .5); } else for (let i = 0; i < (kind === 'hall' ? 2 : 1); i++) { const p = this.byWall(q, .9, .8); if (p) this.brazier(b, p.x, q.y, p.z, 1.35); }
+    // lanterns on lines, from house to house
+    const n = ({ hall: 2, boss: 3, start: 1, end: 1, study: 1, guard: 1, puzzle: 1, treasury: 1 }[kind] || 0) + (D.more || 0) * (kind === 'fount' ? 1 : 1); for (let i = 0; i < n; i++) { const X = i % 2 ? q.hx > q.hz : q.hx <= q.hz, a = (i - (n - 1) / 2) * 1.7 + (r() - .5) * .9, e = (r() - .5) * 2.2, y = q.y + 4.1 + r() * .5 + (big ? .7 : 0), A = X ? [q.x - q.hx - .1, y, q.z + a] : [q.x + a, y, q.z - q.hz - .1], B = X ? [q.x + q.hx + .1, y + .2, q.z + clamp(a + e, -q.hz + .6, q.hz - .6)] : [q.x + clamp(a + e, -q.hx + .6, q.hx - .6), y + .2, q.z + q.hz + .1]; T4.line(b, A, B, light() ? 3 : big ? 6 : 4, .55, r); this.glow((A[0] + B[0]) / 2, y - 1.0, (A[2] + B[2]) / 2, big ? 1.5 : 1.0); }
+    // sand, weed, and a crack in the ground that lets out bubbles
+    wet(1.3, .06, p => T4.drift(b, p.x, q.y, p.z, 1.5 + r() * 1.7, .9 + r() * .8, .12 + r() * .24, p.ry, r), big ? 9 : 6); wet(.5, .34, p => T4.kelp(b, p.x, q.y, p.z, 1.0 + r() * 2.4, r), big ? 9 : light() ? 4 : 7); wet(.5, .9, p => T4.kelp(b, p.x, q.y, p.z, .3 + r() * .5, r, 3), light() ? 2 : 5); wet(.5, .6, p => this.vents.push(V3(p.x, q.y + .02, p.z)), 1);
+    if (Den.dress(this, b, q, W)) return; this.rubble(b, q); if (kind === 'puzzle' || kind === 'treasury') return void (kind === 'treasury' && W(1.3, .03, p => { St.thing(b, 'crates', r); this.row(p, q, 1.2, .9); }, 1));
+    const thing = (k, m = 1) => { const [w, d] = St.STUFF[k]; W(w, .03, p => { St.thing(b, k, r); this.row(p, q, w, d); }, m); }, some = m => { for (let i = 0; i < m; i++) thing(pick(r, D.stuff)); }, stall = m => W(2.8, .85, p => { St.stall(b, ...pick(r, [[[.44, .07, .05], [.66, .60, .48]], [[.07, .22, .26], [.66, .60, .48]], [[.40, .26, .06], [.64, .60, .50]]]), pick(r, ['pots', 'cloth', 'bread', 'fruit']), r); for (const s of [-.9, -.3, .3, .9]) { const v = V3(s, 0, 0).applyAxisAngle(V3(0, 1, 0), p.ry); this.solid(p.x + v.x, p.z + v.z, q.y, .46); } }, m), boat = m => W(3.1, .85, p => { inside(b, 0, 0, 0, PI / 2, () => T4.boat(b, r)); for (const s of [-.95, -.35, .35, .95]) { const v = V3(s, 0, 0).applyAxisAngle(V3(0, 1, 0), p.ry); this.solid(p.x + v.x, p.z + v.z, q.y, .48); } }, m);
+    if (kind === 'hall') this.middle(b, q, D.mid); if (D.boats) { if (big) boat(3); else if (kind !== 'fount' && r() < .7) boat(1); W(1.2, .5, p => { inside(b, 0, .05, .1, r() * .6 - .3, () => T4.anchor(b, 'iron', 0, 0, 0, .9)); this.solid(p.x, p.z, q.y, .32); }, big ? 2 : r() < .5 ? 1 : 0); }
+    if (this.hall.floor === 1 && ['store', 'hall', 'guard'].includes(kind)) stall(kind === 'store' ? 2 : 1); some({ store: 4, hall: 3, guard: 2, study: 2, end: 2, start: 2, boss: 6, fount: 1 }[kind] || 1); if (kind === 'guard' && r() < .6) W(2.4, 1.15, p => { St.cart(b, r, 0); for (const s of [-.5, .5]) { const v = V3(0, 0, s).applyAxisAngle(V3(0, 1, 0), p.ry); this.solid(p.x + v.x, p.z + v.z, q.y, .62); } });
+  }
+  // what the bigger squares have in the middle
+  middle(b, q, k) {
+    const r = this.r, s = k === 'fountain' ? .60 : k === 'well' ? 1 : 1, R = { fountain: 2.0, well: 1.15, cross: .85, bell: 1.0, boat: 1.1 }[k]; if ((q.things || []).some(p => Math.hypot(p[0] - q.x, p[1] - q.z) < p[2] + R + .5)) return; this.keep(q, q.x, q.z, R + .4); inside(b, q.x, q.y, q.z, r() * TAU, () => {
+      if (k === 'fountain') { b.m.scale(V3(s, s, s)); St.fountain(b, r); } else if (k === 'well') St.well(b, r); else if (k === 'cross') { const c = [.80, .78, .70]; for (let i = 0; i < 3; i++) W2(b, 'ashlar', 1.7 - i * .42, .18, 1.7 - i * .42, 0, .09 + i * .18, 0, { c: mul(c, .85 + i * .06), r: .02 }); b.geo('ashlar', lathe([[.17, .54], [.19, .62], [.13, .70], [.115, 2.6], [.17, 2.68], [.19, 2.76], [0, 2.78]], 14), 0, 0, 0, { c }); for (const [w, h, y] of [[.20, .80, 3.14], [.58, .20, 3.24]]) W2(b, 'ashlar', w, h, .18, 0, y, 0, { c, r: .03 }); T4.kelp(b, .3, .5, .2, 1.6, r); }
+      else if (k === 'bell') { const O = [.62, .54, .42]; for (const e of [-1, 1]) for (const z of [-1, 1]) rod(b, 'oak', [[e * .85, 0, z * .55], [e * .62, 2.35, 0]], .065, { n: 1, k: 6, c: O }); W2(b, 'oak', 1.55, .15, .17, 0, 2.38, 0, { c: O, r: .02 }); for (const e of [-1, 1]) W2(b, 'oak', .10, .10, .95, e * .80, .35, 0, { c: O, r: .015 }); b.geo('bronze', lathe([[0, 1.34], [.12, 1.32], [.26, 1.22], [.32, 1.0], [.36, .55], [.46, .22], [.56, .06], [.55, 0], [.50, .02], [.40, .24], [.30, .60], [.26, .98], [0, 1.18]].reverse(), light() ? 20 : 36), 0, .92, 0, { c: [.70, .84, .70] }); rod(b, 'iron', [[0, 2.0, 0], [0, .98, 0]], .02, { n: 1, k: 6 }); b.geo('iron', new THREE.SphereGeometry(.09, 12, 9), 0, .96, 0, {}); }
+      else { for (const z of [-.8, .8]) { W2(b, 'oak', 1.2, .12, .14, 0, .30, z, { c: [.6, .54, .42], r: .02 }); for (const e of [-1, 1]) W2(b, 'oak', .12, .30, .14, e * .48, .15, z, { c: [.6, .54, .42], r: .02 }); } inside(b, 0, .36, 0, 0, () => T4.boat(b, r)); T4.kelp(b, .5, 0, .9, 1.2, r); }
+    });
+    if (k === 'boat') { const a = 0; void a; for (const e of [-.7, 0, .7]) this.solid(q.x, q.z + e, q.y, .8); } else this.solid(q.x, q.z, q.y, R);
+  }
+
+  // ---------- what has to stand somewhere before the furniture does ----------
+  extra(fit) {
+    const f = this.hall.floor, E = this.end.down, r = this.r, y = this.end.y; this.gate_ = { p: V3(E.x, y, E.z), ry: Math.atan2(-E.dx, -E.dz), open: this.hall.boss || heard()[f] ? 1 : 0, k: this.hall.boss || heard()[f] ? 1 : 0 }; if (this.hall.boss || !SONG[f]) return;
+    const by = k => this.rooms.filter(q => q.kind === k), L = [...by('study'), ...by('guard'), ...by('store'), ...by('hall')].sort(() => r() - .5); for (const q of [...L, this.end, ...this.rooms.slice(1)]) { for (let i = 0; i < 60; i++) { const x = q.x + (r() * 2 - 1) * (q.hx - 1.5), z = q.z + (r() * 2 - 1) * (q.hz - 1.5); if (q.kind === 'hall' && Math.hypot(x - q.x, z - q.z) < 3.2 || ['treasury', 'puzzle', 'fount'].includes(q.kind) || !this.free(q, x, z, 1.0)) continue; this.keep(q, x, z, .95); const d = this.links.find(l => l.a === q || l.b === q), t = d ? d.a === q ? d.b : d.a : q; this.who = fit.put('singer', x, z, q.y, Math.atan2(t.x - x, t.z - z), { q, n: f }); return; } }
+  }
+  stone() { const L = this.finds.L = this.finds.L.filter(f => f.k !== 'caps'); L.forEach((f, i) => { f.id = i; }); super.stone(); for (const g of this.scene.children) for (const m of g.children || []) if (m.material === MATS.kelp || m.material === MATS.tglow) m.castShadow = false; }
+  shoals() { for (const q of this.rooms) { if (['treasury', 'puzzle', 'fount'].includes(q.kind) || this.r() > .75) continue; const g = new THREE.Group(), c = V3(q.x, q.y + 2.7 + this.r() * .5, q.z); this.scene.add(g); this.fish.push({ s: new T4.School(g, light() ? 9 : q.kind === 'boss' ? 34 : 14 + Math.floor(this.r() * 12), this.r), c, R: Math.min(q.hx, q.hz) * .74, g }); this.cull.push([g, c, 5]); } }
+  lights() { super.lights(); const h = this.scene.children.find(o => o.isHemisphereLight); if (h) { h.color.setHex(0x74c4c8); h.groundColor.setHex(0x1c3230); h.intensity = 1.2; } }
+  enter() { super.enter(); Object.assign(look, { exposure: 1.18, bloom: .15, vig: .82, fogD: .072, sat: 1, net: .85, netY: this.w.pos.y }); look.tint.setRGB(.82, 1, 1.02); this.pane = [PANE.day.value, PANE.home.value, PANE.shop.value]; PANE.day.value = 0; PANE.home.value = 1; PANE.shop.value = 1; loop('water', .16); }
+  leave() { if (this.pane) { [PANE.day.value, PANE.home.value, PANE.shop.value] = this.pane; this.pane = null; } hum(0); look.net = 0; super.leave(); }
+  wait() { return this.gate_.open || this.hall.boss ? '' : 'There’s an iron gate across the way on. It doesn’t have a lock, and you can’t pull it open. Somebody is singing, not far from here. Perhaps you should go and listen.'; }
+  waitSay() { return 'The gate is shut'; }
+
+  // ---------- the prompts, and what happens ----------
+  sayOf(f) { if (f.held && !OLD9[this.finds.kind]) return undefined; if (f.held) return { signs: 'Barred. The signs are on the wrong shops', basin: 'Barred. The wrong lanterns are burning', bells: 'Barred. There’s too much or too little air in the bells' }[this.finds.kind]; if (f.k === 'singer') return heard()[f.n] ? 'Listen again' : 'Listen'; if (f.k === 'gate') return this.wait() ? this.waitSay() : undefined; return PUZ[this.finds.kind]?.say?.(this, this.pz, f); }
+  useOf(f) {
+    const F = this.finds, Z = this.pz; if (f.held && !OLD9[F.kind]) return undefined; if (f.held) { sfx('dull'); toast({ signs: 'The bars don’t move. There are some small shops in here, and their signs have been mixed up.', basin: 'The bars don’t move. The lanterns in here stand round a basin, and the water shows something that isn’t there.', bells: 'The bars don’t move. The pumps in here press air into three glass bells, and each of the bells has a brass ring to show how much.' }[F.kind], '', 6500); return true; }
+    if (f.k === 'door' && !f.done && F.keys) { F.keys--; f.done = 1; f.bar.open = 1; f.t1 = undefined; f.t2 = this.t; sfx('tick'); setTimeout(() => sfx('creak'), 200); return true; }
+    if (f.k === 'gate') { if (this.wait()) { sfx('dull'); toast(this.wait(), 'bad', 7500); return true; } return false; }
+    if (f.k === 'singer') { const M = SONG[f.n], was = heard()[f.n]; P.note(M[0], was ? M[1].slice(0, 2) : M[1], () => { if (was) return; heard()[f.n] = S.day || 1; this.gate_.open = 1; sfx('creak'); setTimeout(() => sfx('creak', .8), 260); }, 'Go on'); return true; }
+    return PUZ[F.kind]?.use(this, F, Z, f) || false;
+  }
+  get puzzles() { return PUZ; }
+  hang() { const mk = (x, y, z, ry) => { const o = new THREE.Group(); o.position.set(x, y, z); o.rotation.y = ry; const L = [-1, 1].map(s => { const q = own(b => wing(b, -s)); q.position.x = s * CW; o.add(q); return q; }); o.add(own(grille)); this.scene.add(o); this.cull.push([o, V3(x, y, z), 2.4]); return { o, L, k: 0 }; }; const g = this.gate_; this.gd = mk(g.p.x - Math.sin(g.ry) * .17, g.p.y, g.p.z - Math.cos(g.ry) * .17, g.ry); const D = this.finds.door_; if (D) this.td = mk(D.p.x, D.p.y, D.p.z, D.yaw); }
+  swing(d, k) { d.k = k; d.L[0].rotation.y = k * 1.72; d.L[1].rotation.y = -k * 1.72; }
+  // the forty, on the quay. You only see them once they sing
+  gather() { const q = this.end, n = light() ? 6 : 13, r = this.r; for (let i = 0, t = 0; i < n && t < 400; t++) { const a = (i + r() * .9) / n * TAU, D = .7 + .06 * (t % 16), k = Math.min((q.hx - D) / Math.abs(Math.sin(a) || 1e-6), (q.hz - D) / Math.abs(Math.cos(a) || 1e-6)), x = q.x + Math.sin(a) * k, z = q.z + Math.cos(a) * k; if (!this.free(q, x, z, .22)) { if (t % 16 === 15) i++; continue; } const m = T4.ghost(); m.uniforms.y0.value = q.y; m.uniforms.k.value = 0; const p = new Person({ ...CROWD[(i * 3 + 1) % 9], act: 'clasp' }, this.scene).place(x, q.y, z, Math.atan2(q.x - x, q.z - z)); for (const w of p.parts) { w.material = m; w.castShadow = w.receiveShadow = false; } p.root.visible = false; this.choir.push({ p, m, k: 0 }); this.keep(q, x, z, .3); i++; } }
+  stir(dt) {
+    if (!this.gd) { this.hang(); if (this.hall.boss) this.gather(); } const p = this.w.pos, t = this.t, G = this.gate_, D = this.finds.door_, c = this.camera.getWorldPosition(this.cv ||= V3()); this.head.intensity *= .27; this.fill.intensity *= .5; for (const l of this.lamps) l.intensity *= .42; this.sky.position.copy(c); const M = this.sky.material.uniforms; M.eye.value.copy(c); M.h.value = 10 + 15 - c.y; look.netY = damp(look.netY, p.y, 3, dt);
+    G.k = damp(G.k, G.open ? 1 : 0, 1.7, dt); this.swing(this.gd, G.k); if (D?.t2) this.swing(this.td, smooth(.1, 1.7, t - D.t2)); for (const f of this.fish) if (f.g.visible && Math.hypot(f.c.x - p.x, f.c.z - p.z) < 22) f.s.update(dt, f.c, f.R, c);
+    // bubbles, from the ground and from you, and whatever is floating about in the water
+    for (const v of this.vents) if (Math.hypot(v.x - p.x, v.z - p.z) < 13 && Math.sin(t * .9 + v.x * 3) > -.2 && Math.random() < dt * 9) this.bub(v.x + (Math.random() - .5) * .10, v.y, v.z + (Math.random() - .5) * .10, 1); if (t > (this.bt || 2)) { this.bt = t + 3.2 + Math.random() * 1.8; const d = this.camera.getWorldDirection(this.dv ||= V3()); for (let i = 0; i < 7; i++) setTimeout(() => this.D && this.bub(c.x + d.x * .34 + (Math.random() - .5) * .1, c.y - .20, c.z + d.z * .34 + (Math.random() - .5) * .1, .55), i * 60); } if (Math.random() < dt * 14) { const a = Math.random() * TAU, R = 1 + Math.random() * 5; this.dust.add(c.x + Math.sin(a) * R, c.y - 1.2 + Math.random() * 3, c.z + Math.cos(a) * R, (Math.random() - .5) * .10, -.03 - Math.random() * .05, (Math.random() - .5) * .10, { life: 6, size: .006 + Math.random() * .006, c: [.55, .75, .72], a: .5, fadeIn: 1 }); }
+    // the singing. A slow tune on five notes, and it gets louder the closer you are
+    const NOTE = [220, 247, 294, 330, 294, 247, 220, 196, 220, 294, 330, 392, 330, 294, 247, 220], f = this.who, b = this.beasts?.L.find(b => b.k === 'tide'), sing = b && b.half && !['dead', 'sit'].includes(b.st); let lv = 0; if (f?.o) { const d = Math.hypot(f.p.x - p.x, f.p.z - p.z); lv = .055 * smooth(26, 3, d) * (heard()[f.n] ? .5 : 1); if (f.w4 && f.o.visible) { f.w4.talk = .7 + .3 * Math.sin(t * 3); f.w4.update(dt); } } if (sing) lv = .06; if (lv > .001 || this.lv > .001) hum(lv, NOTE[Math.floor(t / .95) % NOTE.length] * (sing ? .75 : f?.n % 2 ? 1 : .5)); this.lv = lv;
+    for (const g of this.choir) { g.k = damp(g.k, sing || (this.won4 ||= b?.st === 'dead') ? 1 : 0, .8, dt); g.p.root.visible = g.k > .02; if (g.p.root.visible) { g.m.uniforms.k.value = g.k; g.p.talk = .6 + .4 * Math.sin(t * 3 + g.p.ph); g.p.update(dt); } }
+    if (b && b.st === 'dead' && b.t > .9 && !this.wr4) { const g = this.wr4 = T4.left(this.r); g.position.set(b.p.x, b.p.y, b.p.z); g.rotation.y = b.yaw; g.scale.setScalar(.01); this.scene.add(g); this.cull.push([g, g.position, 4]); } if (this.wr4 && this.wrT !== 1) { this.wrT = Math.min(1, (this.wrT || 0) + dt * .9); const k = smooth(0, 1, this.wrT); this.wr4.scale.set(.5 + .5 * k, k, .5 + .5 * k); }
+    if (sing) { this.st4 = (this.st4 ?? 3) + dt; if (this.st4 > 15 && b.st === 'circle') { this.st4 = 0; b.st = 'rest'; b.t = 0; b.restT = 2.6; b.mv = null; b.v.gl?.scale.setScalar(0); sfx('bell', 196); setTimeout(() => sfx('bell', 294), 160); if (!this.told4) { this.told4 = 1; toast('It stops when they sing. Hit it now!', 'good', 4200); } } }
+    PUZ[this.finds.kind]?.tick(this, this.finds, this.pz, dt, t);
+  }
+  bub(x, y, z, k) { this.dust.add(x, y, z, (Math.random() - .5) * .12, .5 + Math.random() * .35, (Math.random() - .5) * .12, { life: 2.6 + Math.random(), size: (.010 + Math.random() * .014) * k, size1: (.022 + Math.random() * .02) * k, c: [.70, .95, .95], a: .42, drag: .3 }); }
+}
+
+const OLD9 = { signs: 1, basin: 1, bells: 1 };
+// ---------- the things that you find ----------
+const add = (g, f) => { const o = own(f); g.add(o); return o; }, door0 = Fit.prototype.door, tab0 = Fit.prototype.tablet, here = q => q.m.hall.th === 'other';
+const SIGN = ['bread', 'boot', 'hat', 'book', 'scissors', 'fish', 'key', 'mortar', 'candle', 'jug', 'bottle', 'cheese'];
+const board = i => own(b => { const s = .50, u = (i % 4) / 4, v = 1 - (Math.floor(i / 4) + 1) / 3; for (const z of [1, -1]) { const g = new THREE.PlaneGeometry(s, s), U = g.attributes.uv; for (let k = 0; k < U.count; k++) U.setXY(k, u + U.getX(k) / 4, v + U.getY(k) / 3); b.geo('signs', g, 0, 0, z * .018, { ry: z > 0 ? 0 : PI, c: [.46, .45, .42] }); } for (const [w, h, x, y] of [[s + .08, .045, 0, s / 2], [s + .08, .045, 0, -s / 2], [.045, s, s / 2, 0], [.045, s, -s / 2, 0]]) W2(b, 'oak', w, h, .06, x, y, 0, { c: [.62, .50, .36], r: .008 }); for (const x of [-.18, .18]) rod(b, 'iron', [[x, s / 2, 0], [x, s / 2 + .10, 0]], .006, { n: 1, k: 5 }); });
+// what lies in the window tells you which sign belongs over it. y = 0 is the board that it lies on, and there is room for .74 x .6 x .3
+const GOODS = [
+  ['flour', (b, r) => { for (const [x, s] of [[-.2, .5], [.16, .58]]) St.sack(b, x, 0, -.02, s, r); rod(b, 'oak', [[-.05, .04, .12], [.30, .04, .10]], .03, { n: 1, k: 8, c: [.8, .66, .46] }); b.geo('soft', new THREE.SphereGeometry(.07, 12, 7, 0, TAU, 0, PI / 2), -.20, 0, .12, { s: [1.5, .6, 1], c: [.95, .92, .84] }); }],
+  ['leather', b => { for (let i = 0; i < 4; i++) rod(b, 'leather', [[-.32, .06 + (i > 2 ? .10 : 0), -.08 + (i % 3) * .11], [.12, .06 + (i > 2 ? .10 : 0), -.08 + (i % 3) * .11]], .055, { n: 1, k: 12, c: [[.40, .22, .11], [.24, .13, .07], [.52, .34, .18], [.34, .10, .07]][i] }); b.geo('soft', new THREE.TorusGeometry(.05, .02, 6, 16), .26, .03, .06, { rx: PI / 2, c: [.86, .80, .64] }); rod(b, 'steel', [[.18, .02, .14], [.34, .02, .10]], .006, { n: 1, k: 5 }); }],
+  ['feathers', (b, r) => { for (let i = 0; i < 9; i++) { const x = -.28 + i * .07, c = [[.80, .16, .10], [.92, .88, .80], [.10, .34, .52], [.86, .60, .12]][i % 4], h = .34 + .12 * r(), l = (r() - .5) * .10; rod(b, 'limestone', [[x, 0, 0], [x + l * .4, h * .5, 0], [x + l, h, .02]], .004, { n: 6, k: 4 }); b.geo('soft', grid(2, 10, (u, v) => { const w = .035 * Math.sin(Math.min(1, v * 1.15 + .08) * PI * .92); return [x + l * v + (u - .5) * 2 * w, h * (.22 + .78 * v), .004 + .02 * v + .01 * Math.abs(u - .5), u, v, .7 + .3 * u]; }, { exact: 1 }), 0, 0, 0, { c, ds: 1 }); } W2(b, 'soft', .66, .05, .16, 0, .025, 0, { c: [.12, .10, .16], r: .02 }); }],
+  ['ink and quills', b => { for (const [x, c] of [[-.24, [.05, .07, .20]], [-.12, [.20, .04, .05]]]) { b.geo('glass4', lathe([[0, 0], [.045, 0], [.048, .05], [.02, .07], [.022, .095], [0, .095]], 14), x, 0, .04, { c }); } for (let i = 0; i < 6; i++) W2(b, 'page', .22, .006, .16, .14, .006 + i * .008, .02, { ry: i * .13 - .3, c: [.95, .90, .78], r: .001 }); for (const s of [0, 1]) b.geo('soft', grid(2, 9, (u, v) => { const w = .024 * Math.sin(Math.min(1, v + .1) * PI * .95); return [-.24 + s * .12 + .10 * v * v + (u - .5) * 2 * w, .06 + .32 * v, .04, u, v, .8 + .2 * u]; }, { exact: 1 }), 0, 0, 0, { c: [.95, .94, .90], ds: 1 }); }],
+  ['rolls of cloth', b => { [[.62, .10, .12], [.16, .30, .52], [.82, .62, .18], [.20, .42, .24], [.72, .68, .60]].forEach((c, i) => rod(b, 'soft', [[-.26 + i * .13, 0, -.03 + .05 * (i % 2)], [-.26 + i * .13, .42 - .05 * (i % 3), -.03 + .05 * (i % 2)]], .056, { n: 1, k: 14, c })); }],
+  ['nets', b => { for (let i = 0; i < 7; i++) rod(b, 'soft', [...Array(9)].map((_, j) => [-.32 + j * .08, .05 + .14 * Math.sin(j / 8 * PI) + .05 * Math.sin(j * 2 + i), -.12 + i * .045]), .007, { n: 16, k: 4, c: [.55, .48, .32] }); for (let i = 0; i < 8; i++) rod(b, 'soft', [...Array(5)].map((_, j) => [-.30 + i * .085, .06 + .14 * Math.sin((i + .5) / 8 * PI), -.12 + j * .068]), .007, { n: 8, k: 4, c: [.55, .48, .32] }); for (let i = 0; i < 6; i++) b.geo('painted', new THREE.SphereGeometry(.036, 12, 8), -.28 + i * .11, .045, .14, { c: i % 2 ? [.72, .24, .12] : [.80, .72, .52] }); }],
+  ['padlocks', b => { for (let i = 0; i < 5; i++) { const x = -.27 + i * .135, s = .8 + .25 * (i % 3); W2(b, i % 2 ? 'brass' : 'iron', .10 * s, .10 * s, .04, x, .05 * s, .02, { c: i % 2 ? [.9, .72, .4] : [.7, .7, .7], r: .012 }); b.geo('iron', new THREE.TorusGeometry(.036 * s, .009, 6, 14, PI), x, .10 * s, .02, {}); b.geo('black', new THREE.CircleGeometry(.010, 10), x, .05 * s, .0415, {}); } }],
+  ['dried herbs', (b, r) => { for (let i = 0; i < 5; i++) { const x = -.26 + i * .13, c = [[.34, .42, .20], [.52, .40, .60], [.62, .56, .22], [.28, .36, .22], [.60, .42, .28]][i]; for (let j = 0; j < 8; j++) rod(b, 'soft', [[x, .54, 0], [x + (r() - .5) * .05, .40, (r() - .5) * .05], [x + (r() - .5) * .13, .22, (r() - .5) * .12]], .008, { n: 5, k: 4, c: mul(c, .7 + r() * .6) }); } rod(b, 'oak', [[-.36, .545, 0], [.36, .545, 0]], .010, { n: 1, k: 5 }); for (const x of [-.2, .02, .22]) b.geo('clay', lathe([[0, 0], [.05, 0], [.062, .05], [.045, .10], [.05, .115], [0, .115]], 14), x, 0, .06, { c: [.86, .82, .72] }); }],
+  ['beeswax', b => { for (const [x, y, z] of [[-.22, 0, 0], [-.04, 0, .03], [-.13, .10, .01], [.14, 0, -.02]]) W2(b, 'wax', .16, .095, .12, x, y + .048, z, { ry: x, c: [.95, .70, .22], r: .016 }); b.geo('soft', new THREE.CylinderGeometry(.045, .045, .09, 14), .28, .045, .06, { c: [.95, .93, .86] }); for (const y of [0, .09]) b.geo('oak', new THREE.CylinderGeometry(.06, .06, .012, 14), .28, y + .004, .06, {}); }],
+  ['a lump of clay', b => { b.geo('oak', new THREE.CylinderGeometry(.20, .20, .035, 24), 0, .10, 0, { c: [.7, .56, .4] }); b.geo('oak', new THREE.CylinderGeometry(.05, .07, .09, 12), 0, .045, 0, {}); b.geo('clay', lathe([[0, 0], [.13, 0], [.145, .06], [.10, .14], [.07, .17], [.05, .16], [.04, .12], [0, .11]], 20), 0, .118, 0, { c: [.50, .46, .42] }); b.geo('clay', new THREE.SphereGeometry(.07, 12, 9), .28, .05, .05, { s: [1, .75, 1], c: [.46, .42, .39] }); }],
+  ['grapes', (b, r) => { for (const X of [-.20, .02, .22]) for (let i = 0; i < 20; i++) { const k = i / 20, a = r() * TAU, q = .075 * (1 - k * .8); b.geo('glass4', new THREE.SphereGeometry(.024, 9, 7), X + Math.sin(a) * q, .46 - k * .22 - (X ? 0 : .05), Math.cos(a) * q, { c: X === .02 ? [.42, .52, .16] : [.24, .07, .22] }); } rod(b, 'oak', [[-.36, .52, 0], [0, .54, 0], [.36, .52, 0]], .010, { n: 8, k: 5, c: [.5, .4, .28] }); for (let i = 0; i < 4; i++) b.geo('oak', new THREE.CylinderGeometry(.022, .018, .05, 10), -.2 + i * .12, .012, .12, { rz: PI / 2, ry: i, c: [.86, .70, .48] }); }],
+  ['a milk churn', b => { b.geo('steel', lathe([[0, 0], [.10, 0], [.105, .02], [.105, .26], [.06, .33], [.062, .38], [.085, .41], [.085, .425], [0, .43]], 22), -.12, 0, -.01, { c: [.80, .84, .84] }); for (const y of [.06, .22]) b.geo('steel', new THREE.TorusGeometry(.107, .006, 5, 24), -.12, y, -.01, { rx: PI / 2 }); b.geo('clay', lathe([[0, .02], [.10, .02], [.13, .07], [.135, .07], [.105, .0], [0, 0]].reverse(), 20), .19, 0, .03, { c: [.94, .92, .86] }); b.geo('wax', new THREE.CircleGeometry(.118, 20), .19, .055, .03, { rx: -PI / 2, c: [1, .98, .92] }); }],
+];
+Object.assign(Fit.prototype, {
+  door(g, f) { if (!here(this)) return door0.call(this, g, f); g.rotation.y = f.yaw; f.slab = new THREE.Group(); f.slab.visible = false; g.add(f.slab); },
+  tablet(g, f, r) { if (!here(this)) return tab0.call(this, g, f, r); add(g, b => { const O = [.60, .52, .40], Z = .22; for (const s of [-1, 1]) W2(b, 'oak', .10, 2.15, .10, s * .66, 1.075, Z, { c: O, r: .014 }); for (let i = 0; i < 5; i++) W2(b, 'oak', 1.24, .20, .04, 0, .92 + i * .212, Z, { c: mul(O, .8 + .1 * (i % 3)), r: .006 }); for (const s of [-1, 1]) W2(b, 'oak', 1.62, .035, .30, 0, 2.19, Z + s * .12, { rx: s * .5, c: mul(O, .8), r: .008 }); const q = this.m.r, page = (x, y, w, h, rz, big) => { inside(b, x, y, Z + .026, 0, () => { b.geo('page', new THREE.PlaneGeometry(w, h), 0, 0, 0, { rz, c: [.92, .90, .78] }); if (big) for (let j = 0; j < 9; j++) { let u = -w * .40; while (u < w * .34) { const l = .016 + q() * .04; b.box('black', u + l / 2, h * .36 - j * h * .086, .002, l, .010, .001, {}); u += l + .012; } } for (const e of [-1, 1]) b.geo('iron', new THREE.SphereGeometry(.009, 7, 5), e * w * .42, h * .44, .004, {}); }); }; page(-.06, 1.42, .52, .70, 0, 1); page(.42, 1.55, .24, .30, .06); page(.40, 1.16, .26, .22, -.05); page(-.46, 1.2, .20, .30, .04); }); const p = V3(f.p.x + Math.sin(f.yaw) * 1.0, f.p.y + 1.95, f.p.z + Math.cos(f.yaw) * 1.0); p.k = .5; p.col = 0xffd9a0; this.m.lampP.push(p); },
+  singer(g, f) { const q = { 1: 7, 2: 0, 3: 3, 4: 4 }[f.n] ?? 1, m = f.gm = T4.ghost(); m.uniforms.y0.value = f.p.y; const p = f.w4 = new Person({ ...CROWD[q], act: f.n === 2 ? 'raise' : f.n === 3 ? 'idle' : 'clasp' }, g).place(0, 0, 0, 0); for (const w of p.parts) { w.material = m; w.castShadow = w.receiveShadow = false; } if (f.n === 1) add(g, b => St.sack(b, 0, -9, 0, .1, this.m.r)); const l = V3(f.p.x, f.p.y + 1.5, f.p.z); l.k = .85; l.col = 0x9fe8dc; this.m.lampP.push(l); },
+  // for the puzzles
+  booth(g, f, r) {
+    const O = mul([.62, .52, .40], .85 + .1 * (f.n % 3)), C = [[.10, .24, .22], [.30, .08, .07], [.12, .16, .30], [.30, .22, .07]][f.n % 4]; add(g, b => {
+      for (const x of [-1, 1]) for (const z of [-1, 1]) W2(b, 'oak', .07, 1.92, .07, x * .46, .96, z * .21, { c: O, r: .01 }); W2(b, 'painted', .86, .74, .40, 0, .40, 0, { c: C, r: .012 }); for (const x of [-.21, .21]) W2(b, 'painted', .34, .50, .02, x, .42, .205, { c: mul(C, 1.35), r: .008 }); W2(b, 'oak', 1.04, .05, .56, 0, .795, .03, { c: O, r: .012 }); W2(b, 'painted', .86, .80, .02, 0, 1.24, -.19, { c: [.050, .046, .040], r: .003 }); for (const x of [-1, 1]) W2(b, 'painted', .02, .80, .36, x * .425, 1.24, 0, { c: mul(C, .8), r: .003 }); W2(b, 'oak', 1.02, .07, .50, 0, 1.68, 0, { c: O, r: .012 }); for (const s of [-1, 1]) W2(b, 'wood', 1.16, .035, .40, 0, 1.99, s * .155, { rx: s * .52, c: [.40, .34, .28], r: .008 }); b.geo('tglow', new THREE.BoxGeometry(.70, .012, .05), 0, 1.635, .12, { c: [.40, .38, .34] }); for (const [x, y, w, h] of [[0, 1.24, .025, .82], [0, 1.44, .86, .022]]) W2(b, 'oak', w, h, .022, x, y, .205, { c: O, r: .004 }); W2(b, 'iron', .72, .022, .022, 0, 2.40, .30, { c: VERD, r: .005 }); for (const x of [-.34, .34]) rod(b, 'iron', [[x, 1.72, .22], [x, 2.20, .30], [x, 2.40, .30]], .013, { n: 8, k: 6, c: VERD });
+      inside(b, 0, .825, -.01, 0, () => { b.m.scale(V3(1.16, 1.3, 1.0)); GOODS[f.t][1](b, r); }); }); f.sg = new THREE.Group(); f.sg.position.set(0, 2.06, .31); g.add(f.sg); const p = V3(f.p.x + Math.sin(f.yaw) * 1.05, f.p.y + 1.35, f.p.z + Math.cos(f.yaw) * 1.05); p.k = .26; p.col = 0xffd9a0; this.m.lampP.push(p);
+  },
+  dbell(g, f) {
+    add(g, b => { for (let i = 0; i < 3; i++) { const a = i / 3 * TAU; rod(b, 'iron', [[Math.sin(a) * .52, 0, Math.cos(a) * .52], [Math.sin(a) * .46, .24, Math.cos(a) * .46]], .028, { n: 1, k: 6, c: VERD }); } b.geo('bronze', new THREE.TorusGeometry(.46, .038, 8, 36), 0, .25, 0, { rx: PI / 2, c: [.8, .84, .66] }); b.geo('bronze', lathe([[0, 1.80], [.10, 1.79], [.13, 1.74], [.20, 1.70], [.22, 1.66], [0, 1.66]].reverse(), 22), 0, 0, 0, { c: [.8, .84, .66] }); b.geo('bronze', new THREE.TorusGeometry(.07, .016, 7, 18), 0, 1.87, 0, { c: [.8, .84, .66] }); for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + .4; rod(b, 'bronze', [[Math.sin(a) * .455, .25, Math.cos(a) * .455], [Math.sin(a) * .455, 1.15, Math.cos(a) * .455], [Math.sin(a) * .34, 1.52, Math.cos(a) * .34], [Math.sin(a) * .18, 1.68, Math.cos(a) * .18]], .012, { n: 14, k: 5, c: [.8, .84, .66] }); } const y = .27 + 1.2 * f.want / 5; b.geo('gilt', new THREE.TorusGeometry(.468, .017, 7, 40), 0, y, 0, { rx: PI / 2 }); });
+    const G = lathe([[.44, .26], [.445, 1.12], [.40, 1.36], [.30, 1.55], [.16, 1.68], [0, 1.70]], light() ? 20 : 36), gl = new THREE.Mesh(G, new THREE.MeshStandardMaterial({ color: 0x9fd8d4, roughness: .05, transparent: true, opacity: .20, envMapIntensity: 2.4, side: THREE.DoubleSide, depthWrite: false })); gl.renderOrder = 5; g.add(gl); f.wat = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, 1, light() ? 18 : 32, 1), new THREE.MeshStandardMaterial({ color: 0x08343a, roughness: .10, transparent: true, opacity: .82, envMapIntensity: .8, emissive: 0x0a3a3c, emissiveIntensity: .35 })); f.wat.renderOrder = 4; g.add(f.wat); f.lam = new THREE.Mesh(new THREE.SphereGeometry(.045, 14, 10), new THREE.MeshBasicMaterial({ color: 0x051010 })); f.lam.position.set(0, 1.955, 0); g.add(f.lam);
+  },
+  pump(g, f) { const C = PCOL[f.n][1]; add(g, b => { b.geo('iron', lathe([[0, 0], [.24, 0], [.25, .05], [.16, .10], [.10, .16], [.095, .80], [.14, .86], [.14, .98], [.10, 1.04], [0, 1.06]], 20), 0, 0, 0, { c: VERD }); for (const y of [.30, .62]) b.geo('bronze', new THREE.TorusGeometry(.10, .016, 6, 20), 0, y, 0, { rx: PI / 2 }); }); const w = f.wh = new THREE.Group(); w.position.set(0, .92, .20); g.add(w); w.add(own(b => { b.geo('painted', new THREE.TorusGeometry(.24, .026, 9, 32), 0, 0, 0, { c: C }); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; rod(b, 'painted', [[0, 0, 0], [Math.sin(a) * .24, Math.cos(a) * .24, 0]], .016, { n: 1, k: 6, c: C }); } b.geo('brass', new THREE.SphereGeometry(.045, 14, 10), 0, 0, .012, { s: [1, 1, .7] }); rod(b, 'iron', [[0, 0, -.12], [0, 0, 0]], .022, { n: 1, k: 7 }); })); },
+  glamp(g, f) { add(g, b => b.geo('iron', lathe([[0, 0], [.15, 0], [.155, .04], [.07, .09], [.038, .16], [.034, .82], [.06, .87], [.10, .92], [0, .94]], 16), 0, 0, 0, { c: VERD })); f.on4 = add(g, b => T4.lantern(b, 0, .93, 0, 1.15)); f.off4 = add(g, b => T4.lantern(b, 0, .93, 0, 1.15, [.012, .03, .034])); f.lp = V3(f.p.x, f.p.y + 1.35, f.p.z); f.lp.k = .5; f.lp.col = 0xffb45e; this.m.lampP.push(f.lp); },
+  basin(g, f) { add(g, b => { b.geo('limestone', lathe([[0, .10], [.62, .10], [.64, .34], [.70, .46], [.78, .46], [.80, .40], [.70, .30], [.68, .10], [.78, .05], [.78, 0], [0, 0]].reverse(), light() ? 24 : 44), 0, 0, 0, { c: [.66, .64, .56] }); }); const w = new THREE.Mesh(new THREE.CircleGeometry(.66, 40).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ color: 0x04181c, roughness: .04, metalness: .2, envMapIntensity: 2.2 })); w.position.y = .40; g.add(w); f.dots = [...Array(5)].map((_, i) => { const a = i / 5 * TAU, m = new THREE.Mesh(new THREE.CircleGeometry(.085, 20).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000 })); m.position.set(Math.sin(a) * .47, .405, Math.cos(a) * .47); g.add(m); return m; }); },
+});
+const PCOL = [['red', [.62, .08, .06]], ['yellow', [.78, .54, .08]], ['blue', [.10, .24, .56]]];
+
+// ---------- what has to be worked out ----------
+const PUZ = {
+  // small shops with the wrong signs over them. What is in the window tells you which one belongs there
+  signs: {
+    place(F, q, at, yaw) { const m = F.m, r = m.r, n = m.hall.f > 2 ? 5 : 4, L = [...GOODS.keys()].sort(() => r() - .5).slice(0, n), O = [...L.keys()]; do O.sort(() => r() - .5); while (O.filter((v, i) => v === i).length > (m.K('hsolve') ? n - 2 : 0) || O.every((v, i) => v === i)); const Z = m.pz = { L, O, pick: null }; Z.E = L.map((t, i) => { const a = lerp(-1.22, 1.22, i / (n - 1)), [x, z] = at(Math.sin(a) * 3.0, -Math.cos(a) * 2.7 + 1.2); m.keep(q, x, z, .75); return F.put('booth', x, z, q.y, yaw - a * .75, { q, n: i, t, pz: 1 }); }); },
+    say(m, Z, f) { if (f.k !== 'booth') return undefined; const g = GOODS[f.t][0]; return Z.pick === null ? `Take down the ${SIGN[Z.L[Z.O[f.n]]]} sign (in the window: ${g})` : Z.pick === f.n ? `Hang the ${SIGN[Z.L[Z.O[f.n]]]} sign back up` : `Hang the ${SIGN[Z.L[Z.O[Z.pick]]]} sign here (in the window: ${g})`; },
+    use(m, F, Z, f) { if (f.k !== 'booth') return false; if (Z.pick === null) { Z.pick = f.n; sfx('tick'); } else if (Z.pick === f.n) { Z.pick = null; sfx('tick'); } else { const a = Z.pick, e = f.n; [Z.O[a], Z.O[e]] = [Z.O[e], Z.O[a]]; Z.pick = null; Z.dirty = 1; sfx('set'); if (Z.O.every((v, i) => v === i)) setTimeout(() => F.solve(), 600); } return true; },
+    tick(m, F, Z, dt, t) { if (!Z.B) { Z.B = Z.L.map(board); Z.dirty = 1; } if (Z.dirty) { Z.dirty = 0; Z.E.forEach((e, i) => { e.sg.clear(); e.sg.add(Z.B[Z.O[i]]); }); } for (const e of Z.E) { e.up = damp(e.up || 0, Z.pick === e.n ? 1 : 0, 8, dt); e.sg.position.set(0, 2.06 - .10 * e.up, .31 + .22 * e.up); e.sg.rotation.set(.05 * Math.sin(t * 1.1 + e.n), 0, .04 * Math.sin(t * .8 + e.n * 2)); } },
+  },
+  // three glass bells and three pumps. Every pump is joined to two of the bells
+  bells: {
+    place(F, q, at, yaw) { const m = F.m, r = m.r, Z = m.pz = { want: [0, 1, 2].map(() => 1 + Math.floor(r() * 4)) }, tr = [0, 0, 0], N = Math.max(2, (m.hall.f > 2 ? 5 : 4) - m.K('hsolve')); for (let i = 0; i < N; i++) tr[(i + Math.floor(r() * 2)) % 3]++; Z.at = Z.want.map((w, i) => (((w - tr[i] - tr[(i + 2) % 3]) % 5) + 5) % 5); if (Z.at.every((v, i) => v === Z.want[i])) Z.at[0] = (Z.at[0] + 4) % 5, Z.at[1] = (Z.at[1] + 4) % 5; Z.lv = [...Z.at]; Z.D = [-1, 0, 1].map((s, i) => { const [x, z] = at(s * 2.1, -.9 + .4 * Math.abs(s)); m.keep(q, x, z, .8); return F.put('dbell', x, z, q.y, yaw, { q, n: i, want: Z.want[i], pz: 1 }); }); Z.U = [-1, 0, 1].map((s, i) => { const [x, z] = at(s * 1.7, 1.55 + .25 * Math.abs(s)); m.keep(q, x, z, .6); return F.put('pump', x, z, q.y, yaw, { q, n: i, pz: 1 }); }); Z.y = q.y; },
+    say(m, Z, f) { return f.k === 'pump' ? `Turn the ${PCOL[f.n][0]} wheel` : f.k === 'dbell' ? Z.at[f.n] === Z.want[f.n] ? 'The water is at the brass ring' : 'Look at the bell' : undefined; },
+    use(m, F, Z, f) { if (f.k === 'dbell') { sfx('hollow', .6); toast(Z.at[f.n] === Z.want[f.n] ? 'The water in this bell stands exactly at the brass ring, and the little lamp on top is burning.' : 'There’s water in the lower part of this bell, and air above it. The water should probably come up to the brass ring.', '', 5200); return true; } if (f.k !== 'pump') return false; f.sp = (f.sp || 0) + 1; sfx('winch'); for (const i of [f.n, (f.n + 1) % 3]) { Z.at[i] = (Z.at[i] + 1) % 5; if (!Z.at[i]) { sfx('gurgle'); for (let k = 0; k < 16; k++) setTimeout(() => m.D && m.bub(Z.D[i].p.x + (Math.random() - .5) * .8, Z.y + .25, Z.D[i].p.z + (Math.random() - .5) * .8, 1.6), k * 40); } } setTimeout(() => sfx('hiss', .4), 200); if (Z.at.every((v, i) => v === Z.want[i])) setTimeout(() => F.solve(), 900); return true; },
+    tick(m, F, Z, dt) { if (!Z.pipe) { const c = PCOL.map(p => mul(p[1], 1.0)); Z.pipe = own(b => { for (let j = 0; j < 3; j++) { const A = Z.U[j].p; for (const [k, i] of [j, (j + 1) % 3].entries()) { const B = Z.D[i].p, y = Z.y + .035 + j * .022, o = (j - 1) * .13, dx = B.x - A.x, dz = B.z - A.z, L = Math.hypot(dx, dz), u = [dx / L, dz / L], n = [-u[1], u[0]], e = .40, P = (t, s) => [A.x + dx * t + n[0] * s, y, A.z + dz * t + n[1] * s]; void e; rod(b, 'painted', [P(0, 0), P(.18, o + (k - .5) * .12), P(.6, o), P(1 - .42 / L, o * .8)], .020, { n: light() ? 12 : 24, k: 6, c: c[j] }); } } }); m.scene.add(Z.pipe); m.cull.push([Z.pipe, V3(Z.D[1].p.x, Z.y, Z.D[1].p.z), 4]); } Z.D.forEach((d, i) => { if (!d.wat) return; Z.lv[i] = damp(Z.lv[i], Z.at[i], 3, dt); const h = Math.max(.02, 1.2 * Z.lv[i] / 5); d.wat.scale.y = h; d.wat.position.y = .27 + h / 2; d.lam.material.color.setRGB(...(Z.at[i] === Z.want[i] ? [3.6, 2.3, .9] : [.02, .05, .05])); }); for (const u of Z.U) if (u.wh) { u.a = damp(u.a || 0, (u.sp || 0) * TAU * .6, 3.4, dt); u.wh.rotation.z = -u.a; } },
+  },
+  // lanterns round a basin. The water in it shows how they should be burning
+  basin: {
+    place(F, q, at, yaw) { const m = F.m, r = m.r, two = m.hall.f > 2, Z = m.pz = { N: two ? [-1, 0, 1] : [0, 1] }; do Z.want = [...Array(5)].map(() => r() < .5 ? 1 : 0); while (Z.want.every(v => v) || !Z.want.some(v => v)); Z.at = [...Z.want]; const n = Math.max(1, (two ? 3 : 2) - m.K('hsolve')); for (const i of [0, 1, 2, 3, 4].sort(() => r() - .5).slice(0, n)) for (const k of Z.N) Z.at[(i + k + 5) % 5] ^= 1; const [cx, cz] = at(0, .55); m.keep(q, cx, cz, 1.1); Z.b = F.put('basin', cx, cz, q.y, 0, { q, pz: 1 }); Z.L = Z.at.map((_, i) => { const a = i / 5 * TAU, x = cx + Math.sin(a) * 2.05, z = cz + Math.cos(a) * 2.05; m.keep(q, x, z, .5); return F.put('glamp', x, z, q.y, a, { q, n: i, pz: 1 }); }); },
+    say(m, Z, f) { return f.k === 'glamp' ? Z.at[f.n] ? 'Put out the lantern' : 'Light the lantern' : f.k === 'basin' ? 'Look into the water' : undefined; },
+    use(m, F, Z, f) { if (f.k === 'basin') { sfx('drip'); toast('You can see the lanterns in the water, but some of them are burning down there and not up here. And some of them are burning up here and not down there.', '', 6500); return true; } if (f.k !== 'glamp') return false; for (const k of Z.N) Z.at[(f.n + k + 5) % 5] ^= 1; sfx(Z.at[f.n] ? 'ignite' : 'snuff'); if (!Z.told) { Z.told = 1; toast(Z.N.length > 2 ? 'The lanterns on both sides of it have changed, too.' : 'The lantern next to it has changed, too.', '', 4200); } if (Z.at.every((v, i) => v === Z.want[i])) setTimeout(() => F.solve(), 700); return true; },
+    tick(m, F, Z, dt, t) { Z.L.forEach((l, i) => { if (!l.on4) return; l.on4.visible = !!Z.at[i]; l.off4.visible = !Z.at[i]; l.lp.k = Z.at[i] ? .55 : 0; }); const D = Z.b.dots; if (D) D.forEach((d, i) => { const w = Z.want[i], k = 1 + .12 * Math.sin(t * 2.3 + i * 2); d.scale.set(k, 1, 1.15 - .12 * Math.sin(t * 1.9 + i)); d.material.color.setRGB(...(w ? [3.0 * k, 1.75 * k, .62] : [.022, .055, .06])); }); },
+  },
+};
+void MEMO; void TAU;
+return { heard, SONG, TWALLS, TMEET, TLORD, TFALLEN, CARRIED, Part, part, Under, PUZ };
+})();
+const Td = $tide;
+// ---- rootcellar.js
+const $rootcellar = (() => {
+// What is under the big beech in the middle of the Still Wood: passages that it has grown itself, and the seven crews who once came to fell it.
+// How the rooms are laid out and how you walk is in hallmap.js, the oak's rooms that these are a paler sister of are in foresthall.js. Here is what is different, what is written there, who walks about, and the Foreman.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+THEME.roots = { wild: 1, st: [.94, .88, .90], fl: [.46, .38, .37], tr: [.66, .55, .50], cl: [.74, .66, .68], col: 0xff9a80, fire: [3.0, 1.1, .75], fog: [.015, .010, .011], pier: 8, m: { st: 'oak', tr: 'oak', cl: 'oak', fl: 'soil', in: 'oak', rf: 'oak', bm: 'oak' } };
+MAKE.roots = { a: 'iron', ca: [.62, .52, .46], t: 'iron', ct: [.8, .66, .56], cl: [.10, .09, .07], eye: [5.6, 1.5, .7], css: 0xff7a5a, y: .150, z: .078, w: .040 };
+
+// ---------- the look ----------
+function mats() {
+  oakMats(); mats9(); if (MATS.pale) return; const m = barkOf('still').clone(); m.vertexColors = true; m.side = THREE.DoubleSide; m.userData = { T: 2 }; m.color = new THREE.Color(1.02, .94, .92); MATS.pale = m; const c = m.clone(); c.side = THREE.FrontSide; c.userData = { T: 1 }; c.color = new THREE.Color(.50, .44, .43); c.roughness = .86; MATS.bk_cellar = c; m.color.multiplyScalar(.62);
+  defMat('heart9', new THREE.MeshStandardMaterial({ color: 0x7a1512, roughness: .24, emissive: new THREE.Color(.9, .07, .03), emissiveIntensity: .3, envMapIntensity: 1.6, vertexColors: true }));
+  defMat('bleed', new THREE.MeshStandardMaterial({ color: 0xd9b8a4, roughness: .42, emissive: new THREE.Color(.30, .035, .02), emissiveIntensity: .7, vertexColors: true, side: THREE.DoubleSide })); // shelves of something pale, with red drops on it
+  defMat('sapred', new THREE.MeshStandardMaterial({ color: 0x8a1410, roughness: .16, emissive: new THREE.Color(1.0, .13, .05), emissiveIntensity: 1.05, envMapIntensity: 1.8, vertexColors: true }));
+}
+const FELT = [[.090, .070, .058], [.13, .105, .075], [.055, .060, .072], [.15, .080, .060], [.070, .085, .058]], COAT = [[.090, .076, .048], [.058, .066, .078], [.12, .058, .040], [.070, .084, .052], [.095, .088, .080]];
+// Cloth round an axis, through rings of [height, half width, half depth, how far forward], from the bottom to the top
+const cloth = (b, P, c, o = {}) => { const lo = light(), n = o.n || (lo ? 14 : 24), k = o.k ?? 7, sd = o.sd || 0, F = o.fold ?? .05; b.geo(o.m || 'cloth', grid(n, (P.length - 1) * (lo ? 2 : 4), (u, v) => { const x = v * (P.length - 1), i = Math.min(P.length - 2, Math.floor(x)), f = smooth(0, 1, x - i) * .5 + (x - i) * .5, q = P[i].map((w, j) => lerp(w, P[i + 1][j] ?? w, f)), a = u * TAU, h = F * (1 - .7 * v), w = 1 + h * Math.sin(a * k + sd + 2 * v) + .5 * h * noise3(Math.cos(a) * 2 + sd, v * 4, Math.sin(a) * 2), t = o.rag && v === 0 ? .03 * Math.sin(a * 9 + sd) + .02 * Math.sin(a * 17) : 0; return [Math.cos(a) * q[1] * w, q[0] + t, (q[3] || 0) + Math.sin(a) * q[2] * w, u * 3, v * 2, c.map(z => z * (.62 + .45 * v) * (1 + 3.2 * h * Math.sin(a * k + sd + 2 * v)) * clamp(.86 + .9 * noise3(Math.cos(a) * 2.4 + sd, q[0] * 5, Math.sin(a) * 2.4) + .35 * noise3(Math.cos(a) * 9, q[0] * 22 + sd, Math.sin(a) * 9), .35, 1.5))]; }, { loop: 1, exact: o.exact })); };
+const RT = [.92, .70, .62], twig = (b, P, r, i = 0, c = RT) => rod(b, 'pale', P, r, { n: P.length * 4, k: 7, c: c.map(v => v * (.8 + .3 * ((i * 7) % 5) / 5)) });
+function tooth(b, x, y, z, l, rx, rz, w = .008) { b.geo('bone9', new THREE.ConeGeometry(w, l, 6), x, y, z, { rx, rz }); }
+
+// The men in the coats. As in carvedkit.js: every piece hangs from its joint
+function coatMen(boss) {
+  mats(); if (!MATS.bone9) defMat('bone9', new THREE.MeshStandardMaterial({ color: 0xcfc4a6, roughness: .45, vertexColors: true })); const own = f => { const g = new THREE.Group(), b = new Builder(); f(b); b.build(g); g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return g; }, K = {}, c = boss ? [.062, .048, .040] : [.050, .056, .034], tr = [.050, .047, .050], big = boss ? 1.16 : 1;
+  K.chest = own(b => {
+    cloth(b, [[-.02, .172 * big, .128 * big], [.12, .176 * big, .138 * big], [.30, .200 * big, .146 * big], [.42, .206 * big, .132 * big], [.50, .150, .108], [.555, .078, .074]], c, { sd: 1, fold: .035 }); cloth(b, [[.52, .088, .088], [.57, .112, .108, .01], [.625, .120, .118, .015]], c.map(v => v * .8), { sd: 4, fold: .02 });
+    if (!boss) { /* it isn't buttoned, and you can see what is wearing it */ b.geo('black', grid(6, 10, (u, v) => { const w = .052 * Math.sin(PI * clamp(.08 + .9 * v)), y = .02 + v * .46; return [(u - .5) * 2 * w, y, lerp(.140, .152, Math.sin(v * PI)) + .004 - .012 * Math.abs(u - .5), u, v]; }, { exact: 1, flip: 1 }), 0, 0, 0, {}); for (let i = 0; i < 6; i++) { const y = .06 + i * .068, s = i % 2 ? 1 : -1; twig(b, [[-.055 * s, y - .02, .137], [-.01 * s, y + .015, .160], [.045 * s, y + .035, .150], [.062 * s, y + .06, .128]], .0085, i); } }
+    for (let i = 0; i < 4; i++) b.geo('brass', new THREE.CylinderGeometry(.011, .011, .006, 12).rotateX(PI / 2), .072 * big, .09 + i * .095, .134 * big, { c: [.7, .6, .45] }); for (const s of [-1, 1]) twig(b, [[s * .05, .50, .05], [s * .085, .58, .06], [s * .06, .66, .03]], .012, 3);
+    if (boss) { rod(b, 'leather', [[-.17, .46, .10], [-.02, .26, .175], [.17, .04, .13]], .017, { c: [.30, .19, .12] }); b.geo('brass', new THREE.TorusGeometry(.024, .006, 7, 18), -.02, .26, .188, { c: [.8, .65, .4] }); }
+  });
+  K.hips = own(b => { cloth(b, [[-.36, .232 * big, .186 * big, .01], [-.20, .205 * big, .164 * big], [-.04, .178 * big, .140 * big], [.05, .168 * big, .128 * big]], c, { sd: 2, fold: .09, rag: 1 }); cloth(b, [[-.35, .222 * big, .176 * big, .01], [-.20, .195 * big, .154 * big], [-.10, .168 * big, .130 * big]], [.02, .018, .016], { sd: 2, fold: .09, rag: 1 }); rod(b, 'leather', [[.178 * big, .0, 0], [0, .0, .142 * big], [-.178 * big, .0, 0], [0, .0, -.142 * big], [.178 * big, .0, .001]], .014, { n: 30, c: [.26, .17, .11] }); });
+  K.head = own(b => {
+    b.geo('black', new THREE.SphereGeometry(.074, 14, 10), 0, .14, 0, { s: [1, 1.25, 1] }); for (let i = 0; i < 11; i++) { const a = i / 11 * TAU, w = .5 + .5 * ((i * 3) % 4) / 4, P = []; for (let j = 0; j <= 6; j++) { const v = j / 6, e = a + w * v * 1.6, r = .046 + .052 * Math.sin(PI * clamp(.12 + .82 * v)); P.push([Math.sin(e) * r, -.02 + v * .27, Math.cos(e) * r * 1.06]); } if (Math.abs(Math.sin(a / 2)) > .18) twig(b, P, .0155 + .004 * (i % 3), i); }
+    /* where a face would be: two knot holes, and below them something that opens sideways */ for (const s of [-1, 1]) b.geo('pale', new THREE.TorusGeometry(.021, .008, 6, 14), s * .040, .150, .088, { ry: s * .4, c: RT }); for (let i = 0; i < 6; i++) for (const s of [-1, 1]) tooth(b, s * .017, .035 + i * .016, .098, .026, 0, s * 1.5, .0055); for (const s of [-1, 1]) twig(b, [[s * .012, .015, .088], [s * .030, .06, .100], [s * .022, .118, .098]], .010, 2);
+    if (boss) for (let i = 0; i < 9; i++) { const a = -1 + i * .25, l = .14 + .05 * ((i * 5) % 3); twig(b, [[Math.sin(a) * .075, .03, Math.cos(a) * .075], [Math.sin(a) * .10, -.05, Math.cos(a) * .115], [Math.sin(a * 1.2) * .09, -.03 - l, Math.cos(a) * .10 + .02 * Math.sin(i)]], .010, i); }
+    hat(b, 0, .225, -.004, { rx: -.06, c: boss ? [.030, .025, .023] : [.042, .033, .025], s: boss ? 1.12 : .96 }); if (boss) b.geo('cloth', lathe([[.139, .004], [.143, .006], [.142, .030], [.137, .031]], light() ? 16 : 28), 0, .225, -.004, { rx: -.06, s: 1.12, c: [.40, .05, .04] });
+  });
+  K.upper = own(b => { cloth(b, [[-.31, .056, .058], [-.16, .064, .066], [-.03, .074, .076], [.06, .050, .054]], c, { sd: 6, k: 5, fold: .05 }); b.geo('cloth', new THREE.SphereGeometry(.068, 14, 9), 0, .005, 0, { c: c.map(v => v * 1.05) }); });
+  K.fore = own(b => { cloth(b, [[-.235, .060, .062], [-.12, .056, .058], [.02, .056, .058]], c, { sd: 9, k: 5, fold: .06, rag: 1 }); cloth(b, [[-.230, .052, .054], [-.18, .046, .048]], [.02, .018, .016], { sd: 9, k: 5, fold: .06 }); for (let i = 0; i < 5; i++) { const a = -.9 + i * .45, x = Math.sin(a) * .024; twig(b, [[x * .7, -.16, Math.cos(a) * .016], [x, -.25, Math.cos(a) * .02], [x * 1.3 - .012, -.305, .006 * i - .012], [x * .8 - .034, -.335, -.03 + i * .016], [x * .4 - .012, -.352, -.026 + i * .014]], .0105, i); } });
+  K.thigh = own(b => cloth(b, [[-.46, .062, .066], [-.24, .076, .082], [.05, .080, .088]], tr, { sd: 3, k: 5 })); K.shin = own(b => { cloth(b, [[-.30, .066, .070], [-.16, .062, .066], [.05, .062, .066]], tr, { sd: 5, k: 5, fold: .07 }); boot(b, 0, -.485, -.02, 0, 0, boss ? [.20, .14, .10] : [.28, .18, .12]); for (let i = 0; i < 3; i++) twig(b, [[.03 - .03 * i, -.24, .05], [.045 - .045 * i, -.30, .072], [.03 - .03 * i, -.42, .066]], .007, i); }); return K;
+}
+PARTS.roots = coatMen;
+
+// ---------- what they work with ----------
+const blade = (b, pts, t, c = [.62, .52, .46]) => { for (const f of [0, 1]) b.geo('steel', grid(pts.length - 1, 1, (u, v) => { const q = pts[Math.round(u * (pts.length - 1))], z = v ? q[2] : q[0], y = v ? q[3] : q[1]; return [(f ? -1 : 1) * (v ? .0008 : t), y, z, u * 2, v]; }, { exact: 1, flip: f }), 0, 0, 0, { c }); };
+const haft = (b, r, l, y) => b.geo('oak', new THREE.CylinderGeometry(r, r * 1.15, l, 10), 0, y, 0, { c: [.52, .42, .31], uvs: [.3, 2] });
+ARMS.roots = {
+  // a billhook
+  sword: b => { haft(b, .016, .30, -.02); b.geo('iron', new THREE.CylinderGeometry(.021, .021, .05, 12), 0, .13, 0, { c: [.5, .4, .34] }); blade(b, [[-.024, .15, .024, .15], [-.026, .30, .040, .30], [-.026, .44, .052, .46], [-.020, .54, .066, .56], [.004, .60, .098, .60], [.050, .635, .118, .585]], .0055); },
+  // the maul that they drive the wedges in with
+  mace: b => { haft(b, .017, .80, .22); b.geo('oak', new THREE.CylinderGeometry(.072, .072, .23, light() ? 12 : 22).rotateX(PI / 2), 0, .60, 0, { c: [.46, .37, .28] }); for (const z of [-.095, .095]) b.geo('iron', new THREE.CylinderGeometry(.077, .077, .034, light() ? 12 : 22).rotateX(PI / 2), 0, .60, z, { c: [.55, .42, .35] }); },
+  // the hook for rolling logs
+  spear: b => { haft(b, .017, 1.65, .16); b.geo('iron', new THREE.CylinderGeometry(.022, .022, .12, 12), 0, .92, 0, { c: [.55, .42, .35] }); b.geo('steel', new THREE.ConeGeometry(.017, .26, 8), 0, 1.10, 0, { c: [.6, .52, .46] }); rod(b, 'iron', [[0, .86, .02], [0, .93, .13], [0, 1.08, .19], [0, 1.22, .13], [0, 1.26, .06]], .0105, { n: 18, k: 7, c: [.55, .45, .38] }); },
+  // a slice of a trunk, with a rope to hold it by
+  shield: b => { const n = light() ? 22 : 40, R = .31, k = a => R * (1 + .05 * noise3(Math.cos(a) * 1.7, 3, Math.sin(a) * 1.7)); b.geo('rings', grid(n, 3, (u, v) => { const a = u * TAU; return [Math.cos(a) * k(a) * v, Math.sin(a) * k(a) * v, .032, .5 + Math.cos(a) * .48 * v, .5 + Math.sin(a) * .48 * v, .62]; }, { exact: 1, flip: 1 })); b.geo('rings', grid(n, 3, (u, v) => { const a = u * TAU; return [Math.cos(a) * k(a) * v, Math.sin(a) * k(a) * v, -.032, .5 + Math.cos(a) * .48 * v, .5 + Math.sin(a) * .48 * v, .4]; }, { exact: 1 })); b.geo('pale', grid(n, 1, (u, v) => { const a = u * TAU, r = k(a) * 1.012; return [Math.cos(a) * r, Math.sin(a) * r, .034 - .068 * v, u * 6, v * .1]; }, { exact: 1, flip: 1 })); rod(b, 'soft', [[-.12, .02, -.03], [-.06, .03, -.075], [.06, .03, -.075], [.12, .02, -.03]], .011, { c: [.45, .38, .28] }); },
+  // and the Foreman's axe
+  club: b => { rod(b, 'oak', [[0, -.42, .012], [0, .1, -.008], [0, .62, .0], [0, 1.02, .0]], .022, { n: 20, k: 10, c: [.42, .32, .23] }); b.geo('iron', rbox(.052, .15, .17, .010, 1), 0, .92, -.01, { c: [.46, .36, .30] }); blade(b, [[.06, .85, .26, .72], [.06, .88, .30, .80], [.06, .92, .315, .90], [.06, .96, .30, 1.01], [.06, .99, .25, 1.10]], .018, [.72, .58, .50]); b.geo('steel', grid(4, 1, (u, v) => [lerp(-.018, .018, u), lerp(.85, .99, v), .06, u, v], { exact: 1 })); },
+};
+// A hat that flies about on its own, and what is under it
+LAMPS.roots = () => { mats(); if (!MATS.bone9) defMat('bone9', new THREE.MeshStandardMaterial({ color: 0xcfc4a6, roughness: .45, vertexColors: true })); const g = new THREE.Group(), b = new Builder(); hat(b, 0, .02, 0, { c: [.042, .034, .028], s: 1.25 }); for (const s of [-1, 1]) b.geo('sapred', new THREE.SphereGeometry(.017, 10, 8), s * .045, .004, .02, {}); b.geo('black', new THREE.CircleGeometry(.165, 24).rotateX(PI / 2), 0, .022, 0, {}); for (let i = 0; i < 15; i++) { const a = i / 15 * TAU; tooth(b, Math.cos(a) * .135, -.022, Math.sin(a) * .135, .085 + .02 * (i % 3), PI + Math.sin(a) * .35, Math.cos(a) * .35, .012); } for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + .3, l = .20 + .07 * ((i * 5) % 3); twig(b, [[Math.cos(a) * .06, .01, Math.sin(a) * .06], [Math.cos(a) * .10, -.10, Math.sin(a) * .10], [Math.cos(a + .5) * .07, -.12 - l * .6, Math.sin(a + .5) * .07], [Math.cos(a + .9) * .10, -.12 - l, Math.sin(a + .9) * .10]], .010, i); } b.build(g); g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g; };
+
+class Roots extends Grove {
+  get ms() { return [.30, .10, .08]; } get lw() { return 'pale'; } get bk() { return 'cellar'; } get am() { return 'sapred'; } get mossK() { return 0; } get capC() { return [1.3, .34, .20]; } get lampDim() { return .30; } get fungK() { return 'bleed'; }
+  raise() { mats(); this.knots = []; this.beat = 0; super.raise(); const n = this.knots.length; if (n) { this.ey = new Eyes(n, this.scene); this.eyT = this.knots.map(() => 1); } this.lampK = (this.lampP || []).map(p => p.k); }
+  tint(x, y, H, s, d) { const T = this.T, sh = lerp(.42, 1, smooth(0, 1.0, y)) * lerp(.66, 1, smooth(0, 1.1, H - y)) * (.70 + 2.0 * d), v = Math.pow(clamp(1.04 - Math.abs(noise3(x * .9 + s, y * .5, 7) * 2.4)), 7); return T.st.map((c, i) => lerp(c, [.62, .10, .09][i], v * .55) * sh); }
+  // a scar in the bark that turns out to be something else
+  knot(b, x, y, z, ry, s) { const n = [Math.sin(ry), 0, Math.cos(ry)]; b.at(0, 0, 0, 0); b.geo('pale', grid(light() ? 16 : 28, 10, (u, v) => { const a = u * TAU, e = v * PI / 2, k = 1 + .12 * noise3(Math.cos(a) * 2 + x, v * 3, Math.sin(a) * 2); return [Math.cos(a) * Math.sin(e) * 1.5 * k, Math.sin(a) * Math.sin(e) * k, Math.cos(e) * .9 * k, u * 2, v, .62 + .38 * v]; }, { exact: 1 }), x, y, z, { ry, s: s * 1.55 }); this.knots.push([x + n[0] * s * .98, y, z + n[2] * s * .98, n, s * .80]); }
+  sconce(b, x, y, z, ry, k = .75) { super.sconce(b, x, y, z, ry, k); if (this.r() < .7) this.knot(b, x + Math.cos(ry) * .62, y - .12, z - Math.sin(ry) * .62, ry, .085 + .03 * this.r()); }
+  furnish(b, q, W, N) {
+    const r = this.r; for (let i = 0; i < (q.kind === 'hall' ? 2 : 1); i++) { const p = this.byWall(q, .6, 0); if (p) this.sconce(b, p.x, q.y + 1.75, p.z, p.ry, 1.15); } for (let i = 0; i < (q.kind === 'boss' ? 6 : 2); i++) { const p = this.byWall(q, .4, 0); if (p) this.knot(b, p.x + Math.sin(p.ry) * .10, q.y + 1.1 + r() * 1.2, p.z + Math.cos(p.ry) * .10, p.ry, .09 + .05 * r()); }
+    if (q.kind === 'boss') W(2.6, .7, p => this.source(b, p, q), 1); W(2.0, .30, p => this.pegs(b, p, 1.9), q.kind === 'boss' ? 3 : 1); W(1.7, .5, p => this.tools(b, p), q.kind === 'guard' ? 2 : 1); if (q.kind === 'store' || q.kind === 'hall') W(2.4, 1.1, p => this.load(b, p), 1); W(1.5, .4, p => this.boots(b, p, 1.4), N > 3 ? 1 : 0); if (q.kind === 'study' || q.kind === 'end') W(1.9, .8, p => this.table(b, p), 1); W(1.6, .5, p => this.seat(b, p), 1);
+  }
+  stands(p, ...X) { for (const [s, w] of X) { const v = V3(s, 0, 0).applyAxisAngle(V3(0, 1, 0), p.ry); this.solid(p.x + v.x, p.z + v.z, p.y, w); } }
+  // hats and coats, one next to the other
+  pegs(b, p, w) { const r = this.r; trunk(b, [[-w / 2 - .1, 1.55, -.16], [-w / 2 + .1, 1.72, .06], [0, 1.76, .10], [w / 2 - .1, 1.71, .06], [w / 2 + .1, 1.52, -.16]], .06, .05, { bk: 'cellar', moss: 0, seed: r() * 40, ends: 0 }); const n = Math.floor(w / .36); for (let i = 0; i < n; i++) { const x = -w / 2 + .22 + i * (w - .44) / (n - 1), k = r(), c = COAT[Math.floor(r() * 5)]; rod(b, 'pale', [[x, 1.73, .10], [x, 1.76, .19], [x, 1.83, .22]], .013, { c: RT }); if (k < .42) { const l = .85 + r() * .25; cloth(b, [[1.72 - l, .17, .055, .15], [1.72 - l * .55, .15, .05, .16], [1.55, .155, .045, .165], [1.70, .06, .035, .18]], c, { sd: r() * 9, fold: .12, rag: 1 }); for (const s of [-1, 1]) cloth(b, [[1.72 - l * .74, .036, .036, .17], [1.44, .042, .042, .17], [1.60, .040, .036, .17]].map(q => q), c.map(v => v * .85), { sd: s, k: 4, n: 10 }); } if (k > .25) hat(b, x, k < .42 ? 1.80 : 1.77, .215, { rx: 1.05 + .2 * r(), ry: (r() - .5) * .3, c: FELT[Math.floor(r() * 5)], s: .95 + .1 * r() }); } this.stands(p, [-.6, .2], [0, .2], [.6, .2]); }
+  tools(b, p) { const r = this.r; trunk(b, [[-.8, .48, -.14], [-.6, .58, .09], [0, .60, .12], [.6, .57, .09], [.8, .46, -.14]], .045, .04, { bk: 'cellar', moss: 0, seed: r() * 30, ends: 0 }); for (let i = 0; i < 4; i++) { const x = -.54 + i * .35; if (r() < .75) axe(b, x, .01, .36, -PI / 2 + (r() - .5) * .3, .27); } /* and a long saw on the wall */ for (const f of [0, 1]) b.geo('steel', grid(40, 1, (u, v) => { const X = (u - .5) * 1.5; return [X, 1.52 + (v ? .055 - .05 * (2 * u - 1) ** 2 : -.055 + .03 * (2 * u - 1) ** 2 - (Math.round(u * 40) % 2) * .016), .09 + (f ? -.001 : .001), u * 3, v]; }, { exact: 1, flip: f }), 0, 0, 0, { c: [.52, .42, .36] }); for (const s of [-1, 1]) { b.geo('oak', new THREE.CylinderGeometry(.014, .016, .22, 10), s * .77, 1.56, .09, { c: [.5, .4, .3] }); rod(b, 'pale', [[s * .5, 1.44, -.02], [s * .5, 1.40, .12], [s * .5, 1.45, .14]], .014, { c: RT }); } this.stands(p, [-.5, .3], [0, .3], [.5, .3]); }
+  load(b, p) { sledge(b, () => 0, 0, .1, PI / 2, 5 + Math.floor(this.r() * 5), this.r, 1); this.stands(p, [-.8, .5], [0, .5], [.8, .5]); }
+  boots(b, p, w) { const r = this.r, n = 5; for (let i = 0; i < n; i++) { const x = -w / 2 + .14 + i * (w - .28) / (n - 1); for (const s of [-.052, .052]) if (r() < .93) boot(b, x + s, 0, .12 + r() * .03, (r() - .5) * .18, r() < .07 ? 1.4 : 0, [.20 + .16 * r(), .13 + .09 * r(), .09 + .05 * r()]); } this.stands(p, [-.45, .2], [0, .2], [.45, .2]); }
+  // laid for seven
+  table(b, p) { const r = this.r, c = [.46, .37, .29]; for (let i = 0; i < 4; i++) W2(b, 'oak', 1.86, .05, .165, 0, .74, -.25 + i * .172, { c: c.map(v => v * (.85 + .25 * r())), r: .008 }); for (const x of [-.72, .72]) for (const z of [-.2, .22]) W2(b, 'oak', .08, .72, .08, x, .36, z, { c, r: .012 }); for (let i = 0; i < 7; i++) { const x = -.78 + i * .26, z = i % 2 ? .13 : -.13; b.geo('iron', lathe([[0, 0], [.036, 0], [.040, .005], [.041, .085], [.037, .085], [.036, .010], [0, .008]], 16), x, .765, z, { c: [.9, .84, .76] }); if (i !== 3) { b.geo('oak', lathe([[0, 0], [.05, 0], [.088, .028], [.082, .029], [.046, .008], [0, .007]], 20), x + .02, .765, z + (i % 2 ? .13 : -.13) * .9, { c: [.55, .43, .31] }); } } this.stands(p, [-.7, .42], [0, .42], [.7, .42]); }
+  // the root that all the others come from
+  source(b, p, q) {
+    const lo = light(), P = [[-.15, q.h + .2, -.30], [.10, q.h * .74, .10], [-.06, q.h * .46, .30], [.05, q.h * .20, .24], [0, -.2, .05]]; trunk(b, P, .52, .74, { bk: 'cellar', moss: 0, seed: 4, ends: 0 }); for (let i = 0; i < 9; i++) { const s = i % 2 ? 1 : -1, y = .2 + i * .30, x = s * (1.1 + .12 * i); trunk(b, [[s * .3, y + .1, .20], [s * .8, y + .35 + .1 * Math.sin(i * 2), .20], [x + s * .3, y + .1, .06], [x + s * .8, y + .5, -.20]], .17, .06, { bk: 'cellar', moss: 0, seed: i * 3, ends: 0 }); }
+    const g = this.hrt = new THREE.Group(), m = new THREE.Mesh(grid(lo ? 20 : 36, lo ? 14 : 24, (u, v) => { const a = u * TAU, e = v * PI, X = Math.sin(e) * Math.cos(a), Y = Math.cos(e), Z = Math.sin(e) * Math.sin(a), k = 1 + .12 * noise3(X * 2, Y * 2 + 3, Z * 2) + .05 * noise3(X * 6, Y * 6, Z * 6); return [X * .40 * k, Y * .56 * k, Z * .34 * k, u, v, .35 + .75 * clamp(.5 + noise3(X * 3, Y * 3, Z * 3))]; }, { exact: 1, flip: 1 }), MATS.heart9); g.add(m); const o = V3(0, 1.42, .72).applyAxisAngle(V3(0, 1, 0), p.ry); g.position.set(p.x + o.x, q.y + 1.42, p.z + o.z); g.rotation.y = p.ry; this.scene.add(g); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + .5 * Math.sin(i * 2.7); if (i === 3) continue; trunk(b, [[Math.cos(a) * .55, 1.42 + Math.sin(a) * .75, .34], [Math.cos(a) * .47, 1.42 + Math.sin(a) * .62, .66], [Math.cos(a + .5) * .30, 1.42 + Math.sin(a + .5) * .40, .98], [Math.cos(a + .9) * (.10 + .05 * (i % 3)), 1.42 + Math.sin(a + .9) * (.12 + .08 * (i % 3)), 1.07]], .055 + .012 * (i % 3), .022, { bk: 'cellar', moss: 0, seed: i, ends: 0 }); } this.glow(p.x + o.x * 1.7, q.y + 1.5, p.z + o.z * 1.7, 1.9, 0xff5a3a); this.stands(p, [-.7, .6], [0, .8], [.7, .6]);
+  }
+  ledge() { } ring() { } block() { } banner() { } peg() { }
+  stir(dt) {
+    const t = this.t, c = this.camera.position; this.beat += dt; const T = 2.7, q = this.beat % T, k = Math.exp(-(((q - .10) / .07) ** 2)) + .7 * Math.exp(-(((q - .42) / .09) ** 2)); if (q < dt * 1.01) { sfx('thud', .16); } if (this.beat > 9e3) this.beat = 0; this.lampP.forEach((p, i) => { p.k = (this.lampK[i] ?? p.k) * (.92 + .34 * k); }); if (this.hrt) this.hrt.children[0].scale.setScalar(1 + .07 * k); MATS.sapred.emissiveIntensity = .75 + .6 * k; MATS.heart9.emissiveIntensity = .16 + .5 * k;
+    if (this.ey) { this.knots.forEach(([x, y, z, n, r], i) => { const d = Math.hypot(x - c.x, y - c.y, z - c.z), op = d < 5.4 && d > .5 ? 0 : 1; this.eyT[i] = damp(this.eyT[i], op, op ? 5 : 2.2, dt); if (d < 12 || !this.eyOnce) this.ey.put(i, x, y, z, r, n[0], n[1], n[2], [c.x, c.y, c.z], this.eyT[i], dt, t + i * 7); }); this.eyOnce = 1; this.ey.done(); }
+    if (Math.random() < dt * 3) { const p = this.w.pos, a = Math.random() * TAU, d = 1.5 + Math.random() * 5, x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d, y = p.y + .5 + Math.random() * 1.7; if (this.d(x, y, z) < -.2) this.sparks.add(x, y, z, 0, 0, 0, { life: 5, size: .008, c: [1.5, .8, .7], fadeIn: .3 }); }
+  }
+  enter() { super.enter(); Object.assign(look, { exposure: 1.24, bloom: .14, vig: .95, fogD: .024, sat: .96 }); }
+}
+LOOKS.roots = Roots;
+
+// ---------- what has grown into the coats ----------
+const mix3 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
+DRESS.roots = (v, w, o) => {
+  const J = v.J, f = S?.hl?.deep?.roots || 1; let last = null; const step = t => { const dt = last === null ? .02 : clamp(t - last, 0, .1); last = t; return dt; };
+  if (!o.boss) { /* further down, some of them have more arms than sleeves */ if (f < 2 || (o.sd || 0) % 2) return; const L = new Limbs('hook', 2, J.chest); v.grown = p => { if ((p.D || 0) > 15 || p.t === undefined) return; const t = p.t, dt = step(t), wind = p.wind || 0, cut = p.cut || 0; for (let i = 0; i < 2; i++) { const e = i ? 1 : -1, y = Math.sin(t * 1.4 + i * 2.1); L.set(i, [e * .08, .36, -.10], [e * .34, .62 + .05 * y, -.16], [e * .50, .56 + .30 * wind, .06], [e * .40 + .05 * y, .26 + .10 * y + .45 * wind, .30 + .45 * cut], .030, .05, 2, 5, e, .5, -.3, dt, 9); } L.done(); }; return; }
+  // the Foreman: a coat that is much too full
+  const lo = light(), C = J.chest, split = new THREE.Group(); split.position.set(0, .23, .075); C.add(split); const maw = new Maw(split, { H: .66, yc: -.33, R: [[0, .02], [.14, .12], [.40, .175], [.62, .180], [.86, .12], [1, .02]], W: [.06, .22, .82, .95], teeth: 15, rows: lo ? 2 : 3, L: .10, fat: .85, wide: 1.1, sd: 3, nu: 19, nv: 28, lump: .14, bend: .02, c: { back: [.9, .85, .85], dark: [.6, .55, .56], belly: [1.1, .95, .9], raw: [2.2, .40, .36], gum: [1.7, .28, .26], deep: [.12, .012, .014] } }); split.visible = false;
+  const back = new Limbs('hook', 4, C), ey = new Eyes(lo ? 3 : 5, C); let op = 0, tore = 0; back.m.material = rootM();
+  v.grown = p => {
+    if (p.t === undefined) return; const t = p.t, dt = step(t), { up = 1, rdy = 0, wind = 0, cut = 0, low = 0, dz = 0, half = 0, style = 'slash' } = p; if (half && !tore) { tore = 1; split.visible = true; sfx('squelch', 1.4); sfx('snap2'); } if (tore) { op = damp(op, clamp(.18 + .05 * Math.sin(t * 1.8) + .85 * wind + .3 * cut + .5 * dz, 0, 1.05), 9, dt); maw.update(op, t, dt, [0, .2, 4], { chew: 1, br: .03 }); }
+    const sw = style === 'sweep', sm = style === 'smash', rise = tore ? 1 : .30 * up; for (let i = 0; i < 4; i++) { const e = i % 2 ? 1 : -1, hi = i < 2 ? 1 : 0, y = Math.sin(t * 1.2 + i * 1.9), id = [[e * .30, .55 + .12 * hi, -.24], [e * .44, .30 + .30 * hi * rise, -.30], [e * .40, -.05 + .4 * hi * rise + .05 * y, -.22]], rd = [[e * .40, .72 + .14 * hi, -.20], [e * .74, .72 + .32 * hi + .05 * y, .02], [e * .62, .34 + .34 * hi + .08 * y, .42]], wd = sm ? [[e * .36, .95, -.20], [e * .52, 1.38, -.05], [e * .38, 1.62, .22]] : [[e * .52, .74, -.30], [e * 1.0, .74, -.30], [e * 1.25, .46, -.05]], ct = sm ? [[e * .32, .72, .40], [e * .30, .22, .95], [e * .22, -.62, 1.22]] : sw ? [[e * .30, .60, .50], [e * .12, .40, 1.15], [-e * .55, .20, 1.10]] : [[e * .30, .60, .55], [e * .24, .38, 1.15], [e * .10, .22, 1.7]], a = tore ? 1 : .25, P = id.map((q, k) => mix3(mix3(mix3(q, rd[k], rdy * rise), wd[k], wind * a), ct[k], cut * a)); back.set(i, [e * .10, .42 - .10 * (1 - hi), -.10], ...P, .048, .05 * (1 - cut), 1.9, 6, e, .5, -.3, dt, cut > .3 ? 22 : 8); } back.done();
+    const m = ey.m.count; for (let i = 0; i < m; i++) { const a = -1.1 + i * 2.2 / (m - 1), x = Math.sin(a), z = Math.cos(a); ey.put(i, x * .20, .50 + .025 * ((i * 5) % 3), z * .11, .019 + .007 * (i % 3), x, .3, z, [0, .5, 4], !tore ? 1 : dz * .6, dt, t + i * 5); } ey.done(); void low;
+  };
+};
+void mat; void root; void inside; void mul; void RNG;
+return { mats, Roots };
+})();
+// ---- dunlow.js
+const $dunlow = (() => {
+// The Lower Halls: where Dun Orrin made and kept its crown metal, and where one arm of the Maw once came up through the floor.
+// Here is what the place looks like, the wheels that have to be turned, what is written on the walls, and the Captain. The way in and the favour that opens it are in dunbeam.js.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+THEME.lowhall = { st: [.80, .80, .76], fl: [.58, .60, .62], tr: PALE, cl: [.62, .63, .62], col: 0xffbd72, fire: [3.5, 2.3, 1.05], fog: [.010, .013, .020], pier: 8, m: { st: 'ashlar', tr: 'ashlar', cl: 'ashlar', fl: 'flag', in: 'marble', rf: 'ashlar', bm: 'ashlar' } };
+MAKE.lowhall = { a: 'iron', ca: [.60, .64, .72], t: 'bronze', ct: [1.45, 1.2, .74], cl: [.07, .10, .20], eye: [5.6, 3.7, 1.2], css: 0xffc56a };
+KIND.lowring = { rad: .5, solid: .36, say: 'Turn the wheel', name: 'A bronze wheel with six signs', tall: 1.3, r: 0 };
+KIND.lowplate = { rad: .4, solid: 0, say: 'Look at the plate', name: 'A bronze plate', tall: 1.9, r: 0 };
+
+const own = f => { const g = new THREE.Group(), b = new Builder(); f(b); b.build(g); g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return g; };
+
+// ---------- what is written on the walls: the captain's reports, one on each floor ----------
+const LOWWALLS = [
+  { t: 'The guardroom', p: ['WATCH LIST FOR THE LOWER HALLS. CAPTAIN: HALVARD KARR. TWELVE MEN AND WOMEN BY DAY, TWELVE BY NIGHT.', 'NOBODY TAKES CROWN METAL UP THE STAIRS WITHOUT A NOTE FROM THE ELDEST. THIS GOES FOR THE ELDEST AS WELL.'] },
+  { t: 'The first report', p: ['THE FLOOR IN THE CROWN FORGE HAS CRACKED. THE SMITHS SAY THAT IT IS THE HEAT. I HAVE PUT MY HAND ON IT, AND IT IS COLD.', 'TWO BARS ARE MISSING. I HAVE KNOWN EVERYBODY WHO WORKS HERE FOR TWENTY YEARS, AND NONE OF THEM TOOK THEM.'] },
+  { t: 'The second report', p: ['IT CAME THROUGH THE CRACK DURING THE NIGHT WATCH. IT IS AN ARM, AS THICK AS A MAN, AND IT HAS MOUTHS ALL THE WAY ALONG IT. IT DID NOT TOUCH ANYBODY UNTIL IT HAD EATEN ALL THE METAL IN THE ROOM.', 'WE CUT IT TWICE. IT GROWS BACK. ALL THE SMITHS ARE OUT, AND I HAVE COUNTED THEM MYSELF.'] },
+  { t: 'The third report', p: ['I HAVE SENT THE WATCH UP. I TOLD THEM THAT I WOULD COME AFTER THEM, AND I THINK THEY KNEW.', 'SOMEBODY HAS TO KEEP IT BUSY WHILE THEY PUT THE BEAM ACROSS THE DOOR. IT GOES FOR WHOEVER WEARS THE MOST METAL. THAT IS ME.'] },
+  { t: 'The last report', p: ['I CAN HEAR THE BEAM GOING ON. GOOD.', 'TELL MY DAUGHTER THAT HER BIRTHDAY PRESENT IS IN THE TOP DRAWER.', 'THE DOOR HELD.'] },
+];
+const LOWMEET = 'These are the suits of the old watch, and they still walk their rounds. Wait for the golden star before one of them strikes, and hit it then. The other marks mean something else.';
+const LOWLORD = ['The Captain', 'He has held the door for three hundred years', 'His helmet falls off. There is no head under it, only teeth.', 1300];
+const LOWFALLEN = [
+  'The arms let go of him one after another and slide back into the crack in the floor. What is left is a suit of armour that is much too heavy, and it finally sits down.',
+  'There’s nobody in it any more. There hasn’t been for a very long time. But his right hand is still closed round the handle of the door.',
+  'You pull the ring off the glove, because there’s somebody upstairs who should have it.',
+];
+
+// ---------- the look ----------
+// Where they came through: a hole in the wall, a rim of something that is not stone, and what fell out of it
+function burst(g, seed, lo) {
+  const b = new Builder(0), r = RNG(seed), st = THEME.lowhall.m.st, n = lo ? 9 : 14, Y = .78, Z = -.104, P = []; for (let i = 0; i < n; i++) { const a = i / n * TAU, d = .20 + r() * .10; P.push([Math.cos(a) * d * 1.2, Math.sin(a) * d]); }
+  b.geo('black', new THREE.ShapeGeometry(new THREE.Shape(P.map(p => new THREE.Vector2(p[0], p[1])))), 0, Y, Z);
+  const rim = (k, w, sh) => { const U = lo ? 40 : 84, q = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p => V3(p[0] * k, p[1] * k, 0)), true), U, w, lo ? 6 : 9, true), a = q.attributes.position, m = (lo ? 6 : 9) + 1; for (let i = 0; i < a.count; i++) { const u = Math.floor(i / m) % U / U * TAU, v = 1 + .34 * Math.sin(u * 9 + sh) * Math.sin(u * 4 + sh * 2) + .22 * Math.sin(u * 17 + sh * 3); const X = a.getX(i), y = a.getY(i), l = Math.hypot(X, y) || 1, d = (Math.sin(u * 13 + sh) * .014 + (v - 1) * w * .8); a.setXYZ(i, X + X / l * d, y + y / l * d, a.getZ(i) * v); } q.computeVertexNormals(); return q; };
+  b.geo('nmeat', rim(1.0, .056, seed), 0, Y, Z, { s: [1, 1, .8], c: [.40, .13, .12] }); b.geo('nmeat', rim(.82, .040, seed + 2), 0, Y, Z - .006, { s: [1, 1, .8], c: [.24, .06, .06] });
+  P.forEach(([x, y], i) => { if (i % 3 !== 1) b.geo(st, new THREE.IcosahedronGeometry(.075 + r() * .05, 0), x * 1.42, Y + y * 1.42, Z - .012, { s: [1.1, .8, .55], rx: r() * 3, ry: r() * 3, rz: r() * 3, c: [.72, .68, .62] }); });
+  for (let i = 0; i < 6; i++) { const a = (i + r() * .7) / 6 * TAU, c = Math.cos(a), s = Math.sin(a), l = .52 + r() * .26, w = .028, k = r() * .3 - .15, sh = new THREE.Shape([[c * .24 - s * w, s * .24 + c * w], [c * .24 + s * w, s * .24 - c * w], [c * l - s * k, s * l * .8 + c * k]].map(q => new THREE.Vector2(q[0], q[1]))); if (Y + s * l < .46) continue; b.geo('black', new THREE.ShapeGeometry(sh), 0, Y, Z - .012 + i * .0004); }
+  for (let i = 0; i < (lo ? 4 : 9); i++) { const z = .10 + r() * .55, q = .035 + r() * .065; b.geo(st, new THREE.IcosahedronGeometry(q, 0), (r() - .5) * .95, q * .5, z, { s: [1.2, .75, 1], ry: r() * 6, rx: r() * .5, c: [.70, .66, .60] }); }
+  b.build(g, {});
+}class LowHalls extends Halls {
+  raise() { dunMats(); mats9(); this.nests = []; super.raise(); this.grow(); }
+  puzzleKind(k) { return k === 'chimes' ? 'rings' : k; }
+  get puzzles() { return PUZ; }
+  sayOf(f) { if (f.held && this.finds.kind === 'rings') return 'Barred. The wheels show the wrong signs'; return PUZ[this.finds.kind]?.say?.(this, this.pz, f); }
+  useOf(f) { const F = this.finds; if (f.held && F.kind === 'rings') { sfx('dull'); toast('The bars don’t move. There are three bronze plates on the wall behind the chest, and three wheels in the room.', '', 6500); return true; } return PUZ[F.kind]?.use(this, F, this.pz, f) || false; }
+  // What stands about: every floor was used for something else
+  furnish(b, q, W, N) {
+    const f = this.hall.floor || 1, r = this.r, k = q.kind;
+    if (k === 'boss') { W(1.8, .2, p => this.rack(b, p), 4); this.chains(b, q, 6); return; }
+    if (f === 1) { W(1.8, .2, p => this.rack(b, p), N - 1); W(1.7, .5, p => this.bench(b, p), 2); if (k === 'study') W(1.5, .75, p => this.desk(b, p), 1); }
+    else if (f === 2) { W(1.9, .55, p => this.moulds(b, p), k === 'store' || k === 'study' ? 3 : 2); W(1.9, .24, p => this.shelf(b, p, 1.8), 1); W(.8, .5, p => this.pile(b, p), 1); }
+    else if (f === 3) { W(1.2, .8, p => this.anvil(b, p), 1); W(1.8, .2, p => this.rack(b, p), 1); W(1.9, .55, p => this.moulds(b, p), 1); if (k === 'hall' || r() < .4) this.channel(b, q); this.chains(b, q, 4); }
+    else { W(1.9, .24, p => this.shelf(b, p, 1.8), N - 1); W(1.6, .45, p => this.strongbox(b, p), 2); W(1.5, .75, p => this.desk(b, p), 1); }
+  }
+  // a stone table with the moulds that they cast the crowns in
+  moulds(b, p) {
+    const T = this.T, r = this.r; W2(b, T.m.tr, 1.8, .10, .74, 0, .80, 0, { c: T.tr, r: .02 }); for (const s of [-1, 1]) W2(b, T.m.st, .18, .75, .6, s * .70, .375, 0, { c: mul(T.st, .85), r: .02 });
+    for (let i = 0; i < 3; i++) { const x = -.56 + i * .56, R = .15 + r() * .03; b.geo('limestone', lathe([[0, .85], [R + .06, .85], [R + .065, .93], [R + .02, .945], [R, .905], [R - .05, .905], [R - .07, .945], [0, .945]], light() ? 14 : 28), x, 0, (r() - .5) * .12, { c: [.62, .56, .48] }); if (r() < .4) b.geo('bronze', new THREE.TorusGeometry(R - .025, .016, 7, light() ? 16 : 30), x, .925, 0, { rx: PI / 2, c: [1.2, .95, .6] }); }
+    for (const s of [-.5, .5]) { const v = V3(s, 0, 0).applyAxisAngle(V3(0, 1, 0), p.ry); this.solid(p.x + v.x, p.z + v.z, p.y, .42); }
+  }
+  strongbox(b, p) {
+    const T = this.T; W2(b, 'iron', 1.3, .82, .62, 0, .41, 0, { c: [.52, .52, .55], r: .03 }); W2(b, T.m.tr, 1.4, .08, .70, 0, .86, 0, { c: mul(T.tr, .85), r: .02 }); for (const x of [-.45, 0, .45]) W2(b, 'bronze', .09, .84, .02, x, .42, .315, { c: mul(BZ, 1.1), r: .006 }); sign(b, 5, 0, .46, .335, .26, { c: [1.1, .9, .6] });
+    for (const s of [-.35, .35]) { const v = V3(s, 0, 0).applyAxisAngle(V3(0, 1, 0), p.ry); this.solid(p.x + v.x, p.z + v.z, p.y, .40); }
+  }
+  // instead of cloth: a bronze shield on the wall with one of the six signs
+  banner(b, q) { const r = this.r; for (let i = 0; i < 2; i++) { const p = this.byWall(q, 1.1, .1); if (!p) continue; inside(b, p.x, q.y, p.z, p.ry, () => { const y = Math.min(q.sp || 3, 3.4) - 1.05; b.geo('bronze', lathe([[0, .05], [.30, .045], [.42, .02], [.46, .035], [.48, 0], [0, 0]], light() ? 20 : 40), 0, y, -.08, { rx: PI / 2, c: [.72, .60, .42] }); sign(b, Math.floor(r() * 6), 0, y, -.02, .52, { c: [1.3, 1.05, .66] }); }); } }
+  // From the third floor on something has found its way in, between the stones
+  grow() {
+    const f = this.hall.floor || 1; if (f < 3) return; const lo = light(), want = this.hall.boss ? 5 : f === 3 ? 3 : 5;
+    for (const q of this.rooms) { if (this.nests.length >= want) break; if (!['hall', 'store', 'guard', 'study', 'boss', 'end'].includes(q.kind)) continue; for (let i = 0; i < (q.kind === 'boss' ? 4 : 1); i++) { const p = this.byWall(q, 1.0, .12); if (!p) continue; const g = new THREE.Group(); g.position.set(p.x, q.y, p.z); g.rotation.y = p.ry; this.scene.add(g); burst(g, 11 + this.nests.length * 7 + f * 31, lo); const n = lo ? 3 : 5, L = new Limbs(this.nests.length % 2 ? 'suck' : 'hook', n, g); this.nests.push({ g, L, n, p: V3(p.x, q.y + .6, p.z), sd: this.r() * 9 }); } }
+  }
+  stir(dt) {
+    const t = this.t, c = this.camera.position; for (const N of this.nests) { const D = N.p.distanceTo(c); N.g.visible = D < 17; if (!N.g.visible) continue; const near = smooth(5, 1.5, D); // they feel for whoever comes near, and they can't quite reach
+      for (let i = 0; i < N.n; i++) { const a = (i - (N.n - 1) / 2) * .36, w = Math.sin(t * .9 + i * 1.7 + N.sd), x = Math.sin(a), L = .55 + .22 * ((i * 7) % 5) / 4 + .35 * near; N.L.set(i, [x * .16, .70 + .08 * (i % 3), -.26], [x * .40, .98 + .14 * w, .14 + .1 * near], [x * .85 + .10 * w, .74 + .20 * Math.sin(t * .7 + i), .30 + L * .4], [x * 1.05 + .16 * w, .22 + .22 * (1 + Math.sin(t * 1.1 + i * 2.2)), .34 + L * .7], .060, .06, 1.8, 6, x, .5, .3, dt, 6); } N.L.done(); }
+    PUZ[this.finds.kind]?.tick?.(this, this.finds, this.pz, dt, t);
+    // the arms that held him up go back down into the crack
+    const b = this.beasts?.boss; if (b?.k === 'halvard' && b.st === 'dead' && !this.gone9) { this.gone9 = 1; this.back9 = [0, 1, 2].map(i => { const e = erupt(), a = i * 2.1; e.position.set(b.p.x + Math.sin(a) * .7, b.p.y - .03, b.p.z + Math.cos(a) * .7); this.scene.add(e); return { e, t: .9 }; }); }
+    if (this.back9) { for (const q of this.back9) { q.t += dt; q.e.tick(q.t, dt); if (q.t > 3.1) { this.scene.remove(q.e); q.end = 1; } } this.back9 = this.back9.filter(q => !q.end); if (!this.back9.length) this.back9 = null; }
+  }
+  enter() { super.enter(); Object.assign(look, { exposure: 1.36, bloom: .13, vig: .8, fogD: .020, sat: 1.04 }); }
+}
+
+// ---------- three wheels, and three plates that say what they should show ----------
+const PUZ = {
+  rings: {
+    place(F, q, at, yaw) {
+      const m = F.m, r = m.r, Z = m.pz = { want: [0, 1, 2].map(() => Math.floor(r() * 6)) }; Z.at = [...Z.want]; const n = Math.max(2, (m.hall.f > 2 ? 5 : 4) - m.K('hsolve')); for (let i = 0; i < n; i++) { const k = (i + Math.floor(r() * 2)) % 3; for (const j of [k, (k + 1) % 3]) Z.at[j] = (Z.at[j] + 5) % 6; } if (Z.at.every((v, i) => v === Z.want[i])) for (const j of [0, 1]) Z.at[j] = (Z.at[j] + 5) % 6; // it was right once, and somebody has turned it: so it can always be put right again
+      Z.W = [-1, 0, 1].map((s, i) => { const [x, z] = at(s * 1.75, .55 + .35 * Math.abs(s)); m.keep(q, x, z, .7); return F.put('lowring', x, z, q.y, yaw, { q, n: i, pz: 1 }); });
+      const d = Math.abs(Math.cos(yaw)) > .5 ? q.hz : q.hx; Z.P = [-1, 0, 1].map((s, i) => { const [x, z] = at(s * .92, -d + .06); return F.put('lowplate', x, z, q.y, yaw, { q, n: i, want: Z.want[i], pz: 1, thin: 1 }); });
+    },
+    say(m, Z, f) { return f.k === 'lowring' ? `Turn the wheel (it shows ${SIGN_NAMES[Z.at[f.n]]})` : f.k === 'lowplate' ? `This plate shows ${SIGN_NAMES[f.want]}` : undefined; },
+    use(m, F, Z, f) {
+      if (f.k === 'lowplate') { sfx('tick'); toast(`The ${['left', 'middle', 'right'][f.n]} plate shows ${SIGN_NAMES[f.want]}. The ${['left', 'middle', 'right'][f.n]} wheel shows ${SIGN_NAMES[Z.at[f.n]]}.`, '', 5000); return true; } if (f.k !== 'lowring') return false;
+      for (const j of [f.n, (f.n + 1) % 3]) { Z.at[j] = (Z.at[j] + 1) % 6; Z.W[j].sp = (Z.W[j].sp || 0) + 1; } sfx('winch'); setTimeout(() => sfx('set', .7), 380); if (!Z.told) { Z.told = 1; toast(`The ${['middle', 'right', 'left'][f.n]} wheel has turned as well.`, '', 4200); } if (Z.at.every((v, i) => v === Z.want[i])) setTimeout(() => F.solve(), 900); return true;
+    },
+    tick(m, F, Z, dt) { if (!Z) return; Z.W.forEach((w, i) => { if (!w.wh) return; w.a = damp(w.a || 0, (w.sp || 0) * TAU / 6, 5, dt); w.wh.rotation.x = w.a; const on = Z.at[i] === Z.want[i]; if (w.lm) w.lm.material.color.setRGB(...(on ? [3.6, 2.3, .9] : [.05, .04, .03])); }); },
+  },
+};
+// The wheel lies on its side like a drum, and the sign that counts is the one that looks at you
+Fit.prototype.lowring = function (g, f) {
+  const T = this.m.T, Z = this.m.pz, lo = light(); g.add(own(b => { W2(b, T.m.tr, .92, .16, .62, 0, .08, 0, { c: T.tr, r: .03 }); for (const s of [-1, 1]) { W2(b, T.m.st, .12, 1.12, .34, s * .36, .72, 0, { c: T.st, r: .02 }); b.geo('bronze', lathe([[0, .02], [.05, .02], [.06, 0], [.075, 0], [.075, -.04], [0, -.04]].reverse(), 14), s * .43, .98, 0, { rz: -s * PI / 2, c: BZ }); } }));
+  const w = f.wh = new THREE.Group(); w.position.set(0, .98, 0); g.add(w); w.add(own(b => { const R = .30; b.geo('bronze', new THREE.CylinderGeometry(R, R, .54, 6, 1).rotateZ(PI / 2).rotateX(PI / 6), 0, 0, 0, { c: [.62, .50, .34] }); for (const s of [-1, 1]) b.geo('bronze', new THREE.TorusGeometry(R + .02, .022, 7, lo ? 18 : 36), s * .27, 0, 0, { ry: PI / 2, c: mul(BZ, 1.1) }); }));
+  for (let i = 0; i < 6; i++) { const e = new THREE.Group(), k = (Z.at[f.n] - i + 6) % 6; void k; e.rotation.x = -((i - Z.at[f.n]) * TAU / 6); e.add(own(b => sign(b, i, 0, 0, .268, .24, { c: [1.5, 1.2, .75] }))); w.add(e); }
+  const L = f.lm = new THREE.Mesh(new THREE.SphereGeometry(.035, 12, 9), new THREE.MeshBasicMaterial({ color: 0x0a0806 })); L.position.set(0, 1.42, 0); g.add(L); g.add(own(b => { W2(b, T.m.tr, .84, .08, .30, 0, 1.33, 0, { c: T.tr, r: .02 }); b.geo('bronze', new THREE.TorusGeometry(.045, .010, 6, 18), 0, 1.385, 0, { rx: PI / 2, c: BZ }); }));
+};
+Fit.prototype.lowplate = function (g, f) { g.rotation.y = f.yaw; g.add(own(b => { b.geo('bronze', lathe([[0, .04], [.24, .036], [.29, .012], [.32, .026], [.335, 0], [0, 0]], light() ? 20 : 38), 0, 1.92, 0, { rx: PI / 2, c: [.72, .58, .38] }); sign(b, f.want, 0, 1.92, .046, .36, { c: [1.6, 1.3, .8] }); })); };
+
+// ---------- what has grown into the armour ----------
+const mix3 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
+DRESS.lowhall = (v, w, o) => {
+  const J = v.J, f = S?.hl?.deep?.lowhall || 1; let last = null; const step = t => { const dt = last === null ? .02 : clamp(t - last, 0, .1); last = t; return dt; };
+  if (!o.boss) { // on the lower floors one in three of the watch has company
+    if (f < 3 || (o.sd || 0) % 3) return; const L = new Limbs('thin', 3, J.chest); v.grown = p => { if ((p.D || 0) > 15 || p.t === undefined) return; const t = p.t, dt = step(t), wind = p.wind || 0, cut = p.cut || 0; for (let i = 0; i < 3; i++) { const e = i - 1, y = Math.sin(t * 1.9 + i * 2.1); L.set(i, [e * .07, .50, -.02], [e * .24, .74 + .05 * y, -.08], [e * .38 + .06 * y, .70 + .25 * wind, .10], [e * .44 + .08 * y, .48 + .10 * y + .35 * wind, .26 + .3 * cut], .026, .05, 2.4, 6, e, .6, -.2, dt, 8); } L.done(); }; return;
+  }
+  // The Captain. His left arm is gone, and something else is holding him up
+  const lo = light(); J.shL.visible = false; v.lost = 'shL'; const C = J.chest, split = new THREE.Group(); split.position.set(0, .20, .085); C.add(split);
+  const maw = new Maw(split, { H: .50, yc: -.25, R: [[0, .01], [.14, .10], [.40, .150], [.62, .155], [.86, .10], [1, .01]], W: [.05, .22, .82, .96], teeth: 13, rows: lo ? 2 : 3, L: .085, fat: .8, wide: 1.1, sd: 5, nu: 19, nv: 26, lump: .14, bend: .02 });
+  const top = new THREE.Group(); top.position.set(0, .66, .02); C.add(top); const maw2 = new Maw(top, { H: .40, yc: -.12, R: [[0, .07], [.2, .095], [.5, .125], [.8, .11], [1, .02]], W: [.10, .28, .84, .97], teeth: 11, rows: 2, L: .075, fat: .8, wide: 1.2, sd: 8, nu: 17, nv: 22, lump: .16, bend: .04 }); top.visible = false;
+  const arm = new Limbs('club', 1, C), cloak = new Limbs('suck', lo ? 5 : 8, C), ey = new Eyes(lo ? 4 : 7, C); let op = 0, off = 0, hv = 0, hy = 0;
+  v.grown = p => {
+    if (p.t === undefined) return; /* the very first pose, before there is a clock */ const t = p.t, dt = step(t), { up = 1, rdy = 0, wind = 0, cut = 0, low = 0, dz = 0, half = 0, style = 'slash' } = p, wide = clamp((.08 + .04 * Math.sin(t * 1.6)) * up + .10 * rdy + (style === 'thrust' || style === 'slash' ? .95 : .55) * wind + .3 * cut + .5 * dz + .25 * half, 0, 1.05); op = damp(op, wide, 8, dt); maw.update(op, t, dt, [0, .2, 4], { chew: 1, br: .03 });
+    // the helmet comes off at half of his strength, and rolls away
+    if (half && !off) { off = 1; const h = J.head.shape; if (h) { const W = v.helm = new THREE.Group(); h.updateMatrixWorld(true); const s = V3(); h.matrixWorld.decompose(W.position, W.quaternion, s); W.scale.copy(s); h.parent.remove(h); h.position.set(0, 0, 0); h.rotation.set(0, 0, 0); W.add(h); v.g.parent?.add(W); J.head.shape = null; hv = 2.2; hy = v.g.position.y + .16 * v.g.scale.x; sfx('shell'); } }
+    if (off) { top.visible = true; maw2.update(clamp(.25 + .7 * wind + .3 * cut + .06 * Math.sin(t * 2.3), 0, 1), t, dt, [0, .5, 4], { chew: 1, br: .05 }); const W = v.helm; if (W && !W.still) { hv -= 9.8 * dt; W.position.y += hv * dt; W.position.x += .8 * dt; W.rotation.z -= 5 * dt; if (W.position.y < hy) { W.position.y = hy; if (hv < -1.2) { hv *= -.32; sfx('shell', .6); } else W.still = 1; } } }
+    const s = Math.sin(t * 1.1), sw = style === 'sweep', sm = style === 'smash', id = [[.46, .42, .06], [.62, .02, .22], [.48, -.42 + .05 * s, .42]], rd = [[.52, .62, .06], [.80, .52 + .06 * s, .30], [.62, .16 + .08 * s, .62]], wd = sw ? [[.62, .62, -.20], [1.05, .62, -.35], [1.35, .30, -.10]] : sm ? [[.44, .95, -.10], [.58, 1.35, .0], [.30, 1.55, .30]] : [[.55, .60, -.22], [.72, .55, -.45], [.45, .45, -.20]], ct = sw ? [[.30, .42, .55], [-.10, .20, 1.25], [-.85, .02, 1.15]] : sm ? [[.38, .60, .50], [.28, .15, 1.05], [.12, -.75, 1.30]] : [[.30, .50, .60], [.14, .34, 1.25], [0, .20, 1.95]];
+    const P = id.map((q, k) => mix3(mix3(mix3(q, rd[k], rdy), wd[k], wind), ct[k], cut)); arm.set(0, [.19, .45, .0], ...P, .075, .04 * (1 - cut), 2.1, 6, 1, .5, -.2, dt, cut > .3 ? 24 : 8); arm.done();
+    const n = cloak.n; for (let i = 0; i < n; i++) { const a = lerp(-1.15, 1.15, i / (n - 1)), x = Math.sin(a), w = Math.sin(t * .9 + i * 1.8), k = half ? .35 : 0; cloak.set(i, [x * .16, .42, -.13], [x * .42, .46 + .1 * w + k, -.38 - .1 * wind], [x * .62 + .08 * w, -.10 + .25 * wind + k, -.46 + .06 * w], [x * .74 + .12 * w, -.62 + .10 * w + .5 * wind + k - .2 * low, -.34 + .15 * Math.cos(a) + .2 * cut], .048, .07, 1.9 + 1.6 * rdy, 7, x, .3, -.8, dt, 7); } cloak.done();
+    const m = ey.m.count; for (let i = 0; i < m; i++) { const a = -1.3 + i * 2.6 / (m - 1), x = Math.sin(a), z = Math.cos(a); ey.put(i, x * .185, .50 + .03 * ((i * 5) % 3), .02 + z * .10, .020 + .008 * (i % 3), x, .3, z, [0, .5, 4], up < .4 ? 1 : dz * .6, dt, t + i * 5); } ey.done();
+  };
+};
+return { LOWWALLS, LOWMEET, LOWLORD, LOWFALLEN, LowHalls, PUZ };
+})();
+const Low = $dunlow;
+ LOOKS.lodge = Lodge; WALLS.lodge = LWALLS; WMEET.lodge = LODGE.meet;
 import * as Way from './road.js'; LOOKS.road = Way.Road; WALLS.road = Way.RWALLS; WMEET.road = Way.RMEET;
-import * as Hs from './house.js'; import * as Grey from './grey.js'; import * as Ward from './warden.js'; import * as Td from './tide.js'; LOOKS.grey = Hs.House; WALLS.grey = Hs.GWALLS; WMEET.grey = Hs.GMEET; LOOKS.other = Td.Under; WMEET.baths = 'The suits are empty, but they still look after the baths, and they don’t know you. Wait for the golden star, and hit them then.'; WALLS.other = Td.TWALLS; WMEET.other = Td.TMEET;
+import * as Hs from './house.js'; import * as Grey from './grey.js'; import * as Ward from './warden.js';  LOOKS.grey = Hs.House; WALLS.grey = Hs.GWALLS; WMEET.grey = Hs.GMEET; LOOKS.other = Td.Under; WMEET.baths = 'The suits are empty, but they still look after the baths, and they don’t know you. Wait for the golden star, and hit them then.'; WALLS.other = Td.TWALLS; WMEET.other = Td.TMEET;
 
 import { W8 } from './wildlords.js'; import * as Den from './den.js'; import './chambers.js'; import * as Annals from './annals.js'; import * as Dv from './delve.js'; import * as Bk from './books.js';
 import * as Bth from './baths.js'; LOOKS.baths = Bth.Baths; import * as Fer from './ferry.js'; import './grown.js'; import { ferryIn, ferryNext } from './ship.js'; LOOKS.ferry = Fer.Ferry; import * as Tw from './tower.js'; LOOKS.tower9 = Tw.Tower; import * as Sst from './saltstair.js'; import * as Far from './farhalls.js'; void Far; LOOKS.salt9 = Sst.Saltern; WMEET.salt9 = 'Nobody is in these clothes any more, only salt, right up to the collar. Wait for the golden star, and hit it then.'; WMEET.tower9 = 'Somebody has buttoned an empty coat right up to the top. You can hear something ticking inside it. Wait for the golden star, and hit it then.'; const UP9 = { grey: 1, tower9: 1 }; /* where you climb up instead of down */ WMEET.ferry = 'There’s nobody in these clothes, but they still belong to the crew, and you haven’t got a ticket. Wait for the golden star, and hit them then.';
-import * as Low from './dunlow.js'; import * as Beam from './dunbeam.js'; import * as Stk from './stacks.js'; LOOKS.stacks9 = Stk.Stacks; WMEET.stacks9 = 'It’s only somebody’s coat, but it has read a great deal. Wait for the golden star, and hit it then.'; import { TALK2 as TK2 } from './folk.js'; LOOKS.lowhall = Low.LowHalls; WALLS.lowhall = Low.LOWWALLS; WMEET.lowhall = Low.LOWMEET;
+ import * as Beam from './dunbeam.js'; import * as Stk from './stacks.js'; LOOKS.stacks9 = Stk.Stacks; WMEET.stacks9 = 'It’s only somebody’s coat, but it has read a great deal. Wait for the golden star, and hit it then.'; import { TALK2 as TK2 } from './folk.js'; LOOKS.lowhall = Low.LowHalls; WALLS.lowhall = Low.LOWWALLS; WMEET.lowhall = Low.LOWMEET;
 let G = null, W = null, run = null; export const bind = (g, w) => { G = g; W = w; g.stk9 = () => Stk.door9(isOpen('stacks9'), () => visit('stacks9')); { const pn = g.placeName, N = { 'hall:baths': 'The round house at the harbour', 'hall:ferry': 'The rowing boat at the harbour', 'hall:tower9': 'The door in the old stump of wall', 'hall:stacks9': 'The door at the end of the west wall in St Orrin’s Library', 'hall:salt9': 'The second door in the Salt Rooms' }; g.placeName = id => N[id] || pn?.(id); } Way.bind(g, () => enter('road')); Grey.bind(g, () => enter('grey'), f => go('grey', f)); Ward.bind(g, () => enter('other')); const F = w.wood.finds, was = F.must; F.hall = enter; F.must = reg => [...(was?.(reg) || []), ...IDS.filter(id => HALL[id].wood === reg && !HALL[id].spot)]; F.rows = woodRows; GATE.say = id => PROMPT[id][isOpen(id) ? 1 : 0]; GATE.open = id => S && isOpen(id);
   Dv.setup({ P, hl, heir, HALL, later, isOpen: id => isOpen(id), grown: id => Den.GROWN.has(id), unit, coin: (v, p, m, raw) => run ? coin(v, p, m, raw) : 0, purse: () => run?.purse || 0, gem: (m, k) => m.popGem(stone(m, k), m.w.pos.clone().add(V3(0, 1.1, 0)), .3), nameOf: k => LORD[k]?.n || '' }); if (!Den.each.includes(Dv.tick)) Den.each.push(Dv.tick);
   TK2.ida = () => Annals.who9('ida'); Annals.setup({ last9: Stk.LAST9, takeBook: id => Bk.take(id), hl, HALL, later, jewel9: (m, k) => stone(m, k), armLeft: k => !!BOSSARM[k] && !got(BOSSARM[k]), nameOf: k => LORD[k]?.n || '', save: () => G.save(), prize: id => give(STORY[id], 500), pay: (k, n) => { const v = Math.round(unit(HALL[k], 2) * (2.5 + n)); earn(v); sfx('coins', 8); toast(`${crowns(v)} from the archive.`, 'coin', 4000); }, give: id => give(id, 400), gem: whichStone, unit: m => unit(HALL[m.hall.id], m.hall.floor), clock: h => G.clock(h), ashore: m => { const go9 = () => { if (G.mode !== 'mine' || G.cur !== m) return; if (G.busy) return setTimeout(go9, 400); close(true); G.leaveMine('quay').then(() => later(() => P.note('Five o’clock', ['The ship’s bell rings. Two empty sleeves take you by the arms, very politely, and help you over the rail and down into the boat. Somebody has already put your bag in it.', 'When you look round, there’s only a bit of mist on the water. You still have everything that you found.', (S.hl.deep.ferry || 0) > 1 ? 'She’ll be back in three nights, and by then you’ll know your way about on board. You can start on the deck that you got to.' : 'She’ll be back in three nights.']), 900, 1)); }; go9(); }, refund: (v, old) => { run.purse += v; hl().purse = run.purse; if (old) delete hl().drop[run.id]; toast(`That is your purse, and ${crowns(v)} are still in it.`, 'coin', 5000); G.save(); }, hard: m => m.beasts.renew() }); if (Den.api()) Den.api().looks = LOOKS;

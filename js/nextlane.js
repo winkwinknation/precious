@@ -34,7 +34,8 @@ export function nextStreet(C) { C.nx = {}; for (const i of [0, 1]) side(C, i); }
 export function nextSync(C) {
   nextSides(C); for (const k in C.nx || {}) { const q = C.nx[k], own = !!S.own[k], i = NEXT.findIndex(e => e.id === k), sale = !own && i >= 0 && nextFor() === i; if (q.s) q.s.visible = sale; if (own || sale) C.spot('nx:' + k, q.p, 2.6, own ? INTO[k] : 'Read the board on the door'); else C.unspot('nx:' + k); }
 }
-const nextSides = C => { for (const i of [0, 1]) side(C, i); };
+export const street = []; // other houses that change once they are yours (tavernbook.js)
+const nextSides = C => { for (const i of [0, 1]) side(C, i); for (const f of street) f(C); };
 // ---------- buying ----------
 const TEXT = [
   ['The house next door to yours', ['A cooper lived here until last winter. The ground floor is one big room with a stone floor, because he needed the space for his barrels.', 'The masons will knock a way through from your workshop, where your bed is now, and carry your bed next door. All your ore moves in there too. Every metal gets a bin of its own, with its name on it.']],
