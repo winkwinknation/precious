@@ -3,7 +3,7 @@
 // S.inn: own (the day you bought it), nm (its name), up { what: how far }, c [cooked food], m { dish: price step }, dr { drink: mugs }, rep, st { ... }, people { id: { x, d } }, put { place: piece }, set (glasses), at (until when it has been worked out),
 //        bed [state of the rooms], ev (the special evening), log [days], tot { ... }
 import { clamp } from './core.js';
-import { S, changed, pay, earn, itemValue } from './state.js';
+import { S, changed, pay, earn, itemValue, guildUp, guildFour } from './state.js';
 import { DISH, DK } from './foodstuff.js';
 import * as F from './food.js';
 import { sk, gain, XP } from './skills.js';
@@ -53,7 +53,7 @@ export function repute(n) { const q = inn(), a = stars(); q.rep = Math.max(0, q.
 
 // ---------- the menu and the prices ----------
 export const STEP = [['Cheap', .8, 14], ['Fair', 1, 0], ['Dear', 1.25, -12], ['Very dear', 1.5, -26]];
-export const priceOf = (r, i = inn().m[r] ?? 1) => Math.round(DISH[r].v * K() * STEP[i][1] * (1 + sk('w:taste') * .5 + (DISH[r].t === 'meal' ? .08 * sk('kmain') : .10 * sk('ksweet')) + (F.goodDay() ? .10 : 0)));
+export const priceOf = (r, i = inn().m[r] ?? 1) => Math.round(DISH[r].v * K() * STEP[i][1] * (1 + sk('w:taste') * .5 + (DISH[r].t === 'meal' ? .08 * sk('kmain') : .10 * sk('ksweet')) + (F.goodDay() ? .10 : 0)) * guildUp('cook') * guildFour('cook'));
 export const onMenu = () => Object.keys(inn().m).filter(r => DISH[r]);
 export const left = r => inn().c.filter(c => c.r === r && !c.nm).reduce((a, c) => a + c.n, 0);
 export const best = r => inn().c.filter(c => c.r === r && !c.nm && c.n > 0).sort((a, b) => a.d - b.d || b.q - a.q)[0];
@@ -75,7 +75,7 @@ export const DRINK = {
 export const DRK = () => Object.keys(DRINK).filter(k => !DRINK[k].own), MUGS = 30; // own: only comes out of your own brewhouse
 const NIL = { n: 'Something in a cask', p: 'mugs of it', v: 4, col: [.5, .3, .1], foam: .3, w: .6, d: '' }; export const drk = d => DRINK[d] || hooks.mine?.(d) || NIL;
 export const mugs = k => Math.floor(inn().dr[k]?.n || 0), casks = () => Object.values(inn().dr).reduce((a, q) => a + Math.ceil((q.n || 0) / MUGS), 0);
-export const drinkPrice = (k, e = inn().dr[k]) => Math.round(drk(k).v * K() * (1 + setBonus() + .06 * sk('both48') + (e?.o ? .06 * sk('both53') : 0) + (F.goodDay() ? .10 : 0)) * (.5 + .714 * (e?.q ?? .7)) * Math.pow(e?.a || 1, .6));
+export const drinkPrice = (k, e = inn().dr[k]) => Math.round(drk(k).v * K() * (1 + setBonus() + .06 * sk('both48') + (e?.o ? .06 * sk('both53') : 0) + (F.goodDay() ? .10 : 0)) * (.5 + .714 * (e?.q ?? .7)) * Math.pow(e?.a || 1, .6) * guildFour('cook'));
 export const caskPrice = k => Math.round(DRINK[k].v * K() * MUGS * .3);
 export const setBonus = () => { const s = inn().put.glasses; return s ? .06 + .12 * clamp((s.q || .7)) * clamp(Math.log10((itemValue(s) || 1) + 10) / 5, .2, 1) : 0; };
 export function buyCask(k) { const q = inn(); if (casks() >= CASKS() || !pay(caskPrice(k))) return false; const e = q.dr[k] ||= { n: 0, q: .7 }; e.q = (e.q * e.n + .7 * MUGS) / (e.n + MUGS); if (e.a) e.a = (e.a * e.n + MUGS) / (e.n + MUGS); e.n += MUGS; changed('own'); return true; }

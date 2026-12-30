@@ -1,6 +1,6 @@
 // Food: what is in your larder, how fresh it is, what you have eaten and what it does for you, which recipes you know, and what comes of it when you cook without one.
 // The lists are in foodstuff.js, the work at the stove is in craft_cook.js, the windows are in kitchen.js.
-import { S, changed, pay } from './state.js';
+import { S, changed, pay, guildOff } from './state.js';
 import { ING, IK, DISH, DK, WAY } from './foodstuff.js';
 import { extra as townExtra } from './townlife.js';
 import { toast, thumb } from './ui.js';
@@ -105,7 +105,7 @@ export const SELLS = {
   bakery: { n: 'Dorcas Finch', sub: 'Bread, still warm', s: 'b' }, ship: { n: 'From the hold', sub: 'Things that don’t grow here', s: 'i', q: .82 }, village: { n: 'From the forest', sub: 'What people in Low Alder have picked, and what they have shot', s: 'w', q: .85, not: ['truffle', 'char', 'cloudberry', 'pricklypear'] },
 };
 const seed = (w, k) => RNG((S.day * 131 + w.length * 977 + [...(w + k)].reduce((a, c) => (a * 33 + c.charCodeAt(0)) % 99991, 7)) >>> 0);
-export const counter = w => { const s = SELLS[w], sh = ck().sh; if (sh.d !== S.day) { for (const k in sh) delete sh[k]; sh.d = S.day; } const got = sh[w] ||= {}; return IK.filter(k => ING[k].s.includes(s.s) && !s.not?.includes(k)).map(k => { const r = seed(w, k), here = r() < (ING[k].k ? .82 : .96) || w === 'bakery', n = Math.round((ING[k].k ? 6 : 14) + r() * 10), deal = r() < .1 ? .7 : .9 + r() * .25; return here ? { k, n: Math.max(0, n - (got[k] || 0)), p: Math.max(1, Math.round(ING[k].p * foodK() * deal * friend(w)[0] * (1 - .05 * sk('kbuy')) * 10) / 10), q: clamp((s.q || .62) + r() * .24 + friend(w)[1]), deal: deal < .75 } : null; }).filter(Boolean); };
+export const counter = w => { const s = SELLS[w], sh = ck().sh; if (sh.d !== S.day) { for (const k in sh) delete sh[k]; sh.d = S.day; } const got = sh[w] ||= {}; return IK.filter(k => ING[k].s.includes(s.s) && !s.not?.includes(k)).map(k => { const r = seed(w, k), here = r() < (ING[k].k ? .82 : .96) || w === 'bakery', n = Math.round((ING[k].k ? 6 : 14) + r() * 10), deal = r() < .1 ? .7 : .9 + r() * .25; return here ? { k, n: Math.max(0, n - (got[k] || 0)), p: Math.max(1, Math.round(ING[k].p * foodK() * deal * friend(w)[0] * (1 - .05 * sk('kbuy')) * guildOff('cook') * 10) / 10), q: clamp((s.q || .62) + r() * .24 + friend(w)[1]), deal: deal < .75 } : null; }).filter(Boolean); };
 export const cost = (o, n) => Math.max(1, Math.ceil(o.p * n));
 const friend = w => hooks.friend?.(w) || [1, 0]; // somebody you know sells it to you: [price, how much better]
 export function buyIt(w, o, n) { n = Math.min(n, o.n); if (n < 1) return false; if (!pay(cost(o, n))) { toast('You don’t have enough money for it.', 'bad'); return false; } add(home(), o.k, n, o.q); const g = ck().sh[w]; g[o.k] = (g[o.k] || 0) + n; const ls = ck().ls; if (ls[o.k]) { ls[o.k] -= n; if (ls[o.k] <= 0) delete ls[o.k]; } sfx('coins', 2); changed('larder'); return true; }

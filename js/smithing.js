@@ -67,7 +67,7 @@ function spent(d) { xb().P = xb().P.filter(p => p.id !== d.stock?.id && p.id !==
 
 const bind = g => { G = g; g.bow = { rows, ready, pick, spent, lockRow, best, quiver }; extraJobs.push(stockJob); };
 void DESIGNS; void WOOD; void crowns;
-return { SHEETS, PLAIN, xb, MAXB, BOARDS, best, quiver, bind };
+return { SHEETS, xb, BOARDS, MAXB, PLAIN, best, quiver, bind };
 })();
 const Bm = $bowman;
 // ---- parts.js
@@ -107,7 +107,7 @@ const PARTS = A, isPart = d => !!A[d], partName = (d, n = 1) => n > 1 ? A[d].n2 
 
 for (const d in A) { const D = A[d]; if (Object.hasOwn(DESIGNS$parts, d)) console.error('Two patterns share the name', d); Object.assign(D, { id: d, part: 1, arms: 1, kind: D.kind || 'Part', axis: 'p', R: 3, t: .3, ts: .5, cam: 12, blank: 'arms', plain: 1, build: () => { const P = parts(d); return { parts: P.parts, slots: [], joints: P.joints.map(p => ({ p })) }; }, tone, extra: (g, al, it) => { const P = parts(d); P.tm ||= merge(P.trim); const e = put(g, P.tm, m2(alloy$parts(it?.trim || { cu: .7, sn: .3 }))); e.userData.trim = 1; } }); Object.defineProperty(DESIGNS$parts, d, { value: D, enumerable: false, configurable: true }); }
 void V3;
-return { TEETH, PARTS, partName, isPart };
+return { TEETH, isPart, partName, PARTS };
 })();
 const { PARTS } = $parts;
 

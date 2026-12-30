@@ -182,7 +182,7 @@ function armsFit(l, A, name, signMat) {
   b.build(g); return g;
 }
 const armsLamps = (l, A) => { const w = (x, y, z) => V3(A.x + x * Math.cos(A.ry) + z * Math.sin(A.ry), A.y0 + y, A.z - x * Math.sin(A.ry) + z * Math.cos(A.ry)); return [...A.bays.map(B => w(B.x, 2.2, A.d / 2 - .35)), ...(l > 0 ? [w(A.door, 2.3, A.d / 2 + .9)] : [])]; };
-return { PITCH, PITCH_SOLIDS, EXTRA_SOLIDS, shown, goods, banner, swords, standFit, standLamps, esc, armsFit, armsLamps };
+return { PITCH, EXTRA_SOLIDS, PITCH_SOLIDS, shown, goods, banner, swords, standFit, standLamps, esc, armsFit, armsLamps };
 })();
 const Arms = $armoury;
 // ---- lid.js

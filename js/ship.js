@@ -34,6 +34,11 @@ export const TREASURE = {
   chart: { n: 'The captain\u2019s own chart', at: 5, c: 120000, d: 'It shows islands that aren\u2019t on any other map. The Magpie brings you twice as many stones from far away.' },
   fire: { n: 'A pot of first fire', at: 5, c: 150000, d: 'A fire from a temple in the south that never goes out. Every bar that you pour comes out finer.' },
   // These come from one harbour each, so she only has them on board when she has been there. p: which one, g: what they do (STAT in wear.js), mg: only for people who can do magic, lid: only for people who go down under the iron lid
+  ladle: { n: 'A ladle from Aldemar', at: 1, c: 4200, p: 'aldemar', g: [['taste', 1.2]], if9: () => Object.keys(S.ck?.k || {}).length > 0, d: 'It hung in the kitchen of a big hotel by the sea for eighty years. Everything that you stir with it tastes a little better, and nobody knows why.' },
+  tray9: { n: 'A silver tray from Belmare', at: 2, c: 8800, p: 'belmare', g: [['tray', 4]], if9: () => S.inn?.own, d: 'Somebody has engraved a dancing bear on it. Guests at your inn feel very important when their beer comes on it, and they pay more.' },
+  cowbell: { n: 'A cowbell from Halm', at: 1, c: 5200, p: 'halm', g: [['herd', 7]], if9: () => S.fm?.own, d: 'You can hear it from three hills away. Your animals like the sound, and they give you more.' },
+  bung: { n: 'A cork stopper from Sarn', at: 2, c: 7600, p: 'sarn', g: [['cellar', 11]], if9: () => S.bw?.own, d: 'Old and black, and as big as a fist. The purser says that whatever is behind it gets older faster. He didn’t want to try it on himself.' },
+  pipe9: { n: 'A blowpipe from Varno', at: 2, c: 9800, p: 'varno', g: [['breath', 12]], if9: () => S.gl?.own, d: 'It’s lighter than yours, and there’s a hand carved into it where your hand goes. You need less breath with it.' },
   mitts: { n: 'Mittens from Halm', at: 0, c: 700, p: 'halm', g: [['trip', 9]], d: 'Knitted from the wool of hill sheep, and very warm. You don\u2019t have to come up so often, and time underground passes more slowly.' },
   spice: { n: 'A box of spices from Aldemar', at: 0, c: 1100, p: 'aldemar', g: [['first', 12]], d: 'Cinnamon, cloves, and something that nobody on board can name. Your shop smells wonderful in the mornings, and the first customer of the day pays more.' },
   taper: { n: 'A candle from the monastery', at: 1, c: 3400, p: 'varno', g: [['late', 11]], d: 'The brothers in Varno make one of these every ten years, and it burns for a lifetime. After eight in the evening, time passes more slowly.' },
@@ -53,7 +58,7 @@ export const TREASURE = {
   figure: { n: 'The first figurehead', at: 5, c: 140000, p: 'sarn', g: [['fame', 14], ['price', 1.6]], d: 'From the bow of the first Magpie. She has lost her nose and one of her wings. People come from the other end of the city to see her, and when they\u2019re here anyway, they buy something.' },
   lind: { n: 'Corrie Lind\u2019s hammer', at: 99, own: 1, c: 0, g: [['touch', 1.1], ['fame', 8]], d: 'It\u2019s small and light, and the handle has been worn smooth. Everything you make with it is a little better, and people hear about it sooner.' },
 };
-const mayHave = (T, port, p) => !T.own && (!T.p || T.p === port) && (!T.shop || S.own.shop) && (!T.mg || S.mg?.key) && (!T.lid || below() > 0) && T.at <= p;
+const mayHave = (T, port, p) => !T.own && (!T.p || T.p === port) && (!T.shop || S.own.shop) && (!T.mg || S.mg?.key) && (!T.lid || below() > 0) && (!T.if9 || T.if9()) && T.at <= p;
 const SPEND = [1100, 5000, 18000, 45000, 90000, 170000, 1e9], CRATE = [90, 140, 220, 320, 420, 520, 650], MET = [['ag', 'au'], ['au', 'pt'], ['pt', 'ms'], ['ms', 'au'], ['ms', 'eg'], ['eg', 'dk'], ['dk', 'eg']], KINDS = ['Ring', 'Necklace', 'Earrings', 'Brooch', 'Bracelet', 'Hair', 'Tableware', 'Keepsake'];
 
 // What is in the hold on this visit. Made once, then kept, so that what you buy stays bought.

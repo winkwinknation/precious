@@ -212,7 +212,7 @@ class Line extends InTown {
   update(dt) { dt = Math.min(dt, .05); const e0 = this.e; this.e += dt; if (e0 < 2.2 && this.e >= 2.2) ui.buttons([{ label: this.i < 2 ? 'Go on' : 'Go to them', pri: 1, key: 'E', code: 'KeyE', fn: () => { sfx('click'); this.next(); } }]); this.town(dt); }
   dispose() { this.cap.remove(); this.leave(); }
 }
-return { SEAT, NEED, Wake, Out, Line };
+return { NEED, SEAT, Wake, Out, Line };
 })();
 const { Wake, Out, Line } = $craft_wake;
 

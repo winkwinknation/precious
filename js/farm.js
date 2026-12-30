@@ -2,7 +2,7 @@
 // What it looks like is in farmland.js, the work with your hands in farmwork.js, the pages in farmbook.js.
 // S.fm: k: the day you heard of it, own: the day you bought it, nm: its name, f: [strips], g: [strips under glass], up { what: how far }, st { what: { n, q, d } } the barn, mk { what: how much was sold lately }, rep, h: harvests, ch { crop: how often }, od: [orders], tr: [days when each tree was picked]
 // Nothing ever dies while you're away. A dry strip only grows more slowly, and what is ripe waits for you.
-import { S, changed, earn, pay } from './state.js';
+import { S, changed, earn, pay, guildUp, guildOff, guildFour } from './state.js';
 import { clamp, lerp, RNG } from './core.js';
 import { sk, gain } from './skills.js';
 import { foodK, add as put, home, basket, room, inBasket, fresh } from './food.js';
@@ -49,7 +49,7 @@ export function done(q, t, sc, o = {}) {
 export const yieldOf = q => .72 + .30 * q.n + .24 * (q.wa ?? .5) - .16 * (q.xa || 0);
 // from 0 to 1: soil, water, weeds, how it was ploughed and sown, how it was brought in, and what stood there before
 export const quality = (q, sc) => clamp(.20 + .17 * q.n + .20 * (q.wa ?? .5) + .11 * (1 - (q.xa || 0)) + .07 * (q.dq ?? .7) + .11 * (q.sq ?? .7) + .15 * sc + (q.lf && q.lf !== CROP[q.k].f ? .02 + .015 * sk('frot') : q.lf ? -.07 : 0) + (CROP[q.k].hot ? .01 * sk('fglass') : 0), .1, 1);
-export const seedCost = k => Math.max(3, Math.round(CROP[k].y * priceOf(k) * .07 * (CROP[k].sd || 1) * foodK() * (1 - .15 * sk('fseed'))));
+export const seedCost = k => Math.max(3, Math.round(CROP[k].y * priceOf(k) * .07 * (CROP[k].sd || 1) * foodK() * (1 - .15 * sk('fseed')) * guildOff('farm')));
 
 // ---------- the barn ----------
 export const cap = () => STORE[lv('barn')], full = () => Object.values(fm().st).reduce((a, e) => a + e.n, 0);
@@ -62,7 +62,7 @@ const Q = q => .35 + .80 * q + (q >= .9 ? .22 : 0);
 export const demand = k => Math.max(.45, 1 - .11 * (S.fm?.mk?.[k] || 0));
 export const stars = () => { const r = S.fm?.rep || 0; let s = 0; while (s < 5 && r >= STARS[s + 1]) s++; return s; };
 // what one of them is worth at the market. at: how good
-export const worth = (k, at = fm().st[k]?.q ?? .7) => priceOf(k) * foodK() * Q(at) * freshOf(k) * (1 + .06 * stars()) * (1 + .04 * sk('fsell') + (sk('fcap') && S.fm?.gd === S.day ? .10 : 0)) * (hooks.price?.(k) || 1);
+export const worth = (k, at = fm().st[k]?.q ?? .7) => priceOf(k) * foodK() * Q(at) * freshOf(k) * (1 + .06 * stars()) * (1 + .04 * sk('fsell') + (sk('fcap') && S.fm?.gd === S.day ? .10 : 0)) * (hooks.price?.(k) || 1) * guildUp('farm');
 // n of them sold at once: the price goes down as they go
 export function offer(k, n) { const c = LOT(k), p = worth(k); let m = fm().mk[k] || 0, sum = 0, l = n; while (l > 0) { const s = Math.min(l, c / 4); sum += s * p * Math.max(.45, 1 - .11 * m); m += s / c; l -= s; } return Math.round(sum); }
 export function sell(k, n) { n = Math.min(n, count(k)); if (n < 1) return 0; const c = offer(k, n), q = fm().st[k].q; take(k, n); fm().mk[k] = (fm().mk[k] || 0) + n / LOT(k); renown(n / LOT(k) * (q - .45) * 8); earn(c, 'farm'); fm().inc = (fm().inc || 0) + c; changed('farm'); return c; }
@@ -81,7 +81,7 @@ export const emptyBox = () => { const f = fm(), n = f.box || 0; if (!n) return 0
 
 // ---------- the slate at the gate ----------
 export const slots = () => 2 + sk('forder') + (stars() > 2 ? 1 : 0);
-export const pays = o => Math.round(o.n * priceOf(o.k) * foodK() * Q(.8) * (WANT[o.w]?.m || 1.5) * (1 + .06 * stars()) * (1 + .06 * sk('forpay')) * (o.x || 1));
+export const pays = o => Math.round(o.n * priceOf(o.k) * foodK() * Q(.8) * (WANT[o.w]?.m || 1.5) * (1 + .06 * stars()) * (1 + .06 * sk('forpay')) * (o.x || 1) * guildFour('farm'));
 function fresh9() { const f = fm(), r = RNG(S.day * 977 + 31); f.od = f.od.filter(o => o.d >= S.day); if (f.od.length >= slots() || r() < .25) return null; const can = k => CROP[k] ? canGrow(k) && (!CROP[k].hot || lv('green')) : TREES[k] ? lv('orchard') : k === 'straw' ? f.h > 3 : !!hooks.can?.(k), W = Object.keys(WANT).filter(w => !f.od.some(o => o.w === w) && WANT[w].w.some(can)); if (!W.length) return null; const w = W[Math.floor(r() * W.length)], K = WANT[w].w.filter(can), k = K[Math.floor(r() * K.length)], y = CROP[k]?.y || (TREES[k] ? TREES[k].y * 3 : LOT(k) * .5), o = { w, k, n: (v => v < 20 ? Math.max(2, Math.round(v)) : Math.round(v / 10) * 10)(y * (.35 + .5 * r()) * (WANT[w].big || 1)), d: S.day + 5 + Math.ceil(CROP[k]?.d || 4), x: 1 }; f.od.push(o); return o; }
 export function deliver(o) { const f = fm(), e = f.st[o.k]; if (!e || e.n < o.n) return 0; const q = e.q, c = Math.round(pays(o) * (.55 + .45 * clamp(Q(q) / Q(.8), 0, 1.4))); take(o.k, o.n); f.od.splice(f.od.indexOf(o), 1); f.done = (f.done || 0) + 1; renown(4 + 8 * q); earn(c, 'farm'); f.inc = (f.inc || 0) + c; gain(20); hooks.friend?.(o.w); changed('farm'); return c; }
 

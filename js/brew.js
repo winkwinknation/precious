@@ -2,7 +2,7 @@
 // The lists are in brewstuff.js, the rooms in brewroom.js, the work with your hands in brewwork.js, the pages in brewbook.js.
 // S.bw: k: the day you heard of it, own: the day you bought it, nm: its name, up { what: how far }, st { what: { n, q } }, yc { yeast: { g: how many brews } }, kn { drink: { n, b: best, a: usually } }, cur: the brew that you are working on
 //   t: [tuns: { k, n, sc, iq, y, at, L: hours, td: last day looked after, tq: [] }], c: [barrels: { id, k, n, q, r: how ripe, d }], b: [bottles, the same], br { n: barrels you own, o: how many of them you made }, gl: empty bottles, mk { drink: sold lately }, od: [orders], my { drinks of your own }
-import { S, changed, earn, pay } from './state.js';
+import { S, changed, earn, pay, guildUp, guildOff, guildFour } from './state.js';
 import { clamp, lerp, RNG } from './core.js';
 import { sk, gain, XP } from './skills.js';
 import { foodK, home, now as awake } from './food.js';
@@ -21,7 +21,7 @@ const id9 = () => (bw().ids = (bw().ids || 0) + 1);
 export const have = k => S.bw?.st?.[k]?.n || 0;
 export function put(k, n, q = .66) { const e = bw().st[k] ||= { n: 0, q }, t = e.n + n; e.q = (e.q * e.n + q * n) / t; e.n = t; changed('brew'); }
 export function use(k, n) { const e = bw().st[k], m = Math.min(n, e?.n || 0), q = e?.q ?? .6; if (m) { e.n -= m; if (e.n < .01) delete bw().st[k]; } return q; }
-export const costOf = k => Math.max(2, Math.round(STUFF[k].p * foodK() * (1 - .06 * sk('bbuy')) * (hooks.price?.(k) || 1)));
+export const costOf = k => Math.max(2, Math.round(STUFF[k].p * foodK() * (1 - .06 * sk('bbuy')) * (hooks.price?.(k) || 1) * guildOff('brew')));
 export const sells = () => SK.filter(k => STUFF[k].s && (STUFF[k].r || 0) <= (S.rank || 0));
 export function buyStuff(k, n = 1) { if (!pay(costOf(k) * n)) return false; put(k, n, .64); return true; }
 // from your own barn, or out of your own larder. How many could come over
@@ -121,7 +121,7 @@ export const ageSay = c => { const a = def(c.k).a; if (a[2] && c.r > a[2]) retur
 export const Q = q => .35 + .80 * q + (q >= .9 ? .22 : 0);
 export const stars = () => { const r = S.bw?.rep || 0; let s = 0; while (s < 5 && r >= STARS[s + 1]) s++; return s; }, renown = n => { const a = stars(); bw().rep = Math.max(0, bw().rep + n); return stars() > a; };
 // what a mug of it brings
-export const worth = (k, q, r = 0) => (def(k)?.v || 5) * foodK() * Q(q) * ageK(k, r) * (1 + .05 * stars()) * (1 + .04 * sk('bsell')) * (S.bw?.lb?.[k] ? 1.05 : 1);
+export const worth = (k, q, r = 0) => (def(k)?.v || 5) * foodK() * Q(q) * ageK(k, r) * (1 + .05 * stars()) * (1 + .04 * sk('bsell')) * (S.bw?.lb?.[k] ? 1.05 : 1) * guildUp('brew');
 /* a town that has had enough lemonade doesn't want apple juice either */ const near9 = k => { const t = def(k)?.t, m = S.bw?.mk || {}; let s = 0; for (const q in m) if (q !== k && def(q)?.t === t) s += m[q]; return s * .3; }, LOW = .18;
 export const demand = k => Math.max(LOW, 1 - .12 * ((S.bw?.mk?.[k] || 0) + near9(k)));
 export function offer(c, n, bot) { const per = (bot ? 1.25 * 1.18 : MUGS) * worth(c.k, c.q, c.r), one = bot ? BOTTLES * 6 : 6; let m = (bw().mk[c.k] || 0) + near9(c.k), s = 0, l = n; while (l > 0) { const x = Math.min(l, one / 6); s += x * per * Math.max(LOW, 1 - .12 * m); m += x / one; l -= x; } return Math.round(s); }
@@ -141,7 +141,7 @@ export function buyGlass() { if (!pay(glassCost())) return false; bw().gl += BOT
 
 // ---------- the slate ----------
 export const slots = () => 2 + (stars() > 1 ? 1 : 0) + (stars() > 3 ? 1 : 0) + (lv('front') > 1 ? 1 : 0) + sk('border');
-export const pays = o => Math.round(o.n * MUGS * def(o.k).v * foodK() * Q(.8) * WANT[o.w].m * (1 + .05 * stars()) * (1 + .06 * sk('borpay')) * (lv('front') > 1 ? 1.05 : 1));
+export const pays = o => Math.round(o.n * MUGS * def(o.k).v * foodK() * Q(.8) * WANT[o.w].m * (1 + .05 * stars()) * (1 + .06 * sk('borpay')) * (lv('front') > 1 ? 1.05 : 1) * guildFour('brew'));
 function fresh() { const b = bw(), r = RNG(S.day * 811 + 17); b.od = b.od.filter(o => o.d >= S.day); if (b.od.length >= slots() || r() < .2) return null; const W = Object.keys(WANT).filter(w => !b.od.some(o => o.w === w) && WANT[w].w.some(knows)); if (!W.length) return null; const w = W[Math.floor(r() * W.length)], K = WANT[w].w.filter(knows), k = K[Math.floor(r() * K.length)], [lo, hi] = WANT[w].b, o = { w, k, n: Math.round((lo + r() * (hi - lo)) * (batch() / 6 * .5 + .5)), d: S.day + 5 + Math.ceil(def(k).d + (def(k).a[0] || 0) * .3) }; b.od.push(o); return o; }
 export const fitFor = o => (S.bw?.c || []).filter(c => c.k === o.k).sort((a, b) => a.q * ageK(a.k, a.r) - b.q * ageK(b.k, b.r));
 export function deliver(o) { const b = bw(), L = fitFor(o), t = L.reduce((a, c) => a + c.n, 0); if (t < o.n) return 0; let n = o.n, q = 0; for (const c of L.slice().reverse()) { const m = Math.min(n, c.n); if (!m) continue; q += m * Math.min(1.25, c.q * ageK(c.k, c.r)); n -= m; out(c, m); } q /= o.n; const p = Math.round(pays(o) * clamp(Q(q) / Q(.8), .5, 1.6)); b.od.splice(b.od.indexOf(o), 1); b.done = (b.done || 0) + 1; renown(5 + 9 * q); earn(p, 'brew'); b.inc = (b.inc || 0) + p; gain(24); hooks.friend?.(o.w); changed('brew'); return p; }

@@ -2,7 +2,7 @@
 // The lists are in postuff.js, the room under the roof in poroom.js, the work with your hands in powork.js, the pages in pobook.js, and what a potion does to you in pofx.js.
 // S.po: own: the day you cleared the room out, up { what: how far }, st { ingredient: how many pinches }, pr { ingredient: 1 the strong property, 2 the weak one, 3 both }, kn { potion: { n, b: best, a: usually } }, hn { potion: a hint that you've been given }
 //   cur: what you're working on { k, fr: { i, f, m }, w: [steps], s, q: [] , sh, co }, b: [bottles { id, k, n, q, d, sh, co }], gl { 'round:clear': empty ones }, gw: bottles that are coming from your glassworks, sf: [what stands in your shop], mk { potion: sold lately }, od: [orders], us { potion: how many on this trip }, fx: [what is working now]
-import { S, changed, earn, pay } from './state.js';
+import { S, changed, earn, pay, guildUp, guildOff, guildFour } from './state.js';
 import { clamp, RNG } from './core.js';
 import { sk, gain, XP } from './skills.js';
 import { foodK, ck, have as larder, take as fromLarder } from './food.js';
@@ -26,7 +26,7 @@ export function put(i, n = 1) { if (IN[i].from === 'h') addHerb(i, n, .6); else 
 export const seen = i => !!(S.po?.sn?.[i] || S.po?.pr?.[i] || have(i) > 0 || IN[i].b && IN[i].at !== 'foe');
 // What the boy brings, if you write him a list: minerals and things from the shore, dried herbs, and later on what others bring up from below. It costs more than going yourself
 export const orders = i => { const e = IN[i], r = S.rank || 0; return e.from === 'h' ? PLANT[i].t === 1 || PLANT[i].t === 2 && r > 1 : !!e.b && (e.at !== 'foe' || r > 1); };
-export const costOf = i => Math.max(2, Math.round((IN[i].from === 'h' ? PLANT[i].p * 2.6 : IN[i].b * foodK()) * (1 - .06 * sk('bbuy'))));
+export const costOf = i => Math.max(2, Math.round((IN[i].from === 'h' ? PLANT[i].p * 2.6 : IN[i].b * foodK()) * (1 - .06 * sk('bbuy')) * guildOff('brew')));
 export function buy(i, n) { if (!orders(i) || !pay(costOf(i) * n)) return false; put(i, n); return true; }
 
 // ---------- what's in them ----------
@@ -94,7 +94,7 @@ export const home = () => { if (S?.po && Object.keys(S.po.us || {}).length) S.po
 
 // ---------- crowns ----------
 const Q = q => .40 + .74 * q + (q >= .9 ? .2 : 0);
-export const worth = b => b.k === 'odd' ? 14 * foodK() * (sk('podd') ? 4 : 1) : POT[b.k].v * foodK() * Q(b.q) * (.4 + .6 * fresh(b)) * (1 + (GLASS[b.co]?.pay || 0) + (lv('seal') ? .07 : 0) + .05 * sk('psell'));
+export const worth = b => b.k === 'odd' ? 14 * foodK() * (sk('podd') ? 4 : 1) : POT[b.k].v * foodK() * Q(b.q) * (.4 + .6 * fresh(b)) * (1 + (GLASS[b.co]?.pay || 0) + (lv('seal') ? .07 : 0) + .05 * sk('psell')) * guildUp('brew');
 export const demand = k => Math.max(.2, 1 - .075 * ((S.po?.mk?.[k] || 0) + PK.reduce((a, q) => a + (q !== k && POT[q]?.g === POT[k]?.g ? S.po?.mk?.[q] || 0 : 0), 0) * .22));
 export const offer = (b, n) => { let s = 0; const m = po().mk, was = m[b.k] || 0; for (let i = 0; i < n; i++) { s += worth(b) * demand(b.k); m[b.k] = (m[b.k] || 0) + 1; } if (was) m[b.k] = was; else delete m[b.k]; return Math.round(s); };
 function took(k, n, p) { const o = po(); if (k !== 'odd') o.mk[k] = (o.mk[k] || 0) + n; earn(p, 'potion'); o.inc = (o.inc || 0) + p; for (const f of hooks.sold) f(k, n, p); }
@@ -103,7 +103,7 @@ export function sell(b, n) { n = Math.min(n, b.n); if (n < 1) return 0; const p 
 export const onShelf = () => po().sf.length; export function toShelf(b) { if (onShelf() >= shelf() || b.k === 'odd') return false; po().sf.push({ k: b.k, q: b.q, d: b.d, sh: b.sh, co: b.co, n: 1 }); draw(b); return true; }
 export const backAll = () => { for (const b of po().sf.splice(0)) add({ ...b }); changed('potion'); };
 // ---------- orders ----------
-export const slots = () => 2 + (lv('shelf') > 0 ? 1 : 0) + ((S.po?.done || 0) > 11 ? 1 : 0), pays = o => Math.round(o.n * POT[o.k].v * foodK() * Q(.8) * WANT[o.w].m * (1 + .05 * sk('psell')));
+export const slots = () => 2 + (lv('shelf') > 0 ? 1 : 0) + ((S.po?.done || 0) > 11 ? 1 : 0), pays = o => Math.round(o.n * POT[o.k].v * foodK() * Q(.8) * WANT[o.w].m * (1 + .05 * sk('psell')) * guildFour('brew'));
 function fresh9() { const p = po(), r = RNG(S.day * 733 + 29); p.od = p.od.filter(o => o.d >= S.day); if (p.od.length >= slots() || r() < .3) return null; const W = Object.keys(WANT).filter(w => !p.od.some(o => o.w === w) && Object.keys(WANT[w].w).some(knows)); if (!W.length) return null; const w = W[Math.floor(r() * W.length)], K = Object.keys(WANT[w].w).filter(knows), k = K[Math.floor(r() * K.length)], [lo, hi] = WANT[w].b, o = { w, k, n: lo + Math.floor(r() * (hi - lo + 1)), d: S.day + 5 }; p.od.push(o); return o; }
 export function deliver(o) { const L = of(o.k).reverse(), t = L.reduce((a, b) => a + b.n, 0); if (t < o.n) return 0; let n = o.n, q = 0; for (const b of L) { const m = Math.min(n, b.n); if (!m) continue; q += m * b.q * fresh(b); n -= m; draw(b, m); } q /= o.n; const v = Math.round(pays(o) * clamp(Q(q) / Q(.8), .5, 1.5)); po().od.splice(po().od.indexOf(o), 1); po().done = (po().done || 0) + 1; took(o.k, 0, v); gain(24); hooks.friend?.(o.w); changed('potion'); return v; }
 

@@ -10,7 +10,7 @@ import { WOOD } from './timber.js';
 import { NEW5, MORE, WHAT5, PERK5, trial5, bind5, gifts, sow, rolls5, token9 } from './guilds2.js'; // the five that do not look at a piece of work
 
 let G = null; export const bind = g => { G = g; bind5(g, { options, tryOpt, ranks, raise, cut: houseCut }); const was = TALK2.lund; Object.assign(TALK2, { dunstan: () => talkThird('smith'), caspar: () => talkThird('clock'), ivar: () => G.ivar9 ? G.ivar9(() => talkThird('glass')) : talkThird('glass'), lund: () => G.mode === 'indoors' && G.cur?.def?.id === 'joinery' ? lundHere() : was() }); };
-export const gu = k => (S.gu ||= {})[k] ||= { st: 0, r: 0 }, rankOf = k => S.gu?.[k]?.r || 0, back = k => rankOf(k) > 0, KEYS = ['smith', 'clock', 'wood', 'glass', 'mine', 'forest', 'garden', 'delve', 'trade'], five5 = k => KEYS.indexOf(k) > 3, keyOf = d => ({ steel: 'smith', clock: 'clock', wood: 'wood', glass: 'glass' })[tradeOf(d)];
+export const gu = k => (S.gu ||= {})[k] ||= { st: 0, r: 0 }, rankOf = k => S.gu?.[k]?.r || 0, back = k => rankOf(k) > 0, KEYS = ['smith', 'clock', 'wood', 'glass', 'mine', 'forest', 'garden', 'delve', 'trade', 'cook', 'brew', 'farm'], five5 = k => KEYS.indexOf(k) > 3, keyOf = d => ({ steel: 'smith', clock: 'clock', wood: 'wood', glass: 'glass' })[tradeOf(d)];
 const book = k => Object.keys(DESIGNS).filter(d => keyOf(d) === k && (S.book[d] || 0) >= GOOD).length, pages = k => kindsOf().filter(q => S.full[q] && keyOf(Object.keys(DESIGNS).find(d => DESIGNS[d].kind === q)) === k).length;
 const step = (t, v, n) => ({ t, v: Math.min(v, n), n, ok: v >= n }), art = t => (/^[AEIOU]/.test(t) ? 'an ' : 'a ') + t, small = t => t.charAt(0).toLowerCase() + t.slice(1);
 const SEAT = ['wdstool', 'wdchair', 'wdarm', 'wdbench', 'wdtable', 'wdside', 'wdchest', 'wddesk', 'wdbed', 'wdgrand', 'wdlow'], FEET = d => ['wdstool', 'wdside'].includes(d) ? 3 : 4;
@@ -56,10 +56,10 @@ const CHESTS = ['Behind that door there are nine chests. I dust them every sprin
 
 // ---------- how a guild comes back ----------
 const soon = g => S.day < (g.d || 0); export const third = thirdHere;
-export const strong = () => KEYS.some(k => (S.gu?.[k]?.st || 0) >= 3);
+export const strong = () => KEYS.some(k => (S.gu?.[k]?.st || 0) >= 3 && !GUILD[k].two);
 export function active() {
   const L = []; for (const k of KEYS) { const g = S.gu?.[k], A = GUILD[k]; if (!g?.st) continue; const row = (s, at) => L.push({ t: g.st > 4 ? A.n.replace(/^t/, 'T') : A.q1, s, at }); if (g.hang) { L.push({ t: 'A clock in the tower', s: `Your ${itemName(g.hang.it).toLowerCase()} is in the clock tower. It stays there until day ${g.hang.until}, and it may not be out by more than ${g.hang.lim} seconds a day.`, at: A.who }); continue; } if (g.res) { L.push({ t: 'A clock in the tower', s: 'Your clock is back from the tower. Ask Henrike Tack how it did.', at: A.who }); continue; }
-    if (g.st === 1) row(`${A.name} would like to talk to you. Go to ${A.at}.`, A.who); if (g.st === 2) row(`Ask Ysolde Marchetti at the Guild Hall for the chest of the ${A.of}.`, 'ysolde'); if (g.st === 3) row(`The chest has been brought to ${A.at}. Open it together with ${A.name}.`, A.who); if (g.st === 3.5) row(A.mid.s(g), A.who); if (g.st === 4) row(soon(g) ? A.w4 : A.s4, five5(k) && k !== 'forest' && !soon(g) ? A.third : A.who); if (g.st === 5 && five5(k)) row(`Ask ${A.name} for the trial. ${WHAT5[k](1).replace(/^Then (.)/, (m, c) => c.toUpperCase())}`, A.who); else if (g.st === 5) row(`Show ${A.name} ${A.piece} of your own making, judged ${Math.round(A.T[1].q * 100)} or better. Then comes the trial, and ${A.tn} will be there.`, A.who); }
+    if (g.st === 1) row(`${A.name} would like to talk to you. Go to ${A.at}.`, A.who); if (g.st === 2) row(A.two ? A.two.s : `Ask Ysolde Marchetti at the Guild Hall for the chest of the ${A.of}.`, A.two ? A.two.who : 'ysolde'); if (g.st === 3) row(A.s3 || `The chest has been brought to ${A.at}. Open it together with ${A.name}.`, A.who); if (g.st === 3.5) row(A.mid.s(g), A.who); if (g.st === 4) row(soon(g) ? A.w4 : A.s4, five5(k) && k !== 'forest' && !soon(g) ? A.third : A.who); if (g.st === 5 && five5(k)) row(`Ask ${A.name} for the trial. ${WHAT5[k](1).replace(/^Then (.)/, (m, c) => c.toUpperCase())}`, A.who); else if (g.st === 5) row(`Show ${A.name} ${A.piece} of your own making, judged ${Math.round(A.T[1].q * 100)} or better. Then comes the trial, and ${A.tn} will be there.`, A.who); }
   return L;
 }
 const busy = () => KEYS.filter(k => { const n = S.gu?.[k]?.st || 0; return n > 0 && n < 6; }).length; // no more than three of these stories at the same time
@@ -71,12 +71,12 @@ export function morning(L) {
 export function options(k, back9) {
   const A = GUILD[k], g = gu(k), o = [], go = (L, f) => chain(A.who, L, f, 1);
   if (g.st === 1) o.push({ t: A.o1, note: 'New', fn: () => go(A.a1, () => { g.st = 2; sfx('quest'); changed('own'); G.save(); back9(); }) });
-  if (g.st === 3) o.push({ t: 'Open the chest together', note: 'The chest has arrived', fn: () => { sfx('lid'); (A.open ? f => A.open(go, f) : f => go(A.a3, f))(() => { g.st = A.mid ? 3.5 : 4; g.d = S.day + A.wait; g.told = 0; if (A.mid) sow(g); sfx('quest'); changed('own'); G.save(); back9(); }); } });
+  if (g.st === 3) o.push({ t: A.o3 || 'Open the chest together', note: A.n3 || 'The chest has arrived', fn: () => { sfx(A.sfx3 || 'lid'); (A.open ? f => A.open(go, f) : f => go(A.a3, f))(() => { g.st = A.mid ? 3.5 : 4; g.d = S.day + A.wait; g.told = 0; if (A.mid) sow(g); sfx('quest'); changed('own'); G.save(); back9(); }); } });
   if (g.st >= 5 && !five5(k)) { if (g.res) o.push({ t: 'Ask how your clock did', note: 'New', fn: () => result(k) }); else o.push({ t: g.r ? `Ask about the Guild of ${A.s}` : 'Ask about the trial', note: g.r < 5 ? `To become ${art(A.ranks[g.r + 1])}` : null, fn: () => ranks(k, back9) }); if (g.r < 5 && !g.hang && !g.res) o.push(showOpt(k, back9)); }
   return o;
 }
 export function ysolde(back9) {
-  const L = KEYS.filter(k => S.gu?.[k]?.st === 2); return L.map(k => ({ t: `Ask for the chest of the ${GUILD[k].of}`, note: 'New', fn: () => { const first = !S.gu.key; chain('ysolde', first ? [CHESTS[0], CHESTS[1], ...GUILD[k].ys, CHESTS[2], CHESTS[3]] : GUILD[k].ys, () => { S.gu.key = 1; gu(k).st = 3; sfx('key'); toast(`The chest is on its way to ${GUILD[k].at}.${first ? ' You have a key to the strongroom in the Guild Hall now.' : ''}`, 'good', 9000); changed('own'); G.save(); back9(); }, 1); } }));
+  const L = KEYS.filter(k => S.gu?.[k]?.st === 2 && !GUILD[k].two); return L.map(k => ({ t: `Ask for the chest of the ${GUILD[k].of}`, note: 'New', fn: () => { const first = !S.gu.key; chain('ysolde', first ? [CHESTS[0], CHESTS[1], ...GUILD[k].ys, CHESTS[2], CHESTS[3]] : GUILD[k].ys, () => { S.gu.key = 1; gu(k).st = 3; sfx('key'); toast(`The chest is on its way to ${GUILD[k].at}.${first ? ' You have a key to the strongroom in the Guild Hall now.' : ''}`, 'good', 9000); changed('own'); G.save(); back9(); }, 1); } }));
 }
 // What the third one says
 export function talkThird(k) {

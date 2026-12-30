@@ -9,9 +9,11 @@ import { sfx } from './audio.js';
 import { gain, XP } from './skills.js';
 import { clamp } from './core.js';
 
+import { MORE3, NEW3, TWO, X3 } from './guilds3.js'; export { NEW3 };
+
 let G = null, B = null; const rnd = Math.random, any = L => L[Math.floor(rnd() * L.length)], later = (f, ms = 700) => setTimeout(f, ms), five = v => Math.max(5, Math.round(v / 5) * 5);
 const step = (t, v, n) => ({ t, v: Math.min(Math.floor(v), n), n, ok: v >= n }), stat = k => S.stat[k] || 0, fo = () => S.fo || {}, had = k => S.gu?.[k] || {};
-export const NEW5 = ['mine', 'forest', 'garden', 'delve', 'trade'];
+export const NEW5 = ['mine', 'forest', 'garden', 'delve', 'trade', ...NEW3];
 
 // ---------- the five of them ----------
 export const MORE = {
@@ -92,11 +94,12 @@ export const WHAT5 = {
   trade: r => `Then you run a sale, and you get at least ${Math.round(NEED.trade[r] * 100)}% of what there is in the room.`,
 };
 const near = k => { const p = NP[k]; return [p[0] + Math.sin(p[2]) * 1.75, p[1] + Math.cos(p[2]) * 1.75, p[2] + Math.PI]; };
+for (const k of NEW3) WHAT5[k] = MORE3[k].what;
 const HOME = { mine: () => G.toCity(near('bram')), forest: () => G.toHollin('lodge'), garden: () => { now9.tea = 1; return G.toRoom('teahouse', 'table'); }, delve: () => G.toRoom('museum', 'desk'), trade: () => G.toCity(near('gaunt')) };
-export const home5 = k => HOME[k]();
+export const home5 = k => (HOME[k] || X3.home[k])();
 // done(ok, result) is called as soon as it is over, and you are not back yet
 export async function scene(k, r, sub, done, title) {
-  const o = { r, sub, title, onCancel: () => home5(k) }; if (k === 'forest') await (await import('./green.js')).loadGreen?.(); const M = await import(k === 'forest' || k === 'trade' ? './craft_trial3.js' : './craft_trial2.js');
+  const o = { r, sub, title, onCancel: () => home5(k) }; if (NEW3.includes(k)) { const M = await import('./craft_trial4.js'); if (k === 'farm') await (await import('./green.js')).loadGreen?.(); return G.stage(() => new M[{ cook: 'Stove', brew: 'Blend', farm: 'Dog' }[k]]({ ...o, onDone: q => done(q.ok, q) }), { cook: 'tavern', brew: 'brewhouse', farm: 'farm' }[k]); } if (k === 'forest') await (await import('./green.js')).loadGreen?.(); const M = await import(k === 'forest' || k === 'trade' ? './craft_trial3.js' : './craft_trial2.js');
   if (k === 'mine') return G.stage(() => new M.Rock({ ...o, onDone: q => done(q.ok, q) }), 'mine');
   if (k === 'forest') return G.stage(() => new M.Peg({ ...o, onDone: q => done(q.ok, q) }), 'lodge');
   if (k === 'garden') return G.stage(() => new M.Tea({ ...o, need: NEED.garden[r], onDone: q => done(q.q >= NEED.garden[r], q) }), 'teahouse');
@@ -112,13 +115,13 @@ const LOST = {
 };
 export function trial5(k, r) {
   const A = MORE[k], g = S.gu[k]; return scene(k, r, `The trial: ${WHAT5[k](r).replace(/^Then /, '').replace(/^there’s a /, 'a ')}`, (ok, q) => {
-    if (ok) return Promise.resolve(home5(k)).then(() => later(() => B.raise(k, r))); g.no = S.day; G.save(); Promise.resolve(home5(k)).then(() => later(() => say(A.who, LOST[k](q), [bye('I’ll be back tomorrow')])));
+    if (ok) return Promise.resolve(home5(k)).then(() => later(() => B.raise(k, r))); g.no = S.day; G.save(); Promise.resolve(home5(k)).then(() => later(() => say(A.who, (LOST[k] || A.lost)(q), [bye('I’ll be back tomorrow')])));
   });
 }
 
 // ---------- what a rank brings ----------
 const P5 = [0, 5, 5, 10, 10, 15];
-export const PERK5 = (k, r) => [
+export const PERK5 = (k, r) => NEW3.includes(k) ? MORE3[k].perk(r, P5[r]).slice(0, r > 3 ? 5 : r + 1 > 2 ? r + 1 : 2) : [
   ...{ mine: [`Ore and rough stones sell for ${P5[r]}% more at the Assay House`, `Tools and stores from Bram Tolliver cost ${P5[r]}% less`], forest: [`Logs sell for ${P5[r]}% more`, `What Gerda Holt sells costs ${P5[r]}% less`], garden: [`Herbs sell for ${P5[r]}% more`, `Seeds from Bettany Reeve cost ${P5[r]}% less`], delve: [`Paid work in the old halls, and what you sell to the museum, brings ${P5[r]}% more`, `Whatever you put into your kit bag costs ${P5[r]}% less`], trade: [`The auction house keeps less of the price, only ${Math.round((B.cut()) * 1000) / 10}%`, `Wages cost ${P5[r]}% less`] }[k],
   ...(r >= 2 ? [{ mine: 'Every third day Bram has a wall for you, and what is behind it is yours', forest: 'Every third day Gerda has a difficult tree for you, for money and wood', garden: 'Every third day somebody needs a tea, for money and seeds', delve: 'Every third day there is something to dig out at the museum, for money and sometimes an old mark', trade: 'Every third day you can run a sale, for a share of it' }[k]] : []),
   ...(r >= 3 ? [{ mine: 'Dilys Pike brings you some ore every third day', forest: 'Marit Voll leaves some logs for you every third day', garden: 'Sister Agathe waters your garden every third day, and brings some seeds', delve: 'Brother Osmund puts something into your kit bag every third day', trade: 'Nettie Marsh sends you somebody with a good order every third day' }[k]] : []),
@@ -137,9 +140,9 @@ const REW = {
 };
 function job(k) {
   const A = MORE[k], g = S.gu[k], r = g.r, i = S.day % 2; return scene(k, r, 'Paid work for the guild', (ok, q) => {
-    g.job = S.day; G.workTime?.(.8); const t = REW[k](r, ok, q); gain(XP.favour * (.5 + .25 * r) * (ok ? 1 : .4)); changed('stock'); changed('garden'); G.save();
+    g.job = S.day; G.workTime?.(.8); const t = (REW[k] || X3.rew[k])(r, ok, q, PAY[r]); gain(XP.favour * (.5 + .25 * r) * (ok ? 1 : .4)); changed('stock'); changed('garden'); G.save();
     Promise.resolve(home5(k)).then(() => later(() => { if (t) { sfx('coins', 6); toast(t, ok ? 'good' : '', 9000); } say(A.who, ok ? A.jobY[i] : A.jobX, [bye()]); }));
-  }, A.jobT.replace(/^Ask (whether|for) /, '').replace(/^./, c => c.toUpperCase()).replace(/^He has a wall for you/, 'A wall that sounds wrong').replace(/^There is a difficult tree/, 'A difficult tree').replace(/^Somebody needs a tea/, 'Somebody’s tea').replace(/^There is something to dig out/, 'Something in the earth').replace(/^He needs somebody with a hammer/, 'An evening with the hammer'));
+  }, A.jobS || A.jobT.replace(/^Ask (whether|for) /, '').replace(/^./, c => c.toUpperCase()).replace(/^He has a wall for you/, 'A wall that sounds wrong').replace(/^There is a difficult tree/, 'A difficult tree').replace(/^Somebody needs a tea/, 'Somebody’s tea').replace(/^There is something to dig out/, 'Something in the earth').replace(/^He needs somebody with a hammer/, 'An evening with the hammer'));
 }
 export const free = k => { const g = had(k); return g.r >= 2 && S.day - (g.job ?? -9) >= 3; };
 function jobOpt(k, back9) {
@@ -152,12 +155,15 @@ function bloom(g) { if (g.bl) return true; for (let i = 0; i < plots(); i++) { c
 export function sow(g) { const K = Object.keys(PLANT).filter(k => PLANT[k].t === 2), N = K.filter(k => !bookG().k[k]); g.sow = any(N.length ? N : K); g.had = bookG().g[g.sow] || 0; g.bl = 0; addSeed(g.sow, 2); later(() => toast('You have two old seeds in your seed box. Sow them in your garden.', 'good', 8000), 900); }
 
 // ---------- what they can be asked ----------
-export const HOST = {}, THIRD = {}; for (const k of NEW5) { HOST[MORE[k].who] = k; THIRD[MORE[k].third] = k; }
+Object.assign(MORE, MORE3); export const HOST = {}, THIRD = {}; for (const k of NEW5) { HOST[MORE[k].who] = k; THIRD[MORE[k].third] = k; }
 function menu(k) {
   const A = MORE[k], g = S.gu[k], back9 = () => menu(k), top = () => G.talkTo(A.who); if (g.r >= 5 && !free(k)) return say(A.who, A.mast, [jobOpt(k, back9), { t: 'Something else', fn: top }, bye()]);
   say(A.who, g.r ? A.ask : A.ask0, [...(g.r < 5 ? [B.tryOpt(k, back9)] : []), ...(g.r >= 2 ? [jobOpt(k, back9)] : []), { t: g.r ? 'Ask about the ranks' : 'Ask about the trial', fn: () => B.ranks(k, back9) }, { t: 'Something else', fn: top }, bye()]);
 }
 export function hostOpts(who) {
+  const t9 = TWO[who]; if (t9 && S.gu?.[t9]?.st === 2) { const Q = MORE3[t9].two; return [{ t: Q.o, note: 'New', fn: () => chain(who, Q.a, () => { S.gu[t9].st = 3; sfx('quest'); toast(Q.done, 'good', 8000); changed('own'); G.save(); }) }, ...hostOpts9(who)]; } return hostOpts9(who);
+}
+function hostOpts9(who) {
   const k = HOST[who]; if (!k) return []; const A = MORE[k], g = S.gu?.[k]; if (!g?.st) return []; const top = () => G.talkTo(who);
   if (g.st === 3.5) return [bloom(g) ? { t: A.mid.o, note: 'New', fn: () => chain(who, A.mid.a, () => { g.st = 4; g.d = S.day; g.told = 1; sfx('quest'); changed('own'); G.save(); }) } : !seeds()[g.sow] && !planted(g) ? { t: 'Ask for more of the old seeds', fn: () => { addSeed(g.sow, 2); sfx('leaf'); G.save(); say(who, 'There are a few left in the corner of the bag. Here, take them. They’re stubborn old things, so just try again.', [{ t: 'Something else', fn: top }, bye()]); } } : null].filter(Boolean);
   if (g.st < 5) return B.options(k, top); return [{ t: `Ask about the Guild of ${A.s}`, note: !g.r ? 'The trial is ready' : free(k) ? 'There is work for you' : null, fn: () => menu(k) }];
@@ -189,10 +195,11 @@ export function gifts(L) {
     if (k === 'forest') { const K = Object.keys(WOOD).filter(q => WOOD[q].reg <= Math.max(0, fo().reg || 0) && !WOOD[q].of && !WOOD[q].nog && !WOOD[q].nos && q !== 'bogoak').sort((a, b) => WOOD[b].v - WOOD[a].v).slice(0, 5), q = any(K); if (q) { addLogs(q, r, .82); L.push(`Marit Voll has left ${['', '', '', 'three', 'four', 'five'][r]} logs of ${WOOD[q].n.toLowerCase()} by the joinery. She found them lying about.`); } }
     if (k === 'garden' && gd().own) { let n = 0; for (let j = 0; j < plots(); j++) { const p = plot(j); if (p.k && p.g < 1) { if (dry(p)) n++; p.w = Math.max(p.w || 0, 1); } } const q = any(Object.keys(PLANT).filter(q => (r > 3 ? [2, 3] : [2]).includes(PLANT[q].t))); addSeed(q, 1); changed('garden'); L.push(`Sister Agathe has been in your garden. ${n ? 'The beds are watered, and there' : 'There'} is a seed of ${PLANT[q].n.toLowerCase()} on the wall for you.`); }
     if (k === 'delve') { const K = Object.keys(Kit.KIND).filter(q => Kit.KIND[q].cost && Kit.KIND[q].cost <= 60 + 60 * r), q = any(K); if (q) { Kit.add(q, 1); L.push(`Brother Osmund has packed something for you, for the next time that you go down: ${Kit.KIND[q].one || Kit.KIND[q].n.toLowerCase()}.`); } }
-    if (k === 'trade' && S.own.bench && S.orders.length < 7) { const c = commission(rnd, null, 1.1 + .04 * r); c.sent = 1; S.orders.push(c); L.push(`Nettie Marsh has sent somebody to you: ${c.who}, with an order for ${crowns(c.pay)}. It is on your board.`); } });
+    if (k === 'trade' && S.own.bench && S.orders.length < 7) { const c = commission(rnd, null, 1.1 + .04 * r); c.sent = 1; S.orders.push(c); L.push(`Nettie Marsh has sent somebody to you: ${c.who}, with an order for ${crowns(c.pay)}. It is on your board.`); }
+    const t = X3.gift[k]?.(r); if (t) L.push(t); });
 }
 // What you own of the board, the rope and the bags (the strongroom)
-export const rolls5 = k => [...MORE[k].roll, MORE[k].fresh];
+export const rolls5 = k => [...(MORE[k].roll || []), MORE[k].fresh].filter(Boolean);
 // What may lie in the earth at the museum: something old, with room for a stone but without one
 const OLD9 = ['medallion', 'sunburst', 'brooch', 'buckle', 'locketring', 'compass', 'scarab', 'cuff', 'clasp', 'starfall'], METAL9 = [{ cu: .9, ag: .1 }, { ag: .85, cu: .15 }, { au: .75, cu: .25 }];
 export const finds9 = r => OLD9.filter(d => DESIGNS[d]).map(d => ({ id: 0, design: d, comp: METAL9[Math.min(2, Math.floor(rnd() * (1 + r / 2)))], gems: [], skip: [], melee: 0, sc: { finish: .4 }, q: .6 }));

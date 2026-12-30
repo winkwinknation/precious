@@ -197,11 +197,14 @@ Object.assign(LAW, {
   g_forest: { g: 'forest', n: 'Two for one', t: 'To plant two new trees for every tree that is felled.', is: [-.3, .8, .7], u: [['foot', 1.2]], fx: 'The Foresters give you better prices, and you walk faster' },
   g_garden: { g: 'garden', n: 'Flowers for the Miners’ Road', t: 'To plant flowers all along the road to the mine.', is: [-.4, 1.1, -.2], u: [['gift', 1.4]], fx: 'The Gardeners give you better prices, and your presents count for more' },
   g_delve: { g: 'delve', n: 'Open doors', t: 'To let everybody into the museum for free, one day in ten.', is: [-.6, 1.1, .2], u: [['luck', 1.2]], fx: 'The Delvers pay you better, and you find rare things more often' },
+  g_cook: { g: 'cook', n: 'A pot by the fountain', t: 'To keep a pot of soup on the fire by the fountain from November to March, for anybody who is hungry.', is: [-.3, 1.3, -.1], u: [['tray', 1.3]], fx: 'The Cooks give you better prices, and guests at your inn pay more' },
+  g_brew: { g: 'brew', n: 'Clean water', t: 'To put a lid on the old well behind the brewhouse, and to have somebody look into it once a week.', is: [.3, .7, .6], u: [['yeast', 1.2]], fx: 'The Brewers give you better prices, and everything you brew turns out better' },
+  g_farm: { g: 'farm', n: 'One bushel for everybody', t: 'To let nobody on the market sell by the sack unless the sack has been measured with the bushel.', is: [-.2, .8, .7], u: [['green', 1.3]], fx: 'The Farmers give you better prices, and there is more in every harvest' },
   g_trade: { g: 'trade', n: 'Fees at the end of the month', t: 'To let traders pay their market fees when they have sold something, and not before.', is: [1.1, .2, -.4], u: [['price', 1.2]], fx: 'The Merchants give you better prices, and customers pay more' },
 });
 // What you get out of it as long as you speak for a guild
-const VOICE = { smith: [['heat', 1.2], 'your furnace melts faster'], clock: [['time', .9], 'work takes a little less of your day'], wood: [['swift', 1.2], 'you work faster at the bench'], glass: [['charm', 1], 'customers start with a better offer'], mine: [['ore', 1.1], 'every vein gives you more ore'], forest: [['foot', 1.2], 'you walk faster'], garden: [['gift', 1.3], 'your presents count for more'], delve: [['luck', 1.1], 'you find rare things more often'], trade: [['price', .9], 'customers pay a little more'] };
-const rk = k => S.gu?.[k]?.r || 0, speaker = () => { const k = T().for; return k && rk(k) >= 2 ? k : null; }, SN = { smith: 'Smiths', clock: 'Clockmakers', wood: 'Joiners', glass: 'Glassmakers', mine: 'Miners', forest: 'Foresters', garden: 'Gardeners', delve: 'Delvers', trade: 'Merchants' }, may = () => Object.keys(VOICE).filter(k => rk(k) >= 2);
+const VOICE = { smith: [['heat', 1.2], 'your furnace melts faster'], clock: [['time', .9], 'work takes a little less of your day'], wood: [['swift', 1.2], 'you work faster at the bench'], glass: [['charm', 1], 'customers start with a better offer'], mine: [['ore', 1.1], 'every vein gives you more ore'], forest: [['foot', 1.2], 'you walk faster'], garden: [['gift', 1.3], 'your presents count for more'], delve: [['luck', 1.1], 'you find rare things more often'], trade: [['price', .9], 'customers pay a little more'], cook: [['feast', 1.4], 'what you eat works better'], brew: [['cellar', 1.4], 'your barrels ripen faster'], farm: [['green', 1.3], 'there is a little more in every harvest'] };
+const rk = k => S.gu?.[k]?.r || 0, speaker = () => { const k = T().for; return k && rk(k) >= 2 ? k : null; }, SN = { smith: 'Smiths', clock: 'Clockmakers', wood: 'Joiners', glass: 'Glassmakers', mine: 'Miners', forest: 'Foresters', garden: 'Gardeners', delve: 'Delvers', trade: 'Merchants', cook: 'Cooks', brew: 'Brewers', farm: 'Farmers' }, may = () => Object.keys(VOICE).filter(k => rk(k) >= 2);
 const CHAIR = { n: 'The eighth chair', t: 'To give the Commons a seat on the council.', is: [-.2, 1.1, -.2], fx: 'Tamsin Reeve sits on the council from now on, and you have one more argument every time', rep: { commons: 8 } };
 const SITS = 10, today = () => S.day % SITS === 0, open = () => today() && S.hour >= 9 && S.hour < 18, next = () => S.day + (SITS - S.day % SITS) % SITS, allowed = () => (S.rank || 0) >= 2;
 const members = () => ['bram', 'agathe', 'hesper', 'voss', 'ysolde', 'gaunt', 'perpetua', ...(T().chair ? ['tamsin'] : [])];
@@ -256,7 +259,7 @@ function use(id) {
 COUNCIL.open = () => { }; const arrive = () => { if (open() && allowed() && T().done !== S.day) toast('The council is meeting. Talk to any of them, or to Mr Pell, if you want to speak.', 'good', 7000); };
 // In here, anybody at the table will do.
 const seated = k => COUNCIL.sits(k) && T().done !== S.day; void chain; void crowns; void pay; void METALS;
-return { bind, SEAT, LAW, VOICE, SITS, allowed, next, open, today, motions, lean, favours, moves, sit, gives, pickVoice, morning, register, use, arrive, seated };
+return { bind, SEAT, LAW, VOICE, next, today, allowed, SITS, open, motions, lean, favours, moves, sit, gives, pickVoice, morning, register, use, arrive, seated };
 })();
 const Cou = $council;
 

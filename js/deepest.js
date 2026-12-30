@@ -174,7 +174,7 @@ class Kin extends Beasts { /* its blows: moves.js */
   // It has been given something: it shuts its mouth, quite gently
   sleep() { const b = this.boss; if (!b) return; b.still = 0; b.zz = 1; b.st = 'hide'; b.t = 0; }
 }
-return { MR, MY, Kin };
+return { MY, MR, Kin };
 })();
 const { Kin } = $mawkin;
 

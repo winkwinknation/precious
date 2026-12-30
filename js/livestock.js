@@ -2,7 +2,7 @@
 // S.fm.an: [{ id, k: kind, b: breed, n: name, a: age in days, m: mood, g: how much there is to milk, shear or collect, q: how good its stock is, v: its own pattern, s: 1 it stays, pt: the day it was last brushed }]
 // S.fm.fd: feed in the racks, mu: barrows of dung in the straw, br: { kind: may have young }, yg: { kind: days until then }, hv: [how full each beehive is], ch9: cheeses, sm: what hangs in the smoke, bt: what the butcher sends back
 // Nothing starves here. An animal with an empty rack eats grass, gives less, and lets you know what it thinks of you.
-import { S, changed, pay, earn } from './state.js';
+import { S, changed, pay, earn, guildOff } from './state.js';
 import { RNG, clamp } from './core.js';
 import { sk, gain } from './skills.js';
 import * as F from './farm.js';
@@ -65,7 +65,7 @@ export function pet(a, sc = .8) { const first = a.pt !== S.day; a.pt = S.day; a.
 export const moodWord = m => m > .86 ? 'Very happy' : m > .68 ? 'Content' : m > .5 ? 'All right' : m > .34 ? 'Bored and a bit hungry' : 'Hungry, and cross with you';
 
 // ---------- buying, selling, the butcher ----------
-export const price = (k, q, a) => Math.round(KIND[k].cost * Math.sqrt(foodK()) * (.7 + .6 * q) * (a < KIND[k].grow ? .5 : 1) / 5) * 5;
+export const price = (k, q, a) => Math.round(KIND[k].cost * Math.sqrt(foodK()) * (.7 + .6 * q) * (a < KIND[k].grow ? .5 : 1) * guildOff('farm') / 5) * 5;
 export function offers() { const f = fs(); if (f.of?.d === S.day) return f.of.L; const r = RNG(S.day * 613 + 77), L = []; for (const k of KINDK) { if (!F.lv(KIND[k].up)) continue; const B = Object.keys(BREED[k]); for (let i = 0, n = k === 'hen' ? 3 : k === 'horse' ? 1 : 2; i < n; i++) { const b = B[Math.floor(r() * B.length)], q = .25 + .5 * r() * r() + .08 * F.stars() * r(), a = k === 'pig' || r() < .3 ? KIND[k].grow * (.1 + .4 * r()) : KIND[k].grow + 1 + r() * 6; L.push({ k, b, q: clamp(q), a, v: r() }); } if (['hen', 'duck'].includes(k) && !list(k).some(a => br(a).cock) && !L.some(o => o.k === k && BREED[k][o.b].cock)) L.push({ k, b: k === 'hen' ? 'cock' : 'drake', q: .5, a: 9, v: r() }); } f.of = { d: S.day, L }; return L; }
 export function buy(o) { const u = KIND[o.k].up; if (left(u) < 1 || !pay(price(o.k, o.q, o.a))) return null; const f = fs(); f.of.L.splice(f.of.L.indexOf(o), 1); const a = make(o.k, o.b, { q: o.q, a: o.a, v: o.v, m: .55, g: .3 }); if (list().length === 1 && f.fd < 3) f.fd = 4; hooks.born?.([a]); changed('farm'); return a; }
 export const back = a => Math.round(price(a.k, a.q, a.a) * .6 * (.6 + .5 * a.m));

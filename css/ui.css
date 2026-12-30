@@ -450,3 +450,6 @@ button.hol{cursor:pointer}.hol.ok{outline:2px solid rgba(233,196,134,.55);outlin
 /* what's in an ingredient (pobook.js) */
 .props9{display:inline-flex;flex-wrap:wrap;gap:3px 5px;vertical-align:middle}.prop9{display:inline-flex;align-items:center;gap:4px;font-size:13px;line-height:1.25;color:var(--dim)}.prop9::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--c,transparent);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}.prop9.q{opacity:.75}.prop9.q::before{display:none}
 .gside>div:not(.acts):not(.chips):not(.rows)>h4:first-child{margin-top:16px}.gside>.rows+h4,.gside>.chips+h4,.gside>.note+h4{margin-top:14px}
+
+.names9{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--panel);border-radius:8px;padding:10px;pointer-events:auto}.names9 .btn{padding:6px 9px;font-size:15px;min-height:0;text-align:left}.names9 .off9{opacity:.55}.gauges:has(.names9){width:min(330px,40vw)}
+@media (max-height:520px){.gauges:has(.names9){left:calc(18px + var(--sl));right:calc(18px + var(--sr));top:54px;width:auto}.names9{grid-template-columns:repeat(4,1fr);padding:7px;gap:4px}.names9 .btn{padding:5px 9px;font-size:14px}}
