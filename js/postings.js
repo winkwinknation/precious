@@ -1,8 +1,8 @@
 // The two notice boards: one next to the entrance of the mine, and one by the iron lid. Small jobs that people pin up, three (or two) at a time, with new ones every few days.
 // Nothing has to be accepted. Whatever is on the board counts as soon as you do it, and the money is waiting at the board.
 import { THREE, V3, PI, TAU, RNG, lerp } from './core.js';
-import { S, GEMS, METALS, canGo, roughValue, earn, changed, below } from './state.js';
-import { Builder } from './world.js';
+import { S, GEMS, METALS, canGo, roughValue, earn, changed, below, guildFour } from './state.js';
+import { Builder } from './world.js'; import { light } from './tex.js';
 import { rbox, canvas, tex } from './props.js'; import { FLOORS } from './lore.js';
 import { el, btn, close, toast, crowns } from './ui.js';
 import { sfx } from './audio.js';
@@ -58,7 +58,7 @@ const all = () => [...jb().up, ...jb().lid];
 
 // ---------- the board, when you read it ----------
 function paid(b, q) {
-  const j = jb(); j[b] = j[b].filter(x => x !== q); j.n++; if (b === 'lid') j.nl = (j.nl || 0) + 1; G.petDues?.(); earn(q.pay); gain(XP.favour * (.6 + .12 * (LEVELS[q.l].eq ?? q.l))); if (b === 'up') S.rep.commons += 1; else S.rep.renown += 1.2; sfx('coins'); let more = ''; if (j.n % 4 === 0) { const k = b === 'lid' ? 'salve' : any(['powder', 'wedges']), n = k === 'powder' ? 2 : 1; if (k === 'salve') { S.nt.salve = (S.nt.salve || 0) + 1; more = ' Somebody has put a tin of salve next to the money.'; } else { Kit.add(k, n); more = k === 'powder' ? ' Somebody has put two charges of powder next to the money.' : ' Somebody has put a set of wedges next to the money.'; } } toast(`${crowns(q.pay)} from ${q.who.split(',')[0]}.${more}`, 'good', more ? 7000 : 4000); changed('stock'); pins(); G.save?.();
+  const j = jb(), p9 = Math.round(q.pay * guildFour('mine')); j[b] = j[b].filter(x => x !== q); j.n++; if (b === 'lid') j.nl = (j.nl || 0) + 1; G.petDues?.(); earn(p9); gain(XP.favour * (.6 + .12 * (LEVELS[q.l].eq ?? q.l))); if (b === 'up') S.rep.commons += 1; else S.rep.renown += 1.2; sfx('coins'); let more = ''; if (j.n % 4 === 0) { const k = b === 'lid' ? 'salve' : any(['powder', 'wedges']), n = k === 'powder' ? 2 : 1; if (k === 'salve') { S.nt.salve = (S.nt.salve || 0) + 1; more = ' Somebody has put a tin of salve next to the money.'; } else { Kit.add(k, n); more = k === 'powder' ? ' Somebody has put two charges of powder next to the money.' : ' Somebody has put a set of wedges next to the money.'; } } toast(`${crowns(p9)} from ${q.who.split(',')[0]}.${more}`, 'good', more ? 7000 : 4000); changed('stock'); pins(); G.save?.();
 }
 export function show(b, back) {
   fresh(); P.sheet(b === 'lid' ? 'The board by the lid' : 'The notice board', b === 'lid' ? 'Pinned up by people who would rather not go down again' : 'Small jobs from the people who work here', draw => {
@@ -91,6 +91,26 @@ export function slain(b, m) { if (!b?.job) return; const q = all().find(x => x.i
 export const PLACE = { up: { x: -121.6, z: 4.5, y: 5, a: PI + .22, id: 'jobs:up' }, lid: { x: -120.6, z: -14.4, y: 5, a: .62, id: 'jobs:lid' } };
 export const SOLID = Object.values(PLACE).map(p => ({ x: p.x, z: p.z, hx: .8, hz: .14, a: p.a, y0: -99, y1: 99 }));
 let city = null; const PAP = [];
+// The board of the Miners (guilds2.js): a beam with the lamps and a large nail, next to Bram. Once their chest has been opened, the board with the hooks hangs from it again. Eleven hooks on it stay empty for good
+const TOK = { x: -114.8, z: 3.4, y: 5, a: 1.02, g: null, d: null, key: '' }, GONE = [0, 4, 9, 13, 14, 18, 21, 24, 26, 30, 31], TB = [.42, .33, .20], TN = [1.25, 1.02, .55]; SOLID.push({ x: TOK.x, z: TOK.z, hx: 1.05, hz: .13, a: TOK.a, y0: -99, y1: 99 });
+const mineG = () => S?.gu?.mine || {}; export const tokenOut = () => { const g = mineG(); if (!g.r) return false; g.mm ??= S.stat.mined; return S.stat.mined > g.mm + 1; }; // you have been down there since you hung it up
+function beam9(G1) {
+  const b = new Builder(), r = RNG(77), OLD = [.40, .33, .27], T = (w, h, d, x, y, z, c, rz = 0) => b.geo('wood', rbox(w, h, d, .008, 1), x, y, z, { c: c.map(v => v * (.84 + r() * .32)), rz, uvs: [Math.max(w, d) * .9, h * 1.2] });
+  for (const s of [-1, 1]) { b.geo('bark', new THREE.CylinderGeometry(.062, .074, 2.5, light9(8, 14)), s * 1.02, 1.12, 0, { c: OLD, uvs: [.5, 2] }); T(.055, .56, .055, s * .85, 2.03, 0, OLD, s * .78); b.geo('stone', rbox(.28, .14, .28, .03, 1), s * 1.02, .03, 0, { c: [.40, .37, .33], ry: r() }); } T(2.5, .14, .12, 0, 2.32, 0, OLD);
+  b.geo('iron', new THREE.CylinderGeometry(.011, .011, .13, 10).rotateX(PI / 2), 0, 2.31, .10, { c: [.3, .29, .28] }); b.geo('iron', new THREE.CylinderGeometry(.024, .021, .010, 14).rotateX(PI / 2), 0, 2.31, .168, { c: [.34, .32, .3] });
+  // miners' lamps on their hooks, two on each side of the nail
+  for (const x of [-.78, -.59, .61, .79]) { const y = 2.05 + r() * .02; b.geo('iron', new THREE.TorusGeometry(.030, .004, 6, light9(10, 18)), x, y + .135, .10, { c: [.4, .38, .36] }); b.geo('iron', new THREE.CylinderGeometry(.004, .004, .10, 6).rotateX(PI / 2), x, y + .168, .07, { c: [.4, .38, .36] }); b.geo('brass', new THREE.CylinderGeometry(.044, .048, .052, light9(12, 22)), x, y - .085, .10, { c: [.72, .58, .36] }); b.geo('brass', new THREE.CylinderGeometry(.018, .046, .040, light9(12, 22)), x, y + .082, .10, { c: [.72, .58, .36] }); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; b.geo('iron', new THREE.CylinderGeometry(.0028, .0028, .125, 5), x + Math.cos(a) * .038, y, .10 + Math.sin(a) * .038, { c: [.4, .38, .36] }); } b.geo('cloth', new THREE.CylinderGeometry(.026, .026, .118, light9(10, 18)), x, y, .10, { c: [.95, .86, .66] }); }
+  b.build(G1);
+}
+const light9 = (a, z) => light() ? a : z;
+function tokens() {
+  const g = mineG(), out = tokenOut(), up = (g.st || 0) >= 4, key = up ? `${g.st >= 6 ? 1 : 0}${out ? 1 : 0}` : ''; if (city) city.spot('tokens', V3(TOK.x, TOK.y + 1.5, TOK.z), 2.5, () => (mineG().st || 0) < 4 ? 'Look at the nail' : tokenOut() ? 'Hang up your token' : 'Look at the board'); if (!TOK.g || TOK.key === key) return; TOK.key = key; if (TOK.d) { TOK.d.traverse(o => o.geometry?.dispose()); TOK.d.removeFromParent(); TOK.d = null; } if (!up) return;
+  const b = new Builder(), r = RNG(41), D = TOK.d = new THREE.Group(), OAK = [.46, .33, .23], y0 = 1.50; for (let i = 0; i < 3; i++) b.geo('wood', rbox(1.12, .262, .028, .006, 1), 0, y0 + (i - 1) * .266, .10, { c: OAK.map(v => v * (.86 + r() * .3)), uvs: [1, .3] }); for (const s of [-1, 1]) b.geo('wood', rbox(.06, .80, .022, .005, 1), s * .48, y0, .076, { c: OAK.map(v => v * .7), uvs: [.1, .8] });
+  for (const s of [-1, 1]) { const x = s * .46, y = y0 + .40, L = Math.hypot(x, 2.30 - y); b.geo('cloth', new THREE.CylinderGeometry(.006, .006, L, 6), x / 2, (y + 2.30) / 2, .118, { rz: Math.atan2(x, 2.30 - y), c: [.5, .42, .3] }); b.geo('iron', new THREE.TorusGeometry(.012, .003, 6, 12), x, y - .006, .118, { c: [.3, .29, .28] }); }
+  for (let i = 0; i < 33; i++) { const x = -.465 + (i % 11) * .093, y = y0 + .285 - Math.floor(i / 11) * .262, you = i === 27, dil = i === 1; b.geo('iron', new THREE.CylinderGeometry(.0032, .0032, .024, 6).rotateX(PI / 2), x, y, .124, { c: [.42, .4, .38] }); b.geo('iron', new THREE.TorusGeometry(.0075, .0027, 6, 10, PI * 1.25).rotateY(PI / 2), x, y - .0015, .138, { c: [.42, .4, .38], rx: 0 });
+    if (GONE.includes(i) || (you || dil) && g.st < 6 || you && out) continue; const nu = you || dil || i === 21 - 1, tilt = (r() - .5) * .22; b.geo('brass', new THREE.TorusGeometry(.0085, .0022, 6, 14), x, y - .010, .139, { c: nu ? TN : TB, rz: tilt }); b.geo('brass', new THREE.CylinderGeometry(.029, .029, .005, light9(16, 28)).rotateX(PI / 2), x + Math.sin(tilt) * .04, y - .048, .137, { c: nu ? TN : TB.map(v => v * (.8 + r() * .4)), rz: tilt }); b.geo('brass', new THREE.TorusGeometry(.0245, .0018, 6, light9(16, 28)), x + Math.sin(tilt) * .04, y - .048, .1398, { c: nu ? TN : TB, rz: tilt }); }
+  b.build(D); TOK.g.add(D);
+}
 function paper(q, w, h) {
   const [c, x] = canvas(256, Math.round(256 * h / w)), H = c.height, r = RNG(q.id * 31 + 7); x.fillStyle = ['#e2d3ae', '#d9c79c', '#e6dcc2'][q.id % 3]; x.fillRect(0, 0, 256, H); for (let i = 0; i < 130; i++) { x.fillStyle = `rgba(110,74,30,${r() * .07})`; x.beginPath(); x.arc(r() * 256, r() * H, r() * 20, 0, TAU); x.fill(); } x.fillStyle = '#33261a'; x.textAlign = 'center'; const wrap = (t, font, y, lh, max) => { x.font = font; let l = ''; const L = []; for (const w of t.split(' ')) { if (x.measureText(l + ' ' + w).width > 214 && l) { L.push(l); l = w; } else l = l ? l + ' ' + w : w; } L.push(l); L.slice(0, max).forEach((s, i) => x.fillText(s, 128, y + i * lh)); return y + Math.min(L.length, max) * lh; };
   let y = wrap(title(q), '700 32px "Alegreya", serif', 52, 34, 3); y = wrap(q.t, 'italic 400 21px "Alegreya", serif', y + 6, 24, Math.floor((H - y - 66) / 24)); x.font = '700 30px "Alegreya", serif'; x.fillText(crowns(q.pay), 128, H - 22); if (q.done) { x.save(); x.translate(128, H * .5); x.rotate(-.3); x.strokeStyle = x.fillStyle = 'rgba(150,38,26,.86)'; x.lineWidth = 6; x.font = '700 52px "Alegreya", serif'; x.strokeRect(-82, -42, 164, 62); x.fillText('DONE', 0, 6); x.restore(); } const t = tex(c, true); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
@@ -101,10 +121,11 @@ export function build() { // both of them, as one group for the city
     for (let i = 0; i < 6; i++) T(1.42, .158, .032, 0, .92 + i * .163, .055 + r() * .004, OAK, 0, (r() - .5) * .006); for (const s of [-1, 1]) T(.07, 1.02, .03, s * .55, 1.33, .026, OLD); T(1.6, .05, .06, 0, .83, .07, OLD); T(1.6, .05, .06, 0, 1.845, .07, OLD);
     for (const [z, a] of [[.17, .52], [-.11, -.52]]) for (let i = 0; i < 8; i++) { const q = rbox(.232, .022, .40, .005, 1); q.rotateX(a); b.geo('wood', q, -.81 + i * .2315, 2.42 + (r() - .5) * .008, z, { c: OLD.map(v => v * (.66 + r() * .4)), uvs: [.3, .5] }); } T(1.92, .035, .10, 0, 2.528, .028, OLD); T(1.7, .06, .05, 0, 2.31, .02, OLD);
     for (let i = 0; i < 9; i++) b.geo('iron', new THREE.SphereGeometry(.008, 8, 6), -.6 + r() * 1.2, 1.0 + r() * .72, .076, { c: IR }); b.build(G1); g.add(G1); p.g = G1; }
+  { const G1 = TOK.g = new THREE.Group(); G1.position.set(TOK.x, TOK.y, TOK.z); G1.rotation.y = TOK.a; TOK.key = '-'; TOK.d = null; beam9(G1); g.add(G1); }
   return g;
 }
 export function pins(c) { // the sheets of paper, and whether there is anything to read
-  city = c || city; if (!city) return; for (const o of PAP) { o.parent?.remove(o); o.geometry?.dispose(); o.material?.map?.dispose?.(); o.material?.dispose?.(); } PAP.length = 0;
+  city = c || city; if (!city) return; tokens(); for (const o of PAP) { o.parent?.remove(o); o.geometry?.dispose(); o.material?.map?.dispose?.(); o.material?.dispose?.(); } PAP.length = 0;
   for (const k in PLACE) { const p = PLACE[k]; if (!p.g) continue; if (!open(k)) { city.unspot(p.id); continue; } city.spot(p.id, V3(p.x, p.y + 1.45, p.z), 2.7, 'Read the notice board'); jb()[k].slice(0, 4).forEach((q, i, L) => { const w = .36, h = .46, r = RNG(q.id * 13 + 1), o = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 6, 8), new THREE.MeshStandardMaterial({ map: paper(q, w, h), roughness: .95, side: THREE.DoubleSide, envMapIntensity: .8 })), A = o.geometry.attributes.position; for (let v = 0; v < A.count; v++) { const x = A.getX(v) / w * 2, y = A.getY(v) / h * 2; A.setZ(v, .012 * Math.max(0, -y) ** 2 * (1 + .6 * x * (r() < 2 ? 1 : 0)) + .003); } o.geometry.computeVertexNormals(); o.position.set((i - (L.length - 1) / 2) * .43, 1.36 + (i % 2 ? .06 : -.05), .078); o.rotation.z = (r() - .5) * .14; o.receiveShadow = true; p.g.add(o); PAP.push(o); const n = new THREE.Mesh(new THREE.SphereGeometry(.010, 10, 8), new THREE.MeshStandardMaterial({ color: 0x3a3a3e, metalness: .9, roughness: .4 })); n.position.set(o.position.x, o.position.y + h * .43, .084); p.g.add(n); PAP.push(n); }); }
 }
 

@@ -97,7 +97,7 @@ function front() {
       for (const x of [-3.3, 0, 3.3]) { const z = D - .62, y = h + .10; W2(b, 'dress', 1.30, 1.34, .86, x, y + .72, z, { c: TRIM, r: .03 }); b.geo('lead', new THREE.CylinderGeometry(.74, .74, 1.04, lo ? 14 : 26, 1, false, -PI / 2, PI), x, y + 1.32, z, { rx: 0, rz: 0, ry: 0, s: [1, .001, 1] }); b.geo('lead', new THREE.CylinderGeometry(.72, .72, .98, lo ? 14 : 26, 1, false, PI / 2, PI), x, y + 1.30, z - .02, { rx: PI / 2, s: [1, 1, .52] }); b.geo('dress', new THREE.TorusGeometry(.40, .075, 8, lo ? 18 : 32), x, y + .78, z + .44, { c: TRIM }); To.pane(b, x, y + .40, z + .441, .76, .76, 0, 0, .4, { arch: .38 }); for (const t of [0, PI / 2]) b.geo('dress', rbox(.76, .04, .04, .008, 1), x, y + .78, z + .46, { rz: t, c: TRIM }); } }
   }); g.position.set(...AT); g.rotation.y = -PI / 2; void V3; void TAU; void grid; return g;
 }
-return { drain, SIZE, AT, spot, POST, POTS, DOOR, FRONT, BUTT, SOLID, front };
+return { drain, SIZE, AT, spot, BUTT, DOOR, POTS, FRONT, POST, SOLID, front };
 })();
 const { front, drain, DOOR, POST, BUTT, POTS, FRONT, SOLID } = $greyhouse;
 

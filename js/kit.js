@@ -1,6 +1,6 @@
 // The kit bag: what you take down the mine with you. S.dm is everything that belongs to the newer parts of the mine.
 // S.dm.kit { wedges: 2, ... } is what you own, S.dm.pack ['wedges', ...] what goes into the pockets. A pocket holds one kind of thing, and fills itself up again before every trip.
-import { S, upv, changed, deal } from './state.js'; import { sk } from './skills.js';
+import { S, upv, changed, deal, guildOff } from './state.js'; import { sk } from './skills.js';
 import { el, btn, toast } from './ui.js';
 import * as P from './panels.js';
 import { sfx } from './audio.js';
@@ -23,7 +23,7 @@ export const add = (k, n = 1) => { const d = dm(); d.kit[k] = Math.min(FULL, own
 // ---------- packing ----------
 export function sheet(back) {
   P.sheet('Your kit bag', () => `${packed().length} of ${pockets()} pockets in use`, draw => {
-    const d = dm(), L = Object.keys(KIND).map(k => { const K = KIND[k], n = own(k), on = packed().includes(k), full = packed().length >= pockets(), c = deal('bram', K.cost), A = [n ? btn(on ? 'Leave it here' : 'Pack it', () => { if (on) d.pack = packed().filter(q => q !== k); else d.pack = [...packed(), k]; sfx('tick'); changed('kit'); draw(); }, { off: !on && full, pri: !on }) : null, K.own?.ok() ? btn(K.own.t, () => { K.own.pay(); add(k); sfx('clank', .5); draw(); }, { off: !K.own.can() || n >= FULL }) : null, P.buy(c, () => { add(k); draw(); }, { off: n >= FULL })].filter(Boolean); if (n) A[A.length - 1].classList.remove('pri'); return P.row(K.n, `${K.d} ${n ? `You own ${n}${on ? `, and ${n > stack(k) ? `${stack(k) > 1 ? `${stack(k)} of them are` : 'one of them is'}` : n > 1 ? 'they are' : 'it is'} in your bag` : ''}.` : 'You have none.'}`, null, el('div', 'acts kit', ...A)); });
+    const d = dm(), L = Object.keys(KIND).map(k => { const K = KIND[k], n = own(k), on = packed().includes(k), full = packed().length >= pockets(), c = Math.round(deal('bram', K.cost) * Math.min(1, guildOff('delve') / guildOff('mine'))), A = [n ? btn(on ? 'Leave it here' : 'Pack it', () => { if (on) d.pack = packed().filter(q => q !== k); else d.pack = [...packed(), k]; sfx('tick'); changed('kit'); draw(); }, { off: !on && full, pri: !on }) : null, K.own?.ok() ? btn(K.own.t, () => { K.own.pay(); add(k); sfx('clank', .5); draw(); }, { off: !K.own.can() || n >= FULL }) : null, P.buy(c, () => { add(k); draw(); }, { off: n >= FULL })].filter(Boolean); if (n) A[A.length - 1].classList.remove('pri'); return P.row(K.n, `${K.d} ${n ? `You own ${n}${on ? `, and ${n > stack(k) ? `${stack(k) > 1 ? `${stack(k)} of them are` : 'one of them is'}` : n > 1 ? 'they are' : 'it is'} in your bag` : ''}.` : 'You have none.'}`, null, el('div', 'acts kit', ...A)); });
     return [el('p', 'note', 'Whatever you pack goes down the mine with you, and the pockets fill themselves up again before every trip. Bram sells it all, and a bag with more pockets too.'), P.rows(...L), back ? el('div', 'acts', btn('Go on to the mine', back, { pri: 1, key: 'E', code: 'KeyE' })) : null];
   }, { size: 'mid' });
 }

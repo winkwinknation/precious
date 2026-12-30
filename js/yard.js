@@ -1,7 +1,7 @@
 // The windows of the garden and of the enchanting table: seeds, the garden book, a cup of tea, Bettany's cart, and everything you decide before an enchantment.
 // The rules are in herbs.js and enchant.js, the work at the table in craft_enchant.js.
 import { THREE } from './core.js';
-import { S, DESIGNS, GEMS, METALS, RANKS, itemName, earn, changed } from './state.js';
+import { S, DESIGNS, GEMS, METALS, RANKS, itemName, earn, changed, guildOff } from './state.js';
 import * as H from './herbs.js'; const { PLANT, EL, REAG, UPG } = H;
 import * as E from './enchant.js'; const { ENCH, CHORD } = E;
 import { tell } from './xench.js'; import { say, soft, slotOf, STAT, worn, alone, mixOf, METALW, GEMW } from './wear.js';
@@ -57,7 +57,7 @@ function plants(B) {
 
 // ---------- Bettany Reeve's flower cart ----------
 let bt2 = 'buy'; export function cart() {
-  const off = c => Math.max(1, Math.round(c * ((S.folk.bettany?.lv || 0) > 0 ? .85 : 1))); sheet('Bettany\u2019s flower cart', 'She sells seeds, and buys what you grow', draw => { const own = H.gd().own, out = [];
+  const off = c => Math.max(1, Math.round(c * ((S.folk.bettany?.lv || 0) > 0 ? .85 : 1) * guildOff('garden'))); sheet('Bettany\u2019s flower cart', 'She sells seeds, and buys what you grow', draw => { const own = H.gd().own, out = [];
     if (!own) out.push(el('div', 'now', el('b', '', 'The garden behind your workshop'), el('p', '', 'The council lets me use it at the moment. The wall is sound, and the glasshouse still has most of its glass, but it\u2019s all overgrown with brambles. I don\u2019t really need it, so you can have the key for what I paid.'), el('div', 'acts', buy(H.KEY, () => { H.gd().own = 1; H.gd().t = H.abs(); H.gd().wt = H.canSize(); H.addSeed('marigold', 2); H.addSeed('lavender', 1); H.addSeed('mint', 1); S.seen.garden = 1; sfx('quest'); toast('The garden is yours. The key hangs next to your workshop door, and you have four packets of seed.', 'good', 11000); draw(); }, { t: `Take the key, ${fmt(H.KEY)}` }))));
     out.push(tabs([['buy', 'Seeds'], ['sell', 'Sell sprigs']], bt2, k => { bt2 = k; draw(); }));
     if (bt2 === 'buy') { out.push(rows(...H.seedStock().map(k => { const p = PLANT[k]; return el('div', 'row pr', picPlant(k), el('div', '', el('b', '', p.n), el('small', '', `${p.d} ${about(p)}, ${daysOf(p)}.${H.seeds()[k] ? ` You have ${H.seeds()[k]}.` : ''}`)), buy(off(p.s), () => { H.addSeed(k); draw(); })); }), row('Beeswax', `${REAG.wax.d}${H.reags().wax ? ` You have ${H.reags().wax}.` : ''}`, null, buy(off(REAG.wax.p), () => { H.addReag('wax'); draw(); }))), el('p', 'note', 'Her stock changes every few days. She will offer you rarer seeds once you are better known in the city.')); }

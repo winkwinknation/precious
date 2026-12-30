@@ -1,6 +1,6 @@
 // The Caldmere Museum: one of everything, with your name on the card, and nine empty stands to fill.
 import { THREE, V3, RNG, PI, TAU } from './core.js';
-import { S, METALS, GEMS, DESIGNS, ORDER, alloy, itemValue, itemName, stoneName, earn, changed, lvOf, hardOf, known } from './state.js'; import { UNDER, MK } from './metal.js';
+import { S, METALS, GEMS, DESIGNS, ORDER, alloy, itemValue, itemName, stoneName, earn, changed, lvOf, hardOf, known, guildUp } from './state.js'; import { UNDER, MK } from './metal.js';
 import { el, btn, crowns, fmt, toast, close, portrait } from './ui.js';
 import { sfx } from './audio.js';
 import { gain, XP } from './skills.js';
@@ -16,7 +16,7 @@ import { MUSEUM, PLACE } from './rooms2.js'; import * as Gal from './gallery.js'
 import { kindName } from './guild.js';
 import { tw } from './tw.js'; import * as Field from './fieldbook.js'; import { FOS, FK, face, rimMat, outline, plate, pic as slabPic } from './fossils.js'; import { FOOD, PICK } from './forage.js';
 
-let G = null; export const bind = g => { G = g; Gal.bind(g, { sheet }); }; MUSEUM.gal = Gal.label; MUSEUM.from = { gallery: [-5.75, 4.2, -PI / 2] };
+let G = null; export const bind = g => { G = g; Gal.bind(g, { sheet }); }; MUSEUM.gal = Gal.label; MUSEUM.from = { ...MUSEUM.from, gallery: [-5.75, 4.2, -PI / 2] };
 const T = () => { const t = tw().mus; t.fos ||= {}; return t; }, N = L => Object.keys(L).length;
 export const KINDS = ['Ring', 'Earrings', 'Necklace', 'Bracelet', 'Brooch', 'Hair', 'Tiara', 'Tableware', 'Keepsake', 'Regalia', 'Crown'].filter(k => Object.values(DESIGNS).some(d => d.kind === k));
 
@@ -62,7 +62,7 @@ function giveNine(i, it) {
 }
 const last = () => chain('philippa', ['That\u2019s all nine. I\u2019ve counted them twice, and I\u2019m going to count them again when you\u2019ve gone.', 'They aren\u2019t the originals, and I\u2019ll say so on the cards. I\u2019ll write that they were made again, and that you made them.', 'But the originals must still be somewhere. I\u2019ve been looking at my father\u2019s old coat, and there\u2019s mortar all over it. I don\u2019t think he sold them at all. I think he walled them up, and then he couldn\u2019t tell anybody.', 'He had a friend called Thorne, an old miner. I\u2019ve heard that he drinks at the Drowned Lantern, but I\u2019ve never dared to go in there on my own. Perhaps you could ask him?'], () => { S.q.f.nine = 1; G.save(); });
 // what comes out of the slates of the Stone Wood (stonewood.js). S.fo.fos: k -> { n, c }, c without a scratch
-const slate = () => (S.fo ||= {}).fos ||= {}, SLAB = 1700, slabP = (k, c) => Math.round(SLAB * FOS[k].v * (c ? 1.5 : 1) * (lvOf('philippa') > 2 ? 1.15 : 1) / 10) * 10;
+const slate = () => (S.fo ||= {}).fos ||= {}, SLAB = 1700, slabP = (k, c) => Math.round(SLAB * FOS[k].v * (c ? 1.5 : 1) * (lvOf('philippa') > 2 ? 1.15 : 1) * guildUp('delve') / 10) * 10;
 function giveSlab(k) { const h = slate()[k], c = h.c > 0; h[c ? 'c' : 'n']--; const v = slabP(k, c) * 3; T().fos[k] = { c: c ? 1 : 0, day: S.day }; earn(v); S.rep.renown += 2; gain(80); warm('philippa', 6); sfx('coins', 8); toast(`${FOS[k].n}. It goes into the case, with your name on the card, and the museum has paid you ${crowns(v)}.`, 'good', 6000); given(); if (N(T().fos) === FK.length) setTimeout(() => all8(), 1400); }
 const all8 = () => chain('philippa', ['That\u2019s all of them. Fern, leaf, shell, louse, fish, feather, dragonfly, foot. I say them to myself before I go to sleep now.', 'There was a sea, and then there was mud, and then there was a wood. And something with three toes went for a walk. We\u2019re the first people who have ever known that. You and I!', 'I\u2019ve been thinking about how to thank you. My father had a table with a top made of slate, and I\u2019ve drawn it for you from memory. Put a good slab in the middle of it. People should be able to eat their soup next to a fish.'], () => { const d = 'wdslate'; if (!S.joins.includes(d)) { S.joins.push(d); sfx('quest'); toast('A new pattern for your joinery: a table with a top of slate.', 'good', 8000); } G.save?.(); });
 export const slabsLeft = () => FK.reduce((a, k) => a + (slate()[k]?.n || 0) + (slate()[k]?.c || 0), 0);

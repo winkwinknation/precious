@@ -2,7 +2,7 @@
 // They only work while you are up and about, like the machines (hour(), from game.js), but they have to be paid every morning. The windows are in staffui.js.
 // A machine copies what you can do and stops at about 75. A person starts lower, learns, and a master comes out at 93. Machines are faster.
 // S.crew: on (the day the board opened), L [people], pool [people who are looking for work], next (day when the board changes), gone, paid, made, sup (last supper for everybody)
-import { S, DESIGNS, ORDER, blends, castBy, skimmed, upk, alloy, changed, itemValue, itemName, room, armsRoom, clockRoom, woodRoom, glassRoom, sellsIn, fitOf, forArms, upv, hardOf, wanted, known, roughValue, gemValue, lvOf } from './state.js';
+import { S, DESIGNS, ORDER, blends, castBy, skimmed, upk, alloy, changed, itemValue, itemName, room, armsRoom, clockRoom, woodRoom, glassRoom, sellsIn, fitOf, forArms, upv, hardOf, wanted, known, roughValue, gemValue, lvOf, guildOff } from './state.js';
 import { clamp } from './core.js';
 import { fitCut, colourOf, GEMS } from './gems.js';
 import { mainSlots } from './designs.js';
@@ -44,7 +44,7 @@ export const pipFree = () => KIDAT.filter(k => POST[k].own() && !at(k));
 export function takePip(post) { const C = crew(); if (pip() || !KIDAT.includes(post) || !POST[post].own()) return null; const p = { id: 'wick', k: 'stall', kid: 1, lv: 1, x: 0, hand: 1, pace: 1, trade: 1, pk: [], mood: 70, post: null, task: {}, p: 0, day: S.day, n: 0, v: 0, own: 0 }; C.L.push(p); send(p, post); return p; }
 // Saves from before he had to be asked: he used to mind the stall and the shop for nothing, and now he stays on at one of them
 export function old() { const C = crew(); if (C.wk) return null; C.wk = 1; const L = pipFree(); if (!L.length) return null; const p = takePip(L.includes('shop') ? 'shop' : 'stall'); return p && { p, left: pipFree() }; }
-export const wage = p => { if (p.kid) return PIPW; const w = WAGE[p.lv] * clamp(1 + (main(p) - p.lv) * .04, .85, 1.15) * (1 - .05 * sk('cpay')) * (p.pk.includes('loyal') ? .85 : 1); return w < 1000 ? Math.round(w / 5) * 5 : Math.round(w / 50) * 50; };
+export const wage = p => { if (p.kid) return PIPW; const w = WAGE[p.lv] * clamp(1 + (main(p) - p.lv) * .04, .85, 1.15) * (1 - .05 * sk('cpay')) * (p.pk.includes('loyal') ? .85 : 1) * guildOff('trade'); return w < 1000 ? Math.round(w / 5) * 5 : Math.round(w / 50) * 50; };
 export const wages = () => S?.crew?.L.reduce((a, p) => a + wage(p), 0) || 0;
 export const needX = l => Math.round(12 * 1.4 ** l), feel = p => p.mood < 30 ? 0 : p.mood > 80 ? 2 : 1, FEEL = ['Unhappy', 'All right', 'Happy'];
 export const tierOf = d => { const D = DESIGNS[d]; if (isArms(d) || isClock(d) || D.apart) return Math.min(4, D.rank || 0); const b = D.base; return b < 60 ? 0 : b < 130 ? 1 : b < 260 ? 2 : b < 600 ? 3 : 4; }, tierMax = p => p.gm ? GM.of.tier(p) : Math.min(4, Math.floor((p.lv - 1) / 2) + (p.pk.includes('bold') ? 1 : 0)), lvFor = t => t * 2 + 1;

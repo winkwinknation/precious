@@ -1,6 +1,6 @@
 // Treasure hunting as a trade of its own: what a trip is worth, your rank down there, paid work, the old marks that you set into your own pieces, and the broken old pieces that you mend at the bench.
 // halls.js calls it while you are down there. What marks and mending do to a price is in state.js (it.ok, it.old), the windows for them are in panels.js.
-import { S, DESIGNS, changed, earn } from './state.js';
+import { S, DESIGNS, changed, earn, guildUp, guildFour } from './state.js';
 import { sk, gain, XP } from './skills.js';
 import { el, btn, toast, close, crowns, fmt } from './ui.js';
 import { sfx } from './audio.js';
@@ -30,7 +30,7 @@ export const MARKS = {
   lowhall: { n: 'A crown mark of Dun Orrin', v: .28, s: 'Three points and a line. They only put it on the best that they made.' },
   below: { n: 'A mark that nobody knows', v: .30, s: 'You have shown it to the museum, the Guild and the archive. They would all like to keep it.' },
 };
-export const markOf = id => MARKS[id] || MARKS.count, markV = id => (markOf(id).v + .03 * sk('dtale')) * (1 + sk('w:marksk')), marks = () => Object.keys(dv().mk).filter(k => dv().mk[k] > 0), places = () => 1 + (sk('both44') ? 1 : 0);
+export const markOf = id => MARKS[id] || MARKS.count, markV = id => (markOf(id).v + .03 * sk('dtale')) * (1 + sk('w:marksk')) * guildFour('delve'), marks = () => Object.keys(dv().mk).filter(k => dv().mk[k] > 0), places = () => 1 + (sk('both44') ? 1 : 0);
 export function setMark(it, id) { const M = dv().mk; if (!(M[id] > 0) || (it.ok?.length || 0) >= places()) return false; M[id]--; (it.ok ||= []).push({ id, v: Math.round(markV(id) * 100) / 100 }); sfx('hammer'); setTimeout(() => sfx('stampit'), 260); changed('stock'); return true; }
 
 // ---------- broken old pieces: which patterns they are, what they are made of, and how much more they are worth once they are whole again ----------
@@ -92,7 +92,7 @@ export function jobs() {
   const d = dv(), J = d.jobs, L = Object.keys(X.HALL).filter(id => X.isOpen(id)); if (J && S.day < J.d + 3 && J.L.length) return J.L; if (!L.length) return []; if (J?.L.some(j => j.ok)) return J.L; const out = [], used = []; for (let i = 0, t = 0; out.length < 3 + (sk('djobs') ? 1 : 0) && t < 60; t++) { const id = one(L), h = X.HALL[id], q = one(Object.keys(JOB)), T = JOB[q]; if (used.includes(q) || T.g && !X.grown(id) || T.ok && !T.ok(h, id) || t < 40 && L.length > out.length && out.some(j => j.h === id)) continue; used.push(q); const n = T.n(); out.push({ k: q, h: id, n, have: 0, by: one(WHO), pay: Math.max(20, Math.round(X.unit(h, Math.min(3, h.floors)) * T.w(n) * 1.35 / 10) * 10) }); i++; }
   d.jobs = { d: S.day, L: out }; return out;
 }
-const say = j => JOB[j.k].t(j.n, X.HALL[j.h]), payFor = j => Math.round(j.pay * (1 + sk('w:jobk')) * (1 + .04 * rank()) * (1 + .25 * sk('djobs')));
+const say = j => JOB[j.k].t(j.n, X.HALL[j.h]), payFor = j => Math.round(j.pay * guildUp('delve') * (1 + sk('w:jobk')) * (1 + .04 * rank()) * (1 + .25 * sk('djobs')));
 function job(q, id, v, set) { for (const j of dv().jobs?.L || []) { if (j.k !== q || j.h !== id || j.ok) continue; j.have = Math.min(j.n, set ? Math.max(j.have, v) : j.have + v); if (j.have >= j.n) { j.ok = 1; sfx('quest'); toast(`Done: ${low(say(j))}. You get ${crowns(payFor(j))} for it when you are back up.`, 'good', 6000); } } }
 // For the window at the door
 export function board(id) {

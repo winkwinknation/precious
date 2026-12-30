@@ -33,7 +33,7 @@ function bones(b) {
 }
 
 export const MUSEUM = {
-  id: 'museum', n: 'The Caldmere Museum', at: [0, 5.2, 0], sun: [2, 14, 3], hemi: 1.5, hemiN: .55, sunK: 4.4, sw: 1.8, env: 1.2, mood: { exposure: 1.06, vig: .5, sat: 1.0, bloom: .06 }, step: 'stone',
+  id: 'museum', n: 'The Caldmere Museum', at: [0, 5.2, 0], from: { desk: [4.7, 3.55, PI, -.03] }, sun: [2, 14, 3], hemi: 1.5, hemiN: .55, sunK: 4.4, sw: 1.8, env: 1.2, mood: { exposure: 1.06, vig: .5, sat: 1.0, bloom: .06 }, step: 'stone',
   build(b, I) {
     const w = 14, d = 12.4, h = 5.4, W = w / 2, D = d / 2, r = RNG(5), wc = [.52, .62, .56], ok = [.6, .47, .36]; Sale.saleMats(); nineArt().forEach((k, i) => { if (!MATS[k]) defMat(k, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .5, vertexColors: true })); void i; });
     shell(b, I, { w, d, h, wall: 'plaster', wc, corn: 1, cc: MAR, cm: 'marble', dado: .95, dc: ok, holes: { s: [{ x: 0, y: 0, w: 1.9, h: 2.8, door: 1, two: 1, c: DARK }], w: [{ x: -4.2, y: 0, w: 1.9, h: 2.7, door: 1, two: 1, c: DARK }] } }); inside(b, -W, 0, 4.2, PI / 2, () => overDoor(b, 0, 3.12, 0, 1.7)); I.spot('gal', -W + .1, 1.3, 4.2, () => MUSEUM.gal?.() || 'A door that is locked', 2.0); // the long room with the drawings (gallery.js)

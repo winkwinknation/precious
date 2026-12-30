@@ -8,7 +8,7 @@ import { M, add, cyl, box } from './craft_smelt.js';
 import { Person, CAST, CROWD, GUESTS } from './people.js';
 import { standFor, velvet, BarStack } from './piles.js';
 import { stoneMesh, roughMesh, roughName, clarityGrade, colourGrade, colourOf } from './gems.js';
-import { knownFor, extra, S, GEMS, CUTS, DESIGNS, UP, alloy, itemValue, itemName, metalValue, gemValue, pay, earn, room, changed, houseCut, deepGems, deepMetals } from './state.js';
+import { knownFor, extra, S, GEMS, CUTS, DESIGNS, UP, alloy, itemValue, itemName, metalValue, gemValue, pay, earn, room, changed, houseCut, deepGems, deepMetals, guildFour } from './state.js';
 import * as Sw from './spellwork.js';
 import { craft as ui, el, crowns, fmt, toast } from './ui.js';
 import { mainSlots } from './designs.js';
@@ -22,8 +22,8 @@ const inc = p => p < 50 ? 5 : p < 200 ? 10 : p < 500 ? 25 : p < 1500 ? 50 : p < 
 const r5 = v => Math.max(5, Math.round(v / 5) * 5);
 
 // ---------- the day's lots ----------
-export function makeLots() {
-  const r = RNG(S.day * 4241 + 77 + (S.auc?.day === S.day ? 1313 : 0)), L = [], ren = S.rep.renown, tier = clamp(1 + (ren > 12 ? 1 : 0) + (ren > 45 ? 1 : 0) + (r() < .25 ? 1 : 0), 1, 3) + clamp(S.permit - 2, 0, 4) + (sk('taste') ? 1 : 0), G = Object.keys(GEMS).filter(k => GEMS[k].tier <= tier && GEMS[k].tier >= tier - 4).concat(deepGems()), pick = a => a[Math.floor(r() * a.length)], col = () => Math.round((.35 + r() * .62) * 100) / 100, seed = () => Math.floor(r() * 9000) + 20;
+export function makeLots(own) { // own: a number of its own, for a sale that is not the one of the day
+  const r = RNG(own ?? S.day * 4241 + 77 + (S.auc?.day === S.day ? 1313 : 0)), L = [], ren = S.rep.renown, tier = clamp(1 + (ren > 12 ? 1 : 0) + (ren > 45 ? 1 : 0) + (r() < .25 ? 1 : 0), 1, 3) + clamp(S.permit - 2, 0, 4) + (sk('taste') ? 1 : 0), G = Object.keys(GEMS).filter(k => GEMS[k].tier <= tier && GEMS[k].tier >= tier - 4).concat(deepGems()), pick = a => a[Math.floor(r() * a.length)], col = () => Math.round((.35 + r() * .62) * 100) / 100, seed = () => Math.floor(r() * 9000) + 20;
   const deep = [S.permit > 2 && { ms: 1 }, S.permit > 4 && { eg: 1 }, S.permit > 4 && { eg: .5, au: .5 }, S.permit > 5 && { dk: 1 }, ...deepMetals().filter(m => m !== 'fe' && m !== 'sn').map(m => ({ [m]: 1 }))].filter(Boolean), mk = {
     rough: () => { const x = { gem: pick(G), ct: Math.round((3 + r() * 7) * 10) / 10, clarity: Math.round((.6 + r() * .38) * 100) / 100, col: col(), seed: seed() }; return { kind: 'rough', x, v: gemValue(x) * 8.7 }; },
     stone: () => { const x = { gem: pick(G), ct: Math.round((1 + r() * 3.6) * 100) / 100, clarity: Math.round((.7 + r() * .28) * 100) / 100, col: col(), seed: seed(), cut: pick(['step', 'asscher', 'oval', 'brilliant', 'rose', 'cushion', 'octagon', 'barrel', 'pear', 'scissor', 'princess', 'lozenge', 'trine', 'fan']), quality: Math.round((.55 + r() * .42) * 100) / 100 }; return { kind: 'stone', x, v: gemValue(x) }; },
@@ -33,11 +33,11 @@ export function makeLots() {
   };
 
   for (const k of ['rough', 'stone', 'piece', r() < .5 ? 'bar' : 'rough', r() < .6 ? 'book' : 'stone']) L.push(mk[k]()); if (S.q.id === 'box') L.push({ kind: 'box', x: 1, v: 480 });
-  for (let i = sk('early') + (grandDay() ? 6 : 0); i > 0; i--) L.push(mk[pick(['rough', 'stone', 'piece', 'stone', 'bar'])]()); { const id = extra.bk?.offer('sale', S.day, 1, 1)[0]; if (id && !extra.bk.has(id)) L.push({ kind: 'novel', x: id, v: extra.bk.price(id) }); } const fam = Bd.famous(); if (fam) L.splice(Math.min(3, L.length), 0, fam); L.forEach((l, i) => { const k = Bd.tale(r, l), v = l.v * k; l.pv = l.v * Math.pow(k, .7); l.est = [r5(v * (.72 + r() * .12)), r5(v * (1.1 + r() * .15))]; l.no = i + 1; }); return L;
+  for (let i = sk('early') + (grandDay() ? 6 : 0); i > 0; i--) L.push(mk[pick(['rough', 'stone', 'piece', 'stone', 'bar'])]()); { const id = extra.bk?.offer('sale', S.day, 1, 1)[0]; if (id && !extra.bk.has(id)) L.push({ kind: 'novel', x: id, v: extra.bk.price(id) }); } const fam = own === undefined && Bd.famous(); if (fam) L.splice(Math.min(3, L.length), 0, fam); L.forEach((l, i) => { const k = Bd.tale(r, l), v = l.v * k; l.pv = l.v * Math.pow(k, .7); l.est = [r5(v * (.72 + r() * .12)), r5(v * (1.1 + r() * .15))]; l.no = i + 1; }); return L;
 }
 export const lotName = l => l.kind === 'rough' ? `Rough ${GEMS[l.x.gem].name.toLowerCase()}, ${l.x.ct.toFixed(1)} carats` : l.kind === 'stone' ? `${l.x.nm ? `${l.x.nm}: ` : ''}${GEMS[l.x.gem].name}, ${l.x.ct.toFixed(2)} carats` : l.kind === 'bar' ? `${alloy(l.x.comp).name} bar` : l.kind === 'piece' ? itemName(l.x) : l.kind === 'novel' ? `\u201c${extra.bk.get(l.x).n}\u201d` : l.kind === 'book' ? `Pattern book: ${DESIGNS[l.x].name.toLowerCase()}` : "Osric Thale's strongbox";
 export const lotText = l => l.kind === 'rough' ? `${roughName(l.x)}. ${clarityGrade(l.x.clarity)}, ${colourGrade(l.x.gem, colourOf(l.x)).toLowerCase()} colour.` : l.kind === 'stone' ? `${CUTS[l.x.cut].name}, cut ${Math.round(l.x.quality * 100)}. ${clarityGrade(l.x.clarity)}, ${colourGrade(l.x.gem, colourOf(l.x)).toLowerCase()} colour.` : l.kind === 'bar' ? `${Math.round(l.x.mass)} grams, quality ${Math.round(l.x.q * 100)}.` : l.kind === 'piece' ? (() => { const j = judge(l.x), [b, w] = bestWorst(j); return `Judged ${Math.round(j.q * 100)}. Best for ${ATTR[b].toLowerCase()}, weakest for ${ATTR[w].toLowerCase()}.`; })() : l.kind === 'novel' ? `A book, by ${extra.bk.get(l.x).by.replace(/^A /, 'a ')}.${extra.bk.get(l.x).dm ? ' It has come apart, but it is complete.' : ''}` : l.kind === 'book' ? 'Drawings and measurements. Buy it and you can make it.' : 'A sealed box. Nobody has opened it.';
-const myK = () => (1 + Math.min(.3, S.rep.renown / 260)) * (1 + .03 * (knownFor('deep') + knownFor('brave'))) * (1 + .03 * sk('write')) * (1 + sk('w:sale')) * (sk('fave') ? 1.05 : 1) * (grandDay() ? 1.25 : 1); // how much further people go for something of yours
+const myK = () => guildFour('trade') * (1 + Math.min(.3, S.rep.renown / 260)) * (1 + .03 * (knownFor('deep') + knownFor('brave'))) * (1 + .03 * sk('write')) * (1 + sk('w:sale')) * (sk('fave') ? 1.05 : 1) * (grandDay() ? 1.25 : 1); // how much further people go for something of yours
 const roomFor = l => l.kind === 'rough' || l.kind === 'stone' ? 'gem' : l.kind === 'bar' ? 'ingot' : l.kind === 'piece' ? 'piece' : null;
 
 export class Auction {

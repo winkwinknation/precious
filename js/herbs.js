@@ -1,7 +1,7 @@
 // The garden, the rules: what grows, how long it takes, what comes of two plants flowering side by side, and what else goes into an enchantment.
 // Nothing here ever dies. A bed that is left alone grows at less than half the speed and gives poorer sprigs, and then it waits for you.
 // What it looks like is in flora.js (the plants) and garden.js (the place); the windows are in yard.js.
-import { S, changed, pay, later, lawOn } from './state.js';
+import { S, changed, pay, later, lawOn, guildUp, guildFour } from './state.js';
 import { clamp } from './core.js';
 import { sk } from './skills.js';
 
@@ -128,7 +128,7 @@ export const have = h => herbs()[h]?.n || 0, sprigs = () => Object.values(herbs(
 export function addHerb(h, n, q) { const H = herbs(), o = H[h] || { n: 0, q: 0 }; H[h] = { n: o.n + n, q: Math.round((o.q * o.n + q * n) / (o.n + n) * 100) / 100 }; changed('garden'); }
 export function takeHerb(h, n) { const H = herbs(), o = H[h]; if (!o) return 0; o.n -= n; const q = o.q; if (o.n <= 0) delete H[h]; changed('garden'); return q; }
 export const addSeed = (h, n = 1) => { seeds()[h] = (seeds()[h] || 0) + n; bookG().k[h] = 1; changed('garden'); }, addReag = (r, n = 1) => { reags()[r] = (reags()[r] || 0) + n; if (reags()[r] <= 0) delete reags()[r]; changed('garden'); };
-export const qWord = q => q >= .9 ? 'perfect' : q >= .72 ? 'fresh' : q >= .5 ? 'fair' : 'poor', herbPrice = (h, n = 1) => Math.max(1, Math.round(PLANT[h].p * (.5 + .7 * (herbs()[h]?.q ?? .7)) * n * (1 + .08 * sk('bunch'))));
+export const qWord = q => q >= .9 ? 'perfect' : q >= .72 ? 'fresh' : q >= .5 ? 'fair' : 'poor', herbPrice = (h, n = 1) => Math.max(1, Math.round(PLANT[h].p * (.5 + .7 * (herbs()[h]?.q ?? .7)) * n * (1 + .08 * sk('bunch')) * guildUp('garden')));
 // Of one element, strong enough, the weakest first and the poorest last: what a recipe takes when you do not choose yourself
 export const herbsFor = (e, t) => Object.keys(herbs()).filter(h => PLANT[h]?.e === e && (t > 3 ? PLANT[h].t === 4 && !PLANT[h].odd : PLANT[h].t >= t && PLANT[h].t < 4)).sort((a, b) => PLANT[a].t - PLANT[b].t || herbs()[b].q - herbs()[a].q);
 
@@ -178,7 +178,7 @@ export const met = () => FAB.some(k => bookG().k[k]); // have you ever had one o
 export const bloom = () => mine() && new Set(gd().p.filter(p => p.k && p.g >= 1).map(p => p.k)).size >= 4 ? 1 : 0; // enough of a show for people to talk about
 
 // ---------- a cup of tea: one a day, and it lasts until you go to bed ----------
-export const tea = () => S.tea?.d === S.day ? S.tea : null, tea2 = () => S.tea2?.d === S.day ? S.tea2 : null, teaV = h => [0, 1.1, 1.7, 2.5, 0, 3.2, 4.2][PLANT[h].t] * (.6 + .5 * (herbs()[h]?.q ?? .7)) * (1 + .2 * sk('brew'));
+export const tea = () => S.tea?.d === S.day ? S.tea : null, tea2 = () => S.tea2?.d === S.day ? S.tea2 : null, teaV = h => [0, 1.1, 1.7, 2.5, 0, 3.2, 4.2][PLANT[h].t] * (.6 + .5 * (herbs()[h]?.q ?? .7)) * (1 + .2 * sk('brew')) * guildFour('garden');
 export const thirsty = h => PLANT[h] && PLANT[h].t !== 4 && (!tea() || sk('cup2') && !tea2() && tea().h !== h);
 export function drink(h) { if (!thirsty(h) || have(h) < 1) return false; const v = teaV(h); takeHerb(h, 1); S[tea() ? 'tea2' : 'tea'] = { h, b: PLANT[h].tea, v, d: S.day }; changed('wear'); return true; }
 

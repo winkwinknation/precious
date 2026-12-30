@@ -6,7 +6,7 @@ import { MATS, defMat, Builder } from './world.js';
 import * as Props from './props.js';
 import * as Room from './room.js';
 import { CROWD } from './people.js';
-import { S } from './state.js';
+import { S, now9 } from './state.js';
 import { shell, slabs, boards, beams, OAK, DARK, mul, W2, rod, inside, lathe, grid, canvas, tex, skyK, fireplace, chair, framedPic, roundTop, bookcase } from './indoors.js';
 import { stool } from './rooms1.js';
 
@@ -66,7 +66,7 @@ function pits(b, x, y, z, ry) { inside(b, x, y, z, ry, () => { W2(b, 'oak', .62,
 function teapot(b, x, y, z, ry, s, m, c) { inside(b, x, y, z, ry, () => { b.geo(m, lathe([[0, 0], [.05, 0], [.054, .008], [.085, .04], [.09, .07], [.07, .108], [.04, .122], [.042, .128], [.02, .14], [.008, .145], [.014, .158], [0, .166]].map(q => [q[0] * s, q[1] * s]), 28), 0, 0, 0, { c }); rod(b, m, [[.075 * s, .045 * s, 0], [.12 * s, .07 * s, 0], [.135 * s, .115 * s, 0]], .012 * s, { c, n: 12, k: 8 }); rod(b, m, [[-.07 * s, .1 * s, 0], [-.125 * s, .11 * s, 0], [-.13 * s, .06 * s, 0], [-.085 * s, .04 * s, 0]], .008 * s, { c, n: 16, k: 7 }); }); }
 const cup = (b, x, y, z, c) => { b.geo('enamel', lathe([[0, 0], [.018, 0], [.02, .006], [.034, .028], [.037, .05], [.034, .05], [.03, .03], [0, .02]], 20), x, y, z, { c }); b.geo('painted', new THREE.CircleGeometry(.032, 16), x, y + .04, z, { rx: -PI / 2, c: [.32, .16, .05] }); b.geo('enamel', lathe([[0, 0], [.03, 0], [.055, .01], [.056, .013], [0, .006]], 20), x, y - .001, z, { c }); };
 export const TEAHOUSE = {
-  id: 'teahouse', n: 'The Copper Kettle', at: [0, 2.75, 0], sun: [4, 8, -7], big: 1, hemi: 2.3, hemiN: .7, sunK: 6, env: 1.5, mood: { exposure: 1.22, bloom: .1, vig: .5, sat: 1.08 }, step: 'wood', noCast: ['tealan'],
+  id: 'teahouse', n: 'The Copper Kettle', at: [0, 2.75, 0], from: { table: [.02, -.15, PI, -.16] }, leave() { now9.tea = 0; }, sun: [4, 8, -7], big: 1, hemi: 2.3, hemiN: .7, sunK: 6, env: 1.5, mood: { exposure: 1.22, bloom: .1, vig: .5, sat: 1.08 }, step: 'wood', noCast: ['tealan'],
   build(b, I) {
     const { w, d, h } = TEA, W = w / 2, D = d / 2, ok = [.5, .34, .24], wc = [.56, .7, .62], r = RNG(31), red = [.62, .16, .12]; solid('enamel', 0xffffff, .35); glowM('tealan', new THREE.Color(1.5, .86, .42)); const wn = x => ({ x, y: .85, w: 1.7, h: 1.45, lat: 1, c: ok });
     shell(b, I, { w, d, h, wall: 'plaster', wc, dado: .95, dc: ok, holes: { s: [{ x: 0, y: 0, w: 1.15, h: 2.15, door: 1, c: [.14, .34, .3] }, wn(-2.6), wn(2.6)], w: [wn(-.6)] } }); boards(b, 'oak', -W, -D, W, D, 0, [.7, .52, .4], { w: .16 }); beams(b, w, d, h, { main: 1, gap: .9, c: [.42, .29, .2] });
@@ -89,6 +89,7 @@ export const TEAHOUSE = {
   },
   people(I) {
     I.who('mina', 2.5, -2.55, 0, 'idle', { r: 3.2, lim: 1, when: () => late(7, 22) }); const g = (i, x, z, yaw, a, e, act = 'seat') => I.who('t' + i, x, z, yaw, act, { mute: 1, spec: CROWD[i % CROWD.length], when: () => late(a, e) }), at = (t, a, i, h0, h1) => { const [x, z] = TT[t], X = x + Math.cos(a) * .74, Z = z + Math.sin(a) * .74; g(i, X, Z, Math.atan2(x - X, z - Z), h0, h1); };
+    for (const [k, a] of [['bettany', 2.2], ['agathe', 5.6]]) { const [x, z] = TT[2], X = x + Math.cos(a) * .74, Z = z + Math.sin(a) * .74; I.who(k, X, Z, Math.atan2(x - X, z - Z), 'seat', { r: 2.6, lim: 1, when: () => !!now9.tea }); } /* after a trial of the Gardeners (guilds2.js) */
     at(0, .4, 3, 8, 13); at(0, 2.5, 8, 8, 13); at(0, 4.4, 6, 14, 21); at(0, 2.5, 10, 14, 21); at(1, 3.4, 11, 9.5, 12); at(1, 1.2, 5, 15, 19);
   },
   tick(I) { const k = lerp(.62, 1.25, I.night ?? 0); if (Math.abs(k - (I.tlK ?? -1)) > .02) { I.tlK = k; MATS.tealan?.color.setRGB(1.5 * k, .86 * k, .42 * k); } },

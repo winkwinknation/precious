@@ -226,7 +226,7 @@ function finish(o, q, heart) {
   G.save(); if (heart) { sfx('good'); toast(`${itemName(it)}: judged ${Math.round(it.q * 100)}, worth ${crowns(worth(it))}.`, 'good', 5000); return o.where === 'dun' ? open('dun') : open('bench'); }
   const gift = good && !f.home && o.where === 'dun'; if (gift) f.home = 1; return Promise.resolve(o.back()).then(() => { if (news) toast(`There was a bit of wire left, and you played with it. That turned into a new pattern: ${FPAT[news].n.toLowerCase()}.`, 'good', 8000); if (gift) G.filGift?.(); });
 }
-return { bind, atHome, learnt, known, open };
+return { bind, atHome, known, learnt, open };
 })();
 const Fil = $filbench;
 // ---- movebook.js
@@ -382,7 +382,7 @@ export function look(at) { const w = G.cur?.w; if (!w) return; const c = G.cur.c
 export function useCity(id) {
   if (Book2.use(id, 'city') || Magic.use(id, 'city')) return; if (id.startsWith('q:')) return Errands.look(id.slice(2)); if (id.startsWith('crew:')) return Crew.use(id);
   if (id.startsWith('npc:')) { const k = id.slice(4); return k === 'drake' ? drake() : Mates.is(k) ? Mates.talk(k) : Story.talkTo(k); } if (id === 'enc') return Events.meet(); if (id.startsWith('room:')) return Town.door(id.slice(5)); if (id.startsWith('nx:')) return Lane.use(id.slice(3)); if (id.startsWith('shut:')) return closed(id.slice(5)); if (id.startsWith('watch:')) return watch(id); if (id.startsWith('hall:')) return Old.enter(id.slice(5)); if (id === 'home') return S.q.id === 'arrive' ? Story.talkTo('josse') : G.toShop('door');
-  if (id.startsWith('jobs:')) return Jobs.show(id.slice(5)); if (id === 'lid') return Nether.lidUse(); if (id === 'shore') return Gw.cityUse(); if (id === 'hollin') return Wood.known() || S.own.smithy || S.permit >= 3 ? G.toHollin() : P.note('A gate in the city wall', ['The doors are shut, with a chain across them. \u201cHollin End\u201d is carved in the stone over the arch.', 'There\u2019s a paper nailed to the wood. \u201cForest closed until further notice. G. Holt, warden.\u201d']);
+  if (id.startsWith('jobs:')) return Jobs.show(id.slice(5)); if (id === 'tokens') return Gu.tokenUse(); if (id === 'lid') return Nether.lidUse(); if (id === 'shore') return Gw.cityUse(); if (id === 'hollin') return Wood.known() || S.own.smithy || S.permit >= 3 ? G.toHollin() : P.note('A gate in the city wall', ['The doors are shut, with a chain across them. \u201cHollin End\u201d is carved in the stone over the arch.', 'There\u2019s a paper nailed to the wood. \u201cForest closed until further notice. G. Holt, warden.\u201d']);
   if (id === 'mine') { if (!F().bram) return S.q.id === 'arrive' || S.q.id === 'inside' ? toast("You should see Thale\u2019s workshop first.") : outNow('bram') ? Story.talkTo('bram') : toast(`Bram Tolliver has locked the gate and gone home. He is back at ${opens('bram')}.`); return mineSheet(); }
   if (id === 'stall') { if (S.own.stall) return P.stock('stall'); return P.note('An empty stall', ['This stall is empty. It has a green awning, and it\u2019s in a good place next to the baker. There\u2019s a card on it: \u201cAsk Tamsin Reeve, Commons Hall.\u201d']); }
   if (id === 'stand' || id === 'armoury') return S.own[id] ? P.stock(id) : Smith.forSale(id);
