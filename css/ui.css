@@ -250,11 +250,11 @@ button{font-size:16px;padding:8px 14px;min-height:42px}button small{font-size:13
 .menu .shared{margin:8px 0 0;font-size:13.5px}.panel .mb{gap:7px}.panel.small .mb{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
 .c-top{left:calc(18px + var(--sl));top:12px;max-width:calc(50vw - 170px)}.c-top h2{font-size:21px}.c-top p{font-size:13.5px;margin-top:1px;line-height:1.2}
 .steps{left:50%;bottom:auto;top:12px;transform:translateX(-50%);display:flex;gap:7px;padding:6px 14px;background:rgba(20,13,10,.55);border-radius:16px}.steps:empty{display:none}.steps div{gap:0;font-size:0}.steps .now{font-size:15px;gap:7px;background:none;padding:0}.steps .now::before,.steps div::before{width:8px;height:8px}.steps.lots .now{font-size:0;gap:0}
-.gauges{right:calc(18px + var(--sr));top:14px;width:min(210px,25vw);gap:8px}.gauges:has(.bidcard){right:auto;left:calc(18px + var(--sl));top:64px;width:min(250px,30vw)}.bidcard .tell{min-height:0;margin-top:3px}.bidcard .intel{margin-top:3px}.bidcard .bigv{margin:2px 0}.gauge label{font-size:13.5px;margin-bottom:3px}.g-bar{height:13px}.facetmap{width:112px;height:112px}
+.gauges{right:calc(18px + var(--sr));top:14px;width:min(210px,25vw);gap:8px}.gauges:has(.bidcard){right:auto;left:calc(18px + var(--sl));top:calc(var(--ct,56px) + 8px);width:min(250px,30vw)}.bidcard .tell{min-height:0;margin-top:3px}.bidcard .intel{margin-top:3px}.bidcard .bigv{margin:2px 0}.gauge label{font-size:13.5px;margin-bottom:3px}.g-bar{height:13px}.facetmap{width:112px;height:112px}
 .c-hint{bottom:12px;max-width:42vw;font-size:14.5px;line-height:1.25;padding:7px 13px}
 .c-btns{right:calc(16px + var(--sr));bottom:12px;gap:6px}.c-btns button{padding:7px 13px}
 .flash{top:20%;font-size:23px}.reveal{bottom:8px;width:min(640px,80vw)}.reveal h2{font-size:26px}.reveal .q{font-size:18px;margin:1px 0 4px}.reveal p{font-size:14.5px;margin-bottom:8px;line-height:1.25}.bars{gap:1px 20px;margin:2px auto 7px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.bars>div{font-size:13.5px;grid-template-columns:70px minmax(0,1fr) 24px}
-.bidcard{padding:9px 13px}.worth{gap:7px;margin:7px 0 9px}.worth>div{padding:6px 10px}.worth b{font-size:20px}.stepc{padding:8px 10px}.stepc b{font-size:16px}.stepc small{font-size:13.5px}.bookpage .cell img{height:62px}
+.row img{max-height:92px;object-fit:contain}.bidcard{padding:9px 13px}.worth{gap:7px;margin:7px 0 9px}.worth>div{padding:6px 10px}.worth b{font-size:20px}.stepc{padding:8px 10px}.stepc b{font-size:16px}.stepc small{font-size:13.5px}.bookpage .cell img{height:62px}
 .touch .c-hint{animation:hintgo 1s 11s forwards}
 }
 @keyframes hintgo{to{opacity:0}}

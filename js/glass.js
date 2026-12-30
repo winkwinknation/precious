@@ -6,6 +6,7 @@ import { DESIGNS } from './designs.js';
 import { curve, shelfGlass, turnedGlass, rodGlass, joinGlass } from './hotglass.js';
 import { light, mat } from './tex.js';
 import { texOf, keyOf, DECO, slice } from './deco.js';
+import { leaded } from './windowglass.js'; import { PICS, sample } from './windowpics.js';
 
 // ---------- kinds of glass ----------
 // abs: what a wall takes away from red, green and blue. v: what it is worth next to plain green glass
@@ -45,6 +46,10 @@ const A = {
   gllamp: { name: 'Oil lamp', kind: 'Ornament', base: 760, rank: 3, V: 1.75, cut: .60, neck: .70, lip: .30, kick: .05, real: .34, tools: TT, deco: BLOW, stem: [.80, .20, .36, .92], lamp: 1, on: [...HEAD, [.62, .30], [.80, .32], [1.02, .62], [1.40, .92], [1.86, .92], [2.18, .60], [2.28, 0]], fin: [[0, 0], [.07, .46], [.34, .84], [.72, .94], [1.10, .72], [1.30, .38], [1.44, .36]], blurb: 'The glass for the oil on a tall foot, with a brass burner and a chimney on top. The light goes through the oil and through the colour.' },
   glwelcome: { name: 'Welcome cup', kind: 'Goblet', base: 1450, rank: 4, V: 1.85, cut: .62, neck: .72, lip: .70, kick: 0, real: .26, tools: TT, deco: BLOW, gu: 1, stem: [.98, .19, .38, .98], hd: [1.66, .52, .50, .10], hn: 2, on: [...HEAD, [.62, .38], [.86, .66], [1.20, .92], [1.80, .98], [2.50, .90], [2.80, .52], [2.92, 0]], fin: [[0, 0], [.08, .44], [.42, .84], [1.00, .98], [1.62, .92], [2.12, 1.04]], blurb: 'Two handles, one for you and one for your guest. The glassmakers drank from it together with everybody who joined them.' },
   glweight: { name: 'Paperweight', kind: 'Ornament', base: 900, rank: 4, V: 3.1, weight: 1, cut: .58, neck: .58, real: .062, tools: ['block', 'tongs', 'board'], deco: ['slices'], must: 'slices', on: [[0, .24], [.25, .36], [.46, .36], [.58, .46], [.70, .74], [.94, .94], [1.28, .96], [1.62, .76], [1.84, .40], [1.90, 0]], fin: [[0, 0], [.01, .58], [.10, .76], [.34, .94], [.70, .96], [1.04, .76], [1.26, .40], [1.32, 0]], blurb: 'A small meadow under a dome of clear glass. If you look at it from the side it’s flat, and if you look down into it, it goes on for miles.' },
+  // ---------- windows: panes, lead and a picture (windowroom.js). A: width / height, np: how many panes it takes ----------
+  glpanel: { name: 'Small window', kind: 'Window', base: 620, rank: 3, V: 1.2, pane: 1, A: .8, np: 5, real: .26, blurb: 'A picture in lead, to hang in front of another window. It’s at its best in the morning.' },
+  glwindow: { name: 'Window', kind: 'Window', base: 2250, rank: 4, V: 3.4, pane: 1, A: .55, np: 10, real: .35, blurb: 'As tall as a person, with iron bars across, so that the wind can’t push it in.' },
+  glgreat: { name: 'Great window', kind: 'Window', base: 4700, rank: 5, V: 6.5, pane: 1, A: .66, np: 18, real: .43, blurb: 'For a church, a town hall, or for somebody who can afford it. Two people carry it, and a third one opens the doors.' },
   // ---------- at the small flame ----------
   glstripe: { name: 'Striped bead', kind: 'Bead', base: 38, rank: 1, V: .13, bead: .62, on2: 'stripe', real: .022, blurb: 'A plain bead with thin threads of another colour round it.' },
   gleye: { name: 'Eye bead', kind: 'Bead', base: 74, rank: 2, V: .14, bead: .66, on2: 'eye', real: .024, blurb: 'Drops on top of drops, and all of them look back at you. Sailors swear by them. They swear by a lot of things.' },
@@ -54,9 +59,10 @@ const A = {
   glsnail: { name: 'Glass snail', kind: 'Figurine', base: 340, rank: 3, V: .32, figure: 'snail', real: .06, blurb: 'The shell is one long thread that you wind up while it’s soft. The snail can wait.' },
   glcat: { name: 'Glass cat', kind: 'Figurine', base: 480, rank: 3, V: .34, figure: 'cat', real: .08, blurb: 'It sits there and looks past you. If it looks at you, you’ve done something wrong.' },
 };
-export const GLASS = A, GK = Object.keys(A), GKINDS = ['Bead', 'Bottle', 'Cup', 'Goblet', 'Ornament', 'Figurine'], isGlass = d => Object.hasOwn(A, d);
-export const KINDN = { Bead: 'Beads', Bottle: 'Bottles and jars', Cup: 'Cups and bowls', Goblet: 'Goblets', Ornament: 'For the house', Figurine: 'Animals' };
-export const small = d => !!(A[d].bead || A[d].figure), DECOS = d => A[d].bead ? A[d].on2 ? [A[d].on2] : [] : A[d].figure ? [] : A[d].deco || ['thread', 'feather', 'frit', 'ribs', 'twist'];
+export const GLASS = A, GK = Object.keys(A), GKINDS = ['Bead', 'Bottle', 'Cup', 'Goblet', 'Ornament', 'Window', 'Figurine'], WINS = GK.filter(k => A[k].pane), isGlass = d => Object.hasOwn(A, d);
+export const KINDN = { Bead: 'Beads', Bottle: 'Bottles and jars', Cup: 'Cups and bowls', Goblet: 'Goblets', Ornament: 'For the house', Window: 'Windows', Figurine: 'Animals' };
+export { sample }; export const WN = { plain: 'with plain panes', lattice: 'with diamonds', frame: 'with a coloured edge', sun: 'with a sunrise', tulip: 'with three tulips', fish: 'with two fish', moon: 'with the moon', tree: 'with an oak tree', ship: 'with a ship', light: 'with a lighthouse', bird: 'with a kingfisher', rose: 'with a great rose' }, winK = it => { const F = PICS[it.win?.p] || PICS.sun; return Math.pow(F.k, .6) * F.f; };
+export const small = d => !!(A[d].bead || A[d].figure), DECOS = d => A[d].pane ? [] : A[d].bead ? A[d].on2 ? [A[d].on2] : [] : A[d].figure ? [] : A[d].deco || ['thread', 'feather', 'frit', 'ribs', 'twist'];
 // What the bench needs to know about a piece
 export const spec = d => { const D = A[d]; return { V: D.V, cut: D.cut, neck: D.neck, lip: D.lip, kick: D.kick, tools: D.tools, rimTools: D.rimTools || ['tongs', 'shears'], pts: D.on, rim: D.fin, open: D.open, closed: D.closed, stem: D.stem, hd: D.hd, hn: D.hn || 1, weight: D.weight, flip: D.flip }; };
 
@@ -65,7 +71,7 @@ const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', 
 export const pack = pr => pr.map(p => p.map(n2).join('')).join(''), unpack = s => { const L = []; for (let i = 0; i + 5 < s.length; i += 6) L.push([d2(s, i), d2(s, i + 2), d2(s, i + 4)]); return L; };
 // How it looks if nobody has made it yet: just like the drawing
 export const pack1 = L => L.map(n2).join(''), unpack1 = s => { const L = []; for (let i = 0; i + 1 < s.length; i += 2) L.push(d2(s, i)); return L; };
-const ideal = {}; export const drawn = d => ideal[d] ||= (() => { const D = A[d]; if (D.figure) return [[0, 0, .1], [1, .5, .1], [2, 0, .1]]; if (D.bead) { const R = D.bead, L = []; for (let i = 0; i <= 16; i++) { const u = i / 16 * 2 - 1; L.push([(u + 1) * R * .86, .10 + (R - .10) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 2.5)), .5), R]); } return L; } const f = curve(D.fin), H = D.fin.at(-1)[0], L = [[0, 0, .12]]; for (let i = 0; i < 27; i++) { const x = i < 6 ? [.006, .03, .07, .13, .2, .28][i] * Math.min(1, H / 1.6) : lerp(.36 * Math.min(1, H / 1.6), H, (i - 6) / 20); L.push([x, f(x), .085]); } return L; })();
+const ideal = {}; export const drawn = d => ideal[d] ||= (() => { const D = A[d]; if (D.pane) return [[0, 1.5 * D.A, .1], [3, 1.5 * D.A, .1]]; if (D.figure) return [[0, 0, .1], [1, .5, .1], [2, 0, .1]]; if (D.bead) { const R = D.bead, L = []; for (let i = 0; i <= 16; i++) { const u = i / 16 * 2 - 1; L.push([(u + 1) * R * .86, .10 + (R - .10) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 2.5)), .5), R]); } return L; } const f = curve(D.fin), H = D.fin.at(-1)[0], L = [[0, 0, .12]]; for (let i = 0; i < 27; i++) { const x = i < 6 ? [.006, .03, .07, .13, .2, .28][i] * Math.min(1, H / 1.6) : lerp(.36 * Math.min(1, H / 1.6), H, (i - 6) / 20); L.push([x, f(x), .085]); } return L; })();
 export const outline = it => it.pr ? unpack(it.pr) : drawn(it.design);
 
 // ---------- the piece in the world ----------
@@ -79,7 +85,7 @@ function lip9(g, H, k) { const P = g.attributes.position.array; for (let i = 0; 
 const wool = (() => { let m; return () => m ||= Object.assign(new THREE.MeshStandardMaterial({ color: 0x8a7350, roughness: .95 }), { userData: { keep: 1 } }); })(), add = (G, g, m, x = 0, y = 0, z = 0) => { const q = new THREE.Mesh(g, m); q.position.set(x, y, z); q.castShadow = true; G.add(q); return q; };
 // U: how many units for one of the bench. It stands on its foot at 0. What you get is a mesh, or a group if there is more to it than glass
 export function glassMesh(it, U = 1, seg) {
-  const D = A[it.design]; seg ||= light() ? 24 : 44; if (D.figure) return FIG.make(it, U, seg); const pr = outline(it), rb = it.de?.rb, S = it.sv ? unpack1(it.sv) : null, st = D.stem ? it.st || D.stem : null, H0 = st ? st[0] : 0, deep = D.bead || D.weight ? 1.7 / U : 2.1 / U, b0 = turnedGlass(pr.map(p => p.map(v => v * U)), seg, { solid: !!D.bead || !!D.weight, open: !D.bead && !D.closed && !D.weight, ribs: rb, s: S }), L = [b0], F = curve(pr.map(p => [p[0], p[1]]).filter((p, i, a) => !i || p[0] > a[i - 1][0] + 1e-4)), H = pr.at(-1)[0];
+  const D = A[it.design]; seg ||= light() ? 24 : 44; if (D.pane) return paneMesh(it, U); if (D.figure) return FIG.make(it, U, seg); const pr = outline(it), rb = it.de?.rb, S = it.sv ? unpack1(it.sv) : null, st = D.stem ? it.st || D.stem : null, H0 = st ? st[0] : 0, deep = D.bead || D.weight ? 1.7 / U : 2.1 / U, b0 = turnedGlass(pr.map(p => p.map(v => v * U)), seg, { solid: !!D.bead || !!D.weight, open: !D.bead && !D.closed && !D.weight, ribs: rb, s: S }), L = [b0], F = curve(pr.map(p => [p[0], p[1]]).filter((p, i, a) => !i || p[0] > a[i - 1][0] + 1e-4)), H = pr.at(-1)[0];
   if (D.spout) lip9(b0, H * U, D.spout); if (st) { b0.translate(0, H0 * U, 0); L.push(bare9(turnedGlass(stemLine(st[0], st[1], st[2], st[3], F(.05) * .9).map(p => p.map(v => v * U)), Math.min(32, seg), { solid: 1 }))); }
   if (D.hd) { const hd = it.hd || D.hd; for (let i = 0; i < (D.hn || 1); i++) L.push(rodGlass(handleLine(F, hd, i ? -1 : 1).map(([x, y, z]) => [x * U, (y + H0) * U, z * U]), [1.35, 1.05, .96, .92, .92, .92, .95, 1.05, 1.4].map(k => k * hd[3] * U), { seg: light() ? 8 : 12, n: light() ? 18 : 30, flat: 1.5, up: [0, 0, 1], cap: 0 })); }
   if (D.stop) { const r = D.stop, y = H + .02; L.push(bare9(turnedGlass([[y - .26, 0], [y - .25, .10], [y + .02, .15], [y + .05, r * .62], [y + .12, r * .5], [y + .20, r * .62], [y + .38, r * 1.05], [y + .60, r * .8], [y + .72, 0]].map(p => [p[0] * U, p[1] * U, .2 * U]), 24, { solid: 1 }))); }
@@ -93,6 +99,8 @@ export function glassMesh(it, U = 1, seg) {
   if (D.weight) { const R = Math.max(...pr.map(p => p[1])) * U * .84, q = add(G, new THREE.SphereGeometry(R * 2.4, 40, 10, 0, PI * 2, 0, Math.asin(1 / 2.4)), new THREE.MeshStandardMaterial({ map: meadow(it.de?.mw), roughness: .45, envMapIntensity: .4 }), 0, H * U * .40 - R * 2.4 * .908, 0); const P = q.geometry.attributes.position, V = q.geometry.attributes.uv; for (let i = 0; i < P.count; i++) V.setXY(i, .5 + P.getX(i) / R / 2, .5 + P.getZ(i) / R / 2); q.castShadow = false; }
   return G;
 }
+// A window as a thing: it stands on two small feet, with light of its own, because there is nothing bright behind it
+function paneMesh(it, U) { const D = A[it.design], G = new THREE.Group(), f = .13 * U, W = 3 * D.A * U - f * 2, H = 3 * U - f * 2 - .10 * U, w = leaded(it.win || sample({ glpanel: 'sun', glwindow: 'ship', glgreat: 'rose' }[it.design]), W, H, { lit: .62, frame: 'oak', fw: f, fd: .16 * U, big: .7, bars: !!(D.np > 5) }); w.position.y = H / 2 + f + .10 * U; G.add(w); for (const s of [-1, 1]) add(G, new THREE.BoxGeometry(.14 * U, .10 * U, .95 * U), mat('oak', { vc: false }), s * (W / 2 - .06 * U), .05 * U, 0); return G; }
 const bare9 = g => { const U = g.attributes.uv.array; for (let i = 1; i < U.length; i += 2) U[i] = -1; return g; }, turned = (L, U) => new THREE.LatheGeometry(L.map(p => new THREE.Vector2(p[1] * U, p[0] * U)), 28);
 // ---------- the meadow in a paperweight ----------
 // mw: { g: colour of the ground, L: [[x, y, which rod]] , c: [{ k, c }] }
@@ -101,7 +109,7 @@ const plainMw = { g: [.10, .30, .10], c: [{ k: 'flower', c: [[.9, .7, .1], [.9, 
 export function drawMeadow(x, W, mw, n) { const h = W / 2, r = RNG(7); x.fillStyle = css(mw.g); x.fillRect(0, 0, W, W); for (let i = 0; i < 900; i++) { const k = .55 + r() * .9; x.fillStyle = css(mw.g.map(v => v * k)); x.beginPath(); x.arc(r() * W, r() * W, W * (.004 + .010 * r()), 0, 7); x.fill(); } mw.L.slice(0, n ?? 99).forEach(([u, v, c], i) => slice(x, h + u * h, h + v * h, h * .165, h * .165, mw.c[c].k, mw.c[c].c, i * 1.7)); }
 function meadow(mw) { mw ||= plainMw; const k = JSON.stringify(mw); let t = MW.get(k); if (!t) { const c = document.createElement('canvas'); c.width = c.height = light() ? 256 : 512; drawMeadow(c.getContext('2d'), c.width, mw); t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; MW.set(k, t); if (MW.size > 24) MW.delete(MW.keys().next().value); } return t; }
 export const FIG = { make: (it, U) => new THREE.Mesh(new THREE.SphereGeometry(.5 * U, 16, 12), matOf(it, 2 / U)), high: () => 1.4 }; // craft_figure.js puts the animals in here
-export const heightOf = it => { const D = A[it.design]; if (D.figure) return FIG.high(D.figure); const L = outline(it), h = L.at(-1)[0] + (D.stem ? (it.st || D.stem)[0] : 0); return h + (D.stop ? .74 : D.candle ? .9 : D.lamp ? 2.3 : D.net ? .4 : 0); };
+export const heightOf = it => { const D = A[it.design]; if (D.pane) return 3; if (D.figure) return FIG.high(D.figure); const L = outline(it), h = L.at(-1)[0] + (D.stem ? (it.st || D.stem)[0] : 0); return h + (D.stop ? .74 : D.candle ? .9 : D.lamp ? 2.3 : D.net ? .4 : 0); };
 // how large one unit of the bench is in metres
 export const realOf = d => { const D = A[d]; return D.real / (D.bead ? D.bead * 1.72 : heightOf({ design: d })); };
 

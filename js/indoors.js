@@ -1,6 +1,6 @@
 // Rooms in the city that you can walk into. This file is the frame that they share: walls, windows with the weather of the hour behind them, fires, lamps, people and things to use.
 // The rooms themselves are in rooms1.js and rooms2.js, and what you do there is in inn.js, reading.js, museum.js, stage.js and council.js.
-import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, damp, noise3, input, look, resetLook, Walker, Particles, envFromScene, bare, pad, quality, upClose } from './core.js';
+import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, damp, noise3, input, look, resetLook, Walker, Particles, envFromScene, bare, pad, quality, upClose, renderer } from './core.js';
 import { merge } from './shapes.js';
 import { light } from './tex.js';
 import { Builder, Solids, MATS, defMat } from './world.js';
@@ -10,11 +10,11 @@ import * as To from './town.js';
 import { lathe } from './designs.js';
 import { Person, CAST, CROWD, GUESTS, short } from './people.js';
 import { S } from './state.js';
-import { hud } from './ui.js';
+import { hud } from './ui.js'; import { stainSun, drawStain } from './windowglass.js';
 import { sfx, loop, stopLoops, setArea } from './audio.js';
 
 const { W2, rod, inside } = Room, { canvas, tex, soft, grid, rbox } = Props, mul = (c, k) => c.map(v => v * k);
-export const OAK = [.72, .54, .4], DARK = [.42, .3, .22], STONE = [.92, .87, .78];
+const SUNFAR = 46; export const OAK = [.72, .54, .4], DARK = [.42, .3, .22], STONE = [.92, .87, .78];
 
 // ---------- what is outside the windows ----------
 const skyK = h => { h %= 24; return { day: smooth(5.2, 8, h) * (1 - smooth(18.2, 20.6, h)), low: Math.max(smooth(4.6, 6.2, h) * (1 - smooth(6.8, 8.4, h)), smooth(16.8, 18.6, h) * (1 - smooth(19.4, 20.8, h))) }; };
@@ -33,7 +33,7 @@ const skyPane = (b, x, y, z, w, h) => { const g = new THREE.PlaneGeometry(w, h),
 // A window in a hole that is .3 deep. o.lat: 0 bars, 1 small leaded panes. o.c: the colour of the wood
 export function win(b, x, y, w, h, o = {}) {
   const c = o.c || OAK, m = o.m || 'oak', d = o.d ?? .3; skyPane(b, x, y, -d + .015, w, h); W2(b, m, w + .24, .05, d + .1, x, y - .012, -d / 2 + .06, { c }); for (const s of [-1, 1]) W2(b, m, .06, h, .07, x + s * (w / 2 - .03), y + h / 2, -d + .05, { c }); W2(b, m, w, .06, .07, x, y + h - .03, -d + .05, { c }); W2(b, m, w, .06, .07, x, y + .05, -d + .05, { c });
-  if (o.lat) { const nx = Math.round(w / .17), ny = Math.round(h / .2); W2(b, m, .055, h, .06, x, y + h / 2, -d + .05, { c }); for (let i = 1; i < nx; i++) b.box('lead', x - w / 2 + i * w / nx, y, -d + .03, .012, h, .012, { c: [.5, .5, .5] }); for (let i = 1; i < ny; i++) b.box('lead', x, y + i * h / ny, -d + .03, w, .012, .012, { c: [.5, .5, .5] }); }
+  if (o.own) { /* a window that you made yourself hangs in this frame (manorwin.js) */ } else if (o.lat) { const nx = Math.round(w / .17), ny = Math.round(h / .2); W2(b, m, .055, h, .06, x, y + h / 2, -d + .05, { c }); for (let i = 1; i < nx; i++) b.box('lead', x - w / 2 + i * w / nx, y, -d + .03, .012, h, .012, { c: [.5, .5, .5] }); for (let i = 1; i < ny; i++) b.box('lead', x, y + i * h / ny, -d + .03, w, .012, .012, { c: [.5, .5, .5] }); }
   else { const nx = Math.max(2, Math.round(w / .42)), ny = Math.max(2, Math.round(h / .5)); for (let i = 1; i < nx; i++) W2(b, m, .034, h, .05, x - w / 2 + i * w / nx, y + h / 2, -d + .045, { c, r: .008 }); for (let i = 1; i < ny; i++) W2(b, m, w, .034, .05, x, y + i * h / ny, -d + .045, { c, r: .008 }); }
   if (o.frame !== 0) { const f = .1, e = .035; for (const s of [-1, 1]) W2(b, m, f, h + f * 2, e, x + s * (w / 2 + f / 2), y + h / 2, e / 2, { c }); W2(b, m, w + f * 2.6, f * 1.2, e * 1.3, x, y + h + f * .6, e * .65, { c }); W2(b, m, w + f * 3, .05, .13, x, y - .03, .05, { c: mul(c, 1.08) }); }
 }
@@ -100,7 +100,7 @@ export class Indoors {
   constructor(def, o) {
     this.def = def; this.o = o; const s = this.scene = new THREE.Scene(); s.background = new THREE.Color(.01, .01, .012); this.camera = new THREE.PerspectiveCamera(64, 1.6, .05, 80); s.add(this.camera); this.t = 0; this.hot = []; this.ppl = {}; this.lamps = []; this.fires = []; this.fl = []; sky(S.hour, def.view ?? (def.wood ? 1 : 0)); Room.roomMats(); if (!MATS.gilt) defMat('gilt', new THREE.MeshStandardMaterial({ color: 0xc89a48, metalness: 1, roughness: .36, vertexColors: true })); if (!MATS.lead) To.townMats?.(new Builder());
     const b = this.b = new Builder(); def.build(b, this); const X = b.boxes; b.build(s, { noCast: ['daysky', 'glass', 'kilim', 'carpet', ...(def.noCast || [])] }); if (this.outer) s.add(outside(this.outer)); this.solids = new Solids(X, def.floor || (() => 0)); const D = Math.hypot(this.size.w / 2, this.size.d / 2, this.size.h) * 1.02; /* as large as the whole room, or the sun shines through the wall in the corners */
-    s.add(this.hemi = new THREE.HemisphereLight(0xb4c4dc, 0x6a4c34, .5)); const l = this.sun = new THREE.DirectionalLight(0xffffff, 3); l.position.set(...def.sun); l.target.position.set(0, 0, 0); l.castShadow = true; const q = quality.level === 'high' ? 2048 : 1024; l.shadow.mapSize.set(q, q); Object.assign(l.shadow.camera, { left: -D, right: D, top: D, bottom: -D, near: .5, far: 60 }); l.shadow.bias = -.0005; l.shadow.normalBias = .02; s.add(l, l.target);
+    s.add(this.hemi = new THREE.HemisphereLight(0xb4c4dc, 0x6a4c34, .5)); const stain = this.stains?.length, l = this.sun = stain ? new THREE.SpotLight(0xffffff, 3, 0, Math.atan(D / SUNFAR) * 1.06, 0, 0) : new THREE.DirectionalLight(0xffffff, 3); /* coloured windows: a lamp far away, with a picture in front of it */ l.position.set(...def.sun); l.target.position.set(0, 0, 0); l.castShadow = true; const q = quality.level === 'high' ? 2048 : 1024; l.shadow.mapSize.set(q, q); Object.assign(l.shadow.camera, stain ? { near: SUNFAR - D - 1, far: SUNFAR + D + 1 } : { left: -D, right: D, top: D, bottom: -D, near: .5, far: 60 }); if (stain) stainSun(this); l.shadow.bias = -.0005; l.shadow.normalBias = .02; s.add(l, l.target);
     this.dust = new Particles(s, 160, true); this.sparks = new Particles(s, 90, true); this.w = new Walker({ speed: 2.5, run: 4.4, eye: 1.62, r: .26 }); this.w.onStep = () => sfx('step', def.step || 'wood'); this.dyn = new THREE.Group(); s.add(this.dyn); def.people?.(this); pad(s, 8);
   }
   spot(id, x, y, z, label, r = 2.2) { this.hot = this.hot.filter(h => h.id !== id); this.hot.push({ id, p: V3(x, y, z), r, label }); }
@@ -116,10 +116,10 @@ export class Indoors {
   photo() { if (!this.want) return; this.want = 0; this.envR?.dispose?.(); this.envR = envFromScene(this.scene, 128, V3(0, Math.min(2, this.size.h * .5), 0)); this.envK = this.nk; this.scene.environment = this.envR.pmrem; this.scene.environmentIntensity = this.def.env ?? 1; }
   leave() { stopLoops(); hud.prompt(''); hud.sub(''); this.def.leave?.(this); }
   dispose() { this.sun.shadow.map?.dispose(); }
-  free() { this.dispose(); this.envR?.dispose?.(); for (const q of this.lamps) q.l.shadow?.map?.dispose(); this.scene.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && !o.userData.keep && o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); if (o.isSkinnedMesh) o.skeleton?.dispose?.(); }); }
+  free() { this.dispose(); this.envR?.dispose?.(); this.stainT?.dispose(); for (const q of this.lamps) q.l.shadow?.map?.dispose(); this.scene.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && !o.userData.keep && o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); if (o.isSkinnedMesh) o.skeleton?.dispose?.(); }); }
   // who is here at this hour
   folk() { for (const k in this.ppl) { const q = this.ppl[k], on = !away.hide?.(k, this) && (q.when ? !!q.when() : true); if (on && !q.p) { const sp = q.spec || CAST[k]; q.p = new Person(sp, this.scene); q.p.place(q.x, q.y, q.z, q.yaw); q.p.act = q.act; q.hold?.(q.p); } if (q.p) q.p.root.visible = on; q.on = on; this.hot = this.hot.filter(h => h.id !== 'npc:' + k); if (on && !q.mute) this.hot.push({ id: 'npc:' + k, p: () => q.p.headPos(), r: q.r || 2.6, label: q.label || (() => 'Talk to ' + short(k)), who: q.p }); } }
-  light(force) { const h = S.hour; if (!force && Math.abs(h - (this.lh ?? -9)) < .1) return; this.lh = h; sky(h, this.def.view ?? (this.def.wood ? 1 : 0)); const { day, low } = skyK(h), n = this.night = 1 - Math.max(day, low * .6); this.nk = n > .6 ? 2 : n > .2 ? 1 : 0; const H = h % 24, a = clamp((H - 6) / 13) * PI, D = this.def.sun; this.sun.position.set(D[0] + Math.cos(a) * 3 * (this.def.sw ?? 1), D[1] * (.55 + .5 * Math.sin(a)), D[2]); this.sun.color.setRGB(1, lerp(.93, .62, low), lerp(.82, .32, low)); this.sun.intensity = (this.def.sunK ?? 3.4) * Math.max(day, low * .7) + .12; this.hemi.intensity = lerp(this.def.hemiN ?? .5, this.def.hemi ?? 1.2, 1 - n); for (const q of this.lamps) q.on = q.k * lerp(q.day, 1, n); if (this.o) this.folk(); }
+  light(force) { const h = S.hour; if (!force && Math.abs(h - (this.lh ?? -9)) < .1) return; this.lh = h; sky(h, this.def.view ?? (this.def.wood ? 1 : 0)); const { day, low } = skyK(h), n = this.night = 1 - Math.max(day, low * .6); this.nk = n > .6 ? 2 : n > .2 ? 1 : 0; const H = h % 24, a = clamp((H - 6) / 13) * PI, D = this.def.sun; this.sun.position.set(D[0] + Math.cos(a) * 3 * (this.def.sw ?? 1), D[1] * (.55 + .5 * Math.sin(a)), D[2]); if (this.stainT) { this.sun.position.setLength(SUNFAR); this.sun.updateMatrixWorld(); drawStain(this, renderer); } this.sun.color.setRGB(1, lerp(.93, .62, low), lerp(.82, .32, low)); this.sun.intensity = (this.def.sunK ?? 3.4) * Math.max(day, low * .7) + .12; this.hemi.intensity = lerp(this.def.hemiN ?? .5, this.def.hemi ?? 1.2, 1 - n); for (const q of this.lamps) q.on = q.k * lerp(q.day, 1, n); if (this.o) this.folk(); }
   collide(w) { this.solids.collide(w); const { w: W, d: D } = this.size; w.pos.x = clamp(w.pos.x, -W / 2 + .3, W / 2 - .3); w.pos.z = clamp(w.pos.z, -D / 2 + .3, D / 2 - .3); }
   aim() { const c = this.camera, d = V3(0, 0, -1).applyQuaternion(c.quaternion); let best = null, bs = .7; for (const h of this.hot) { const v = (typeof h.p === 'function' ? h.p() : h.p).clone().sub(c.position), l = v.length(); if (l > h.r + .3) continue; const s = v.dot(d) / l - l * .03 + (h.who ? .04 : 0) + (h.id === 'out' ? Math.max(0, 1.4 - l) * .6 : 0); if (s > bs) { bs = s; best = h; } } return best || upClose(this.hot, c, d); }
   update(dt) {

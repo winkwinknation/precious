@@ -10,7 +10,7 @@ import { sfx, loop, stopLoops } from './audio.js';
 import { BAS, BROW, EYES, BMU, plan9, slice, draw, asTex } from './deco.js';
 import { HotGlass, GlassSkin, NP, benchGlass, shelfGlass, turnedGlass, glow3, softness, curve } from './hotglass.js';
 
-export { Holds, Guide, Behind, away, fine, host };
+export { Holds, Guide, Behind, away, fine, host, daylight };
 export const AX = 2.9, X0 = -1.9;
 const TH = .95, DIR = V3(Math.cos(TH), 0, -Math.sin(TH)), MOUTH = V3(3.55, AX + .15, -3.7), RM = 1.72, _v = V3(), _w = V3();
 

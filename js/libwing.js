@@ -8,7 +8,7 @@ import * as Sale from './saleroom.js';
 import { grid, book as tome } from './props.js';
 import { shell, boards, bookcase, W2, rod, inside, mul, lathe, canvas, tex, framedPic, DARK, STONE } from './indoors.js';
 import { MANOR, kit, fx, made, notice } from './manorrooms.js';
-import { S } from './state.js';
+import { S } from './state.js'; import { glaze } from './manorwin.js';
 import * as Bk from './books.js';
 
 const { oldFloor, panes, hearth, slot, room, wheelLight, hookOnly, ASH, LIGHTW } = kit;
@@ -79,7 +79,7 @@ const ML = room('mlibrary', 'The library', {
   at: [4.7, 1.7, PI / 2], sun: [-8, 9, 8], floor, env: .9,
   build(b, I) {
     skyMat(); const rf = fx('lroof'), fl = fx('lfloor'), wn = fx('lwin'), cs = fx('lcase'), gr = fx('lfire'), up = fx('lrail'), tb = fx('ltable'), r = RNG(12), nice = rf && cs;
-    shell(b, I, { w: LW, d: LD, h: LH, wall: rf ? 'plaster' : 'ashlar', wc: nice ? GRN : rf ? [.8, .76, .66] : [.72, .68, .6], corn: rf ? 1 : 0, cm: 'dress', cc: LIGHTW, dado: 0, dc: rf ? WAL : ASH, holes: LIB }); panes(b, LW, LD, LIB, wn, 61);
+    shell(b, I, { w: LW, d: LD, h: LH, wall: rf ? 'plaster' : 'ashlar', wc: nice ? GRN : rf ? [.8, .76, .66] : [.72, .68, .6], corn: rf ? 1 : 0, cm: 'dress', cc: LIGHTW, dado: 0, dc: rf ? WAL : ASH, holes: glaze(I, 'mlibrary', LW, LD, LIB, wn) }); panes(b, LW, LD, LIB, wn, 61);
     if (fl) boards(b, 'oak', -LW / 2, -LD / 2, LW / 2, LD / 2, 0, OAKW, { w: .17, seed: 61 }); else oldFloor(b, LW, LD, [[-1.6, 1.4, .8, .6], [2.6, -.6, .6, .5]], { seed: 61 });
     // overhead: sailcloth over beams, or the painted sky
     if (rf) { b.geo('libsky', new THREE.PlaneGeometry(LW, LD), 0, LH - .012, 0, { rx: PI / 2 }); for (const [x, z, sx, sz] of [[0, -LD / 2 + .3, LW, .16], [0, LD / 2 - .3, LW, .16], [-LW / 2 + .3, 0, .16, LD], [LW / 2 - .3, 0, .16, LD]]) W2(b, 'gilt', sx - .3, .05, sz * .3, x, LH - .03, z, { c: [.9, .8, .6], r: .012 }); for (const x of [-3.0, 3.0]) { W2(b, 'dress', .34, .2, LD - .1, x, LH - .1, 0, { c: LIGHTW, r: .02 }); W2(b, 'dress', .2, .07, LD - .1, x, LH - .23, 0, { c: LIGHTW, r: .02 }); } }
@@ -125,11 +125,11 @@ function fill(I) {
   I.scene.add(g);
 }
 
-// The shelf in the workshop, on the wall next to the door. Once the library stands, only the last few that you got are kept here
+// The shelf in the workshop, on the wall behind the coin, in line with the shelves for finished pieces (next to the door is where the glass case goes). Once the library stands, only the last few that you got are kept here
 export function shelf(W) {
   const at = fx('lcase') && S.mn?.done?.mlibrary, L = Bk.owned().sort((a, b) => S.bk.own[a] - S.bk.own[b]).slice(at ? -14 : -132), key = L.join() + Object.keys(S.bk?.dmg || {}).length; if (W.bk9k === key) return; W.bk9k = key; if (W.bk9) { W.scene.remove(W.bk9); W.bk9.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.dispose?.(); } }); W.bk9 = null; } W.hot = W.hot.filter(h => h.id !== 'books'); if (!L.length) return;
-  const g = W.bk9 = new THREE.Group(), len = 1.62, D = .2, b = new Builder(), rows = [], r = RNG(5); let x = 0, row = []; for (const id of L) { const k = RNG(id.length * 31 + id.charCodeAt(0) * 7 + id.charCodeAt(id.length - 1)), w = .026 + k() * .02; if (x + w > len - .07) { rows.push(row); row = []; x = 0; } row.push({ id, x, w, h: .2 + k() * .055, d: .145 + k() * .03 }); x += w + .0012; } rows.push(row); const n = rows.length, Y = [1.36, 1.72, 2.08].slice(0, n), X0 = 3.72, Z0 = 3.985;
+  const g = W.bk9 = new THREE.Group(), len = 1.5, D = .2, b = new Builder(), rows = [], r = RNG(5); let x = 0, row = []; for (const id of L) { const k = RNG(id.length * 31 + id.charCodeAt(0) * 7 + id.charCodeAt(id.length - 1)), w = .024 + k() * .019; if (x + w > len - .07) { rows.push(row); row = []; x = 0; } row.push({ id, x, w, h: .2 + k() * .055, d: .145 + k() * .03 }); x += w + .0012; } rows.push(row); const n = rows.length, Y = [1.32, 1.68, 2.04].slice(0, n), X0 = 0, Z0 = 0; g.position.set(4.985, 0, -3.0); g.rotation.y = PI / 2;
   b.at(X0, 0, Z0, PI); for (const y of Y) Room.shelf(b, 0, y, 0, len, D, 0); b.at(0, 0, 0); b.build(g); const C = [], Pg = [], Gd = [], back = []; void r; void back;
-  rows.slice(0, 3).forEach((R, i) => R.forEach((q, j) => { const last = j === R.length - 1 && R.length > 2 && x < len - .2, t = last ? .13 : 0, X = X0 + len / 2 - .035 - q.x - q.w / 2 - (last ? .016 : 0), y = Y[i], z = Z0 - D + q.d / 2 + .012, c = Bk.look(q.id)[0], e = (dx, dy, dz, s, c2) => ({ p: [X + dx + (dy - 0) * Math.sin(t) * -1, y + dy, z + dz], rz: t, s, c: c2 }); for (const s of [-1, 1]) C.push(e(s * (q.w / 2 - .0015), q.h / 2, 0, [.003, q.h, q.d], c)); C.push(e(0, q.h / 2, -q.d / 2, [q.w, q.h, .004], c)); Pg.push(e(0, q.h / 2 - .003, .002, [q.w - .005, q.h - .008, q.d - .006])); if (!S.bk.dmg?.[q.id]) for (const k of [.14, .2, .8, .86]) Gd.push(e(0, q.h * k, -q.d / 2 - .0022, [q.w - .003, .003, .0008])); }));
-  const one = () => new THREE.BoxGeometry(1, 1, 1); inst(g, one(), boxM(), C); inst(g, one(), pageM(), Pg, 0); if (Gd.length) inst(g, one(), goldM(), Gd, 0); W.scene.add(g); W.spot('books', X0, 1.6, Z0 - .1, 2.1, 'Look at your books');
+  rows.slice(0, 3).forEach((R, i) => R.forEach((q, j) => { const last = j === R.length - 1 && R.length > 2 && x < len - .2, t = last ? -.12 : 0, X = X0 + len / 2 - .035 - q.x - q.w / 2 - (last ? q.h * .12 : 0), y = Y[i], z = Z0 - D + q.d / 2 + .012, c = Bk.look(q.id)[0], e = (dx, dy, dz, s, c2) => ({ p: [X + dx + (dy - 0) * Math.sin(t) * -1, y + dy, z + dz], rz: t, s, c: c2 }); for (const s of [-1, 1]) C.push(e(s * (q.w / 2 - .0015), q.h / 2, 0, [.003, q.h, q.d], c)); C.push(e(0, q.h / 2, -q.d / 2, [q.w, q.h, .004], c)); Pg.push(e(0, q.h / 2 - .003, .002, [q.w - .005, q.h - .008, q.d - .006])); if (!S.bk.dmg?.[q.id]) for (const k of [.14, .2, .8, .86]) Gd.push(e(0, q.h * k, -q.d / 2 - .0022, [q.w - .003, .003, .0008])); }));
+  const one = () => new THREE.BoxGeometry(1, 1, 1); inst(g, one(), boxM(), C); inst(g, one(), pageM(), Pg, 0); if (Gd.length) inst(g, one(), goldM(), Gd, 0); W.scene.add(g); W.spot('books', 4.88, 1.6, -3.0, 2.3, 'Look at your books');
 }

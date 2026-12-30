@@ -74,7 +74,7 @@ function sheet() {
   }, { size: 'wide' });
 }
 const swatch = k => { const i = el('i', 'dotc'), c = OWNF[k].st, b = [.62, .44, .27]; i.style.cssText = `display:inline-block;width:26px;height:26px;border-radius:50%;background:rgb(${b.map((v, j) => Math.round(255 * Math.min(1, Math.pow(v * c[j], .8)))).join(',')})`; return i; };
-return { known, pots, left, mine, used, glue, glued, stir, sheet };
+return { left, mine, pots, known, used, glue, glued, stir, sheet };
 })();
 const Own = $finish;
 

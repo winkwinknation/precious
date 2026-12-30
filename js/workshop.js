@@ -121,7 +121,7 @@ export class Workshop {
     // stock table, always there
     Room.table(b, .2, .6, 1.9, .95, .8, { turn: 1, leg: .09, c: [.86, .88, .85] }); sol(.2, .6, 1.9, .95); Room.openBook(b, 1.0, .8, .83, .125, .19, .25); Room.inkwell(b, 1.07, .8, .55); Room.scales(b, 1.06, .8, .27, PI / 2, .82); this.spot('ledger', .95, .95, .75, 2.1, 'Open the ledger');
     if (S.st.ore < 4 || this.nx) { Room.shelf(b, -.3, 1.5, -3.985, 2.5, .25, 0); for (const [k, x, s, r] of [['pot', -1.32, .6, .4], ['jug', -.98, .8, 2.6], ['crock', -.62, .5, .3], ['bowl', -.24, 1.5, 0], ['bread', -.25, .62, .5], ['goblets1', .1, .62, 0], ['goblets2', .24, .62, 1], ['vase', .82, .5, 0]]) put(b, k, x, k === 'bread' ? 1.55 : 1.5, -3.86, { s, ry: r }); Room.jar(b, .5, 1.5, -3.87, .05, .15, [.7, .5, .3]); Room.jar(b, .63, 1.5, -3.86, .045, .12, [.32, .36, .22]); put(b, 'pan', -1.1, 1.09, -3.95, { rx: PI / 2, s: .85 }); Room.ladle(b, -.7, 1.16, -3.96, 0); Room.shears(b, -.45, 1.36, -3.965, 0, { s: 1 }); Room.cloth(b, .55, 1.4, -3.95, .3, .5, 0, [.72, .66, .55], { edge: -.22, seed: 3 }); }
-    if (lv > 0) put(b, 'picture2', 4.95, 1.52, -2.55, { ry: -PI / 2, s: 1.05 }); if (lv > 1) { put(b, 'picture', 4.97, 2.32, -.02, { ry: -PI / 2, s: .8 }); }
+    if (lv > 0) put(b, 'picture2', 4.95, 1.52, -1.77, { ry: -PI / 2, s: 1.05 }); if (lv > 1) { put(b, 'picture', 4.97, 2.32, -.02, { ry: -PI / 2, s: .8 }); }
     this.floorStore(g); { const k = new THREE.Group(); k.position.x = this.bx; g.add(k); this.keeps(k); this.cat(k); for (const h of this.hot) if (h.id === 'cat' || h.id === 'keeps') h.p.x += this.bx; } this.mill(g, sol); b.build(g, { noCast: ['glass'] });
   }
   // The stone mill, under the south window, with a jar on the sill for every colour of dust. The sun comes in behind them.

@@ -8,7 +8,7 @@ import { inside, rod, W2, lantern, basket, roomMats, rope, logs as firewood, tab
 import { MATS, defMat } from './world.js';
 import { trunk, boulder } from './forestfit.js';
 import { WOOD } from './timber.js';
-import { front, HOUSE } from './manorfront.js';
+import { front, HOUSE } from './manorfront.js'; import { glow } from './windowglass.js';
 import { cityWall } from './cityside.js';
 import { light } from './tex.js';
 import { sfx } from './audio.js';
@@ -72,7 +72,7 @@ export class Hollin extends Country {
     front(b, this, o.fix(), 2.3); I.spot('manor', 0, 2.3 + 1.5, HOUSE.z + 5.6, 3.6, o.manor || 'Go up to the door');
     for (const [x, z, k] of [[-14, 33, .5], [12, 41, .7], [-9, 52, .4], [21, -14, .8], [-22, -12, .6], [40, 22, .9]]) boulder(b, x, H(x, z) + k * .3, z, k, { moss: .6, seed: x }); o.people?.(this);
   }
-  live(dt) { const p = this.w.pos; if (this.jet && Math.hypot(p.x - this.jet.x, p.z - this.jet.z) < 34 && Math.random() < dt * 60) { const a = Math.random() * TAU; this.fx.add(this.jet.x, this.jet.y, this.jet.z, Math.cos(a) * .5, 2.1, Math.sin(a) * .5, { life: .85, size: .03, c: [.7, .85, 1], a: .5, grav: 5.4 }); } if (Math.random() < dt * 2.4 && this.nightK < .5) { const a = Math.random() * TAU, d = 3 + Math.random() * 9; this.dust.add(p.x + Math.sin(a) * d, p.y + .5 + Math.random() * 2, p.z + Math.cos(a) * d, .2, .02, .1, { life: 4, size: .014, c: [1, 1, .9], a: .6 }); } if (this.smoke?.length && p.z > -30 && Math.random() < dt * 9) { /* the chimneys behind the wall */ const q = this.smoke[Math.floor(Math.random() * Math.min(7, this.smoke.length))], k = lerp(.62, .10, this.nightK); this.dust.add(q.x, q.y, q.z, .5 + Math.random() * .3, .75, .12, { life: 7, size: .5, size1: 3, c: [k, k, k * 1.05], a: .20, drag: .1, fadeIn: .15 }); } this.o.tick?.(dt, this); }
+  live(dt) { const p = this.w.pos; if (this.ownW?.length && this.ownK !== this.nightK) glow(this.ownW, this.ownK = this.nightK); if (this.jet && Math.hypot(p.x - this.jet.x, p.z - this.jet.z) < 34 && Math.random() < dt * 60) { const a = Math.random() * TAU; this.fx.add(this.jet.x, this.jet.y, this.jet.z, Math.cos(a) * .5, 2.1, Math.sin(a) * .5, { life: .85, size: .03, c: [.7, .85, 1], a: .5, grav: 5.4 }); } if (Math.random() < dt * 2.4 && this.nightK < .5) { const a = Math.random() * TAU, d = 3 + Math.random() * 9; this.dust.add(p.x + Math.sin(a) * d, p.y + .5 + Math.random() * 2, p.z + Math.cos(a) * d, .2, .02, .1, { life: 4, size: .014, c: [1, 1, .9], a: .6 }); } if (this.smoke?.length && p.z > -30 && Math.random() < dt * 9) { /* the chimneys behind the wall */ const q = this.smoke[Math.floor(Math.random() * Math.min(7, this.smoke.length))], k = lerp(.62, .10, this.nightK); this.dust.add(q.x, q.y, q.z, .5 + Math.random() * .3, .75, .12, { life: 7, size: .5, size1: 3, c: [k, k, k * 1.05], a: .20, drag: .1, fadeIn: .15 }); } this.o.tick?.(dt, this); }
 }
 void sfx; void V3;
 // How the land lies out here, for the map

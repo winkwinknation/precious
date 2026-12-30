@@ -6,7 +6,7 @@ import * as Room from './room.js';
 import * as Sale from './saleroom.js';
 import { shell, boards, dado, W2, rod, inside, mul, lathe, canvas, tex, framedPic, DARK, STONE } from './indoors.js';
 import { MANOR, kit, fx, made } from './manorrooms.js';
-import { S } from './state.js';
+import { S } from './state.js'; import { glaze } from './manorwin.js';
 
 const { oldFloor, panes, worn, corners, litter, rubble, sheeted, hearth, slot, room, panels, battens, wheelLight, hookOnly, stain, GREY, ASH, HOL, LIGHTW } = kit;
 const WAL = [.52, .37, .28], ROSE = [.7, .36, .34];
@@ -24,7 +24,7 @@ const MS2 = room('msuite', 'The large bedroom', {
   at: [3.4, 1.9, PI / 2], from: { mgallery: [3.4, 1.9, PI / 2], mnurs: [-2.6, 2.5, 0], bed: [1.55, -1.1, -2.4] }, sun: [-9, 7, 3],
   build(b, I) {
     friezeMat(); const w = 8.4, d = 6.6, h = 3.7, fl = fx('sfloor'), wl = fx('swall'), gr = fx('sgrate'), wn = fx('swin'), lm = fx('slamp'), gl = wn && fx('glass');
-    shell(b, I, { w, d, h, wall: wl ? 'damask' : 'plaster', wc: wl ? ROSE : [.7, .64, .57], corn: 1, cm: 'dress', cc: wl ? LIGHTW : [.7, .66, .6], dc: wl ? WAL : GREY, holes: SUI });
+    shell(b, I, { w, d, h, wall: wl ? 'damask' : 'plaster', wc: wl ? ROSE : [.7, .64, .57], corn: 1, cm: 'dress', cc: wl ? LIGHTW : [.7, .66, .6], dc: wl ? WAL : GREY, holes: glaze(I, 'msuite', w, d, SUI, gl) });
     if (fl) boards(b, 'oak', -4.2, -3.3, 4.2, 3.3, 0, [.66, .47, .35], { w: .16, seed: 41 }); else oldFloor(b, w, d, [[-1.2, .3, .7, .5], [2.2, -2.2, .5, .42]], { seed: 41 });
     if (wl) panels(b, w, d, 1.05, WAL, SUI); else { for (const [k, L, x, z, ry] of [['n', w, 0, -d / 2, 0], ['s', w, 0, d / 2, PI], ['w', d, -w / 2, 0, PI / 2], ['e', d, w / 2, 0, -PI / 2]]) inside(b, x, 0, z, ry, () => battens(b, L, 1.0, SUI[k])); worn(b, w, d, [['e', -1.2, 2.1, .5], ['s', .6, 2.5, .4], ['w', 2.2, 2.0, .44]]); corners(b, w, d, h); litter(b, w, d, 43, 44); sheeted(b, 3.2, -1.2, 0, 1.0, 1.1, .8, 1); rubble(b, -3.2, -2.4, .5, 44); }
     panes(b, w, d, SUI, gl, 21); const cc = wl ? [.97, .94, .88] : [.66, .6, .52]; b.quad('plaster', [-4.2, h, -3.3], [4.2, h, -3.3], [4.2, h, 3.3], [-4.2, h, 3.3], { c: cc });
@@ -79,7 +79,7 @@ const MN = room('mnurs', 'The child\u2019s room', {
   at: [1.9, -1.9, PI], from: { msuite: [1.9, -1.9, PI] }, sun: [-8, 7, 6],
   build(b, I) {
     const w = 6.2, d = 5.4, h = 3.1, fl = fx('nfloor'), wl = fx('nwall'), st = fx('nstove'), gl = fx('nwin') && fx('glass'); friezeMat();
-    shell(b, I, { w, d, h, wall: wl ? 'enamel' : 'plaster', wc: wl ? SKYB : [.68, .64, .58], dc: wl ? HOL : GREY, holes: NUR }); if (wl) for (const [k, L, x, z, ry] of [['n', w, 0, -d / 2, 0], ['s', w, 0, d / 2, PI], ['w', d, -w / 2, 0, PI / 2], ['e', d, w / 2, 0, -PI / 2]]) inside(b, x, 0, z, ry, () => dado(b, L, .8, NUR[k] || [], { c: WHITE, m: 'enamel' })); if (fl) boards(b, 'oak', -3.1, -2.7, 3.1, 2.7, 0, [1.12, .95, .76], { w: .19, seed: 47 }); else oldFloor(b, w, d, [[-1.4, .9, .55, .46]], { seed: 47 }); panes(b, w, d, NUR, gl, 27);
+    shell(b, I, { w, d, h, wall: wl ? 'enamel' : 'plaster', wc: wl ? SKYB : [.68, .64, .58], dc: wl ? HOL : GREY, holes: glaze(I, 'mnurs', w, d, NUR, gl) }); if (wl) for (const [k, L, x, z, ry] of [['n', w, 0, -d / 2, 0], ['s', w, 0, d / 2, PI], ['w', d, -w / 2, 0, PI / 2], ['e', d, w / 2, 0, -PI / 2]]) inside(b, x, 0, z, ry, () => dado(b, L, .8, NUR[k] || [], { c: WHITE, m: 'enamel' })); if (fl) boards(b, 'oak', -3.1, -2.7, 3.1, 2.7, 0, [1.12, .95, .76], { w: .19, seed: 47 }); else oldFloor(b, w, d, [[-1.4, .9, .55, .46]], { seed: 47 }); panes(b, w, d, NUR, gl, 27);
     b.quad(wl ? 'enamel' : 'plaster', [-3.1, h, -2.7], [3.1, h, -2.7], [3.1, h, 2.7], [-3.1, h, 2.7], { c: wl ? [.6, .76, .88] : [.62, .58, .52] });
     if (wl) {
       for (const [L, x, z, ry] of [[w, 0, -d / 2, 0], [w, 0, d / 2, PI], [d, -w / 2, 0, PI / 2], [d, w / 2, 0, -PI / 2]]) inside(b, x, 0, z, ry, () => { const n = 2, s = L / n; for (let i = 0; i < n; i++) { const X = -L / 2 + i * s; b.quad('nfrieze', [X, 2.66, .006], [X + s, 2.66, .006], [X + s, 2.96, .006], [X, 2.96, .006], { fit: 1 }); } W2(b, 'dress', L, .035, .03, 0, 2.645, .014, { c: LIGHTW }); W2(b, 'dress', L, .07, .07, 0, 3.05, .03, { c: LIGHTW, r: .02 }); });

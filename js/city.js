@@ -75,7 +75,7 @@ function shaft() {
 }
 // What you cannot walk through, in the city's own coordinates.
 const SOLID = [[0, 0, 1.66, 1.66], [2.75, 0, .6, 1.05], [-2.55, .9, .35, .6]].map(([x, z, hx, hz]) => ({ x: LID[0] + x, z: LID[1] + z, hx, hz, a: 0, y0: -99, y1: 99 }));
-return { Y, LID, shaft, SOLID };
+return { LID, Y, shaft, SOLID };
 })();
 const Lid = $lid;
 // ---- clockfront.js
