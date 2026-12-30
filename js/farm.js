@@ -31,6 +31,8 @@ export function tick() {
   for (let n = Math.ceil(d); n > 0; n--) { const h = d / Math.ceil(d); f.f.forEach(q => q && go(q, 0, h)); f.g.forEach(q => q && go(q, 1, h)); } for (const k in f.mk) { f.mk[k] = Math.max(0, f.mk[k] - .035 * d); if (!f.mk[k]) delete f.mk[k]; }
   stand(d); for (const h of hooks.tick) h(d);
 }
+// green water: everything that's growing has h hours of good weather at once
+export function rush(h) { const f = fm(); for (const [L, g] of [[f.f, 0], [f.g, 1]]) for (const q of L) if (q?.s === 3 && q.g < 1) q.g = Math.min(1, q.g + speed(q, g) * h); changed('farm'); }
 // how long until it's ripe, in hours
 export const left = (q, glass) => q.s === 3 && q.g < 1 ? (1 - q.g) / speed(q, glass) : 0;
 

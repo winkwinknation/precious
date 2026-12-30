@@ -1,4 +1,5 @@
 // How the things in the old halls fight. The rule is the same as in the mine: a flash of light, and then the blow. What is new: some hide behind a shield, some reach further than you, some strike twice, and the big ones shake the floor.
+import { kit9 } from './tins.js';
 import { THREE, V3, PI, TAU, clamp, lerp, smooth, damp, pick } from './core.js';
 import { toast } from './ui.js';
 import { sfx } from './audio.js';
@@ -73,7 +74,7 @@ export class Host extends Beasts {
     else if (b.tall) { if (b.key) this.dropKey(b); this.junk.push({ t: 0, y: b.p.y, L: H.burst(b.v, d, m.scene) }); b.v.g.visible = false; b.hid = 1; /* what is left of it now lies on the floor */ for (let i = 0; i < 4; i++) setTimeout(() => sfx(b.wood ? i % 2 ? 'knock' : 'chop0' : i % 2 ? 'shell' : 'anvil', b.wood ? .9 : .5), 90 + i * 110); for (let i = 0; i < 14; i++) m.dust.add(q.x, q.y - .4 + Math.random() * .8, q.z, (Math.random() - .5), .5 + Math.random(), (Math.random() - .5), { life: 1.6, size: .18, size1: .9, c: H.MAKE[m.hall.th].eye.map(v => Math.min(.6, v * .1)), a: .3, drag: 2 }); }
     else { b.v.g.visible = b.k === 'mimic'; b.hid = b.k === 'mimic' ? 0 : 1; if (b.k === 'lamp') { sfx('shard'); for (let i = 0; i < 20; i++) m.dust.add(q.x, q.y, q.z, (Math.random() - .5) * 2.4, Math.random() * 1.6, (Math.random() - .5) * 2.4, { life: 1.4, size: .03, c: [.6, .5, .35], a: .9, grav: 8, floor: b.p.y + .02, bounce: .3 }); } }
     if (b.key && !b.fell) this.dropKey(b); if (b.big) { for (const s of this.L) if (s !== b && s.st !== 'dead' && s.k === 'lamp') this.kill(s); for (const w of this.waves) m.scene.remove(w.g); this.waves = []; for (let i = 0; i < 6; i++) setTimeout(() => { if (m.D !== null) sfx('rubble'); }, 300 * i); m.kick = 1.6; }
-    if (b.k !== 'lamp') m.guards?.won(b.big); this.o.onBeast?.(b.k, 'kill', b); this.o.onSlain?.(b, q);
+    if (b.k !== 'lamp') m.guards?.won(b.big); this.o.onBeast?.(b.k, 'kill', b); kit9.fell?.(b.k, b); this.o.onSlain?.(b, q);
   }
   // The key comes off its belt, falls on the floor, and a moment later it is yours
   dropKey(b) {

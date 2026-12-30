@@ -27,6 +27,7 @@ export const BRANCH = {
   glass: { n: 'Glass', s: 'Sand, fire and breath', c: '#7fd6c2', i: 'glass' },
   food: { n: 'Cooking', s: 'The stove, the larder and the inn', c: '#f2a65a', i: 'pan' },
   farm: { n: 'Farming', s: 'Fields, animals and the barn', c: '#c4b13f', i: 'wheat' },
+  brew: { n: 'Brewing', s: 'The copper, the tuns and the cellar', c: '#d98a4a', i: 'cask' },
   ench: { n: 'Enchanting', s: 'Dust, smoke, and a steady note', c: '#e594e0', i: 'sigil' },
   magic: { n: 'Magic', s: 'Spells, signs, and the work on the upper floor', c: '#8f8cf2', i: 'star' },
   golem: { n: 'Golemcraft', s: 'Joints, hearts, and one word of silver', c: '#e0a868', i: 'cog' },
@@ -34,11 +35,11 @@ export const BRANCH = {
 export const ORDER = Object.keys(BRANCH), GATE = [0, 3, 7, 12, 17, 22, 27], LINK = 8; // points that a branch needs before each column opens, and what a shared skill needs from both sides
 const one = ['', 'One', 'Two', 'Three'];
 // A branch shows once you have begun with that kind of work, and stays for good once there are points in it.
-const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, delve: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, read: () => S.bk && Object.keys(S.bk.own || {}).length || S.tw?.lib?.read?.length, arms: () => S.own.smithy, gear: () => S.own.engine, cellar: () => S.own.cellar, tick: () => S.own.clocks, wild: () => S.fo?.hi, wood: () => S.own.wood, glass: () => S.own.glass, food: () => S.own.stove || S.inn?.own || S.mn?.done?.mkitchen, farm: () => S.fm?.own, crew: () => S.crew?.on, magic: () => S.mg?.ap?.bath, golem: () => S.go?.hall };
+const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, delve: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, read: () => S.bk && Object.keys(S.bk.own || {}).length || S.tw?.lib?.read?.length, arms: () => S.own.smithy, gear: () => S.own.engine, cellar: () => S.own.cellar, tick: () => S.own.clocks, wild: () => S.fo?.hi, wood: () => S.own.wood, glass: () => S.own.glass, food: () => S.own.stove || S.inn?.own || S.mn?.done?.mkitchen, farm: () => S.fm?.own, brew: () => S.bw?.own, crew: () => S.crew?.on, magic: () => S.mg?.ap?.bath, golem: () => S.go?.hall };
 const noKiln = () => !S.own?.ekiln; const noCold = () => !S.up?.gcold; // and the grinding room later still
 const noColour = () => (S.gl?.q || 0) < 5 && !S.gl?.co; // colours come a little later
 const noGuard = () => !S.go?.gd; // the golems that go with you (guards.js)
-const noShed = () => !S.own.shed, noWood = () => !S.own.wood, noForest = () => !S.fo?.hi;
+const noShed = () => !S.own.shed, noWood = () => !S.own.wood, noStill = () => !S.po?.own, noForest = () => !S.fo?.hi;
 const noInn = () => !S.inn?.own, noPen = () => !['hen', 'sty', 'fold', 'byre', 'stable', 'bees'].some(k => S.fm?.up?.[k]); // the inn, and the animals on the farm
 const noClock = () => !S.own.clocks; // for skills that are of no use before you have a place at the clock workshop
 export const shown = () => ORDER.filter(b => !HAS[b] || HAS[b]() || spent(b) > 0);
@@ -596,6 +597,33 @@ export const SKILL = {
   both49: { b: 'food', with: 'farm', k: 2, i: 'basket', n: 'Still warm from the sun', d: () => 'Whatever you send from your barn to one of your kitchens is 6 points better when it gets there.' },
   both50: { b: 'farm', with: 'green', k: 2, i: 'fork', n: 'It’s all the same earth', d: () => 'Everything in your garden and on your fields grows 4% faster.' },
   both51: { b: 'farm', with: 'sell', k: 2, i: 'cart', n: 'Help yourself, coins in the tin', hid: () => !S.fm?.up?.stand, d: () => 'The stand at your gate sells a quarter more.' },
+  bbuy: { b: 'brew', c: 0, r: 0, m: 3, i: 'basket', n: 'By the cartload', d: r => `Malt, hops and everything else that you brew with costs ${6 * r}% less.` },
+  bheart: { b: 'brew', c: 0, r: 1, m: 2, i: 'book', n: 'Without looking at the clock', d: r => `You know a brew by heart ${r > 1 ? 'after making it only once' : 'one time sooner'}, and it turns out ${1.5 * r} points better that way.` },
+  bfast: { b: 'brew', c: 0, r: 2, m: 3, i: 'clock', n: 'One hand on the tap', d: r => `Every step of a brew takes ${10 * r}% less of your day.` },
+  btaste: { b: 'brew', c: 1, r: 0, m: 3, p: ['bbuy', 'bheart'], i: 'mug', n: 'One more sip, to be sure', d: r => `Everything that you brew turns out ${r === 1 ? 'one point' : `${r} points`} better.` },
+  bquick: { b: 'brew', c: 1, r: 2, m: 3, p: ['bheart', 'bfast'], i: 'bubble9', n: 'Listen to it bubble', d: r => `Your tuns finish ${6 * r}% sooner.` },
+  bsell: { b: 'brew', c: 2, r: 0, m: 3, p: ['btaste'], i: 'coins', n: 'With a clean mug and a straight face', d: r => `Every barrel and every bottle brings ${4 * r}% more.` },
+  bage: { b: 'brew', c: 2, r: 1, m: 3, p: ['btaste', 'bquick'], i: 'cask', n: 'Turn it once a week', d: r => `Everything in your cellar ripens ${8 * r}% faster.` },
+  bstill: { b: 'brew', c: 2, r: 2, m: 2, hid: () => !S.bw?.up?.still, p: ['bquick'], i: 'still', n: 'Heads, hearts and tails', d: r => `${2 * r} more barrels out of every hundred come through the still.` },
+  border: { b: 'brew', c: 3, r: 0, m: 2, p: ['bsell'], i: 'scroll', n: 'Known all along the quay', d: r => `Room for ${r > 1 ? 'two more orders' : 'one more order'} on the slate.` },
+  bdeep: { b: 'brew', c: 3, r: 1, m: 2, p: ['bage'], i: 'stairs', n: 'The barrel by the back wall', d: r => `Lying in the cellar does ${10 * r}% more for a drink.` },
+  borpay: { b: 'brew', c: 4, r: 0, m: 3, p: ['border', 'bdeep'], i: 'purse', n: 'Delivered before breakfast', d: r => `Orders pay ${6 * r}% more.` },
+  blast9: { b: 'brew', c: 4, r: 2, m: 2, p: ['bdeep', 'bstill'], i: 'hop', n: 'Good for whatever you have', d: r => `What your own drinks do for you lasts ${15 * r}% longer.` },
+  bcap: { b: 'brew', c: 5, r: 1, k: 3, cap: 1, p: ['borpay', 'blast9'], i: 'star', n: 'The first glass of the year', d: () => 'A brew that turns out 90 or better makes your name twice as fast, and the first barrel of it that you sell each day brings half as much again.' },
+  ptaste: { b: 'brew', c: 1, r: 3, m: 2, hid: noStill, i: 'drop', n: 'On the tip of the tongue', d: r => r > 1 ? 'A mixture of your own tells you everything about what’s in it, straight away.' : 'When you taste something, you notice both of its properties at once.' },
+  podd: { b: 'brew', c: 1, r: 4, hid: noStill, i: 'swirl', n: 'I’ve had worse', d: () => 'Silly effects are over in half the time, and people pay four times as much for your murky mixtures.' },
+  pstrong: { b: 'brew', c: 2, r: 3, m: 3, hid: noStill, p: ['ptaste'], i: 'flame', n: 'Three drops are enough', d: r => `Everything you brew upstairs works ${4 * r}% more strongly.` },
+  pkeep: { b: 'brew', c: 2, r: 4, m: 2, hid: noStill, p: ['podd'], i: 'clock', n: 'Keep it in the dark', d: r => `Potions keep their strength ${30 * r}% longer.` },
+  pcarry: { b: 'brew', c: 3, r: 3, m: 2, hid: noStill, p: ['pstrong'], i: 'three', n: 'More loops on the belt', d: r => `You can take ${r > 1 ? 'two more bottles' : 'one more bottle'} of each potion on a trip.` },
+  pmore: { b: 'brew', c: 3, r: 4, k: 2, hid: noStill, p: ['pkeep'], i: 'cup', n: 'Down to the last drop', d: () => 'Every flask fills one more bottle.' },
+  pwide: { b: 'brew', c: 4, r: 3, m: 2, hid: noStill, p: ['pcarry'], i: 'bomb', n: 'Stand back', d: r => `Whatever you throw works in a circle that’s ${15 * r}% wider.` },
+  psell: { b: 'brew', c: 4, r: 4, m: 3, hid: noStill, p: ['pmore'], i: 'purse', n: 'Shake well before use', d: r => `Potions bring ${5 * r}% more.` },
+  pboth: { b: 'brew', c: 5, r: 3, k: 2, hid: noStill, p: ['pwide'], i: 'twins', n: 'They get along with each other', d: () => 'Two potions that last for hours can work at the same time.' },
+  pcap: { b: 'brew', c: 5, r: 4, k: 2, hid: noStill, p: ['psell'], i: 'star', n: 'The bottle that’s never empty', d: () => 'The first potion that you use from your belt each day isn’t used up.' },
+  both54: { b: 'brew', with: 'green', k: 2, i: 'leaf', n: 'Cut this morning', hid: noStill, d: () => 'Potions with something from your garden in them turn out 3 points better.' },
+  both55: { b: 'brew', with: 'glass', k: 2, i: 'glass', n: 'Blown for the purpose', hid: noStill, d: () => 'Potions in shaped or coloured bottles work 5% more strongly.' },
+  both52: { b: 'brew', with: 'farm', k: 2, i: 'wheat', n: 'From your own field', d: () => 'Whatever you bring over from your own barn is 5 points better in the tun.' },
+  both53: { b: 'brew', with: 'food', k: 2, i: 'mug', n: 'From our own cellar', hid: () => !S.inn?.own, d: () => 'Your own drinks bring 6% more at your inn.' },
   both30: { b: 'bench', with: 'wood', k: 2, i: 'gem', n: 'Stones in the grain', hid: noWood, d: () => 'Wooden pieces with stones in them are worth 5% more.' },
   both31: { b: 'tick', with: 'wood', k: 2, i: 'watch', n: 'Everything from one hand', hid: noWood, d: () => 'Clocks in a case that you made yourself are worth 5% more.' },
   both32: { b: 'sell', with: 'wood', k: 2, i: 'chair', n: 'Sit down, try it', hid: noWood, d: () => 'Anselm sells a quarter more from your front room while you are away.' },

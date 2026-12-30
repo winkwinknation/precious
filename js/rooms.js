@@ -204,7 +204,7 @@ function arrange(I) {
   drop1(I, I.gg); const G = I.gg = new THREE.Group(); I.scene.add(G); E.turn.slice(0, 18).forEach((it, i) => { const m = woodMesh(it, 1), s = m.userData.size, k = Math.min(1, .29 / Math.max(s.x, s.z)), up = i >= 9; m.scale.setScalar(k); m.position.set(TABLE[0] + 1.2 - (i % 9) * .3, up ? 1.458 : .828, TABLE[1] + (up ? .1 : -.02)); m.rotation.y = PI + ((i * 37) % 10 - 5) * .06; m.traverse(o => { o.userData.keep = 1; }); G.add(m); });
 }
 void sfx; void rbox; void S;
-return { DESK, POS, FIRE, TABLE, frameSaw, copyLathe, stove, SAWSHED, arrange };
+return { POS, FIRE, TABLE, DESK, frameSaw, copyLathe, stove, SAWSHED, arrange };
 })();
 const { SAWSHED } = $sawshed;
 // ---- rooms6.js

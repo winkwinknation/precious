@@ -1,5 +1,6 @@
 // What the newer creatures in the old halls are built from, and the head that all of them share. Each one is a line in FOES: what it looks like (body), what it can do (mv), and how it behaves in company (role).
 // The bodies are in foes1.js and so on, the large ones in lords1.js and so on. The blows themselves run through moves.js like everybody else's.
+import { kit9 } from './tins.js';
 import { THREE, V3, PI, TAU, clamp, lerp, smooth, damp, uTime } from './core.js';
 import { light } from './tex.js';
 import { Builder, MATS, defMat } from './world.js';
@@ -137,7 +138,7 @@ export const Brain = {
     if (D0.die) D0.die(this, b, d); else { this.junk.push({ t: 0, y: b.p.y, L: scatter(b.v, d, m.scene) }); b.v.g.visible = false; b.hid = 1; for (let i = 0; i < 3; i++) setTimeout(() => sfx(b.wood ? 'knock' : 'shell', .6), 120 + i * 130); }
     for (let i = 0; i < 12; i++) m.dust.add(p.x, p.y - .3 + rnd() * .7, p.z, rnd() - .5, .5 + rnd(), rnd() - .5, { life: 1.5, size: .16, size1: .8, c: D0.dust || [.4, .36, .3], a: .3, drag: 2 });
     if (big9(b)) { for (const s of this.L) if (s !== b && s.of === b && s.st !== 'dead') this.kill(s); for (const w of this.waves) m.scene.remove(w.g); this.waves = []; for (const s of this.strk || []) m.scene.remove(s.g); this.strk = []; for (let i = 0; i < 6; i++) setTimeout(() => { if (m.D !== null) sfx('rubble'); }, 300 * i); m.kick = 1.6; }
-    if (b.key && !b.fell) this.dropKey(b); m.guards?.won(b.big); this.o.onBeast?.(b.k, 'kill', b); this.o.onSlain?.(b, p);
+    if (b.key && !b.fell) this.dropKey(b); m.guards?.won(b.big); this.o.onBeast?.(b.k, 'kill', b); kit9.fell?.(b.k, b); this.o.onSlain?.(b, p);
   },
   // a row of splinters, sparks or water that runs over the floor
   streak(b, a, M, hit) { const m = this.m, C = new THREE.Color(...(M.c || [3, 2.2, 1])), g = new THREE.Mesh(this.sg ||= new THREE.PlaneGeometry(1, 1).translate(0, .5, 0), new THREE.MeshBasicMaterial({ map: this.sT ||= star().map, color: C, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })), w = M.wd || 1.1; g.scale.set(w * 2.2, .9, 1); g.rotation.y = a; const x = b.p.x + Math.sin(a) * (b.r + .4), z = b.p.z + Math.cos(a) * (b.r + .4); g.position.set(x, b.p.y - .3, z); m.scene.add(g); (this.strk ||= []).push({ g, a, x, y: b.p.y, z, v: M.v || 9, t: 0, hit, w, by: b, c: M.dc || [.42, .38, .3], far: M.far || 12 }); },

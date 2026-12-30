@@ -6,7 +6,7 @@ import { SP, EL, QU, begun, knows, list, power, spend, gainMana, price, gift, ho
 import { sk } from './skills.js';
 import { hud, toast } from './ui.js';
 import { DO2, wire, tick2, show, shardHit, splinter, running, fury } from './cast2.js';
-import { DO3, tick3, running3, wire3 } from './cast3.js';
+import { DO3, tick3, running3, wire3, coat3 } from './cast3.js';
 
 import { DO6, tick6, running6, wire6 } from './cast6.js';
 import { touch } from './pairs.js'; import { hooks as act } from './xact.js';
@@ -250,6 +250,9 @@ export function cast() {
   const k = ready(), s = SP[k], f = rig(c); if (daily(k) && !room(c) && !left(k)) { cd = 1; sfx('dull'); toast(`${s.n} takes a whole night to come back to you. You can cast it again tomorrow.`, '', 3600); return false; } const fn = room(c) && !['kindle', 'glimmer', 'bolt', 'shard', 'spark', 'push'].includes(k) ? show(k, c) : DO[k](c, f); if (!fn) { cd = .5; return false; } if (m.mana < price(k) && !(k === 'glimmer' && f.gl?.left > 15)) { sfx('bad'); cd = .4; toast('You haven’t got enough mana for that.', 'bad', 2600); return false; }
   if (fn() !== 0) spend(price(k)); if (!room(c)) used(k); cd = s.cd * (sk('mquick') ? .67 : 1); if (sk('mtwin') && ['bolt', 'shard', 'spark', 'push'].includes(k) && !room(c) && (c.t || 0) - (f.tw ?? -99) > 25 && c.beasts?.L.some(b => seen(b))) { f.tw = c.t || 0; f.again = { k, t: .32 }; } f.fl = 1; f.k = k; if (c.beasts?.F) c.beasts.F.castT = (c.t || 0) + 8; hooks.cast?.(k, c); return true;
 }
+export function coat(dt, col) { const c = G.cur; if (!c?.scene || room(c) || !c.camera) return; coat3(c, rig(c), dt, col); }
+// the same thing out of a bottle (pofx.js): it costs no mana, and you don't have to know the spell. sec: for how long
+export function gulp(k, sec) { const c = G.cur; if (!where() || room(c)) return false; const f = rig(c), fn = DO[k](c, f); if (!fn) return false; fn(); if (k === 'rock' && f.rock) f.rock.left = sec; if (k === 'quiet') { f.quiet = sec; if (c.beasts) c.beasts.quiet = (c.t || 0) + sec; } return true; }
 export function next() { const L = slots(), m = S.mg; if (!m || L.length < 2) return; take(L[(L.indexOf(ready()) + 1) % L.length]); }
 export function take(k) { const m = S.mg; if (!k || m.eq === k) return; m.eq = k; sfx('tick'); changed('spell'); if (where()) toast(SP[k].n, '', 1400); }
 
@@ -267,7 +270,7 @@ function burst(c, p) { for (let i = 0; i < 22; i++) c.sparks?.add(p.x, p.y, p.z,
 // ---------- every frame ----------
 let lastW = null;
 export function tick(dt, busy) {
-  const m = S?.mg; if (!m?.key) { hud.mana?.(null); return; } { const h = S.hour; if (last !== null && h !== last) { let d = h - last; if (d < 0) d += 24; if (d < 12) gainMana(d * (G.mode === 'mine' ? .8 : 5)); } last = h; }
+  const m = S?.mg; if (!m?.key) { hud.mana?.(null); if (FX) { if (FX.c !== G.cur) FX = null; else tick2(dt, FX.c, FX); } return; } { const h = S.hour; if (last !== null && h !== last) { let d = h - last; if (d < 0) d += 24; if (d < 12) gainMana(d * (G.mode === 'mine' ? .8 : 5)); } last = h; }
   cd = Math.max(0, cd - dt); const w = where(), c = G.cur; hud.mana?.(!busy && !input.touch ? now() : null); if (!busy && !G.busy) { if (input.hit.KeyX) next(); for (let i = 0; i < 6; i++) if (input.hit['Digit' + (i + 3)] && where()) take(slots()[i]); if (input.hit.KeyV) cast(); } if (w !== lastW) { if (w && w !== 'round' && !(lastW && lastW !== 'round') && sk('mres')) gainMana(20); lastW = w; } if (!w) { FX = null; return; } if (FX && FX.c !== c) { const g = FX.gl; FX = null; if (g) rig(c).gl = { ...g, at: null, p: c.camera.position.clone() }; } if (c.wicks?.some(q => !q.on && q.tell) && !busy) hint(c, dt); const f = FX; if (!f) return; const C = c.camera, t = c.t || 0; tick2(dt, c, f); tick3(dt, c, f); tick5(dt, c, f); tick6(dt, c, f); if (f.again && (f.again.t -= dt) <= 0) { const k = f.again.k; f.again = null; DO[k](c, f)?.(); }
   // the sign stands in the air in front of you for a moment
   if (f.fl > 0) { f.fl = Math.max(0, f.fl - dt * 2.1); const e = 1 - f.fl, s = f.sign; s.visible = f.fl > 0; if (s.material.map !== signTex(f.k)) { s.material.map = signTex(f.k); s.material.needsUpdate = true; } s.position.copy(V3(-.16, -.09, -.8).applyQuaternion(C.quaternion)).add(C.position); s.scale.setScalar(lerp(.20, .34, smooth(0, .8, e))); s.material.opacity = smooth(0, .12, e) * (1 - smooth(.35, 1, e)); s.material.color.setRGB(...EL[SP[f.k].el].c.map(v => v * 2.4)); f.hand.visible = f.fl > .5; f.hand.position.copy(hand(C)); f.hand.scale.setScalar(.34 * f.fl); f.hand.material.opacity = f.fl * .7; f.hand.material.color.copy(s.material.color); }

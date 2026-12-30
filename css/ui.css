@@ -201,7 +201,7 @@ body:not(.touch) :has(>.life .lv)>.sub{bottom:112px}body:not(.touch) :has(>.life
 .tb-belt{width:62px;height:62px;right:calc(352px + var(--sr));bottom:calc(12px + var(--sb));font-size:14px;background:rgba(110,78,40,.55);border-color:rgba(226,190,130,.7)}.tb[data-n]::after{content:attr(data-n);position:absolute;right:-3px;top:-3px;min-width:21px;height:21px;border-radius:11px;background:#1d1511;border:1px solid rgba(239,230,216,.5);font:700 13px/20px var(--sans);text-align:center}.tb-next{width:86px;height:38px;border-radius:19px;right:calc(340px + var(--sr));bottom:calc(79px + var(--sb));font-size:13px;padding-left:15px;background:rgba(22,15,12,.62)}
 .tb-next::before{content:'';position:absolute;left:13px;top:50%;width:7px;height:7px;margin-top:-5px;border:solid #f6ecdb;border-width:2px 2px 0 0;transform:rotate(45deg)}
 .tb-next::after{content:none}
-[data-k=fire]{border-color:#ff9a5c}[data-k=bang]{border-color:#ffe08a}[data-k=frost]{border-color:#9fdcff}[data-k=lure]{border-color:#cdbb8a}[data-k^='g:']{border-color:#8fe0d0}
+[data-k=fire]{border-color:#ff9a5c}[data-k=bang]{border-color:#ffe08a}[data-k=frost]{border-color:#9fdcff}[data-k=lure]{border-color:#cdbb8a}[data-k^='g:']{border-color:#8fe0d0}[data-k^='p:']{border-color:#d7a0e6}
 [data-k=salve],[data-k^='t:']{border-color:#9fe0a8}.tb.low{opacity:.45}
 .touch .foe{top:52px;width:180px;font-size:13px}
 .tb-cast{width:66px;height:66px;font-size:14px;right:calc(192px + var(--sr));bottom:calc(170px + var(--sb));background:linear-gradient(to top,rgba(74,120,196,.72) var(--m,100%),rgba(18,20,34,.6) var(--m,100%));border-color:rgba(176,204,255,.75)}.tb-cast.low{opacity:.55}.walkindoors .tb-cast{width:76px;height:76px;right:calc(32px + var(--sr));bottom:calc(40px + var(--sb))}
@@ -446,3 +446,7 @@ button.hol{cursor:pointer}.hol.ok{outline:2px solid rgba(233,196,134,.55);outlin
 .innmeter i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #e6b84e; } .innmeter u { position: absolute; top: 0; bottom: 0; left: 78.3%; width: 12.1%; background: rgba(143, 214, 176, .45); border-left: 2px solid #8fd6b0; border-right: 2px solid #8fd6b0; }
 @media (max-height: 480px) { .slips { top: 24%; width: 178px; gap: 4px; } .slip { font-size: 11px; padding: 4px 8px 6px; } .slip b { font-size: 9.5px; } .innhelp { bottom: 40px; font-size: 12px; padding: 5px 12px; } .innmeter { bottom: 22px; height: 10px; } }
 .meter.fm9 { width: 150px; height: 9px; } .meter.fm9 i { display: block; height: 100%; }
+.chips+.grid,.chips+.note{margin-top:10px}.lab9 canvas,.bigpic>canvas{display:block;margin:0 auto;height:230px;width:auto;border-radius:3px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+/* what's in an ingredient (pobook.js) */
+.props9{display:inline-flex;flex-wrap:wrap;gap:3px 5px;vertical-align:middle}.prop9{display:inline-flex;align-items:center;gap:4px;font-size:13px;line-height:1.25;color:var(--dim)}.prop9::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--c,transparent);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}.prop9.q{opacity:.75}.prop9.q::before{display:none}
+.gside>div:not(.acts):not(.chips):not(.rows)>h4:first-child{margin-top:16px}.gside>.rows+h4,.gside>.chips+h4,.gside>.note+h4{margin-top:14px}

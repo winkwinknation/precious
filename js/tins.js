@@ -34,6 +34,8 @@ export function rub(F, k, v, mana) {
 }
 export const on = (F, ...L) => !!F.tin && F.tin.t > F.m.t && L.includes(F.tin.k);
 export const harm = F => on(F, 'goldbough') ? .5 : on(F, 'firstfern') ? .67 : 1, blow = F => on(F, 'cloud') ? 1.5 : on(F, 'lightning') ? 1.33 : 1;
+// what potions do in a fight: pofx.js puts it in here, and fightkit.js, fight.js and beasts.js use it
+export const kit9 = { kinds: () => [], n: () => 0, name: () => '', ball: null, use: null, burst: null, col: () => [4, 4, 4], oil: null, hit: null, soft: () => 1, blow: () => 1, sour: () => 1, fell: null };
 
 // ---------- at the head of the shaft ----------
 // P: the windows. Nothing at all until you have had one of these plants

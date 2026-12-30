@@ -134,14 +134,21 @@ void main(){vec3 s=texture2D(tC,v).rgb*4.;s+=(texture2D(tC,v+vec2(px.x,0)).rgb+t
  s+=texture2D(tC,v+px).rgb+texture2D(tC,v-px).rgb+texture2D(tC,v+vec2(px.x,-px.y)).rgb+texture2D(tC,v+vec2(-px.x,px.y)).rgb;gl_FragColor=vec4(s/16.*k,1.);}`,
   { tC: U(null), px: U(new THREE.Vector2()), k: U(1) }, { blending: THREE.AdditiveBlending, transparent: true });
 const finalMat = fsMat(/*glsl*/`
-uniform sampler2D tC,tB;uniform float exposure,bloom,vig,time,sat,fadeA;uniform vec3 tint;
+uniform sampler2D tC,tB;uniform float exposure,bloom,vig,time,sat,fadeA,ink;uniform vec3 tint;
+float lum9(vec2 p){float l=dot(texture2D(tC,p).rgb,vec3(.21,.72,.07))*exposure;return pow(l*1.5/(1.+l*1.5),1./2.2);}
+float hat9(float x){return smoothstep(.27,.42,abs(fract(x)-.5));}
+// ink water: the world as a pen drawing on old paper
+vec3 pen9(vec3 c,float n){vec2 e=vec2(dFdx(v.x),dFdy(v.y));float s=max(1.,1./(e.y*900.));vec2 h=e*s*1.1;float a=lum9(v+vec2(h.x,0.)),b=lum9(v-vec2(h.x,0.)),d=lum9(v+vec2(0.,h.y)),f=lum9(v-vec2(0.,h.y));
+ float E=smoothstep(.05,.20,abs(a-b)+abs(d-f)),l=(a+b+d+f)*.25;vec2 P=gl_FragCoord.xy/s;float w=.9*sin(P.x*.031)+.7*sin(P.y*.043);
+ float k=max(E,max(.72*hat9((P.x+P.y+w)/6.5)*smoothstep(.50,.36,l),max(.78*hat9((P.x-P.y+w)/6.)*smoothstep(.34,.20,l),smoothstep(.17,.05,l))));
+ return mix(vec3(.91,.85,.71)*(.97+.05*n)*(.90+.12*l),vec3(.13,.09,.07),k);}
 vec3 aces(vec3 c){const mat3 A=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777);const mat3 B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);
  c=A*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.432951)+.238081);return clamp(B*c,0.,1.);}
 void main(){vec2 q=v-.5;vec3 c=texture2D(tC,v).rgb;vec3 b=texture2D(tB,v).rgb;c=mix(c,b,bloom)+b*bloom*.6;
  c*=exposure*tint;float L=dot(c,vec3(.21,.72,.07));c=mix(vec3(L),c,sat);c*=1.-vig*smoothstep(.25,.95,dot(q,q)*2.4);
  c=aces(c*1.15);c=pow(c,vec3(1./2.2));
- float g=fract(sin(dot(gl_FragCoord.xy+fract(time)*61.,vec2(12.9898,78.233)))*43758.5453)-.5;c+=g*.014;c*=fadeA;gl_FragColor=vec4(c,1.);}`,
-  { tC: U(null), tB: U(null), exposure: U(1), bloom: U(.06), vig: U(.5), time: U(0), sat: U(1.05), fadeA: U(1), tint: U(new THREE.Color(1, 1, 1)) });
+ float g=fract(sin(dot(gl_FragCoord.xy+fract(time)*61.,vec2(12.9898,78.233)))*43758.5453)-.5;c+=g*.014;if(ink>.001)c=mix(c,pen9(c,g),ink)*(1.-ink*.35*smoothstep(.12,.55,dot(q,q)));c*=fadeA;gl_FragColor=vec4(c,1.);}`,
+  { tC: U(null), tB: U(null), exposure: U(1), bloom: U(.06), vig: U(.5), time: U(0), sat: U(1.05), fadeA: U(1), ink: U(0), tint: U(new THREE.Color(1, 1, 1)) });
 
 export const quality = { id: 'high', level: 'high', pr: 1.5, scale: 1, ao: true, shadow: 4096, msaa: 4, dof: true };
 export const QUALITY = {
@@ -186,7 +193,7 @@ export function renderFrame(time) {
   // a small chip draws the shadows afresh every other picture; nobody can tell
   if (quality.id === 'phone' || quality.level === 'low') { renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = shS !== scene || ++shN % 2 === 0; shS = scene; } else renderer.shadowMap.autoUpdate = true;
   renderer.info.reset();
-  renderer.setRenderTarget(RT.main); renderer.render(scene, camera);
+  body9.pre?.(); renderer.setRenderTarget(RT.main); renderer.render(scene, camera);
   const D = RT.main.depthTexture, C = RT.main.texture;
   const aoOn = quality.ao && look.ao > 0;
   if (aoOn) {
@@ -216,7 +223,7 @@ export function renderFrame(time) {
   const ac = renderer.autoClear; renderer.autoClear = false;
   for (let i = RT.bloom.length - 1; i > 0; i--) { const s = RT.bloom[i]; upMat.uniforms.tC.value = s.texture; upMat.uniforms.px.value.set(1 / s.width, 1 / s.height); upMat.uniforms.k.value = .85; fsPass(upMat, RT.bloom[i - 1]); }
   renderer.autoClear = ac;
-  const u = finalMat.uniforms; u.tC.value = src.texture; u.tB.value = RT.bloom[0].texture; u.exposure.value = look.exposure; u.bloom.value = look.bloom; u.vig.value = look.vig; u.sat.value = look.sat; u.tint.value.copy(look.tint); u.time.value = time; u.fadeA.value = look.fade;
+  const u = finalMat.uniforms; u.tC.value = src.texture; u.tB.value = RT.bloom[0].texture; u.ink.value = tone9.ink; u.exposure.value = look.exposure * tone9.ex; u.bloom.value = look.bloom; u.vig.value = look.vig; u.sat.value = look.sat * tone9.sat; u.tint.value.set(look.tint.r * tone9.r, look.tint.g * tone9.g, look.tint.b * tone9.b); u.time.value = time; u.fadeA.value = look.fade;
   fsPass(finalMat, null);
 }
 // ---------- keeping it smooth ----------
@@ -363,7 +370,7 @@ export class Walker {
     if (!this.frozen) this.look();
     const k = input.k; let f = 0, s = 0;
     if (!this.frozen) { f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0); s = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0); }
-    if (!this.frozen && (input.ax || input.ay)) { f = input.ay; s = input.ax; } const l = Math.max(1, Math.hypot(f, s)), sp = (k.ShiftLeft || k.ShiftRight || input.run ? this.run : this.speed) * (world.speed || 1);
+    if (!this.frozen && (input.ax || input.ay)) { f = input.ay; s = input.ax; } const l = Math.max(1, Math.hypot(f, s)), sp = (k.ShiftLeft || k.ShiftRight || input.run ? this.run : this.speed) * (world.speed || 1) * body9.speed;
     const sx = Math.sin(this.yaw), cx = Math.cos(this.yaw), tx = (-sx * f + cx * s) / l * sp, tz = (-cx * f - sx * s) / l * sp;
     const a = this.ground ? this.grip || 11 : 3; /* grip: on ice you go on sliding */ this.vel.x = damp(this.vel.x, tx, a, dt); this.vel.z = damp(this.vel.z, tz, a, dt);
     this.vel.y -= 16 * dt;
@@ -375,12 +382,15 @@ export class Walker {
     const sl = sp > this.speed * 1.1 ? 2.3 : 1.55; if (this.step > sl) { this.step = 0; if (this.ground) this.onStep?.(hs); }
   }
   apply(cam) {
-    cam.position.copy(this.pos); cam.position.y += this.eye + Math.abs(Math.sin(this.bob)) * .055 * this.bobAmt - .02 * this.bobAmt;
+    cam.position.copy(this.pos); cam.position.y += this.eye * body9.eye + body9.up + (Math.abs(Math.sin(this.bob)) * .055 * this.bobAmt - .02 * this.bobAmt) * Math.min(1, body9.eye);
     cam.position.x += Math.cos(this.yaw) * Math.cos(this.bob) * .025 * this.bobAmt; cam.position.z -= Math.sin(this.yaw) * Math.cos(this.bob) * .025 * this.bobAmt;
-    cam.rotation.set(this.pitch, this.yaw, Math.cos(this.bob) * .003 * this.bobAmt, 'YXZ');
+    cam.rotation.set(this.pitch + woozy.x, this.yaw + woozy.y, Math.cos(this.bob) * .003 * this.bobAmt + woozy.z, 'YXZ');
   }
 }
 
+// what a potion has done to you (pofx.js): how tall you are, how fast, and how far your feet are off the ground. And what it has done to your eyes
+export const body9 = { eye: 1, speed: 1, up: 0, pre: null }, tone9 = { ex: 1, sat: 1, r: 1, g: 1, b: 1, ink: 0 };
+export const woozy = { x: 0, y: 0, z: 0 }; // the ground sways a little (brewlinks.js)
 // ---------- particles (one pooled Points cloud per scene) ----------
 export class Particles {
   constructor(scene, max = 1500, additive = true, soft = 1) {

@@ -28,12 +28,13 @@ async function piece(v, n) {
     return actx().decodeAudioData(d);
   })(); have.set(k, p); p.catch(() => have.delete(k)); if (have.size > 40) have.delete(have.keys().next().value); return p;
 }
+export const pitch = { k: 1 }; // everybody sounds like a mouse, or like a bear (pofx.js)
 // Says the text, if it has been recorded. Tells you whether it has. Whatever was being said before stops.
 export function speak(name, text, o = {}) {
   hush(); mouth.shut = false; const c = actx(); if (!c || !vol.voice || !vol.master) return false; if (!I) { ready(); return false; }
   const v = voiceOf(name, o), L = v ? find(v, text) : []; if (!L.length) return false;
   const my = run; on = true; const P = L.map(n => piece(v, n)); (async () => {
-    let at = 0, last; for (const p of P) { const b = await p; if (my !== run) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.connect(g); g.connect(voiceOut()); at = Math.max(at, c.currentTime + .03); s.start(at); at += b.duration + .06; live.push([s, g]); duck(.5); last = s; }
+    let at = 0, last; for (const p of P) { const b = await p; if (my !== run) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = pitch.k; s.connect(g); g.connect(voiceOut()); at = Math.max(at, c.currentTime + .03); s.start(at); at += b.duration / pitch.k + .06; live.push([s, g]); duck(.5); last = s; }
     last.onended = () => { if (my === run) end(); }; const x = Math.max(...L) + 1; if (x < v.n.length) piece(v, x).catch(() => { }); // most likely the next thing they say
   })().catch(() => { if (my === run) end(); }); return true;
 }

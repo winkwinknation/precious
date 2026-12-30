@@ -72,14 +72,17 @@ export const DRINK = {
   wine: { n: 'Red wine', p: 'glasses of red wine', v: 15, col: [.22, .012, .03], foam: 0, w: 1.5, a: 1, st: 2, cel: 1, g: 'wine', d: 'It comes from the south, on the ships. It needs a cellar.' },
   perry: { n: 'Sparkling perry', p: 'glasses of sparkling perry', v: 26, col: [.86, .70, .34], foam: .5, w: 1, a: 1, st: 3, cel: 1, g: 'wine', d: 'Pears, and a great many small bubbles. For people with something to celebrate.' },
 };
-export const DRK = () => Object.keys(DRINK), MUGS = 30;
+export const DRK = () => Object.keys(DRINK).filter(k => !DRINK[k].own), MUGS = 30; // own: only comes out of your own brewhouse
+const NIL = { n: 'Something in a cask', p: 'mugs of it', v: 4, col: [.5, .3, .1], foam: .3, w: .6, d: '' }; export const drk = d => DRINK[d] || hooks.mine?.(d) || NIL;
 export const mugs = k => Math.floor(inn().dr[k]?.n || 0), casks = () => Object.values(inn().dr).reduce((a, q) => a + Math.ceil((q.n || 0) / MUGS), 0);
-export const drinkPrice = k => Math.round(DRINK[k].v * K() * (1 + setBonus() + .06 * sk('both48') + (F.goodDay() ? .10 : 0)));
+export const drinkPrice = (k, e = inn().dr[k]) => Math.round(drk(k).v * K() * (1 + setBonus() + .06 * sk('both48') + (e?.o ? .06 * sk('both53') : 0) + (F.goodDay() ? .10 : 0)) * (.5 + .714 * (e?.q ?? .7)) * Math.pow(e?.a || 1, .6));
 export const caskPrice = k => Math.round(DRINK[k].v * K() * MUGS * .3);
 export const setBonus = () => { const s = inn().put.glasses; return s ? .06 + .12 * clamp((s.q || .7)) * clamp(Math.log10((itemValue(s) || 1) + 10) / 5, .2, 1) : 0; };
-export function buyCask(k) { const q = inn(); if (casks() >= CASKS() || !pay(caskPrice(k))) return false; const e = q.dr[k] ||= { n: 0, q: .7 }; e.q = (e.q * e.n + .7 * MUGS) / (e.n + MUGS); e.n += MUGS; changed('own'); return true; }
-export function takeMug(k) { const e = inn().dr[k]; if (!e || e.n < 1) return null; e.n--; if (e.n <= 0) delete inn().dr[k]; return { d: k, q: e.q }; }
-export const drinks = () => DRK().filter(k => mugs(k) > 0);
+export function buyCask(k) { const q = inn(); if (casks() >= CASKS() || !pay(caskPrice(k))) return false; const e = q.dr[k] ||= { n: 0, q: .7 }; e.q = (e.q * e.n + .7 * MUGS) / (e.n + MUGS); if (e.a) e.a = (e.a * e.n + MUGS) / (e.n + MUGS); e.n += MUGS; changed('own'); return true; }
+// a barrel from your own cellar. q: how good, a: what age has done for it
+export function addCask(k, q, a = 1) { const d = inn(); if (casks() >= CASKS()) return false; const e = d.dr[k] ||= { n: 0, q, a }, n = e.n + MUGS; e.q = (e.q * e.n + q * MUGS) / n; e.a = ((e.a || 1) * e.n + a * MUGS) / n; e.n = n; e.o = 1; changed('own'); return true; }
+export function takeMug(k) { const e = inn().dr[k]; if (!e || e.n < 1) return null; const p = drinkPrice(k, e); e.n--; if (e.n <= 0) delete inn().dr[k]; return { d: k, q: e.q, p }; }
+export const drinks = () => Object.keys(inn().dr).filter(k => mugs(k) > 0);
 
 // ---------- when people come ----------
 export const OPEN = 11, CLOSE = 23;
@@ -137,7 +140,7 @@ export function catchUp() {
     while (frac >= 1) {
       frac--; const M = onMenu().filter(r => left(r) > 0), D = drinks(); if (!M.length && !D.length) { out.lost++; continue; } let v = 0, mood = 58 + comfort() * .2 + 14 * (skill(w) - .7);
       if (M.length) { const r = M[Math.floor(Math.random() * M.length)], p = takeOne(r), sg = STEP[q.m[r] ?? 1]; v += priceOf(r) * (.86 + .14 * p.q); mood += (p.q - .6) * 60 + sg[2] * .6; out.n[r] = (out.n[r] || 0) + 1; if (!left(r) && !out.ran.includes(r)) out.ran.push(r); } else mood -= 16;
-      if (D.length && (!M.length || Math.random() < .8)) { const d = D[Math.floor(Math.random() * D.length)], p = takeMug(d); if (p) v += drinkPrice(d); }
+      if (D.length && (!M.length || Math.random() < .8)) { const d = D[Math.floor(Math.random() * D.length)], p = takeMug(d); if (p) v += p.p; }
       v *= .8; out.g++; out.t += v; repute(clamp((mood - 52) / 60, -.6, .55));
     }
   }

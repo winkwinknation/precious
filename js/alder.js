@@ -114,7 +114,7 @@ function garland(b, P, y, o = {}) { const n = P.length, L = []; P.forEach(([x, z
 const firewoodSmall = (b, x, z) => { inside$alderkit(b, x, 0, z, 0, () => { pile(b, 0, 1.4, .8, .42, 4); b.solid(0, 0, 1.4, .45, { y1: .9 }); }); };
 
 void clamp; void smooth; void V3;
-return { mul, OLD, NEW, OAK, LO, ready, cabin, porch, bench, skep, hives, bell, raft, woodStore, treeHouse, swing, graves, garland, firewoodSmall, firewood, billet, trunk: trunk$alderkit, boulder: boulder$alderkit, lantern: lantern$alderkit, basket: basket$alderkit, rope, cloth, coalHeap, rod: rod$alderkit, W2: W2$alderkit, inside: inside$alderkit };
+return { LO, OLD, OAK, NEW, mul, ready, cabin, porch, bench, skep, hives, bell, raft, woodStore, treeHouse, swing, graves, garland, firewoodSmall, firewood, billet, trunk: trunk$alderkit, boulder: boulder$alderkit, lantern: lantern$alderkit, basket: basket$alderkit, rope, cloth, coalHeap, rod: rod$alderkit, W2: W2$alderkit, inside: inside$alderkit };
 })();
 const K = $alderkit;
 
