@@ -23,6 +23,7 @@ export const TABLE = V3(0, 0, -6.5), glass = { show: null, tick: null, label: nu
 const grown = g => g < .2 ? 'just up' : g < .45 ? 'a third grown' : g < .7 ? 'half grown' : g < .9 ? 'nearly there' : 'in bud', many = k => ({ marigold: 'marigolds', chamomile: 'chamomile', comfrey: 'comfrey', mint: 'mint', lavender: 'lavender', holly: 'sea holly', lily: 'lilies', trumpet: 'trumpets', mandrake: 'mandrake', iris: 'irises', moonflower: 'moonflowers', skybell: 'skybells', cinder: 'cinder roses', candle: 'king\u2019s candles', heartroot: 'heartroot', reed: 'glass reeds', sleeper: 'sleepwalker', thunder: 'thunderheads', mistlily: 'mist lilies', eclipse: 'eclipse', lightning: 'lightning tree', coalblossom: 'coal blossoms', firstfern: 'first fern', beacon: 'beacon flower', phoenix: 'phoenix plumes', drownstar: 'drowned star', goldbough: 'golden bough', cloud: 'tethered cloud' }[k]), WAIT = { day: 'it’s waiting for the sun', night: 'it’s waiting for the night', wet: 'it wants water', alone: 'it wants to be alone', company: 'it wants company' };
 
 export const extra = []; // things that others put into the garden: f(garden, group), see game.js
+export const yard9 = {}; // lamp(I, dt): the light of the glassworks over the roofs (lantern.js)
 export class Garden {
   // o: { use(id, i), city }
   constructor(o) {
@@ -100,7 +101,7 @@ export class Garden {
     const c = this.city; c.time(S.hour, force); this.nightK = c.nightK; const l = this.sun; l.color.copy(c.sun.color); l.intensity = c.sun.intensity; l.position.copy(c.ld).multiplyScalar(40); l.target.position.set(0, 0, 0); this.hemi.intensity = c.hemi.intensity + 1.25 * (1 - this.nightK); this.scene.environment = c.scene.environment; this.scene.environmentIntensity = c.scene.environmentIntensity; uGlow.value = this.nightK; c.su.t.value = this.t; }
   collide(w) { this.solids.collide(w); }
   aim() { const c = this.camera, d = V3(0, 0, -1).applyQuaternion(c.quaternion); let best = null, bs = .72; for (const h of this.hot) { const v = h.p.clone().sub(c.position), l = v.length(); if (l > h.r + .3) continue; const s = v.dot(d) / l - l * .03; if (s > bs) { bs = s; best = h; } } return best || upClose(this.hot, c, d); }
-  update(dt) {
+  update(dt) { yard9.lamp?.(this, dt);
     this.t += dt; const w = this.w, C = this.camera; w.update(dt, this); w.apply(C); C.updateMatrixWorld(); this.light(); this.dome.position.copy(C.position); for (const [i, l] of this.lamps.entries()) l.intensity = this.nightK * 9 * (.92 + .12 * noise3(this.t * 5, i * 9, 0)); this.gt = (this.gt || 0) - dt; if (this.gt < 0) { this.gt = 1; const N = growOn(); if (N?.wax) this.o.changed?.(); this.sync(); }
     glass.tick?.(this, dt); if ((this.xg = (this.xg || 0) - dt) < 0) { this.xg = .25; const x = xp('xgrow'); if (x && gd().own) for (const [i, q] of this.plots.entries()) { if (!q || Math.hypot(q.X - w.pos.x, q.Z - w.pos.z) > walk(x)) continue; const p = plot(i); if (p.k && p.g < 1 && !(p.w > .7) && !gd().pipe) { p.w = 1; this.pop(i, 0x9fdcff, 14); sfx('splash', .25); if (!this.xsaid) { this.xsaid = 1; toast('The soil next to you turns dark and wet.', 'good', 2600); } } } }
     // water: hold the button and it falls where you look
