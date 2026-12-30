@@ -26,8 +26,8 @@ export const stage = q => q.s < 3 ? -1 : q.g < .28 ? 0 : q.g < .78 ? 1 : 2, ripe
 const speed = (q, glass) => { const c = CROP[q.k]; return 1 / (c.d * 24) * (.5 + .5 * clamp(q.w * 2.2)) * (1 - .35 * q.x) * (glass ? 2 : 1) * (1 + .06 * sk('fgrow') + .04 * sk('both50')); };
 // time goes by, an hour at a time at most
 export function tick() {
-  if (!own()) return; const f = fm(), t = now(); let d = t - f.t; if (d <= 0) { f.t = Math.min(f.t, t); return; } if (d > 24 * 30) d = 24 * 30; f.t = t; const dry = .023 * (1 - .2 * sk('fwater')) * (1 - Math.min(.5, sk('w:rain'))), wd = .0125 * (1 - .2 * sk('fweed')), pipes = lv('well') > 1;
-  const go = (q, glass, h) => { q.w = Math.max(pipes ? .34 : 0, q.w - dry * h * (glass ? .7 : 1)); if (q.s === 3) { q.x = Math.min(1, q.x + wd * h * (glass ? .4 : 1)); if (q.g < 1) { const g = speed(q, glass) * h; q.g = Math.min(1, q.g + g); q.wa = lerp(q.wa ?? .5, clamp(q.w * 1.6), clamp(g * 1.6)); q.xa = lerp(q.xa ?? 0, q.x, clamp(g * 1.6)); } } else if (q.s === 1) q.n = Math.min(.8, q.n + .0016 * h); };
+  if (!own()) return; const f = fm(), t = now(); let d = t - f.t; if (d <= 0) { f.t = Math.min(f.t, t); return; } if (d > 24 * 30) d = 24 * 30; f.t = t; const dry = .023 * (1 - .2 * sk('fwater')) * (1 - Math.min(.5, sk('w:rain'))), wd = .0125 * (1 - .2 * sk('fweed')), pipes = lv('well') > 1, spr = lv('sprink') > 0; /* the sprinklers start at six in the morning */
+  const go = (q, glass, h) => { q.w = Math.max(spr && !glass ? .64 : pipes ? .34 : 0, q.w - dry * h * (glass ? .7 : 1)); if (q.s === 3) { q.x = Math.min(1, q.x + wd * h * (glass ? .4 : 1)); if (q.g < 1) { const g = speed(q, glass) * h; q.g = Math.min(1, q.g + g); q.wa = lerp(q.wa ?? .5, clamp(q.w * 1.6), clamp(g * 1.6)); q.xa = lerp(q.xa ?? 0, q.x, clamp(g * 1.6)); } } else if (q.s === 1) q.n = Math.min(.8, q.n + .0016 * h); };
   for (let n = Math.ceil(d); n > 0; n--) { const h = d / Math.ceil(d); f.f.forEach(q => q && go(q, 0, h)); f.g.forEach(q => q && go(q, 1, h)); } for (const k in f.mk) { f.mk[k] = Math.max(0, f.mk[k] - .035 * d); if (!f.mk[k]) delete f.mk[k]; }
   stand(d); for (const h of hooks.tick) h(d);
 }

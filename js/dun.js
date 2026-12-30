@@ -346,7 +346,7 @@ Object.assign(SIDE, {
         then: () => { earn(120000); sfx('coins', 14); gain(150); (S.tw ||= {}).sp = (S.tw.sp || 0) + 2; (S.dc ||= {}).fd = S.day; changed('own'); toast(`${crowns(120000)}, and two skill points. ${dm().tn === 2 ? 'You have one more keystone now. ' : 'From today on there are more stones in every mine. '}Tonight they\u2019re having a feast in the great hall.`, 'good', 10000); G.save(); } },
     ], warm: { hild: 10, brokk: 10 }, rep: { renown: 30, commons: 15 } },
 });
-return { fits, NEED, bind, after };
+return { NEED, fits, bind, after };
 })();
 const Gift = $mawgift;
 // ---- dunflow.js

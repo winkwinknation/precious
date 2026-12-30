@@ -17,7 +17,7 @@ import * as Crew from './staffui.js';
 import * as Joiner from './joiner.js';
 import * as Clk from './clockwork.js';
 import * as GO from './golem.js'; import * as GD from './guards.js'; import { W2 } from './indoors.js';
-
+import { words, wordOf } from './golemparts.js';
 import { golem, LOOK } from './golemkit.js';
 import { GHALL, HOIST, SHX, OLD, cupOf, hold } from './golemhall.js';
 import { ROUND } from './roundhouse.js'; import { Builder } from './world.js';
@@ -25,16 +25,10 @@ import { ROOMS } from './rooms.js';
 
 import * as Look from './lookat.js'; import { ELSE } from './city.js';
 
-import { PI as PI$golemparts, TAU, clamp, lerp, smooth } from './core.js';
-import { DESIGNS as DESIGNS$golemparts, m2 } from './designs.js';
-import { sheet as sheet$golemparts, tone, parts } from './arms.js';
-import { lathe, xf, merge, plate, ball, hoop, tube, bar as bar$golemparts, FRONT } from './shapes.js';
-import { ENCH } from './enchant.js';
-
-import { RNG, PI as PI$craft_golem, damp, noise3, input } from './core.js';
+import { RNG, PI as PI$craft_golem, TAU, clamp, lerp, smooth, damp, noise3, input } from './core.js';
 import { mat, light } from './tex.js';
 import { Macro, add, cyl, box, M as M$craft_golem } from './craft_smelt.js';
-import { lathe as lathe$craft_golem } from './designs.js';
+import { lathe } from './designs.js';
 import { stoneMesh } from './gems.js';
 import { craft as ui } from './ui.js';
 import { loop, hum } from './audio.js';
@@ -66,7 +60,7 @@ class Assemble extends Macro {
     super({ fov: 32, set: false }); this.o = o; const s = this.scene, lo = light(), p = o.p, r = this.r = RNG(p.pt.heart.seed || 7); s.background = new THREE.Color(.012, .010, .009); this.key.intensity = 8; this.key.position.set(-7, 16, 12); this.key.angle = .62; this.key.target.position.set(0, 3, 0); this.rim.color.setHex(0xa9c4ff); this.rim.intensity = 1.5; this.rim.position.set(9, 10, -4); this.dofA = 5;
     // the hall behind it
     const st = (id, rep, c) => mat(id, { vc: false, rep, color: c, id: 'gas' + id }), fl = add(s, new THREE.CircleGeometry(26, 48), st('flag', [9, 9], 0xa39c8e), 0, 0, 0, -PI$craft_golem / 2); fl.castShadow = false; const wl = add(s, new THREE.CylinderGeometry(17, 17, 15, 60, 1, true), st('ashlar', [15, 2.3], 0x9c9486), 0, 7.5, 0); wl.material.side = THREE.BackSide; wl.castShadow = false; add(s, new THREE.CylinderGeometry(4.1, 4.2, .14, lo ? 40 : 72), std(0x4a4742, .55, .85), 0, .05, 0); add(s, new THREE.TorusGeometry(3.7, .05, 8, 72), M$craft_golem.brass(), 0, .12, 0, PI$craft_golem / 2); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; add(s, new THREE.SphereGeometry(.09, 12, 8), M$craft_golem.brass(), Math.cos(a) * 3.2, .12, Math.sin(a) * 3.2).scale.y = .5; }
-    for (const x of [-6.2, 6.2]) { add(s, lathe$craft_golem([[0, 0], [.42, 0], [.46, .12], [.28, .36], [.22, .8], [.21, 12], [0, 12]], 24), M$craft_golem.dark(), x, 0, -1.6); } for (const [x, y, z] of [[-8.5, 7.6, -9], [8.8, 8.0, -9.5]]) { const g = shine([2.4, 1.3, .55], 3.4); g.position.set(x, y, z); s.add(g); const c = shine([4, 2.8, 1.5], .9); c.position.set(x, y, z + .1); s.add(c); const l = new THREE.PointLight(0xffa860, 60, 22, 1.6); l.position.set(x * .9, y, z + 1.5); s.add(l); } for (const y of [2.6, 4.5]) { add(s, box(9.5, .16, 1.5), st('oak', [4, 1], 0x6b4a30), 0, y, -13.5); for (let i = 0; i < 8; i++) add(s, lathe$craft_golem([[0, 0], [.3, 0], [.34, .1], [.3, .5 + r() * .5], [.12, .9 + r() * .3], [0, 1.1]], 16), i % 3 ? M$craft_golem.dark() : M$craft_golem.brass(), -4 + i * 1.15 + r() * .3, y + .08, -13.5); }
+    for (const x of [-6.2, 6.2]) { add(s, lathe([[0, 0], [.42, 0], [.46, .12], [.28, .36], [.22, .8], [.21, 12], [0, 12]], 24), M$craft_golem.dark(), x, 0, -1.6); } for (const [x, y, z] of [[-8.5, 7.6, -9], [8.8, 8.0, -9.5]]) { const g = shine([2.4, 1.3, .55], 3.4); g.position.set(x, y, z); s.add(g); const c = shine([4, 2.8, 1.5], .9); c.position.set(x, y, z + .1); s.add(c); const l = new THREE.PointLight(0xffa860, 60, 22, 1.6); l.position.set(x * .9, y, z + 1.5); s.add(l); } for (const y of [2.6, 4.5]) { add(s, box(9.5, .16, 1.5), st('oak', [4, 1], 0x6b4a30), 0, y, -13.5); for (let i = 0; i < 8; i++) add(s, lathe([[0, 0], [.3, 0], [.34, .1], [.3, .5 + r() * .5], [.12, .9 + r() * .3], [0, 1.1]], 16), i % 3 ? M$craft_golem.dark() : M$craft_golem.brass(), -4 + i * 1.15 + r() * .3, y + .08, -13.5); }
     // the golem, still in pieces
     this.gg = new THREE.Group(); this.gg.scale.setScalar(K); s.add(this.gg); const G = this.gol = golem(p, this.gg, { split: 1, on: 0 }); G.place(0, 0, 0, 0); this.L = LOOK[p.k]; for (const k of ['p', 'a', 'heart']) G.show(k, false); this.arms = [{ n: G.b.uaL, f: G.b.faL, bones: SIDE.L, s: 1 }, { n: G.b.uaR, f: G.b.faR, bones: SIDE.R, s: -1 }]; if (G.ex) for (const e of G.ex) this.arms.push({ n: e.u, f: e.f, bones: ['ex' + (e.s > 0 ? 'L' : 'R')], s: e.s, x: 1 }); for (const a of this.arms) { a.home = a.n.position.clone(); a.off = V3(); a.v = V3(); a.on = 0; G.show('f', false, a.bones); G.show('a', false, a.bones); }
     this.seatB = add(s, box(2.0, 1, 1.6, .05), st('oak', [1, 1], 0x8a6242), 0, .62, 0); this.lift = 0; this.yaw = 2.35; this.vy = 0; this.top = links(s, 46, .062); this.top.position.set(0, 7, 0); this.hook = add(s, new THREE.TorusGeometry(.16, .045, 10, 24, TAU * .8), M$craft_golem.dark()); this.pull = links(s, 74, .055); this.pull.position.set(2.75, 0, .9); this.pull2 = links(s, 74, .055); this.pull2.position.set(3.15, 0, .9); this.fly = []; this.J = {}; this.Q = []; this.acc = 0; this.wt = 0; this.pen = 0;
@@ -134,7 +128,7 @@ class Assemble extends Macro {
   waxIn() {
     const P = this.seam = [], b = 'chest', R = .078, put = (x, y) => { const z = this.front(b, x, y, this.gol.heart.position.z); P.push({ x, y, z: Math.min(z, this.gol.heart.position.z + .03), w: 0 }); }; for (let i = 0; i < 7; i++) put(0, lerp(.345, .20 + R + .008, i / 6)); for (let i = 0; i < 44; i++) { const a = PI$craft_golem / 2 + i / 44 * TAU; put(Math.cos(a) * R, .20 + Math.sin(a) * R); } for (let i = 0; i < 6; i++) put(0, lerp(.20 - R - .008, .088, i / 5));
     const m = this.wx = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshPhysicalMaterial({ color: 0xd79a35, roughness: .32, clearcoat: .6, clearcoatRoughness: .3 }), P.length); m.frustumCulled = false; this.gol.b.chest.add(m); const G = new THREE.InstancedMesh(new THREE.CircleGeometry(.0026, 10), new THREE.MeshBasicMaterial({ color: 0x3a2a18 }), P.length), o = new THREE.Object3D(); P.forEach((q, i) => { o.position.set(q.x, q.y, q.z + .0012); o.updateMatrix(); G.setMatrixAt(i, o.matrix); }); G.frustumCulled = false; this.gol.b.chest.add(G); this.dots = G; this.waxDraw();
-    const l = this.ladle = new THREE.Group(); add(l, lathe$craft_golem([[0, 0], [.10, .01], [.15, .07], [.17, .17], [.155, .165], [.13, .07], [0, .03]], 24), std(0xb8693c, .3, 1, { side: THREE.DoubleSide }), 0, .10, .16); add(l, cyl(.028, .034, 1.5, 10), M$craft_golem.handle(), .55, .62, .55, .6, 0, -.8); this.scene.add(l); this.thr = add(this.scene, cyl(.016, .011, 1, 8), this.wx.material); this.waste = 0; input.lift = 40; const c = this.at(b, 0, .21, .2); this.cam([c.x, c.y + .15, c.z + 3.3], [c.x, c.y, c.z]);
+    const l = this.ladle = new THREE.Group(); add(l, lathe([[0, 0], [.10, .01], [.15, .07], [.17, .17], [.155, .165], [.13, .07], [0, .03]], 24), std(0xb8693c, .3, 1, { side: THREE.DoubleSide }), 0, .10, .16); add(l, cyl(.028, .034, 1.5, 10), M$craft_golem.handle(), .55, .62, .55, .6, 0, -.8); this.scene.add(l); this.thr = add(this.scene, cyl(.016, .011, 1, 8), this.wx.material); this.waste = 0; input.lift = 40; const c = this.at(b, 0, .21, .2); this.cam([c.x, c.y + .15, c.z + 3.3], [c.x, c.y, c.z]);
   }
   waxDraw() { const o = this.tmp ||= new THREE.Object3D(); this.seam.forEach((q, i) => { const w = Math.min(q.w, 2.2), s = w < .02 ? 0 : .0046 + .0034 * w; o.position.set(q.x, q.y - Math.max(0, w - 1.3) * .006, q.z); o.scale.set(s, s, s * .62); o.updateMatrix(); this.wx.setMatrixAt(i, o.matrix); }); this.wx.instanceMatrix.needsUpdate = true; }
   u_wax(dt) {
@@ -172,45 +166,6 @@ void noise3;
 return { Assemble };
 })();
 const { Assemble } = $craft_golem;
-// ---- golemparts.js
-const $golemparts = (() => {
-// The parts of a golem, as patterns: its plates (forge), the setting for its heart (jeweller's bench) and the silver strip with its word (enchanting table). The arms are in joins.js (wdgarms), the movement is in clocks.js (gwork).
-// They live next to the other patterns in DESIGNS, hidden from everything that goes through all of them. golem.js says what they do.
-
-
-
-
-
-
-
-const put = (g, geo, m) => { const e = new THREE.Mesh(geo, m); e.castShadow = e.receiveShadow = true; g.add(e); return e; }, UP = new THREE.Quaternion();
-const PROF = [[0, .69], [.17, .85], [.38, .97], [.62, 1], [.80, .86], [.92, .60], [1, .44]], wide = v => { for (let i = 1; i < PROF.length; i++) if (v <= PROF[i][0]) { const [a, p] = PROF[i - 1], [b, q] = PROF[i], t = (v - a) / (b - a), P = (PROF[i - 2] || PROF[i - 1])[1], N = (PROF[i + 1] || PROF[i])[1]; return .5 * (2 * p + (q - P) * t + (2 * P - 5 * p + 4 * q - N) * t * t + (3 * p - P - 3 * q + N) * t * t * t); } return PROF.at(-1)[1]; };
-// The front of the chest: a barrel with a round window in the middle
-const HOLE = [.52, .30], front = (u, v) => { const a = (u - .5) * 2.86, w = wide(v), y = lerp(-1.62, 1.62, v), q = Math.hypot(a / .42, (v - .50) / .165); return [1.55 * w * Math.sin(a), y, 1.24 * w * Math.pow(Math.max(.02, Math.cos(a)), .88) - .10 * smooth(1.0, .82, q)]; }, raw = (u, v) => [(u - .5) * 3.7, lerp(-1.6, 1.6, v), .04];
-const cap = s => xf(lathe([[.66, -.46], [.72, -.44], [.74, -.12], [.62, .26], [.34, .50], [0, .58], [0, .50], [.30, .43], [.56, .22], [.67, -.12], [.66, -.46]], 44), [s * 2.02, 1.02, .10], new THREE.Quaternion().setFromAxisAngle(V3(0, 0, 1), -s * .22));
-const G1 = {
-  gplate: { name: 'Plates for a golem', n2: 'plates', kind: 'Golem', mass: 560, base: 5200, blurb: 'The chest and the shoulders of a golem. The harder the metal, the more a golem can do. The other plates are cut from the same bar.', make() {
-    const z = 1.24, W = { F: front, R: raw, nu: 52, nv: 42, kind: 'sheet', len: 3.4 }; return { W, parts: [sheet$golemparts(front, 66, 50, .06), cap(-1), cap(1)], joints: [[-1.0, -1.1, .9], [1.0, -1.1, .9], [-1.05, 1.0, .75], [1.05, 1.0, .75], [0, -1.45, 1.0], [0, 1.42, .75]], trim: [hoop(.60, .085, [0, 0, z + .02], UP, 72, 12), tube([[0, -.56, z + .05], [0, .56, z + .05]], .035, 4, 8), tube([[-.56, 0, z + .05], [.56, 0, z + .05]], .035, 4, 8), ...[...Array(8)].map((_, i) => { const a = i / 8 * TAU + .39; return ball(Math.cos(a) * .78, Math.sin(a) * .78, z - .03 - .10 * Math.abs(Math.cos(a)), .05, 12, [1, 1, .6]); }), ...[-1, 1].map(s => hoop(.735, .045, [s * 1.95, .60, .10], new THREE.Quaternion().setFromEuler(new THREE.Euler(PI$golemparts / 2, s * .22, 0)), 60, 8)), tube([...Array(40)].map((_, i) => { const p = front(.02 + .96 * i / 39, .012); return [p[0] * 1.01, p[1], p[2] * 1.01]; }), .055, 80, 8), tube([...Array(30)].map((_, i) => { const p = front(.02 + .96 * i / 29, .99); return [p[0] * 1.01, p[1], p[2] * 1.01]; }), .055, 60, 8)] };
-  } },
-};
-for (const d in G1) { const D = G1[d]; Object.assign(D, { id: d, part: 1, gol: 'plate', arms: 1, axis: 'p', R: 3, t: .3, ts: .5, cam: 12.5, blank: 'arms', plain: 1, build: () => { const P = parts(d); return { parts: P.parts, slots: [], joints: P.joints.map(p => ({ p })) }; }, tone, extra: (g, al, it) => { const P = parts(d); P.tm ||= merge(P.trim); const e = put(g, P.tm, m2(alloy(it?.trim || { cu: .7, zn: .3 }))); e.userData.trim = 1; } }); }
-
-const SEATR = a => 1.86 + .15 * Math.cos(a * 6);
-const G2 = {
-  gseat: { name: 'Setting for a heart', kind: 'Golem', blank: 'plate', secret: 1, gol: 'seat', mass: 60, base: 1600, R: 2.2, t: .32, ts: 1, cam: 11, outline: SEATR, plain: 1, blurb: 'Six claws on a round plate, with springs at the back. It holds the heart of a golem in the middle of its chest, where nothing can knock against it.', build: () => {
-    const claw = i => { const a = i / 6 * TAU + PI$golemparts / 6, c = Math.cos(a), s = Math.sin(a); return tube([[c * 1.22, s * 1.22, .20], [c * 1.34, s * 1.34, .62], [c * 1.20, s * 1.20, 1.02], [c * .98, s * .98, 1.14]], .085, 22, 10); }, eye = s => merge([hoop(.24, .075, [s * 2.12, 0, .12], UP, 36, 10)]);
-    return { parts: [plate(SEATR, .28, q => .55 + .45 * smooth(.62, .74, q) * smooth(1, .93, q) - .20 * smooth(.50, .40, q), { rep: 10, na: 160 }), merge([hoop(1.16, .10, [0, 0, .30], UP, 72, 12), hoop(.70, .06, [0, 0, .20], UP, 56, 8), ...[...Array(6)].map((_, i) => claw(i))]), eye(1), eye(-1)], slots: [], joints: [{ p: [0, 1.16, .42], part: 1 }, { p: [1.92, 0, .25], part: 2 }, { p: [-1.92, 0, .25], part: 3 }] };
-  } },
-  gword: { name: 'Strip', kind: 'Golem', blank: 'strip', secret: 1, gol: 'word', mass: 20, base: 300, R: 2, t: .2, ts: 1, cam: 11, plain: 1, blurb: 'A thin strip of silver. The word goes on it.', build: () => { const g = new THREE.BufferGeometry(), P = [], I = [], N = 90, w = .46; for (let i = 0; i <= N; i++) { const t = i / N, a = t * 1.1 * PI$golemparts - .55 * PI$golemparts, x = lerp(-2.2, 2.2, t), y = .34 * Math.sin(t * TAU * 1.0) * (1 - .3 * t), z = .22 * Math.cos(a * 2); for (const [s, k] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) P.push(x, y + (k ? .05 : 0), z * .4 + s * w); if (i < N) for (let k = 0; k < 4; k++) { const q = i * 4 + k, r = i * 4 + (k + 1) % 4; I.push(q, q + 4, r, r, q + 4, r + 4); } } g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(P.flatMap((v, i) => i % 3 ? [] : [v, 0]), 2)); g.setIndex(I); g.computeVertexNormals(); return { parts: [g], slots: [], joints: [] }; } },
-};
-for (const [d, D] of [...Object.entries(G1), ...Object.entries(G2)]) { if (Object.hasOwn(DESIGNS$golemparts, d)) console.error('Two patterns share the name', d); Object.defineProperty(DESIGNS$golemparts, d, { value: Object.assign(D, { id: d }), enumerable: false, configurable: true }); }
-
-// The eight words. They are enchantments that only ever go on a strip of silver, so nothing that lists the enchantments finds them
-const wordOf = k => 'gw_' + k; function words(KIND) { for (const k in KIND) if (!ENCH[wordOf(k)]) Object.defineProperty(ENCH, wordOf(k), { enumerable: false, configurable: true, value: { e: KIND[k].e[0], t: 2, r: KIND[k].e, n: `The word for a ${KIND[k].n.toLowerCase()}`, gw: k, d: KIND[k].d } }); }
-void HOLE; void clamp; void bar$golemparts; void FRONT;
-return { wordOf, words };
-})();
-const { words, wordOf } = $golemparts;
 
 const { KIND, KINDS, PART, PK } = GO; words(KIND);
 const NICHE = [2.98, 1.42, -3.62], PI = Math.PI; let G = null, M = null; const at = (id, n) => S.sq?.[id] === n, on = id => typeof S.sq?.[id] === 'number', gone = id => S.sq?.[id] === 'done', own = GO.own, low = t => t[0].toLowerCase() + t.slice(1), cap = t => t[0].toUpperCase() + t.slice(1), pct = q => Math.round(q * 100);
@@ -273,7 +228,7 @@ function out(i, act) { const g = new THREE.Group(), p = GO.all()[i] || OLD, q = 
 function addWax() { for (const [r, n] of Object.entries(GO.NEEDR)) if ((reags()[r] || 0) < n) addReag(r, n); }
 
 // ---------- pictures ----------
-const GEMK = { shield: 'sapphire', lancer: 'spinel', slinger: 'tourmaline', lamper: 'moonstone' };
+export const GEMK = { shield: 'sapphire', lancer: 'spinel', slinger: 'tourmaline', lamper: 'moonstone' };
 const TOY = k => GEMK[k] ? { k, g: 1, pt: { plate: { comp: { cu: .88, sn: .12 } }, seat: { comp: { cu: .7, zn: .3 } }, arms: { wd: 'oak' }, heart: { gem: GEMK[k] } } } : ({ k, g: 1, pt: { plate: { comp: { cu: .88, sn: .12 } }, seat: { comp: { cu: .7, zn: .3 } }, arms: { wd: 'oak' }, heart: { gem: { tender: 'garnet', handler: 'amethyst', hammerer: 'ruby', joiner: 'emerald', woodward: 'peridot', clerk: 'topaz', digger: 'citrine', steward: 'aquamarine' }[k] in GEMS ? { tender: 'garnet', handler: 'amethyst', hammerer: 'ruby', joiner: 'emerald', woodward: 'peridot', clerk: 'topaz', digger: 'citrine', steward: 'aquamarine' }[k] : 'amethyst' } } });
 const key = p => [p.k, p.g, Object.entries(p.pt.plate.comp).join(), Object.keys(p.pt.seat.comp).join(), p.pt.arms.wd, p.pt.heart.gem].join('|');
 export const face = (p, small) => thumb('go' + key(p) + (small ? 's' : ''), () => { const g = new THREE.Group(), q = golem(p, g); q.place(0, 0, 0, .34); q.act = 'idle'; q.lids = 0; for (let i = 0; i < 8; i++) q.update(.1); return g; }, { cam: (h => ({ from: V3(.05, 1.56 * h, 2.35 * h), to: V3(0, 1.40 * h, 0), dim: .5 }))(LOOK[p.k].s) });
@@ -305,7 +260,7 @@ function hoist() {
 const stones = (L, fn, back, t = 'Which stone?') => sheet(t, 'The larger the stone, the more mana the golem can hold', () => [grid(...L.slice(0, 40).map(s => kit.cell(pic.stone(s), `${s.ct.toFixed(1)} ct ${GEMS[s.gem].name.toLowerCase()}`, `Cut to ${pct(s.quality)}. ${GO.NAT[GO.natOf(s.gem)][0]}`, null, () => fn(s)))), el('div', 'acts', btn('Back', back))]);
 const stage = (make, k) => { const back = () => G.toRoom('golems', 'here'); return G.stage(() => make(q => back().then(() => k(q)), () => back())); };
 function build(c, g) { const p = { k: c.w, g, pt: { plate: c.plate, seat: c.seat, arms: c.arms, move: c.move, word: c.word, heart: c.heart } }; close(true); return stage((done, stop) => new Assemble({ p, stone: c.heart, name: `A ${KIND[c.w].n.toLowerCase()}`, onDone: done, onCancel: stop }), q => finish(c, g, q)); }
-const NAMES = { tender: ['Cinder', 'Ember', 'Kettle', 'Tally'], handler: ['Thimble', 'Pinch', 'Fourhands', 'Tweezer'], hammerer: ['Clunk', 'Oakum', 'Big Ned', 'Thud'], joiner: ['Dovetail', 'Plank', 'Shaving', 'Knot'], woodward: ['Acorn', 'Bramble', 'Moss', 'Rook'], clerk: ['Button', 'Penny', 'Bell', 'Ribbon'], digger: ['Pebble', 'Mole', 'Lantern', 'Crumb'], steward: ['Saucer', 'Teaspoon', 'Pantry', 'Candle'], shield: ['Gatepost', 'Barrel', 'Doorstep', 'Old Oak'], lancer: ['Needle', 'Thistle', 'Splinter', 'Heron'], slinger: ['Cherrystone', 'Sparrow', 'Hazelnut', 'Magpie'], lamper: ['Glowworm', 'Matchstick', 'Moth', 'Firefly'] };
+export const NAMES = { tender: ['Cinder', 'Ember', 'Kettle', 'Tally'], handler: ['Thimble', 'Pinch', 'Fourhands', 'Tweezer'], hammerer: ['Clunk', 'Oakum', 'Big Ned', 'Thud'], joiner: ['Dovetail', 'Plank', 'Shaving', 'Knot'], woodward: ['Acorn', 'Bramble', 'Moss', 'Rook'], clerk: ['Button', 'Penny', 'Bell', 'Ribbon'], digger: ['Pebble', 'Mole', 'Lantern', 'Crumb'], steward: ['Saucer', 'Teaspoon', 'Pantry', 'Candle'], shield: ['Gatepost', 'Barrel', 'Doorstep', 'Old Oak'], lancer: ['Needle', 'Thistle', 'Splinter', 'Heron'], slinger: ['Cherrystone', 'Sparrow', 'Hazelnut', 'Magpie'], lamper: ['Glowworm', 'Matchstick', 'Moth', 'Firefly'] };
 function naming(k, was, then) { const L = NAMES[k].filter(n => !GO.all().some(p => p.nm === n)), P = L.length ? L : NAMES[k]; let i = Math.floor(Math.random() * P.length); const f = el('input'); f.type = 'text'; f.maxLength = 16; f.value = was || P[i % P.length]; f.setAttribute('aria-label', 'Name'); const ok = () => { const n = f.value.trim().slice(0, 16) || P[i % P.length]; close(true); then(n); }; sheet('What is it called?', `A ${KIND[k].n.toLowerCase()}`, () => [el('p', 'note', was ? 'It tilts its head and waits.' : 'It looks at you as if it knew that this was important.'), el('div', 'field', f), el('div', 'acts', btn('That’s its name', ok, { pri: 1 }), btn('Another idea', () => { f.value = P[++i % P.length]; }))], { size: 'small', noClose: !was }); }
 function finish(c, g, q) { q = Math.min(1, q + .04 * sk('ohands')); naming(c.w, null, n => { coins(GO.BUILD); const p = GO.create(c, q, n); G.clock(3); gain(XP.rank * 1.5); B = { w: B.w }; GHALL.sync(G.cur); sfx('quest'); const b = G.cur.GL?.[p.id]; if (b) { b.tilt(); } toast(`${n} is awake. It’s a golem of grade ${GO.rom(g)}, and ${GO.NAT[p.nat][0].toLowerCase()} by nature.`, 'good', 7000); G.save(); setTimeout(() => { if (at('first', 0)) advance('first', null, 'Your first golem'); else if (at('wall', 1) && KIND[p.k].guard) advance('wall', null, p.nm); else open(p); }, 1600); }); }
 
@@ -341,7 +296,7 @@ function swap(p, k, q) {
     row(`You part as friends`, `You give ${s} a present that will last until ${f ? 'she' : 'he'} has found something new.`, null, btn(crowns(gift), () => { if (!coins(gift)) return; C.fire(q); close(true); go(p, k); toast(`${s} thanks you and shakes ${p.nm}’s hand.`, 'good', 6000); }, { off: S.money < gift }))), el('div', 'acts', btn(`Leave ${s} where ${f ? 'she' : 'he'} is`, () => open(p)))], { size: 'mid' });
 }
 function self(p, draw) {
-  const N = GO.NAT[p.nat], gd = KIND[p.k].guard, sell = !gd && C.POST[KIND[p.k].posts[0]].g === 'sell'; return [el('div', 'who one', face(p), el('div', '', el('div', 'bars fuel', ...(gd ? [bar('Can take', GD.life(p), 800, String(GD.life(p))), p.k === 'lamper' ? bar('Gives back', GD.heals(p) * 100, 14, `${Math.round(GD.heals(p) * 100)}% of your life`) : bar('Strength', GD.force(p) * 100, 110, `${Math.round(GD.force(p) * 100)}% of your blow`), p.lv >= GO.MAXL ? null : bar('Experience', p.x || 0, GO.needX(p.lv))].filter(Boolean) : []), ...(gd ? [] : [bar('Speed', GO.speed(p), 4.6, `${GO.speed(p).toFixed(1)} times a person`), sell || ['digger', 'steward', 'woodward'].includes(p.k) ? null : bar('Quality', pct(GO.qual(p)), 100, `About ${pct(GO.qual(p))}`), sell ? bar('Selling', p.trade, 10) : null, p.lv >= GO.MAXL ? null : bar('Experience', p.x || 0, GO.needX(p.lv))].filter(Boolean))), el('p', 'note', KIND[p.k].a))), rows(row(N[0], gd ? GD.NATG[p.nat] : N[1])),
+  const N = GO.NAT[p.nat], gd = KIND[p.k].guard, sell = !gd && C.POST[KIND[p.k].posts[0]].g === 'sell'; return [el('div', 'who one', face(p), el('div', '', el('div', 'bars fuel', ...(gd ? [bar('Can take', GD.life(p), 800, String(GD.life(p))), p.k === 'lamper' ? bar('Gives back', GD.heals(p) * 100, 14, `${Math.round(GD.heals(p) * 100)}% of your life`) : bar('Strength', GD.force(p) * 100, 110, `${Math.round(GD.force(p) * 100)}% of your blow`), p.lv >= GO.MAXL ? null : bar('Experience', p.x || 0, GO.needX(p.lv))].filter(Boolean) : []), ...(gd ? [] : [bar('Speed', GO.speed(p), 4.6, `${GO.speed(p).toFixed(1)} times a person`), sell || ['digger', 'steward', 'woodward', 'scullion'].includes(p.k) ? null : bar('Quality', pct(GO.qual(p)), 100, `About ${pct(GO.qual(p))}`), sell ? bar('Selling', p.trade, 10) : null, p.lv >= GO.MAXL ? null : bar('Experience', p.x || 0, GO.needX(p.lv))].filter(Boolean))), el('p', 'note', KIND[p.k].a))), rows(row(N[0], gd ? GD.NATG[p.nat] : N[1])),
     el('h4', '', 'What it is made of'), rows(...['plate', 'move', 'arms', 'seat'].map(k => row(PART[k].n, `${p.pt[k].comp ? cap(metal(p.pt[k].comp)) : p.pt[k].wd ? woodN(p.pt[k].wd) : 'Brass'}. ${PART[k].what}`, `${pct(p.pt[k].q)}`)), row('Heart', `${GEMS[p.pt.heart.gem].name}, ${p.pt.heart.ct.toFixed(1)} carats. It holds ${p.max} mana${gd ? '' : `, and the golem uses ${Math.round(GO.perDay(p))} on a working day`}.`, `${pct(p.pt.heart.quality)}`)),
     el('p', 'note', `${p.nm} has been with you since day ${p.day}.${p.n ? ` It has finished ${fmt(p.n)} ${p.n === 1 ? 'job' : 'jobs'}.` : ''}`), el('div', 'acts wide', btn('Give it another name', () => naming(p.k, p.nm, n => { p.nm = n; GO.name1(p); changed('golem'); GHALL.sync(G.cur?.def?.id === 'golems' ? G.cur : null); G.save(); open(p, 'self'); })))];
 }

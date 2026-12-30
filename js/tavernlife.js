@@ -165,7 +165,7 @@ function clearTab(t, by) { if (t.st !== 'dirty') return; const n = t.g ? t.g.chi
 // ---------- what still has to be done ----------
 const open9 = () => { const W = [], c = {}; for (const p of L.P) if (p.st === 'wait') for (const g of p.gu) { if (g.r && !g.got) W.push({ r: g.r, q: g.q, p }); if (g.d && !g.dgot) W.push({ d: g.d, q: g.dq, p }); } const minus = q => { const k = q.r || 'd:' + q.d; c[k] = (c[k] || 0) + 1; }; L.tray.forEach(minus); L.pass.forEach(minus); for (const h of L.hobs) if (h.r) h.L.forEach(() => minus(h)); for (const s of L.staff) (s.load || []).forEach(minus), s.busy9 && minus(s.busy9); if (L.pour) c['d:' + L.pour.d] = (c['d:' + L.pour.d] || 0) + 1; return W.filter(w => { const k = w.r || 'd:' + w.d; if (c[k] > 0) { c[k]--; return false; } return true; }); };
 const plates = () => T.PLATES() - L.dirty - L.out - L.tray.length - L.pass.length - L.hobs.reduce((a, h) => a + (h.L?.length || 0), 0) - L.staff.reduce((a, s) => a + (s.hold || 0) + (s.load?.length || 0), 0);
-const NEED = r => { const w = DISH[r].w; return (w.includes('pan') ? 5.5 : w.includes('fire') ? 7 : w.includes('oven') ? 6 : 4.5) / (1 + .1 * T.lv('hobs')); };
+const NEED = r => { const w = DISH[r].w; return (w.includes('pan') ? 5.5 : w.includes('fire') ? 7 : w.includes('oven') ? 6 : 4.5) * (T.lv('steamk') && w.includes('pot') ? .5 : 1) / (1 + .1 * T.lv('hobs')); };
 const PAN = () => 2 + T.lv('hobs'); // portions that fit into one pan
 function onHob(h, w) { h.r = w.r; h.L = [w.q]; for (const q of open9()) if (q.r === w.r && h.L.length < Math.min(PAN(), plates()) + 0) h.L.push(q.q); h.t = 0; h.need = NEED(w.r) * (1 + .12 * (h.L.length - 1)); const [x, y, z] = R.HOB[h.i]; const [o, d] = panObj(w.r, h.L.length); h.o = o; h.d = d; h.h0 = d.position.y; h.o.position.set(x, y - .022, z); L.I.scene.add(h.o); sfx('set', .6); sfx('hiss', .3); }
 // an iron pan, or a copper pot with the soup in it
@@ -284,7 +284,7 @@ function trayFor(b) { b.shown?.removeFromParent(); const o = new THREE.Group(), 
 
 // ---------- every moment ----------
 function tick(dt) {
-  if (!L) return; const I = L.I, away = !!modal(); if (L.slips && L.off !== away) { L.off = away; L.slips.style.display = away ? 'none' : ''; } if (away) { S.inn.at = T.now(); return; } L.t += dt; L.sinkO.show(); const h = T.hr(), op = T.isOpen(h), w = I.w.pos; S.inn.at = T.now(); const pace = L.pour ? .6 : 1;
+  if (!L) return; const I = L.I, away = !!modal(); if (L.slips && L.off !== away) { L.off = away; L.slips.style.display = away ? 'none' : ''; } if (away) { S.inn.at = T.now(); return; } L.t += dt; if (L.dirty > 0 && !I.play) { L.cl = (L.cl || 0) + dt * (T.hooks.clean?.() || 0); while (L.cl >= 1) { L.cl--; if (L.dirty > 0) L.dirty--; } } L.sinkO.show(); const h = T.hr(), op = T.isOpen(h), w = I.w.pos; S.inn.at = T.now(); const pace = L.pour ? .6 : 1;
   if (op && h < 22.5) { L.next -= dt; if (L.next <= 0) { L.next = clamp(57 / Math.max(.2, T.flow(h)) * (.65 + rnd() * .7), 4, 90); arrive(); } }
   if (!op && L.wasOpen) { L.wasOpen = 0; toast('It’s eleven. The last guests pay and go home.', '', 4200); for (const p of [...L.P]) if (p.st === 'call' || p.st === 'read' || p.st === 'in') goHome(p); G.innClose?.(L.sum); T.rush; } if (op) L.wasOpen = 1;
   for (const p of [...L.P]) {

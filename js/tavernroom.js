@@ -169,10 +169,10 @@ export const INN = {
     if (yd) { yard(b, I, L); I.lamp(-1.8, 3.0, -7.3, 6, { f: 0, r: 10, day: 0 }); I.lamp(.4, 3.0, -10.4, 5, { f: 0, r: 9, day: 0 }); for (const [x, y, z] of I.lan) I.flame(x, y, z, 1.0); inside(b, -3.9, 0, -D / 2 - .02, 0, () => W2(b, 'oak', .05, 2.04, .92, .52, 1.02, -.52, { ry: -.12, c: mul(OK, .9), r: .01 })); const s = new THREE.Mesh(new THREE.SphereGeometry(38, 32, 20), skyM); s.renderOrder = -5; s.frustumCulled = false; s.userData.keep = 0; I.scene.add(s); I.dome = s; skyAt(); }
     // ---- where you can do something
     I.size = { w: W + .4, d: yd ? 25.6 : D, h: yd ? 6.5 : H }; I.spot('out', -.15, 1.2, D / 2, 'Go out into the square', 2.3); I.spot('board', PX - .1, 1.65, 1.0, () => T.offer() ? 'Look at the menu and the letter' : 'Look at the menu and the books', 2.4); I.spot('stairs', -6.3, 1.2, -D / 2, () => T.ROOMS() ? 'Go up to the rooms' : 'The stairs. There’s only dust up there', 1.9); if (!yd) I.spot('yard', -3.9, 1.2, -D / 2, 'The door to the yard. It’s nailed shut', 1.7); I.spot('cellar', -2.72, .1, -3.35, () => T.lv('cellar') ? 'Go down into the cellar' : 'A hatch in the floor. The ladder is broken', 1.9); I.spot('cook', 4.95, 1.0, .7, 'Cook something', 2.0);
-    placed(I);
+    placed(I); T.hooks.machines?.(b, I);
   },
-  sig: () => [T.lv('look'), T.TABLES(), T.STOOLS(), T.HOBS(), T.lv('yard'), T.lv('stage'), T.ROOMS(), T.lv('cellar'), Object.keys(S.inn?.dr || {}).filter(k => T.mugs(k) > 0).join(), !!T.offer(), Object.values(S.inn?.put || {}).map(p => p.id || p.design + p.q).join()].join('|'),
-  tick(I, dt) { if (I.dome) { const d = skyAt(), out = I.w.pos.z < -4.4; I.o9 = lerp(I.o9 || 0, out ? 1 : 0, Math.min(1, dt * 2)); I.hemi.intensity = lerp(I.hemi.intensity, lerp(.95, 2.7, d), I.o9); } I.life?.tick(dt); },
+  sig: () => [T.lv('dishm') + '' + T.lv('steamk') + T.lv('mixer'), T.lv('look'), T.TABLES(), T.STOOLS(), T.HOBS(), T.lv('yard'), T.lv('stage'), T.ROOMS(), T.lv('cellar'), Object.keys(S.inn?.dr || {}).filter(k => T.mugs(k) > 0).join(), !!T.offer(), Object.values(S.inn?.put || {}).map(p => p.id || p.design + p.q).join()].join('|'),
+  tick(I, dt) { if (I.dome) { const d = skyAt(), out = I.w.pos.z < -4.4; I.o9 = lerp(I.o9 || 0, out ? 1 : 0, Math.min(1, dt * 2)); I.hemi.intensity = lerp(I.hemi.intensity, lerp(.95, 2.7, d), I.o9); } I.life?.tick(dt); T.hooks.tick9?.(I, dt); },
   leave(I) { I.life?.leave(); I.life = null; },
 };
 // your own things: on the mantelpiece, on the wall, in the corner, on the bar, in the window

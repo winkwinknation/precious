@@ -67,7 +67,7 @@ function spent(d) { xb().P = xb().P.filter(p => p.id !== d.stock?.id && p.id !==
 
 const bind = g => { G = g; g.bow = { rows, ready, pick, spent, lockRow, best, quiver }; extraJobs.push(stockJob); };
 void DESIGNS; void WOOD; void crowns;
-return { SHEETS, xb, BOARDS, MAXB, PLAIN, best, quiver, bind };
+return { BOARDS, SHEETS, PLAIN, xb, MAXB, best, quiver, bind };
 })();
 const Bm = $bowman;
 // ---- parts.js
