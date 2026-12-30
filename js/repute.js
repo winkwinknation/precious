@@ -23,7 +23,7 @@ export const PLACE = {
   forest: { n: 'Hollin End and the forest', d: 'The village, the joinery, the forest gate', how: 'Orders from the joinery, planting trees, and friends in the village', p: ['You get 5% more for the logs you sell', 'They have built you a wider sledge. It takes two more logs', 'Somebody marks a good tree for you every morning. The wood of the first tree you fell that day is eight points better', 'Now and then, a tree gives you one more log'] },
 };
 export const LV = ['A stranger', 'Known', 'Welcome', 'A friend', 'One of us'], AT = [0, 12, 30, 55, 80];
-const OF = { commons: 'josse tamsin dorcas nettie bettany wick agathe roz linnet osmund mina dilys posy alban gudrun', row: 'hesper corwin perpetua ysolde gaunt voss florian ottoline philippa aske cyprian elias oona barnaby henrike philo leonie', harbour: 'soraya odile marrow drake astrid tobit kester matthias', yard: 'bram wren sunniva merrin', forest: 'gerda anselm hobb marit lisbet lund nan alder' };
+const OF = { commons: 'josse tamsin dorcas nettie bettany wick agathe roz linnet osmund mina dilys posy alban gudrun nora', row: 'hesper corwin perpetua ysolde gaunt voss florian ottoline philippa aske cyprian elias oona barnaby henrike philo leonie', harbour: 'soraya odile marrow drake astrid tobit kester matthias adela', yard: 'bram wren sunniva merrin', forest: 'gerda anselm hobb marit lisbet lund nan alder' };
 export const homeOf = k => Object.keys(OF).find(p => OF[p].split(' ').includes(k)) || null;
 const pals = p => OF[p].split(' ').reduce((a, k) => a + (S.folk?.[k]?.lv || 0), 0), n9 = k => S.cn?.[k] || 0;
 // What you have done there, added up. 60 is a good start, 100 is a lot

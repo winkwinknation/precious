@@ -54,7 +54,7 @@ function step9(f, h) {
   for (const k of KINDK) { if (!f.br[k] || left(KIND[k].up) < 1) continue; const L = list(k).filter(a => adult(a) && a.m > .6), K = KIND[k]; if (L.length < 2 || ['hen', 'duck'].includes(k) && !L.some(a => br(a).cock)) continue; f.yg[k] = (f.yg[k] || 0) + d * (1 + .25 * sk('fyoung') + (L.some(a => br(a).brood) ? .25 : 0)); if (f.yg[k] >= K.in) { f.yg[k] = 0; born(k, L); } }
 }
 const pickName = k => { const L = NAMES[k].filter(n => !list().some(a => a.n === n)); return L.length ? L[Math.floor(Math.random() * L.length)] : NAMES[k][Math.floor(Math.random() * NAMES[k].length)] + ' ' + (2 + Math.floor(Math.random() * 8)); };
-function make(k, b, o = {}) { const f = fs(), a = { id: f.nx++, k, b, n: pickName(k), a: KIND[k].grow + 1, m: .6, g: 0, q: .5, v: Math.random(), ...o }; f.an.push(a); return a; }
+export function make(k, b, o = {}) { const f = fs(), a = { id: f.nx++, k, b, n: pickName(k), a: KIND[k].grow + 1, m: .6, g: 0, q: .5, v: Math.random(), ...o }; f.an.push(a); return a; }
 function born(k, L) { const K = KIND[k], n = Math.min(left(K.up), 1 + Math.floor(Math.random() * K.kid)), P = [...L].sort((a, b) => b.m + b.q - a.m - a.q), hens = P.filter(a => !br(a).cock), p = hens[0] || P[0], r = P.find(a => a !== p && (br(a).cock || !['hen', 'duck'].includes(k))) || P[1], N = []; for (let i = 0; i < n; i++) { const bird = K.up === 'hen', from = bird ? Math.random() < .14 ? r : hens[Math.floor(Math.random() * hens.length)] || p : Math.random() < .5 ? p : r; N.push(make(k, from.b, { a: 0, m: .8, q: clamp((p.q + r.q) / 2 + (Math.random() - .35) * .2 + .02 * sk('fyoung'), .1, 1) })); } fs().nw.push(n > 1 ? `${n} ${K.small === 'kid' ? 'kids' : K.small === 'calf' ? 'calves' : K.small + 's'} have come into the world on your farm.` : `${p.n} has a ${K.small}. ${N[0].n} is still a bit wobbly on ${N[0].v < .5 ? 'her' : 'his'} legs.`); gain(15); hooks.born?.(N); changed('farm'); }
 
 // ---------- what they give ----------
@@ -102,8 +102,8 @@ export const smoked = c => (F.now() - c.t) / 24 >= SMOKE[c.k].d;
 export function unhook(c) { const f = fs(); if (!smoked(c)) return 0; const n = F.store(c.k, c.n, c.q); if (!n) return 0; f.sm.splice(f.sm.indexOf(c), 1); changed('farm'); return n; }
 
 // ---------- the mill ----------
-export const GRIST = { wheat: 1.35, rye: 1.2, corn: 1.15, oats: 1.1, barley: 1.1 };
-export function grind(k, n, sc) { const q = S.fm.st[k]?.q ?? .7, m = F.take(k, n); if (!m) return null; const o = Math.round(m * GRIST[k]), q9 = clamp(.10 + .5 * q + .42 * sc), r = { k: 'flour', n: F.store('flour', o, q9), q: q9 }; changed('farm'); return r; }
+export const GRIST = { wheat: 1.35, lark: 1.35, rye: 1.2, corn: 1.15, oats: 1.1, barley: 1.1 };
+export function grind(k, n, sc) { const q = S.fm.st[k]?.q ?? .7, m = F.take(k, n); if (!m) return null; const o = Math.round(m * GRIST[k]), q9 = clamp(.10 + .5 * q + .42 * sc), out = k === 'lark' ? 'larkf' : 'flour', r = { k: out, n: F.store(out, o, q9), q: q9 }; changed('farm'); return r; }
 
 F.hooks.can = k => k === 'egg' ? list('hen').length + list('duck').length > 1 : k === 'milk' || k === 'cream' || k === 'butter' || k === 'cheese' ? list('cow').some(adult) && (k === 'milk' || F.lv('dairy') > 0) : k === 'goatcheese' ? list('goat').some(adult) && F.lv('dairy') > 0 : k === 'bluecheese' ? list('cow').some(adult) && F.lv('dairy') > 1 : k === 'honey' || k === 'beeswax' ? F.lv('bees') > 0 : k === 'wool' ? list('sheep').some(adult) : k === 'sausage' ? list('pig').length > 0 : k === 'ham' || k === 'bacon' ? list('pig').length > 0 && F.lv('smoke') > 0 : k === 'chicken' ? list('hen').length > 3 : k === 'truffle' ? list('pig').some(a => br(a).nose && adult(a)) : false;
 F.hooks.price = () => horse() ? 1.06 : 1;

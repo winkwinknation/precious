@@ -21,7 +21,8 @@ export const hooks = { friend: null, done: [], tick: [], store: [], can: null };
 export const strip = (i, glass) => { const L = glass ? fm().g : fm().f; return L[i] ||= glass ? { s: 1, g: 0, w: .5, x: 0, n: .7 } : { s: 0, g: 0, w: .4, x: 0, n: .62 }; };
 export const NF = () => 6 * (1 + lv('field')), all = () => { const L = []; if (!own()) return L; for (let i = 0; i < NF(); i++) L.push(strip(i)); if (lv('green')) for (let i = 0; i < 3; i++) L.push(strip(i, 1)); return L; };
 export const tier = () => { const h = S.fm?.h || 0; let t = 1; while (t < 4 && h >= TIER[t + 1]) t++; return t; };
-export const canGrow = k => CROP[k].t <= tier();
+const larkOK = () => { const f = S.tl9?.f?.lark; return f === 2 || f === 1 && ![...fm().f, ...fm().g].some(q => q?.k === 'lark'); }; // the old wheat (bigtales.js): one strip at a time, until it's yours
+export const canGrow = k => CROP[k].t <= tier() && (k !== 'lark' || larkOK());
 export const stage = q => q.s < 3 ? -1 : q.g < .28 ? 0 : q.g < .78 ? 1 : 2, ripe = q => q.s === 3 && q.g >= 1;
 const speed = (q, glass) => { const c = CROP[q.k]; return 1 / (c.d * 24) * (.5 + .5 * clamp(q.w * 2.2)) * (1 - .35 * q.x) * (glass ? 2 : 1) * (1 + .06 * sk('fgrow') + .04 * sk('both50')); };
 // time goes by, an hour at a time at most
@@ -49,7 +50,7 @@ export function done(q, t, sc, o = {}) {
 export const yieldOf = q => .72 + .30 * q.n + .24 * (q.wa ?? .5) - .16 * (q.xa || 0);
 // from 0 to 1: soil, water, weeds, how it was ploughed and sown, how it was brought in, and what stood there before
 export const quality = (q, sc) => clamp(.20 + .17 * q.n + .20 * (q.wa ?? .5) + .11 * (1 - (q.xa || 0)) + .07 * (q.dq ?? .7) + .11 * (q.sq ?? .7) + .15 * sc + (q.lf && q.lf !== CROP[q.k].f ? .02 + .015 * sk('frot') : q.lf ? -.07 : 0) + (CROP[q.k].hot ? .01 * sk('fglass') : 0), .1, 1);
-export const seedCost = k => Math.max(3, Math.round(CROP[k].y * priceOf(k) * .07 * (CROP[k].sd || 1) * foodK() * (1 - .15 * sk('fseed')) * guildOff('farm')));
+export const seedCost = k => k === 'lark' && S.tl9?.f?.lark === 1 && !fm().ch.lark ? 0 : Math.max(3, Math.round(CROP[k].y * priceOf(k) * .07 * (CROP[k].sd || 1) * foodK() * (1 - .15 * sk('fseed')) * guildOff('farm')));
 
 // ---------- the barn ----------
 export const cap = () => STORE[lv('barn')], full = () => Object.values(fm().st).reduce((a, e) => a + e.n, 0);

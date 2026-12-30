@@ -8,6 +8,7 @@ export const CROP = {
   potato: C('Potatoes', 1, 'shade', 2.5, 780, 'set', 'dig', { a: 'Dig them up with the fork, and look twice. One always stays behind.' }),
   carrot: C('Carrots', 1, 'root', 2, 750, 'throw', 'pull', { a: 'They want loose earth, or they grow legs.' }),
   wheat: C('Wheat', 1, 'grain', 3, 1090, 'throw', 'scythe', { p: .85, to: 'flour', one: 'cup of wheat', a: 'Flour for bread, and straw for the animals.' }),
+  lark: C('Lark wheat', 1, 'grain', 3.5, 960, 'throw', 'scythe', { p: 1.8, one: 'cup of lark wheat', sd: .6, a: 'The old kind, with a red beard. It grows as tall as a man, and it nearly died out.' }),
   hay: C('Hay', 1, 'pea', 2, 900, 'throw', 'scythe', { p: .5, re: .3, one: 'armful of hay', a: 'Grass and clover. Mow it, and it grows again. The animals eat it, and it’s good for the soil.' }),
   onion: C('Onions', 1, 'onion', 2.5, 750, 'set', 'pull', { a: 'Every kitchen needs them, every day.' }),
   cabbage: C('Cabbages', 1, 'cabbage', 3, 410, 'set', 'cut', { a: 'It takes its time, and then it feeds everybody.' }),

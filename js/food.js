@@ -116,7 +116,7 @@ export const listOf = () => Object.entries(ck().ls);
 // ---------- without a recipe ----------
 const TASTE = { s: 'something sweet', a: 'something sour', t: 'something salty', r: 'something rich', h: 'something hot', e: 'something earthy', n: 'something fresh', b: 'something bitter' };
 export const waysOf = r => { const w = DISH[r].w, L = ['dough', 'oven', 'pot', 'pan', 'fire'].filter(k => w.includes(k)); return L.length ? L : ['cold']; };
-const SEAS = ['salt', 'pepperc'], RAW = ['potato', 'flour', 'rye', 'cornmeal', 'rice', 'barley', 'beef', 'pork', 'chicken', 'duck', 'lamb', 'rabbit', 'venison', 'sausage', 'bacon', 'mussel', 'cod', 'herring', 'crab', 'shrimp', 'egg', 'bean', 'chestnut', 'palecap', 'glowcap', 'lard'];
+const SEAS = ['salt', 'pepperc'], RAW = ['potato', 'flour', 'larkf', 'rye', 'cornmeal', 'rice', 'barley', 'beef', 'pork', 'chicken', 'duck', 'lamb', 'rabbit', 'venison', 'sausage', 'bacon', 'mussel', 'cod', 'herring', 'crab', 'shrimp', 'egg', 'bean', 'chestnut', 'palecap', 'glowcap', 'lard'];
 // L: { ingredient: how many }, way: one of WAY. Says what comes of it, before anybody has cooked it
 export function judge(L, way) {
   const K = Object.keys(L); let near = null;

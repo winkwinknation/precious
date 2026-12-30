@@ -171,7 +171,7 @@ const hooks = { done: null };
 function go(I) {
   const c = R.po().cur; if (!c) { shut(I); return; } const t = c.w[c.s], hq = c.k && R.byHeart(c.k) ? R.heartQ(c.k) : 0; work(I, 'p' + t, { c, n: c.fr ? 'Something of your own' : POT[c.k].n, sub: WORK[t], steps: c.w.map(w => STEP[w]), i: c.s, heart: hq, all: hq ? () => { let r = null; while (R.po().cur) r = R.step(hq); hooks.done?.(I, r); } : null, quit: () => hooks.done?.(I, null), done: q => { const r = R.step(q); if (R.po().cur) go(I); else { shut(I); hooks.done?.(I, r); } } });
 }
-return { STEP, WORK, PIECE, hooks, go };
+return { WORK, STEP, PIECE, hooks, go };
 })();
 const W = $powork;
 // ---- pobook.js

@@ -1,0 +1,429 @@
+// "The long table": the last story of the kitchen, the farm and the brewhouse. It needs all three of the long ones (bigtales.js), and it ends with a table on Market Square where everybody sits down.
+// The table comes back every fourth week. S.tl9.f: sat the day you first sat down there
+import { THREE, V3, PI, input, look } from './core.js';
+import { light } from './tex.js';
+import { S, changed } from './state.js';
+import { Builder } from './world.js';
+import { CAST, CROWD, GUESTS, Person, short } from './people.js';
+import { ground, OFF9 } from './city.js';
+import { shipIn } from './ship.js';
+import { say, bye } from './story.js';
+import { put, FLAME } from './props.js';
+import * as Room from './room.js';
+import { rod, lathe } from './indoors.js';
+import { food } from './hearth.js';
+import { cask } from './brewroom.js';
+import { served, freeDish } from './dishkit.js';
+import { extra as townExtra } from './townlife.js';
+import * as F from './food.js';
+import { modal, toast, close } from './ui.js';
+import { sfx } from './audio.js';
+import { T, st, at, done, point } from './foodtales.js';
+
+
+import { TAU, lerp, smooth } from './core.js';
+import { mat } from './tex.js';
+import { grid } from './props.js';
+import * as Props from './props.js';
+import { TALK2 } from './folk.js';
+import { ASKERS, topic } from './story.js';
+import { OUT } from './hours.js';
+import { rankOf } from './guilds.js';
+import { ROOMS } from './rooms.js';
+import { BREWHOUSE } from './brewroom.js';
+import { STILLROOM } from './poroom.js';
+import { INN } from './tavernroom.js';
+import { W2 } from './indoors.js';
+import * as B from './brew.js';
+import * as Po from './potion.js';
+import * as Fm from './farm.js';
+import * as Tv from './tavern.js';
+import * as P from './panels.js';
+import { el, btn } from './ui.js';
+import { run, met, next, bind as bind9, room as room$bigtales, tick as tick9, morning as morning9, active as active$bigtales } from './foodtales.js';
+// ---- bigtales.js
+const $bigtales = (() => {
+// The three long stories: "Eleven ounces" (the farm), "The ninth" (the brewhouse) and "The half card" (your inn). What makes them go on is in foodtales.js.
+// S.tl9.f: lark 1 the seed from the tin, 2 it's yours for good; told Posy knows who kept it; page Alban has seen the farm book; letter which sentence Tobit wrote; ten you have seen the lamp answer; ear you can cook by ear
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+let G = null; const bind = g => { G = g; bind9(g); };
+
+const pick = (...L) => L[S.day % L.length], strips = () => [...(S.fm?.f || []), ...(S.fm?.g || [])].filter(Boolean), gold = (t, ms = 9000) => toast(t, 'good', ms);
+
+// ---------- Eleven ounces ----------
+const eleven = () => (S.fm?.ch?.lark || 0) > 0;
+T.seed = {
+  t: 'Eleven ounces', gate: () => Fm.own() && met('alban') && (S.fm.h || 0) >= 6 && (S.fm.ch?.wheat || 0) > 0,
+  hint: 'There was a note from Alban Grice in your bag of flour. “When it suits you, and when the shop is empty. Please don’t say anything to Gudrun. It’s nothing bad. At least I don’t think that it is.”',
+  p: [
+    { who: 'alban', q: 'Ask about his note', s: 'Alban Grice wants to tell you something, and Gudrun isn’t supposed to hear it.', fn: () => { st().f.lark = 1; }, say: [
+      'Thank you for coming. Wait a moment. ... No, she’s out at the back. Do you see the tea tin up there, behind the others? The one with “Not for sale” on it?',
+      'There’s no tea in it. There are eleven ounces of wheat in there. I put them in on the last day of the Hunger Winter, and I haven’t opened it since.',
+      'You know that I weighed out the flour that winter. And that on the last day eleven people got two ounces instead of three. I’ve always said that I was short. That isn’t true. I had eleven ounces left. I’d put them in my pocket.',
+      'It was lark wheat. It used to grow on all the fields out there, with a red beard, and as tall as a man. Old Larkin sold his seed to the city that winter, all of it, so that there would be bread. We put it through the mill. And on the last day I had my hand in the last sack, and I thought: when this is gone, it’s gone for ever.',
+      'If I’d put it on the scales, everybody would have had three ounces. I’ve thought about that every day for nine years. I still don’t know if I’m a thief.',
+      'Seed doesn’t keep for ever. I don’t even know if it’s still alive. But you’ve got a field. Would you try it?'] },
+    { id: 'sow', at: 'farm', s: 'Sow the wheat from Alban Grice’s tin on one strip of your farm. It’s on the list when you sow, and it doesn’t cost you anything.', ok: () => eleven() || strips().some(q => q.k === 'lark') },
+    { id: 'grow', at: 'farm', s: 'The lark wheat is in the ground. Give it water, keep the weeds away, and bring it in when it’s ripe.', ok: eleven },
+    { who: 'posy', q: 'Ask why she’s staring at your sleeve', s: 'Posy Larkin saw you when you came down the lane with the sheaves, and she dropped a whole basket. Talk to her.', say: [
+      'There’s a red beard on your sleeve. From an ear of wheat. I saw it when you came down the lane, and I dropped all my onions.',
+      'I used to hide in that, when I was six. You couldn’t see me from the house. Grandad always pretended to look for me in the barn. I know what that is! Where did you get it?'], opts: [
+      { t: 'Tell her who kept it', fn: () => { st().f.told = 1; }, say: ['From Alban? Alban Grice, who counts the raisins? He had it all this time?', 'I’m not going to say anything to him. I wouldn’t know what. I’d only start crying, and then he’d start tidying his tins.'] },
+      { t: 'Say that somebody kept it, and doesn’t want to be named', say: ['Somebody kept it. ... Then tell somebody that it’s standing in a field again, and that it’s taller than I am.', 'You don’t have to say who it is. I’ll work it out. There aren’t that many people in this town who can keep a secret for nine years.'] }] },
+    { who: 'alban', q: 'Show him an ear of the wheat', s: 'Alban Grice doesn’t know yet that the wheat came up.', fn: () => F.learn('larkbread'), say: [
+      'Is that ... May I? ... Yes. That’s what it smells like. Like a stone that’s been lying in the sun.',
+      'So it was alive. All those years up there, next to the black tea, and it was alive.',
+      'I’d like to put something right. Eleven people, eleven ounces. That makes eleven small loaves. This is how my mother made it: lark flour, salt and nothing else. If your mill isn’t turning, bring me the grain, I’ve still got a hand mill.',
+      'When you’ve baked them, come to me first. I know all eleven of them. I’ve always known where they live.'] },
+    { who: 'alban', q: 'Put the eleven loaves on the counter', need: { d: 'larkbread', n: 11 }, w: 'Eleven loaves of lark bread', s: 'Grind the lark wheat, in your windmill or with Alban Grice’s hand mill, and bake eleven small loaves.', no: 'Eleven loaves. Only the flour and salt, nothing else. It has to taste of what it is.', say: [
+      'Eleven. No, they don’t have to go on the scales. I can see it.',
+      'You take these six, and I’ll take the other five. I’ve been putting a little extra in these people’s bags for nine years, and they think that I can’t count. It’s time that I said something.',
+      'Just tell them that it’s the missing ounce. They’ll know. People remember that day.'] },
+    { s: r => { const L = ['Dorcas Finch', 'Josse Bellwether', 'Perpetua', 'Nettie Marsh', 'Sister Agathe', 'Kester Doyle'].filter((_, i) => !((r.a || 0) & 1 << i)); return `Take the small loaves round. ${L.length > 1 ? 'Still waiting for theirs' : 'Only one is left'}: ${L.join(', ')}.`; }, of: [
+      { who: 'dorcas', q: 'Give her the missing ounce', say: ['The missing ounce? ... I’d been baking with bark for eleven weeks. On the last day I got two ounces, and I thought, so that’s it, now there really is nothing left. I didn’t even go home. I sat down on the steps of the Guild Hall.', 'And the next morning the Heron came in. I’ve never told anybody that I gave up one day too early. ... Is that lark wheat? I’d know that crust with my eyes shut.'] },
+      { who: 'josse', q: 'Give him the missing ounce', say: ['Two ounces, yes. I thought that the scales were tired. Everybody was tired.', 'Do you know what I did with them? I gave them to the Tanner children, they were standing behind me. I was seventy-two, and I’d had plenty to eat in my life. So he doesn’t owe me anything. But I’ll eat it. Oh yes, I’ll eat it.'] },
+      { who: 'perpetua', q: 'Give her the missing ounce', say: ['Two ounces! I complained about it, in front of everybody. I said that I’d write to the council.', 'I had a cupboard full of silver at home, and nothing to put on it. I was so ashamed the next day that I sold it, all of it. ... Would you cut me a slice? A thin one. No. Thicker.'] },
+      { who: 'nettie', q: 'Give her the missing ounce', say: ['I didn’t notice, you know. I can’t read a pair of scales. Somebody told me later, and then I was angry for about a year.', 'And then I noticed that there was always a bit too much tea in my bag. I thought that he was sweet on me! Well. Tell him that it’s all right. And that it’s a pity.'] },
+      { who: 'agathe', q: 'Give her the missing ounce', say: ['Up here everything went into one pot. So it wasn’t my ounce, it was the ward’s. There were thirty-one people.', 'Nobody died that night. I’ve got it in my book. I’ll go across tomorrow and show him the page. I think he’s been wanting to know that for nine years.'] },
+      { who: 'kester', q: 'Give him the missing ounce', say: ['I was only a boy. My brother went to fetch it for all of us, and when he came home he said that he’d eaten some of it on the way. We didn’t speak to him for two days.', 'So that’s what it was. He’d got less, and he didn’t want us to know. ... Nobody could ever have told me that. I’m going to take this home to Mum. Right now.'] }] },
+    { who: 'alban', q: 'Ask how it went', s: 'Alban Grice has been to the other five. Ask him how it went.', say: [
+      'I went to all of them. I had a sentence ready. I’d learned it by heart, and I never got to the end of it.',
+      'One of them laughed. One of them had forgotten all about it. And one old man got angry, and he was right. Then he broke the loaf in two and gave me half of it, because he said that I looked as if I needed it.',
+      'And this morning Sister Agathe came over with a page from her book. I had to close the shop for ten minutes. Gudrun told the customers that we were counting the stock.',
+      'There’s only one person that I can’t take anything to. And it was his wheat.'] },
+    { in: 'farmhouse', p: [-.4, 1.05, .1], r: 2.8, label: 'Open the drawer that’s always been stuck', at: 'farm', s: 'There’s a drawer in the kitchen table of your farmhouse that’s always been stuck. Perhaps the dry weather has helped.', t: 'The farm book', btn: 'Take the page to Posy', x: [
+      'It opens now, if you pull at it with both hands. There’s a farm book in it. The writing is large and heavy, and it’s all about the weather, the calves, and what nails cost.',
+      'The last page that has been used is from the end of the Hunger Winter.',
+      '“Sold the seed. All of it. It’s bread now, and that’s right.”',
+      '“Eleven ounces with A. G. I saw him put his hand in his pocket. Good. Don’t let him know that I know. He’d only worry.”'] },
+    { who: 'posy', q: 'Show her the page', s: 'Show Posy Larkin what her grandfather wrote in his farm book.', say: [
+      'That’s his writing! He always pressed so hard that you could read it from the back.',
+      '... He knew. He was standing in that queue, and he saw it, and he went home and wrote “Good”.',
+      'What do we do now? It says that we shouldn’t tell him. But I think he only meant for as long as it would worry him.'], opts: [
+      { t: 'Show it to Alban', fn: () => { st().f.page = 1; }, say: ['Yes. You do it, you found it. I’ll stand outside by the apples and pretend that I’m looking at the apples.'] },
+      { t: 'Put it back in the drawer', fn: () => { st().f.page = 0; }, say: ['Then it goes back in the drawer. You know it, and I know it, and Grandad knew it. That’s three. That’s enough for a secret.'] }] },
+    { who: 'alban', q: () => st().f.page ? 'Show him the page from the farm book' : 'Tell him that you’re going to sow it again', s: 'Go and see Alban Grice once more.', say: () => st().f.page ? [
+      'He saw it. He was right there in front of the scales, and he saw it. He said “Thank you, Alban”, and he went home. All these years I’ve thought that he didn’t look at me because he despised me.',
+      '“Good.” He wrote “Good”. ... Would you mind if I sat down for a moment? You can lean on the scales. Just this once.'] : [
+      'You’re going to sow it again? Every year? ... Then I can take the label off the tin.',
+      'You know, for nine years I’ve been waiting for somebody to walk in here and shout at me. And now the whole shop smells of bread. I think I’ll leave the door open today.'] }],
+  end() { st().f.lark = 2; point(); gold('From now on you can sow lark wheat whenever you like. It’s worth a good deal more than other wheat. And you have learned enough for one more skill point.'); },
+  later: [3, 'There are eleven small loaves in the window of the bakery, and a sign that Dorcas Finch wrote herself: “Lark bread. Only while there’s flour. Please don’t ask for the weight.”'],
+};
+// a mill for whoever hasn't got one
+ASKERS.push(w => { const n = w === 'alban' && S?.tl9?.f?.lark && S.fm?.own && !Fm.lv('mill') ? Math.min(600, Fm.count('lark')) : 0; return n >= 10 ? [{ t: 'Let him grind your lark wheat', note: `${n} cups of it`, fn: () => { const q = S.fm.st.lark?.q ?? .7; Fm.take('lark', n); F.add(F.home(), 'larkf', Math.round(n * 1.2), Math.min(1, q * .8 + .2)); sfx('grind'); changed('larder'); toast(`${Math.round(n * 1.2)} cups of lark flour are in your larder.`, 'good', 5000); say('alban', 'Hold the bag open. ... Do you hear how light it runs? The other kind rattles.', [{ t: 'Something else', fn: () => G.talkTo('alban') }, bye()]); } }] : []; });
+
+// ---------- The ninth ----------
+const KNOW = [['marigold', 'Marigold'], ['mint', 'Mint'], ['honey', 'Honey'], ['worm', 'Wormwood'], ['ginger', 'Ginger'], ['lavender', 'Lavender'], ['glowcap', 'Glowcap']];
+function whatsIn(ok) { // three drops on a spoon
+  const on = new Set(); let miss = 0;
+  P.sheet('One drop on a spoon', 'What did Adela Kroll put into this bottle?', draw => [
+    el('p', 'note', 'It smells of something orange that has been hanging in the sun for a whole summer. It’s sweet, and it stays on the spoon. And when you think that it’s over, it bites, right at the back of your tongue.'),
+    el('div', 'chips', KNOW.map(([k, n]) => btn(n, () => { on.has(k) ? on.delete(k) : on.size < 3 && on.add(k); sfx('click'); draw(); }, { cls: on.has(k) ? 'on' : '' }))),
+    el('p', 'note', miss ? ['', 'You mix it in a saucer and hold it next to hers. It isn’t the same. One of the three is wrong, or two.', 'Still not right. Hers is the colour of a lamp behind a curtain. Nothing green goes in there, and nothing that glows.'][Math.min(2, miss)] : `Choose three. ${on.size} of 3 so far.`),
+    el('div', 'acts', btn('Mix them', () => { if (['marigold', 'honey', 'ginger'].every(k => on.has(k))) { close(true); sfx('done'); Po.po().sy = 1; Po.learn('hearthw'); ok(); } else { miss++; on.clear(); sfx('squelch'); draw(); } }, { pri: 1, off: on.size < 3 }))], { size: 'small' });
+}
+const bottled = o => ({ b: 'ninth', bot: 1, q: .5, ...o });
+T.ninth = {
+  t: 'The ninth', gate: () => B.own() && Po.own() && rankOf('brew') > 0 && (S.po.done || Object.keys(S.po.kn || {}).length) > 2,
+  hint: 'The wind turned last night, and the old flue in the room under the roof howled like a dog. This morning there’s a brick lying on the floor up there.',
+  p: [
+    { in: 'stillroom', at: 'brewhouse', p: [-4.74, 1.09, -2.36], r: 2.6, label: 'Look behind the loose brick', s: 'A brick has come out of the left-hand flue, in the room under the roof of your brewhouse.', t: 'Behind the flue', btn: 'Take the bottle', x: [
+      'There’s a hole behind it, as big as a loaf of bread. It’s dry in there, and warm, because the smoke from the brewhouse goes past it.',
+      'Three round marks are in the dust. Two of them are empty. On the third one stands a small bottle, tied up with green thread.',
+      'The label is in Adela Kroll’s handwriting, without a single dot or stroke: “For T. When the spring is cold.”'] },
+    { who: 'perpetua', q: 'Ask who T. could be', s: 'The bottle was meant for somebody whose name begins with a T. Dame Perpetua once spent a whole winter washing bottles for Adela Kroll. Perhaps she knows who it is.', say: [
+      'T? Read that to me again. ... “When the spring is cold.” Oh, Adela, you old goose.',
+      'After my second husband died, I couldn’t stand being at home. So I washed bottles for her, for a whole winter. She always stopped working at ten in the evening, and went to the window, and looked across at the lighthouse. She said that she was checking the time. There’s no clock on the lighthouse.',
+      'I wouldn’t ask her brother about it. I’d ask the man with the lamp.'] },
+    { who: 'tobit', q: 'Give him the bottle', s: 'Dame Perpetua thinks that the bottle was for the lighthouse keeper.', say: [
+      'For T. ... Where did you find that?',
+      'There were two of them before this one. There were two cold springs, and both times there was a bottle on my step in the morning, without a name. I drank it, and it was as if somebody had put a coat round my shoulders. I asked the whole harbour who it was from. I never asked upstairs in the brewhouse. It didn’t cross my mind.',
+      'I’ll tell you something, and you can laugh if you like. At ten every evening I cover the lamp twice, only for a second. I started it because there was one window on the quay where there was always still a light. And one evening the window did it, too. With a candle.',
+      'We did that for six years. In the daytime we said good morning, and we talked about the weather. And then she moved up the coast to her niece.',
+      'I still do it. At ten. I’ve polished the copper over there every spring as well, because she once said that somebody ought to. ... This bottle’s eleven years old. I don’t want to open it, and I don’t want to leave it shut. Could you find out what’s in it?'] },
+    { in: 'stillroom', at: 'brewhouse', p: [-.75, 1.15, -2.2], r: 2.4, label: 'Find out what’s in Adela’s bottle', s: 'Take a drop out of Adela’s bottle at the bench in the potion room, and find out what’s in it.', use: ok => whatsIn(ok) },
+    { who: 'tobit', q: 'Give him a new bottle', need: { p: 'hearthw' }, w: 'A bottle of something warm', s: 'Make a fresh bottle of Adela’s “something warm”, and take it to Tobit Gull.', no: 'Take your time. I’ve been waiting for eleven years, and I didn’t even know it.', say: [
+      'That’s it. That’s the coat. ... So now I know what was in it. And I know that I’m a blind old man with the strongest lamp on the whole coast.',
+      'I ought to write to her. I’ve written something in my logbook every night for thirty years, and it’s always wind and weather. I don’t know how you write anything else. What would you put?'], opts: [
+      { t: '“The lamp still blinks at ten.”', fn: () => { st().f.letter = 0; }, say: ['Yes. ... That’s all of it, really. I’ve always made it too long.', 'But I can’t send one sentence all by itself. That would look bare. Something should go with it. Ask Matthias what she likes. He’s her brother, he must know something about her.'] },
+      { t: '“Somebody has polished the copper.”', fn: () => { st().f.letter = 1; }, say: ['She’ll know who it was. Nobody else polishes the underside.', 'But I can’t send one sentence all by itself. That would look bare. Something should go with it. Ask Matthias what she likes. He’s her brother, he must know something about her.'] },
+      { t: '“It’s been a cold spring. For eleven years.”', fn: () => { st().f.letter = 2; }, say: ['That’s weather. I can write that. ... It isn’t weather at all, is it? No. Good.', 'But I can’t send one sentence all by itself. That would look bare. Something should go with it. Ask Matthias what she likes. He’s her brother, he must know something about her.'] }] },
+    { who: 'matthias', q: 'Ask what his sister likes', s: 'Tobit Gull has written one sentence to Adela Kroll, and he’d like to send something with it. Ask Matthias what his sister likes.', fn: () => B.learn('ninth'), say: [
+      'What she likes? She likes being right.',
+      '... Wait. Hand me that box. No, the one under the chair. Those are her slips, three thousand of them, and there isn’t one with more than an eight on it. I’ve read the numbers a hundred times. I’ve never turned them over.',
+      'Read me the last one. It’s from the morning when she left. ... “Eight. It’s good and dark, and it’s lonely. It needs something warm under it.” That was on the back? I’ve been sitting on that for eleven years!',
+      'My dark beer, and that stuff of hers with the ginger. In one kettle. We lived in the same house for sixty years, and neither of us ever had that idea. ... Well, don’t just stand there.'] },
+    { who: 'matthias', q: 'Let him taste it', need: bottled(), w: 'A mug of the ninth, judged 50 or better', s: 'Brew the drink that Adela Kroll wrote on the back of a slip of paper, and let Matthias taste it.', no: 'Dark malt, honey, ginger. And take your time with the yeast. She’ll notice if you didn’t.', say: [
+      'Hm. ... Hm.',
+      'I’m not going to say anything about this. That’s her job. Fill a bottle and give it to Soraya Venn, with the letter. And wrap it up well. My sister reads the wrapping, too.'] },
+    { who: 'soraya', q: 'Give her the bottle and the letter', s: 'Soraya Venn’s Heron goes up the coast. Give her the letter for Adela Kroll, and a bottle of the ninth.', need: bottled(), w: 'A bottle of the ninth, judged 50 or better', no: 'For Adela Kroll? I’ve got room for a letter and a bottle. I can see the letter.', say: [
+      'For Adela Kroll? I know the house. There are cabbages in front of it, in a straight line, and there’s always one missing.',
+      'It’ll be there in two days. Do I wait for an answer? ... Don’t bother, I can see it. I’ll wait for an answer.'] },
+    { wait: 4, m: 'The Heron came in at first light. Somebody got off with one bag and a walking stick, went straight across the quay to your brewhouse, and walked up the stairs without asking anybody.' },
+    { id: 'home', who: 'adela', at: 'brewhouse', q: 'Ask whether she got the letter', s: 'Somebody is in the room under the roof of your brewhouse.', say: [
+      'I did. There was one sentence in it, and a bottle. I drank the bottle first, because I needed it for the sentence.',
+      'You’ve moved the mortar. ... No, leave it. It’s better there. I had it on the wrong side for forty years.',
+      'Where’s my brother? Is he downstairs in that chair, pretending to be asleep? ... Give me your arm. These stairs were never this steep.'] },
+    { id: 'both', who: 'matthias', q: 'Stay, and listen to the two of them', at: 'brewhouse', s: 'Adela and Matthias Kroll are in the brewhouse, in the same room. That hasn’t happened for eleven years.', say: [
+      { adela: 'You’re sitting in the draught.' }, 'I’ve been sitting in the draught for eleven years. You took the key with you.', { adela: 'I left the key with Agathe. You only had to ask for it.' }, 'I don’t ask.',
+      { adela: 'No. You don’t. ... Pour me a glass of that. The dark one.' }, 'It isn’t only mine. There’s something of yours in it.', { adela: 'I know what’s in it. Be quiet, I’m tasting.' },
+      { adela: '... Give me a piece of paper.' }, 'What does it say? I haven’t got my glasses. What does it SAY?', { adela: 'Nine.' }, 'And why isn’t it a ten?', { adela: 'Because then you’d stop.' }] },
+    { id: 'ten', at: 'brewhouse', s: 'Adela Kroll wants to know whether the lamp still blinks at ten. Be on the quay in front of the brewhouse at ten in the evening.', ok: () => !!st().f.ten },
+    { who: 'tobit', q: 'Ask how he is', s: 'Go and see Tobit Gull. He looks as if he hadn’t slept, and as if he didn’t mind.', say: [
+      'She came over in the morning with a jar of cabbage, because you don’t come with empty hands. We talked about the weather. For three hours.',
+      'She’s going back up the coast when the beans are ripe, and then she’s coming here again. She says that my stairs are too steep, and that somebody ought to put up a railing. I’ve already started on it.'] }],
+  end() { point(); gold('Adela Kroll is often in the potion room from now on, and she keeps an eye on what you do. And you have learned enough for one more skill point.'); },
+  later: [4, 'There’s a slip of paper on the lid of your biggest barrel this morning. “Seven. You were in a hurry.” It’s signed with an A, without a stroke through it.'],
+};
+townExtra.push(['Adela Kroll', { gives: () => done('ninth') ? [['potent', 1.5], ['yeast', 1]] : [] }]);
+
+// ---------- The half card ----------
+const port = () => !!shipIn();
+T.card = {
+  t: 'The half card', gate: () => !!S.inn?.own && Tv.stars() > 0 && F.cooks(),
+  hint: 'When you wiped the chalkboard in your inn last night, something slipped down behind it. You heard it land on the floor.',
+  p: [
+    { in: 'myinn', p: [2.62, .12, 1.55], r: 2.4, label: 'Pick up what fell down behind the board', s: 'Something has fallen down behind the chalkboard in your inn.', t: 'Half a card', btn: 'Take it with you', x: [
+      'It’s half of a recipe card. Somebody has torn it down the middle, very carefully.',
+      '“STEW FOR BAD D...” is at the top, and below it are the beginnings of the lines. “Shin of b...” “Three big on...” “Brown it until you think that it’s too d...”',
+      'The last line is almost complete: “Salt: ask N...” On the back there’s only a letter, a W.'] },
+    { who: 'roz', q: 'Show her half a card', s: 'Somebody who has poured beer in this town for a long time might know whose card that is.', say: [
+      'That’s Nora’s writing. Nora Tull! It was her house, the one that you’ve got now. For twenty-six years.',
+      'One night she cooked for a full house, wiped down the tables, and turned the sign round. She never opened again. Nobody knows why. I went over there three times with a cake, and she said that she was tired.',
+      'She sews for the playhouse now. She’s up there every day with pins in her mouth. I think she likes the pins, because then nobody asks her anything.'] },
+    { who: 'nora', at: 'theatre', q: 'Show her half a card', s: 'Nora Tull used to run your inn. Now she sews costumes at the playhouse.', say: [
+      'Where did you find that? ... Behind the board. Of course. I put it there so that it would be behind me, and not in front of me.',
+      'I don’t cook any more. Please don’t ask me about it. Everybody asked me about it, for a whole winter.',
+      'The other half belongs to my son. He tore it himself, when he was nineteen and went to Belmare. So that neither of us could make it without the other, he said. He’s the cook on the Magpie. You can ask him. He talks more than I do.'] },
+    { who: 'cook', q: 'Show him half a card', s: 'Nora Tull’s son has the other half of the card. He’s the cook on the Magpie, and he’s on the quay when the ship is in port.', say: [
+      'That’s mine! I mean, that’s the other half of mine. I’ve got it here, look, at the back of the book, right next to Juno.',
+      'You’ve been in the house? What does it look like? ... I haven’t crossed Market Square for six years. I always get as far as the fountain.',
+      'I’ll tell you what I did. I’d told the crew about that stew every night since Halm. We came in, all of us, and the house was full. I had one spoon of it, and I stood up and shouted, “Who’s put the sea in this?” Everybody laughed. I laughed. She laughed, too.',
+      'When we came back in the spring, the shutters were closed. I wrote to her. She writes back every time, and it’s always about the weather.',
+      'Take my half. Put them together. And if it tastes like it used to, don’t tell me, or I’ll have to go and see for myself.'] },
+    { who: 'nora', at: 'theatre', q: 'Show her both halves', s: 'You have both halves of the card now. Only the salt is missing. Go back to Nora Tull.', say: [
+      'He’s kept it? In his cookbook? ... Next to the girl?',
+      '“Salt: ask Nora.” And now you’d like to know how much. I can’t tell you.',
+      'I’d had a fever, the autumn before. It wasn’t a bad one. But when it was over, coffee was hot water. Roses, smoke, onions, it was all gone. I haven’t tasted anything since then.',
+      'I cooked like that for four months. From memory, and from people’s faces. Nobody noticed. And then my own boy stood up, and I knew that my hands had salted it twice. He was right. It was full of sea.',
+      'I never told him. He would have stayed at home. He would have given up his ship for my pans.'] },
+    { who: 'nora', at: 'theatre', q: 'Ask how she cooked without tasting', s: 'Nora Tull cooked for four months without tasting anything. Ask her how she did it.', fn: () => { st().f.ear = 1; F.learn('badstew'); }, say: [
+      'By ear. You don’t have to taste an onion, it tells you. First it hisses, then it sings, and when it goes quiet, you have as long as it takes to say your own name.',
+      'It’s the same with meat. And a stew that’s done sounds like somebody who’s walking slowly up the stairs. I’d forgotten that I know all that.',
+      'Cook it. For the salt, take as much as fits into the hollow of your hand, and then put half of it back. And come and fetch me when it’s done. I’m not promising anything.'] },
+    { who: 'nora', at: 'theatre', q: 'Tell her that the stew is ready', need: { d: 'badstew', n: 3, q: .45 }, w: 'Three portions of stew for bad days, judged 45 or better', s: 'Cook Nora Tull’s stew, for three people.', no: 'Three portions. If I come, then not to look at an empty pot.', say: [
+      'Then I’d better take my apron. No, not that one, that belongs to a murderess in the second act.',
+      'Tonight? ... All right. Tonight, in the kitchen. Tell him that he only has to come as far as the back door. The rest I’ll do.'] },
+    { who: 'cook', q: 'Tell him what she never told him', s: 'Tell Wilmot Tull why the stew was full of sea. He’s on the quay when the Magpie is in port.', say: [
+      '... She couldn’t taste it?',
+      'She was standing there, and everybody laughed, and she laughed as well, and she couldn’t TASTE it?',
+      'Juno! Take the beans off the stove. I’m going ashore.'] },
+    { id: 'three', who: 'nora', at: 'myinn', q: 'Sit down with the two of them', s: 'Nora and Wilmot Tull are in the kitchen of your inn.', say: [
+      { cook: 'I’m late.' }, 'Six years. The stew’s still warm.', { cook: 'You should have told me.' }, 'You should have tasted it a second time. ... Come here. Hold your ear over the pot. What do you hear?',
+      { cook: 'Somebody who’s walking up the stairs.' }, 'Slowly?', { cook: 'Slowly.' }, 'Then it’s done. Taste it, and tell me what it needs. And don’t be polite.', { cook: '... Salt.' }, 'How much?',
+      { cook: 'Give me your hand. That much. Can you feel it? That’s how much.' }, 'So that’s what it weighs. ... Well, what are you waiting for? There are three plates on the table.'] }],
+  end() { point(); gold('Nora Tull comes to your kitchen on Thursday evenings from now on. You have learned to cook by ear, and that makes everything that you cook a little better. And you have learned enough for one more skill point.', 11000); },
+  later: [2, 'There’s a new line on the chalkboard in your inn, and it isn’t in your handwriting: “Thursdays: stew for bad days. Good days are fine, too.”'],
+};
+townExtra.push(['By ear', { gives: () => S?.tl9?.f?.ear ? [['taste', 1.5]] : [] }]);
+
+// ---------- the two new people ----------
+Object.assign(CAST, {
+  adela: { hs: 'bun', fx: { 'head-oval': .7, 'cheek-bones-incr': .7, 'nose-scale-vert-incr': .5, 'nose-hump-incr': .4, 'chin-width-decr': .3, 'mouth-angles-up': .2, 'eye-scale-incr': .2 }, smile: .08, n: 'Adela Kroll', role: 'She mixed medicine here for forty years', f: 1, skin: 0, hair: 0xe2ded4, style: 'bun', age: 1, w: .92, out: 'robe', c1: 0x2f4a44, c2: 0x2c2a30, c3: 0xe0d8c4, shawl: 0x7a8a6a, act: 'behind', h: .96, eye: 0x4a6a5a, pitch: .97 },
+  nora: { hs: 'bun', fx: { 'head-round': .6, 'cheek-volume-incr': .6, 'nose-volume-incr': .3, 'chin-width-incr': .4, 'neck-double-incr': .4, 'mouth-angles-up': .3 }, smile: .16, n: 'Nora Tull', role: 'She sews the costumes', f: 1, skin: 1, hair: 0x8f8880, style: 'bun', age: .85, w: 1.06, belly: .35, out: 'dress', c1: 0x5a4658, c2: 0x4a3a4a, c3: 0xcabfa8, act: 'fold', h: .99, eye: 0x5a4a3a, pitch: .93 },
+});
+OUT.adela = [6, 24]; OUT.nora = [8, 23];
+const people = (def, f) => { const p = def.people; def.people = function (I) { p?.call(def, I); f(I); }; };
+const upHere = () => at('ninth', 'home') || !at('ninth', 'both') && (done('ninth') || at('ninth', 'ten') || run('ninth') && !!st().f.ten) && (S.day % 4 !== 3 || !done('ninth')) && S.hour >= 7 && S.hour < 22.5;
+const evening = () => S.day % 7 === 4 && S.hour >= 16 && S.hour < 23, atWork = () => !at('card', 'three') && !(done('card') && evening());
+{ // the flue from the kettles downstairs goes up through the corner; there's a hole behind one of the bricks
+  const b0 = STILLROOM.build, t0 = STILLROOM.tick, X = -4.74, F = -2.42, H = [1.02, 1.17, .125]; STILLROOM.build = function (b, I) {
+    b0.call(STILLROOM, b, I); const c = [.86, .74, .66], bx = (x0, x1, y0, y1, z0, z1) => b.box('brick', (x0 + x1) / 2, y0, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, { c }), L = X - .44, R = X + .44, B = -3.2; bx(L, R, 0, H[0], B, F); bx(L, R, H[1], 2.6, B, F); bx(L, X - H[2], H[0], H[1], B, F); bx(X + H[2], R, H[0], H[1], B, F); bx(X - H[2], X + H[2], H[0], H[1], B, F - .24); W2(b, 'dress', .98, .07, .06, X, .035, F + .02, { c: [.8, .74, .66], r: .01 }); b.solid(X, (B + F) / 2, .92, .82);
+    I.brick9 = new THREE.Mesh(new THREE.BoxGeometry(H[2] * 2 - .012, H[1] - H[0] - .012, .1), mat('brick', { rep: [.3, .16], vc: false })); I.scene.add(I.brick9); const g = I.bott9 = new THREE.Group(), gl = new THREE.MeshPhysicalMaterial({ color: 0x3a2410, roughness: .15, transparent: true, opacity: .85 }), th = new THREE.MeshStandardMaterial({ color: 0x1c5a30, roughness: .8 }), y0 = H[0]; for (const [m, r0, r1, h, y] of [[gl, .028, .028, .06, .03], [gl, .010, .028, .018, .069], [gl, .010, .010, .022, .088], [th, .0125, .0125, .008, .084]]) { const q = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, 20), m); q.position.y = y; g.add(q); } g.position.set(X + .05, y0, F - .09); I.scene.add(g); I.br9 = null;
+  };
+  STILLROOM.tick = function (I, dt) { t0?.call(STILLROOM, I, dt); if (!I.brick9) return; const r = run('ninth'), out = !!r || done('ninth'), k = out ? 1 : 0; if (I.br9 !== k) { I.br9 = k; if (out) { I.brick9.position.set(X + .30, .055, F + .30); I.brick9.rotation.set(0, .5, 0); } else { I.brick9.position.set(X, (H[0] + H[1]) / 2, F - .044); I.brick9.rotation.set(0, 0, 0); } } I.bott9.visible = !!r && r.k === 0; };
+}
+people(STILLROOM, I => { I.who('adela', 1.15, -1.2, -.5, 'behind', { r: 2.8, lim: 1, when: upHere }); });
+people(BREWHOUSE, I => { I.who('adela', 3.62, 3.1, .85, 'behind', { r: 2.4, lim: .8, when: () => at('ninth', 'both') }); });
+people(INN, I => { I.who('nora', 5.9, -1.35, PI / 2, 'fold', { r: 2.5, lim: .8, when: () => at('card', 'three') || done('card') && evening() }); I.who('cook', 5.75, -.35, PI / 2 + .35, 'clasp', { r: 2.2, lim: .8, when: () => at('card', 'three') || done('card') && evening() && port() && S.hour >= 19 }); });
+// a costume on a hanger: shoulders, a waist, and a skirt or a coat that falls in folds
+function costume(b, m, x, y, z, c, o = {}) {
+  const H = o.h || 1.15, fl = o.fl || .30, U = 40, V = 14; b.geo(m, grid(U, V, (u, v) => { const a = u * TAU, w = v < .06 ? lerp(.05, .20, v / .06) : v < .4 ? lerp(.20, o.w || .15, smooth(.06, .4, v)) : lerp(o.w || .15, fl, smooth(.4, 1, v)), f = 1 + Math.max(0, v - .35) * .28 * Math.sin(a * (o.n || 9) + v * 2); return [Math.sin(a) * w * f, y - v * H - (v < .06 ? 0 : Math.abs(Math.sin(a)) * .05 * (1 - v)), Math.cos(a) * w * .42 * f + .012 * Math.sin(v * 9), u * 2, v * 2]; }), x, 0, z, { c, ry: PI / 2, ds: 1 });
+  for (const s of [-1, 1]) b.geo(m, grid(12, 8, (u, v) => { const a = u * TAU, r = lerp(.062, .05 + (o.sl || 0), v); return [Math.sin(a) * r + s * (.17 + .07 * v), y - .05 - v * .56, Math.cos(a) * r + .03 * Math.sin(v * 3), u, v]; }), x, 0, z, { c: c.map(q => q * .9), ry: PI / 2, ds: 1 });
+  if (o.trim) b.geo('gilt', new THREE.TorusGeometry(o.w || .15, .012, 8, 36), x, y - H * .4, z, { rx: PI / 2, s: [.46, 1.03, 1.6] }); rod(b, 'iron', [[x, y + .0, z], [x, y + .07, z], [x, y + .10, z + .02]], .005, { c: [.3, .3, .3] });
+}
+{ // her corner in the foyer of the playhouse: a table with a coat on it, a candle, and three costumes on a rail
+  const D = ROOMS.theatre, b0 = D.build; D.build = function (b, I) {
+    b0.call(D, b, I); const x = -5.95, z = 5.55, T = .76; Room.table(b, x, z, .74, 1.4, T, { c: [.62, .42, .26] }); b.solid(x, z, .78, 1.44);
+    b.geo('velvet', grid(26, 26, (u, v) => { const X = (u - .5) * .62, Z = (v - .5) * .78, e = Math.min(u, 1 - u, v, 1 - v), over = Math.max(0, X - .282); return [X - over * .9, .004 + Math.min(1, e * 9) * (.020 + .013 * Math.sin(X * 23 + Z * 9) + .010 * Math.sin(Z * 31 - X * 12)) - over * 3.2, Z, u * 1.6, v * 2]; }, { flip: 1 }), x + .10, T, z + .12, { c: [.42, .05, .08], ds: 1 });
+    b.cyl('cloth', x - .16, T, z - .5, .045, .05, .045, 16, { c: [.72, .22, .2] }); for (let i = 0; i < 7; i++) rod(b, 'steel', [[x - .16 + Math.cos(i * 2.4) * .026, T + .04, z - .5 + Math.sin(i * 2.4) * .026], [x - .16 + Math.cos(i * 2.4) * .034, T + .075, z - .5 + Math.sin(i * 2.4) * .034]], .0012, {});
+    for (let i = 0; i < 5; i++) { const X = x + .02 + i * .058, Z = z - .56 + (i % 2) * .03; b.cyl('wood', X, T, Z, .017, .017, .004, 12, { c: [.7, .5, .3] }); b.cyl('cloth', X, T + .004, Z, .0135, .0135, .036, 12, { c: [[.7, .12, .12], [.12, .24, .6], [.75, .55, .16], [.12, .36, .18], [.8, .78, .72]][i] }); b.cyl('wood', X, T + .04, Z, .017, .017, .004, 12, { c: [.7, .5, .3] }); }
+    Props.candle(b, x - .22, T, z - .28, .13); I.lamp(x - .22, T + .17, z - .28, 2.2, { r: 5, day: .8 });
+    const X = -6.02, Z = 3.85; for (const s of [-1, 1]) { rod(b, 'wood', [[X, .03, Z + s * .74], [X, 1.72, Z + s * .74]], .018, { c: [.55, .36, .22] }); W2(b, 'wood', .42, .04, .06, X, .02, Z + s * .74, { c: [.55, .36, .22], r: .01 }); } rod(b, 'wood', [[X, 1.7, Z - .80], [X, 1.7, Z + .80]], .014, { c: [.55, .36, .22] }); b.solid(X, Z, .44, 1.6);
+    costume(b, 'velvet', X, 1.60, Z - .48, [.06, .10, .32], { h: 1.30, fl: .33, w: .13, trim: 1 }); costume(b, 'velvet', X, 1.60, Z, [.42, .30, .07], { h: 1.0, fl: .25, w: .17, n: 6, sl: .03 }); costume(b, 'velvet', X, 1.60, Z + .48, [.30, .04, .06], { h: 1.36, fl: .30, w: .15, n: 8, sl: .05, trim: 1 });
+  };
+  people(D, I => { I.who('nora', -5.1, 5.25, 1.15, 'fold', { r: 2.8, lim: 1, when: atWork }); });
+}
+TALK2.adela = () => {
+  const back = TALK2.adela, first = !S.seen.adela9; S.seen.adela9 ||= S.day;
+  say('adela', first ? 'So you’re the one with the good handwriting on the jars. I’m Adela Kroll. I had this room before you did.' : pick('Don’t stop working because of me. I like people who go on working.', 'I’ve had a look at your bottles. The tall ones lean to the left. So do I, these days.', 'Your jars are in the wrong order. I’ve left them like that. It’s your order now.', 'I opened the window for a bit. It’s stopped sticking. In forty years I never got it to do that.'), [
+    topic('adela', 'Ask how long she’s staying', 'Until the beans are ripe up there. Then my niece needs me, or so she says. And after that I’ll come back. There’s a ship, and I know the captain.', back),
+    topic('adela', 'Ask what you could do better', () => pick('You stir too fast. Everybody does. Slowly is right, and even slower is better. It took me twenty years to believe that.', 'Crush the hard things on their own, before the soft ones. If you put everything in at once, the soft ones hide behind the hard ones.', 'You count while the glass is on the flame. I can see your lips move. Don’t count. Look at the colour.', 'Write down what went wrong. What went right you’ll remember anyway.'), back),
+    ...(done('ninth') ? [topic('adela', 'Ask about Matthias', 'He’s brewed more beer than there is water in the harbour, and he’s never once asked me whether I liked it. He only ever asked why it wasn’t a ten.', back), topic('adela', 'Ask about Tobit', 'We talk about the weather. You wouldn’t believe how much weather there is.', back)] : []), bye()]);
+};
+TALK2.nora = () => {
+  const back = TALK2.nora, first = !S.seen.nora9, inn = G.cur?.def?.id === 'myinn'; S.seen.nora9 ||= S.day;
+  say('nora', inn ? pick('Go on, don’t mind me. Your onions are nearly there. ... Now.', 'I only came to listen. The range draws better than it did in my day.', 'There was a hook here for the big ladle. You’ve moved it to the right place. I never got round to it.') : first ? 'Mind the pins. There’s one on that stool, and I don’t know where the other four are.' : pick('This coat has died on that stage two hundred times. It needs a new lining.', 'Ottoline wants a pair of wings by Friday. Real ones, she says. I told her to bring me a goose.', 'If you have to tear a costume, tear it along the seam. I tell them that every night, and nobody listens.'), [
+    ...(inn ? [topic('nora', 'Ask how it sounds', () => pick('Good. It’s bubbling from the edge, not from the middle. Then nothing burns.', 'A bit loud. Take it off the heat until you can hear the clock again.', 'Like a Thursday.'), back)] : [topic('nora', 'Ask what she’s sewing', 'A coat for a king. It has to look as if it had cost a fortune, and it has to come off in four seconds, because he’s a beggar after that.', back)]),
+    ...(done('card') ? [topic('nora', 'Ask about Wilmot', 'He writes to me from every harbour now, and it isn’t about the weather any more. He writes down what everything tastes like. Pages and pages! I read them at breakfast.', back)] : []), bye()]);
+};
+
+// ---------- ten in the evening on the quay ----------
+let K = null; const LAMP = [53, 13.9, 80], WIN = [55.92, 3.12, 62.16];
+const glowTex = () => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,246,216,1)'); g.addColorStop(.18, 'rgba(255,214,130,.75)'); g.addColorStop(.5, 'rgba(255,170,70,.18)'); g.addColorStop(1, 'rgba(255,150,50,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); };
+const lamp9 = () => K?.t || 0;
+function blink(dt) {
+  const C = G.city, tell = at('ninth', 'ten'), on = G.mode === 'city' && C?.scene && (tell || done('ninth') || run('ninth') && !!st().f.ten), w = C?.w;
+  if (!K) {
+    if (!on || S.hour < 21.995 || S.hour > 22.12 || S.seen.ten9 === S.day || G.busy || Math.hypot(w.pos.x - 54, w.pos.z - 68) > 42) return; S.seen.ten9 = S.day; const t = glowTex(), m = s => { const q = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); q.scale.setScalar(s); C.scene.add(q); return q; };
+    K = { a: m(8), b: m(1.5), c: m(.32), t: 0, tex: t, L: [], tell }; K.a.position.set(...LAMP); K.b.position.set(...WIN); K.c.position.set(WIN[0], WIN[1], WIN[2] + .02);
+    const p = new THREE.Vector3(); C.scene.traverse(q => { if (q.isMesh && q.visible && [].concat(q.material).some(x => x.blending === THREE.AdditiveBlending) && Math.hypot((q.getWorldPosition(p), p.x) - LAMP[0], p.z - LAMP[2]) < 3 && p.y > 9) K.L.push(q); });
+  }
+  K.t += dt; const t = K.t, dark = (p, q) => t > p && t < q, end = t > 12 || !on, off = dark(3, 3.7) || dark(4.6, 5.3), out = dark(8, 8.7) || dark(9.6, 10.3); K.a.material.opacity = off ? 0 : Math.min(1, t / 1.6); for (const q of K.L) q.visible = !off; for (const q of [K.b, K.c]) q.material.opacity = out ? 0 : Math.min(1, t) * (.9 + .1 * Math.sin(t * 11)); if (t > 3 && !K.s) { K.s = 1; sfx('bell'); }
+  if (K.tell && !end) { w.frozen = true; const q = t < 6 ? LAMP : WIN, p = C.camera.position, x = q[0] - p.x, y = q[1] - p.y, z = q[2] - p.z, da = Math.atan2(-x, -z) - w.yaw, k = 1 - Math.exp(-dt * 2.6); w.yaw += Math.atan2(Math.sin(da), Math.cos(da)) * k; w.pitch += (Math.min(1.1, Math.atan2(y, Math.hypot(x, z))) - w.pitch) * k; }
+  if (end) { for (const q of [K.a, K.b, K.c]) { q.removeFromParent(); q.material.dispose(); } for (const q of K.L) q.visible = true; K.tex.dispose(); const f = K.tell; K = null; if (on && f) { st().f.ten = S.day; P.note('Ten o’clock', ['The lamp on the lighthouse went dark twice, for a second each time.', 'And upstairs in your brewhouse, somebody took a candle away from the window, twice.', 'Nobody else on the quay looked up.'], null, 'Go home'); } }
+}function tick(dt) { if (!S) return; tick9(dt); if (S.tl9) blink(dt); }
+function morning(L) { morning9(L); }
+void next;
+return { bind, room: room$bigtales, active: active$bigtales, lamp9, tick, morning };
+})();
+const Big = $bigtales;
+
+let G = null; export const bind = g => { G = g; Big.bind(g); };
+export const room = id => Big.room(id), active = () => Big.active();
+
+T.long = {
+  t: 'The long table', gate: () => done('seed') && done('ninth') && done('card'),
+  hint: 'A note from Tamsin Reeve was under your door. “Do you know what day it was on Tuesday? No? Nobody does. That’s what I’d like to talk to you about.”',
+  p: [
+    { who: 'tamsin', q: 'Ask what day it was on Tuesday', s: 'Tamsin Reeve of the Commons wants to talk to you about a day that everybody has forgotten.', say: [
+      'On Tuesday nine years ago, the Heron came in with the grain. That was the end of the Hunger Winter, and nobody has ever said a word about it. There’s no bell for it, and no stone.',
+      'I’ve asked around. Everybody thinks that they’re the only one who did something wrong that winter. This one sold a ring, that one hid a potato, and Alban ... well, you know about Alban.',
+      'And now there’s lark bread in the bakery, and Nora Tull is cooking again, and people have begun to talk. You did that. So I thought we should all sit down together. One table, right across Market Square, and no speeches.',
+      'I’ve got the permission. Mr Pell wrote “no objection”, and underlined it. What I haven’t got is a table.'] },
+    { s: r => { const L = ['Anselm Birk in Hollin End, about the tables', 'Josse Bellwether, about the lanterns', 'Roz at the Drowned Lantern, about a big pot', 'Dame Perpetua, about the spoons', 'Soraya Venn, about the bell'].filter((_, i) => !((r.a || 0) & 1 << i)); return `Ask around for the long table. Still to ask: ${L.join('; ')}.`; }, of: [
+      { who: 'anselm', q: 'Ask for a table that’s twelve yards long', say: ['Twelve yards? Nobody has a room for that. ... Oh. Outside. For all of them.', 'I’ve got boards that have been drying up there for nine years. I bought them the week after the Heron came in, and I never knew what for. I’ll bring them down on the cart. Trestles, too. And benches, because on a bench there’s always room for one more.'] },
+      { who: 'josse', q: 'Ask for lanterns', say: ['I’ve got seven that still burn properly. If you hang them low, you can see people’s faces, and if you hang them high, you can see what’s on the plates. I’d hang them low.', 'And I’m going to put one on the end of the table, where nobody’s sitting. You know who that’s for. There are quite a few of them.'] },
+      { who: 'roz', q: 'Ask for the big pot', say: ['My mother’s pot? It’s under the stairs. She gave out soup from it every morning that winter. At first there were turnips in it, and later there was mostly hot water, and she gave that out as well. She said that people came for the queue.', 'Nobody has cooked in it since. I’ll scrub it tonight. It’s about time that something thick was in there.'] },
+      { who: 'perpetua', q: 'Ask for spoons', say: ['Spoons! I had seventy-two of them, with a crest. I told you what became of those. No, my dear, you can’t have any spoons from me.', 'Tell everybody to bring their own. Then each of them has something to hold on to, when they don’t know what to say.'] },
+      { who: 'soraya', q: 'Ask for the ship’s bell', say: ['When we came in that morning, I thought that somebody would cheer. There were three hundred people on the quay, and you could hear the ropes. They were watching the ropes, to see if they’d hold.', 'I’ll bring the bell. One stroke, when the food is on the table. I’m not going to say much. ... Perhaps one sentence.'] }] },
+    { who: 'tamsin', q: 'Bring the food for the long table', need: [{ d: 'larkbread', n: 6 }, { d: 'badstew', n: 6, q: .4 }, { b: 'ninth', n: 1, q: .4 }], w: 'Six loaves of lark bread, six portions of stew for bad days, and a barrel of the ninth', s: 'The tables, the lanterns and the bell are ready. Now something has to go on the table: a bread, a stew and a beer that wouldn’t be there without you.', no: 'Six loaves, six portions of Nora’s stew, and a barrel of the dark one. Everybody’s bringing something, but those three have to be there.', say: [
+      'Put it down there. ... No, not there, that’s where the barrel’s going. Oh, it smells good!',
+      'Everybody’s coming. I asked forty people, and nobody asked me what it was for. Go home and wash your hands. We’re starting at six, on the square, and you’re sitting in the middle.'] },
+    { id: 'eve', at: 'myinn', s: 'The long table is standing on Market Square, in front of the fountain, between six and eleven in the evening. There’s a place for you in the middle.', ok: () => !!st().f.sat }],
+  end() { point(); toast('The long table will be back every fourth week, and there’s always a place for you. From now on you do everything a little better in the kitchen, in the fields and in the brewhouse. And you have learned enough for one more skill point.', 'good', 12000); },
+  later: [1, 'Somebody has scrubbed Market Square clean. Only one thing has been left there, on the edge of the fountain: a silver spoon with a crest on it, and a piece of paper. “I believe that this is yours, Perpetua. I bought it from a man who had bought it from a man. J. B.”'],
+};
+townExtra.push(['A place at the long table', { gives: () => S?.tl9?.d?.long ? [['taste', 1], ['green', 1], ['yeast', 1]] : [] }]);
+
+// ---------- the evening ----------
+const X = -2.4, Z = 7.7, L = 11.6, H = .775, SEAT = .515, GAP = .92;
+const again = (d = S.day) => { const f = S.tl9?.f?.sat; return !!f && !!S.tl9.d.long && d > f && (d - f) % 28 === 0; }, today = () => at('long', 'eve') || !!S.tl9?.f?.sat && S.tl9.f.sat === S.day || again(), open = () => today() && S.hour >= 17.5 && S.hour < 23.2;
+const NORTH = () => ['barnaby', 'philippa', 'bram', 'astrid', 'tobit', 'adela', 'matthias', 'nora', shipIn() ? 'cook' : 'anselm', 'roz', 'kester', 'osmund'], SOUTH = ['wick', 'bettany', 'nettie', 'agathe', 'josse', null, null, 'perpetua', 'alban', 'gudrun', 'posy', 'dorcas'], LESS = ['barnaby', 'philippa', 'osmund', 'bettany', 'bram', 'astrid'];
+// what they say when you walk past
+const PASS = {
+  barnaby: 'I’ve brought a fork by mistake. It’s going surprisingly well.', philippa: 'Somebody ought to write all of this down. I’ve decided that it isn’t going to be me, not tonight.', bram: 'The early shift is over by the barrel. They said that a bench is too soft for them.', astrid: 'I wanted to make a glass for everybody. Roz said that clay bounces.',
+  tobit: 'I’ve left the lamp on. Everybody who’s out there tonight can see where we are.', adela: 'Sit down, you’re letting the stew get cold.', matthias: 'They’re drinking it! I’ve been watching. Nobody has left any.', nora: 'Listen to them. Nobody’s talking about the weather.', cook: 'I put the salt in. She held the spoon. Don’t tell anybody that it took us four attempts.', anselm: 'It doesn’t wobble. I went round three times with a glass of water, and it doesn’t wobble anywhere.', roz: 'It’s empty. The pot, look! It’s the first time I’ve ever seen the bottom of it for a good reason.', kester: 'Mum’s over there by the fountain, with Dad’s spoon. She came down the hill for this, on foot.', osmund: 'I was going to say a prayer. Then I saw that they were all holding hands under the table anyway, to keep warm.',
+  wick: 'I’ve had three bowls! Nobody’s counting. I asked.', bettany: 'The flowers are only cornflowers. They grow by themselves, between the wheat.', nettie: 'I’m sitting next to Agathe, and she’s told me a joke. I didn’t know that she had any.', agathe: 'Nobody here needs me tonight. Do you know how rare that is?', josse: 'I hung them low, you see? Look at the faces.', perpetua: 'I can’t see a thing, my dear, but I can hear that everybody’s chewing.', alban: 'I haven’t weighed anything all day. It’s a very strange feeling.', gudrun: 'He’s laughed twice. I’m writing it on the wall of the cold room.', posy: 'Grandad would have sat right at the end, and pretended that he only came because of the horse.', dorcas: 'I cut the bread thick. If anybody complains, they can come to me.', tamsin: 'Your place is in the middle. No, you can’t stand at the edge. I’ve known you long enough.', soraya: 'I’ve still got half a crew over at the barrel. They’re telling people that it was their idea.',
+};
+// what's said when you sit down for the first time
+const SAID = [
+  ['soraya', 'Nine years ago I came in here with four hundred sacks of grain, and nobody cheered. I was a bit offended, to be honest. Now I know that you were all counting. ... That was the sentence. Eat, before it gets cold.'],
+  ['josse', 'There’s a lantern at the end there, where nobody’s sitting. That’s for everybody who isn’t here. My Annis would have said that it’s too close to the bread.'],
+  ['perpetua', 'Whose spoon is that? Give it to me. ... That’s my crest! That’s one of MY spoons! No, don’t give it back. Who’s got it? Dorcas? Then it’s exactly where it should be.'],
+  ['alban', 'I’ve counted everybody, twice. And nobody has asked me what it weighs.'],
+  ['matthias', 'She’s had two glasses of it. She hasn’t written anything down.'],
+  ['adela', 'I left my paper at home. On purpose.'],
+  ['nora', 'Shh. Listen. ... No, not to me. To all of them. That’s what it sounds like when it’s done.'],
+  ['tamsin', 'That’s that, then. In four weeks, same place? ... I’m not asking you. I’ve already written it on the board.']];
+const AFTER = [
+  ['josse', 'I’ve hung them a little lower this time. In a year or two we’ll have to crawl.'], ['dorcas', 'Three people have asked me for the recipe. I told them the truth: flour, salt, and nine years in a tin.'], ['perpetua', 'I’ve got another one of my spoons next to me tonight. At this rate I’ll have met them all by the time I’m a hundred.'], ['tobit', 'She’s brought cabbage again. I’m beginning to like it. Don’t tell her.'], ['alban', 'I closed the shop an hour early for this. Gudrun has already told everybody.'], ['nora', 'He writes that it’s raining in Sarn, and that the beans there are nothing special. I read it out to the whole table.'], ['roz', 'Somebody asked me tonight what this is all about. A boy, seven years old. He’d never heard of it. I thought that was the best thing I’d heard all day.']];
+
+const CLAY = [[.30, .22, .15], [.20, .26, .30], [.42, .36, .27], [.22, .14, .10]], BOWL = () => lathe([[0, 0], [.036, 0], [.038, .005], [.058, .018], [.070, .036], [.074, .054], [.070, .054], [.064, .036], [.050, .020], [0, .012]], 28), MUG = () => lathe([[0, 0], [.034, 0], [.037, .006], [.038, .05], [.036, .092], [.0325, .092], [.033, .05], [.031, .012], [0, .010]], 24);
+let N = null; const gy = () => ground(X, Z), sx = i => X + (i - 5.5) * GAP;
+function build(C) {
+  const b = new Builder(), y = gy(), g = new THREE.Group(), lo = light(), WD = [.72, .54, .38], r = i => { const v = Math.sin(i * 91.7) * 4371.3; return v - Math.floor(v); };
+  // boards on trestles, with a long strip of linen, and a bench on each side
+  for (let i = 0; i < 4; i++) for (let q = 0; q < 3; q++) { const l = L / 3; b.box('oak', X - L / 2 + l * (q + .5), y + H - .04, Z - .36 + i * .24, l - .006, .04, .236, { c: WD.map(v => v * (.86 + .26 * r(i * 3 + q))) }); }
+  for (let q = 0; q < 6; q++) { const x = X - L / 2 + .5 + q * (L - 1) / 5; b.box('oak', x, y + H - .115, Z, .08, .075, .86, { c: WD }); for (const s of [-1, 1]) { rod(b, 'oak', [[x - .03, y + H - .1, Z + s * .12], [x - .20, y, Z + s * .36]], .024, { c: WD }); rod(b, 'oak', [[x + .03, y + H - .1, Z + s * .12], [x + .20, y, Z + s * .36]], .024, { c: WD }); } }
+  b.box('cloth', X, y + H, Z, L - .5, .004, .40, { c: [.50, .46, .38] }); for (const s of [-1, 1]) for (let q = 0; q < 3; q++) { const l = L / 3, x = X - L / 2 + l * (q + .5); b.box('oak', x, y + SEAT - .045, Z + s * .80, l - .02, .045, .30, { c: WD.map(v => v * (.8 + .2 * r(q + 40 + s))) }); for (const e of [-1, 1]) for (const f of [-1, 1]) rod(b, 'oak', [[x + e * (l / 2 - .35), y + SEAT - .04, Z + s * .80 + f * .07], [x + e * (l / 2 - .28), y, Z + s * .80 + f * .13]], .021, { c: WD }); }
+  // what's on it: a bowl, a mug and a spoon for everybody, bread, and a jar of cornflowers here and there
+  for (let i = 0; i < 12; i++) for (const s of [-1, 1]) { if (s > 0 && i === 5) continue; const x = s > 0 && i === 6 ? X : sx(i), z = Z + s * .30, e = r(i * 2 + s) - .5; const cc = CLAY[Math.floor(r(i * 5 + s) * 4)], hot = !lo && (s < 0 ? i === 5 || i === 6 : i === 6), y0 = y + H + .004 * (Math.abs(z - Z) < .2 ? 1 : 0); if (!hot) { b.geo('enamel', BOWL(), x, y0, z, { c: cc, ds: 1 }); b.cyl('leather', x, y0 + .036, z, .062, .062, .003, 18, { c: [.24, .10, .035] }); for (let k = 0; k < 5; k++) b.geo('cloth', new THREE.IcosahedronGeometry(.010, 1), x + Math.cos(k * 2.4 + e) * .012 * (1 + k * .7), y0 + .040, z + Math.sin(k * 2.4 + e) * .012 * (1 + k * .7), { s: [1.2, .6, 1], c: k % 2 ? [.62, .24, .04] : [.20, .08, .03] }); }
+    { const X1 = x + .16, Z1 = z - s * (.04 + .06 * e), c2 = CLAY[Math.floor(r(i * 7 + s * 3) * 4)], a = e * 5; b.geo('enamel', MUG(), X1, y0, Z1, { c: c2, ds: 1 }); b.geo('enamel', new THREE.TorusGeometry(.026, .0055, 8, 18, PI), X1 + Math.sin(a) * .037, y0 + .052, Z1 + Math.cos(a) * .037, { ry: a - PI / 2, rz: -PI / 2, c: c2 }); b.cyl('cloth', X1, y0 + .078, Z1, .033, .033, .004, 16, { c: [.62, .50, .34] }); }
+    { const m = i === 11 && s > 0 ? 'steel' : 'oak', c = [1.25, .92, .62], A = e * .5, sx9 = x - .115; rod(b, m, [[sx9 + Math.sin(A) * .075, y0 + .007, z + Math.cos(A) * .075], [sx9 - Math.sin(A) * .04, y0 + .006, z - Math.cos(A) * .04]], .0042, { c }); b.geo(m, new THREE.SphereGeometry(.018, 14, 8), sx9 - Math.sin(A) * .058, y0 + .007, z - Math.cos(A) * .058, { s: [.8, .32, 1.25], ry: A, c }); } }
+  for (let i = 0; i < 7; i++) { const x = X - 4.9 + i * 1.62; food(b, 'loaf', x, y + H + .004, Z + (i % 2 ? .06 : -.05), 1.05, .4 + i, {}); if (i % 2) { const X0 = x + .56, y0 = y + H + .004; b.geo('enamel', MUG(), X0, y0, Z, { c: CLAY[i % 4], ds: 1, s: 1.15 }); for (let k = 0; k < 11; k++) { const a = k * 2.4, q = .012 + .052 * Math.sqrt((k + .5) / 11), X1 = X0 + Math.cos(a) * q, Z1 = Z + Math.sin(a) * q, y1 = y0 + .20 - q * .9 + .03 * r(k * 3 + i); rod(b, 'cloth', [[X0 + Math.cos(a) * .014, y0 + .05, Z + Math.sin(a) * .014], [X1, y1, Z1]], .0021, { c: [.12, .24, .07] }); b.geo('cloth', new THREE.CylinderGeometry(.0175, .005, .012, 9, 1), X1, y1 + .006, Z1, { c: [.05, .10, .52], ds: 1, rx: Math.sin(a) * .5, rz: -Math.cos(a) * .5 }); b.geo('cloth', new THREE.SphereGeometry(.007, 8, 6), X1 + Math.cos(a) * .003, y1 + .013, Z1 + Math.sin(a) * .003, { c: [.12, .05, .30] }); } } }
+  // the big pot, on a stool of its own; the barrel; the lantern for those who aren't there
+  { const x = X + L / 2 + .95, z = Z - 1.7; b.cyl('oak', x, y, z, .30, .34, .34, 20, { c: WD }); b.geo('cast', new THREE.SphereGeometry(.34, 36, 20, 0, PI * 2, PI * .30, PI * .70), x, y + .62, z, { s: [1, .86, 1], c: [.10, .10, .11], ds: 1 }); b.geo('cast', new THREE.TorusGeometry(.275, .022, 10, 40), x, y + .79, z, { rx: PI / 2, c: [.10, .10, .11] }); b.cyl('leather', x, y + .40, z, .215, .215, .004, 28, { c: [.24, .10, .035] }); rod(b, 'cast', [[x - .27, y + .79, z], [x - .22, y + 1.0, z], [x, y + 1.10, z], [x + .22, y + 1.0, z], [x + .27, y + .79, z]], .010, { c: [.1, .1, .11] }); }
+  { const x = X + L / 2 + 1.2, z = Z + 1.6; for (const s of [-1, 1]) b.box('oak', x, y, z + s * .2, .74, .42, .09, { c: WD }); b.at(x, y + .72, z, PI / 2); b.geo('oak', new THREE.CylinderGeometry(.01, .01, .01, 6), 0, 0, 0); b.at(0, 0, 0, 0); cask(b, x, y + .74, z, .31, .82, [.52, .34, .20]); }
+  put(b, 'lantern', X - L / 2 + .26, y + H, Z, { s: .9 }); const fl = []; const flame = (x, Y, z, s) => { const f = FLAME(); f.scale.setScalar(s); f.position.set(x, Y, z); g.add(f); fl.push(f); }; flame(X - L / 2 + .26, y + H + .13, Z, 1.5);
+  // Josse's lanterns, low over the table on a rope between two poles
+  const P0 = X - L / 2 - 1.1, P1 = X + L / 2 + .5, top = y + 3.05, sag = x => top - .55 * (1 - ((x - (P0 + P1) / 2) / ((P1 - P0) / 2)) ** 2); for (const x of [P0, P1]) { rod(b, 'oak', [[x, y, Z], [x, top + .12, Z]], .045, { c: WD }); for (const a of [0, PI / 2, PI, -PI / 2]) rod(b, 'oak', [[x, y + .55, Z], [x + Math.cos(a) * .42, y + .02, Z + Math.sin(a) * .42]], .026, { c: WD }); }
+  rod(b, 'wood', Array.from({ length: 25 }, (_, i) => { const x = P0 + (P1 - P0) * i / 24; return [x, sag(x), Z]; }), .009, { c: [.62, .50, .34] }); const lamps = []; for (let i = 0; i < 7; i++) { const x = P0 + (P1 - P0) * (i + .5) / 7, Y = sag(x) - .34; Room.lantern(b, x, Y, Z, sag(x)); flame(x, Y - .05, Z, 1.25); if (i % 2 || i === 0 || i === 6) lamps.push(Object.assign(V3(x, Y - .12, Z), { dim: .62 })); }
+  b.build(g, {}); const near = []; if (!lo) for (const [x, z] of [[sx(5), Z - .30], [sx(6), Z - .30], [X, Z + .30]]) { const d = served('badstew'); d.scale.setScalar(.01); d.position.set(x, y + H, z); d.traverse(q => { q.castShadow = false; }); g.add(d); near.push(d); } // near: the ones that you see from close by
+  C.scene.add(g); const S9 = [[X, Z, L / 2, .48], [X, Z - .80, L / 2, .17], [X - L / 4 - .3, Z + .80, L / 4 - .35, .17], [X + L / 4 + .3, Z + .80, L / 4 - .35, .17], [X + L / 2 + .95, Z - 1.7, .34, .34], [X + L / 2 + 1.2, Z + 1.6, .4, .4], [P0, Z, .1, .1], [P1, Z, .1, .1]].map(([x, z, hx, hz]) => C.solids.add({ x, z, hx, hz, a: 0, y0: -99, y1: 99 }));
+  C.lit('long', 1, lamps); N = { C, g, fl, near, S: S9, P: {}, Q: [], t: 0, w: 0 };
+  const low = k => lo && LESS.includes(k); NORTH().forEach((k, i) => { if (k && !low(k)) N.Q.push([k, sx(i), Z - .82, 0, 1]); }); SOUTH.forEach((k, i) => { if (k && !low(k)) N.Q.push([k, sx(i) + (i < 6 ? -.12 : .12), Z + .82, PI, 1]); }); N.Q.push(['tamsin', X + L / 2 + .55, Z - .55, -PI / 2 - .3, 0], ['soraya', X + L / 2 + .75, Z + .45, -PI / 2 + .25, 0]); [[5, -1.3, 2.3, .9], [0, X + L / 2 + 2.2, Z + 1.2, -1.7], [1, -.4, 2.9, -2.3], [3, 1.1, 2.2, -1.2], [2, X + L / 2 + 2.1, Z + 2.3, -2.4], [6, X + L / 2 + 1.3, Z + 2.9, 2.9]].slice(0, lo ? 2 : 6).forEach(([i, x, z, a]) => N.Q.push(['x' + i, x, z, a, 0, i === 5 ? { ...GUESTS[1], skin: CAST.kester.skin } : CROWD[i]]) /* 5: Kester's mum */); N.Q.sort((a, b) => Math.abs(a[1] - X) - Math.abs(b[1] - X)); for (const [k, , , , , c] of N.Q) if (!c) OFF9.add(k); C.folk(true);
+  C.spot('lt:sit', V3(X, y + .72, Z + .72), 2.5, 'Sit down in your place');
+}
+function clear() { if (!N) return; const { C, g, P, near } = N; if (N.seat) up(); C.scene.remove(g); g.traverse(q => { if (q.isMesh) q.geometry.dispose(); }); for (const d of near) freeDish?.(d); for (const k in P) { P[k].dispose(); C.unspot('lt:' + k); OFF9.delete(k); } OFF9.clear(); for (const q of N.S) q.off = true; C.unspot('lt:sit'); C.unspot('lt:up'); C.lit('long', 0, []); N = null; C.folk(true); }
+// one person after the other, so that nothing stops while they arrive
+function arrive() { const [k, x, z, yaw, sit, spec] = N.Q.shift(), p = new Person(spec || CAST[k], N.C.scene); p.place(x, gy(), z, yaw); p.act = sit ? (N.Q.length % 3 ? 'eat' : 'sit') : 'clasp'; if (k === 'wick') p.perch = .06; p.sit9 = sit; N.P[k] = p; if (!spec) N.C.spot('lt:' + k, () => p.headPos(), 1.9, 'Talk to ' + short(k)); }
+const talk = (k, t, o) => { N.say = k; say(k, t, o, { at: () => N?.P[k]?.headPos() }); };
+export function city(id) {
+  if (!id.startsWith?.('lt:') || !N) return false; const k = id.slice(3); if (k === 'sit') sit(); else if (k === 'up') up(); else if (PASS[k]) talk(k, PASS[k], [bye()]); return true;
+}
+function sit() {
+  const w = N.C.w; N.seat = { sp: w.speed, run: w.run, eye: w.eye, x: w.pos.x, z: w.pos.z }; w.speed = w.run = 0; w.eye = 1.17; w.pos.set(X, w.pos.y, Z + .80); w.vel?.set(0, 0, 0); w.yaw = 0; w.pitch = -.10; sfx('cloth'); N.C.unspot('lt:sit'); N.C.spot('lt:up', V3(X, gy() + H, Z + .12), 1.6, 'Get up'); N.up = 0;
+  const first = !st().f.sat, L9 = first ? SAID.filter(([k]) => N.P[k]) : [AFTER[Math.floor(S.day / 28) % AFTER.length]].filter(([k]) => N.P[k]); let i = 0; if (first) { sfx('bell'); }
+  const go = () => { const q = L9[i++]; if (!q) return over(first); talk(q[0], q[1], [{ t: i < L9.length ? 'Go on' : 'Eat', fn: go }]); }; setTimeout(() => N?.seat && go(), first ? 1600 : 500);
+}
+function over(first) { close(true); N.say = null; if (first) st().f.sat = S.day; const f = st().f; if (f.ate !== S.day) { f.ate = S.day; F.eat('badstew', .95); S.rep.renown += 1; } changed('own'); G.save(); }
+function up() { const w = N.C.w, q = N.seat; if (!q) return; N.seat = null; w.speed = q.sp; w.run = q.run; w.eye = q.eye; w.pos.set(X, w.pos.y, Z + 1.55); N.C.unspot('lt:up'); N.C.spot('lt:sit', V3(X, gy() + .72, Z + .72), 2.5, 'Sit down in your place'); }
+const H9 = V3();
+export function tick(dt) {
+  Big.tick(dt); if (!S?.tl9) return; const C = G.city, here = G.mode === 'city' && C?.scene && !G.busy, on = open();
+  if (N && (!on || N.C !== C)) { if (!here || !modal()) clear(); return; } if (!N) { if (on && here && C.npc) build(C); return; } if (!here) return;
+  N.t += dt; if (N.Q.length && (N.w -= dt) < 0) { N.w = .10; arrive(); } const c = C.camera.position, m = modal(); if (!m) N.say = null; const sp = N.say && N.P[N.say]?.headPos();
+  for (const k in N.P) { const p = N.P[k], q = p.root.position, d = Math.hypot(q.x - c.x, q.z - c.z); p.root.visible = d < 60; if (d > 34) continue; if (N.say === k) p.talk = .3; p.look = N.say === k || !sp && d < 2.2 ? c : sp || H9.set(q.x + Math.sin(N.t * .31 + q.x * 7) * 1.4, q.y + 1.12, Z + (q.z < Z ? .9 : -.9)); p.update(dt); }
+  if (N.seat) { const w = C.w; w.pos.x = X; w.pos.z = Z + .80; const k = input.k; if (!m) N.up += dt; if (!m && N.up > .6 && (k.KeyW || k.KeyS || k.KeyA || k.KeyD || k.ArrowUp || k.ArrowDown || k.ArrowLeft || k.ArrowRight || Math.hypot(input.ax || 0, input.ay || 0) > .5)) up(); }
+}
+export function morning(L) { if (N) clear(); Big.morning(L); if (S?.tl9 && again()) L.push('The long table is standing on Market Square again tonight, from six o’clock. Bring a spoon.'); }
+export const state9 = () => N; void look;

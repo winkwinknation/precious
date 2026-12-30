@@ -573,7 +573,7 @@ Look.extra.push(w => {
 function use(id) { if (!id.startsWith('m3:')) return false; const k = id.slice(3); if (k === 'loud') loud(); else if (k.startsWith('w_')) water(k.slice(2)); return true; }
 const tick = dt => { if (G?.mode === 'city' && G.cur?.crowd) figure(G.cur, dt); };
 function bind(g) { G = g; g.tick3 = tick; Object.assign(Sw.more, { white, poured, join, yester, cutDone, canEarly, early, like, likeK }); }
-return { poured, white, join, cutDone, yester, canEarly, early, likeK, likeOn, like, morning, use, tick, bind };
+return { poured, white, join, cutDone, yester, canEarly, early, likeOn, likeK, like, morning, use, tick, bind };
 })();
 const Third = $circle3;
 // ---- crack1.js

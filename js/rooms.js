@@ -351,7 +351,7 @@ function arrange(I) {
   drop1(I, I.gg); const G = I.gg = new THREE.Group(); I.scene.add(G); E.turn.slice(0, 18).forEach((it, i) => { const m = woodMesh(it, 1), s = m.userData.size, k = Math.min(1, .29 / Math.max(s.x, s.z)), up = i >= 9; m.scale.setScalar(k); m.position.set(TABLE[0] + 1.2 - (i % 9) * .3, up ? 1.458 : .828, TABLE[1] + (up ? .1 : -.02)); m.rotation.y = PI + ((i * 37) % 10 - 5) * .06; m.traverse(o => { o.userData.keep = 1; }); G.add(m); });
 }
 void sfx; void rbox; void S;
-return { TABLE, POS, FIRE, DESK, frameSaw, copyLathe, stove, SAWSHED, arrange };
+return { POS, TABLE, FIRE, DESK, frameSaw, copyLathe, stove, SAWSHED, arrange };
 })();
 const { SAWSHED } = $sawshed;
 // ---- cellar.js
@@ -444,7 +444,7 @@ function arrange(I) {
   E.shelf.slice(0, 12).forEach((it, i) => { const row = Math.floor(i / 6), x = SHELF[0] - .82 + (i % 6) * .328, small = CLOCKS[it.design].real < .16, y = [1.378, .898][row], m = keep(small ? onStand(it, 1.6) : clockMesh(it, Math.min(1, .34 / CLOCKS[it.design].real))); m.position.set(x, y, SHELF[1] - .02); m.rotation.y = PI; G.add(m); });
 }
 void rbox; void RNG;
-return { CRATE, POS, SHELF, CELLAR, arrange };
+return { POS, CRATE, SHELF, CELLAR, arrange };
 })();
 const { CELLAR } = $cellar;
 // ---- engineroom.js

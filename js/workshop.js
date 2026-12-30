@@ -301,7 +301,7 @@ function cosy(W, sol) {
 function pieces(W, g, sol, P) {
   const plank = oak(0xd6d8d4), cw = 1.7, X = -13.2, Z = 3.76; for (let k = 0; k < 5; k++) { add(g, box(cw, .025, .36), plank, X, .42 + k * .40, Z); for (let i = 0; i < 16; i++) P.push({ x: X - .73 + (i % 8) * .195 + (i > 7 ? .09 : 0), y: .435 + k * .40, z: Z + (i > 7 ? .08 : -.08), ry: PI }); } for (const x of [-cw / 2, 0, cw / 2]) add(g, box(.03, 2.1, .38), plank, X + x, 1.05, Z); add(g, box(cw + .06, .03, .4), plank, X, 2.1, Z); sol(X, Z + .02, cw + .1, .46); W.spot('v1:pieces', X, 1.2, Z - .2, 2.1, 'Look over your finished pieces');
 }
-return { X2, XE, DOORX, X1, INNER, OPEN, west, bedAt, shell, blocks, lamps, ore, barRack, cabinet, byMetal, drawers, tables, desk, cosy, pieces };
+return { XE, INNER, OPEN, X1, DOORX, X2, west, bedAt, shell, blocks, lamps, ore, barRack, cabinet, byMetal, drawers, tables, desk, cosy, pieces };
 })();
 const ND = $nextdoor;
 // ---- keepsakes.js
