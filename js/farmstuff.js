@@ -1,5 +1,6 @@
 // The farm, in numbers: what can be grown, what it takes, what it's worth, and what can be built. The rules are in farm.js.
 import { ING } from './foodstuff.js';
+import { fair9 } from './state.js';
 
 // n: what it's called. t: 1 to 4, when you know enough for it. f: its family (the same one twice on one strip is bad for the soil). d: days until it's ripe. y: how many a strip gives.
 // sow: throw it, or set it one by one. cut: how it's brought in. p: what one is worth, if it isn't something for the kitchen already. re: it grows again from here on after the harvest. to: what the mill makes of it
@@ -49,7 +50,7 @@ export const GOODS = {
 export const nameOf = k => CROP[k]?.n || GOODS[k]?.n || (ING[k] ? ING[k].n[1][0].toUpperCase() + ING[k].n[1].slice(1) : k);
 export const TREES = { apple: { y: 90, d: 4 }, pear: { y: 75, d: 4 }, cherry: { y: 52, d: 4 }, plum: { y: 65, d: 4 } };
 
-export const PRICE = 24000;
+export const PRICE = fair9('farm', 24000);
 // what can be built. lv: one entry for each step: [what it's called, crowns, what it does, how many boards take a third off the price]. need: which harvest count or building comes first
 export const UP = {
   field: { n: 'Fields', lv: [['Mark out the second field', 15000, 'Six more strips, on the other side of the path.'], ['The third field', 52000, 'Six more strips behind the first field.'], ['The fourth field', 150000, 'Six more strips. That’s all the land there is.']] },
@@ -74,6 +75,7 @@ export const UP = {
   house: { n: 'The farmhouse', lv: [['Make the house fit to live in', 14000, 'A kitchen, a bed and a stove. You can cook and sleep here.', 16], ['Do up the whole house', 60000, 'A proper farmhouse kitchen with a big oven. Whoever sleeps here gets up well rested.', 40]] },
 };
 const MUCH = { flour: 1500, milk: 520, egg: 420, honey: 320 };
+for (const u of Object.values(UP)) for (const l of u.lv) l[1] = fair9('farm', l[1]);
 export const LOT = k => CROP[k]?.y || MUCH[k] || Math.max(8, Math.round(700 / priceOf(k))); // how many of it the market takes before the price goes down
 export const STORE = [6000, 16000, 40000, 120000], SOLD = [0, 110, 280]; // room in the barn, and what the stand sells an hour (in what it's worth in the first year)
 export const STARS = [0, 40, 150, 400, 900, 1800], STARN = ['Nobody has heard of it', 'People in Hollin End know it', 'A good name at the market', 'People ask for it by name', 'One of the best farms on this side of the river', 'The best farm anywhere near Caldmere'];

@@ -16,7 +16,7 @@ const low = t => t[0].toLowerCase() + t.slice(1), q9 = p => clamp(C.qual(p) + (M
 const quiet = f => { const a = B.hooks.clock, b = P.hooks.clock, d = damp.k; B.hooks.clock = P.hooks.clock = null; damp.k = .15; try { return f(); } finally { B.hooks.clock = a; P.hooks.clock = b; damp.k = d; } };
 // what they make doesn't count as something that you know by heart
 const mine = (K, k, f) => { const e = K[k], was = e && { n: e.n, b: e.b, a: e.a }, r = quiet(f); if (was && K[k]) Object.assign(K[k], was); return r; };
-const farm = () => F.own(), house = () => F.lv('dairy') > 0 || F.lv('smoke') > 0 || F.lv('mill') > 0;
+const farm = () => F.big(), house = () => F.lv('dairy') > 0 || F.lv('smoke') > 0 || F.lv('mill') > 0;
 
 Object.assign(C.POST, {
   brewh: { n: 'The brewhouse', g: 'make', j: 'Brewer', own: B.own, d: 'Mashes, boils and presses, looks after the tuns, and fills the barrels.' },

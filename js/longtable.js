@@ -25,6 +25,7 @@ import { TAU, lerp, smooth } from './core.js';
 import { mat } from './tex.js';
 import { grid } from './props.js';
 import * as Props from './props.js';
+import { prem9 } from './state.js';
 import { TALK2 } from './folk.js';
 import { ASKERS, topic } from './story.js';
 import { OUT } from './hours.js';
@@ -152,7 +153,7 @@ function whatsIn(ok) { // three drops on a spoon
 }
 const bottled = o => ({ b: 'ninth', bot: 1, q: .5, ...o });
 T.ninth = {
-  t: 'The ninth', gate: () => B.own() && Po.own() && rankOf('brew') > 0 && (S.po.done || Object.keys(S.po.kn || {}).length) > 2,
+  t: 'The ninth', gate: () => B.big() && prem9('herb') && rankOf('brew') > 0 && (S.po.done || Object.keys(S.po.kn || {}).length) > 2,
   hint: 'The wind turned last night, and the old flue in the room under the roof howled like a dog. This morning there’s a brick lying on the floor up there.',
   p: [
     { in: 'stillroom', at: 'brewhouse', p: [-4.74, 1.09, -2.36], r: 2.6, label: 'Look behind the loose brick', s: 'A brick has come out of the left-hand flue, in the room under the roof of your brewhouse.', t: 'Behind the flue', btn: 'Take the bottle', x: [
@@ -208,7 +209,7 @@ townExtra.push(['Adela Kroll', { gives: () => done('ninth') ? [['potent', 1.5], 
 // ---------- The half card ----------
 const port = () => !!shipIn();
 T.card = {
-  t: 'The half card', gate: () => !!S.inn?.own && Tv.stars() > 0 && F.cooks(),
+  t: 'The half card', gate: () => prem9('inn') && Tv.stars() > 0 && F.cooks(),
   hint: 'When you wiped the chalkboard in your inn last night, something slipped down behind it. You heard it land on the floor.',
   p: [
     { in: 'myinn', p: [2.62, .12, 1.55], r: 2.4, label: 'Pick up what fell down behind the board', s: 'Something has fallen down behind the chalkboard in your inn.', t: 'Half a card', btn: 'Take it with you', x: [

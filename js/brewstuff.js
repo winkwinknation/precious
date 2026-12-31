@@ -1,7 +1,8 @@
 // What the brewhouse works with: grain, malt, hops, fruit, honey and herbs, every drink that can come of it, what can be built, and who orders what.
 // Only lists. The rules are in brew.js, the rooms in brewroom.js, the work in brewwork.js, the pages in brewbook.js.
 
-export const PRICE = 26000, MUGS = 30, BOTTLES = 24; // a barrel holds 30 mugs, or fills 24 bottles
+import { fair9 } from './state.js';
+export const PRICE = fair9('brew', 26000), MUGS = 30, BOTTLES = 24; // a barrel holds 30 mugs, or fills 24 bottles
 
 // ---------- what goes in ----------
 // n: one, several. g: kind. p: what one costs in the first year. f: from your barn [what, how many of it make one]. l: from your larder [what, how many]. s: 1 the cart brings it, 0 you have to find, grow or make it. r: how well known you must be
@@ -102,6 +103,7 @@ export const UP = {
   ice: { n: 'The ice cellar', ic: 'ice', lv: [['An ice cellar under the yard', 34000, 'Your tuns stay cool, even in summer. Without it there’s no lager, and everything else turns out better as well.']] },
   front: { n: 'The front of the house', ic: 'sign', lv: [['Fresh paint, and a sign', 3800, 'So that people can see that somebody is brewing here again.'], ['Lamps, flowers and a dray', 24000, 'A cart with your name on it stands in front of the gate. People order a little more.']] },
 };
+for (const u of Object.values(UP)) for (const l of u.lv) l[1] = fair9('brew', l[1]);
 export const BATCH = [6, 8, 11, 15], TUNS = [2, 3, 5, 7], RACK = [18, 36, 72, 140];
 export const STARS = [0, 40, 130, 320, 700, 1500], STARN = ['Nobody has heard of it', 'Known on the quay', 'Known all over Caldmere', 'People ask for it by name', 'One of the best in the country', 'They talk about it on the other side of the sea'];
 

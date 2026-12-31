@@ -1,5 +1,6 @@
 // Potions, the lists: what there is to throw into the flask, what's hidden in it, and what comes of it. The rules are in potion.js.
 // Everything has two properties, one strong and one weak. There are eight pairs, and the two of a pair cancel each other out.
+import { fair9 } from './state.js';
 export const PAIR = [['warm', 'cold'], ['quick', 'slow'], ['light', 'heavy'], ['mild', 'sharp'], ['clear', 'dim'], ['hard', 'soft'], ['sweet', 'bitter'], ['wild', 'calm']];
 export const PROP = {
   warm: { n: 'Warm', c: [.86, .30, .07] }, cold: { n: 'Cold', c: [.42, .72, .92] }, quick: { n: 'Quick', c: [.93, .76, .12] }, slow: { n: 'Slow', c: [.46, .34, .58] }, light: { n: 'Light', c: [.78, .86, .94] }, heavy: { n: 'Heavy', c: [.30, .31, .36] }, mild: { n: 'Healing', c: [.62, .10, .12] }, sharp: { n: 'Biting', c: [.62, .80, .10] },
@@ -62,6 +63,7 @@ export const LEAVES = {
 // n: name. u: drink, blade (for your weapon), throw, pour. g: what it's good for. p: which properties it needs, and how much of each. f: g a gentle fire, h a hard one, d distilled. l: how difficult. s: how you get to know it: start, book, told, find (pages), hid (only by trying), guild, story
 // r: how it's written down, in pinches. v: what one bottle is worth, before anything else. c: its colour. sh: 1 it glitters, 2 it glows. sec / hr: how long it lasts, in seconds or in hours of the day. e: bonuses while it lasts (wear.js). d: what it does. on: when you use it. hn: the hint about a recipe that nobody has written down
 export const POT = {
+  cough: { n: 'Cough syrup', u: 'drink', g: 'town', p: { sweet: 2, mild: 1 }, f: 'g', l: 1, s: 'start', r: { honey: 3, comfrey: 1 }, v: 150, c: [.70, .36, .05], hr: 6, e: [['charm', 2]], d: 'Your throat stops scratching. You can talk for hours, and people like listening to you.', on: 'It’s sweet and thick. You could sing now, if you could sing.' },
   heal: { n: 'Red draught', u: 'drink', g: 'fight', p: { mild: 2, warm: 1 }, f: 'g', l: 1, s: 'start', r: { comfrey: 2, marigold: 2, honey: 1 }, v: 240, c: [.62, .05, .05], d: 'It heals you, about as much as a salve does.', on: 'It’s warm, and it goes straight to where it hurts.' },
   heart: { n: 'Heart’s blood', u: 'drink', g: 'fight', p: { mild: 2, sweet: 1 }, f: 'd', l: 4, s: 'find', r: { heartroot: 2, hjelly: 2, honey: 1 }, v: 780, c: [.48, .01, .06], sh: 2, d: 'It heals you completely.', on: 'You can feel your own heart, strong and steady. Nothing hurts any more.' },
   stone: { n: 'Stone skin', u: 'drink', g: 'fight', p: { hard: 2, slow: 1 }, f: 'g', l: 2, s: 'book', r: { oyster: 2, amber: 2, salt: 1 }, v: 400, c: [.46, .42, .36], sec: 40, d: 'For forty seconds, everything hurts you a third less.', on: 'Your skin gets grey and rough. You could strike a match on it.' },
@@ -145,21 +147,22 @@ export const GLASS = {
 };
 
 // ---------- the room ----------
-export const CLEAR = 7500, UP = {
+export const CLEAR = fair9('herb', 7500), UP = {
   flask: { n: 'The flask', lv: [['A larger flask', 6500, 'Four bottles at a time and not three.'], ['A flask with two necks', 36000, 'Five bottles at a time.'], ['The great globe', 210000, 'Seven bottles at a time.']] },
   drip: { n: 'The still', lv: [['A small copper still', 14500, 'You can distil now, drop by drop. Some potions only work that way.'], ['A long glass worm', 98000, 'Not a drop gets lost. When you distil something, you get one bottle more.']] },
   rack: { n: 'The cabinet', lv: [['A cabinet with doors', 3400, 'Room for 40 bottles and not 15.', 12], ['A second cabinet', 21000, 'Room for 90 bottles.', 24], ['Shelves up to the roof', 96000, 'Room for 200 bottles.', 40]] },
   shelf: { n: 'A shelf in your shop', lv: [['A small shelf by the door', 2800, 'You can put four potions in your shop. People buy them while you do something else.', 6], ['A real apothecary’s shelf', 24000, 'Room for ten.', 14]] },
   seal: { n: 'Your own seal', lv: [['A seal with your sign', 9000, 'Sealing wax, and a stamp to go with it. People trust it, and they pay a little more.']] },
 };
+for (const u of Object.values(UP)) for (const l of u.lv) l[1] = fair9('herb', l[1]);
 export const BATCH = [3, 4, 5, 7], RACK = [15, 40, 90, 200], SHELF = [0, 4, 10], TRAY = 24;
 
 // ---------- who orders something ----------
 // w: what they want, and what they say about it
 export const WANT = {
-  agathe: { n: 'The infirmary', m: 1.35, b: [3, 5], w: { heal: 'Two of the beds are full, and it’s only Tuesday.', steady: 'For the doctor. He won’t admit it.', sober: 'For the morning after the harbour fair.', heart: 'For somebody who can’t wait for a salve to work.' } },
+  agathe: { n: 'The infirmary', m: 1.35, b: [3, 5], w: { cough: 'You can hear the children’s room from the street.', heal: 'Two of the beds are full, and it’s only Tuesday.', steady: 'For the doctor. He won’t admit it.', sober: 'For the morning after the harbour fair.', heart: 'For somebody who can’t wait for a salve to work.' } },
   bram: { n: 'Bram Tolliver', m: 1.3, b: [2, 4], w: { digger: 'The new shift is slow. This might help them.', eye9: 'We’ve lost a vein. It has to be somewhere behind the third gallery.', heal: 'For the box at the foot of the shaft.', cat: 'For the boy who carries the lamps. He keeps dropping them.' } },
-  josse: { n: 'Josse, the lamplighter', m: 1.35, b: [1, 2], w: { cat: 'I light the lamps, but nobody lights them for me.', night9: 'There’s a clear night coming, and I don’t want to miss it.', steady: 'The ladder shakes. It may be me.' } },
+  josse: { n: 'Josse, the lamplighter', m: 1.35, b: [1, 2], w: { cough: 'I’ve been croaking like a frog since the fog came in.', cat: 'I light the lamps, but nobody lights them for me.', night9: 'There’s a clear night coming, and I don’t want to miss it.', steady: 'The ladder shakes. It may be me.' } },
   ottoline: { n: 'The playhouse', m: 1.45, b: [1, 3], w: { honeyv: 'Our tenor sounds like a gate.', butter: 'For the third act. The paper ones look terrible.', snow: 'For the winter scene. Last time we used flour, and somebody baked it.', glow: 'The ghost needs to glow a bit more.' } },
   hesper: { n: 'Hesper Quill', m: 1.4, b: [1, 2], w: { learn9: 'My new scales came with a book. It’s a thick book.', cat: 'I weigh things by candlelight. It isn’t good for the numbers.', night9: 'I’ve got four hundred bars to weigh, and one night.' } },
   soraya: { n: 'The trading ship', m: 1.4, b: [2, 5], w: { home9: 'Half the crew want to go home. This is the cheaper way.', load: 'For loading. We’re late, as always.', clover: 'I don’t believe in it. The crew does.', slip: 'There are ropes, and there are ropes.' } },

@@ -33,7 +33,7 @@ let G = null; const any = L => L[Math.floor(Math.random() * L.length)], pick = (
 export const bind = g => { G = g; };
 
 // ---------- Matthias Kroll ----------
-export const sits = () => st('brew') > 0 && B.own();
+export const sits = () => st('brew') > 0 && B.big();
 Object.assign(CAST, { matthias: { hs: 'crop', fx: { 'head-rectangular': .4, 'cheek-bones-incr': .5, 'nose-volume-incr': .5, 'nose-scale-vert-incr': .3, 'chin-width-incr': .3, 'mouth-angles-down': .3 }, n: 'Matthias Kroll', role: 'He brewed here for forty years', skin: 0, hair: 0xd8d4cc, style: 'short', beard: 1, age: 1, w: 1.08, out: 'waist', c1: 0x5a4a34, c2: 0x3a3430, c3: 0xcfc4a8, act: 'sit', h: 1.02, eye: 0x4a5a5a, pitch: .84 } });
 OUT.matthias = [8, 19];
 Object.assign(FOLK, { matthias: { bd: 90, at: 'Your brewhouse, in the chair by the window', love: ['pipe', 'm:cu', 'd:mantelclock', 'k:Clock'], like: ['tea', 'novel', 'scarf', 'candle'], hate: ['soap', 'sweets'],

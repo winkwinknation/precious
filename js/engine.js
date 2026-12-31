@@ -3,7 +3,7 @@
 // The room is in engineroom.js, the machines in machines.js, the windows and Philo Sprake in works2.js, the parts you forge for them in parts.js.
 // Under it is the cellar (cellar.js, machines2.js), with a drop hammer for the smithy, and a brass mill and an assembler for the clock workshop.
 // The machines for wood stand in the shed next to the joinery (sawshed.js, shedwork.js). They have a small engine of their own, which burns shavings and off-cuts instead of coal.
-import { BLENDS } from './blends.js'; import { S, DESIGNS, GEMS, ORDER, blends, castBy, skimmed, alloy, itemValue, upv, hardOf, room, changed, earn, lvOf, shutAt, wanted, known, roughValue, gemValue } from './state.js';
+import { BLENDS } from './blends.js'; import { prem9, S, DESIGNS, GEMS, ORDER, blends, castBy, skimmed, alloy, itemValue, upv, hardOf, room, changed, earn, lvOf, shutAt, wanted, known, roughValue, gemValue } from './state.js';
 import { clamp } from './core.js';
 import { fitCut, colourOf } from './gems.js';
 import { mainSlots } from './designs.js';
@@ -97,7 +97,7 @@ const best = { pour: n => S.pr?.[n] || 0, lap: c => (S.cn?.[c] || 0) >= 5 ? Math
 // What the hammer and the assembler can make at all, and what only a Mark II can. IRON: what the hammer can shape
 export const SPIN1 = ['wdbowl', 'wdstool', 'wdmill'], SPIN2 = ['wdsticks', 'wdcup', 'wdstaff'];
 export const ARMS1 = ['seax', 'kettle', 'mittens', 'buckler', 'spear', 'axe'], ARMS2 = ['sword', 'greaves', 'round'], TICK1 = ['drum', 'lantern', 'openwatch'], TICK2 = ['carriage', 'mantel', 'cuckoo'], iron = () => ['black iron', 'bronze', ...(lvOfM('drop') ? ['blue steel'] : [])], LEAST = .6;
-const could = { drop: () => [...ARMS1, ...(lvOfM('drop') ? ARMS2 : [])].filter(d => S.arms?.includes(d)), asm: () => [...TICK1, ...(lvOfM('asm') ? TICK2 : [])].filter(d => S.clocks?.includes(d)), mill: () => S.own.clocks ? ['brass'] : [], rip: () => S.own.wood ? ['boards'] : [], dry: () => [], spin: () => [...SPIN1, ...(lvOfM('spin') ? SPIN2 : [])].filter(d => S.joins?.includes(d)) };
+const could = { drop: () => [...ARMS1, ...(lvOfM('drop') ? ARMS2 : [])].filter(d => S.arms?.includes(d)), asm: () => [...TICK1, ...(lvOfM('asm') ? TICK2 : [])].filter(d => S.clocks?.includes(d)), mill: () => prem9('clock') ? ['brass'] : [], rip: () => S.own.wood ? ['boards'] : [], dry: () => [], spin: () => [...SPIN1, ...(lvOfM('spin') ? SPIN2 : [])].filter(d => S.joins?.includes(d)) };
 export const recipes = () => [...ORDER.filter(o => o.n !== 'steel' && (o.n === 'blue steel' ? S.own.smithy : o.ok()) && Object.keys(o.c).every(known)), ...blends()];
 export const lessons = k => (could[k] ? could[k]() : k === 'pour' ? recipes().map(o => o.n) : k === 'lap' ? S.cuts.filter(c => c !== 'heart') : [...SIMPLE, ...(lvOfM('press') ? SIMPLE2 : [])].filter(d => S.designs.includes(d))).map(id => ({ id, best: best[k](id), card: eng().card[k][id] || 0, ok: best[k](id) >= BEST - .0001 }));
 export const whyNot = (k, id) => k === 'pour' ? `Pour a bar of ${id} judged ${Math.round(BEST * 100)} or better by hand first.` : k === 'lap' ? (S.cn?.[id] || 0) < 5 ? `Cut five of these by hand first. ${Math.min(5, S.cn?.[id] || 0)} of 5.` : `Cut one that is judged ${Math.round(BEST * 100)} or better.` : k === 'rip' ? `Saw logs by hand, judged ${Math.round(BEST * 100)} or better.` : k === 'mill' ? `Make a batch of brass that is judged ${Math.round(BEST * 100)} or better.` : `Make one that is judged ${Math.round(BEST * 100)} or better.`;

@@ -1,6 +1,6 @@
 // Food: what is in your larder, how fresh it is, what you have eaten and what it does for you, which recipes you know, and what comes of it when you cook without one.
 // The lists are in foodstuff.js, the work at the stove is in craft_cook.js, the windows are in kitchen.js.
-import { rankAny, S, changed, pay, guildOff } from './state.js';
+import { rankAny, S, changed, pay, guildOff, guest9 } from './state.js';
 import { ING, IK, DISH, DK, WAY } from './foodstuff.js';
 import { extra as townExtra } from './townlife.js';
 import { toast, thumb } from './ui.js';
@@ -31,7 +31,7 @@ export const ROOM = [12, 18, 26, 36], room = () => ROOM[ck().bs || 0] + 4 * sk('
 // what you have picked in the forest is kept somewhere else (S.fd), and counts as well. A comb of honey is eight spoons
 const FD = { chanterelle: ['chant', 1], blackberry: ['berry', 1], honey: ['honey', 8], truffle: ['truffle', 1], samphire: ['samph', 1], ginger: ['ginger', 1], cloudberry: ['cloudb', 1], char: ['icefish', 1], pricklypear: ['pear', 1], hazelnut: ['nut', 1] };
 export const out9 = { wild: 0 }; // 1: you are cooking in the forest, and have what you have picked there with you
-export const cooks = () => !!(S.own?.stove || S.mn?.done?.mkitchen || (S.up?.camp || 0) >= 3 || S.inn?.own);
+export const cooks = () => !!(S.own?.stove || S.mn?.done?.mkitchen || (S.up?.camp || 0) >= 3 || S.inn?.own || guest9('inn'));
 export const pocket = (k, n, q = .8) => add(inBasket() + n <= room() ? basket() : home(), k, n, q); // what you find on the way
 const wild = (st, k) => (st === S.ck || out9.wild) && FD[k] ? Math.floor((S.fd?.[FD[k][0]] || 0) * FD[k][1]) : 0;
 export const have = (st, k) => (st.l[k]?.n || 0) + wild(st, k);
@@ -99,7 +99,8 @@ export function finish(st, r, q, n, o = {}) {
 }
 
 // ---------- shops ----------
-export const foodK = () => [1, 1.4, 2, 3, 4.5, 7][Math.min(5, rankAny())]; // the town pays more, and asks for more, the better known you are
+// young: somebody who has hardly earned anything yet sells to neighbours, for small change. It's over after about 9,000 crowns, or as a Journeyman
+export const young = () => rankAny() > 1 ? 1 : Math.min(1, Math.max(.1, Math.sqrt((S?.stat?.earned || 0) / 9000))), foodK = () => [.5, .75, 1.15, 1.8, 2.9, 4.8][Math.min(5, rankAny())] * young(); // the town pays more, and asks for more, the better known you are
 export const SELLS = {
   market: { n: 'Posy Larkin', sub: 'Vegetables, fruit and herbs. It all came in on a cart this morning', s: 'm' }, grocer: { n: 'Alban Grice', sub: 'Flour, sugar, spices, and a very old set of scales', s: 'g' }, butcher: { n: 'Gudrun Thwaite', sub: 'Meat, milk, butter and cheese', s: 'd' }, harbour: { n: 'Kester Doyle', sub: 'Whatever was in the nets this morning', s: 'h' },
   bakery: { n: 'Dorcas Finch', sub: 'Bread, still warm', s: 'b' }, ship: { n: 'From the hold', sub: 'Things that don’t grow here', s: 'i', q: .82 }, village: { n: 'From the forest', sub: 'What people in Low Alder have picked, and what they have shot', s: 'w', q: .85, not: ['truffle', 'char', 'cloudberry', 'pricklypear'] },
@@ -108,7 +109,7 @@ const seed = (w, k) => RNG((S.day * 131 + w.length * 977 + [...(w + k)].reduce((
 export const counter = w => { const s = SELLS[w], sh = ck().sh; if (sh.d !== S.day) { for (const k in sh) delete sh[k]; sh.d = S.day; } const got = sh[w] ||= {}; return IK.filter(k => ING[k].s.includes(s.s) && !s.not?.includes(k)).map(k => { const r = seed(w, k), here = r() < (ING[k].k ? .82 : .96) || w === 'bakery', n = Math.round((ING[k].k ? 6 : 14) + r() * 10), deal = r() < .1 ? .7 : .9 + r() * .25; return here ? { k, n: Math.max(0, n - (got[k] || 0)), p: Math.max(1, Math.round(ING[k].p * foodK() * deal * friend(w)[0] * (1 - .05 * sk('kbuy')) * guildOff('cook') * 10) / 10), q: clamp((s.q || .62) + r() * .24 + friend(w)[1]), deal: deal < .75 } : null; }).filter(Boolean); };
 export const cost = (o, n) => Math.max(1, Math.ceil(o.p * n));
 const friend = w => hooks.friend?.(w) || [1, 0]; // somebody you know sells it to you: [price, how much better]
-export function buyIt(w, o, n) { n = Math.min(n, o.n); if (n < 1) return false; if (!pay(cost(o, n))) { toast('You don’t have enough money for it.', 'bad'); return false; } add(home(), o.k, n, o.q); const g = ck().sh[w]; g[o.k] = (g[o.k] || 0) + n; const ls = ck().ls; if (ls[o.k]) { ls[o.k] -= n; if (ls[o.k] <= 0) delete ls[o.k]; } sfx('coins', 2); changed('larder'); return true; }
+export function buyIt(w, o, n) { n = Math.min(n, o.n); if (n < 1) return false; if (!pay(cost(o, n))) { toast('You don’t have enough money for it.', 'bad'); return false; } add(home(), o.k, n, o.q); hooks.need?.('farm'); const g = ck().sh[w]; g[o.k] = (g[o.k] || 0) + n; const ls = ck().ls; if (ls[o.k]) { ls[o.k] -= n; if (ls[o.k] <= 0) delete ls[o.k]; } sfx('coins', 2); changed('larder'); return true; }
 // what you still have to buy for a dish goes on the list
 export const onList = (r, m = 1) => { const ls = ck().ls; let n = 0; for (const q of needs(r, home(), m)) { if (!q.k) { const k = IK.filter(k => fits(q.g, k) && /[mdgh]/.test(ING[k].s)).sort((a, b) => ING[a].p - ING[b].p)[0]; ls[k] = Math.max(ls[k] || 0, q.n); n++; } else if (q.have < q.n) { ls[q.k] = Math.max(ls[q.k] || 0, q.n - q.have); n++; } } changed('larder'); return n; };
 export const listOf = () => Object.entries(ck().ls);

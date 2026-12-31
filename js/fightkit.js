@@ -61,7 +61,7 @@ function burst(F, q, p, y) {
 
 // ---------- the flask ----------
 // Three sips, only where there are halls to fight in. It is full again on every new floor and at every place where you can sit down
-export const SIPS = () => 3 + sk('sips') + (S.kit?.sip || 0);
+export const SIPS = () => 3 + sk('sips') + (S.kit?.sip || 0) + (S.up?.dflask || 0);
 export const fill = (F, k = 0) => { settle(); F.sips = F.sipX = SIPS() + k; };
 
 // ---------- the old sword by the door ----------

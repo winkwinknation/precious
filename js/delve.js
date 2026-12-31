@@ -6,7 +6,7 @@ import { el, btn, toast, close, crowns, fmt } from './ui.js';
 import { sfx } from './audio.js';
 import { mainSlots } from './designs.js';
 
-const oldN = o => { const n = DESIGNS[o.d].name.toLowerCase(); return DESIGNS[o.d].kind === 'Earrings' ? `pair of broken ${n}` : `broken ${n}`; };
+export const oldN = o => { const n = DESIGNS[o.d].name.toLowerCase(); return DESIGNS[o.d].kind === 'Earrings' ? `pair of broken ${n}` : `broken ${n}`; };
 let X = null, R = null; export const setup = x => { X = x; }; // R: the trip that you are on
 const rnd = Math.random, one = L => L[Math.floor(rnd() * L.length)], pct = v => `${Math.round(v * 100)}%`, low = s => s[0].toLowerCase() + s.slice(1), NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 
@@ -38,6 +38,7 @@ const T1 = ['trilogy', 'crownring', 'drops', 'starfall', 'brooch', 'medallion', 
 const OLD = { count: [T1, { au: .75, cu: .25 }, .5], mill: [T1, { au: .9, ag: .1 }, .5], choir: [T2, { ms: .5, ag: .5 }, .55], baths: [T1, { cu: .3, au: .7 }, .52], ferry: [T2, { ag: .6, bs: .4 }, .56], tower9: [T3, { au: .7, bs: .3 }, .6], salt9: [T3, { ro: .6, au: .4 }, .64], lodge: [T2, { bs: .5, ag: .5 }, .55], oak: [T2, { mg: .4, au: .6 }, .55], roots: [T3, { mg: .5, au: .5 }, .6], forge: [T3, { he: .15, au: .85 }, .6], road: [T3, { eg: .3, au: .7 }, .62], grey: [T4, { pt: .6, ms: .4 }, .65], other: [T4, { ms: .6, pt: .4 }, .65], stacks9: [T4, { au: .6, dk: .4 }, .72], lowhall: [T4, { ls: .2, au: .8 }, .7], below: [T4, { dk: .3, pt: .7 }, .7] };
 export const fromOf = id => X?.HALL[id]?.n || 'the old halls', mendV = o => (o.v + .08 * sk('dmend')) * (1 + sk('w:mendk')) * (X?.heir?.('sack9') ? 1.25 : 1);
 export function newOld(id) { const [L, c, v] = OLD[id] || OLD.count, d = one(L.filter(k => DESIGNS[k] && mainSlots(k) > 0 && mainSlots(k) <= 6)); return { i: S.id++, d, c: { ...c }, v, from: id, day: S.day, pt: 1 + Math.floor(rnd() * 6) }; }
+export const luck = { more: () => 1 }; // set in cellars.js
 export function mendDone(it, o) { it.old = { v: Math.round(mendV(o) * 100) / 100, from: o.from }; const h = .03 * sk('dhand'); if (h) it.q = Math.min(1, Math.round((it.q + h) * 1000) / 1000); }
 export function mended(o) { const d = dv(); d.old = d.old.filter(q => q !== o); d.done = (d.done || 0) + 1; }
 
@@ -60,7 +61,7 @@ export function tick(m, dt) {
 }
 const putMark = (id, n = 1) => { const d = dv(); d.mk[id] = (d.mk[id] || 0) + n; for (let i = 0; i < n; i++) R?.marks.push(id); job('marks', id, n); if (!S.seen.mark9) { S.seen.mark9 = 1; X.later(() => toast('An old mark. When you are home, open one of your finished pieces on the shelves and set the mark into the back of it. The piece is worth more then.', 'good', 11000), 3500); } }, putOld = id => { const o = newOld(id); dv().old.push(o); R?.olds.push(o); if (!S.seen.old9) { S.seen.old9 = 1; X.later(() => toast('A broken old piece. You can mend it at your workbench, with stones of your own, and sell it for more than a new one.', 'good', 11000), 3500); } return o; };
 const MP = { flask9: .1, figure9: .1, pellet9: .05, pocket9: .08, dark9: .05, nest9: .1, case9: .08, load9: .1, vault: .38, safe9: .22, heap9: .08, coffer: .1, iron: .07, holes9: .06, grain9: .04, oven9: .04, tub9: .04, locker9: .12, box: .02, champ: .3, semi: 1, boss: 1, foe: .008 }, OP = { flask9: .05, figure9: .05, pellet9: .04, pocket9: .06, dark9: .03, nest9: .05, case9: .05, load9: .05, vault: .22, safe9: .14, heap9: .06, coffer: .05, iron: .03, tub9: .02, locker9: .08, champ: .14, semi: .6, boss: 1, foe: .002 };
-function roll(k, id, sure) { const T = [], b = 1 + .6 * nerve(), f = (sk('dstory') ? 1.35 : 1) * b; if (sure || rnd() < (MP[k] || 0) * (1 + .15 * sk('dmark')) * f) { putMark(id); T.push(low(markOf(id).n)); } if (rnd() < (OP[k] || 0) * (sure ? 2 : 1) * f) T.push(`a ${oldN(putOld(id))}`); return T; }
+function roll(k, id, sure) { const T = [], b = 1 + .6 * nerve(), f = (sk('dstory') ? 1.35 : 1) * b; if (sure || rnd() < (MP[k] || 0) * (1 + .15 * sk('dmark')) * f) { putMark(id); T.push(low(markOf(id).n)); } if (rnd() < (OP[k] || 0) * (sure ? 2 : 1) * f * luck.more(id)) T.push(`a ${oldN(putOld(id))}`); return T; }
 // Something was opened. u: what a floor like this one counts in
 export function find(k, f, m, out, u) {
   const id = m.hall.id; if (!R) return; if (k === 'vault') { R.vault = (R.vault || 0) + 1; job('vault', id, 1); }

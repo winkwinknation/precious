@@ -2,10 +2,10 @@
 // The lists are in postuff.js, the room under the roof in poroom.js, the work with your hands in powork.js, the pages in pobook.js, and what a potion does to you in pofx.js.
 // S.po: own: the day you cleared the room out, up { what: how far }, st { ingredient: how many pinches }, pr { ingredient: 1 the strong property, 2 the weak one, 3 both }, kn { potion: { n, b: best, a: usually } }, hn { potion: a hint that you've been given }
 //   cur: what you're working on { k, fr: { i, f, m }, w: [steps], s, q: [] , sh, co }, b: [bottles { id, k, n, q, d, sh, co }], gl { 'round:clear': empty ones }, gw: bottles that are coming from your glassworks, sf: [what stands in your shop], mk { potion: sold lately }, od: [orders], us { potion: how many on this trip }, fx: [what is working now]
-import { rankAny, S, changed, earn, pay, guildUp, guildOff, guildFour } from './state.js';
+import { rankAny, S, changed, earn, pay, guildUp, guildOff, guildFour, grown9 } from './state.js';
 import { clamp, RNG } from './core.js';
 import { sk, gain, XP } from './skills.js';
-import { foodK, ck, have as larder, take as fromLarder } from './food.js';
+import { foodK, young, ck, have as larder, take as fromLarder, add as toLarder } from './food.js';
 import { herbs, reags, takeHerb, addHerb, PLANT, REAG } from './herbs.js';
 import { ING } from './foodstuff.js';
 import { AX, IN, INK, POT, PK, ODDK, LEAVES, BOOKS, TOLD, SHAPE, GLASS, UP, CLEAR, BATCH, RACK, SHELF, TRAY, WANT } from './postuff.js';
@@ -26,7 +26,7 @@ export function put(i, n = 1) { if (IN[i].from === 'h') addHerb(i, n, .6); else 
 export const seen = i => !!(S.po?.sn?.[i] || S.po?.pr?.[i] || have(i) > 0 || IN[i].b && IN[i].at !== 'foe');
 // What the boy brings, if you write him a list: minerals and things from the shore, dried herbs, and later on what others bring up from below. It costs more than going yourself
 export const orders = i => { const e = IN[i], r = rankAny(); return e.from === 'h' ? PLANT[i].t === 1 || PLANT[i].t === 2 && r > 1 : !!e.b && (e.at !== 'foe' || r > 1); };
-export const costOf = i => Math.max(2, Math.round((IN[i].from === 'h' ? PLANT[i].p * 2.6 : IN[i].b * foodK()) * (1 - .06 * sk('bbuy')) * guildOff('brew')));
+export const costOf = i => Math.max(2, Math.round((IN[i].from === 'h' ? PLANT[i].p * 2.6 * young() : IN[i].b * foodK()) * (1 - .06 * sk('bbuy')) * guildOff('brew')));
 export function buy(i, n) { if (!orders(i) || !pay(costOf(i) * n)) return false; put(i, n); return true; }
 
 // ---------- what's in them ----------
@@ -56,7 +56,7 @@ export const mult = () => batch() > 4 ? 2 : 1, needs = k => Object.entries(POT[k
 
 // ---------- glass ----------
 export const key = (s, c) => s + ':' + c, empty = k => S.po?.gl?.[k] || 0, empties = () => Object.values(S.po?.gl || {}).reduce((a, b) => a + b, 0), phial = () => Math.max(2, Math.round(3.2 * foodK()));
-export function buyGlass(n) { if (!pay(phial() * n)) return false; po().gl['round:clear'] = empty('round:clear') + n; changed('potion'); return true; }
+export function buyGlass(n) { if (!pay(phial() * n)) return false; hooks.need?.('glass'); po().gl['round:clear'] = empty('round:clear') + n; changed('potion'); return true; }
 export const blow = (s, c) => { po().gw = { s, c, n: TRAY, d: S.day }; changed('potion'); };
 export const size = f => batch() + sk('pmore') + (f === 'd' && lv('drip') > 1 ? 1 : 0);
 
@@ -110,7 +110,9 @@ export function deliver(o) { const L = of(o.k).reverse(), t = L.reduce((a, b) =>
 // ---------- building ----------
 export const nextUp = k => UP[k].lv[lv(k)] || null, upCost = (k, wood) => { const u = nextUp(k); return u ? Math.round(u[1] * (wood ? .7 : 1)) : 0; };
 export function build(k, wood) { if (!pay(upCost(k, wood))) return false; po().up[k] = lv(k) + 1; changed('potion'); return true; }
-export function clear(wood) { if (!pay(Math.round(CLEAR * (wood ? .7 : 1)))) return false; const p = po(); p.own = S.day; p.tm = now(); p.gl['round:clear'] = empty('round:clear') + 9; for (const k of PK) if (POT[k].s === 'start') learn(k, 1); for (const [i, n] of [['brim', 6], ['chalk', 6], ['oyster', 3]]) put(i, n); put('marigold', 4); put('comfrey', 4); put('chamomile', 4); for (const k of ['heal', 'fire9', 'steady']) for (const i in POT[k].r) po().pr[i] = 1; changed('potion'); return true; }
+export function clear(wood) { if (!pay(Math.round(CLEAR * (wood ? .7 : 1)))) return false; grown9('herb'); if (own()) { changed('potion'); changed('own'); return true; } return begin(); }
+// what lies ready for you on the first day, in the small shop as well
+export function begin() { const p = po(); p.own = S.day; p.tm = now(); p.gl['round:clear'] = empty('round:clear') + 9; for (const k of PK) if (POT[k].s === 'start') learn(k, 1); for (const [i, n] of [['brim', 6], ['chalk', 6], ['oyster', 3]]) put(i, n); put('marigold', 4); put('comfrey', 4); put('chamomile', 4); for (const k of ['heal', 'fire9', 'steady']) for (const i in POT[k].r) po().pr[i] = 1; changed('potion'); return true; }
 
 // ---------- from below, and from the shore ----------
 // something in the mine or in the forest has gone down. Gives back what it left, if you know what that's good for
@@ -121,8 +123,10 @@ export const ORES = INK.filter(i => IN[i].at === 'ore'), BEACH = INK.filter(i =>
 export function tick() {
   if (!own()) return; const p = po(), t = now(); let h = t - p.tm; if (h < 0) { p.tm = t; return; } if (h < 1) return; const n = Math.min(72, Math.floor(h)); for (let i = 0; i < n; i++) { const at = ((p.tm + i) % 24 + 24) % 24; for (const k in p.mk) { p.mk[k] -= .16; if (p.mk[k] <= 0) delete p.mk[k]; } if (p.sf.length && at >= 9 && at < 19 && Math.random() < .42) { const j = Math.floor(Math.random() * p.sf.length), b = p.sf[j], v = Math.round(worth(b) * 1.12 * demand(b.k)); p.sf.splice(j, 1); took(b.k, .6, v); p.ss ||= [0, 0]; p.ss[0]++; p.ss[1] += v; } } p.tm += n; changed('potion');
 }
+// everything for one batch of k, if it isn't there yet (learn.js)
+export function kit(k) { learn(k, 1); for (const [i, n] of needs(k)) { const m = n - have(i); if (m > 0) IN[i].from === 'f' ? toLarder(ck(), i, m, .7) : IN[i].from === 'r' ? reags()[i] = (reags()[i] || 0) + m : put(i, m); } if (empty('round:clear') < size(POT[k].f)) po().gl['round:clear'] = size(POT[k].f); changed('potion'); changed('larder'); }
 export function morning(L) {
-  if (!own()) return; tick(); const p = po(); if (p.gw && p.gw.d < S.day) { const g = p.gw, k = key(g.s, g.c); p.gl[k] = empty(k) + g.n; delete p.gw; L.push(`${g.n} empty bottles for your potions have come from your glassworks: ${SHAPE[g.s].n.toLowerCase()}, ${GLASS[g.c].n.toLowerCase()} glass.`); }
+  if (!own()) return; for (const k of PK) if (POT[k].s === 'start' && !knows(k)) learn(k, 1); tick(); const p = po(); if (p.gw && p.gw.d < S.day) { const g = p.gw, k = key(g.s, g.c); p.gl[k] = empty(k) + g.n; delete p.gw; L.push(`${g.n} empty bottles for your potions have come from your glassworks: ${SHAPE[g.s].n.toLowerCase()}, ${GLASS[g.c].n.toLowerCase()} glass.`); }
   if (p.ss?.[0]) { L.push(`${p.ss[0] === 1 ? 'One potion' : `${p.ss[0]} potions`} went from the shelf in your shop, for ${p.ss[1].toLocaleString('en-US')} crowns.`); p.ss = [0, 0]; }
   const o = fresh9(); if (o) L.push(`${WANT[o.w].n} would like ${o.n} ${o.n === 1 ? 'bottle' : 'bottles'} of ${POT[o.k].n.toLowerCase()} from your stillroom.`);
 }

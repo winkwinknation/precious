@@ -1,7 +1,7 @@
 // The seven people who make what stands in a workshop: locks, cabinets, hearths, barrels, pots, tools, and whole rooms.
 // What they sell, how it is ordered and delivered, how they come to trust you, and what they say. Their shops are in wrightrooms.js.
 // S.sh9: n = how many things you have bought from each of them, del = what is on order, wall = what you have given them in exchange, hi = who has met you, go = whose shop the compass leads to
-import { S, UP, STORE, SROOM, pay, changed, itemValue, itemName } from './state.js';
+import { prem9, has9, S, UP, STORE, SROOM, pay, changed, itemValue, itemName } from './state.js';
 import { isClock } from './clocks.js'; import { isArms } from './arms.js'; import { isWood } from './joins.js'; import { isGlass } from './glass.js'; import { colours } from './glasscolour.js';
 import { CAST } from './people.js';
 import { OUT, KEEPS } from './hours.js';
@@ -18,19 +18,20 @@ export const st = () => { const s = S.sh9 ||= {}; s.n ||= {}; s.del ||= []; s.wa
 // ---------- who makes what ----------
 export const SHOPS = {
   lock: { by: 'sidonie', n: 'Sidonie Kilby', shop: 'Kilby\u2019s locks', what: 'Locks, chests and strongrooms', st: ['coin'], likes: 'clock', like: 'a clock' },
-  fitter: { by: 'jasper', n: 'Jasper Sedge', shop: 'Sedge, cabinets and shelves', what: 'Racks, cabinets and shelves', st: ['ingot', 'gem', 'piece'], up: ['rack'], sr: 1, likes: 'glass', like: 'something made of glass' },
-  stove: { by: 'ulrike', n: 'Ulrike Harth', shop: 'Harth\u2019s hearths', what: 'Hearths, furnaces and ovens', up: ['furnace', 'forge', 'fbellow', 'pot', 'goven'], likes: 'arms', like: 'something that has been forged' },
-  cooper: { by: 'hamish', n: 'Hamish Staveley', shop: 'Staveley\u2019s cooperage', what: 'Barrels, tubs and bins', st: ['ore'], up: ['ftub', 'wsteam'], likes: 'wood', like: 'something made of wood' },
-  potter: { by: 'nerys', n: 'Nerys Cobbold', shop: 'Cobbold\u2019s pottery', what: 'Crucibles, moulds and pots', up: ['mould', 'gpot', 'gsmall'], likes: 'jewel', like: 'a piece of jewellery' },
+  fitter: { by: 'jasper', n: 'Jasper Sedge', shop: 'Sedge, cabinets and shelves', what: 'Racks, cabinets and shelves', st: ['ingot', 'gem', 'piece'], up: ['rack', 'mrack', 'dtab'], sr: 1, likes: 'glass', like: 'something made of glass' },
+  stove: { by: 'ulrike', n: 'Ulrike Harth', shop: 'Harth\u2019s hearths', what: 'Hearths, furnaces and ovens', up: ['furnace', 'forge', 'fbellow', 'pot', 'goven', 'dbed'], likes: 'arms', like: 'something that has been forged' },
+  cooper: { by: 'hamish', n: 'Hamish Staveley', shop: 'Staveley\u2019s cooperage', what: 'Barrels, tubs, bins and carts', st: ['ore'], up: ['ftub', 'wsteam', 'mcart', 'mtwo'], likes: 'wood', like: 'something made of wood' },
+  potter: { by: 'nerys', n: 'Nerys Cobbold', shop: 'Cobbold\u2019s pottery', what: 'Crucibles, moulds and pots', up: ['mould', 'gpot', 'gsmall', 'dflask'], likes: 'jewel', like: 'a piece of jewellery' },
   tools: { by: 'dorothea', n: 'Dorothea Whetstone', shop: 'Whetstone\u2019s tools', what: 'Tools for every trade', up: ['fanvil', 'fhammer', 'fstone', 'wsaw', 'wplane', 'wlathe', 'wchisel', 'cutter', 'lathe', 'timer', 'burin', 'gpipe', 'gtools'], likes: 'arms', like: 'something that has been forged' },
+  build: { by: 'gideon', n: 'Gideon Plumb', shop: 'Plumb, master builder', what: 'Roofs, cellars, barns, and houses to let', likes: 'wood', like: 'something made of wood' },
 };
 export const MAKER = {}, KEEPER = {}; for (const id in SHOPS) { const q = SHOPS[id]; KEEPER[q.by] = id; for (const k of q.up || []) MAKER['up:' + k] = id; for (const k of q.st || []) MAKER['st:' + k] = id; if (q.sr) MAKER.sr = id; }
 // In which workshop a tool is of any use, and whether you have that workshop
-const ROOMOF = { smithy: ['forge', 'fanvil', 'fhammer', 'fbellow', 'ftub', 'fstone'], joinery: ['wsaw', 'wplane', 'wlathe', 'wchisel', 'wsteam', 'rack'], clocks: ['cutter', 'lathe', 'timer', 'burin', 'pot'], glassworks: ['gpipe', 'gtools', 'gpot', 'goven', 'gsmall'] };
-const WHERE = { smithy: 'the smithy', joinery: 'the joinery', clocks: 'the clock workshop', glassworks: 'the glassworks', home: 'the workshop in Tinker\u2019s Lane' };
+const ROOMOF = { smithy: ['forge', 'fanvil', 'fhammer', 'fbellow', 'ftub', 'fstone'], joinery: ['wsaw', 'wplane', 'wlathe', 'wchisel', 'wsteam', 'rack'], clocks: ['cutter', 'lathe', 'timer', 'burin', 'pot'], glassworks: ['gpipe', 'gtools', 'gpot', 'goven', 'gsmall'], sm_trade: ['mrack', 'mcart', 'mtwo'], sm_delve: ['dtab', 'dbed', 'dflask'] };
+const WHERE = { smithy: 'the smithy', joinery: 'the joinery', clocks: 'the clock workshop', glassworks: 'the glassworks', sm_trade: 'your lock-up', sm_delve: 'your lantern house', home: 'the workshop in Tinker\u2019s Lane' };
 export const roomOf = k => Object.keys(ROOMOF).find(r => ROOMOF[r].includes(k)) || 'home';
-const mine = r => r === 'home' || (r === 'joinery' ? !!S.own.wood : r === 'glassworks' ? !!S.own.glass : !!S.own[r]);
-const OLD = { smithy: 'sunniva', joinery: 'anselm', clocks: 'henrike', glassworks: 'astrid', home: 'corwin' };
+const mine = r => r === 'home' || (r === 'joinery' ? prem9('wood') : r === 'glassworks' ? prem9('glass') : r === 'smithy' ? prem9('smith') : r === 'clocks' ? prem9('clock') : r === 'sm_trade' ? has9('trade') : r === 'sm_delve' ? has9('delve') : !!S.own[r]);
+const OLD = { smithy: 'sunniva', joinery: 'anselm', clocks: 'henrike', glassworks: 'astrid', sm_trade: 'gaunt', sm_delve: 'philippa', home: 'corwin' };
 export const inShop = id => G?.mode === 'indoors' && G.cur?.def?.id === 'w' + id;
 
 // ---------- trust ----------
@@ -66,6 +67,16 @@ export const stRow = k => { const id = MAKER['st:' + k]; return !id || inShop(id
 export const srRow = () => inShop(MAKER.sr) ? null : btn('Show me the way', () => lead(MAKER.sr)), srNote = () => inShop(MAKER.sr) ? '' : ` ${SHOPS[MAKER.sr].n} puts them up for you.`;
 export const stBought = k => { const id = MAKER[k === 'sr' ? 'sr' : 'st:' + k]; if (id) bought(id); }, stPrice = (k, c) => { const id = MAKER[k === 'sr' ? 'sr' : 'st:' + k]; return id && inShop(id) ? round(c * off(id)) : c; };
 
+// ---------- the stillroom, the brewhouse, the inn and the farm ----------
+// They have lists of their own. Each of their books signs in here: HOMES[h] = { n: for what, own(), keys(): what can be built next, by(k): which shop, or null, row(k, draw) }
+export const HOMES = {}, lets = [];
+export const via = (id, acts) => !id || inShop(id) ? acts() : btn('Show me the way', () => lead(id));
+export const viaNote = id => !id || inShop(id) ? '' : ` ${SHOPS[id].n} ${id === 'build' ? 'builds' : 'makes'} this.`;
+export const cut = (id, c) => id && inShop(id) ? round(c * off(id)) : c;
+// build() takes the whole price; whoever is one of the regulars gets the rest back
+export function deal(id, c, build) { const d = c - cut(id, c); if (S.money + d < c) return false; S.money += d; if (!build()) { S.money -= d; return false; } if (id && inShop(id)) bought(id); G.dirty = true; return true; }
+export const done9 = (id, t) => toast(inShop(id) ? `Agreed: ${lower(t)}. ${first(id)} ${id === 'build' ? 'sends two people over straight away. It\u2019ll be finished before you\u2019re back.' : 'has everything brought over. It\u2019ll be there before you are.'}` : `${t}. It\u2019s finished.`, 'good', 6000);
+
 // ---------- the way there ----------
 export const active = () => { const id = S.sh9?.go; return id && SHOPS[id] ? [{ t: `To ${SHOPS[id].n}`, s: `${SHOPS[id].what}. Open from eight in the morning until seven in the evening.`, at: SHOPS[id].by }] : []; };
 export function lead(id) { const s = st(); if (S.q.pin?.src !== 'wright') s.was = S.q.pin ? { ...S.q.pin } : 0; s.go = id; const q = Follow.tasks().find(t => t.src === 'wright'); if (q) Follow.pick(q); close(true); toast(`The compass leads you to ${SHOPS[id].n}.`, '', 5000); }
@@ -87,7 +98,9 @@ export function open(id) {
     for (const k of q.st || []) { const lv = S.st[k], n = STORE[k].lv[lv + 1]; out.push(P.row(STN[k][0], n ? `${STN[k][1]}. Next: ${lower(n.n)}.` : 'You already have the best there is.', null, btn('Look at it', () => P.storage(k)))); }
     if (q.sr) for (const [y, r, t] of [['arms', 'smithy', 'Racks for weapons and armour'], ['clock', 'clocks', 'Shelves for clocks'], ['wood', 'joinery', 'Shelves for things made of wood'], ['glass', 'glassworks', 'Shelves for glass']]) if (mine(r)) { const n = SROOM[(S.sr?.[y] || 0) + 1]; out.push(P.row(t, n ? `For the storeroom behind ${WHERE[r]}. Next: ${lower(n.n)}.` : 'There is no wall left to put a shelf on.', null, btn('Look at it', () => G.shelf9(r)))); }
     const L = out.length ? [P.rows(...out)] : []; for (const r in by) { const R = by[r].filter(k => !(k === 'wsteam' && !S.up.wsteam && (S.stat.wood || 0) < 8) && !(k === 'gsmall' && !colours())); if (R.length) L.push(P.h4(`For ${WHERE[r]}`), P.kit.upRows(R, draw, G.need9?.(r) || {}, OLD[r])); }
-    const no = [...new Set((q.up || []).map(roomOf))].filter(r => !mine(r)); if (no.length) L.push(el('p', 'note', `${q.n.split(' ')[0]} also makes things for ${no.map(r => WHERE[r]).join(', ').replace(/, ([^,]*)$/, ' and $1')}. You don\u2019t work there yet.`));
+    for (const h of Object.values(HOMES)) if (h.own()) { const R = h.keys().filter(k => h.by(k) === id); if (R.length) L.push(P.h4(`For ${h.n}`), P.rows(...R.map(k => h.row(k, draw)))); }
+    if (id === 'build') { const R = lets.flatMap(f => f(draw)); L.push(P.h4('To let and for sale'), R.length ? P.rows(...R) : el('p', 'note', 'There\u2019s nothing on the board that would be right for you at the moment. When you learn a trade, your teacher will tell you which house is free.')); }
+    const no = [...new Set((q.up || []).map(roomOf))].filter(r => !mine(r)), nh = Object.values(HOMES).filter(h => !h.own() && h.for?.includes(id)); if (nh.length && !no.length) L.push(el('p', 'note', `${q.n.split(' ')[0]} also ${id === 'build' ? 'builds' : 'makes things'} for people who have ${nh.map(h => h.a).join(', ').replace(/, ([^,]*)$/, ' or $1')}.`)); if (no.length) L.push(el('p', 'note', `${q.n.split(' ')[0]} also makes things for ${no.map(r => WHERE[r]).join(', ').replace(/, ([^,]*)$/, ' and $1')}. You don\u2019t work there yet.`));
     return L; }, { size: 'mid' });
 }
 
@@ -99,6 +112,7 @@ Object.assign(CAST, {
   hamish: { hs: 'crop', n: 'Hamish Staveley', role: 'Cooper', skin: 0, hair: 0xc8c2b4, style: 'short', beard: 2, tash: 1, age: .8, w: 1.1, out: 'apron', c1: 0x465a3c, c2: 0x38332a, c3: 0x6a7a58, apC: 0x7a5a3c, act: 'clasp', h: .99, eye: 0x4a6a80, pitch: .92, fx: { 'nose-volume-incr': .5, 'cheek-volume-incr': .3 } },
   nerys: { hs: 'bob', n: 'Nerys Cobbold', role: 'Potter', skin: 2, hair: 0x1e1814, style: 'bun', f: 1, age: .38, w: .92, out: 'apron', c1: 0x5a6a72, c2: 0x3a3a40, c3: 0x8a9aa0, apC: 0xc8b8a0, act: 'idle', h: .98, eye: 0x3a2a1c, pitch: 1.0, fx: { 'head-oval': .4, 'eye-scale-incr': .2 } },
   dorothea: { hs: 'braid', n: 'Dorothea Whetstone', role: 'Toolmaker', skin: 0, hair: 0x5a4a3a, style: 'bun', f: 1, age: .45, w: .94, out: 'apron', c1: 0x3a3f46, c2: 0x2c2e32, c3: 0x5c646c, apC: 0x8a5a34, act: 'clasp', h: 1.02, eye: 0x6a7a80, pitch: 1.02, fx: { 'head-rectangular': .3, 'cheek-bones-incr': .3 } },
+  gideon: { hs: 'crop', n: 'Gideon Plumb', role: 'Master builder', skin: 1, hair: 0x9a8e80, style: 'short', beard: 1, tash: 1, age: .66, w: 1.12, out: 'waist', c1: 0x2f4656, c2: 0x3a332a, c3: 0x8a7a5c, act: 'idle', h: 1.07, eye: 0x4a6272, pitch: .9, fx: { 'head-square': .4, 'nose-scale-horiz-incr': .3, 'cheek-bones-incr': .3 } },
 });
 for (const id in SHOPS) { const q = SHOPS[id]; OUT[q.by] = [8, 19]; KEEPS[q.by] = q.shop; }
 
@@ -146,6 +160,13 @@ export const WORDS = {
     ask: [['Ask how she can make tools for so many trades', 'They\u2019re all the same three things. Something hard, something to hold it by, and an angle. The smith, the joiner and the clockmaker would each hit you if you told them that. I wouldn\u2019t tell them.'], ['Ask how to look after a tool', 'Wipe it, oil it, and hang it up. In that order, every evening, also when you\u2019re tired. Especially when you\u2019re tired. I\u2019ve seen chisels that were older than this town, and I\u2019ve seen new ones that had only had one bad winter.']],
     t1: ['I\u2019ve looked at the one that you brought back for sharpening. You\u2019ve been turning it round, so that both corners wear down the same. I didn\u2019t tell you to do that.', 'I\u2019m going to say something that I\u2019ve said to four people so far: you can have my tools for less. You\u2019re not going to ruin them.'],
     t2: ['Do you see the old gauge up there, over the door? It belonged to the master who trained me. When I\u2019d finished my first plane, he measured it, and he didn\u2019t say anything. He only turned the gauge round and showed me that it was off by a hair. The gauge, not the plane.', 'He\u2019d been measuring wrong for eleven years, and nobody had dared to tell him. He gave it to me on that same evening. I keep it up there so that I don\u2019t forget to let people tell me things.'],
+  },
+  gideon: {
+    hi: ['Could you stand still for a moment? ... Thank you. It\u2019s the floor. Somebody has to stand on that side, or the table rolls away.', 'Gideon Plumb. I used to build ships, and now I build houses. It\u2019s the same work, only that nobody\u2019s seasick while I\u2019m doing it. What would you like to have more of? Roof, cellar, or doors?'],
+    day: ['Good day. Do you see that crack up there? It\u2019s eleven years old, and it\u2019s only grown by the width of a hair. I\u2019m very fond of it.', 'Come in, come in. I\u2019m drawing a barn. Whatever I draw, people want it a bit bigger in the end.', 'Ah, good, a pair of eyes. Look out of the window. Is the chimney on the Assay House straight? ... No, I don\u2019t think so either.'],
+    ask: [['Ask why he stopped building ships', 'You build a ship for two years. You know every plank in it. Then somebody breaks a bottle on it, and it sails away. A house stays where it is. I can go past on Sundays and see how it\u2019s doing.'], ['Ask what he has against goats', 'Nothing at all! I had one. Her name was Duchess. She ate the contracts for a whole street, and then she got up on the roof to digest them. Since then it says \u201cno goats\u201d on every slip that I write. I miss her very much.']],
+    t1: ['I went past your place yesterday and knocked on the wall. Don\u2019t worry, I do that with everything I\u2019ve built. I knock, I listen, and then I go away again.', 'It sounds good. You\u2019d be surprised how many people hang a whole ham from a beam that was meant for a lamp. You don\u2019t. So you\u2019ll pay a bit less from now on.'],
+    t2: ['Do you like the view from up here? My father built the wall that holds all this up. He worked down at the bottom for nine years, laying the big stones, and he never once saw the bay from the top. When it was finished, his knees were finished as well.', 'So I carried him up the stairs. It took me half an hour. He sat down on the first bench and looked at it for a long time, and then he said: \u201cThe third lamp post is crooked.\u201d It is. I\u2019ve never had it put right.'],
   },
 };
 const first = id => SHOPS[id].n.split(' ')[0];

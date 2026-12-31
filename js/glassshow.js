@@ -1,7 +1,7 @@
 // The showroom of the glassworks, in the old packing house next to the cone: glass shelves in front of a window, a round table for the best piece, and a counter.
 // What is for sale lies in S.gshow. The rules (who comes, what they pay) are the same as for the stall and the shop, see state.js and joiner.js (serve).
 import { THREE, RNG, PI, TAU } from './core.js';
-import { S, itemValue, itemName, later, guildOff, changed, earn } from './state.js';
+import { fair9, S, itemValue, itemName, later, guildOff, changed, earn } from './state.js';
 import { light } from './tex.js';
 import { MATS, defMat as DM } from './world.js';
 import * as Props from './props.js';
@@ -15,7 +15,7 @@ import { sfx } from './audio.js';
 
 const { W2, rod, inside, table, lantern } = Room, { rbox } = Props, HP = PI / 2, mul = (c, k) => c.map(v => v * k);
 const W = 6.6, D = 5.6, H = 2.95, DX = -2.15, SW = { x: .85, y: .90, w: 2.5, h: 1.52 }, WW = { x: -.35, y: .90, w: 2.1, h: 1.45 }, TB = [-.15, -.25], CT = [2.35, .15], NS = [.35, -D / 2 + .19];
-const COST = later(26000), price = () => Math.round(COST * guildOff('glass') / 10) * 10, lv = () => S.fit?.gshow || 0;
+const COST = fair9('glass', later(26000)), price = () => Math.round(COST * guildOff('glass') / 10) * 10, lv = () => S.fit?.gshow || 0;
 let G = null, W9 = {}; export const bind = (g, o) => { G = g; W9 = o; }; // o: made(), lit()
 export const own = () => !!S.own.gshow, hers = () => own() && !Crew.at9('gshow') && (S.hour >= 10.5 && S.hour < 12.5 || S.hour >= 15 && S.hour < 17), /* Astrid is at the counter herself for a few hours when nobody works here */ open = () => own() || !!W9.lit?.() && (W9.made?.() || 0) >= 10;
 

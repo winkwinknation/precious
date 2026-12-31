@@ -2,7 +2,7 @@
 // The lists are in brewstuff.js, the rooms in brewroom.js, the work with your hands in brewwork.js, the pages in brewbook.js.
 // S.bw: k: the day you heard of it, own: the day you bought it, nm: its name, up { what: how far }, st { what: { n, q } }, yc { yeast: { g: how many brews } }, kn { drink: { n, b: best, a: usually } }, cur: the brew that you are working on
 //   t: [tuns: { k, n, sc, iq, y, at, L: hours, td: last day looked after, tq: [] }], c: [barrels: { id, k, n, q, r: how ripe, d }], b: [bottles, the same], br { n: barrels you own, o: how many of them you made }, gl: empty bottles, mk { drink: sold lately }, od: [orders], my { drinks of your own }
-import { rankAny, S, changed, earn, pay, guildUp, guildOff, guildFour } from './state.js';
+import { rankAny, S, changed, earn, pay, guildUp, guildOff, guildFour, prem9, guest9, grown9 } from './state.js';
 import { clamp, lerp, RNG } from './core.js';
 import { sk, gain, XP } from './skills.js';
 import { foodK, home, now as awake } from './food.js';
@@ -10,11 +10,12 @@ import { STUFF, SK, BREW, BK, WT, UP, BATCH, TUNS, RACK, STARS, WANT, YEAST, MAL
 export { PRICE, MUGS, BOTTLES };
 
 export const bw = () => { const b = S.bw ||= {}; b.up ||= {}; b.st ||= {}; b.yc ||= {}; b.kn ||= {}; b.t ||= []; b.c ||= []; b.b ||= []; b.br ||= { n: 0, o: 0 }; b.gl ??= 0; b.mk ||= {}; b.od ||= []; b.my ||= {}; b.lb ||= {}; b.hn ||= {}; b.au ||= []; b.rep ||= 0; b.tm ??= now(); return b; };
-export const own = () => !!S.bw?.own, known = () => !!S.bw?.k || own(), name = () => S.bw?.nm || 'The old brewhouse';
+export const own = () => !!S.bw?.own, known = () => !!S.bw?.k || own(), big = () => prem9('brew'), pupil = () => !own() && guest9('brew'), name = () => big() && S.bw.nm || (pupil() ? 'Hamish’s brewhouse' : own() && !big() ? 'Your small brewhouse' : 'The old brewhouse');
 export const now = () => S.day * 24 + S.hour, lv = k => S.bw?.up?.[k] || 0;
 export const hooks = { price: null, friend: null, short: null, clock: null, learnt: [], filled: [], sold: [] };
 export const def = k => BREW[k] || S.bw?.my?.[k];
-export const batch = () => BATCH[lv('kettle')], tuns = () => TUNS[lv('tuns')], racks = () => RACK[lv('cellar')];
+// the small brewhouse on the Millstream (small.js) has one tun, and room for six barrels
+export const batch = () => big() ? BATCH[lv('kettle')] : 3, tuns = () => big() ? TUNS[lv('tuns')] : 1, racks = () => big() ? RACK[lv('cellar')] : 6;
 const id9 = () => (bw().ids = (bw().ids || 0) + 1);
 
 // ---------- what you have in store ----------
@@ -125,7 +126,7 @@ export const worth = (k, q, r = 0) => (def(k)?.v || 5) * foodK() * Q(q) * ageK(k
 /* a town that has had enough lemonade doesn't want apple juice either */ const near9 = k => { const t = def(k)?.t, m = S.bw?.mk || {}; let s = 0; for (const q in m) if (q !== k && def(q)?.t === t) s += m[q]; return s * .3; }, LOW = .18;
 export const demand = k => Math.max(LOW, 1 - .12 * ((S.bw?.mk?.[k] || 0) + near9(k)));
 export function offer(c, n, bot) { const per = (bot ? 1.25 * 1.18 : MUGS) * worth(c.k, c.q, c.r), one = bot ? BOTTLES * 6 : 6; let m = (bw().mk[c.k] || 0) + near9(c.k), s = 0, l = n; while (l > 0) { const x = Math.min(l, one / 6); s += x * per * Math.max(LOW, 1 - .12 * m); m += x / one; l -= x; } return Math.round(s); }
-const out = (c, n, bot) => { const L = bot ? bw().b : bw().c; c.n -= n; if (c.n <= 0) L.splice(L.indexOf(c), 1); };
+export const out = (c, n, bot) => { const L = bot ? bw().b : bw().c; c.n -= n; if (c.n <= 0) L.splice(L.indexOf(c), 1); };
 export function sell(c, n, bot) { n = Math.min(n, c.n); if (n < 1) return 0; let p = offer(c, n, bot); const one = bot ? BOTTLES * 6 : 6, k = c.k, top = sk('bcap') && c.q >= .9 ? 2 : 1; if (top > 1 && bw().cp !== S.day) { bw().cp = S.day; p += Math.round(offer(c, bot ? Math.min(12, n) : 1, bot) * .5); } out(c, n, bot); bw().mk[k] = (bw().mk[k] || 0) + n / one; renown(top * n / one * (c.q - .4) * 9 * (def(k).l * .25 + .75)); earn(p, 'brew'); bw().inc = (bw().inc || 0) + p; for (const f of hooks.sold) f(k, n, p); changed('brew'); return p; }
 // the ship takes a little at a good price, whenever it's in
 export const SHIPS = 6; export const shipLeft = id => { const s = bw().sh; return !id ? 0 : s?.id === id ? s.n : SHIPS + 2 * stars(); };
@@ -135,9 +136,9 @@ export function toShip(c, n, id) { n = Math.min(n, c.n, shipLeft(id)); if (n < 1
 export function bottle(c, n, q = 1) { n = Math.min(n, c.n, Math.floor(bw().gl / BOTTLES)); if (n < 1) return 0; bw().gl -= n * BOTTLES; const b = bw().b, e = b.find(o => o.k === c.k && Math.abs(o.q - c.q) < .02 && Math.abs(o.r - c.r) < 1), m = Math.round(n * BOTTLES * (.9 + .1 * q)); if (e) { e.r = (e.r * e.n + c.r * m) / (e.n + m); e.n += m; } else b.push({ id: id9(), k: c.k, n: m, q: c.q, r: c.r, d: c.d }); out(c, n); hooks.clock?.(.25); changed('brew'); return m; }
 // barrels and bottles that you buy, or make
 export const barrelCost = () => Math.round(46 * foodK()), glassCost = () => Math.round(1.6 * foodK() * BOTTLES);
-export function buyBarrels(n) { if (!pay(barrelCost() * n)) return false; bw().br.n += n; changed('brew'); return true; }
+export function buyBarrels(n) { if (!pay(barrelCost() * n)) return false; hooks.need?.('wood'); bw().br.n += n; changed('brew'); return true; }
 export const madeBarrel = n => { const b = bw().br; b.n += n; b.o += n; changed('brew'); };
-export function buyGlass() { if (!pay(glassCost())) return false; bw().gl += BOTTLES; changed('brew'); return true; }
+export function buyGlass() { if (!pay(glassCost())) return false; hooks.need?.('glass'); bw().gl += BOTTLES; changed('brew'); return true; }
 
 // ---------- the slate ----------
 export const slots = () => 2 + (stars() > 1 ? 1 : 0) + (stars() > 3 ? 1 : 0) + (lv('front') > 1 ? 1 : 0) + sk('border');
@@ -158,7 +159,10 @@ export function auctioned() { const b = bw(), L = b.au; if (!L.length) return []
 // ---------- building ----------
 export const nextUp = k => UP[k].lv[lv(k)] || null, upCost = (k, wood) => { const u = nextUp(k); return u ? Math.round(u[1] * (wood ? .7 : 1)) : 0; };
 export function build(k, wood) { if (!pay(upCost(k, wood))) return false; bw().up[k] = lv(k) + 1; changed('brew'); return true; }
-export function buy() { if (!pay(PRICE)) return false; const b = bw(); b.own = S.day; b.k ||= S.day; b.tm = now(); b.br = { n: 12, o: 0 }; b.gl = 24; b.yc = { ale: { g: 0 } }; for (const k of BK) if (BREW[k].s === 'start') b.kn[k] ||= { n: 0, b: 0, a: 0 }; put('pale', 5, .66); put('hops', 3, .66); changed('brew'); return true; }
+// everything for one brew of k, if it isn't there yet (learn.js)
+export function kit(k) { const b = bw(); b.k ||= S.day; learn(k, 1); if (!b.cur && !b.t.some(t => t.k === k)) for (const q of needs(k)) if (q.have < q.n) put(q.k, q.n - q.have, .66); if (def(k).y) b.yc[def(k).y] ||= { g: 0 }; b.br.n = Math.max(b.br.n, Math.min(6, used() + 3)); changed('brew'); }
+export function begin() { const b = bw(); b.own = S.day; b.k ||= S.day; b.tm = now(); b.br.n = Math.max(6, b.br.n); b.yc.ale ||= { g: 0 }; for (const k of BK) if (BREW[k].s === 'start') b.kn[k] ||= { n: 0, b: 0, a: 0 }; put('pale', 2, .66); put('hops', 2, .66); changed('brew'); }
+export function buy() { if (!pay(PRICE)) return false; const b = bw(), was = own(); grown9('brew'); if (was) { b.own = S.day; b.br.n += 6; b.gl += 24; changed('brew'); changed('own'); return true; } b.own = S.day; b.k ||= S.day; b.tm = now(); b.br = { n: 12, o: 0 }; b.gl = 24; b.yc = { ale: { g: 0 } }; for (const k of BK) if (BREW[k].s === 'start') b.kn[k] ||= { n: 0, b: 0, a: 0 }; put('pale', 5, .66); put('hops', 3, .66); changed('brew'); return true; }
 
 // ---------- malt ----------
 export function malted(k, n, q) { const [g] = MALT[k]; const iq = use(g, n); put(k, n, clamp(.25 + .35 * iq + .5 * q)); gain(10 + n * 2); hooks.clock?.(HOURS.malt); changed('brew'); }

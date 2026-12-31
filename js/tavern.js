@@ -3,7 +3,7 @@
 // S.inn: own (the day you bought it), nm (its name), up { what: how far }, c [cooked food], m { dish: price step }, dr { drink: mugs }, rep, st { ... }, people { id: { x, d } }, put { place: piece }, set (glasses), at (until when it has been worked out),
 //        bed [state of the rooms], ev (the special evening), log [days], tot { ... }
 import { clamp } from './core.js';
-import { S, changed, pay, earn, itemValue, guildUp, guildFour } from './state.js';
+import { S, changed, pay, earn, itemValue, guildUp, guildFour, fair9, prem9, guest9, grown9 } from './state.js';
 import { DISH, DK } from './foodstuff.js';
 import * as F from './food.js';
 import { sk, gain, XP } from './skills.js';
@@ -12,9 +12,10 @@ import { short } from './people.js';
 
 let G = null; export const bind = g => { G = g; };
 export const NAMES = ['The Golden Goose', 'The Long Table', 'The Copper Moon', 'The Quiet Cat', 'The Three Lanterns', 'The Blue Door', 'The Open Hand', 'The Last Slice'];
-export const PRICE = 36000;
+export const PRICE = fair9('inn', 36000);
 export const inn = () => { const q = S.inn ||= {}; q.up ||= {}; q.c ||= []; q.m ||= {}; q.dr ||= {}; q.rep ??= 0; q.people ||= {}; q.put ||= {}; q.log ||= []; q.tot ||= { g: 0, t: 0 }; q.bed ||= []; q.day ||= {}; return q; };
-export const own = () => !!S?.inn?.own, name = () => S?.inn?.nm || NAMES[0];
+// The cookshop in Linden Square (small.js) is an inn as well, only with two tables. big: the house on Market Square, pupil: you're learning it at Roz's
+export const own = () => !!S?.inn?.own, big = () => prem9('inn'), pupil = () => !own() && guest9('inn'), name = () => own() && !big() ? 'Your cookshop' : pupil() ? 'Roz’s cookshop' : S?.inn?.nm || NAMES[0];
 export const now = () => S.day * 24 + S.hour, hr = () => S.hour % 24;
 // where the cooked food of the inn is kept. What you cook with comes out of your own larder
 export const store = () => { const h = F.home(), q = inn(); return { __proto__: h, l: h.l, c: q.c }; };
@@ -32,11 +33,12 @@ export const UP = {
   stage: { n: 'A small stage', c: [38000], s: [2], d: ['A place for somebody with a fiddle, in the corner by the window. You can have evenings with music then.'] },
   rooms: { n: 'Rooms for the night', c: [32000, 74000, 165000, 340000], s: [1, 2, 3, 4], d: ['The first room upstairs, with one bed, one window, and a jug that doesn’t leak.', 'A second room, with two beds.', 'A third room, with a stove of its own.', 'The large room over the door. Whoever sleeps there will talk about it.'] },
 };
+for (const u of Object.values(UP)) u.c = u.c.map(c => fair9('inn', c));
 export const lv = k => inn().up[k] || 0, UK = Object.keys(UP);
 export const nextUp = k => { const u = UP[k], l = lv(k); return l >= u.c.length ? null : { l, cost: u.c[l], d: u.d[l], s: u.s[l] }; };
 export function build(k) { const n = nextUp(k); if (!n || stars() < n.s || !pay(n.cost)) return false; inn().up[k] = n.l + 1; if (k === 'rooms') inn().bed[n.l] = { ok: 1 }; XP.favour(); changed('own'); return true; }
-export const TABLES = () => 3 + 2 * lv('tables'), STOOLS = () => 2 + 2 * Math.min(1, lv('tables')), HOBS = () => 2 + lv('hobs'), TRAY = () => [3, 4, 6][lv('tray')] + sk('iserve') + Math.round(sk('w:tray') * 10 || 0), PLATES = () => [24, 36, 60][lv('plates')], CASKS = () => lv('cellar') ? 8 : 3, ROOMS = () => lv('rooms');
-export const MENU = () => 4 + Math.min(2, lv('hobs')) + Math.floor(stars() / 2) + (sk('imenu') || 0), BATCH = () => 4 + 2 * lv('hobs');
+export const TABLES = () => big() ? 3 + 2 * lv('tables') : 2, STOOLS = () => 2 + 2 * Math.min(1, lv('tables')), HOBS = () => 2 + lv('hobs'), TRAY = () => [3, 4, 6][lv('tray')] + sk('iserve') + Math.round(sk('w:tray') * 10 || 0), PLATES = () => big() ? [24, 36, 60][lv('plates')] : 14, CASKS = () => lv('cellar') ? 8 : big() ? 3 : 2, ROOMS = () => lv('rooms');
+export const MENU = () => (big() ? 4 : 3) + Math.min(2, lv('hobs')) + Math.floor(stars() / 2) + (sk('imenu') || 0), BATCH = () => 4 + 2 * lv('hobs');
 
 // ---------- how good it is: comfort, and what people say about it ----------
 const nice = it => { const v = itemValue(it) || 1; return 1.5 + 5 * (it.q || .7) * clamp(Math.log10(v + 10) / 5, .2, 1.1); };
@@ -45,15 +47,15 @@ export const fitsAt = (k, it) => !!DESIGNS[it.design] && PLACES9[k][1]({ ...DESI
 export const comfort = () => { const q = inn(); return Math.round(10 + [0, 12, 26, 44][lv('look')] + 3 * lv('tables') + 6 * lv('yard') + 5 * lv('stage') + 2 * lv('plates') + Object.values(q.put).reduce((a, it) => a + nice(it), 0) + 10 * sk('w:guest') + 4 * sk('icomf')); };
 // Six steps, from no star to five. For each you need a name in the town and a house that goes with it
 const NEED = [[0, 0], [60, 0], [220, 24], [620, 42], [1500, 62], [3200, 82]];
-export const stars = () => { const q = inn(), c = comfort(); let n = 0; for (let i = 1; i < 6; i++) if (q.rep >= NEED[i][0] && c >= NEED[i][1]) n = i; else break; return n; };
-export const nextStar = () => { const n = stars() + 1; return n > 5 ? null : { n, rep: NEED[n][0], c: NEED[n][1] }; };
-export const STARN = ['Nobody knows it yet', 'Known on Market Square', 'Known all over town', 'Known as far as Caldmere', 'One of the best on the coast', 'People travel here to eat'];
-export const K = () => [14, 19, 26, 34, 42, 50][stars()];
+export const stars = () => { const q = inn(), c = comfort(); let n = 0; for (let i = 1; i < (big() ? 6 : 2); i++) if (q.rep >= NEED[i][0] && c >= NEED[i][1]) n = i; else break; return n; };
+export const nextStar = () => { const n = stars() + 1; return n > (big() ? 5 : 1) ? null : { n, rep: NEED[n][0], c: NEED[n][1] }; };
+export const STARN = ['Nobody knows it yet', 'People tell their neighbours about it', 'Known all over town', 'Known in every harbour from here to Sarn', 'One of the best on the coast', 'People travel here to eat'];
+export const K = () => [7, 10, 14, 19, 25, 32][stars()] * F.young();
 export function repute(n) { const q = inn(), a = stars(); q.rep = Math.max(0, q.rep + n); const b = stars(); if (b > a) { XP.rank(); return b; } return 0; }
 
 // ---------- the menu and the prices ----------
 export const STEP = [['Cheap', .8, 14], ['Fair', 1, 0], ['Dear', 1.25, -12], ['Very dear', 1.5, -26]];
-export const priceOf = (r, i = inn().m[r] ?? 1) => Math.round(DISH[r].v * K() * STEP[i][1] * (1 + sk('w:taste') * .5 + (DISH[r].t === 'meal' ? .08 * sk('kmain') : .10 * sk('ksweet')) + (F.goodDay() ? .10 : 0)) * guildUp('cook') * guildFour('cook'));
+export const priceOf = (r, i = inn().m[r] ?? 1) => Math.max(1, Math.round(DISH[r].v * K() * STEP[i][1] * (1 + sk('w:taste') * .5 + (DISH[r].t === 'meal' ? .08 * sk('kmain') : .10 * sk('ksweet')) + (F.goodDay() ? .10 : 0)) * guildUp('cook') * guildFour('cook')));
 export const onMenu = () => Object.keys(inn().m).filter(r => DISH[r]);
 export const left = r => inn().c.filter(c => c.r === r && !c.nm).reduce((a, c) => a + c.n, 0);
 export const best = r => inn().c.filter(c => c.r === r && !c.nm && c.n > 0).sort((a, b) => a.d - b.d || b.q - a.q)[0];
@@ -76,6 +78,15 @@ export const DRK = () => Object.keys(DRINK).filter(k => !DRINK[k].own), MUGS = 3
 const NIL = { n: 'Something in a cask', p: 'mugs of it', v: 4, col: [.5, .3, .1], foam: .3, w: .6, d: '' }; export const drk = d => DRINK[d] || hooks.mine?.(d) || NIL;
 export const mugs = k => Math.floor(inn().dr[k]?.n || 0), casks = () => Object.values(inn().dr).reduce((a, q) => a + Math.ceil((q.n || 0) / MUGS), 0);
 export const drinkPrice = (k, e = inn().dr[k]) => Math.round(drk(k).v * K() * (1 + setBonus() + .06 * sk('both48') + (e?.o ? .06 * sk('both53') : 0) + (F.goodDay() ? .10 : 0)) * (.5 + .714 * (e?.q ?? .7)) * Math.pow(e?.a || 1, .6) * guildFour('cook'));
+// ---------- the cookshop: what Roz puts out for you while you learn (learn.js), and what is there on your first day ----------
+const PARTY = { guests5: 5, guests10: 10 };
+export const party = d => PARTY[d] || 0, served = () => { const q = inn(); return q.gj ? q.tot.g - q.gj.b : 0; };
+export function kit(d) {
+  const q = inn(), g = PARTY[d]; if (g) { if (q.gj?.n !== g) q.gj = { n: g, b: q.tot.g }; q.m.vegsoup ??= 1; const l = left('vegsoup'); if (l < g + 4) F.made(store(), 'vegsoup', .74, g + 4 - l); for (const [k, n] of [['ale', 24], ['lemon', 18]]) if (mugs(k) < 8) q.dr[k] = { n, q: .7 }; }
+  else for (const x of F.needs(d, F.home(), 4)) if (x.k && x.have < x.n) F.add(F.home(), x.k, x.n - x.have, .75); changed('own');
+}
+export function begin() { const q = inn(); q.own = S.day; q.at = now(); q.gj = 0; q.m.vegsoup ??= 1; for (const [k, n] of [['ale', MUGS], ['lemon', 15]]) if (mugs(k) < n) q.dr[k] = { n, q: .7 }; if (left('vegsoup') < 4) F.made(store(), 'vegsoup', .7, 4); changed('own'); }
+export const moveIn = () => { const was = own(); grown9('inn'); return was; };
 export const caskPrice = k => Math.round(DRINK[k].v * K() * MUGS * .3);
 export const setBonus = () => { const s = inn().put.glasses; return s ? .06 + .12 * clamp((s.q || .7)) * clamp(Math.log10((itemValue(s) || 1) + 10) / 5, .2, 1) : 0; };
 export function buyCask(k) { const q = inn(); if (casks() >= CASKS() || !pay(caskPrice(k))) return false; const e = q.dr[k] ||= { n: 0, q: .7 }; e.q = (e.q * e.n + .7 * MUGS) / (e.n + MUGS); if (e.a) e.a = (e.a * e.n + MUGS) / (e.n + MUGS); e.n += MUGS; changed('own'); return true; }
@@ -88,7 +99,7 @@ export const drinks = () => Object.keys(inn().dr).filter(k => mugs(k) > 0);
 export const OPEN = 11, CLOSE = 23;
 export const isOpen = (h = hr()) => h >= OPEN && h < CLOSE, rush = (h = hr()) => h >= 12 && h < 14 ? 'lunch' : h >= 18 && h < 21 ? 'supper' : null;
 // parties of guests an hour, when somebody is there to look after them
-export const flow = (h = hr()) => { if (!isOpen(h)) return 0; const s = stars(), a = rush(h) ? (h < 15 ? 3.1 : 3.6) : h < 12 || h > 21.5 ? .8 : 1.35; return a * (1 + .17 * s + .1 * lv('tables') + (lv('yard') ? .18 : 0)) * (event()?.flow || 1) * (1 + .5 * sk('w:guest')); };
+export const flow = (h = hr()) => { if (!isOpen(h)) return 0; if (pupil()) return inn().gj ? 4.5 : 0; const s = stars(), a = rush(h) ? (h < 15 ? 3.1 : 3.6) : h < 12 || h > 21.5 ? .8 : 1.35; return a * (1 + .17 * s + .1 * lv('tables') + (lv('yard') ? .18 : 0)) * (big() ? 1 : .8) * (event()?.flow || 1) * (1 + .5 * sk('w:guest')); };
 
 // ---------- people who work there ----------
 export const JOB = { cook: ['The kitchen', 'Cook', 760], serve: ['The taproom', 'Tapster', 480], hand: ['The washing-up', 'Kitchen hand', 260], rooms: ['The rooms', 'Chambermaid', 320], music: ['The stage', 'Musician', 540] };
@@ -128,7 +139,7 @@ export const EVENT = {
 };
 export const event = () => { const e = S.inn?.ev; return e && e.d === S.day && e.on ? EVENT[e.k] : null; }, offer = () => { const e = S.inn?.ev; return e && !e.on && e.d > S.day ? e : null; };
 export const wants = k => { const E = EVENT[k], L = [], q = inn(), M = onMenu(), sum = t => M.filter(r => DISH[r].t === t).reduce((a, r) => a + left(r), 0); if (E.meals) L.push([`${E.meals} portions of something hot`, sum('meal'), E.meals]); if (E.sweet) L.push([`${E.sweet} portions of something small or sweet`, sum('snack'), E.sweet]); if (E.drink) L.push([`${E.drink} mugs of something to drink`, drinks().reduce((a, d) => a + mugs(d), 0), E.drink]); if (E.fine) { const c = q.c.filter(c => q.m[c.r] !== undefined); L.push(['Food that is excellent', c.length ? Math.round(Math.max(...c.map(c => c.q * F.dfresh(c))) * 100) : 0, Math.round(E.fine * 100)]); } return L; };
-function roll(L) { const q = inn(); if (q.ev && q.ev.d >= S.day || q.evn > S.day || S.day - q.own < 3) return; const K9 = Object.keys(EVENT).filter(k => stars() >= (EVENT[k].st || 0) && (!EVENT[k].stage || lv('stage')) && k !== q.evl); if (!K9.length) return; const k = K9[Math.floor(Math.random() * K9.length)]; q.ev = { k, d: S.day + 1 }; q.evl = k; q.evn = S.day + 4 + Math.floor(Math.random() * 3); L.push(`${EVENT[k].n}, tomorrow evening at ${name()}. The letter is on the board next to the bar.`); }
+function roll(L) { const q = inn(); if (!big() || q.ev && q.ev.d >= S.day || q.evn > S.day || S.day - q.own < 3) return; const K9 = Object.keys(EVENT).filter(k => stars() >= (EVENT[k].st || 0) && (!EVENT[k].stage || lv('stage')) && k !== q.evl); if (!K9.length) return; const k = K9[Math.floor(Math.random() * K9.length)]; q.ev = { k, d: S.day + 1 }; q.evl = k; q.evn = S.day + 4 + Math.floor(Math.random() * 3); L.push(`${EVENT[k].n}, tomorrow evening at ${name()}. The letter is on the board next to the bar.`); }
 
 // ---------- while you are somewhere else ----------
 // Works out what happened between the last time and now. The guests you served yourself are not in here: tavernlife.js moves q.at along while you are there

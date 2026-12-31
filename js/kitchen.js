@@ -15,7 +15,7 @@ const HARD = ['', 'Easy', 'Not difficult', 'Takes some practice', 'Difficult', '
 
 // ---------- where you are, and what can be done there ----------
 export const PLACE = {
-  home: { n: 'Your kitchen', st: () => F.home() }, manor: { n: 'The manor kitchen', st: () => F.home(), get max() { return 1 + Math.max(1, S.mn?.done?.mkitchen || 1); } }, inn: { n: 'The kitchen of your inn', st: () => PLACE.inn.of?.() || F.home(), get max() { return PLACE.inn.many?.() || 4; } },
+  home: { n: 'Your kitchen', st: () => F.home() }, manor: { n: 'The manor kitchen', st: () => F.home(), get max() { return 1 + Math.max(1, S.mn?.done?.mkitchen || 1); } }, inn: { get n() { return PLACE.inn.nm?.() || 'The kitchen of your inn'; }, st: () => PLACE.inn.of?.() || F.home(), get max() { return PLACE.inn.many?.() || 4; } },
   camp: { n: 'The stove at the camp', st: () => F.basket(), w: () => ['cut', 'pan', 'fire', 'plate', ...((S.up.camp || 0) >= 3 ? ['pot', 'mix', 'whip'] : []), ...((S.up.camp || 0) >= 4 ? ['oven', 'dough'] : [])], get max() { return (S.up.camp || 0) >= 3 ? 2 : 1; } }, fire: { n: 'The fire', st: () => F.basket(), w: () => ['cut', 'pan', 'pot', 'mix', 'fire', 'plate'], max: 1 },
 };
 const canAt = (r, at) => { const w = PLACE[at].w?.(); return !w || DISH[r].w.every(k => w.includes(k)); }, most = at => (PLACE[at].max || 1 + (S.up.stove || 1)) + sk('kbatch');

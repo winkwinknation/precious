@@ -139,7 +139,7 @@ const OM = 2.3; let jetM = null; const jets = () => {
 };
 const spot9 = () => { const L = []; for (let f = 0; f <= F.lv('field'); f++) for (const i of [2, 4]) L.push([FIELD[f][0] + 4 * i, FIELD[f][1] + 4.1]); return L; };
 yard9.build.push((b, I, _, HH) => {
-  if (!F.own()) return; mats();
+  if (!F.big()) return; mats();
   if (F.lv('steam')) { const e = I.eng9 = { E: new Engine9(S.fm.nm), P: plough9(), A: anchor9(), L: [] }; for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.016, .016, 1, 6), new THREE.MeshStandardMaterial({ color: 0x8a8c90, metalness: .7, roughness: .5 })); m.castShadow = true; I.scene.add(m); e.L.push(m); } I.scene.add(e.E.g, e.P.g, e.A); const y = HH(PARK.x, PARK.z); e.E.g.position.set(PARK.x, y, PARK.z); e.P.g.position.set(31.6, HH(31.6, PARK.z), PARK.z + .1); e.P.g.rotation.y = PI / 2; e.P.set(1); e.A.position.set(35.6, HH(35.6, PARK.z), PARK.z); for (const c of e.L) c.visible = false; b.at(0, 0, 0, 0); b.solid(PARK.x - .2, PARK.z, 4.6, 2.0); b.solid(31.6, PARK.z + .1, 3.8, 2.6); b.solid(35.6, PARK.z, 1.8, 1.0); I.spot('steam9', PARK.x, y + 1.4, PARK.z, 3.6, 'The steam engine'); }
   if (F.lv('drill')) { const g = I.drill9 = drill9(), x = -18.4, z = -1.0; g.position.set(x, HH(x, z) + .02, z); g.rotation.y = PI + .06; I.scene.add(g); b.at(0, 0, 0, 0); b.solid(x, z, 3.2, 1.2, { y1: 1.2 }); }
   if (F.lv('sprink')) {

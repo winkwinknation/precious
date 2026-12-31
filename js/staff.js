@@ -2,7 +2,7 @@
 // They only work while you are up and about, like the machines (hour(), from game.js), but they have to be paid every morning. The windows are in staffui.js.
 // A machine copies what you can do and stops at about 75. A person starts lower, learns, and a master comes out at 93. Machines are faster.
 // S.crew: on (the day the board opened), L [people], pool [people who are looking for work], next (day when the board changes), gone, paid, made, sup (last supper for everybody)
-import { rankAny, S, DESIGNS, ORDER, blends, castBy, skimmed, upk, alloy, changed, itemValue, itemName, room, armsRoom, clockRoom, woodRoom, glassRoom, sellsIn, fitOf, forArms, upv, hardOf, wanted, known, roughValue, gemValue, lvOf, guildOff } from './state.js';
+import { prem9, rankAny, S, DESIGNS, ORDER, blends, castBy, skimmed, upk, alloy, changed, itemValue, itemName, room, armsRoom, clockRoom, woodRoom, glassRoom, sellsIn, fitOf, forArms, upv, hardOf, wanted, known, roughValue, gemValue, lvOf, guildOff } from './state.js';
 import { clamp } from './core.js';
 import { fitCut, colourOf, GEMS } from './gems.js';
 import { mainSlots } from './designs.js';
@@ -22,10 +22,10 @@ export const isOn = () => !!S?.crew?.on, may = () => S.own.shop && rankAny() >= 
 // g: what kind of work it is. own: whether you have it. j: what somebody who works there is called
 export const POST = {
   stall: { n: 'The market stall', g: 'sell', j: 'Stallkeeper', own: () => S.own.stall }, shop: { n: 'The shop on Guild Row', g: 'sell', j: 'Shopkeeper', own: () => S.own.shop },
-  stand: { n: 'The stand in the mine yard', g: 'sell', j: 'Arms seller', own: () => S.own.stand }, armoury: { n: 'The armoury', g: 'sell', j: 'Arms seller', own: () => S.own.armoury }, show: { n: 'The front room of the joinery', g: 'sell', j: 'Furniture seller', own: () => S.own.wood },
+  stand: { n: 'The stand in the mine yard', g: 'sell', j: 'Arms seller', own: () => S.own.stand }, armoury: { n: 'The armoury', g: 'sell', j: 'Arms seller', own: () => S.own.armoury }, show: { n: 'The front room of the joinery', g: 'sell', j: 'Furniture seller', own: () => prem9('wood') },
   furnace: { n: 'The furnace', g: 'make', j: 'Smelter', own: () => S.own.furnace, d: 'Pours bars out of the ore in your bins.' }, wheel: { n: 'The cutting wheel', g: 'make', j: 'Gem cutter', own: () => S.own.lap, d: 'Cuts your rough stones.' },
-  bench: { n: 'The jeweller\u2019s bench', g: 'make', j: 'Jeweller', own: () => S.own.bench, d: 'Makes jewellery out of your bars and your cut stones.' }, smithy: { n: 'The smithy', g: 'make', j: 'Smith', own: () => S.own.smithy, d: 'Forges weapons and armour out of your bars.' },
-  clocks: { n: 'The clock workshop', g: 'make', j: 'Clockmaker', own: () => S.own.clocks, d: 'Makes clocks and watches out of your brass and your bars.' }, joinery: { n: 'The joinery', g: 'make', j: 'Joiner', own: () => S.own.wood, d: 'Makes furniture and small things out of your boards, and saws logs when the boards run out.' },
+  bench: { n: 'The jeweller\u2019s bench', g: 'make', j: 'Jeweller', own: () => S.own.bench, d: 'Makes jewellery out of your bars and your cut stones.' }, smithy: { n: 'The smithy', g: 'make', j: 'Smith', own: () => prem9('smith'), d: 'Forges weapons and armour out of your bars.' },
+  clocks: { n: 'The clock workshop', g: 'make', j: 'Clockmaker', own: () => prem9('clock'), d: 'Makes clocks and watches out of your brass and your bars.' }, joinery: { n: 'The joinery', g: 'make', j: 'Joiner', own: () => prem9('wood'), d: 'Makes furniture and small things out of your boards, and saws logs when the boards run out.' },
   forest: { n: 'The forest', g: 'out', j: 'Woodcutter', own: () => S.own.wood && (S.fo?.reg ?? -1) >= 0, d: 'Fells trees and brings the logs to your yard. With a long saw on your shelf, it\u2019s one more log every time. Can also come into the forest with you and take the other end of your own long saw: look under your forest tools.' },
 };
 export const TALK9 = {}; /* id: p => more things to talk about, from other files */ export const MORE = {}; // more places, from other files (glasscrew.js): { list(): what can be made there, first(): what they start with }
@@ -33,6 +33,7 @@ export const POSTS = Object.keys(POST), open = () => POSTS.filter(k => POST[k].o
 export const room4 = () => 2 + Math.max(0, rankAny() - 2) * 2 + sk('cmore') + 2 * sk('ccap'); // how many people you can have at once
 
 // ---------- how good they are ----------
+const PAYOF = { smithy: .65, stand: .75, armoury: .75, clocks: .6, joinery: .55, forest: .55, show: .6, blow: .75, cutg: .75, gshow: .8 }; // people are paid by what their trade brings (PAY9 in state.js)
 export const WAGE = [0, 120, 200, 330, 550, 900, 1500, 2600, 4500, 8000, 14000], MAXL = 10;
 const abs = () => S.day * 24 + S.hour; export const near = k => { (crew().near ||= {})[k] = abs(); };
 const main = p => POST[p.k].g === 'sell' ? (p.trade * 2 + p.pace) / 3 : (p.hand * 2 + p.pace) / 3;
@@ -45,7 +46,7 @@ export const pipFree = () => KIDAT.filter(k => POST[k].own() && !at(k));
 export function takePip(post) { const C = crew(); if (pip() || !KIDAT.includes(post) || !POST[post].own()) return null; const p = { id: 'wick', k: 'stall', kid: 1, lv: 1, x: 0, hand: 1, pace: 1, trade: 1, pk: [], mood: 70, post: null, task: {}, p: 0, day: S.day, n: 0, v: 0, own: 0 }; C.L.push(p); send(p, post); return p; }
 // Saves from before he had to be asked: he used to mind the stall and the shop for nothing, and now he stays on at one of them
 export function old() { const C = crew(); if (C.wk) return null; C.wk = 1; const L = pipFree(); if (!L.length) return null; const p = takePip(L.includes('shop') ? 'shop' : 'stall'); return p && { p, left: pipFree() }; }
-export const wage = p => { if (p.kid) return PIPW; const w = WAGE[p.lv] * clamp(1 + (main(p) - p.lv) * .04, .85, 1.15) * (1 - .05 * sk('cpay')) * (p.pk.includes('loyal') ? .85 : 1) * guildOff('trade'); return w < 1000 ? Math.round(w / 5) * 5 : Math.round(w / 50) * 50; };
+export const wage = p => { if (p.kid) return PIPW; const w = WAGE[p.lv] * (PAYOF[p.k] || 1) * clamp(1 + (main(p) - p.lv) * .04, .85, 1.15) * (1 - .05 * sk('cpay')) * (p.pk.includes('loyal') ? .85 : 1) * guildOff('trade'); return w < 1000 ? Math.round(w / 5) * 5 : Math.round(w / 50) * 50; };
 export const wages = () => S?.crew?.L.reduce((a, p) => a + wage(p), 0) || 0;
 export const needX = l => Math.round(12 * 1.4 ** l), feel = p => p.mood < 30 ? 0 : p.mood > 80 ? 2 : 1, FEEL = ['Unhappy', 'All right', 'Happy'];
 export const tierOf = d => { const D = DESIGNS[d]; if (isArms(d) || isClock(d) || D.apart) return Math.min(4, D.rank || 0); const b = D.base; return b < 60 ? 0 : b < 130 ? 1 : b < 260 ? 2 : b < 600 ? 3 : 4; }, tierMax = p => p.gm ? GM.of.tier(p) : Math.min(4, Math.floor((p.lv - 1) / 2) + (p.pk.includes('bold') ? 1 : 0)), lvFor = t => t * 2 + 1;

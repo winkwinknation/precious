@@ -1,4 +1,5 @@
 // You, when something is trying to pinch you: how much you can take, stepping aside, salves, and going down.
+import { S as SV9 } from './state.js';
 import { V3, clamp, damp, input } from './core.js';
 import { hud, toast, el } from './ui.js';
 import { sfx } from './audio.js'; import * as Xe from './xench.js'; import * as Mv from './moves.js'; import * as Tins from './tins.js'; import * as Kit from './fightkit.js';
@@ -9,7 +10,7 @@ let veil = null; const red = k => { if (!veil) { veil = el('div', 'hurt'); docum
 const ASLEEP = ['dead', 'sit', 'chest', 'tame', 'under', 'flee', 'hide', 'stand', 'roam'], turnTo = a => Math.atan2(Math.sin(a), Math.cos(a));
 export const hooks = { rise: null }; // rise: // cast.js: getting up again in the middle of a fire
 export class Fighter {
-  constructor(m, o) { this.m = m; this.o = o; this.max = Math.round(LIFE * (1 + m.K('w:life')) * (1 + .06 * m.K('hardy'))); this.hp = this.max; this.last = -99; this.safe = -9; this.next = 0; this.pain = 0; this.dash = null; this.near = 0; this.twoT = -9; this.twN = 0; this.st = this.stM = (100 + 12 * m.K('lungs')) * (1 + m.K('w:stam')) * (o.heir?.('lung9') ? 1.2 : 1); this.stT = -9; this.winded = 0; this.sips = 0; this.lock = null; this.cutT = -9; }
+  constructor(m, o) { this.m = m; this.o = o; this.max = Math.round(LIFE * (1 + m.K('w:life')) * (1 + .06 * m.K('hardy'))) + 10 * (SV9.up?.dbed || 0); this.hp = this.max; this.last = -99; this.safe = -9; this.next = 0; this.pain = 0; this.dash = null; this.near = 0; this.twoT = -9; this.twN = 0; this.st = this.stM = (100 + 12 * m.K('lungs')) * (1 + m.K('w:stam')) * (o.heir?.('lung9') ? 1.2 : 1); this.stT = -9; this.winded = 0; this.sips = 0; this.lock = null; this.cutT = -9; }
   // ---------- stamina. It only counts while something is after you ----------
   spend(n) { this.full9 = this.st >= this.stM - .5; if (!this.near || this.out) return; this.st -= n; this.stT = this.m.t; if (this.st <= 0) { this.st = 0; if (!this.winded) { this.winded = 1; sfx('tired'); if (!this.told7) { this.told7 = 1; toast('You\u2019re out of breath. Your blows are weak now, and you can\u2019t step aside. Keep away from it for a moment.', 'bad', 4200); } } } }
   rested(n) { this.st = Math.min(this.stM, this.st + n); if (this.st > this.stM * (this.o.heir?.('robe9') ? .1 : .25)) this.winded = 0; }

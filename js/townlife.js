@@ -1,5 +1,5 @@
 // The rooms of the city, and what comes of using them. This file holds what they share: what you have done there, who works there, when the doors are open, and the small bonuses.
-import { rankAny, extra as extra9, S, changed, lvOf, lawOn } from './state.js';
+import { prem9, rankAny, extra as extra9, S, changed, lvOf, lawOn } from './state.js';
 import { FOLK, KEEPN, TALK2, more } from './folk.js'; import * as Works from './works2.js';
 import { hooks, STAT } from './wear.js';
 import { hud, toast, el, btn, close, crowns } from './ui.js';
@@ -292,8 +292,8 @@ for (const k of ['bram', 'agathe', 'hesper', 'voss', 'ysolde', 'gaunt', 'perpetu
 
 // ---------- doors ----------
 Object.assign(OUT, { roz: [11, 2], barnaby: [8, 20], philippa: [9, 19], ottoline: [10, 23], thorne: [16, 1], pell: [8, 20] }); Object.assign(KEEPS, { roz: 'The Drowned Lantern', barnaby: 'St Orrin\u2019s Library', philippa: 'The museum', ottoline: 'The playhouse', pell: 'The council chamber' });
-export const WHOSE = { gloves: 'oona', archive: 'aske', commons: 'tamsin', chapel: 'osmund', tavern: 'roz', library: 'barnaby', museum: 'philippa', gallery: 'philippa', theatre: 'ottoline', council: 'pell', clocks: 'henrike', tower: 'henrike' }, late = {}, /* rooms that somebody leaves open for you at night (waysin.js) */ openNow = id => late[id]?.() ? true : id === 'tower' ? !!S.clk?.key : id === 'clocks' && S.own.clocks ? true : outNow(WHOSE[id]);
-export const doorName = id => { const k = WHOSE[id], own = annex[id]?.name?.(); if (own) return own; if (id === 'tower') return openNow(id) ? 'Climb the clock tower' : 'The clock tower. The door is locked'; if (id === 'clocks' && S.own.clocks) return 'Go into your clock workshop'; return openNow(id) ? `Go into ${KEEPS[k].replace(/^The /, 'the ')}` : `${KEEPS[k]}. Closed until ${opens(k)}`; };
+export const WHOSE = { gloves: 'oona', archive: 'aske', commons: 'tamsin', chapel: 'osmund', tavern: 'roz', library: 'barnaby', museum: 'philippa', gallery: 'philippa', theatre: 'ottoline', council: 'pell', clocks: 'henrike', tower: 'henrike' }, late = {}, /* rooms that somebody leaves open for you at night (waysin.js) */ openNow = id => late[id]?.() ? true : id === 'tower' ? !!S.clk?.key : id === 'clocks' && prem9('clock') ? true : outNow(WHOSE[id]);
+export const doorName = id => { const k = WHOSE[id], own = annex[id]?.name?.(); if (own) return own; if (id === 'tower') return openNow(id) ? 'Climb the clock tower' : 'The clock tower. The door is locked'; if (id === 'clocks' && prem9('clock')) return 'Go into your clock workshop'; return openNow(id) ? `Go into ${KEEPS[k].replace(/^The /, 'the ')}` : `${KEEPS[k]}. Closed until ${opens(k)}`; };
 export function door(id) {
   if (annex[id]?.door?.()) return; if (openNow(id)) return G.toRoom(id, id === 'clocks' || id === 'tower' ? 'city' : undefined); const k = WHOSE[id], u = untilOpen(k); if (id === 'tower') return Clk.lockedTower(); if (u > 3) return toast(`${KEEPS[k]} is shut until ${opens(k)}.`);
   sheet(KEEPS[k], `Closed until ${opens(k)}`, () => [el('p', 'note', 'There is a light on, and you can hear somebody moving around inside.'), el('div', 'acts', btn('Wait until it opens', () => { close(true); G.waitFor(u + .02).then(() => G.toRoom(id)); }, { pri: 1, key: 'E', code: 'KeyE' }), btn('Leave it', () => close()))], { size: 'small' });
@@ -302,7 +302,7 @@ export const annex = { gallery: { arrive: () => Gal.arrive(), use: id => Gal.use
 export const arrive = id => { if (annex[id]) return annex[id].arrive(id); if (id === 'smithy') return; if (id === 'joinery') return Joiner.arrive(); if (id === 'engine' || id === 'cellar' || id === 'sawshed') return Works.arrive(id); if (id === 'clocks' || id === 'tower') return Clk.arrive(id); const T = tw(); T.been[id] ||= S.day; ({ tavern: Inn, library: Read, museum: Mus, theatre: Stage, council: Cou })[id]?.arrive?.(G.cur); };
 export const use = (id, room) => (annex[room.def.id] || { joinery: Joiner, clocks: Clk, tower: Clk, smithy: Smith, engine: Works, cellar: Works, sawshed: Works, tavern: Inn, library: Read, museum: Mus, theatre: Stage, council: Cou }[room.def.id])?.use(id, room);
 // They put you out at closing time, politely.
-export const tick = () => { const id = G.cur?.def?.id; if (id && (!annex[id] || WHOSE[id]) && id !== 'smithy' && !(id === 'joinery' && S.own.wood) && id !== 'engine' && id !== 'cellar' && id !== 'sawshed' && id !== 'tower' && !openNow(id) && !G.cur.view && !G.cur.playing) { toast(id === 'tavern' ? 'Roz calls time and starts to put the stools up on the tables.' : annex[id]?.bye || 'It is closing time. Somebody holds the door for you.', '', 6000); G.cur.o.use('out', G.cur); return true; } };
+export const tick = () => { const id = G.cur?.def?.id; if (id && (!annex[id] || WHOSE[id]) && id !== 'smithy' && !(id === 'joinery' && prem9('wood')) && id !== 'engine' && id !== 'cellar' && id !== 'sawshed' && id !== 'tower' && !openNow(id) && !G.cur.view && !G.cur.playing) { toast(id === 'tavern' ? 'Roz calls time and starts to put the stools up on the tables.' : annex[id]?.bye || 'It is closing time. Somebody holds the door for you.', '', 6000); G.cur.o.use('out', G.cur); return true; } };
 
 // ---------- what it all adds up to ----------
 // Everything here goes through the same limits as what you wear, so that it all counts as one (wear.js).
