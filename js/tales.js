@@ -1,5 +1,6 @@
 // Longer stories in town: Henrike and the lighthouse, the man in bed six, one crown too many and others.
 // How a step works is in errands.js, the small lights at the places are in lookat.js.
+import { going } from './asyou.js'; import { start9 } from './story.js';
 import { rankAny, S, changed, earn, lvOf, GEMS } from './state.js';
 import { SIDE } from './errands.js';
 import { warm } from './folk.js';
@@ -92,7 +93,7 @@ Object.assign(SIDE, {
 
   // ---------- the man in bed six ----------
   bedsix: {
-    who: 'agathe', t: 'Bed number six', ok: () => !!S.civic?.infirmary && !!S.own.bench, opt: 'Ask about the man in bed six',
+    who: 'agathe', t: 'Bed number six', ok: () => !!S.civic?.infirmary && going() && start9.here?.() !== false, opt: 'Ask about the man in bed six',
     ask: ['He came off a ship four weeks ago with a fever. The fever has gone. But he can’t remember his name, or where he comes from, or anything else.', 'He eats, he helps the nurses, he’s polite. At night he sits up and looks at his hand. He has a ring, and he won’t take it off.', 'You know about rings. Perhaps it can tell you something that he can’t.'],
     steps: [
       { at: 'infirmary', s: 'Look at the ring of the man in bed six, in the infirmary.', look: { in: 'infirmary', p: [1.35, 1.0, -2.35], n: 'Look at his ring', t: 'Bed number six', r: 2.6 },
@@ -158,7 +159,7 @@ Object.assign(SIDE, {
 
   // ---------- the bell of the chapel ----------
   crackbell: {
-    who: 'osmund', t: 'The crack in the bell', ok: () => S.day > 6 && !!S.own.bench, opt: 'Ask what is wrong with the bell',
+    who: 'osmund', t: 'The crack in the bell', ok: () => S.day > 6 && going(), opt: 'Ask what is wrong with the bell',
     ask: ['You can hear it, can’t you? It used to be one note. Now there are two, and they don’t like each other.', 'I’m too old for the ladder, and I’m afraid of what I’d see. That bell was made from what people had in their kitchens. Spoons, pans, a bird cage. Forty families, after the great flood.', 'Would you climb up and look?'],
     steps: [
       { at: 'chapel', s: 'Look at the bell in the chapel.', look: { in: 'chapel', p: [2.25, 1.7, 6.35], n: 'Climb up and look at the bell', t: 'The bell', r: 2.8 },
@@ -191,7 +192,7 @@ Object.assign(SIDE, {
 
   // ---------- a letter from the sea ----------
   bottle: {
-    who: 'soraya', t: 'The bottle', ok: () => S.day > 7 && !!S.own.bench, opt: 'Ask about the bottle on her crate',
+    who: 'soraya', t: 'The bottle', ok: () => S.day > 7 && going(), opt: 'Ask about the bottle on her crate',
     ask: ['That? We fished it out of the water off Thorn Rock. There’s a letter in it, and it’s sealed with wax, so of course the whole crew wanted to see it.', 'It’s from a captain who was here before the harbour was built. He says that he hid something, because he didn’t trust his crew. Then there are three riddles. I hate riddles.', 'I can’t go running around in the city, we’re loading. You take it. If you find something, I want half. All right, a third. All right, buy me a drink.'],
     steps: [
       { at: '', s: 'The first line of the letter says: “Begin where he sleeps who has fed them all. There is grass on him now, and somebody brings him moonflowers.”', look: { in: 'city', p: null, at: 'grave', n: 'Search the ground beside the stone', t: 'The first riddle', r: 2.6, bare: 1 },

@@ -8,7 +8,7 @@ import { sfx } from './audio.js';
 import { sk } from './skills.js';
 import * as Tins from './tins.js'; import * as Bt from './bottles.js';
 import { isBow } from './longbow.js';
-import { fighting, worn, swapArms, two } from './wear.js';
+import { fighting, worn, swapArms, two, put, fitsIn } from './wear.js'; import { DESIGNS } from './designs.js';
 
 export const kit = () => { const k = S.kit ||= {}; k.b ||= []; k.th ||= {}; return k; };
 
@@ -65,7 +65,23 @@ export const SIPS = () => 3 + sk('sips') + (S.kit?.sip || 0) + (S.up?.dflask || 
 export const fill = (F, k = 0) => { settle(); F.sips = F.sipX = SIPS() + k; };
 
 // ---------- the old sword by the door ----------
-let LOAN = null; const loan = () => LOAN ||= { id: 'loan', design: 'sword', comp: { fe: 1 }, q: .36, wt: 900, gems: [], loan: 1, by: 'nobody', nm: 'The old sword from the stand' };
+let LOAN = null; const loan = () => LOAN ||= { id: 'loan', design: 'sword', comp: { fe: 1 }, q: .36, wt: 900, gems: [], loan: 1, by: 'nobody', nm: 'An old sword' };
+// A real one, that belongs to you: it hangs on the rack in the lantern house, or leans next to a door when you turn up with nothing at all
+const weapons = () => S.items.filter(i => fitsIn(i.design, 'weapon')).sort((a, b) => blow9(b) - blow9(a)), blow9 = it => { try { return fighting(it).blow || 0; } catch { return 0; } };
+export const bare = () => !worn().weapon?.it && !worn().weapon2?.it;
+export function oldSword(nm = 'An old sword') { const it = { id: S.id++, design: 'sword', comp: { fe: 1 }, q: .36, wt: 900, gems: [], skip: [], by: 'nobody', nm, old9: 1 }; S.items.push(it); changed('stock'); return it; }
+const wear9 = it => { put(it, 'weapon'); changed('wear'); sfx('set'); };
+export function rackSword(P, close, done = () => { }) { // in the lantern house
+  S.q.f.sw9 = 1; const mine = S.hm === 'delve', it = oldSword(mine ? 'Edric Vale’s sword' : 'The old sword from the rack'); sfx('snap');
+  P.sheet(it.nm, 'It’s yours now', () => [el('p', '', 'It’s heavy, and it isn’t pretty. There are notches in the blade, but somebody has sharpened it not very long ago.'), el('p', 'note', worn().weapon?.it ? 'You already have a weapon in your hand. If you put this one on, the other one goes back to your things.' : 'You need a weapon in your hand before you go down. If you don’t put it on now, it’s with your things, and you can do it later at this rack or at your wardrobe.'), el('div', 'acts', btn('Put it on', () => { close(true); wear9(it); toast(`${it.nm} is in your hand now. It comes out by itself when something attacks you.`, 'good', 6000); done(); }, { pri: 1, key: 'E', code: 'KeyE' }), btn('Not now', () => { close(true); done(); }))], { size: 'small' });
+}
+// Nobody goes in with empty hands
+export function guard(P, close, choose, go) {
+  if (!bare()) return go(); const L = weapons();
+  P.sheet('You have nothing in your hand', 'You need a weapon down there', () => [el('p', '', L.length ? `You have ${L.length > 1 ? `${L.length} weapons` : 'a weapon'} with your things, but you haven’t put ${L.length > 1 ? 'one' : 'it'} on.` : 'There’s an old sword leaning next to the door. It’s notched and heavy, but it’s better than nothing. You can keep it.'),
+    el('div', 'acts', L.length ? btn(`Put on ${name9(L[0])}`, () => { close(true); wear9(L[0]); go(); }, { pri: 1, key: 'E', code: 'KeyE' }) : btn('Take it, and put it on', () => { close(true); wear9(oldSword()); go(); }, { pri: 1, key: 'E', code: 'KeyE' }), L.length > 1 ? btn('Choose another one', () => choose()) : null, btn('Stay here', () => close()))], { size: 'small' });
+}
+const name9 = it => (it.nm || '').trim() || `the ${(DESIGNS[it.design]?.name || 'weapon').toLowerCase()}`;
 const shoots = it => it && (it.design === 'crossbow' || isBow(it.design) || it.design === 'wdlongbow' || it.design === 'wdrecurve');
 // Which weapon it is going to be: the one in your hand, unless it shoots and there is nothing left to shoot with
 export function arms(m) { const a = worn().weapon?.it, b = worn().weapon2?.it, has = it => it && (!shoots(it) || ammo(it) > 0 || m?.stuckN > 0); return fighting(has(a) ? undefined : has(b) ? b : loan()); }
@@ -75,7 +91,7 @@ export function change(m) { const F = m.beasts?.F; if (!F || m.t < (F.chT || 0))
 
 // ---------- at the door ----------
 export function doorRows(P, name, draw, dress, dig = 0) {
-  settle(); const K = kit(), w = worn(), nS = owned(SV), sips = `Your flask is full: ${SIPS()} sips. It\u2019s full again on every new floor and at every stove.`, r = (t, it, none) => P.row(t, it ? name(it) : none, null, el('span')), L = [r('In your hand', w.weapon?.it, 'Nothing yet. You can borrow the old sword from the stand by the door.'), r('On your back', w.weapon2?.it, 'Nothing. A second weapon would fit there, and you can change over in the middle of a fight.'), r('On your arm', w.shield?.it, w.weapon && two(w.weapon.it.design) ? 'Nothing, because your weapon needs both hands.' : 'No shield')];
+  settle(); const K = kit(), w = worn(), nS = owned(SV), sips = `Your flask is full: ${SIPS()} sips. It\u2019s full again on every new floor and at every stove.`, r = (t, it, none) => P.row(t, it ? name(it) : none, null, el('span')), L = [w.weapon?.it ? r('In your hand', w.weapon.it, '') : P.row('In your hand', weapons().length ? 'Nothing. You have a weapon with your things.' : 'Nothing. There’s an old sword leaning next to the door.', null, btn(weapons().length ? 'Put it on' : 'Take it', () => { wear9(weapons()[0] || oldSword()); draw(); }, { pri: 1 })), r('On your back', w.weapon2?.it, 'Nothing. A second weapon would fit there, and you can change over in the middle of a fight.'), r('On your arm', w.shield?.it, w.weapon && two(w.weapon.it.design) ? 'Nothing, because your weapon needs both hands.' : 'No shield')];
   const all = [...TK.filter(k => owned(k)), ...Tins.kinds().map(k => 't:' + k), ...Bt.kinds().map(k => 'g:' + k), ...kit9.kinds().map(k => 'p:' + k)], on = K.b.filter(k => owned(k));
   return [...Bt.rows(P, draw), P.h4('What you take with you'), P.rows(...L), el('div', 'acts', btn('Change your arms', dress)), P.h4(`Your belt, ${on.length} of ${MAXB} places`), all.length ? el('div', 'chips', all.map(k => btn(`${nameOf(k)}, ${owned(k)}`, () => { const i = K.b.indexOf(k); if (i >= 0) K.b.splice(i, 1); else { if (on.length >= MAXB) { sfx('tick'); return toast('All four places on your belt are taken. Take something off first.', 'bad', 2600); } K.b = [...on, k]; } K.i = 0; changed('wear'); sfx('set'); draw(); }, { cls: K.b.includes(k) ? 'on' : '' }))) : el('p', 'note', 'You have nothing to hang on it yet. Wren sells things to throw at the head of the shaft, and you find some of them down there.'), el('p', 'note', nS ? `You also have ${nS} ${nS > 1 ? 'salves' : 'salve'}. ${nS > 1 ? 'They have' : 'It has'} a place of ${nS > 1 ? 'their' : 'its'} own on your belt.` : 'You have no salves with you. Wren sells them at the head of the shaft, and they have a place of their own on your belt.'), el('p', 'note', dig ? `${sips} Your pickaxe and your chisel come along, because there is rock in there. You can take them into your hand at any time.` : `${sips} Your pick, your chisel and everything else for digging stay up here, because there is nothing to dig in there.`)];
 }

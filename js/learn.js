@@ -1,7 +1,7 @@
 // How you learn a trade that isn't yours: somebody notices what you already do, or you ask them yourself. Then a day in their workshop, three small jobs for people in the town, and a small place of your own (small.js).
 // S.lr[k] = { st, by, from, d, j, in }. st 1: they would like to see you. 2: the day in the workshop. 3: three small jobs, j is the one you are on. 4: you may rent the small place. 5: you have it. in: you may use their bench
 import { S, DESIGNS, prem9, has9, guest9, changed, earn, priceParts, alloy, lvOf } from './state.js';
-import { TRADE, KEYS, cameAs } from './trades.js';
+import { TRADE, KEYS, cameAs } from './trades.js'; import { isHome } from './dwell.js';
 import { WORDS } from './learnwords.js';
 import { CAST } from './people.js';
 import { say, chain, ASKERS, manners } from './story.js';
@@ -45,6 +45,7 @@ import * as Wr from './wrights.js';
 import { UP } from './state.js';
 import { fmt } from './ui.js';
 import * as X from './halls.js';
+import * as Kit from './fightkit.js';
 import * as Dv from './delve.js';
 import { dressAtLid } from './dress.js';
 import { DESIGNS as DESIGNS$cellars } from './designs.js';
@@ -202,7 +203,7 @@ const $cellars = (() => {
 
 
 
-
+ 
 
 
 
@@ -227,7 +228,7 @@ function maps() {
       ...(own() ? [P.h4('For the house'), P.kit.upRows(['dtab', 'dbed', 'dflask'], draw, {}, 'philippa')] : [])];
   }, { size: 'mid' });
 }
-function use(id) { if (id === 'hatch') { X.unlock(ID); X.enter(ID); } else if (id === 'arms') dressAtLid(() => close(true)); else if (id === 'maps') maps(); }
+function use(id) { if (id === 'hatch') { X.unlock(ID); X.enter(ID); } else if (id === 'arms') S.q.f.sw9 ? dressAtLid(() => close(true)) : Kit.rackSword(P, close, () => G?.save?.()); else if (id === 'maps') maps(); }
 
 // ---------- with Philippa Orme ----------
 function kit(d) { const s = st(); if (s.les === d) return; s.les = d; s.pay = 0; s.last = null; X.unlock(ID); const n = S.nt ||= {}; n.salve = Math.max(n.salve || 0, 2); changed('own'); }
@@ -374,12 +375,12 @@ function take(k) { (S.sm ||= {})[k] = 1; T[k].own(); OPEN[k]?.(); const l = S.lr
 export function given(k) { (S.sm ||= {})[k] = 1; T[k].own(); OPEN[k]?.(); (S.lr ||= {})[k] = { st: 5, by: 'self', d: S.day, j: 3, in: 0 }; }
 export const RID9 = RID, fits9 = (k, d, q = .3) => T[k].fits ? T[k].fits(d, q) : S.items.filter(i => i.design === d && i.q >= q && !i.l9), hand9 = (k, it) => T[k].hand ? T[k].hand(it) : G.take(it);
 const B9 = k => T[k].n[0].toLowerCase() + T[k].n.slice(1) + ' ' + T[k].where;
-hooks.name = k => S.sm?.[k] ? `Go into your ${{ wood: 'woodworking shop', clock: 'clock shop', smith: 'forge', glass: 'glass house', herb: 'herb shop', brew: 'small brewhouse', inn: 'cookshop', farm: 'farm store', trade: 'lock-up', delve: 'lantern house' }[k] || 'workshop'}` : T[k].hers && !prem9(k) ? guest9(k) ? `Go into ${T[k].hers}` : `${T[k].hers}. Look in at the window` : st(k) === 4 ? 'To let. Have a look at it' : 'Look in at the window';
+hooks.name = k => S.sm?.[k] || isHome(k) ? `Go into your ${{ wood: 'woodworking shop', clock: 'clock shop', smith: 'forge', glass: 'glass house', herb: 'herb shop', brew: 'small brewhouse', inn: 'cookshop', farm: 'farm store', trade: 'lock-up', delve: 'lantern house' }[k] || 'workshop'}` : T[k].hers && !prem9(k) ? guest9(k) ? `Go into ${T[k].hers}` : `${T[k].hers}. Look in at the window` : st(k) === 4 ? 'To let. Have a look at it' : 'Look in at the window';
 hooks.taught = k => guest9(k) && !has9(k);
-hooks.door = k => { if (S.sm?.[k] || T[k].hers && guest9(k) && !has9(k)) return false; if (T[k].hers && !prem9(k)) { P.note(T[k].hers, WORDS[k].window); return true; } if (st(k) === 4) { rent(k); return true; } prem9(k) ? P.note(T[k].n, ['Somebody else works in here now. You can see a jacket on the hook and half a sandwich on the bench.', 'They wave at you through the window.']) : P.note(T[k].n, ['The room behind the window is empty. It has been swept, and there’s a key on a hook next to the door.', `There’s a card in the window. “To let, but only to somebody who has learned the trade. G. Plumb.” Somebody has written underneath it: “Then learn it! Ask ${name(k)}, at ${T[k].at.replace(/^her /, 'the ')}.”`]); return true; };
+hooks.door = k => { if (S.sm?.[k] || isHome(k) || T[k].hers && guest9(k) && !has9(k)) return false; if (T[k].hers && !prem9(k)) { P.note(T[k].hers, WORDS[k].window); return true; } if (st(k) === 4) { rent(k); return true; } prem9(k) ? P.note(T[k].n, ['Somebody else works in here now. You can see a jacket on the hook and half a sandwich on the bench.', 'They wave at you through the window.']) : P.note(T[k].n, ['The room behind the window is empty. It has been swept, and there’s a key on a hook next to the door.', `There’s a card in the window. “To let, but only to somebody who has learned the trade. G. Plumb.” Somebody has written underneath it: “Then learn it! Ask ${name(k)}, at ${T[k].at.replace(/^her /, 'the ')}.”`]); return true; };
 const small = { wood: s => Joi.use(s), clock: s => Clk.use(s), smith: s => Smi.use(s), glass: s => Gla.use(s), herb: s => Pb.use(s, G.cur), brew: s => Bk.use(s, G.cur), inn: s => Ib.use(s), farm: s => Fb.store9(s), trade: s => Wb.use(s), delve: s => Ce.use(s) };
 for (const k of LIST) { hooks.mine[k] = () => T[k].mine(); hooks.use[k] = s => s === 'slate' && k === 'smith' ? Ij.slate() : s === 'slate' && k === 'herb' ? Pb.book('orders') : s === 'box' ? strongbox(k) : s === 'keep' ? T[k].keep ? T[k].keep() : keep(k) : small[k](s); }
-hooks.enter.farm = hooks.tick.farm = I => Fb.stock9(I); hooks.enter.delve = hooks.tick.delve = I => fitD(I); hooks.enter.trade = I => { Wa.tick(); fit9(I); Wb.stock9(I); }; hooks.tick.trade = I => { fit9(I); Wb.stock9(I); };
+hooks.enter.farm = hooks.tick.farm = I => Fb.stock9(I); hooks.enter.delve = hooks.tick.delve = I => { fitD(I); if (I.sw9) I.sw9.visible = !S.q.f.sw9; }; hooks.enter.trade = I => { Wa.tick(); fit9(I); Wb.stock9(I); }; hooks.tick.trade = I => { fit9(I); Wb.stock9(I); };
 hooks.enter.inn = I => { seats9(1); Lf.start(I); }; hooks.tick.inn = (I, dt) => I.life?.tick(dt); hooks.leave.inn = I => { I.life?.leave(); I.life = null; };
 hooks.enter.brew = (I, f) => { place9(1); Hall.enter?.(I, f); }; hooks.tick.brew = (I, dt) => Hall.tick?.(I, dt); hooks.leave.brew = I => Hall.leave?.(I);
 T.herb.keep = () => Pb.book('bottles'); hooks.enter.herb = I => Pb.enter(I); hooks.leave.herb = I => Pb.leave(I);

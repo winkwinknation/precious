@@ -108,7 +108,7 @@ function lute(p) {
 function leave() {
   const me = L; if (!me) return; L = null; me.closed = 1; for (const p of me.P) for (const b of p.b) b.dispose(); for (const b of me.staff) b.dispose(); for (const t of me.tabs) t.badge.dispose(); for (const h of me.hobs) h.badge.dispose(); me.trayO.removeFromParent(); me.sinkO?.free(); me.slips?.remove(); hud.sub('');
   // whatever had been ordered, and isn't on a table yet, goes back into the cupboard
-  for (const p of me.P) for (const g of p.gu) if (g.r && !g.got) F.made(T.store(), g.r, g.q, 1); S.inn.at = T.now(); changed('own');
+  for (const p of me.P) for (const g of p.gu) if (g.r && !g.got) F.made(T.store(), g.r, g.q, 1); if (S.inn) S.inn.at = T.now(); changed('own');
 }
 
 // ---------- who comes, and what they want ----------

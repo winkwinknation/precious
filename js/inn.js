@@ -1,11 +1,12 @@
 // The Drowned Lantern: supper, rumours, an old miner's stories, and a game of shove-crown.
+import { as9 } from './asyou.js';
 import { THREE, V3, RNG, PI, clamp, lerp } from './core.js';
 import { rankAny, S, pay, earn, changed, lvOf, canGo } from './state.js';
 import { el, btn, crowns, toast, close, panel } from './ui.js';
 import { sfx } from './audio.js';
 import { STAT, say as sayStat, soft } from './wear.js';
 import { gain, XP } from './skills.js';
-import { say, bye, chain, topic } from './story.js';
+import { say, bye, chain, topic, start9 } from './story.js';
 import { TALK2, FOLK, warm, nm } from './folk.js';
 import { fashText, birthday, dom } from './events.js';
 import { shipIn } from './ship.js';
@@ -32,7 +33,7 @@ function rumours() { // all of them are true
 const roundCost = () => rk([6, 12, 30, 80, 200, 500]);
 function drinks() {
   const c = roundCost(); if (!pay(c)) return toast('You don\u2019t have enough money for it.', 'bad'); T().rd = S.day; sfx('coins', 4); S.rep.commons += .5; for (const k of ['roz', 'bram', 'soraya', 'marrow']) if (S.folk[k]?.met) warm(k, k === 'roz' ? 3 : 1); const L = rumours(), r = RNG(S.day * 17 + 3)(), W = L.reduce((a, q) => a + q.w, 0); let x = r * W, q = L[0]; for (const e of L) if ((x -= e.w) < 0) { q = e; break; } q.do?.(); changed('stock');
-  chain('roz', ['Drinks for everybody! This round\u2019s on the goldsmith!', q.t]);
+  chain('roz', [as9('roz'), q.t]);
 }
 export const rumAt = l => { const q = S.tw?.inn?.rum; return q && q.d === S.day && q.l === l ? 1 : 0; };
 
@@ -46,7 +47,7 @@ const TALE = [
 ];
 TALK2.thorne = () => {
   const n = T().tale, c = rk([4, 6, 12, 25, 40, 60]), told = T().taleD === S.day; if (n >= TALE.length) return say('thorne', S.tw.deep ? 'You hung it up? And you took it off again when you came back? ... That\u2019s good. Thank you. I slept right through last night, for the first time in years.' : 'I\u2019ve told you everything I know, and I feel better for it. You\u2019ve still got my tally, haven\u2019t you? Good. Show it to Wren.', [bye()]);
-  say('thorne', told ? 'That\u2019s enough for tonight, I\u2019m tired. Come back tomorrow, and I\u2019ll tell you the rest.' : n ? 'Oh, it\u2019s you. Sit down. My glass seems to be empty.' : 'You\u2019re standing in my light. ... Wait, you\u2019re the one who\u2019s got Thale\u2019s workshop, aren\u2019t you? You go down the mine. I can see it from your boots.', [{ t: n ? 'Buy him a drink, and ask what happened next' : 'Buy him a drink, and ask about the mine', note: told ? 'He has told you enough for one night' : crowns(c), off: told || S.money < c, fn: () => { pay(c); T().taleD = S.day; const i = T().tale++; chain('thorne', TALE[i], () => { gain(XP.page); G.clock(.4); if (i === 0) { T().knee = 1; } if (i === 4) { S.q.f.tally = 1; toast('You have Isaac Thorne\u2019s tally, a brass disc with a 7 on it. You find things a little more often now when you are underground.', 'good', 10000); sfx('quest'); changed('wear'); } G.save(); }); } }, bye('Leave him in peace')]);
+  say('thorne', told ? 'That\u2019s enough for tonight, I\u2019m tired. Come back tomorrow, and I\u2019ll tell you the rest.' : n ? 'Oh, it\u2019s you. Sit down. My glass seems to be empty.' : start9.nw?.() ? 'You\u2019re standing in my light. ... Wait, you\u2019re the new one, aren\u2019t you? You go down the mine. I can see it from your boots.' : 'You\u2019re standing in my light. ... Wait, you\u2019re the one who\u2019s got Thale\u2019s workshop, aren\u2019t you? You go down the mine. I can see it from your boots.', [{ t: n ? 'Buy him a drink, and ask what happened next' : 'Buy him a drink, and ask about the mine', note: told ? 'He has told you enough for one night' : crowns(c), off: told || S.money < c, fn: () => { pay(c); T().taleD = S.day; const i = T().tale++; chain('thorne', TALE[i], () => { gain(XP.page); G.clock(.4); if (i === 0) { T().knee = 1; } if (i === 4) { S.q.f.tally = 1; toast('You have Isaac Thorne\u2019s tally, a brass disc with a 7 on it. You find things a little more often now when you are underground.', 'good', 10000); sfx('quest'); changed('wear'); } G.save(); }); } }, bye('Leave him in peace')]);
 };
 
 // ---------- Roz ----------

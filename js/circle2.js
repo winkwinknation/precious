@@ -4,7 +4,7 @@ import { S, changed, lvOf } from './state.js';
 import { sk } from './skills.js';
 import { SIDE, start, advance } from './errands.js';
 import { more } from './folk.js';
-import { say, bye } from './story.js';
+import { say, bye, start9 } from './story.js';
 import { el, btn, toast, close } from './ui.js';
 import { sfx } from './audio.js';
 import { sheet, note, row, rows } from './panels.js';
@@ -679,7 +679,7 @@ const night = () => S.hour >= 21 || S.hour < 5, cross = () => { G.clock(.4); sce
 
 export function morning(L) {
   const m = S.mg; if (!m?.key) return; if (m.rank === 1 && S.sq?.eve2 === 'done') rank2(); if (m.rank === 2 && (S.sq?.eve3 === 'done' || S.sq?.eve3 === 1)) rank3(); /* the game was closed too early */
-  if (Sw.has('echo') && S.sq.lastw === undefined) { start('lastw'); L.push('You woke up in the middle of the night and thought about Osric Thale. If old walls keep what people have said, then the walls of your workshop must have kept something, too.'); }
+  if (Sw.has('echo') && S.sq.lastw === undefined && start9.here?.() !== false) { start('lastw'); L.push('You woke up in the middle of the night and thought about Osric Thale. If old walls keep what people have said, then the walls of your workshop must have kept something, too.'); }
   if (at('eve2', 0) && !knows('frost') && !(m.ask || []).includes('frost')) { ask('frost'); L.push(`${QU.frost.from} There is a new question in your notebook.`); }
   if (m.lie && !m.lie.x && S.day - m.lie.d >= 4) { m.lie.x = 1; L.push(m.lie.t ? 'People have seen Thaddeus Aske on the bench by the harbour, with a cake on his knees and Mrs Pennifold next to him. She was holding one of his letters and explaining something to him with a pencil.' : 'Thaddeus Aske has sent you a note. He took Mrs Pennifold the letter himself. She read it at the door, and then she said that it had taken him long enough, and that the tea was getting cold.'); }
 }

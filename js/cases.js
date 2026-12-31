@@ -6,7 +6,7 @@ import { THREE } from './core.js';
 import { SIDE, note as clue, start, look as lookAt } from './errands.js';
 import { FOLK, KEEPN, TALK2, warm } from './folk.js';
 import { OUT, KEEPS, outNow } from './hours.js';
-import { say, bye, topic } from './story.js';
+import { say, bye, topic, start9 } from './story.js';
 import { el, btn, toast, close, crowns } from './ui.js';
 import { sfx, setMood } from './audio.js';
 import { sheet, note } from './panels.js';
@@ -80,7 +80,7 @@ Object.assign(SIDE, {
 
   // ---------- 3: the wrong mark ----------
   wrongmark: {
-    who: 'hesper', t: 'The wrong mark', ok: () => S.own.stall && rankAny() >= 2 && S.stat.sold > 25, opt: 'Ask what she has got in her hand',
+    who: 'hesper', t: 'The wrong mark', ok: () => S.own.stall && rankAny() >= 2 && S.stat.sold > 25 && start9.here?.() !== false, opt: 'Ask what she has got in her hand',
     clue: 'Somebody pawned a brass ring with a very thin skin of gold at the Assay House. It has your own mark in it.',
     ask: ['Close the door, please. Is this one of yours? It came in this morning. Somebody wanted fourteen crowns for it.', 'It’s got your mark in it. It’s also made of brass, with a skin of gold on it that’s so thin that I can see through it. I know what your work looks like, so I know that this isn’t yours. But not everybody knows that.', 'Take it with you, and look at the mark next to one of your own. And then find out where it comes from. If people stop trusting the mark, nobody’s work is worth anything any more.'],
     steps: [
@@ -111,7 +111,7 @@ Object.assign(SIDE, {
       { at: '', s: 'Look at the empty house opposite your workshop, after nine in the evening.', look: { in: 'city', p: [-31.4, null, 46.6, 1.5], n: 'Look through the gap in the curtain', t: 'The empty house', r: 2.6, when: () => late(21, 4) }, clue: 'Somebody does live there. He has laid the table for nine people, and he sits there alone.',
         back: ['There’s a cloth in front of the window, but it doesn’t reach all the way to the edge. You can see a table with plates on it. You count them, and you know how many there are before you’ve finished.', 'A man is sitting there. He isn’t eating. He’s polishing a spoon, and he holds it in such a way that he can’t see himself in it.', 'Then he looks up, straight at the gap. He doesn’t look angry. He looks like somebody who has been waiting for a knock on the door for a very long time.'], then: () => { T().knock = 1; } },
       { at: 'elias', s: 'Knock at the house opposite your workshop after dark, and talk to the man who lives there.', opt: 'Ask him who he is', clue: 'His name is Elias Crane. He says that he was in Carrow’s crew. Nobody remembers him, and he can’t bear it when a cut stone “looks” at him.',
-        back: ['Crane. Elias Crane. I was with Carrow’s crew, in the winter. ... You’re the jeweller. I can see your light from here. You work late, and I like that.', 'People think that this house is empty. I’ve met most of them. They were all very polite, and the next day they had forgotten me. So I go out at night now. It’s easier for everybody.', 'Would you do something for me, please? If you’re wearing a ring, could you turn the stone to the inside of your hand? ... Thank you. I know that it’s silly. I just don’t like it when they look at me.'] },
+        back: ['Crane. Elias Crane. I was with Carrow’s crew, in the winter. ... You’re the one with the workshop. I can see your light from here. You work late, and I like that.', 'People think that this house is empty. I’ve met most of them. They were all very polite, and the next day they had forgotten me. So I go out at night now. It’s easier for everybody.', 'Would you do something for me, please? If you’re wearing a ring, could you turn the stone to the inside of your hand? ... Thank you. I know that it’s silly. I just don’t like it when they look at me.'] },
       { at: 'locked', s: 'Look at the picture over Elias Crane’s fireplace.', look: { in: 'locked', at: 'crewp', n: 'Look at the picture', t: 'The picture over the fire', r: 2.6 }, clue: 'The picture of the crew: there are eight people in it, and nine shadows. Elias says that he is standing at the end.',
         back: ['It’s an old picture of the crew, in front of the mine gate. Eight people, with their arms round each other. The last one on the right is holding out his arm as well, but there’s nobody under it.', 'And then you look at the ground. The sun was behind them that day. There are nine shadows.', '“That’s me, at the end”, says Elias. “It’s a good picture of me, I think. Don’t you?”'],
         pick: () => [

@@ -1,0 +1,24 @@
+// Where you live. Every trade has rooms of its own (dwelling.js), and only the goldsmith lives in Osric Thale's house from the first day on.
+// S.hm: '' or nothing = Thale's house in Tinker's Lane, otherwise the trade behind whose small workshop you live. S.th9: Thale's house belongs to you as well. S.nb9: this game was begun with the openings in opening.js.
+// Only the state and the trades are imported here, so that every other file may ask.
+import { S } from './state.js';
+import { TRADE, cameAs } from './trades.js';
+export const home = () => S?.hm || '', thale = () => !S?.hm || !!S.th9, isHome = k => !!k && home() === k, ROOM9 = k => 'h_' + k, tradeOf = id => /^h_/.test(id || '') ? id.slice(2) : '';
+// The stranger whom you once got out of the snow was Osric Thale. Since the new openings only the goldsmith has met him
+export const rescued = () => !S?.nb9 || cameAs(S) === 'gold';
+export const newWay = () => !!S?.nb9 && cameAs(S) !== 'gold';
+// Two trades don't go through a workshop: the miner's hut stands in the yard of the mine, the farmer's house on the land
+export const DIRECT = { mine: 'hut9', farm: 'fhouse' };
+export const door = () => { const k = home(); return !k ? 'home' : k === 'mine' ? 'hut9' : k === 'farm' ? 'farm9' : 'room:sm_' + k; };
+export const nameOf = k => ({ mine: 'your hut by the mine', clock: 'the rooms behind your clock shop', glass: 'the rooms behind your glasshouse', smith: 'the rooms behind your forge', wood: 'the rooms behind your workshop', herb: 'the rooms behind your herb shop', trade: 'the rooms behind your lock-up', brew: 'the rooms behind your brewhouse', inn: 'the rooms behind your cookshop', farm: 'your farmhouse', delve: 'the rooms behind your lantern house' })[k] || 'the workshop in Tinker’s Lane';
+export const short = () => ({ mine: 'Your hut', farm: 'Your farmhouse' })[home()] || (home() ? 'Your home' : 'Your workshop');
+export const lives = () => ({ mine: 'by the mine', farm: 'outside the gate', smith: 'on the Millstream', glass: 'on the Millstream', brew: 'on the Millstream', delve: 'on the Millstream' })[home()] || (home() ? 'on Linden Square' : 'in Tinker’s Lane');
+// Which rooms G.toShop leads to. from: where you want to stand, cur: the rooms that are built at the moment (null: none)
+const LANE = ['thale', 'bench', 'lap', 'mill', 'garden', 'smithy', 'next', 'next2', 'nextout', 'engine'], STAY = ['furnace', 'stove', 'mirror'];
+export const which = (from, cur) => { const h = home() ? ROOM9(home()) : ''; if (!h) return ''; if (LANE.includes(from)) return thale() ? '' : h; return STAY.includes(from) && cur !== null && (cur || thale()) ? cur : h; };
+// A game that was begun as something else before every trade had rooms of its own: you get them now, and keep the house in the lane too
+export function moveIn(s) {
+  const k = s?.me?.tr; if (s && s.hm === undefined && TRADE[k] && k !== 'gold' && s.q?.id === 'arrive' && !s.q.f?.inside && !(s.stat?.earned > 0)) { s.nb9 = 1; s.hm = k; s.hq = ROOM9(k); s.own.stove ||= 1; s.up.stove ||= 1; s.q.id = 'meet9'; s.q.f = {}; return false; } /* not even through the first door: that game simply begins the new way */
+  if (!s || s.hm !== undefined || !TRADE[k] || k === 'gold' || k === 'mine' || !s.sm || !(k in s.sm) && !s.own) return false;
+  s.hm = k; s.th9 = 1; s.own.stove ||= 1; s.up.stove ||= 1; if (!s.hq) s.hq = ROOM9(k); return true;
+}

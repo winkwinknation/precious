@@ -24,6 +24,7 @@ import { CAST } from './people.js';
 import { row, rows } from './panels.js';
 import { COUNCIL } from './rooms2.js';
 
+import { as9 } from './asyou.js';
 import { THREE, V3, PI, TAU, lerp, smooth, noise3, damp, pad } from './core.js';
 import { GEMS, DESIGNS, itemName, itemValue, earn } from './state.js';
 import { panel } from './ui.js';
@@ -36,6 +37,7 @@ import { kindName } from './guild.js';
 // ---- stage.js
 const $stage = (() => {
 // The Caldmere Playhouse: lend your work to a play, and the city will want what it saw. Then sit down and watch.
+
 
 
 
@@ -141,7 +143,7 @@ function use(id) {
 }
 TALK2.ottoline = () => {
   const back2 = TALK2.ottoline, met = T().met, r = on(); T().met = 1; const hun = !f().hunger && (f().voss || f().end) && T().n >= 2 && !r;
-  say('ottoline', !met ? 'You\u2019re late! Oh, no, I\u2019m sorry, I thought you were my new stagehand. I\u2019m Ottoline Vane. I run this theatre, I write the plays, and I act in them too. You\u2019re the goldsmith, aren\u2019t you? You\u2019re just the person I need!' : r ? `${playOf(r).n}! Did you hear them last night? It was so quiet in the last scene, I could hear people crying in the back row!` : ['I\u2019ve got a stage, and I\u2019ve got actors, and all the jewels I have are made of glass. You have to help me, darling.', 'Say something! ... Oh, you\u2019ve got a lovely voice. Have you ever thought about going on the stage?', 'Don\u2019t mind the tears, darling, I\u2019m only rehearsing.'][S.day % 3], [
+  say('ottoline', !met ? as9('ottoline') : r ? `${playOf(r).n}! Did you hear them last night? It was so quiet in the last scene, I could hear people crying in the back row!` : ['I\u2019ve got a stage, and I\u2019ve got actors, and all the jewels I have are made of glass. You have to help me, darling.', 'Say something! ... Oh, you\u2019ve got a lovely voice. Have you ever thought about going on the stage?', 'Don\u2019t mind the tears, darling, I\u2019m only rehearsing.'][S.day % 3], [
     hun ? { t: 'Ask about the papers in her hand', fn: () => chain('ottoline', ['It\u2019s a play about the Hunger Winter. I\u2019ve been writing it for nine years, and I keep throwing it in the fire and starting again.', 'You took over his workshop, and people say that you know what really happened. I\u2019ve got three different endings now, and I can\u2019t decide which one is right. Will you help me choose?'], () => sheet('The Hunger Winter', 'This play will only ever be performed once', () => [rows(row('Tell them what really happened', 'That the Regent gave the order, and that Thale took the blame for it. The Commons will like it. The Guild won\u2019t.', null, btn('The truth', () => cast({ play: 'hunger', how: 'truth' }))), row('Tell a kinder story', 'Everything in it is true, but it leaves out who gave the order. Most people would find that easier to bear.', null, btn('The kind one', () => cast({ play: 'hunger', how: 'kind' }))), row('Make them laugh about it', 'Nobody has ever been able to laugh about that winter. It might do them good.', null, btn('The funny one', () => cast({ play: 'hunger', how: 'joke' }))))], { size: 'mid' })) } : null,
     r ? { t: canSee() ? 'Take your seat' : 'Ask when it starts', fn: () => canSee() ? watch() : say('ottoline', S.hour < 19 ? 'At seven, darling! Always at seven!' : 'It\u2019s over for tonight, darling. Come back tomorrow at seven.', [bye()]) } : { t: 'Put on a play together', note: S.stat.made ? 'You lend the jewels, and you share the takings' : 'You would need something to lend', off: !S.items.length, fn: choosePlay },
     topic('ottoline', 'Ask what the jewels are for', 'They bring people in, darling! Half of the audience only comes to look at them. And if the lead wears a brooch on Monday, everybody on Guild Row wants one by Friday. I\u2019ve started a fashion for hats that way, more than once.', back2), bye()].filter(Boolean));

@@ -59,7 +59,7 @@ function read(k) {
 const open = i => rankAny() >= NINE[i].r, draws = () => tw().mus.draw, nextDraw = () => NINE.findIndex((q, i) => !draws().includes(i));
 export function restore() {
   const i = nextDraw(); if (i < 0) return G.note('An empty drawer', ['All nine drawings are finished. Barnaby has tied a ribbon round the drawer.']);
-  if (!T().met) return toast('Those belong to Barnaby Quill. Ask him first.'); if (!open(i)) return G.note('Torn drawings', [`${draws().length} of the nine are done. Barnaby is still sorting the pieces of the next one.`, `He thinks that he will be ready by the time you are ${['', 'an Apprentice', 'a Journeyman', 'a Goldsmith', 'a Master'][NINE[i].r]} of the Guild.`]);
+  if (!T().met) return toast('Those belong to Barnaby Quill. Ask him first.'); if (!open(i)) return G.note('Torn drawings', [`${draws().length} of the nine are done. Barnaby is still sorting the pieces of the next one.`, `He thinks that he will be ready by the time you are ${['', 'an Apprentice', 'a Journeyman', 'a full member', 'a Master'][NINE[i].r]} of the Guild.`]);
   if (T().dr === S.day) return G.note('Torn drawings', ['The glue on the last one is still wet. You can start on the next one tomorrow.']); puzzle(i);
 }
 // The pieces lie about on the table. Drag one to move it, tap it (or right click, or turn the wheel) to give it a quarter turn. It drops into place when it is nearly right.

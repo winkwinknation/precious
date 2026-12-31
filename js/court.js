@@ -6,7 +6,7 @@ import { sfx } from './audio.js';
 import * as P from './panels.js';
 import { FOLK, more, nm, TRIN } from './folk.js';
 import { birthday } from './events.js';
-import { manners } from './story.js';
+import { manners, start9 } from './story.js';
 import { CAST, Person, SKIN } from './people.js';
 import { soft, say as sayStat, onYou } from './wear.js';
 import { gain, level, need } from './skills.js';
@@ -86,7 +86,7 @@ const put = (name, role, text, opts, pitch) => new Promise(r => { talk(name, rol
 const says = (t, o = ['Go on']) => put(CAST[D.k].n, '', fill(t, D.k), o, CAST[D.k].pitch || 1), tells = (t, o = ['Go on']) => put(DATE[D.id].t || DATE[D.id].n, '', fill(t, D.k), o.map(q => fill(q, D.k)), 0);
 const mix = L => { const a = [...L]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 rooms.hide = k => D?.k === k; // while somebody is out with you, they are not at work
-const trip = d => ({ city: () => G.toCity([...d.me, 0]), room: () => G.toRoom(d.id), garden: () => G.toGarden(), hollin: () => G.toHollin([...d.me, 0]), shop: () => G.toShop('door') })[d.at]();
+const trip = d => ({ city: () => G.toCity([...d.me, 0]), room: () => G.toRoom(d.id), garden: () => G.toGarden(), hollin: () => G.toHollin([...d.me, 0]), shop: () => G.toShop('thale') })[d.at]();
 // called as soon as the new place is there, and before anybody can see it
 export function arrived(cur) {
   if (!D || D.p || !cur?.scene) return; const d = DATE[D.id], w = cur.w, y = (x, z) => d.at === 'city' ? ground(x, z) : cur.floor?.(x, z) ?? 0, [x, z] = d.me, [a, b] = d.them;
@@ -114,7 +114,7 @@ async function evening(k, id, q) {
   const M = d.M.map((m, i) => [m, `${id}${i}`]).filter(m => !q.u[m[1]]), [m, key] = M.length ? M[0] : [anyOf(d.M), '']; if (key) q.u[key] = 1; const moment = async ([t, A]) => { D.voice = 0; const [a, s] = await answer(A, o => tells(t, o)); await tells(a[2]); D.voice = 1; await says(anyOf(s > 0 ? W.up : s < 0 ? W.no : W.ok)); };
   await moment(m);
   // and then they ask you something, as long as they have something to ask
-  const nx = q.n % 2 ? W.ask.findIndex((a, i) => !q.u['a' + i]) : -1; if (nx >= 0) { q.u['a' + nx] = 1; const [t, A] = W.ask[nx], [a] = await answer(A, o => says(t, o)); D.voice = 0; await tells(a[2]); }
+  const nx = q.n % 2 ? W.ask.findIndex((a, i) => !q.u['a' + i] && !(/Thale, I mean/.test(a[0]) && start9.here?.() === false)) : -1; if (nx >= 0) { q.u['a' + nx] = 1; const [t, A] = W.ask[nx], [a] = await answer(A, o => says(t, o)); D.voice = 0; await tells(a[2]); }
   else { const m2 = d.M.find((x, i) => x !== m && !q.u[id + i]) || d.M.find(x => x !== m); q.u[id + d.M.indexOf(m2)] = 1; await moment(m2); }
   const cap = q.h < 5 ? NEED[q.h + 1] + 6 : 200; q.d = Math.min(cap, q.d + Math.max(0, D.got)); const next = q.h < 5 && q.d >= NEED[q.h + 1] ? q.h + 1 : 0; D.voice = 1;
   if (!next) { D.voice = 0; return void await tells(anyOf(q.h > 2 && D.got > 7 ? kiss : D.got > 9 ? E.good : D.got > 5 ? E.fine : E.poor), end); }

@@ -1,7 +1,7 @@
 // The walled garden behind the workshop: four beds, a water butt, a potting bench, bees, and the old glasshouse where the enchanting table stands.
 // The sky, the sun and the mountains are the city's own, seen from behind the house. What grows and how is in herbs.js.
 import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, damp, noise3, input, look, resetLook, Walker, Particles, pad, quality, upClose } from './core.js';
-import { mat, light } from './tex.js';
+import { mat, light } from './tex.js'; import * as Dw from './dwell.js';
 import { Builder, Solids, MATS } from './world.js';
 import * as Props from './props.js'; const { put } = Props;
 import * as Room from './room.js';
@@ -54,7 +54,7 @@ export class Garden {
     // an apple tree, and others looking over the wall
     const L = this.city.leaf; if (L) { const O = new THREE.Object3D(), T = [[5.9, -6.9, .42, 1.2], [-11.5, -12.5, 1.1, 0], [3.5, -14.5, 1.25, 2], [12, -13, 1.1, 4], [-3.5, -17, 1.3, 1], [-12.5, -4.8, .8, 3]], A = new THREE.InstancedMesh(L.g, L.m, T.length), B = new THREE.InstancedMesh(L.t, L.b, T.length); T.forEach(([x, z, k, a], i) => { O.position.set(x, 0, z); O.rotation.y = a; O.scale.setScalar(k); O.updateMatrix(); A.setMatrixAt(i, O.matrix); B.setMatrixAt(i, O.matrix); A.setColorAt(i, new THREE.Color(...[[1.15, .78, .86], [.2, .3, .09], [.17, .27, .09], [.24, .31, .08], [.15, .25, .1], [.22, .29, .08]][i])); }); A.castShadow = B.castShadow = A.receiveShadow = true; A.computeBoundingSphere(); B.computeBoundingSphere(); s.add(A, B); }
     const X = b.boxes; X.length = 0; const sol = (x, z, w, d, k) => { const q = { x, z, hx: w / 2, hz: d / 2, y0: -9, y1: 9, k }; X.push(q); return q; }; sol(0, N - .3, 17, .9); sol(-W - .2, 0, .8, 20); sol(W + .2, 0, .8, 20); sol(0, Sz + .45, 17, 1); this.bedS = BX.map((x, i) => sol(x, ZC, 1.36, 4.72, i)); sol(this.butt.x, this.butt.z, .75, .75); sol(7.3, 5.4, .7, 1.95); sol(-6.55, -5.6, 1.45, 1.3); sol(5.9, -6.9, .3, .3); sol(-5.7, 6.6, .5, 1.3); for (const [x, z, w, d] of this.gs) sol(x, z, w, d); this.solids = new Solids(X, () => 0);
-    this.spot('home', this.door.x, 1.25, Sz - .02, 2.4, 'Go in to the workshop'); this.spot('butt', this.butt.x, .95, this.butt.z, 2, () => canSize() > 90 ? 'Look at the water butt' : `Fill the can`); this.spot('book', this.pot.x, this.pot.y, this.pot.z, 2.3, 'Open the garden book'); this.spot('heap', -6.55, .6, -5.6, 2, 'Look at the compost');
+    this.spot('home', this.door.x, 1.25, Sz - .02, 2.4, () => Dw.thale() ? 'Go in to the workshop' : 'Go back out to the lane'); this.spot('butt', this.butt.x, .95, this.butt.z, 2, () => canSize() > 90 ? 'Look at the water butt' : `Fill the can`); this.spot('book', this.pot.x, this.pot.y, this.pot.z, 2.3, 'Open the garden book'); this.spot('heap', -6.55, .6, -5.6, 2, 'Look at the compost');
   }
   // An old white glasshouse on a low brick wall, with a steep roof. Open at the front
   glasshouse(b) {

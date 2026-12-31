@@ -3,6 +3,7 @@ import { S } from './state.js';
 import { CAST } from './people.js';
 import { goal as main } from './story.js';
 import { outNow, opens } from './hours.js';
+import { home, door as homeDoor } from './dwell.js';
 let G = null, SRC = [], last = null, at = 0;
 export const bind = (g, src) => { G = g; SRC = src; };
 // Everything that is going on besides the main story: { t: name, s: next step, at: who or where, src: where it comes from, id }
@@ -21,4 +22,4 @@ export function goal() {
 const ROOM = { sidonie: 'wlock', jasper: 'wfitter', ulrike: 'wstove', hamish: 'wcooper', nerys: 'wpotter', dorothea: 'wtools', gideon: 'wbuild', roz: 'tavern', thorne: 'tavern', barnaby: 'library', philippa: 'museum', ottoline: 'theatre', pell: 'council', agathe: 'infirmary', osmund: 'chapel', mina: 'teahouse', alban: 'grocer', gudrun: 'grocer', matthias: 'brewhouse', adela: 'brewhouse', nora: 'theatre', henrike: 'clocks', elias: 'locked', cyprian: 'observ', oona: 'gloves', aske: 'archive', sunniva: 'home', philo: 'home', tower: 'clocks', smithy: 'home', engine: 'home' };
 const SAME = { astrid: 'shore', bones: 'museum', plan: 'council', scope: 'observ', board: 'home', crewp: 'locked', lamproom: 'lighthouse' };
 export const moved = {}; // people who aren't always behind the same door
-export const door = k => { const r = moved[k]?.() || ROOM[k] || SAME[k] || k; return r === 'home' || r === 'lighthouse' || r === 'shore' ? r : 'room:' + r; };
+export const door = k => { let r = moved[k]?.() || ROOM[k] || SAME[k] || k; if (k === 'home' || k === 'board') r = homeDoor(); else if (k === 'lane9') r = 'home'; else if (r === 'home' && home()) return k === 'engine' ? 'nx:engine' : 'nx:smithy'; return /^(room:|hut9|farm9)/.test(r) ? r : r === 'home' || r === 'lighthouse' || r === 'shore' ? r : 'room:' + r; };

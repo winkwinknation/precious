@@ -3,7 +3,7 @@
 import { S, has9, changed, below, commission, DESIGNS, GEMS as G9, room, tradeOf, repOf, buyerFor, itemValue, itemName } from './state.js';
 import { el, modal, toast } from './ui.js';
 import { sk } from './skills.js'; import { LEVELS } from './mine.js';
-import { speak, speaking } from './voice.js'; import { TRADE, cameAs } from './trades.js';
+import { speak, speaking } from './voice.js'; import { best, going } from './asyou.js'; export { best };
 
 let G = null; export const bind = g => { G = g; }; const LEVELS9 = i => LEVELS[i] ? LEVELS[i].name.replace(/^The /, 'the ') : 'the first level';
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), pick = L => L[Math.floor(Math.random() * L.length)];
@@ -137,17 +137,14 @@ export const HAILT = { // the same for the other trades: whatever you're best kn
   delve: ['You’re the one who goes down into the old cellars, aren’t you? I wouldn’t, not for any money.', 'My son wants to go down there with you. If he asks you, please say no.', 'I’m glad to see you up here, and in one piece.'],
   mine: ['You’ve got dust on your face. You’ve come straight from the mine, haven’t you?', 'My grandfather worked in the Old Adit. When he came home, he wanted soup, and he didn’t want to talk.', 'Good day, miner.'],
 };
-export function best() { // the trade with the highest rank in a guild. Nobody has one yet: the trade that you came with
-  const came = cameAs(S); let k = came, r = came === 'gold' ? S.rank || 0 : S.gu?.[TRADE[came].g]?.r || 0; if ((S.rank || 0) > r) { k = 'gold'; r = S.rank; }
-  for (const t in HAILT) { const q = S.gu?.[TRADE[t].g]?.r || 0; if (q > r && has9(t)) { k = t; r = q; } } return k;
-}
+
 const OWN9 = () => (HAILT[best()] || []).map((t, i) => ({ t, ok: () => i === 0 ? (S.stat.sold || 0) > 6 || S.stat.earned > 400 : i === 1 ? S.day > 3 : !night(), w: 2 }));
 const OLD = s => (s.age ?? .4) > .7 || s.beard === 2, VOICE = s => 'pool:' + (s.f ? OLD(s) ? 'ow1' : 'yw2' : OLD(s) ? 'om2' : 'mm2');
 let wait = 26, box = null, who = null, left = 0, said = [];
 // Called every frame while you are walking through the town
 export function tick(dt) {
   if (left > 0) { left -= dt; if (who) { who.look = G.city.camera.position; who.wait = Math.max(who.wait || 0, .3); if (left > 1.2) who.talk = Math.max(who.talk || 0, .2); } if (left <= 0 || G.mode !== 'city' || modal()) { box?.classList.remove('on'); if (who) who.look = null; who = null; left = 0; } return; }
-  if (G.mode !== 'city' || G.busy || modal() || G.sv || speaking() || !S.own.bench) return; if ((wait -= dt) > 0) return; wait = 1.2;
+  if (G.mode !== 'city' || G.busy || modal() || G.sv || speaking() || !going()) return; if ((wait -= dt) > 0) return; wait = 1.2;
   const C = G.city, P = C.w.pos, y = C.w.yaw, p = (C.crowd || []).find(p => { if (p.goal || p.temp || p.watch || p.abed || p.s.guard || (p.s.h || 1) < .8 || !p.root.visible) return false; const q = p.root.position, dx = q.x - P.x, dz = q.z - P.z, d = Math.hypot(dx, dz); return d < 3.4 && d > .8 && (-Math.sin(y) * dx - Math.cos(y) * dz) / d > .45; }); if (!p) return;
   const L = [...OWN9(), ...HAILB, ...OLD(p.s) ? HAILO : HAIL].filter(h => !said.includes(h.t) && h.ok()); if (!L.length) { said = []; wait = 60; return; } let k = Math.random() * L.reduce((a, h) => a + (h.w || 1), 0), i = 0; while (i < L.length - 1 && (k -= L[i].w || 1) > 0) i++; const h = L[i]; said = [h.t, ...said].slice(0, 24);
   const tips = sk('rtip'), o9 = op(); if (tips && (o9.tip?.d !== S.day || o9.tip.n < tips) && Math.random() < .6) { if (o9.tip?.d !== S.day) o9.tip = { d: S.day, n: 0 }; o9.tip.n++; const g = pick(['tea', 'sweets', 'candle', 'cheese']); S.trin[g] = (S.trin[g] || 0) + 1; setTimeout(() => toast(`They pressed ${{ tea: 'a packet of tea', sweets: 'a bag of sweets', candle: 'a candle', cheese: 'a piece of cheese' }[g]} into your hand.`, 'good', 5000), 1800); }

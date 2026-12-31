@@ -1,6 +1,7 @@
 // The crew of the Magpie, while she is in: the captain, the cook and the girl who is the lookout. Philomena Drake, the purser, has her own talk in game.js and gets what is new from here.
 // Everybody has a story that goes on a little with every visit. The captain is looking for seven pieces that a goldsmith from Caldmere left behind in seven harbours.
 // And the window for the next journey: what they are short of where she goes next, and what you want her to bring you.
+import { as9 } from './asyou.js';
 import { S, GEMS, METALS, DESIGNS, MK, known, itemValue, earn, pay, changed, room, fullOf, moreRoom } from './state.js';
 import * as Ship from './ship.js';
 import * as Ports from './ports.js'; import * as Tim from './timber.js';
@@ -86,7 +87,7 @@ export function talk(k) {
   if (k === 'capt' && S.wd?.knee > 0) { const kn = S.wd.knee, pr = 1400 * kn; O.push({ t: kn > 1 ? 'Sell her the ship’s knees' : 'Sell her the ship’s knee', note: `${kn > 1 ? `${kn} for ` : ''}${fmt(pr)} crowns`, fn: () => { S.wd.knee = 0; earn(pr); sfx('coins', 5); changed(); if (S.voy?.kn) say('capt', 'More of them? Good. A ship can’t have too many knees, and mine has been standing on hers for a long time.', [back, bye()]); else { (S.voy ||= {}).kn = 1; say('capt', 'Did that grow like this, all by itself? You can’t saw such a piece out of a straight tree, because it’d snap at the first big wave. These hold up the deck. Without them we’d all be sitting downstairs with Wilmot’s beans.', [back, bye()]); } } }); }
   if (k === 'cook' && v.eat?.n !== n) O.push({ t: 'Ask what’s on the stove', fn: () => eat(() => talk(k)) });
   if (k === 'juno' && v.bx !== n) O.push({ t: 'Ask whether she’s found anything', fn: () => found(() => talk(k)) });
-  say(k, first ? { capt: 'You must be the goldsmith. I’m Ottilie Kittering, and that’s my ship. Philomena talks about you even when we’re at sea, so I thought that I should come down and have a look at you.', cook: 'Wilmot Tull, ship’s cook. I’d shake your hand, but mine’s full of flour. Are you hungry?', juno: 'I’m Juno! I’m the lookout. Are you the one who makes the rings? Can I see your hands? Oh. They’re just normal hands.' }[k] : HI[k][(n * 3 + S.day) % HI[k].length], [...O, bye()]);
+  say(k, first ? { capt: as9('capt'), cook: 'Wilmot Tull, ship’s cook. I’d shake your hand, but mine’s full of flour. Are you hungry?', juno: as9('juno') }[k] : HI[k][(n * 3 + S.day) % HI[k].length], [...O, bye()]);
 }
 // What is new when you talk to Philomena Drake
 export const drake = back => {

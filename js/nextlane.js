@@ -7,7 +7,7 @@ import { PLACES } from './city.js';
 import { Builder } from './world.js';
 import { wallLamp } from './build.js';
 import { el, toast, close, fmt } from './ui.js';
-import * as P from './panels.js';
+import * as P from './panels.js'; import { start9 } from './story.js';
 
 let G = null;
 const SIGN = { next: 'THE ORE HOUSE', next2: 'THE COUNTING HOUSE', smithy: 'THE SMITHY', engine: 'THE ENGINE HOUSE' }, INK = { bg: '#3a2c22', fg: '#b89a5c', frame: 0 }; // painted like the sign on the workshop
@@ -56,4 +56,5 @@ export const bind = g => { G = g; G.nextRow = nextRow;
   // The workshop is built again with one house more, like it is for the strongroom
   G.openNext = id => { close(true); G.shop = null; if (G.mode === 'shop') { G.mode = 'x'; const old = G.cur; G.cur = { leave: () => old.leave(), dispose() { } }; } return G.toShop(id); };
 };
-export const use = k => S.own[k] ? k === 'smithy' ? G.toRoom('smithy', 'city') : k === 'engine' ? G.toRoom('engine', 'lane') : G.toShop(k) : forSale();
+const far = () => P.note('To be sold', ['There’s a card in the window. The house is dry and empty, and it’s only sold together with the workshop next to it.']);
+export const use = k => S.own[k] ? k === 'smithy' ? G.toRoom('smithy', 'city') : k === 'engine' ? G.toRoom('engine', 'lane') : G.toShop(k) : start9.here?.() === false ? far() : forSale();
