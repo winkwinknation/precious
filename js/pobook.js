@@ -255,7 +255,7 @@ function built(u, id) { sfx('hammer'); Wr.done9(id, u[0]); G.save?.(); }
 // if something should look different now, the room is built again: straight away after building, otherwise when you come in the next time
 const ups = () => JSON.stringify(S.po?.up || {});
 function rebuilt() { setTimeout(() => { const I = G.cur; if (!here() || working() || modal() || G.busy || I.up9 === undefined || I.up9 === ups()) return; const w = I.w, at = [w.pos.x, w.pos.z, w.yaw, w.pitch]; again().then(() => { const q = G.cur; if (here()) { q.w.pos.x = at[0]; q.w.pos.z = at[1]; q.w.yaw = at[2]; q.w.pitch = at[3]; } }); }, 80); }
-async function again() { if (G.cur?.def?.id === 'sm_herb') { const o = G.cur; G.rooms.delete('sm_herb'); await G.toRoom('sm_herb', 'mortar'); if (o !== G.cur) o.free(); return; } const m = G.rooms.get('stillroom'); G.rooms.delete('stillroom'); await G.toRoom('stillroom', 'down'); const q = G.rooms.get('stillroom'); if (q) q.sig9 = STILLROOM.sig(); if (m && m !== q) m.free(); }
+async function again() { if (G.cur?.H) { G.remk = 1; await G.toShop('mortar'); return; } if (G.cur?.def?.id === 'sm_herb') { const o = G.cur; G.rooms.delete('sm_herb'); await G.toRoom('sm_herb', 'mortar'); if (o !== G.cur) o.free(); return; } const m = G.rooms.get('stillroom'); G.rooms.delete('stillroom'); await G.toRoom('stillroom', 'down'); const q = G.rooms.get('stillroom'); if (q) q.sig9 = STILLROOM.sig(); if (m && m !== q) m.free(); }
 export function room() { const m = G.rooms.get('stillroom'); if (m && m.sig9 !== STILLROOM.sig()) { m.free(); G.rooms.delete('stillroom'); } return G.toRoom('stillroom', 'down').then(() => { const q = G.rooms.get('stillroom'); if (q) q.sig9 = STILLROOM.sig(); }); }
 
 // ---------- when the bottles are full ----------

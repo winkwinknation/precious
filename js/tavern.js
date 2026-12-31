@@ -37,7 +37,7 @@ for (const u of Object.values(UP)) u.c = u.c.map(c => fair9('inn', c));
 export const lv = k => inn().up[k] || 0, UK = Object.keys(UP);
 export const nextUp = k => { const u = UP[k], l = lv(k); return l >= u.c.length ? null : { l, cost: u.c[l], d: u.d[l], s: u.s[l] }; };
 export function build(k) { const n = nextUp(k); if (!n || stars() < n.s || !pay(n.cost)) return false; inn().up[k] = n.l + 1; if (k === 'rooms') inn().bed[n.l] = { ok: 1 }; XP.favour(); changed('own'); return true; }
-export const TABLES = () => big() ? 3 + 2 * lv('tables') : 2, STOOLS = () => 2 + 2 * Math.min(1, lv('tables')), HOBS = () => 2 + lv('hobs'), TRAY = () => [3, 4, 6][lv('tray')] + sk('iserve') + Math.round(sk('w:tray') * 10 || 0), PLATES = () => big() ? [24, 36, 60][lv('plates')] : 14, CASKS = () => lv('cellar') ? 8 : big() ? 3 : 2, ROOMS = () => lv('rooms');
+export const TABLES = () => big() ? 3 + 2 * lv('tables') : 2, STOOLS = () => 2 + 2 * Math.min(1, lv('tables')), HOBS = () => Math.min(4, 2 + lv('hobs') + (!big() && S.hm === 'inn' && S.hs?.inn?.st?.stove ? 1 : 0)), TRAY = () => [3, 4, 6][lv('tray')] + sk('iserve') + Math.round(sk('w:tray') * 10 || 0), PLATES = () => big() ? [24, 36, 60][lv('plates')] : 14, CASKS = () => lv('cellar') ? 8 : big() ? 3 : 2, ROOMS = () => lv('rooms');
 export const MENU = () => (big() ? 4 : 3) + Math.min(2, lv('hobs')) + Math.floor(stars() / 2) + (sk('imenu') || 0), BATCH = () => 4 + 2 * lv('hobs');
 
 // ---------- how good it is: comfort, and what people say about it ----------

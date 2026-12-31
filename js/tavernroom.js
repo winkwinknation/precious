@@ -67,7 +67,10 @@ const BIG9 = { net: [-7.4, -12.8, 14.8, 17.2, -7.2, 7.2, -12.4, 4.0], door: [-.1
   home: { cook: [[6.05, -1.0, PI / 2], [5.0, 1.9, PI]], serve: [[.9, -3.15, 0], [-.9, -3.15, 0]], hand: [[4.35, -3.2, PI]], music: [[2.05, 3.35, -2.4]] }, tab: TAB9, sto: STO9, hob: [6.78, -1.85], basin: [4.35, -4.2 + .33], taps: [-1.0, .92, -3.62] };
 const SMALL9 = { net: [-4.2, -3.4, 8.4, 6.8, -3.85, 3.85, -3.05, 3.05], door: [1.7, 3.05], hobs: [3.4, 1.0, -.3], cold: [2.95, 1.35, -2.75], sink: [1.0, 1.0, -2.7], hatch: [-2.45, 1.15, -1.6], bin: [.75, 1.0, -.85], cup: [2.53, -2.93], tap: [-3.1, -2.56], pass: i => [-3.35 + (i % 8) * .25, 1.067, -1.68], home: { cook: [[2.7, -.3, PI / 2], [2.7, .5, PI / 2]], serve: [[-1.0, -1.9, 0], [-1.0, -1.9, 0]], hand: [[1.0, -2.2, PI]], music: [[2.9, 2.2, -2.4]] },
   tab: [{ at: [-2.3, 1.95], q: 'rect', s: [[-.38, -.66, 0], [.38, -.66, 0], [-.4, .62, PI, 'b'], [.4, .62, PI, 'b']] }, { at: [.1, .75], q: 'round', s: [[-.7, 0, PI / 2], [.7, 0, -PI / 2], [0, .7, PI]] }], sto: [-3.0, -2.1].map(x => ({ at: [x, -1.3], stool: 1, s: [[0, .62, PI]] })), hob: [3.43, -.85], basin: [1.0, -3.2 + .33], taps: [-2.7, .92, -2.62] };
-export function place9(small) { const q = small ? SMALL9 : BIG9; Object.assign(POS, q); q.tab.forEach((t, i) => { TAB[i] = t; }); q.sto.forEach((t, i) => { STO[i] = t; }); HOB.forEach((h, i) => { h[0] = q.hob[0]; h[2] = q.hob[1] + i * .55; }); [SINK.x, SINK.z] = q.basin; SPOT.tap = q.taps; }
+// The same work in the innkeeper's own house (h_inn.js): everything stands 1.45 further west and .8 further north, and the tables have more room
+const HOME9 = { net: [-5.7, -4.2, 10.6, 9.0, -5.3, 3.3, -3.85, 4.45], door: [.6, 4.45], hobs: [1.95, 1.0, -1.1], cold: [1.5, 1.35, -3.55], sink: [-.45, 1.0, -3.5], hatch: [-3.9, 1.15, -2.4], bin: [-.7, 1.0, -1.65], cup: [1.08, -3.73], tap: [-4.55, -3.36], pass: i => [-4.8 + (i % 8) * .25, 1.067, -2.48], home: { cook: [[1.25, -1.1, PI / 2], [1.25, -.3, PI / 2]], serve: [[-2.45, -2.75, 0], [-2.45, -2.75, 0]], hand: [[-.45, -3.0, PI]], music: [[-2.9, 1.6, .6]] },
+  tab: [{ at: [-3.9, 3.35], q: 'rect', s: [[-.38, -.66, 0], [.38, -.66, 0], [-.4, .62, PI, 'b'], [.4, .62, PI, 'b']] }, { at: [-1.3, 2.3], q: 'round', s: [[-.7, 0, PI / 2], [.7, 0, -PI / 2], [0, .7, PI]] }], sto: [-4.45, -3.55].map(x => ({ at: [x, -2.1], stool: 1, s: [[0, .62, PI]] })), hob: [1.88, -1.65], basin: [-.45, -4 + .33], taps: [-4.15, .92, -3.42] };
+export function place9(small) { const q = small === 2 ? HOME9 : small ? SMALL9 : BIG9; Object.assign(POS, q); q.tab.forEach((t, i) => { TAB[i] = t; }); q.sto.forEach((t, i) => { STO[i] = t; }); HOB.forEach((h, i) => { h[0] = q.hob[0]; h[2] = q.hob[1] + i * .55; }); [SINK.x, SINK.z] = q.basin; SPOT.tap = q.taps; }
 place9(0);
 
 function table9(b, t, L, i) {
@@ -195,6 +198,9 @@ export const INN = {
   leave(I) { I.life?.leave(); I.life = null; },
 };
 // ---------- the cookshop in Linden Square: the same work in one room, 8 metres by 6.4 (small.js builds the walls) ----------
+// the menu with its frame, on a wall at z that looks to ry
+function board9(b, I, x, z, ry) { const s9 = Math.cos(ry), m = new THREE.Mesh(new THREE.PlaneGeometry(.92, 1.29), boardMat()); m.position.set(x, 1.72, z + s9 * .045); m.rotation.y = ry; I.scene.add(m); inside(b, x, 0, z + s9 * .015, ry, () => { for (const s of [-1, 1]) { W2(b, 'oak', .06, 1.42, .05, s * .49, 1.72, .02, { c: WARM, r: .012 }); W2(b, 'oak', 1.04, .06, .05, 0, 1.72 + s * .675, .02, { c: WARM, r: .012 }); } }); }
+export const kit9 = { range9, wet9, table9, bench9, stool9, tap9, board9 };
 export function small9(b, I) {
   place9(1); solid('enamel', 0xffffff, .35); solid('cloth9', 0xffffff, .95); const r = RNG(77), X = 4, Z = 3.2, h = 2.85, so = b.solid.bind(b);
   inside(b, -X, 0, .3, PI / 2, () => { fireplace(b, I, { w: 1.4, h: 1.0, d: .46, m: 'rubble', c: [.84, .78, .70], top: h }); W2(b, 'oak', 1.8, .055, .28, 0, 1.26, .60, { c: OK, r: .014 }); put(b, 'jug', -.55, 1.29, .6, { s: .7 }); put(b, 'crock', .5, 1.29, .6, { s: .6 }); }); I.fireAt = [-X + .3, .3];

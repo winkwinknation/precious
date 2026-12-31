@@ -80,7 +80,7 @@ export function stop() { const c = po().cur; po().cur = null; if (c && c.s < 1) 
 
 // ---------- bottles ----------
 function add(b) { const L = po().b, e = L.find(o => o.k === b.k && o.o === b.o && o.sh === b.sh && o.co === b.co && Math.abs(o.q - b.q) < .03 && Math.abs(o.d - b.d) < 2); if (e) { e.q = (e.q * e.n + b.q * b.n) / (e.n + b.n); e.n += b.n; return e; } b.id = id9(); L.push(b); return b; }
-export const keeps = b => Math.round(12 * (SHAPE[b.sh]?.keep || 1) * (GLASS[b.co]?.keep || 1) * (1 + .3 * sk('pkeep'))), age = b => S.day - b.d, fresh = b => { const o = age(b) - keeps(b); return o <= 0 ? 1 : Math.max(.5, 1 - .05 * o); };
+export const keeps = b => Math.round(12 * (SHAPE[b.sh]?.keep || 1) * (GLASS[b.co]?.keep || 1) * (1 + .3 * sk('pkeep')) * (S.hm === 'herb' && S.hs?.herb?.st?.cool ? 1.25 : 1)), age = b => S.day - b.d, fresh = b => { const o = age(b) - keeps(b); return o <= 0 ? 1 : Math.max(.5, 1 - .05 * o); };
 export const freshSay = b => { const l = keeps(b) - age(b); return l > 0 ? l === 1 ? 'Keeps its strength until tomorrow' : `Keeps its strength for ${l} more days` : `Old, ${Math.round(fresh(b) * 100)}% of its strength is left`; };
 // how strongly it works. 1 is what the book says
 export const power = b => (.62 + .46 * b.q + (b.q >= .9 ? .05 : 0)) * fresh(b) * (1 + (SHAPE[b.sh]?.k || 0) + (GLASS[b.co]?.k || 0) + (POT[b.k]?.u === 'throw' || POT[b.k]?.u === 'blade' ? GLASS[b.co]?.thr || 0 : 0) + .04 * sk('pstrong') + (sk('both55') && (b.sh !== 'round' || b.co !== 'clear') ? .05 : 0) + sk('w:potent'));
