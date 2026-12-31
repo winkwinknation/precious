@@ -20,7 +20,8 @@ export const TUN = [[6.2, -1.35], [6.2, .35], [6.2, 2.05], [6.2, 3.72], [3.75, -
 export const RIM = { kettle: 1.34, mash: 1.36, tun: TH + .14, press: .5, mix: .92 };
 // The small brewhouse has the same vessels at other places. Whoever goes in there says so first, and the work then happens in the right spot
 const HALL = { ...AT }, TUN0 = TUN[0], TINY = { ...AT, kettle: [-2.3, -2.2], mash: [.6, -2.25], mix: [-2.75, 1.25], fill: [1.0, 1.25], book: [3.1, 3.1] }; let tiny = 0;
-export const place9 = small => { tiny = small ? 1 : 0; Object.assign(AT, small ? TINY : HALL); TUN[0] = small ? [3.12, -2.5] : TUN0; };
+export const HOME9 = {}; // where they stand under the brewer's own vaults (h_brew.js)
+export const place9 = small => { const h = small && S?.hm === 'brew' && HOME9.kettle; tiny = small ? 1 : 0; Object.assign(AT, small ? TINY : HALL, h ? HOME9 : {}); TUN[0] = h ? HOME9.tun9 : small ? [3.12, -2.5] : TUN0; };
 const solid = (n, c, r = .7, m = 0, o = {}) => MATS[n] || defMat(n, new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, vertexColors: true, ...o }));
 
 export const mats9 = () => { Room.roomMats(); solid('enamel', 0xffffff, .35); solid('bwglow', 0xff7a22, .8, 0, { emissive: 0xff5a10, emissiveIntensity: 2.6 }); solid('bwbot', 0xffffff, .16); if (!MATS.krockb) defMat('krockb', mat('rock', { rep: [1, 1], vc: 1, rough: 1 })); if (!MATS.sack9) defMat('sack9', mat('cloth', { rep: [2, 2], vc: 1, rough: 1 })); if (!MATS.stillwater) defMat('stillwater', new THREE.MeshStandardMaterial({ color: 0x2c4a4a, roughness: .08, transparent: true, opacity: .82 })); };

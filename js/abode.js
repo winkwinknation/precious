@@ -23,6 +23,7 @@ import { hud } from './ui.js';
 import { bare } from './core.js';
 import { TRADE } from './trades.js';
 import { hooks } from './small.js';
+import { itemGroup } from './designs.js';
 
 export const ores9 = () => MK.filter(k => !UNDER.includes(k) && !DEEP.includes(k) || S.seen['m_' + k] || S.ore[k] > 0);
 export const HOMES9 = {}; // k: { build(b, I), floor, keep(p, I), store, at, from, sun, lamps, steps, ... }
@@ -91,7 +92,14 @@ export class Abode extends Indoors {
   }
   // the stand with your armour or your clothes
   form() { const p = this.H.form, was = this.formK; if (!p) return; W9.form.call(this); if (was === this.formK) return; const g = this.formG; g.position.set(p[0], p[1], p[2]); g.rotation.y = p[3]; this.spot('dress', p[0], p[1] + 1.25, p[2], 2.2, 'Choose what to wear'); }
-  fillGoods() { this.form(); this.H.fill?.(this); }
+  fillGoods() { this.form(); this.H.fill?.(this); this.own9(); }
+  // What you have made in your own trade (glass, clocks, weapons), where everybody can see it. H.mine: [[x, y, z, the way it faces, length, how many, how high, 1: it hangs from there, how deep, how far from the wall]]
+  own9() {
+    const R = typeof this.H.mine === 'function' ? this.H.mine(this) : this.H.mine; if (!R) return; const L = (hooks.mine[this.k]?.() || []).filter(this.H.mineIf || (() => true)).slice(-R.reduce((n, q) => n + q[5], 0)), key = R.length + '|' + L.map(i => i.id).join(); if (this.ow9k === key) return; this.ow9k = key; if (this.ow9) { this.scene.remove(this.ow9); this.ow9.traverse(o => o.geometry?.dispose?.()); }
+    const G9 = this.ow9 = new THREE.Group(), B = new THREE.Box3(), v = V3(0, 0, 0); this.scene.add(G9); if (this.H.keep9 !== 0) this.hot = this.hot.filter(h => h.id !== 'keep'); if (!L.length) return; let i = 0;
+    for (const [x, y, z, ry, len, n, h = .4, hang, dp = .30, dz = .15] of R) { const q = new THREE.Group(); q.position.set(x, y, z); q.rotation.y = ry; G9.add(q); for (let k = 0; k < n && i < L.length; k++, i++) { const it = L[L.length - 1 - i]; let m; try { m = it.g9 ? it.g9() : itemGroup(it); } catch { continue; } const e = new THREE.Group(); e.add(m); B.setFromObject(e); B.getSize(v); if (hang && v.y > v.x * 1.7) m.rotation.z += PI; m.scale.multiplyScalar(Math.min(1, (len / n - .03) / Math.max(v.x, .001), Math.min(h, this.H.mineH?.(it) ?? h) / Math.max(v.y, .001), dp / Math.max(v.z, .001))); e.updateMatrixWorld(true); B.setFromObject(e); B.getCenter(v); m.position.x -= v.x; m.position.z -= v.z; m.position.y -= hang ? B.max.y : B.min.y; e.position.set(-len / 2 + (k + .5) * len / n, 0, hang ? 0 : dz); q.add(e); } }
+    if (this.H.keep9 !== 0) { const [x, y, z] = this.H.keep9 || R[0]; this.spot('keep', x, y + (R[0][7] ? -.3 : .15), z, 'What you have made', 2.0); }
+  }
   fillJars() { }
   fill(m) { W9.fill.call(this, m); }
   refresh(snap) { W9.refresh.call(this, snap); }
@@ -144,7 +152,7 @@ export class Abode extends Indoors {
     for (const h of near) { const v = at(h).clone().sub(c.position), l = v.length(); if (l > h.r + .3) continue; const s = v.dot(d) / l - l * .03 + (h.who ? .04 : 0); if (s > bs) { bs = s; best = h; } } return best || upClose(near, c, d);
   }
   walk9(dt) { if (this.sea?.on) this.sea.play(dt); else { const p = this.w.pos, c = this.H.curl?.(p, this), a = c ? Math.atan2(p.x - c[0], p.z - c[1]) : 0; this.w.update(dt, this); if (c && this.H.curl(p, this)) { /* on a winding stair the view turns along with you: you only have to walk on */ let d = Math.atan2(p.x - c[0], p.z - c[1]) - a; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) < .3) this.w.yaw += d; } this.w.apply(this.camera); } this.sea?.update(dt); }
-  update(dt) { W9.pour.call(this, dt); this.shine(dt); this.glow(dt); super.update(dt); this.H.live?.(this, dt); this.tickGuest?.(dt); if (this.vHeap) { this.camera.updateMatrixWorld(); veil(this.vHeap, this.camera); } }
+  update(dt) { W9.pour.call(this, dt); this.shine(dt); this.glow(dt); super.update(dt); this.H.live?.(this, dt); this.tickGuest?.(dt); if (this.H.mine && (this.ow9t = (this.ow9t || 0) - dt) < 0) { this.ow9t = 1.5; this.own9(); } if (this.vHeap) { this.camera.updateMatrixWorld(); veil(this.vHeap, this.camera); } }
   leave() { if (this.sea?.on) this.sea.end(this.w); this.on = 0; if ((S.hq || '') === this.o.k) S.seen.coin = Math.round(this.shown); super.leave(); }
   dispose() { if (this.gone9) return; this.gone9 = 1; this.sea?.dispose?.(); super.dispose(); super.free(); }
 }

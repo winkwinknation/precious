@@ -10,7 +10,7 @@ import { STUFF, SK, BREW, BK, WT, UP, BATCH, TUNS, RACK, STARS, WANT, YEAST, MAL
 export { PRICE, MUGS, BOTTLES };
 
 export const bw = () => { const b = S.bw ||= {}; b.up ||= {}; b.st ||= {}; b.yc ||= {}; b.kn ||= {}; b.t ||= []; b.c ||= []; b.b ||= []; b.br ||= { n: 0, o: 0 }; b.gl ??= 0; b.mk ||= {}; b.od ||= []; b.my ||= {}; b.lb ||= {}; b.hn ||= {}; b.au ||= []; b.rep ||= 0; b.tm ??= now(); return b; };
-export const own = () => !!S.bw?.own, known = () => !!S.bw?.k || own(), big = () => prem9('brew'), pupil = () => !own() && guest9('brew'), name = () => big() && S.bw.nm || (pupil() ? 'Hamish’s brewhouse' : own() && !big() ? 'Your small brewhouse' : 'The old brewhouse');
+export const own = () => !!S.bw?.own, known = () => !!S.bw?.k || own(), big = () => prem9('brew'), pupil = () => !own() && guest9('brew'), name = () => big() && S.bw.nm || (pupil() ? 'Hamish’s brewhouse' : own() && !big() ? S.hm === 'brew' ? 'Your vaults' : 'Your small brewhouse' : 'The old brewhouse');
 export const now = () => S.day * 24 + S.hour, lv = k => S.bw?.up?.[k] || 0;
 export const hooks = { price: null, friend: null, short: null, clock: null, learnt: [], filled: [], sold: [] };
 export const def = k => BREW[k] || S.bw?.my?.[k];
@@ -65,11 +65,12 @@ export function start(k, free = null) {
   if (D.of || D.t === 'spirit') { const w = free?.wash || wash(k)[0]; of = w.k; iq += w.q * n; m += n; w.n -= n; if (w.n <= 0) b.c.splice(b.c.indexOf(w), 1); }
   b.cur = { k, n: of ? Math.max(1, Math.round(n * YIELD())) : n, w: [...D.w, ...(D.w.includes('yeast') ? [] : ['fill'])], s: 0, sc: [], iq: m ? iq / m : .7, y: D.y || null, of, ...(free ? { fr: { t: D.t, i: D.i, y: D.y, fit: D.fit || null } } : {}) }; changed('brew'); return b.cur;
 }
+const homeStep = id => S.hm === 'brew' && !!S.hs?.brew?.st?.[id]; // what you have built at home (h_brew.js)
 export const HOURS = { mash: .9, boil: .8, press: .7, mix: .4, yeast: .2, still: 1.2, fill: .4, malt: .8, tend: .12 };
 // one step of it is done. Gives back what comes next, or null
 export function step(q) {
   const b = bw(), c = b.cur, w = c.w[c.s]; c.sc.push([w, clamp(q)]); c.s++; hooks.clock?.(HOURS[w] * (1 - .1 * sk('bfast')));
-  if (w === 'yeast') { const D = c.fr ? c.fr.d || resolve(c) : def(c.k), y = b.yc[c.y] ||= { g: 0 }; y.g++; b.t.push({ id: id9(), p: freeTun(), k: c.k, n: c.n, sc: c.sc, iq: c.iq, y: c.y, at: now(), L: D.d * 24 * (1 - .06 * sk('bquick')), td: S.day, tq: [], ...(c.fr ? { fr: c.fr } : {}) }); b.cur = null; changed('brew'); return null; }
+  if (w === 'yeast') { const D = c.fr ? c.fr.d || resolve(c) : def(c.k), y = b.yc[c.y] ||= { g: 0 }; y.g++; b.t.push({ id: id9(), p: freeTun(), k: c.k, n: c.n, sc: c.sc, iq: c.iq, y: c.y, at: now(), L: D.d * 24 * (1 - .06 * sk('bquick')) * (homeStep('cask') ? .9 : 1), td: S.day, tq: [], ...(c.fr ? { fr: c.fr } : {}) }); b.cur = null; changed('brew'); return null; }
   if (c.s >= c.w.length) { b.cur = null; const r = finish(c, c.sc, []); changed('brew'); return r; } changed('brew'); return c.w[c.s];
 }
 export const freeTun = () => { let i = 0; while (S.bw.t.some(t => t.p === i)) i++; return i; };
@@ -77,7 +78,7 @@ export const drop = () => { S.bw.cur = null; changed('brew'); };
 // how good it has turned out
 export function judge(sc, iq, y, tq = [], L = 0) {
   const all = sc.slice(); if (L > 1) { const n = Math.max(1, Math.round(L / 24) - 1), a = tq.reduce((x, v) => x + v, 0); all.push(['tend', (a + .55 * Math.max(0, n - tq.length)) / Math.max(n, tq.length)]); }
-  let w = 0, s = 0; for (const [k, q] of all) { w += WT[k]; s += WT[k] * q; } const hand = s / w; return clamp(hand * (.74 + .26 * iq) + Math.min(.05, (S.bw?.yc?.[y]?.g || 0) * .004) + (lv('ice') ? .02 : 0) + .01 * sk('btaste') + sk('w:yeast') + .5 * sk('w:touch'), .08, 1);
+  let w = 0, s = 0; for (const [k, q] of all) { w += WT[k]; s += WT[k] * q; } const hand = s / w; return clamp(hand * (.74 + .26 * iq) + Math.min(.05, (S.bw?.yc?.[y]?.g || 0) * .004) + (lv('ice') ? .02 : 0) + (homeStep('channel') ? .02 : 0) + .01 * sk('btaste') + sk('w:yeast') + .5 * sk('w:touch'), .08, 1);
 }
 export const ready = t => now() - t.at >= t.L, leftH = t => Math.max(0, t.L - (now() - t.at)), canTend = t => !ready(t) && t.td < S.day;
 export function tended(t, q) { t.td = S.day; t.tq.push(clamp(q)); hooks.clock?.(HOURS.tend); gain(6); changed('brew'); }
@@ -141,7 +142,7 @@ export const madeBarrel = n => { const b = bw().br; b.n += n; b.o += n; changed(
 export function buyGlass() { if (!pay(glassCost())) return false; hooks.need?.('glass'); bw().gl += BOTTLES; changed('brew'); return true; }
 
 // ---------- the slate ----------
-export const slots = () => 2 + (stars() > 1 ? 1 : 0) + (stars() > 3 ? 1 : 0) + (lv('front') > 1 ? 1 : 0) + sk('border');
+export const slots = () => 2 + (homeStep('wall') ? 1 : 0) + (stars() > 1 ? 1 : 0) + (stars() > 3 ? 1 : 0) + (lv('front') > 1 ? 1 : 0) + sk('border');
 export const pays = o => Math.round(o.n * MUGS * def(o.k).v * foodK() * Q(.8) * WANT[o.w].m * (1 + .05 * stars()) * (1 + .06 * sk('borpay')) * (lv('front') > 1 ? 1.05 : 1) * guildFour('brew'));
 export const first9 = () => fresh(1);
 function fresh(sure) { const b = bw(), r = RNG(S.day * 811 + 17); b.od = b.od.filter(o => o.d >= S.day); if (b.od.length >= slots() || r() < .2 && !sure) return null; const W = Object.keys(WANT).filter(w => !b.od.some(o => o.w === w) && WANT[w].w.some(knows)); if (!W.length) return null; const w = W[Math.floor(r() * W.length)], K = WANT[w].w.filter(knows), k = K[Math.floor(r() * K.length)], [lo, hi] = WANT[w].b, o = { w, k, n: Math.round((lo + r() * (hi - lo)) * (batch() / 6 * .5 + .5)), d: S.day + 5 + Math.ceil(def(k).d + (def(k).a[0] || 0) * .3) }; b.od.push(o); return o; }

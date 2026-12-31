@@ -53,7 +53,7 @@ export const TRADE = {
       page: 'On my way up the roof fell in. A pedlar found me by the road, and threw half of the goods in the ditch, so that there was room for me on the cart. I should have thanked them, but I could not get a word out.',
       find: 'wrapped in a piece of blue cloth. It is from your own cart. There’s still a price on it, in your handwriting.' } },
   brew: { n: 'Brewer', one: 'a brewer', g: 'brew', who: 'hamish', sign: 'tankard', at: [66.5, -73.2, E], hard: 4, pay: 50,
-    why: 'Your money sits in barrels for days before you see it again.', day: 'You have a small brewhouse with one kettle, and a sack of malt.',
+    why: 'Your money sits in barrels for days before you see it again.', day: 'You have an old cellar with one kettle, and a sack of malt.',
     letter: { to: 'To the brewer who was minding the kettle,',
       did: 'You won’t know my name. Nine winters ago the roof came down in the Old Adit. It was the coldest night of that year, and you were minding a kettle in a shed at the foot of the hill. A stranger knocked. You gave him the warm place next to the fire and stood by the door yourself until morning. He never told you who he was, and you were kind enough not to ask.',
       page: 'On my way up the roof fell in. I would have frozen that night. Somebody was minding a kettle in a shed, and gave me the warm place, and stood by the door until morning. I should have thanked them, but I could not get a word out.',
