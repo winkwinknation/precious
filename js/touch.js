@@ -31,7 +31,7 @@ function turn(dx, dy, ms) { const v = Math.hypot(dx, dy) / Math.max(4, ms || 16)
 function lean(f, e) { const x = (e.clientX - f.x) / R, y = (e.clientY - f.y) / R, m = Math.hypot(x, y), c = Math.min(1, m), v = Math.max(0, (c - .13) / .87), n = m || 1; input.ax = x / n * v; input.ay = -y / n * v; input.run = !f.pad && (input.run ? m > 1.02 : m > 1.24); knob.style.transform = `translate(${(x / n * c * R).toFixed(1)}px,${(y / n * c * R).toFixed(1)}px)`; stick.classList.toggle('run', input.run); }
 const rest = () => { input.ax = input.ay = 0; input.run = false; knob.style.transform = ''; stick.classList.remove('held', 'run'); stick.style.left = stick.style.top = ''; };
 function drop() { F.clear(); rest(); input.down = input.two = false; late = lift = 0; for (const k in B) B[k].end(); } // the screen has changed: let go of everything
-let G9 = null; const hands = () => !!G9?.cur?.hands, walking = () => input.wantLock && !input.paused && !hands(), working = () => (!input.wantLock || hands() && !input.paused) && !modal(); /* hands: something is being done by hand in the middle of a room */
+let G9 = null; const hands = () => G9?.cur?.hands === 1, walking = () => input.wantLock && !input.paused && !hands(), working = () => (!input.wantLock || hands() && !input.paused) && !modal(); /* hands: something is being done by hand in the middle of a room */
 const home = () => { const r = stick.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
 canvas.addEventListener('pointerdown', e => {
   if (!fingers(e)) return; e.preventDefault(); const f = { r: '', x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, t: e.timeStamp, lt: e.timeStamp, far: 0 }; F.set(e.pointerId, f);
