@@ -1,7 +1,7 @@
 // The forest, as far as the rules go: how you get in, what you may cut, the load, everything there is to find, and Gerda Holt, who looks after it.
 // The place itself is in forest.js and country.js, the wood in timber.js, the plants in forage.js.
 import { W8 } from './wildlords.js';
-import { repOf, extra, S, GEMS, DESIGNS, alloy, changed, pay, earn, lvOf, upv, hardOf, METALS, guildFour, thirdHere } from './state.js';
+import { rankAny, repOf, extra, S, GEMS, DESIGNS, alloy, changed, pay, earn, lvOf, upv, hardOf, METALS, guildFour, thirdHere } from './state.js';
 import { Forest } from './forest.js';
 import { Hollin, extras9 } from './hollin.js';
 import * as Fit from './forestfit.js';
@@ -542,7 +542,7 @@ function wilm() {
 }
 // ---------- every morning ----------
 export function morning(L) { Vil.morning(L);
-  const f = S.fo; if (!known() && (S.own.smithy || S.rank >= 3 || S.permit >= 3) && S.stat.made > 5) { fo().st = 1; f || (S.fo.reg = -1); L.push('There is a letter under your door. \u201cThe forest gate at Hollin End is open again. I need people who can swing an axe, and I pay in wood. Go through the gate on the Miners\u2019 Road. Gerda Holt, warden.\u201d'); }
+  const f = S.fo; if (!known() && (S.own.smithy || rankAny() >= 3 || S.permit >= 3) && S.stat.made > 5) { fo().st = 1; f || (S.fo.reg = -1); L.push('There is a letter under your door. \u201cThe forest gate at Hollin End is open again. I need people who can swing an axe, and I pay in wood. Go through the gate on the Miners\u2019 Road. Gerda Holt, warden.\u201d'); }
   if (!f) return; if (loadN()) settle(); if (lvOf('gerda') > 3 && S.day % 3 === 0) { const r = Math.max(1, opened()), L2 = GROW[Math.floor(Math.random() * (r + 1))].map(q => q[0]).filter(k => REAG[k]), k = L2[Math.floor(Math.random() * L2.length)] || 'resin'; addReag(k); L.push(`Gerda Holt has left something on your doorstep: ${REAG[k].n.toLowerCase()}.`); } if (lvOf('wilm') > 0 && S.day % 4 === 1) { if (Eng.own()) { Eng.addCoal(90); L.push('Wilm Holt has brought you a sack of charcoal.'); } else { earn(300); L.push('Wilm Holt has sold a sack of charcoal for you. That makes 300 crowns.'); } }
 }
 // ---------- Hollin End ----------

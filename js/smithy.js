@@ -13,7 +13,7 @@ import { S, thirdHere } from './state.js'; import { wparts } from './joins.js';
 import { valve, mats as brassMats } from './machines.js';
 
 export const U = 8, FLOOR = -4.2; // units to a metre at the anvil, and where the floor is there
-export const AT = { anvil: [0, -.5], forge: [-1.7, -2.62], tub: [1.05, -1.15], wheel: [3.2, -.75] }; // where the work is done, in metres
+export const AT = { anvil: [0, -.5], forge: [-1.7, -2.62], tub: [1.05, -1.15], wheel: [2.3, -.85] }; // where the work is done, in metres
 export const TOP = { forge: .82, tub: .66, wheel: .62 };
 const SIZE = { w: 8.8, d: 6.6, h: 3.5 }, SOOT = [.62, .56, .5];
 

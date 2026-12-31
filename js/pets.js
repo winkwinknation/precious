@@ -212,7 +212,7 @@ function helps(m) {
 // Called whenever you come into a place, before the first picture of it
 export function place(m, mode) { leave(); if (!m?.w || !m.scene) return; try { out().filter(it => PETS[it.design]).forEach((it, i) => F.push(new Follower(m, mode, it, i))); } catch (e) { console.error(e); leave(); } if ((mode === 'mine' || mode === 'forest') && F.length) m.petMarks = put => { for (const f of F) f.marks(put); }; if (mode === 'mine') helps(m); was = out().map(p => p.id).join(); }
 export function tick(dt, quiet) { if (!F.length) return; if (F[0].m !== G.cur) return leave(); for (const f of F) f.tick(Math.min(dt, .05), quiet); }
-let was = ''; onChange(k => { if (k !== 'wear' && k !== 'load') return; const id = out().map(p => p.id).join(); if (k === 'load') { was = id; return leave(); } if (id !== was) { was = id; if (G?.cur?.w && !G.busy && ['city', 'shop', 'mine', 'garden', 'indoors', 'forest', 'hollin', 'alder', 'dun', 'shore', 'farm'].includes(G.mode)) place(G.cur, G.mode); } });
+let was = ''; onChange(k => { if (k !== 'wear' && k !== 'load') return; const id = out().map(p => p.id).join(); if (k === 'load') { was = id; return leave(); } if (id !== was) { was = id; if (G?.cur?.w && !G.busy && ['city', 'shop', 'store', 'mine', 'garden', 'indoors', 'forest', 'hollin', 'alder', 'dun', 'shore', 'farm'].includes(G.mode)) place(G.cur, G.mode); } });
 
 // ---------- the ones that stay at home ----------
 room.pets = () => (S.pets || []).filter(p => !isOut(p)); // x, z, which way it looks, and what it sits on. The cat has the basket; whoever is there twice sits on the floor in front of it

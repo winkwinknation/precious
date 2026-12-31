@@ -18,6 +18,7 @@ import * as R from './potion.js';
 import * as Fx from './pofx.js';
 
 
+import { rankAny } from './state.js';
 import { fmt, crowns, thumb, modal } from './ui.js';
 
 import { shut, working, lathe, mt } from './brewwork.js';
@@ -231,7 +232,7 @@ function make(draw) {
   return [P.split(g, el('div', 'gside', el('div', 'bigpic', pic(k, gl9 ? { sh: gl9.split(':')[0], co: gl9.split(':')[1] } : null)), P.h4(D.n), el('p', 'note', D.d), P.rows(...N.map(([i, n]) => P.row(`${R.nameOf(i)}, ${n}`, known(i), R.have(i) >= n ? '✓' : `you have ${R.have(i)}`, null)), P.row(FIRE[D.f], '', D.f === 'd' ? R.can9('d') ? '✓' : 'no still' : '', null)), buy.length ? el('div', 'acts', btn(`Have the missing things brought (${crowns(cost)})`, () => { for (const [i, n] of R.needs(k)) if (R.have(i) < n && R.orders(i)) R.buy(i, n - R.have(i)); sfx('coins'); draw(); }, { off: S.money < cost })) : null, miss.some(([i]) => !R.orders(i)) ? el('p', 'note', miss.filter(([i]) => !R.orders(i)).map(([i]) => `${R.nameOf(i)}: ${low(from(i))}`).join(' ')) : null, glasses(draw), st ? el('p', 'warn', st) : null,
     el('div', 'acts', btn(`Make ${bot(n9)}`, () => { if (R.start(k, null, gl9)) go(); else draw(); }, { pri: 1, off: !!st }), R.byHeart(k) ? btn(`All of it by heart (${pct(R.heartQ(k))})`, () => { const r = R.whole(k, gl9); if (r) done(G.cur, r); }, { off: !!st }) : null), P.rows(P.row('How hard it is', '', EASY[D.l], null), P.row('How long it works', '', lasts(k), null), P.row('What a bottle brings', 'If it turns out well', crowns(R.worth({ k, q: .8, d: S.day, sh: 'round', co: 'clear' }) * R.demand(k)), null), kn.n ? P.row('Made so far', kn.b ? `Your best one was ${word(kn.b)}.` : '', String(kn.n), null) : null)))];
 }
-const books = draw => { const L = BOOKS.filter(b => !R.po().bk[b.k] && (b.rk || 0) <= S.rank); return L.length ? [P.h4('Books'), P.rows(...L.map(b => P.row(`${b.n}, by ${b.by}`, `${b.d} ${b.r.length} recipes. Leonie has a copy in the shop, and she sends it over.`, null, btn(crowns(b.p), () => { if (!R.book(b)) return; sfx('page'); toast(`You read half the night. New recipes: ${b.r.map(r => low(POT[r].n)).join(', ')}.`, 'good', 7000); draw(); }, { off: S.money < b.p }))))] : []; };
+const books = draw => { const L = BOOKS.filter(b => !R.po().bk[b.k] && (b.rk || 0) <= rankAny()); return L.length ? [P.h4('Books'), P.rows(...L.map(b => P.row(`${b.n}, by ${b.by}`, `${b.d} ${b.r.length} recipes. Leonie has a copy in the shop, and she sends it over.`, null, btn(crowns(b.p), () => { if (!R.book(b)) return; sfx('page'); toast(`You read half the night. New recipes: ${b.r.map(r => low(POT[r].n)).join(', ')}.`, 'good', 7000); draw(); }, { off: S.money < b.p }))))] : []; };
 
 // ---------- something of your own ----------
 let T9 = { i: {}, f: 'g' };

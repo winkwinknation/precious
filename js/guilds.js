@@ -1,6 +1,6 @@
 // The other guilds. In the Hunger Winter they sold their halls and left their chests with the Goldsmiths, "until there are three names again". Each of them comes back in a story of its own, and then has five ranks with a trial for every one (craft_trial.js).
 // State: S.gu[k] = { st: how far the story is, r: rank, d: day that something happens, no: day of the last trial that went wrong, lend: day of the last helping hand, hang: the clock in the tower, res: how it did }. What a rank is worth is in state.js (stampOf, guildOff), because prices are made there.
-import { S, DESIGNS, GOOD, changed, itemValue, itemName, kindsOf, tradeOf, armsIn, clocksIn, woodsIn, glassIn, thirdHere, houseCut } from './state.js'; import { TALK2 } from './folk.js'; import * as P from './panels.js';
+import { rankAny, S, DESIGNS, GOOD, changed, itemValue, itemName, kindsOf, tradeOf, armsIn, clocksIn, woodsIn, glassIn, thirdHere, houseCut } from './state.js'; import { TALK2 } from './folk.js'; import * as P from './panels.js';
 import { say, chain, bye } from './story.js';
 import { gain, XP } from './skills.js';
 import { el, toast, crowns } from './ui.js';
@@ -64,7 +64,7 @@ export function active() {
 }
 const busy = () => KEYS.filter(k => { const n = S.gu?.[k]?.st || 0; return n > 0 && n < 6; }).length; // no more than three of these stories at the same time
 export function morning(L) {
-  gifts(L); for (const k of KEYS) { const A = GUILD[k], g = gu(k); if (!g.st && (S.rank || 0) >= 2 && A.own() && A.made() >= A.beg && S.day - ((S.gu.last) || -9) >= 2 && busy() < 3) { g.st = 1; S.gu.last = S.day; L.push(A.hint); } else if (g.st === 4 && !g.told && !soon(g)) { g.told = 1; if (A.here) L.push(A.here); } else if (g.st === 3.5 && !g.told && A.mid.ok(g)) { g.told = 1; L.push('Something is in flower in your garden that wasn’t there before. It is the old seeds from the chest.'); }
+  gifts(L); for (const k of KEYS) { const A = GUILD[k], g = gu(k); if (!g.st && rankAny() >= 2 && A.own() && A.made() >= A.beg && S.day - ((S.gu.last) || -9) >= 2 && busy() < 3) { g.st = 1; S.gu.last = S.day; L.push(A.hint); } else if (g.st === 4 && !g.told && !soon(g)) { g.told = 1; if (A.here) L.push(A.here); } else if (g.st === 3.5 && !g.told && A.mid.ok(g)) { g.told = 1; L.push('Something is in flower in your garden that wasn’t there before. It is the old seeds from the chest.'); }
     if (g.hang) { const H = g.hang, e = H.e + (Math.random() - .5) * Math.min(1, H.lim * .1), n = Math.abs(Math.round(e)); if (S.day >= H.until) { S.items.push(H.it); g.res = { r: H.r, ok: Math.abs(H.e) <= H.lim ? 1 : 0, e: Math.round(H.e * 10) / 10, id: H.it.id }; g.hang = null; changed('stock'); L.push(`Your clock is back from the tower. ${g.res.ok ? 'The boy who carried it down says that nobody could hear a difference.' : `It was ${Math.abs(Math.round(H.e))} seconds a day out.`} Henrike Tack is waiting for you.`); } else L.push(`Your clock in the tower is ${n < 1 ? 'exactly right' : `${n} ${n === 1 ? 'second' : 'seconds'} ${e > 0 ? 'fast' : 'slow'}`} this morning.`); } }
 }
 // What the three of them can be asked, and Ysolde as well. k: whose guild

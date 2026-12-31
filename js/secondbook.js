@@ -1,6 +1,6 @@
 // The Second Book: ten quests about nine pairs of grey gloves. The rooms are in rooms8.js, what stands in the streets is in sbtown.js, the work by hand in craft_book.js.
 // S.sb: { c: { mark: what you found }, w: { mark: who }, g: { mark: gift }, lw, lg: what is settled, o: gifts handed in, pay, stone, q, ans, last }
-import { S, changed, earn, lvOf, DESIGNS, STATION, lacks, itemValue } from './state.js';
+import { rankAny, S, changed, earn, lvOf, DESIGNS, STATION, lacks, itemValue } from './state.js';
 import { THREE, V3, PI, TAU, clamp, damp, input } from './core.js';
 import { SIDE, note as clue, start, advance } from './errands.js';
 import { FOLK, KEEPN, TALK2, warm, nm } from './folk.js';
@@ -175,7 +175,7 @@ const { Lens, Impression, KeyFile, Gift, giftMesh } = $craft_book;
 let G = null; const hr = () => S.hour % 24, late = (a, b) => { const h = hr(); return a < b ? h >= a && h < b : h >= a || h < b; };
 export const sb = () => S.sb ||= { c: {}, w: {}, g: {}, lw: {}, lg: {}, o: {} };
 const at = (id, n) => S.sq?.[id] === n, gone = id => S.sq?.[id] === 'done', on = id => typeof S.sq?.[id] === 'number', N = t => clue('sb', t);
-const fee = k => Math.round(k * [24, 60, 170, 480, 1200, 2600][Math.min(5, S.rank || 0)] / 10) * 10, paid = n => { earn(n); sfx('coins', 10); toast(`You were paid ${crowns(n)}.`, 'coin', 5000); };
+const fee = k => Math.round(k * [24, 60, 170, 480, 1200, 2600][Math.min(5, rankAny())] / 10) * 10, paid = n => { earn(n); sfx('coins', 10); toast(`You were paid ${crowns(n)}.`, 'coin', 5000); };
 const learn = L => { const n = L.filter(d => DESIGNS[d] && !S.designs.includes(d)); if (n.length) { S.designs.push(...n); toast(`You can now make: ${n.map(d => DESIGNS[d].name.toLowerCase()).join(', ')}.`, 'good', 7000); } };
 const BR = () => S.sq?.admiral === 'done' ? 'brooch' : 'pendant';
 export const hooks = { end: null, home: null }; // what comes after it (magic.js)
@@ -461,7 +461,7 @@ TALK2.aske = () => {
 export const gives = () => { const a = lvOf('oona'), b = lvOf('aske'), L = []; if (a > 0) L.push(['steady', .4]); if (a > 1) L.push(['charm', .4]); if (a > 2) L.push(['swift', .5]); if (b > 0) L.push(['learn', .3]); if (b > 1) L.push(['heat', .5]); if (b > 2) L.push(['luck', .4]); return L; };
 
 // Has the player got far enough for the first sign?
-export const ready = () => gone('noname') && tableLv() >= 2 && (S.rank || 0) >= 3;
+export const ready = () => gone('noname') && tableLv() >= 2 && rankAny() >= 3;
 // ---------- the mornings ----------
 export function morning(L) {
   const Z = S.sq ||= {}; if (F) stop(); if (Z.cold === undefined && ready()) { start('cold'); L.push(`There is a letter from Dame Perpetua Lisle. “Would you come and see me? It’s about the ${BR()} that you made for me. It isn’t broken, but something is the matter with it, and I’d rather not put that in writing.”`); }

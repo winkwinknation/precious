@@ -2,7 +2,7 @@
 // What it looks like is in farmland.js, the work with your hands in farmwork.js, the pages in farmbook.js.
 // S.fm: k: the day you heard of it, own: the day you bought it, nm: its name, f: [strips], g: [strips under glass], up { what: how far }, st { what: { n, q, d } } the barn, mk { what: how much was sold lately }, rep, h: harvests, ch { crop: how often }, od: [orders], tr: [days when each tree was picked]
 // Nothing ever dies while you're away. A dry strip only grows more slowly, and what is ripe waits for you.
-import { S, changed, earn, pay, guildUp, guildOff, guildFour } from './state.js';
+import { rankAny, S, changed, earn, pay, guildUp, guildOff, guildFour } from './state.js';
 import { clamp, lerp, RNG } from './core.js';
 import { sk, gain } from './skills.js';
 import { foodK, add as put, home, basket, room, inBasket, fresh } from './food.js';
@@ -98,7 +98,7 @@ export function pickTree(i, sc = .8) { const k = treeKind(i), n = Math.round(TRE
 
 // ---------- every morning ----------
 export function morning(L) {
-  if (!own()) { if (!known() && S.day >= 3 && (S.rank || 0) >= 1 && !S.seen.farm9) { S.seen.farm9 = S.day; fm().k = S.day; L.push('A note in round handwriting has been pushed under the door. “My grandparents’ farm is for sale. It’s the last one on the road, out past Hollin End. I’m not saying that you should buy it. I’m only saying that somebody should. The gate isn’t locked, have a look. Posy Larkin.”'); } return; }
+  if (!own()) { if (!known() && S.day >= 3 && rankAny() >= 1 && !S.seen.farm9) { S.seen.farm9 = S.day; fm().k = S.day; L.push('A note in round handwriting has been pushed under the door. “My grandparents’ farm is for sale. It’s the last one on the road, out past Hollin End. I’m not saying that you should buy it. I’m only saying that somebody should. The gate isn’t locked, have a look. Posy Larkin.”'); } return; }
   const f = fm(); tick(); if (RNG(S.day * 53 + 7)() < .24) { for (const q of f.f) if (q) q.w = Math.max(q.w, .85); L.push('It rained in the night. Out on the farm, everything is wet.'); }
   const n = all().filter(ripe).length; if (n) L.push(n === 1 ? `One strip on your farm is ripe: ${nameOf(all().find(ripe).k).toLowerCase()}.` : `${n} strips on your farm are ripe.`); const o = fresh9(); if (o) L.push(`${hooks.short?.(o.w) || 'Somebody'} has written on the slate at your farm gate: ${o.n} ${nameOf(o.k).toLowerCase()}.`); if (f.box > 0) L.push(`There are ${f.box.toLocaleString('en-US')} crowns in the box at the farm stand.`); if (full() > cap() * .96) L.push('The barn on your farm is full. Sell something, or carry something home.');
 }

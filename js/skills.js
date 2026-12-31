@@ -1,6 +1,6 @@
 // Levels, skill points and the skill tree: what every skill is called, what it needs and what it does. What they do is looked up with sk('name') all over the game; how it looks is in tree.js.
 // Experience is paid for time spent at the work and not for money earned, so there is no best way to grind it, and trying new things pays most.
-import { S, DESIGNS, changed, pay } from './state.js'; import { HARD } from './arms.js';
+import { rankAny, S, DESIGNS, changed, pay } from './state.js'; import { HARD } from './arms.js';
 
 // ---------- the branches, in the order they stand round the wheel. Neighbours share a skill ----------
 export const BRANCH = {
@@ -645,7 +645,7 @@ const upTo = l => (l - 1) * (95 + 18 * l); // and from the start to level l
 export const levelOf = x => Math.max(1, Math.floor((-77 + Math.sqrt(77 * 77 + 72 * (95 + (x || 0)))) / 36 + 1e-9)); // upTo(l) <= x, solved for l
 export const level = () => levelOf(S.xp), into = () => { const l = level(); return { l, x: Math.round(S.xp - upTo(l)), n: need(l), f: (S.xp - upTo(l)) / need(l) }; };
 export const pointsAt = (l, rank = 0) => l - 1 + Math.floor(l / 5) + rank; // one for each level, one more for every fifth, and one for each rank in the Guild
-export const points = () => Math.max(0, pointsAt(level(), S.rank || 0) + (S.tw?.sp || 0) + (S.mg?.pt || 0) + (S.fo?.pt || 0) + (S.me?.pt || 0) - spent()); // sp: earned in the rooms of the city (townlife.js)
+export const points = () => Math.max(0, pointsAt(level(), rankAny()) + (S.tw?.sp || 0) + (S.mg?.pt || 0) + (S.fo?.pt || 0) + (S.me?.pt || 0) - spent()); // sp: earned in the rooms of the city (townlife.js)
 // Why something cannot be learned yet, in words, or '' if it can.
 export function lockOf(id) {
   const s = SKILL[id], r = sk(id); if (r >= s.m) return 'You know all of it'; if (s.hid?.()) return 'You have no use for this yet';
@@ -668,7 +668,7 @@ export const XP = {
   enchant: (t, q) => (26 + 14 * t) * (.4 + q), newDesign: 40, page: 60, newCut: 25, order: 35, lot: 12, favour: 45, rank: 160, friend: 30,
 };
 // Games that were begun before there were levels: what you have done already counts, all of it.
-export function catchUp(old) { const t = S.stat, f = Object.values(S.folk || {}).reduce((a, q) => a + (q.lv || 0), 0), m = (S.played || 0) / 60, deeds = t.melted * 30 + t.cut * 40 + t.made * 85 + t.sold * 22 + t.mined / 9 + Object.keys(S.book || {}).length * 70 + (S.rank || 0) * XP.rank + f * XP.friend + Object.values(S.sq || {}).filter(q => q === 'done').length * XP.favour; return old ? Math.round(Math.max(deeds, 24 * m + .008 * m * m)) : 0; }
+export function catchUp(old) { const t = S.stat, f = Object.values(S.folk || {}).reduce((a, q) => a + (q.lv || 0), 0), m = (S.played || 0) / 60, deeds = t.melted * 30 + t.cut * 40 + t.made * 85 + t.sold * 22 + t.mined / 9 + Object.keys(S.book || {}).length * 70 + rankAny() * XP.rank + f * XP.friend + Object.values(S.sq || {}).filter(q => q === 'done').length * XP.favour; return old ? Math.round(Math.max(deeds, 24 * m + .008 * m * m)) : 0; }
 
 // ---------- what a finished piece or a cut stone gains from the hands that made it. Baked in, so that starting the tree again takes nothing away from it ----------
 // it: the piece. o: {bar: its bar, n: how many of this pattern you have made, first: the first one today}. Returns [[why, share], ...]

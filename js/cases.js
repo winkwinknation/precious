@@ -1,7 +1,7 @@
 // The cases: seven mysteries, the casebook with everything you have found out, and the two people behind the new doors.
 // A case is a favour like any other (errands.js); the notes come from `clue` and end up in S.case. The rooms are in rooms7.js, the level in lodge.js.
 import * as Field from './fieldbook.js';
-import { S, changed, earn, lvOf } from './state.js';
+import { rankAny, S, changed, earn, lvOf } from './state.js';
 import { THREE } from './core.js';
 import { SIDE, note as clue, start, look as lookAt } from './errands.js';
 import { FOLK, KEEPN, TALK2, warm } from './folk.js';
@@ -25,7 +25,7 @@ import * as Nether from './nether.js';
 import { LEVELS } from './mine.js';
 
 let G = null; const hr = () => S.hour % 24, late = (a, b) => { const h = hr(); return a < b ? h >= a && h < b : h >= a || h < b; };
-const rk = L => L[Math.min(5, S.rank || 0)], fee = k => Math.round(k * rk([24, 60, 170, 480, 1200, 2600]) / 10) * 10, paid = k => { const n = fee(k); earn(n); sfx('coins', 10); toast(`You were paid ${crowns(n)}.`, 'coin', 5000); };
+const rk = L => L[Math.min(5, rankAny())], fee = k => Math.round(k * rk([24, 60, 170, 480, 1200, 2600]) / 10) * 10, paid = k => { const n = fee(k); earn(n); sfx('coins', 10); toast(`You were paid ${crowns(n)}.`, 'coin', 5000); };
 const gone = id => S.sq?.[id] === 'done', end = id => { T()['d_' + id] = S.day; }, since = (id, n) => gone(id) && S.day - (T()['d_' + id] ?? S.day) >= n;
 const FIVE = ['song', 'bone', 'lamp', 'walkers', 'glass'], solved = () => FIVE.every(gone), deep = () => Nether.nt().lv >= 3 && S.up.pick >= LEVELS[9].pick;
 // what stands about in the places
@@ -34,7 +34,7 @@ const ringBox = b => { b.geo('oak', rbox(.42, .10, .28, .012, 1), 0, .05, 0, { c
 Object.assign(SIDE, {
   // ---------- 1: the song ----------
   song: {
-    who: 'roz', t: 'The song without an end', ok: () => S.day > 6 && (S.rank || 0) >= 1, opt: 'Ask about the song that always stops',
+    who: 'roz', t: 'The song without an end', ok: () => S.day > 6 && rankAny() >= 1, opt: 'Ask about the song that always stops',
     clue: 'The miners’ song about the Hunger Winter always stops at the same place.',
     ask: ['You’ve got good ears, haven’t you? Then listen. When it gets late, the miners in here sing a song about the Hunger Winter. The one with the crew and the lamps. I’ve heard it for nine years, and it always stops in the middle.', 'Nobody forgets the words. They all stop at the same place, and then somebody orders another beer. I’ve asked them, and they tell me that it isn’t finished.', 'It annoys me. A song in my house should have an end. Would you ask around for me? Thorne sits over there, and he knows all the old ones. I’ll pay you for it.'],
     steps: [
@@ -56,7 +56,7 @@ Object.assign(SIDE, {
 
   // ---------- 2: the bone ----------
   bone: {
-    who: 'philippa', t: 'One bone too many', ok: () => S.day > 9 && (S.rank || 0) >= 1, opt: 'Ask what she is counting',
+    who: 'philippa', t: 'One bone too many', ok: () => S.day > 9 && rankAny() >= 1, opt: 'Ask what she is counting',
     clue: 'There is one bone too many in the museum. Philippa has counted them every week for nine years, and she has only noticed it now.',
     ask: ['You’re good with small things. May I show you something? I dust the bones every Monday, and I count them while I’m doing it. My father taught me to count everything.', 'There are twenty-six bones in its back. It says so on the label, and he wrote that himself. For nine years I’ve counted twenty-six. Last Monday I counted twenty-seven, and since then it’s always been twenty-seven.', 'Would you have a look? I’d do it myself. But I’ve noticed that I don’t want to touch it, and that isn’t like me at all.'],
     steps: [
@@ -80,7 +80,7 @@ Object.assign(SIDE, {
 
   // ---------- 3: the wrong mark ----------
   wrongmark: {
-    who: 'hesper', t: 'The wrong mark', ok: () => S.own.stall && (S.rank || 0) >= 2 && S.stat.sold > 25, opt: 'Ask what she has got in her hand',
+    who: 'hesper', t: 'The wrong mark', ok: () => S.own.stall && rankAny() >= 2 && S.stat.sold > 25, opt: 'Ask what she has got in her hand',
     clue: 'Somebody pawned a brass ring with a very thin skin of gold at the Assay House. It has your own mark in it.',
     ask: ['Close the door, please. Is this one of yours? It came in this morning. Somebody wanted fourteen crowns for it.', 'It’s got your mark in it. It’s also made of brass, with a skin of gold on it that’s so thin that I can see through it. I know what your work looks like, so I know that this isn’t yours. But not everybody knows that.', 'Take it with you, and look at the mark next to one of your own. And then find out where it comes from. If people stop trusting the mark, nobody’s work is worth anything any more.'],
     steps: [
@@ -260,7 +260,7 @@ function sleepers(w) {
 // music that depends on what is going on: at the gate at night, and in his house on the last evening
 export const tune = w => w === 'city' && SL && G.city?.w && Math.hypot(G.city.w.pos.x + 119, G.city.w.pos.z) < 46 ? 'sleepers' : w === 'locked' ? S.sq?.noname === 2 || T().free === S.day ? 'after9' : T().free ? 'teahouse' : null : null;
 
-export function morning(L) { if (S.day > 12 && (S.rank || 0) >= 2 && S.sq.glass === undefined) { start('glass'); L.push('There is a note under your door. “I am told that you understand small wheels and good glass. I have a telescope that does not do what I say. Would you come and see me, some evening? C. Vale, the observatory, Guild Row.”'); } }
+export function morning(L) { if (S.day > 12 && rankAny() >= 2 && S.sq.glass === undefined) { start('glass'); L.push('There is a note under your door. “I am told that you understand small wheels and good glass. I have a telescope that does not do what I say. Would you come and see me, some evening? C. Vale, the observatory, Guild Row.”'); } }
 const lampClue = { 4: 'The lamp of Dob Sandys: “Lew, who’s that sitting next to you?”', 5: 'The lamp of Nell Orrin: “Don’t look into it. Put your jacket over it, and don’t look into it.”', 8: 'The ninth lamp is made of black glass. Elias Crane stood next to it, and looked at his hands as if somebody had only just given them to him.' };
 
 export function bind(g) {

@@ -82,7 +82,7 @@ function ring(m, p, y, c, v) { for (let i = 0; i < 34; i++) { const a = i / 34 *
 // ---------- everything that you can see ----------
 let sc = null, pt = null, soft = null, bf = null, hands = null, up = 0, vu = 0, ph = 0, nT = 3, bT = 6, flash9 = 0, dist = 0, roll = 0, tipX = 0, T = 0, eye = 1, was = 0;
 function stage() { const c = G.cur; if (!c?.scene) return null; if (sc !== c.scene) { bf = hands = null; pt = new Particles(c.scene, 260, false, 0); soft = new Particles(c.scene, 420, false, 1); sc = c.scene; } return c; }
-const headroom = c => G.mode === 'shop' ? 2.75 : c.def?.id === 'stillroom' ? 2.5 : c.size?.h ? c.size.h - .1 : 99;
+const headroom = c => G.mode === 'shop' || G.mode === 'store' ? 2.75 : c.def?.id === 'stillroom' ? 2.5 : c.size?.h ? c.size.h - .1 : 99;
 export function tick(dt) {
   if (!S) return; const F9 = G.cur?.beasts?.F; const up9 = F9?.po && G.mode === 'mine' ? F9.po : null; if (up9) { ends(F9); if (up9.oil) { coat(dt, OIL[up9.oil]); up9.on = 1; } else if (up9.on) { up9.on = 0; coat(dt, null); } } const L = fx(); flash9 = Math.max(0, flash9 - dt * 2.2); if (!L.length && !was && !flash9 && !(up9?.swift || body9.speed !== 1)) return; T += dt; was = L.length || eye !== 1 || up > .001 || Math.abs(roll) > .001 ? 1 : 0; const c = L.length || was ? stage() : null, w = c?.w, on = k => L.some(q => q.k === k), po = G.cur?.beasts?.F?.po;
   for (const q of L.slice()) { if (q.e !== undefined) { if (q.e <= hrs()) stop(q); } else { q.s -= dt; if (q.s <= 0) stop(q); else if ((BODY.includes(q.k) || q.k === 'float') && (inMine() || G.mode === 'forest')) stop(q); } }

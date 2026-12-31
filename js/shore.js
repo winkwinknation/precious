@@ -208,7 +208,7 @@ function crate(b, x, y, z, ry) { inside(b, x, y, z, ry, () => { for (let i = 0; 
 export const works = {}; // glassworks.js puts its rules in here: lit(), items(), cooling(), pot(), sees()
 const RI = 7.0, HL = 3.15, D2 = PI / 180, around = (b, a, r, f, turn = 0) => { const A = a * D2; inside(b, Math.cos(A) * r, 0, Math.sin(A) * r, -A - PI / 2 + turn, f); }, spotR = (a, r, y) => [Math.cos(a * D2) * r, y, Math.sin(a * D2) * r];
 // where everything stands: angle in degrees, the door is at 90
-export const ATW = { bench: [58, 3.55], lamp: [135, 6.35], pot: [202, 5.9], oven: [225, 6.3], shelf: [292, 6.5], coal: [320, 6.0], slate: [70, 6.85], pipes: [157, 6.8], mix: [177.5, 6.3], colour: [255.5, 6.66], stand: [35, 6.35], cold: [340.5, 7.02] }, WIN = [135, 180, 270, 315, 45];
+export const ATW = { bench: [58, 3.55], lamp: [135, 6.35], pot: [202, 5.9], oven: [225, 6.3], shelf: [292, 6.5], coal: [320, 6.0], slate: [70, 6.85], pipes: [157, 6.8], mix: [177.5, 6.3], colour: [255.5, 6.66], stand: [44.5, 6.15], cold: [340.5, 7.02] }, WIN = [135, 180, 270, 315, 45];
 const inR = y => y < HL ? RI : 1.45 + (RI - 1.45) * Math.pow(1 - (y - HL) / (WORKS.H - HL), 1.16);
 export function furnaceIn(b) { // round, with six mouths, a dome and a short neck. The fire inside is a mesh of its own
   const lo = light(), n = lo ? 36 : 72, P = [[1.98, 0], [1.98, .30], [1.92, .36], [1.80, .37], [1.80, 1.74], [1.86, 1.80], [1.84, 1.90], [1.66, 2.02], [1.40, 2.30], [1.04, 2.52], [.72, 2.66], [.62, 2.80], [.62, 3.24], [.70, 3.28], [.70, 3.40], [.50, 3.40], [.46, 2.8]], RM = .27;
@@ -220,7 +220,7 @@ export function furnaceIn(b) { // round, with six mouths, a dome and a short nec
 }
 const FM = {}; const fireMat = () => FM.m ||= new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide });
 export const GLASSWORKS = {
-  id: 'glassworks', view: 2, n: 'The glassworks', big: 1, at: [0, 6.0, 0], from: { flue: [2.75, -3.75, -.59, -.16], coldroom: [5.05, -1.80, 1.35], bench: [2.7, 4.2, .9], lamp: [-3.7, 3.9, .9], pot: [-4.4, -1.6, 1.15, -.42], lit: [-1.5, 4.9, -.30, .10], oven: [-3.5, -3.2, .78], shelf: [1.9, -5.0, -.4], winroom: [5.45, .0, PI / 2], slate: [2.0, 5.0, 2.6], mix: [-4.6, .2, 1.5, -.12], colour: [-1.17, -4.52, .25, -.20], stand: [4.0, 2.8, -2.2, -.12], astrid: [-1.6, 3.9, .7] }, sun: [-4, 9, 6], hemi: 2.5, hemiN: .5, sunK: 4.2, env: 1.0, mood: { exposure: 1.24, bloom: .10, vig: .5, sat: 1.0 }, step: 'stone', noCast: ['glass', 'cullet', 'skylid'],
+  id: 'glassworks', view: 2, n: 'The glassworks', big: 1, at: [0, 6.0, 0], from: { flue: [2.75, -3.75, -.59, -.16], coldroom: [5.05, -1.80, 1.35], bench: [2.7, 4.2, .9], lamp: [-3.7, 3.9, .9], pot: [-4.4, -1.6, 1.15, -.42], lit: [-1.5, 4.9, -.30, .10], oven: [-3.5, -3.2, .78], shelf: [1.9, -5.0, -.4], winroom: [5.45, .0, PI / 2], slate: [2.0, 5.0, 2.6], mix: [-4.6, .2, 1.5, -.12], colour: [-1.17, -4.52, .25, -.20], stand: [3.45, 3.4, -2.33, -.12], astrid: [-1.6, 3.9, .7] }, sun: [-4, 9, 6], hemi: 2.5, hemiN: .5, sunK: 4.2, env: 1.0, mood: { exposure: 1.24, bloom: .10, vig: .5, sat: 1.0 }, step: 'stone', noCast: ['glass', 'cullet', 'skylid'],
   build(b, I) {
     roomMats(); softMats(); mats(); const lo = light(), r = RNG(77); I.size = { w: RI * 2, d: RI * 2, h: WORKS.H }; I.round = RI;
     // the floor: bricks on edge, worn in a ring round the furnace, and earth under the walls

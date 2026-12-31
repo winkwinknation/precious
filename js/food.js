@@ -1,6 +1,6 @@
 // Food: what is in your larder, how fresh it is, what you have eaten and what it does for you, which recipes you know, and what comes of it when you cook without one.
 // The lists are in foodstuff.js, the work at the stove is in craft_cook.js, the windows are in kitchen.js.
-import { S, changed, pay, guildOff } from './state.js';
+import { rankAny, S, changed, pay, guildOff } from './state.js';
 import { ING, IK, DISH, DK, WAY } from './foodstuff.js';
 import { extra as townExtra } from './townlife.js';
 import { toast, thumb } from './ui.js';
@@ -99,7 +99,7 @@ export function finish(st, r, q, n, o = {}) {
 }
 
 // ---------- shops ----------
-export const foodK = () => [1, 1.4, 2, 3, 4.5, 7][Math.min(5, S.rank || 0)]; // the town pays more, and asks for more, the better known you are
+export const foodK = () => [1, 1.4, 2, 3, 4.5, 7][Math.min(5, rankAny())]; // the town pays more, and asks for more, the better known you are
 export const SELLS = {
   market: { n: 'Posy Larkin', sub: 'Vegetables, fruit and herbs. It all came in on a cart this morning', s: 'm' }, grocer: { n: 'Alban Grice', sub: 'Flour, sugar, spices, and a very old set of scales', s: 'g' }, butcher: { n: 'Gudrun Thwaite', sub: 'Meat, milk, butter and cheese', s: 'd' }, harbour: { n: 'Kester Doyle', sub: 'Whatever was in the nets this morning', s: 'h' },
   bakery: { n: 'Dorcas Finch', sub: 'Bread, still warm', s: 'b' }, ship: { n: 'From the hold', sub: 'Things that don’t grow here', s: 'i', q: .82 }, village: { n: 'From the forest', sub: 'What people in Low Alder have picked, and what they have shot', s: 'w', q: .85, not: ['truffle', 'char', 'cloudberry', 'pricklypear'] },

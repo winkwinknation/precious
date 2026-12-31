@@ -2,7 +2,7 @@
 // S.love.kids: [{ n name, f girl, d (the day they came), a (how many days old they were then), sk skin, hr hair, st hair style, c dress, eb (taken in), b bond, lv, cr (the craft they like), sh { craft: how often }, p (last played with), g (next small present), dr drawings, q { line: 1 } }]
 // S.love.due: { d day, f, k? } somebody is on the way
 import { THREE, V3, PI, TAU, clamp, lerp } from './core.js';
-import { S, earn, changed, room } from './state.js';
+import { rankAny, S, earn, changed, room } from './state.js';
 import { el, btn, toast, close, talk } from './ui.js';
 import { sfx } from './audio.js';
 import * as P from './panels.js';
@@ -107,7 +107,7 @@ function play(c, p, i) {
   const t = p[2][((c.pn ||= {})[p[0]] = (c.pn[p[0]] || 0) + 1) - 1] || anyOf(p[2]); P.note(fillK(p[0], c), [fillK(t.replace('{him}self', c.f ? 'herself' : 'himself'), c), p[1] && p[1] === likes(c) ? fillK('{n} doesn\u2019t want to stop. {He} really likes this.', c) : null, up || null].filter(Boolean), () => { void i; }, 'Lovely'); G.save();
 }
 export function morning(L) {
-  const l = S.love; if (!l) return; if (l.due && S.day >= l.due.d) { L.push(born()); sfx('quest'); } const r = S.rank || 0;
+  const l = S.love; if (!l) return; if (l.due && S.day >= l.due.d) { L.push(born()); sfx('quest'); } const r = rankAny();
   for (const c of kids()) { const s = stageOf(c), a = c.a + S.day - c.d; if (!c.eb && c.n && a === 8) L.push(fillK(`{n} can walk! {He} did four steps, sat down, and looked very pleased with {him}self.`.replace('{him}self', c.f ? 'herself' : 'himself'), c) + (cots().length < kids().filter(q => stageOf(q) > 0).length ? ` ${c.f ? 'She' : 'He'} is getting too big for the cradle, and needs a bed.` : '')); if (!c.eb && c.n && a === 18) L.push(fillK('{n} talks all day long now, and wants to know how everything is made.', c));
     if (s === 2 && c.n && S.day >= c.g) { c.g = S.day + 4; if (c.dr < 6 && (c.dr === 0 || Math.random() < .55)) { c.dr++; L.push(fillK('{n} has painted you a picture. It is hanging in the child\u2019s room.', c)); } else if (c.cr) { const g = 40 * (r + 1); const T = { gold: () => { const n = 20 * (r + 1); earn(n); return `{n} has sold a wire ring of {his} own to one of your customers, and gives you half of the money.`; }, iron: () => { if (room('ore') < g) return ''; S.ore.cu += g; return '{n} has collected old copper nails from all over the lane for you.'; }, clock: () => { S.trin.dog = (S.trin.dog || 0) + 1; return '{n} has made a small dog that can shake its head. You may give it to somebody.'; }, wood: () => { addBoards('birch', 1 + (r > 2 ? 1 : 0), .8, 0); return '{n} has planed a board for you. {He} did both sides.'; }, mine: () => { if (room('ore') < g) return ''; S.ore.ag += Math.round(g / 2); return '{n} has found silver ore in the stream. {He} says that there is more, but {he} isn\u2019t telling anybody where.'; }, book: () => { S.trin.novel = (S.trin.novel || 0) + 1; return '{n} has finished a novel, and thinks that you should give it to somebody who needs it.'; } }[c.cr]; const t = T(); if (t) L.push(fillK(t, c)); changed('stock'); } } }
 }

@@ -1,6 +1,6 @@
 // The Drowned Lantern: supper, rumours, an old miner's stories, and a game of shove-crown.
 import { THREE, V3, RNG, PI, clamp, lerp } from './core.js';
-import { S, pay, earn, changed, lvOf, canGo } from './state.js';
+import { rankAny, S, pay, earn, changed, lvOf, canGo } from './state.js';
 import { el, btn, crowns, toast, close, panel } from './ui.js';
 import { sfx } from './audio.js';
 import { STAT, say as sayStat, soft } from './wear.js';
@@ -15,7 +15,7 @@ import { mat } from './tex.js';
 import { tw } from './tw.js';
 
 let G = null; export const bind = g => { G = g; };
-const T = () => tw().inn, rk = L => L[Math.min(L.length - 1, S.rank || 0)];
+const T = () => tw().inn, rk = L => L[Math.min(L.length - 1, rankAny())];
 
 // ---------- supper ----------
 export const food9 = { supper: null, tonight: () => [] }, supper = () => food9.supper?.(); // what there is, and what it does for you: foodinns.js

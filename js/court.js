@@ -1,6 +1,6 @@
 // Going out with somebody: who you can ask, where you go together, and what comes of it. What people say is in courtlines.js, living together and children are in family.js.
 // S.love: p { who: { h hearts, d points, last (the day you last went out), n (how often), st ('date', 'steady', 'home', 'told', 'ex'), at (the last places), sc { scene: day }, u { moment: 1 }, since, x (the day it ended) } }, on (whom you are with, and nobody else), home (who lives with you), ring, kids
-import { S, DESIGNS, lvOf, pay, earn, changed, room, itemName, commission, GEMS } from './state.js';
+import { rankAny, S, DESIGNS, lvOf, pay, earn, changed, room, itemName, commission, GEMS } from './state.js';
 import { el, btn, toast, close, crowns, fade, talk, modal } from './ui.js';
 import { sfx } from './audio.js';
 import * as P from './panels.js';
@@ -46,7 +46,7 @@ const G3 = (a, r) => a[Math.min(r, a.length - 1)], TREAT = {
   roz: () => { S.trin.cake = (S.trin.cake || 0) + 1; S.trin.cheese = (S.trin.cheese || 0) + 1; return 'Roz has packed you a cake and a cheese. \u201cFor you, or for somebody you like,\u201d says the note.'; },
   hesper: r => { const c = Math.round(Math.min(G3([60, 150, 400, 900, 1800], r), 20 + S.money * .008)); earn(c); return `Hesper has put some of your money to work, and there are ${crowns(c)} more than there were.`; },
 };
-export function morning(L) { const k = partner(), q = k && by(k); if (!q || S.day < (q.gd || 0)) return; q.gd = S.day + (S.love.wed ? 2 : 3); const t = TREAT[k](S.rank || 0); if (t) { L.push(t); changed('stock'); } }
+export function morning(L) { const k = partner(), q = k && by(k); if (!q || S.day < (q.gd || 0)) return; q.gd = S.day + (S.love.wed ? 2 : 3); const t = TREAT[k](rankAny()); if (t) { L.push(t); changed('stock'); } }
 
 // ---------- asking ----------
 const MAX = 3, alone = () => !S.love?.on;

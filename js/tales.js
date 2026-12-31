@@ -1,6 +1,6 @@
 // Longer stories in town: Henrike and the lighthouse, the man in bed six, one crown too many and others.
 // How a step works is in errands.js, the small lights at the places are in lookat.js.
-import { S, changed, earn, lvOf, GEMS } from './state.js';
+import { rankAny, S, changed, earn, lvOf, GEMS } from './state.js';
 import { SIDE } from './errands.js';
 import { warm } from './folk.js';
 import { have, takeHerb, addSeed } from './herbs.js';
@@ -20,7 +20,7 @@ import * as Props from './props.js';
 const bunch = (k, s) => () => { const g = new THREE.Group(); for (const [x, r] of [[0, .3], [.07, -.5]]) { const m = new THREE.Mesh(bunchGeo(k), floraMat()); m.scale.setScalar(s); m.position.set(x, .05, x); m.rotation.set(1.35, r, 0); m.castShadow = m.receiveShadow = true; g.add(m); } return g; };
 const crumbs = (dx, dz) => b => { const r = RNG(5); for (let i = 0; i < 26; i++) { const u = i / 26, s = .008 + r() * .014; b.geo('clay', new THREE.DodecahedronGeometry(s), dx * (u - .4) + (r() - .5) * .22, s * .6, dz * (u - .4) + (r() - .5) * .22, { c: i % 5 ? [.86, .62, .34] : [.3, .16, .12], ry: r() * 6 }); } };
 const cats = b => { Props.put(b, 'cat', 0, 0, 0, { s: 1, ry: .6 }); for (const [x, z, s, a] of [[.34, .12, .42, 2], [.46, -.1, .4, 4], [.3, -.26, .44, 1], [.12, .36, .38, 5.4]]) Props.put(b, 'cat', x, 0, z, { s, ry: a }); };
-const hr = () => S.hour % 24, rk = L => L[Math.min(5, S.rank || 0)], fee = k => Math.round(k * rk([24, 60, 170, 480, 1200, 2600]) / 10) * 10;
+const hr = () => S.hour % 24, rk = L => L[Math.min(5, rankAny())], fee = k => Math.round(k * rk([24, 60, 170, 480, 1200, 2600]) / 10) * 10;
 export const T = () => S.tale ||= {}; // what has been decided, and what is standing where since then
 const f = () => S.q?.f || {}, paid = k => () => { const n = fee(k); earn(n); sfx('coins', 10); toast(`You were paid ${crowns(n)}.`, 'coin', 5000); }, is = (...d) => i => d.includes(i.design), good = (q, ...d) => i => d.includes(i.design) && i.q >= q;
 const gone = id => S.sq?.[id] === 'done', since = (id, n) => gone(id) && S.day - (T()['d_' + id] ?? S.day) >= n, end = id => { T()['d_' + id] = S.day; };
@@ -108,7 +108,7 @@ Object.assign(SIDE, {
 
   // ---------- one crown too many ----------
   onecrown: {
-    who: 'hesper', t: 'One crown too many', ok: () => (S.rank || 0) >= 1 && !!S.own.bench && gone('sterling'), opt: 'Ask what is wrong with the books',
+    who: 'hesper', t: 'One crown too many', ok: () => rankAny() >= 1 && !!S.own.bench && gone('sterling'), opt: 'Ask what is wrong with the books',
     ask: ['Nothing is ever wrong with my books. That’s the problem. There’s a crown in them that doesn’t belong there.', 'It’s been nine years. On the first day of every month there’s a crown lying behind the door in the morning. Somebody pushes it through the slot at night. I’ve written them all down. It’s a hundred and seven by now.', 'It isn’t ours, nobody owes it to us, and I can’t give it back. I’d like to know who it is. Will you look into it?'],
     steps: [
       { at: 'assay', s: 'Look at the slot in the door of the Assay House, from the inside.', look: { in: 'assay', p: [.92, 1.15, 4.3], n: 'Look at the slot in the door', t: 'The slot in the door', r: 2.2 },
@@ -141,7 +141,7 @@ Object.assign(SIDE, {
 
   // ---------- the empty frame ----------
   frame: {
-    who: 'ysolde', t: 'The missing portrait', ok: () => !!f().voss && (S.rank || 0) >= 2, opt: 'Ask about the pale square on the wall',
+    who: 'ysolde', t: 'The missing portrait', ok: () => !!f().voss && rankAny() >= 2, opt: 'Ask about the pale square on the wall',
     ask: ['Next to the door of the hall. Yes. You can still see the edges on the plaster. I have had it painted over twice, and it always comes back.', 'Every master hangs in there. Osric Thale hung there, too. On the day we struck him off the roll I had his picture taken down, and I told Mr Pell to have it burned.', 'I was wrong about the man, and I want him back on that wall. But one can’t unburn a picture. Unless Mr Pell did his work as thoroughly as he always does. Would you ask him?'],
     steps: [
       { at: 'pell', s: 'Ask Mr Pell, at the Small Council, whether the portrait was really burned.', opt: 'Ask about a portrait that should have been burned',

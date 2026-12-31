@@ -2,7 +2,7 @@
 // The lists are in brewstuff.js, the rooms in brewroom.js, the work with your hands in brewwork.js, the pages in brewbook.js.
 // S.bw: k: the day you heard of it, own: the day you bought it, nm: its name, up { what: how far }, st { what: { n, q } }, yc { yeast: { g: how many brews } }, kn { drink: { n, b: best, a: usually } }, cur: the brew that you are working on
 //   t: [tuns: { k, n, sc, iq, y, at, L: hours, td: last day looked after, tq: [] }], c: [barrels: { id, k, n, q, r: how ripe, d }], b: [bottles, the same], br { n: barrels you own, o: how many of them you made }, gl: empty bottles, mk { drink: sold lately }, od: [orders], my { drinks of your own }
-import { S, changed, earn, pay, guildUp, guildOff, guildFour } from './state.js';
+import { rankAny, S, changed, earn, pay, guildUp, guildOff, guildFour } from './state.js';
 import { clamp, lerp, RNG } from './core.js';
 import { sk, gain, XP } from './skills.js';
 import { foodK, home, now as awake } from './food.js';
@@ -22,7 +22,7 @@ export const have = k => S.bw?.st?.[k]?.n || 0;
 export function put(k, n, q = .66) { const e = bw().st[k] ||= { n: 0, q }, t = e.n + n; e.q = (e.q * e.n + q * n) / t; e.n = t; changed('brew'); }
 export function use(k, n) { const e = bw().st[k], m = Math.min(n, e?.n || 0), q = e?.q ?? .6; if (m) { e.n -= m; if (e.n < .01) delete bw().st[k]; } return q; }
 export const costOf = k => Math.max(2, Math.round(STUFF[k].p * foodK() * (1 - .06 * sk('bbuy')) * (hooks.price?.(k) || 1) * guildOff('brew')));
-export const sells = () => SK.filter(k => STUFF[k].s && (STUFF[k].r || 0) <= (S.rank || 0));
+export const sells = () => SK.filter(k => STUFF[k].s && (STUFF[k].r || 0) <= rankAny());
 export function buyStuff(k, n = 1) { if (!pay(costOf(k) * n)) return false; put(k, n, .64); return true; }
 // from your own barn, or out of your own larder. How many could come over
 export const fromBarn = k => { const f = STUFF[k].f, e = f && S.fm?.own ? S.fm.st?.[f[0]] : null; return e ? Math.floor(e.n / f[1]) : 0; };
@@ -165,7 +165,7 @@ export function malted(k, n, q) { const [g] = MALT[k]; const iq = use(g, n); put
 
 // ---------- every morning ----------
 export function morning(L, sale) {
-  if (!own()) { if (!known() && S.day >= 5 && (S.rank || 0) >= 1 && S.debt <= 0 && !S.seen.brew9) { S.seen.brew9 = S.day; bw().k = S.day; L.push('There’s a letter from the lighthouse. “The old brewhouse is for sale, the one with the tall chimney, at the end of the row. It hasn’t smelled of malt down here for eleven years, and the whole harbour misses it. The key is with me. Tobit Gull.”'); } return; }
+  if (!own()) { if (!known() && S.day >= 5 && rankAny() >= 1 && S.debt <= 0 && !S.seen.brew9) { S.seen.brew9 = S.day; bw().k = S.day; L.push('There’s a letter from the lighthouse. “The old brewhouse is for sale, the one with the tall chimney, at the end of the row. It hasn’t smelled of malt down here for eleven years, and the whole harbour misses it. The key is with me. Tobit Gull.”'); } return; }
   tick(); const b = bw(), rd = b.t.filter(t => ready(t) && !t.tl); for (const t of rd) t.tl = 1; if (rd.length) L.push(rd.length === 1 ? `The ${def(rd[0].k)?.n.toLowerCase() || 'brew'} in one of your tuns is done. You can fill the barrels.` : `The brews in ${rd.length} of your tuns are done. You can fill the barrels.`); const o = fresh(); if (o) L.push(`${hooks.short?.(o.w) || WANT[o.w].n} would like ${o.n} ${o.n === 1 ? 'barrel' : 'barrels'} of ${def(o.k).n.toLowerCase()} from your brewhouse.`);
   if (sale) for (const a of auctioned()) L.push(`${a.n} bottles of your ${def(a.k).n.toLowerCase()} went under the hammer at the auction house, for ${a.p.toLocaleString('en-US')} crowns.`);
 }

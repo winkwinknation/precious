@@ -1,5 +1,5 @@
 // The rooms of the city, and what comes of using them. This file holds what they share: what you have done there, who works there, when the doors are open, and the small bonuses.
-import { extra as extra9, S, changed, lvOf, lawOn } from './state.js';
+import { rankAny, extra as extra9, S, changed, lvOf, lawOn } from './state.js';
 import { FOLK, KEEPN, TALK2, more } from './folk.js'; import * as Works from './works2.js';
 import { hooks, STAT } from './wear.js';
 import { hud, toast, el, btn, close, crowns } from './ui.js';
@@ -52,7 +52,7 @@ const $stage = (() => {
 
 
 let G = null; const bind = g => { G = g; };
-const T = () => tw().stg, rk = L => L[Math.min(L.length - 1, S.rank || 0)], f = () => S.q.f;
+const T = () => tw().stg, rk = L => L[Math.min(L.length - 1, rankAny())], f = () => S.q.f;
 
 // ---------- the plays ----------
 // part: who wears it, what kind of thing, and what would suit them best (m: a metal, g: a stone, or a list of stones). sc: a painted cloth, who is on it, and what is said.
@@ -206,7 +206,7 @@ Object.assign(LAW, {
 const VOICE = { smith: [['heat', 1.2], 'your furnace melts faster'], clock: [['time', .9], 'work takes a little less of your day'], wood: [['swift', 1.2], 'you work faster at the bench'], glass: [['charm', 1], 'customers start with a better offer'], mine: [['ore', 1.1], 'every vein gives you more ore'], forest: [['foot', 1.2], 'you walk faster'], garden: [['gift', 1.3], 'your presents count for more'], delve: [['luck', 1.1], 'you find rare things more often'], trade: [['price', .9], 'customers pay a little more'], cook: [['feast', 1.4], 'what you eat works better'], brew: [['cellar', 1.4], 'your barrels ripen faster'], farm: [['green', 1.3], 'there is a little more in every harvest'] };
 const rk = k => S.gu?.[k]?.r || 0, speaker = () => { const k = T().for; return k && rk(k) >= 2 ? k : null; }, SN = { smith: 'Smiths', clock: 'Clockmakers', wood: 'Joiners', glass: 'Glassmakers', mine: 'Miners', forest: 'Foresters', garden: 'Gardeners', delve: 'Delvers', trade: 'Merchants', cook: 'Cooks', brew: 'Brewers', farm: 'Farmers' }, may = () => Object.keys(VOICE).filter(k => rk(k) >= 2);
 const CHAIR = { n: 'The eighth chair', t: 'To give the Commons a seat on the council.', is: [-.2, 1.1, -.2], fx: 'Tamsin Reeve sits on the council from now on, and you have one more argument every time', rep: { commons: 8 } };
-const SITS = 10, today = () => S.day % SITS === 0, open = () => today() && S.hour >= 9 && S.hour < 18, next = () => S.day + (SITS - S.day % SITS) % SITS, allowed = () => (S.rank || 0) >= 2;
+const SITS = 10, today = () => S.day % SITS === 0, open = () => today() && S.hour >= 9 && S.hour < 18, next = () => S.day + (SITS - S.day % SITS) % SITS, allowed = () => rankAny() >= 2;
 const members = () => ['bram', 'agathe', 'hesper', 'voss', 'ysolde', 'gaunt', 'perpetua', ...(T().chair ? ['tamsin'] : [])];
 COUNCIL.sits = k => allowed() && open() && members().includes(k); COUNCIL.name = k => T().done === S.day ? `Talk to ${nm(k)}` : 'Speak to the council';
 
@@ -214,7 +214,7 @@ COUNCIL.sits = k => allowed() && open() && members().includes(k); COUNCIL.name =
 function motions(d = next()) { const r = RNG(Math.floor(d / SITS) * 733 + 11), was = T().past.slice(-6), K = Object.keys(LAW).filter(k => !LAW[k].g && !was.includes(k)), L = []; const good = K.filter(k => !LAW[k].bad), bad = K.filter(k => LAW[k].bad); while (L.length < 2) { const k = good[Math.floor(r() * good.length)]; if (!L.includes(k)) L.push(k); } L.push(!T().chair && S.rep.commons >= 40 && Math.floor(d / SITS) > 1 ? 'chair' : bad.length && r() < .7 ? bad[Math.floor(r() * bad.length)] : good.find(k => !L.includes(k))); /* one of the first two makes room for a guild: every second time for the one that you speak for, and now and then for one of the others */ const v = speaker(), o = Object.keys(VOICE).filter(k => rk(k) > 0 && k !== v), l3 = T().past.slice(-3), g = v && !l3.includes('g_' + v) ? v : o.length && r() < .22 ? o[Math.floor(r() * o.length)] : null; if (g && !l3.includes('g_' + g)) L[1] = 'g_' + g; return L; }
 const law = k => k === 'chair' ? CHAIR : LAW[k];
 const lean = (who, k, d) => { const w = SEAT[who], q = law(k).is, r = RNG(d * 97 + who.length * 31 + who.charCodeAt(1) * 7 + k.charCodeAt(0) * 3 + k.length)(); return w[0] * q[0] + w[1] * q[1] + w[2] * q[2] + (r - .5) * 1.1 + (law(k).g && law(k).g === speaker() ? .45 : 0); };
-const favours = () => 3 + (S.rep.renown > 80 ? 1 : 0) + (S.rank > 3 ? 1 : 0) + (Object.keys(S.civic).length > 3 ? 1 : 0) + (T().chair ? 1 : 0);
+const favours = () => 3 + (S.rep.renown > 80 ? 1 : 0) + (rankAny() > 3 ? 1 : 0) + (Object.keys(S.civic).length > 3 ? 1 : 0) + (T().chair ? 1 : 0);
 const best = who => SEAT[who].indexOf(Math.max(...SEAT[who])), second = who => { const w = SEAT[who], b = best(who); return [0, 1, 2].filter(i => i !== b).sort((x, y) => w[y] - w[x])[0]; };
 // How far one argument moves somebody, in the direction that you want.
 const moves = (who, ax) => (ax === best(who) ? 1.3 : ax === second(who) && SEAT[who][ax] > .2 ? .6 : -.35) + (lvOf(who) > 0 ? .15 * lvOf(who) : 0);
@@ -310,5 +310,5 @@ hooks.from = () => [...(extra9.bk?.nRead() ? [[`What you have read, ${extra9.bk.
 hooks.city = () => [Inn, Read, Mus, Stage, Cou, ...extra.map(e => e[1])].flatMap(m => m.gives?.() || []);
 export const gives = () => [['Isaac’s stories', Inn], ['What you have read', Read], ['The museum', Mus], ['The playhouse', Stage], ['Laws of the city', Cou], ...extra].map(([n, m]) => [n, m.gives?.() || []]).filter(q => q[1].length);
 export function morning(L, tot) { for (const m of [Inn, Read, Mus, Stage, Cou]) m.morning?.(L); if (lawOn('tax') && tot > 0) { const c = Math.round(tot * .04); S.money -= c; L.push(`The Luxury Tax took ${crowns(c)} out of yesterday.`); } changed('wear'); }
-export const toll = () => { if (!lawOn('toll')) return; const c = Math.min(S.money, [2, 4, 20, 60, 180, 500][Math.min(5, S.rank || 0)]); S.money -= c; if (c) toast(`The toll at the Miners\u2019 Gate came to ${crowns(c)}.`, '', 5000); };
+export const toll = () => { if (!lawOn('toll')) return; const c = Math.min(S.money, [2, 4, 20, 60, 180, 500][Math.min(5, rankAny())]); S.money -= c; if (c) toast(`The toll at the Miners\u2019 Gate came to ${crowns(c)}.`, '', 5000); };
 void hud; void lvOf; void TALK2;

@@ -2,7 +2,7 @@
 // S.ward: { n: sprigs given, d: the day, g: { herb: n } today, sat: the day, sn: how often }. S.kett: { d, i: the blend, n, heard: the day, hn }.
 // S.lmp: { d: the last evening you helped, n, sea: the day, log }
 import { RNG } from './core.js';
-import { S, pay, earn, changed, lvOf, RANKS } from './state.js'; import * as Gu from './guilds.js';
+import { rankAny, S, pay, earn, changed, lvOf, RANKS } from './state.js'; import * as Gu from './guilds.js';
 import { gain, XP } from './skills.js';
 import { el, btn, toast, close, crowns } from './ui.js';
 import { sfx } from './audio.js';
@@ -56,7 +56,7 @@ const FOES = [
   { k: 'mina', d: 3, s: 0, hi: 'My grandmother taught me on a board just like this one. Take your time. The tea stays hot.', win: 'You saw that coming before I did. She would have liked you.', lose: 'You were looking at your own side. Look at mine next time.' },
   { k: 'hesper', d: 5, s: 0, hi: 'I should warn you, I count. I can\u2019t help it. Forty-eight stones, and I always know where they are.', win: 'Forty-eight stones, and you have the larger half. That hasn\u2019t happened to me for six years. Again, please. Not today, but soon.', lose: 'That was a good game. You were four moves away from it, if that\u2019s any comfort.' },
 ];
-const H = () => { const c = S.hol ||= {}; c.w ||= {}; return c; }, rk = L => L[Math.min(5, S.rank || 0)], open = i => i === 0 || H().w[FOES[i - 1].k], pool = i => Math.round(rk([20, 60, 160, 420, 900, 1600]) * (1 + i * .4));
+const H = () => { const c = S.hol ||= {}; c.w ||= {}; return c; }, rk = L => L[Math.min(5, rankAny())], open = i => i === 0 || H().w[FOES[i - 1].k], pool = i => Math.round(rk([20, 60, 160, 420, 900, 1600]) * (1 + i * .4));
 let G = null; const bind = g => { G = g; }; const best = () => H().all;
 const gives = () => H().all ? [['bid', .7], ['charm', .4]] : [];
 
@@ -83,7 +83,7 @@ return { fresh, play, moves, over, total, think, bind, best, gives, choose, game
 })();
 const Hollows = $hollows;
 
-let G = null; const rk = L => L[Math.min(5, S.rank || 0)], hr = () => S.hour % 24;
+let G = null; const rk = L => L[Math.min(5, rankAny())], hr = () => S.hour % 24;
 export const more = {}; // [who]: () => things to talk about, for the quests (tales.js)
 const extra = k => (more[k]?.() || []);
 

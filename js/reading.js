@@ -1,6 +1,6 @@
 // St Orrin's Library: one book a day, each worth something once, and nine torn drawings to put back together.
 import { RNG, TAU, clamp } from './core.js';
-import { pay, S, earn, changed, lvOf, deal } from './state.js'; import { SIDE } from './errands.js';
+import { rankAny, pay, S, earn, changed, lvOf, deal } from './state.js'; import { SIDE } from './errands.js';
 import { el, btn, toast, close, panel, fmt } from './ui.js';
 import { sfx } from './audio.js';
 import { STAT, say as sayStat } from './wear.js'; import * as Bk from './books.js';
@@ -56,7 +56,7 @@ function read(k) {
 }
 
 // ---------- torn drawings ----------
-const open = i => (S.rank || 0) >= NINE[i].r, draws = () => tw().mus.draw, nextDraw = () => NINE.findIndex((q, i) => !draws().includes(i));
+const open = i => rankAny() >= NINE[i].r, draws = () => tw().mus.draw, nextDraw = () => NINE.findIndex((q, i) => !draws().includes(i));
 export function restore() {
   const i = nextDraw(); if (i < 0) return G.note('An empty drawer', ['All nine drawings are finished. Barnaby has tied a ribbon round the drawer.']);
   if (!T().met) return toast('Those belong to Barnaby Quill. Ask him first.'); if (!open(i)) return G.note('Torn drawings', [`${draws().length} of the nine are done. Barnaby is still sorting the pieces of the next one.`, `He thinks that he will be ready by the time you are ${['', 'an Apprentice', 'a Journeyman', 'a Goldsmith', 'a Master'][NINE[i].r]} of the Guild.`]);
@@ -87,7 +87,7 @@ export const hesperKin = () => KIN() === 1 && S.folk.hesper?.lv > 0 ? [{ t: 'Ask
 function kin() {
   const k = KIN(), back = TALK2.barnaby; if (k === 0) return lvOf('barnaby') > 0 ? [topic2('Ask whether he is related to Hesper', ['She\u2019s my sister. We don\u2019t talk to each other. We never had a quarrel, it just happened.', 'Our mother died, and I couldn\u2019t bear to be in the house, so I came here for a night. I meant to go back the next day. Then it was a week, and then a month, and after that I was too ashamed.', 'I see her across the square sometimes. She\u2019s started wearing glasses. Is she well? ... No, never mind. I shouldn\u2019t ask.'], () => { T().kin = 1; G.save(); })] : [];
   if (k === 1) return [topic2('Tell him to write to her', ['I have written to her. I\u2019ve written four hundred and eleven letters, and I\u2019ve never sent a single one. They\u2019re all in that drawer.', 'Would you take one to her? Not that one, it\u2019s far too long. This one. It\u2019s about how she used to read to me.'], () => { T().kin = 2; toast('Take Barnaby\u2019s letter to Hesper, at the Assay House.', 'good', 7000); G.save(); })];
-  if (k === 3) return [topic2('Tell him: Sunday, and bring the bun back', ['This Sunday? Oh dear. What should I wear? What should I say to her?', 'I took a bun from her plate on the day I left, because I knew I\u2019d be hungry later. I\u2019ve felt bad about that bun for nine years.', 'I\u2019ll go to Dorcas Finch and buy her the biggest one she has. Thank you so much. Please take this. Our mother left it to both of us, and we\u2019d like you to have it.'], () => { T().kin = 4; earn(Math.round([120, 260, 900, 3000, 9000, 20000][S.rank || 0])); S.tw.sp = (S.tw.sp || 0) + 1; warm('hesper', 30); warm('barnaby', 40); gain(XP.favour * 2); S.rep.commons += 4; sfx('quest'); toast('You got their mother\u2019s purse, and one more skill point. Hesper and Barnaby will see each other on Sunday.', 'good', 10000); (S.log ||= []).push(`Day ${S.day}. Hesper and Barnaby Quill are speaking again.`); G.save(); })]; void back; return [];
+  if (k === 3) return [topic2('Tell him: Sunday, and bring the bun back', ['This Sunday? Oh dear. What should I wear? What should I say to her?', 'I took a bun from her plate on the day I left, because I knew I\u2019d be hungry later. I\u2019ve felt bad about that bun for nine years.', 'I\u2019ll go to Dorcas Finch and buy her the biggest one she has. Thank you so much. Please take this. Our mother left it to both of us, and we\u2019d like you to have it.'], () => { T().kin = 4; earn(Math.round([120, 260, 900, 3000, 9000, 20000][rankAny()])); S.tw.sp = (S.tw.sp || 0) + 1; warm('hesper', 30); warm('barnaby', 40); gain(XP.favour * 2); S.rep.commons += 4; sfx('quest'); toast('You got their mother\u2019s purse, and one more skill point. Hesper and Barnaby will see each other on Sunday.', 'good', 10000); (S.log ||= []).push(`Day ${S.day}. Hesper and Barnaby Quill are speaking again.`); G.save(); })]; void back; return [];
 }
 const topic2 = (t, lines, end) => ({ t, fn: () => chain('barnaby', lines, end) });
 TALK2.barnaby = () => {

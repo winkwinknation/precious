@@ -2,7 +2,7 @@
 // The lists are in postuff.js, the room under the roof in poroom.js, the work with your hands in powork.js, the pages in pobook.js, and what a potion does to you in pofx.js.
 // S.po: own: the day you cleared the room out, up { what: how far }, st { ingredient: how many pinches }, pr { ingredient: 1 the strong property, 2 the weak one, 3 both }, kn { potion: { n, b: best, a: usually } }, hn { potion: a hint that you've been given }
 //   cur: what you're working on { k, fr: { i, f, m }, w: [steps], s, q: [] , sh, co }, b: [bottles { id, k, n, q, d, sh, co }], gl { 'round:clear': empty ones }, gw: bottles that are coming from your glassworks, sf: [what stands in your shop], mk { potion: sold lately }, od: [orders], us { potion: how many on this trip }, fx: [what is working now]
-import { S, changed, earn, pay, guildUp, guildOff, guildFour } from './state.js';
+import { rankAny, S, changed, earn, pay, guildUp, guildOff, guildFour } from './state.js';
 import { clamp, RNG } from './core.js';
 import { sk, gain, XP } from './skills.js';
 import { foodK, ck, have as larder, take as fromLarder } from './food.js';
@@ -25,7 +25,7 @@ export function put(i, n = 1) { if (IN[i].from === 'h') addHerb(i, n, .6); else 
 // what you've ever had in your hands. Only that is shown
 export const seen = i => !!(S.po?.sn?.[i] || S.po?.pr?.[i] || have(i) > 0 || IN[i].b && IN[i].at !== 'foe');
 // What the boy brings, if you write him a list: minerals and things from the shore, dried herbs, and later on what others bring up from below. It costs more than going yourself
-export const orders = i => { const e = IN[i], r = S.rank || 0; return e.from === 'h' ? PLANT[i].t === 1 || PLANT[i].t === 2 && r > 1 : !!e.b && (e.at !== 'foe' || r > 1); };
+export const orders = i => { const e = IN[i], r = rankAny(); return e.from === 'h' ? PLANT[i].t === 1 || PLANT[i].t === 2 && r > 1 : !!e.b && (e.at !== 'foe' || r > 1); };
 export const costOf = i => Math.max(2, Math.round((IN[i].from === 'h' ? PLANT[i].p * 2.6 : IN[i].b * foodK()) * (1 - .06 * sk('bbuy')) * guildOff('brew')));
 export function buy(i, n) { if (!orders(i) || !pay(costOf(i) * n)) return false; put(i, n); return true; }
 

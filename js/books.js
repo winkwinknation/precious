@@ -1,6 +1,6 @@
 // Books of your own: where they turn up, what they look like, reading them, and what they add up to. The texts are in booklist.js, the ones that you borrow in reading.js.
 import { RNG, clamp } from './core.js';
-import { S, DESIGNS, pay, changed, lvOf, below } from './state.js';
+import { rankAny, S, DESIGNS, pay, changed, lvOf, below } from './state.js';
 import { el, btn, toast, close, panel, fmt } from './ui.js';
 import { sfx } from './audio.js';
 import { STAT, say as sayStat, WHERE, hooks } from './wear.js';
@@ -259,7 +259,7 @@ const pic = (id, cls, W = 240) => { const c = cover(id, W); c.className = 'bkc '
 
 // ---------- where they come from ----------
 const COST = [240, 1100, 4800, 17000, 58000, 150000];
-export const stage = () => Math.min(5, Math.max(S.rank || 0, Math.floor((S.permit || 0) * .8), below() > 3 ? 5 : 0));
+export const stage = () => Math.min(5, Math.max(rankAny(), Math.floor((S.permit || 0) * .8), below() > 3 ? 5 : 0));
 export const left = w => Object.keys(BOOK2).filter(k => BOOK2[k].w === w && !has(k));
 export const price = (id, k = 1) => { const q = get(id); return Math.max(1, Math.round(COST[isLib(id) ? 0 : q.d] * (.85 + (id.length * 7 % 5) * .07) * (1 - .12 * sk('bbarg')) * k / 5) * 5); };
 // n books that somebody has with them. They stay the same until the key changes

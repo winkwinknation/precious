@@ -2,7 +2,7 @@
 // They only work while you are up and about, like the machines (hour(), from game.js), but they have to be paid every morning. The windows are in staffui.js.
 // A machine copies what you can do and stops at about 75. A person starts lower, learns, and a master comes out at 93. Machines are faster.
 // S.crew: on (the day the board opened), L [people], pool [people who are looking for work], next (day when the board changes), gone, paid, made, sup (last supper for everybody)
-import { S, DESIGNS, ORDER, blends, castBy, skimmed, upk, alloy, changed, itemValue, itemName, room, armsRoom, clockRoom, woodRoom, glassRoom, sellsIn, fitOf, forArms, upv, hardOf, wanted, known, roughValue, gemValue, lvOf, guildOff } from './state.js';
+import { rankAny, S, DESIGNS, ORDER, blends, castBy, skimmed, upk, alloy, changed, itemValue, itemName, room, armsRoom, clockRoom, woodRoom, glassRoom, sellsIn, fitOf, forArms, upv, hardOf, wanted, known, roughValue, gemValue, lvOf, guildOff } from './state.js';
 import { clamp } from './core.js';
 import { fitCut, colourOf, GEMS } from './gems.js';
 import { mainSlots } from './designs.js';
@@ -16,7 +16,7 @@ import * as Sw from './spellwork.js'; import { sk, gain, XP } from './skills.js'
 const r3 = q => Math.round(clamp(q) * 1000) / 1000, low = t => t[0].toLowerCase() + t.slice(1);
 export const metalOf = b => nameOf(b.comp);
 export const crew = () => S.crew ||= { on: 0, L: [], pool: [], next: 0, paid: 0, made: 0, sup: -9 };
-export const isOn = () => !!S?.crew?.on, may = () => S.own.shop && (S.rank || 0) >= 2; // the shop and the rank of Journeyman: before that you need the practice and the money yourself
+export const isOn = () => !!S?.crew?.on, may = () => S.own.shop && rankAny() >= 2; // the shop and the rank of Journeyman: before that you need the practice and the money yourself
 
 // ---------- the places where somebody can work ----------
 // g: what kind of work it is. own: whether you have it. j: what somebody who works there is called
@@ -30,7 +30,7 @@ export const POST = {
 };
 export const TALK9 = {}; /* id: p => more things to talk about, from other files */ export const MORE = {}; // more places, from other files (glasscrew.js): { list(): what can be made there, first(): what they start with }
 export const POSTS = Object.keys(POST), open = () => POSTS.filter(k => POST[k].own()), GM = { of: null }, at = k => S?.crew?.L.find(p => p.post === k) || GM.of?.list().find(p => p.post === k), here = p => p.gm ? GM.of.here(p) : !(p.away > S.day); // GM.of: what golem.js knows about golems. They stand in the same places and do the same jobs
-export const room4 = () => 2 + Math.max(0, (S.rank || 0) - 2) * 2 + sk('cmore') + 2 * sk('ccap'); // how many people you can have at once
+export const room4 = () => 2 + Math.max(0, rankAny() - 2) * 2 + sk('cmore') + 2 * sk('ccap'); // how many people you can have at once
 
 // ---------- how good they are ----------
 export const WAGE = [0, 120, 200, 330, 550, 900, 1500, 2600, 4500, 8000, 14000], MAXL = 10;
@@ -144,7 +144,7 @@ function person(id, lv) {
   return { id, k: W.k, lv, x: 0, ...a, pk: lv >= 6 ? [pick(PERK[g][0]), pick(PERK[g][1])] : lv >= 3 ? [pick(PERK[g][0])] : [], mood: 60, post: null, task: {}, p: 0, day: S.day, n: 0, v: 0, own: 0 };
 }
 // Who hangs a card on the board: people who fit what you own, and better ones as your name gets around
-export const top = () => Math.min(6, 1 + Math.max(0, (S.rank || 0) - 1) + (S.rep.renown > 90) + (S.rep.renown > 200) + sk('cfind'));
+export const top = () => Math.min(6, 1 + Math.max(0, rankAny() - 1) + (S.rep.renown > 90) + (S.rep.renown > 200) + sk('cfind'));
 export function refresh(force) {
   const C = crew(); if (!force && S.day < C.next && C.pool.length) return; C.next = S.day + 3; const busy = new Set(C.L.map(p => p.id)), gone = C.gone || {}, own = open(), t = top(), L = Object.keys(WHO).filter(k => !busy.has(k) && !(gone[k] > S.day) && WHO[k].a <= t && own.includes(WHO[k].k)), out = [], n = 3 + Math.min(1, sk('cfind'));
   while (L.length && out.length < n) { const need = L.filter(k => (!at(WHO[k].k) || at(WHO[k].k).kid) && !out.some(p => p.k === WHO[k].k)), k = pick(need.length ? need : L); L.splice(L.indexOf(k), 1); out.push(person(k, clamp(WHO[k].a + R(Math.max(1, Math.min(WHO[k].z, t) - WHO[k].a + 1)), 1, 6))); } C.pool = out; changed('crew');

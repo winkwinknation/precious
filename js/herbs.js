@@ -1,7 +1,7 @@
 // The garden, the rules: what grows, how long it takes, what comes of two plants flowering side by side, and what else goes into an enchantment.
 // Nothing here ever dies. A bed that is left alone grows at less than half the speed and gives poorer sprigs, and then it waits for you.
 // What it looks like is in flora.js (the plants) and garden.js (the place); the windows are in yard.js.
-import { S, changed, pay, later, lawOn, guildUp, guildFour } from './state.js';
+import { rankAny, S, changed, pay, later, lawOn, guildUp, guildFour } from './state.js';
 import { clamp } from './core.js';
 import { sk } from './skills.js';
 
@@ -184,4 +184,4 @@ export const thirsty = h => PLANT[h] && PLANT[h].t !== 4 && (!tea() || sk('cup2'
 export function drink(h) { if (!thirsty(h) || have(h) < 1) return false; const v = teaV(h); takeHerb(h, 1); S[tea() ? 'tea2' : 'tea'] = { h, b: PLANT[h].tea, v, d: S.day }; changed('wear'); return true; }
 
 // ---------- what Bettany has today ----------
-export function seedStock() { const w = Math.floor(S.day / 4), r = S.rep.renown, L = plantsOf(0, 1).filter(p => p.t === 1).map(p => p.id), D = plantsOf(0, 2).filter(p => p.t === 2).map(p => p.id); if (r >= 25 || S.rank > 1) L.push(D[w % 6]); if ((S.folk?.bettany?.lv || 0) > 1) L.push(D[(w * 5 + 4) % 6]); if (r >= 60 || S.rank > 2) L.push(D[(w * 5 + 2) % 6 === w % 6 ? (w + 3) % 6 : (w * 5 + 2) % 6]); return [...new Set(L)]; }
+export function seedStock() { const w = Math.floor(S.day / 4), r = S.rep.renown, L = plantsOf(0, 1).filter(p => p.t === 1).map(p => p.id), D = plantsOf(0, 2).filter(p => p.t === 2).map(p => p.id); if (r >= 25 || rankAny() > 1) L.push(D[w % 6]); if ((S.folk?.bettany?.lv || 0) > 1) L.push(D[(w * 5 + 4) % 6]); if (r >= 60 || rankAny() > 2) L.push(D[(w * 5 + 2) % 6 === w % 6 ? (w + 3) % 6 : (w * 5 + 2) % 6]); return [...new Set(L)]; }
