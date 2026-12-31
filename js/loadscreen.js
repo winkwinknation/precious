@@ -101,7 +101,7 @@ const HINT = {
     'A good meal helps you until the next day.',
   ],
   trade: [
-    'Every harbour is short of something else. Read the notes in your lock-up before you load the cart.',
+    'Every harbour is short of something else. Read the notes of the day before you load the cart.',
     'People in town ask for goods as well. They often pay more than the market does.',
     'Don’t take the first price. There’s usually a bit more in it if you talk to them.',
   ],

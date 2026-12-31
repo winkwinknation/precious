@@ -28,7 +28,7 @@ export const SHOPS = {
 export const MAKER = {}, KEEPER = {}; for (const id in SHOPS) { const q = SHOPS[id]; KEEPER[q.by] = id; for (const k of q.up || []) MAKER['up:' + k] = id; for (const k of q.st || []) MAKER['st:' + k] = id; if (q.sr) MAKER.sr = id; }
 // In which workshop a tool is of any use, and whether you have that workshop
 const ROOMOF = { smithy: ['forge', 'fanvil', 'fhammer', 'fbellow', 'ftub', 'fstone'], joinery: ['wsaw', 'wplane', 'wlathe', 'wchisel', 'wsteam', 'rack'], clocks: ['cutter', 'lathe', 'timer', 'burin', 'pot'], glassworks: ['gpipe', 'gtools', 'gpot', 'goven', 'gsmall'], sm_trade: ['mrack', 'mcart', 'mtwo'], sm_delve: ['dtab', 'dbed', 'dflask'] };
-const WHERE = { smithy: 'the smithy', joinery: 'the joinery', clocks: 'the clock workshop', glassworks: 'the glassworks', sm_trade: 'your lock-up', sm_delve: 'your lantern house', home: 'the workshop in Tinker\u2019s Lane' };
+const WHERE = { smithy: 'the smithy', joinery: 'the joinery', clocks: 'the clock workshop', glassworks: 'the glassworks', get sm_trade() { return S.hm === 'trade' ? 'your storehouse' : 'your lock-up'; }, sm_delve: 'your lantern house', home: 'the workshop in Tinker\u2019s Lane' };
 export const roomOf = k => Object.keys(ROOMOF).find(r => ROOMOF[r].includes(k)) || 'home';
 const mine = r => r === 'home' || (r === 'joinery' ? prem9('wood') : r === 'glassworks' ? prem9('glass') : r === 'smithy' ? prem9('smith') : r === 'clocks' ? prem9('clock') : r === 'sm_trade' ? has9('trade') : r === 'sm_delve' ? has9('delve') : !!S.own[r]);
 const OLD = { smithy: 'sunniva', joinery: 'anselm', clocks: 'henrike', glassworks: 'astrid', sm_trade: 'gaunt', sm_delve: 'philippa', home: 'corwin' };

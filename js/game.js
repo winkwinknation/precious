@@ -60,13 +60,6 @@ import { ARMS } from './arms.js';
 import { fighting } from './wear.js';
 
 import { THREE } from './core.js';
-import { extras } from './city.js';
-import { Builder } from './world.js';
-import * as To from './town.js';
-import { W2, rod, inside, lantern, logs, roomMats } from './room.js';
-import { crate, sack } from './hearth.js';
-import { isHome } from './dwell.js';
-
 import { loop } from './audio.js';
 import { need7 } from './spells7.js';
 import { aid } from './craft_cook.js';
@@ -122,15 +115,15 @@ import { soft, say as sayStat } from './wear.js';
 
 import { TRADE, cameAs } from './trades.js';
 import { QUEST, PAGES, LETTER, start9, manners, check, go } from './story.js';
-
-
+import { OW, JO, TH, FIRE, NODEBT, HI, JOINM, MOVED, MOVED9, SAY9, GOLD9 } from './openwords.js';
+import { thingOf } from './dwelling.js';
 
 
 import { hooks } from './small.js';
 import { here9 } from './abode.js';
 import { warm as warm$opening } from './folk.js';
 
-
+import { PW, MORE9 } from './plotwords.js';
 import { more } from './asyou.js';
 
 import { tintOf } from './glass.js';
@@ -159,7 +152,9 @@ import { thirdOpts } from './guilds2.js';
 
 import { light as LO } from './tex.js';
 import { MATS, defMat } from './world.js';
+import { inside, rod } from './room.js';
 import { put, canvas, tex as ctex } from './props.js';
+import * as To from './town.js';
 import * as Sr from './street.js';
 import * as Gr from './green.js';
 import { late, townTrees } from './city.js';
@@ -207,8 +202,12 @@ import { words } from './golemparts.js';
 import * as F$foodhands from './farm.js';
 import * as Po from './potion.js';
 import * as H from './livestock.js';
+import { crate, sack } from './hearth.js';
 import { put as prop } from './props.js';
+import { W2, roomMats } from './room.js';
 
+import { Builder } from './world.js';
+import { extras } from './city.js';
 import { today } from './events.js';
 import { cx, WY, POND } from './millplan.js';
 
@@ -266,6 +265,7 @@ import { kit as K } from './panels.js';
 import * as F$foodfolk from './food.js';
 
 import { guest9, clocksIn, woodsIn, armsIn } from './state.js';
+import { isHome } from './dwell.js';
 
 import { warm as warm$learn } from './folk.js';
 import { gain as gain$learn, XP as XP$learn } from './skills.js';
@@ -302,24 +302,33 @@ import { bunchGeo, plotGeo, floraMat } from './flora.js';
 import { hum } from './audio.js';
 
 import { VAULT } from './state.js';
-import { light as light$h_brew } from './tex.js';
+import { light as light$h_wood } from './tex.js';
 import { HOMES9 } from './abode.js';
 import { did, LOOKS } from './steps9.js';
-
-import { inside as inside$h_brew, W2 as W2$h_brew, rod as rod$h_brew, mul, lathe as lathe$h_brew, doorIn } from './indoors.js';
+import { plane, slab, gable, seal } from './walls9.js';
+import { inside as inside$h_wood, W2 as W2$h_wood, rod as rod$h_wood, mul, lathe as lathe$h_wood, win, doorIn } from './indoors.js';
 import * as Props from './props.js';
+import * as Fu from './furn9.js';
+import * as Jo from './joinery.js';
+import { hullOf, face, strakes, hammock } from './hull9.js';
+import { WOOD, woodN, useBoards } from './timber.js';
+import { timberZ } from './town.js';
+import { small as mirror } from './you.js';
+import { square } from './outlook9.js';
+import { THING } from './dwelling.js';
 
+import { light as light$h_brew } from './tex.js';
+import { inside as inside$h_brew, W2 as W2$h_brew, rod as rod$h_brew, lathe as lathe$h_brew } from './indoors.js';
 import * as Hearth from './hearth.js';
 import * as Br from './brewroom.js';
-import { small as mirror } from './you.js';
-
 
 import { light as light$h_clock } from './tex.js';
-
-import { inside as inside$h_clock, W2 as W2$h_clock, rod as rod$h_clock, lathe as lathe$h_clock, win } from './indoors.js';
+import { well, spiral } from './walls9.js';
+import { inside as inside$h_clock, W2 as W2$h_clock, rod as rod$h_clock, lathe as lathe$h_clock } from './indoors.js';
 import * as Ck from './clockroom.js';
 import { CLOCKS } from './clocks.js';
 
+import { lantern } from './room.js';
 import { shine } from './craft_field.js';
 import { flames } from './indoors.js';
 import { hump } from './millplan.js';
@@ -327,28 +336,28 @@ import { hump } from './millplan.js';
 import { light as light$h_smith } from './tex.js';
 import { inside as inside$h_smith, W2 as W2$h_smith, rod as rod$h_smith, lathe as lathe$h_smith } from './indoors.js';
 import * as Sy from './smithy.js';
-import { timberZ } from './town.js';
 import { IRON, count } from './ironware.js';
 import { armsSlot } from './arms.js';
 
-import { light as light$h_delve } from './tex.js';
+import { light as light$h_mine } from './tex.js';
 import { ores9 } from './abode.js';
+import { inside as inside$h_mine, W2 as W2$h_mine, rod as rod$h_mine, lathe as lathe$h_mine } from './indoors.js';
+import * as Pit from './pit.js';
+import { minyard } from './outlook9.js';
+
+
+import { light as light$h_delve } from './tex.js';
 import { inside as inside$h_delve, W2 as W2$h_delve, rod as rod$h_delve, lathe as lathe$h_delve } from './indoors.js';
 import { bladeGeo } from './small.js';
 
 
 import { light as light$h_glass } from './tex.js';
-
+import { round9, R9 } from './walls9.js';
 import { inside as inside$h_glass, W2 as W2$h_glass, rod as rod$h_glass, lathe as lathe$h_glass } from './indoors.js';
 import * as Sh from './shore.js';
 
-import { STORE } from './state.js';
-import { ROOM9, newWay, big, bigName } from './dwell.js';
-import { note } from './panels.js';
-
 import { below, stow } from './state.js';
 import { SIDE } from './errands.js';
-import { WOOD, useBoards } from './timber.js';
 import { open as open$waysin } from './beside.js';
 import { wanted as wanted$waysin } from './salt.js';
 import { late as late$waysin } from './townlife.js';
@@ -368,10 +377,7 @@ import { plan } from './smithing.js';
 import { XP as XP$ironjobs, gain as gain$ironjobs } from './skills.js';
 import { warm as warm$ironjobs } from './folk.js';
 
-import { light as light$furn9 } from './tex.js';
-
-import { light as light$walls9 } from './tex.js';
-import { lathe as lathe$walls9 } from './indoors.js';
+import { logs } from './room.js';
 
 import { BREW as BREW$foodcrew, STUFF, BOTTLES } from './brewstuff.js';
 import * as P$foodcrew from './potion.js';
@@ -408,299 +414,6 @@ import { gain as gain$herdwork } from './skills.js';
 import * as F$herdwork from './farm.js';
 import { clr9, SPOT as SPOT$herdwork, hiveAt } from './herd.js';
 import { stalks } from './farmprops.js';
-
-// ---- plotwords.js
-const $plotwords = (() => {
-// The story that belongs to each trade, in five chapters. The rules are in plot.js, what can be seen of it in town is in plotprops.js. The goldsmith's own story is Osric Thale's (story.js).
-// Every one of them begins with the thing over your desk (openwords.js) and says in the end what it is about, and why you were given this place.
-// t: title. pre: how somebody gets the thing whose game was begun before there were openings. end: what you read on the thing when the story is over. look: what you read on the things in town
-// c: the chapters. call: what you hear in the morning. find: something that lies on your desk first. say: { who: what they say }. task + need + to + give: what they ask you for, and who gets it. scene: what you see then. thanks: { who: what they say afterwards }
-const PW = {
-  mine: { t: 'A hundred and eleven',
-    pre: ['Your father’s pick', ['Bram Tolliver has brought you something. He worked next to your father for eleven years, up in the Old Adit, and he’s only just found out who you are.', 'It’s your father’s pick. It’s hanging on the wall over your desk now. The handle is worn thin in two places, and somebody has cut small notches into it, in rows of five. There are a hundred and eleven of them, and the last row isn’t finished.']],
-    c: [
-      { by: 'bram', call: 'Bram Tolliver would like to talk to you about your father’s pick.',
-        say: { bram: ['So that’s settled. The claim’s in your name, and nobody can sell it any more. I was sure that it would work out. Well, I hoped so.', 'I wanted to ask you about the pick. Have you counted the notches? There are a hundred and eleven. I counted them once, when he’d fallen asleep on his break.', 'I asked him what they were for, and he said, “They’re all still standing.” That was the whole answer. You know what he was like.', 'He went home in the autumn because of his chest, and he wanted to be back by spring. If you ever find out what he was counting, tell me, will you?'] } },
-      { by: 'bram', call: 'A part of the roof came down in the Old Adit last night. Nobody was hurt, but Bram Tolliver wants to show you something.',
-        say: { bram: ['Nobody’s hurt, don’t worry. A bit of the roof came down behind the second bend. It should have been a lot more. But there was an old prop standing there, and it held.', 'It isn’t one of ours. The company buys pine, and this one’s oak. And there’s a number cut into it, right at the bottom. Thirty-seven.', 'So I took a lamp and went along the whole passage. I’ve found twelve of them so far, and they’ve all got a number. He put them in himself, do you see? After his shift, and with his own wood. And he never told me!', 'Some of them have worked loose. Sunniva can make wedges for them, if somebody brings her the iron. Two hundred grams would do.'] },
-        task: 'Bring Bram Tolliver two hundred grams of iron ore. Sunniva Garrow is going to make wedges for your father’s props.', need: { ore: 'fe', n: 200 }, give: 'Give him the iron ore', pay: 60,
-        thanks: { bram: ['They’re all tight again. We look for the others on every shift, and we’re at ninety-four now. Young Cobb found one behind the tool chest. He’s been leaning on it for three years.', 'Number one was right at the front, where the new arch is now. I’ve put it up outside, on the way to your hut. The men touch it when they come to work. Nobody’s told them to do that.'] } },
-      { by: 'bram', call: 'Something was hidden in the wall of the hut by the mine. Gideon Plumb has put it on your desk.',
-        find: ['A flat tin', ['It was behind the boards next to the chimney. There’s a map in it, drawn in pencil on the back of a pay slip. It shows the passages of the Old Adit, with a hundred and eleven small crosses.', 'At the end of the longest passage, where the company’s map has a wall, the line goes on. There are four circles on it, and behind the last one your father has written: “Out.”']],
-        say: { bram: ['Let me see. Yes, that’s his hand. And that’s the low passage, nobody ever goes in there. We all thought it was a dead end.', 'He wanted to make a second way out! We’ve only got the one, you know. If the roof comes down at the front, then everybody who’s further in stays there. It’s happened. It was nine winters ago, and we dug for two days.', 'Four more props, and maybe forty feet of rock. The company won’t pay for that, I can tell you now. But I can get the men together after the shift.', 'We’ll need more lamps down there, and I can have them made if I bring the copper. Have you got three hundred grams of ore for me?'] },
-        task: 'Bring Bram Tolliver three hundred grams of copper ore for the lamps in the low passage.', need: { ore: 'cu', n: 300 }, give: 'Give him the copper ore', pay: 80,
-        thanks: { bram: ['We went in on Tuesday, nine of us. You have to crawl for the first bit. And then you can stand up, because he’d already dug the rest.', 'Number a hundred and eleven is in there. And next to it there are four oak posts, leaning against the wall, cut to the right length. He’d got everything ready.'] } },
-      { by: 'bram', call: 'The company has sent somebody to talk to Bram Tolliver about the new passage.',
-        say: { bram: ['The company’s heard about it. They sent a man with a very clean hat. He said that a way out which isn’t in their book doesn’t exist, and that we have to stop digging.', 'So I asked him whose rock it was. He looked it up, and he went quite red. It’s yours! It’s your claim. I always wondered why your father had paid for that piece. It’s the worst bit of rock on the whole mountain.', 'He bought it so that nobody could forbid it. So it’s up to you now. If you say dig, we’ll dig, and we’ll come out in the yard, right next to your hut.', 'We’d need a proper door for it, so that nobody falls in from the top. If you bring me half a kilo of iron ore, Sunniva will make us one.'] },
-        task: 'Bring Bram Tolliver five hundred grams of iron ore for the door of the new way out.', need: { ore: 'fe', n: 500 }, give: 'Give him the iron ore', pay: 120,
-        thanks: { bram: ['She asked me what sort of lock I wanted. I said, no lock. She said, good.', 'We’re nearly through. When it’s quiet, I can hear people walking about in the yard. We’ve started to dig from the top as well, so mind the hole when you come home in the dark.'] } },
-      { by: 'bram', call: 'They’re through! Bram Tolliver would like you to be there.',
-        say: { bram: ['We’re through! Cobb put his pick into the rock last night, and there was a draught, and it smelled of your chimney.', 'We’ve put in the four posts. But we’ve left off the numbers. We all thought that you’d want to cut them yourself. Come on, I’ll hold the lamp.'] },
-        scene: ['The last row', ['The posts stand where he wanted them. You cut the numbers in by lamplight: a hundred and twelve, a hundred and thirteen, a hundred and fourteen, a hundred and fifteen.', 'Then you take his pick and cut four notches into the handle, next to the one that was alone. The row is finished. You walk on towards the light, and you come out in your own yard.']],
-        thanks: { bram: ['We tried it out this morning. I rang the bell right at the back, and I had a watch in my hand. Sixty-two people, and all of them were out in six minutes.', 'I’ve been the foreman here for fourteen years, and I’ve never slept well when it rained. Last night it rained, and I slept.', 'He could have told us, you know. We’d have helped him. But he’d only have said that we had enough to do.'] } }],
-    end: ['The handle is worn thin in two places. There are a hundred and fifteen notches in it now, and the last row is finished.', 'Your father’s posts are all still standing.'],
-    look: { a: ['An old oak post', ['There’s a “1” cut into it, close to the ground. At the height of a hand the wood is quite smooth.', 'It’s the first of the props that your father put into the Old Adit, after work and with his own wood.']],
-      b: ['A hole in the yard', ['Somebody has begun to dig here, and has put boards around it. When you kneel down and keep quiet, you can hear them working below.']],
-      c: ['The second way out', ['A low door made of oak and iron, with a lamp that burns day and night. There’s no lock on it. Behind it, wide steps go down into the Old Adit.', 'On the lintel, somebody has cut a number: 115.']] } },
-
-  clock: { t: 'Ten to four',
-    pre: ['A parcel without a name', ['There was a parcel at your door this morning, and there’s no name on it. You know that kind of parcel. For years there was one every ninth of November, always with a broken clock in it. You learned your trade by mending them.', 'This one has a painted face, and it has stopped at ten to four. You’ve opened it three times, and nothing is broken. A page from an old calendar was with it: “This is the last one. I can’t mend it. Perhaps you can.” You’ve hung it over your desk.']],
-    c: [
-      { by: 'henrike', call: 'Henrike Tack would like to have another look at the clock over your desk.',
-        say: { henrike: ['I’ve been thinking about that old clock of yours. Nothing is broken, and it doesn’t run. That can’t be right, so I went and looked at it again. I hope you don’t mind.', 'It’s crooked. You can’t see it, because the case has been filed down on one side to hide it. A pendulum needs a level case. If it hangs crooked, it stops after a minute.', 'And there was something folded up behind it, to keep it like that. It’s a flour ticket from the Hunger Winter, number two hundred and twelve.', 'I could make it run right now. But somebody wanted it to stand still at ten to four, and took a lot of trouble over it. I’d like to know why first. Wouldn’t you?'] } },
-      { by: 'josse', call: 'Josse Bellwether stood in front of your window for a long time last night. He’d like to ask you something.',
-        say: { josse: ['Can I ask you something? You’ve got a little kitchen clock in your window, with blue numbers. Where did you get it?', 'In a parcel? That’s funny. Because it’s ours. Annis dropped it once, there’s a chip next to the six. I’d know it anywhere.', 'We sold it in the Hunger Winter. You could take your clock to the back door of the market hall, and you got flour for it. Everybody did that. There was a whole shelf full of clocks in there.', 'No, no, I didn’t mean that you should give it to me! ... Really? Oh. Well, thank you. But then I have to ask you for one more thing. Mrs Petrie next door took hers there as well, and she’s got nothing to tell her the time. Could you make her a small one? I’ll pay for it.'] },
-        task: 'Make a drum clock for Mrs Petrie in Tinker’s Lane, and give it to Josse Bellwether.', need: { d: 'drum' }, give: 'Give him the clock for Mrs Petrie', pay: 150,
-        thanks: { josse: ['She’s put it on the chair next to her bed. She says that it’s much too loud, and that I’m not allowed to take it away again.', 'And ours is back in the kitchen. I’d never taken out the nail. This morning it said a quarter to six, and I had my coat on before I’d even thought about it.'] } },
-      { by: 'henrike', call: 'Something was hidden in the wall of the clock shop on Linden Square. Gideon Plumb has put it on your desk.',
-        find: ['A box with tickets', ['It’s a flat wooden box, full of flour tickets. There’s something on the back of each one, in very neat handwriting. “Kitchen clock, blue numbers. Bellwether, Tinker’s Lane. To be returned.” “Alarm clock, no feet. Petrie. To be returned.”', 'They all end with the same three words. At the bottom lies a letter with a lot of blots on it: “Dear clock shop, I would like to learn how to mend clocks. If you have any that are broken, please send them to me. I’ll send them back.” You wrote that letter. You never had an answer, only parcels.']],
-        say: { henrike: ['You wrote to this shop, and somebody answered you. With a broken clock, every year. ... I’m sorry. Give me a moment.', 'So he took them for the flour, and he wrote down whose they were, and he never sold a single one. But they must have been lying somewhere damp. In the spring none of them worked any more, and he can’t mend clocks. And then your letter came.', 'I know those sevens. I see them every week, on my bills. I won’t tell you his name, because I might be wrong. But I’ll tell you this much: he’s the most punctual man in town, and he doesn’t own a watch.', 'Make him one, a plain one that’s easy to read. I’ll put it on your bench in the evening, and leave the door open. If he wants to talk about it, then he’ll come.'] },
-        task: 'Make an open-faced watch for whoever sent you the parcels, and give it to Henrike Tack.', need: { d: 'openwatch' }, give: 'Give her the watch', pay: 190,
-        thanks: { henrike: ['That’s a good one. You can read it in bad light, and it doesn’t show off.', 'I’ll put it on your bench tonight, with a note. “For the ninth of November.” And neither of us is going to sit there and wait for him. That wouldn’t be fair.'] } },
-      { by: 'alban', call: 'The watch is gone from your bench. Alban Grice, the grocer, would like to talk to you.',
-        say: { alban: ['I believe that this was meant for me. I came in to give it back, and to explain. And then I noticed that I had already wound it.', 'I weighed out the flour in the Hunger Winter. Three ounces for every ticket. When somebody had no tickets left, I wasn’t allowed to give them anything for nothing. So I took their clocks. A clock is easy to write down.', 'I wanted to give all of them back in the spring. But the cellar was wet, and they had stopped. And half of the town didn’t say good morning to me any more. I didn’t know how to begin.', 'I was paying the rent for the old clock shop, because I needed somewhere to keep them. And one day there was a letter behind the door, from somebody who wanted broken clocks. I sat down on the stairs and read it four times.', 'You’ve mended all of them. I’d like to take them back to their owners now. Would you come with me? I’ll carry them, and you can tell people what was wrong.'] },
-        scene: ['Nine doors', ['You walk through the town all afternoon with a handcart full of clocks. Some people take theirs without a word and shut the door again. One woman holds hers against her ear, and forgets that you’re there.', 'At the last house nobody opens. The neighbour says that they moved away, to a village behind the pass. Alban Grice writes down the name of it.']],
-        thanks: { alban: ['Dorcas Finch gave me a bun. She has sold me bread for nine years, and she has never given me a bun.', 'I was very much afraid of that, you know. For nine years. And then it took one afternoon.'] } },
-      { by: 'alban', call: 'Alban Grice would like to talk to you about the clock over your desk.',
-        say: { alban: ['There’s one that we haven’t talked about yet. The one over your desk is mine. It used to hang in the market hall, behind the scales.', 'On the last day of the flour I was short. The last eleven people in the queue got two ounces instead of three. That was at ten to four.', 'I stopped the clock myself. And whenever it started again, I hung it a bit more crooked. I told you that I couldn’t mend it. That wasn’t quite true. I didn’t want to.', 'I went to see all eleven of them last week. Most of them didn’t even remember it. One of them said, “Alban, you were giving out flour in the snow, what do you want me to say?” So. Would you hang it up again, please? Somewhere where people can see it, and straight.'] },
-        scene: ['Straight', ['You hang the clock on the wall at the market, not far from the baker’s, and you check it with a level. Then you give the pendulum a push. It swings, and it goes on swinging.', 'Alban Grice takes out his watch, and you set the hands. A few people have stopped to look. Somebody says that it’s about time there was a clock here, and doesn’t understand why the grocer has to laugh.']],
-        thanks: { alban: ['It loses a minute every week. Miss Tack has offered to correct that.', 'I told her that I’d rather do it myself. I go out every Monday with the ladder, and people say good morning. So I’m in no hurry to have it corrected.'] } }],
-    now: 'The place where the clock was', end: ['There’s a pale patch on the wall over the desk, where the old clock used to hang. Next to it you’ve pinned up a letter with a lot of blots on it.', 'The clock hangs at the market now, and it runs.'],
-    look: { a: ['The clock over the door', ['It’s an old kitchen clock, and it’s been mended by somebody who was still learning. You can see that from the screws. It’s right to the minute.', 'It’s one of the clocks that you gave back.']],
-      c: ['The clock from the market hall', ['A wall clock with a painted face. In the Hunger Winter it hung behind the scales where the flour was given out. It stood still for nine years.', 'Every Monday the grocer comes with a ladder and sets it right.']] } },
-
-  glass: { t: 'The empty pane',
-    pre: ['The drawing of the great window', ['Astrid Dorrit has left a long roll of paper at your door. “From Lorenz Amory,” she’s written on it. “He died in September. He was the best of us, and he had nobody to leave it to. I haven’t opened it. I think you should have it.”', 'It’s the drawing of a great window. He worked on it for six years, and it ruined him. He’s written the colour next to every pane. Only one of them, near the bottom, is empty. There’s a question mark in it. You’ve hung it over your desk.']],
-    c: [
-      { by: 'astrid', call: 'Astrid Dorrit has been asking people about Lorenz Amory’s window.',
-        say: { astrid: ['I’ve been to St Orrin’s, and to the chapel, and to the Guild Hall. I’ve even written to Sarn. Nobody ever ordered a great window from Lorenz, and nobody has ever seen one.', 'But he did buy the glass for it. I’ve found the bills, six years of them. Blue, green, gold, red. And at the end he had nothing to eat. So where is it?', 'I was so angry with him, you know. I told him that he should make bottles like everybody else, and he always said, “Next week, Astrid.”', 'Have a look at the drawing when you’ve got the light behind it. Perhaps you’ll see something that I can’t.'] } },
-      { by: 'dorcas', call: 'Dorcas Finch has broken a window in her bakery. She’s asking for somebody who knows about glass.',
-        say: { dorcas: ['You’re the one with Lorenz Amory’s drawing, aren’t you? I’ve done something stupid. I had the oven open and the window shut, and my blue pane has cracked.', 'It’s the only coloured one I’ve got. In the Hunger Winter a branch came through that window, and there was no glass in the whole city. I’d stuffed a flour sack into it. And then Lorenz came by with a piece of blue, and he put it in, and he didn’t want any money for it.', 'In the morning the sun comes through it, and there’s a blue patch that moves across my table. When it gets to the salt, the first loaves are done. I can’t bake without it. I’m serious!', 'It’s only a corner that’s broken off. If you melted down three glass beads, would that be enough to mend it?'] },
-        task: 'Make three glass beads, and take them to Dorcas Finch at the bakery. You can mend her window with them.', need: { d: 'glbead', n: 3 }, give: 'Mend her window with the beads', pay: 110,
-        thanks: { dorcas: ['There it is! It’s on the table again! It’s a bit further to the left now, but I can move the salt.', 'Have you seen that he wrote a number on it? In the corner, very small. It’s a fourteen. I’ve always wondered what that was about.'] } },
-      { by: 'astrid', call: 'Something was hidden in the wall of the glasshouse on the Millstream. Gideon Plumb has put it on your desk.',
-        find: ['A second drawing', ['It was behind the boards next to the furnace. It’s the same drawing again, with the same panes. But there are no colours in this one. There are names and numbers.', '“14, Finch, the bakery. 15, Bellwether, the kitchen. 16, the two sisters over the rope shop.” The empty pane is there as well, with its question mark. And down one side runs a double line that you know quite well. It’s the Millstream.']],
-        say: { astrid: ['Hold it up to the window, and put the other one behind it. ... That’s the river. And that’s the square, with the streets going off it. It’s a map of the town!', 'So he never made a church window. Nobody had any glass that winter. He went from house to house and put in a pane wherever one was broken, and he chose the colours so that they went together.', 'He did that for six years. And he let me shout at him! He could have told me.', 'Some of them must be broken by now. I’m going to go round with the list and look at every single one. Would you make me two striped beads? I can use the gold in them for the ones that are missing.'] },
-        task: 'Make two striped beads, and give them to Astrid Dorrit. She’s going to mend the panes that are broken.', need: { d: 'glstripe', n: 2 }, give: 'Give her the striped beads', pay: 150,
-        thanks: { astrid: ['There were sixty-three of them, and fifty-eight are still there. I’ve put in the other five. I spent three days on a ladder.', 'Nobody knew about the others, can you believe that? They all thought that theirs was the only one. I had to tell the story in every house, and I’ve had so much cake that I can’t look at it any more.'] } },
-      { by: 'hesper', call: 'Hesper Quill has asked you to come to the Assay House. It’s about Lorenz Amory.',
-        say: { hesper: ['I’ve heard about the window. I’ve also heard that my house isn’t on the list. That is correct. None of my panes were broken.', 'Mister Amory came here every month to ask for more time. He always brought me a glass marble. I thought that he was trying to bribe me, so I wrote them all down in the book, under “various”.', 'Last night I laid them on Miss Dorrit’s map. Every one of them has the colour of a pane. He gave me a sample each time, so that I’d have the whole window as well. And I put them in a drawer.', 'There are eleven, but only ten fit. The last one has no colour at all. I think that it belongs to the pane with the question mark. Please take it.'] },
-        scene: ['The clear marble', ['It’s heavier than it looks. When you hold it up, you can see the whole square in it, upside down and very small.', 'Clear glass was the hardest thing that Lorenz ever taught you, because you can see everything in it that has gone wrong. There’s nothing wrong with this one.']] },
-      { by: 'astrid', call: 'Astrid Dorrit has found out which house the empty pane belongs to.',
-        say: { astrid: ['I’ve measured it three times now. The pane with the question mark is on the Millstream, almost at the end. It’s the glasshouse. It’s your window, the one next to the door.', 'So he’d already decided that you should have it, do you see? He only didn’t know if you’d come. And he didn’t want to choose a colour for you.', 'That’s why you have to make that one yourself. Make whatever you like, as long as it’s glass, and I’ll cut the pane from it. I’m not going to help you, and I’m not going to say anything about the colour.'] },
-        task: 'Make something out of glass, in the colour that you’d like for the last pane, and give it to Astrid Dorrit.', need: { glass: 1 }, give: 'Give her the glass for the last pane', pay: 0,
-        scene: ['The great window', ['You put in the last pane together. Astrid has told Josse, and Josse has told everybody else: at eight o’clock all of them are going to put a lamp in the window.', 'You walk up to the Overlook to see it. There’s blue down by the water, and green along the canal, and gold around the square. It’s all there, the way he drew it. Nobody has ever seen it before, not even Lorenz.']],
-        thanks: { astrid: ['I’d said that I wasn’t going to say anything about the colour. I’d have taken a different one, and it would have been wrong.', 'He’d have stood up there with his hands in his pockets, and he’d have found one pane that he didn’t like. And then he’d have gone home and made it again.'] } }],
-    end: ['Lorenz drew every single pane of it, and wrote the colour next to it in his small handwriting. Now you know that it’s a map.', 'Where the question mark was, you’ve written in your own colour.'],
-    look: { a: ['A coloured pane', ['There’s a small number in the corner. Lorenz Amory put it in during the Hunger Winter, when the window was broken and there was no glass in the whole city.']],
-      c: ['The last pane', ['The pane next to your door has a different colour from all the others. There’s no number in the corner. Lorenz left that one to you.']] } },
-
-  smith: { t: 'The other half',
-    pre: ['The piece that isn’t finished', ['Sunniva Garrow has given you something for your wall. Her uncle had a forge on the Millstream for forty years, and this is the last thing that he worked on.', 'It’s a bar as long as your arm. One half is twisted like a rope, and you can’t find a single mistake in it. The other half hasn’t been touched. She doesn’t know what it was going to be. You’ve hung it over your desk.']],
-    c: [
-      { by: 'sunniva', call: 'Sunniva Garrow would like to tell you something about her uncle.',
-        say: { sunniva: ['There’s something that I haven’t told you. You’ll hear it on the Millstream anyway, so I’d rather say it myself. My uncle and I didn’t speak to each other for the last two years.', 'My father taught me armour. But everything else I learned at that anvil. And then I told him that I was going to work on my own, and he said that the forge would be too big for one person. And I said, “Then get a smaller one.”', 'We lived four streets apart. I could hear his hammer in the morning, and I’m sure that he could hear mine. And then one morning I couldn’t.', 'So I don’t know what that bar was going to be. I’d like to. If you find anything in that house, a drawing, or anything at all, will you show it to me?'] } },
-      { by: 'hamish', call: 'Hamish Staveley came by this morning with an empty bucket. He wanted to know if he could have some embers.',
-        say: { hamish: ['I hope you don’t mind me asking. My fire had gone out, and my grandmother always said, “If yours is out, go to Garrow’s.”', 'Nobody’s told you about that? In the Hunger Winter he was the only one on the Millstream who still had coal, so he kept that fire going for eleven weeks. Day and night! Every morning we stood in a queue with our pots and shovels, and everybody got some embers to take home.', 'That’s why people don’t like it when that chimney’s cold. They call it bad luck, but it isn’t about luck. They remember what it was like.', 'We all had a pot with a handle, and they hung on a rail next to his door. The rail’s still there, but the hooks have rusted away. If you made three new ones, I’d put them up.'] },
-        task: 'Forge three wall hooks for the rail with the ember pots, and give them to Hamish Staveley.', need: { d: 'iwhook', n: 3 }, give: 'Give him the hooks', pay: 90,
-        thanks: { hamish: ['They’re up! I hung mine there first, so that it didn’t look so empty, and by the evening there were three more.', 'One of them belongs to old Mrs Rask. She hasn’t talked to me since that business with the goat. And she’s hung hers right next to mine!'] } },
-      { by: 'sunniva', call: 'Something was hidden in the wall of the forge on the Millstream. Gideon Plumb has put it on your desk.',
-        find: ['A drawing on a board', ['The board was behind the plaster, and there’s a drawing on it in chalk. A long arm of twisted iron comes out of a wall, and a big basket hangs from it, with a fire in it.', 'Under it he’s written: “For the corner. Then nobody has to knock.” And there are two words next to the arm, one at each end. The left one is “me”. The right one is “Sunniva”.']],
-        say: { sunniva: ['A fire basket. For the street. So that people could fetch their embers without having to ask him for them. Yes, he’d have thought of that.', 'What does it say there, at the end? ... No, I can read it. I just wanted to hear somebody else say it.', 'He didn’t leave it unfinished. That half was mine. He’d done his, and then he waited for me to come and do the other one. And I was four streets away, and I was waiting for him to say something.', 'I can’t do it yet. Give me a few days. I’ll make the basket first. You could do the hinges for the lid, it needs one for when it rains.'] },
-        task: 'Forge two hinges for the lid of the fire basket, and give them to Sunniva Garrow.', need: { d: 'iwhinge', n: 2 }, give: 'Give her the hinges', pay: 130,
-        thanks: { sunniva: ['Good. They close by themselves, that’s what you need when it’s windy.', 'The basket’s finished. It’s so heavy that two people had to help me get it out of the door. Now there’s only the arm left.'] } },
-      { by: 'sunniva', call: 'Sunniva Garrow has rolled up her sleeves. She says that she’s ready.',
-        say: { sunniva: ['I’d like to do it today. At his anvil, if that’s all right with you. You hold the bar, and I’ll turn it.'] },
-        scene: ['The other half', ['The iron is yellow when it comes out of the fire. You hold one end in the vice, and Sunniva turns the other one, slowly, without stopping. Neither of you says a word for an hour.', 'When it’s cold, she holds it up to the door and looks along it. Then she looks again.']],
-        thanks: { sunniva: ['Look at the twist. I turn to the left, I’ve always done it like that. He turned to the right, like everybody else. He used to say that mine were the wrong way round.', 'And now look at his half. It goes to the left as well. He’d turned his the wrong way round, the whole length of it, so that it would fit mine.', 'I’m all right. It’s only the smoke.'] } },
-      { by: 'tamsin', call: 'Tamsin Reeve has heard about the fire basket, and she wants to talk to you.',
-        say: { tamsin: ['An open fire in the street. Do you know how many rules that breaks? I’ve looked it up. It’s four.', 'My mother went to that forge every morning, with a soup pot, for eleven weeks. She came home with it under her coat, and we all stood around it before she’d even shut the door.', 'So I’ve had a fifth rule written. There has to be a fire on that corner every night, by order of the Commons, and anybody may take from it. Now I need a sign, and a handful of nails to put it up.'] },
-        task: 'Forge some nails for the sign on the corner, and give them to Tamsin Reeve.', need: { d: 'iwnails' }, give: 'Give her the nails', pay: 60,
-        thanks: { tamsin: ['It’s up. And I’ve seen Sunniva there every evening since. She says that she’s only checking the hinges.', 'And your year is over, as far as I’m concerned. You’ve kept the fire going for longer than anybody asked you to. The forge is yours, without conditions.'] } }],
-    now: 'A nail over the desk', end: ['There’s only a nail left over the desk. The bar hangs outside now, on the corner, with a fire at the end of it.', 'One half of it was turned by Garrow, and the other one by Sunniva. You have to look very closely to see where they meet.'],
-    look: { a: ['The rail with the pots', ['Old iron pots with handles, one next to the other, on hooks that you forged. Some of them have names scratched into the bottom.', 'In the Hunger Winter people carried embers home in them.']],
-      c: ['The fire on the corner', ['A big iron basket on a twisted arm. The sign says: “There is a fire here every night. Take what you need. By order of the Commons.”', 'Somebody has left a small shovel next to it.']] } },
-
-  wood: { t: 'K. R.',
-    pre: ['Your mother’s plane', ['You’ve found your mother’s plane at the bottom of your chest, and you’ve hung it over your desk. She was a ship’s carpenter, and she had it with her on eleven ships.', 'There are letters burned into the side, a K and an R. They aren’t hers. You’ve never found out whose they are.']],
-    c: [
-      { by: 'anselm', call: 'Anselm Birk has seen the plane over your desk. He’d like to ask you about it.',
-        say: { anselm: ['Where did you get that plane? ... From your mother. And she had it from somebody on the ships. I see.', 'It says K. R. on it, doesn’t it? That’s Katrin Rook. She was the town’s carpenter before me. My father taught me how to make a box that shuts properly. But she taught me how to build something that people can walk on.', 'She went away. That’s more than forty years ago now. She took her tools down to the harbour, and she got on the first ship that needed a carpenter. I never heard from her again.', 'I’ve often hoped that she was all right. And now you’re here, and your mother had her plane. So she must have taught somebody. That’s good. That’s really good to know.'] } },
-      { by: 'hesper', call: 'Somebody has nearly fallen down the steps of the Assay House. Hesper Quill would like to see the town’s carpenter.',
-        say: { hesper: ['I’ve mentioned the steps to you before. I’d like to mention them again. A client has lost his hat, and very nearly his leg.', 'They’re oak, and they’ve held for forty-five years. I’d like the next ones to do the same. When you take up the loose board, please have a look at the underside. I once saw that there’s something written on it, and I’d like to know what.', 'You’ll need something for people to step on while you’re working. Two stools would be enough. Solid ones, please. I’ll be using them myself.'] },
-        task: 'Make two stools, and take them to Hesper Quill at the Assay House. Then you can mend the steps.', need: { d: 'wdstool', n: 2 }, give: 'Give her the stools and mend the steps', pay: 140,
-        thanks: { hesper: ['Thank you. I’ve tried out every step twice, before we opened, when nobody could see me.', 'So it says “K. R.”, and a year, and under that: “If you can read this, it’s time for a new one.” I like that. Would you write something under yours?'] } },
-      { by: 'anselm', call: 'Something was hidden in the wall of the workshop on Linden Square. Gideon Plumb has put it on your desk.',
-        find: ['A roll of drawings', ['They were behind the tool rack, tied up with a cord. There are footbridges, stairs and market stalls, and every sheet is signed “K. R.”', 'The last one is a footbridge over the Millstream. Somebody has written across it in red: “Collapsed on the fourth of March. Two people hurt. The carpenter is to blame.” And under that, in pencil: “The pegs on the left side were missing. I never checked. K. R.”']],
-        say: { anselm: ['Where was that? ... Behind the tool rack. I’ve stood in front of that rack for forty years.', 'I know about the pegs. I’ve always known. She’d told me to put them in, on both sides. I was sixteen. I did the right side, and then it was time to eat, and then a friend came by.', 'When the bridge came down, they asked who’d built it. She said, “I did.” And she looked at me, and she didn’t say anything else. A week later she was gone.', 'I’ve never told anybody. I’ve used twice as many pegs ever since, in everything I’ve built. I know that it doesn’t change anything. ... Would you leave me alone for a bit? I have to think about what I’m going to do.'] } },
-      { by: 'anselm', call: 'Anselm Birk has been to see Tamsin Reeve. He’d like to talk to you.',
-        say: { anselm: ['I’ve told Tamsin. I’ve told her everything, and she wrote it down. She’s going to read it out at the Commons on Sunday. I feel sick when I think about it. But I’ve slept.', 'And I asked her about the footbridge. They only ever mended it, you know. It’s never had a proper railing since then, and there’s nothing on it that says who built it. I want to do it again, and I want to do it right.', 'I can still do the beams. But I’d like you to do the pegs. You’ve got her plane. I’d need a mallet, a good one. Mine has split.'] },
-        task: 'Make a mallet for Anselm Birk, so that he can build the footbridge again.', need: { d: 'wdmallet' }, give: 'Give him the mallet', pay: 120,
-        thanks: { anselm: ['That’s got a good weight. Thank you.', 'They read it out on Sunday. It was very quiet. And afterwards a man came up to me, he’s nearly eighty. He was on that bridge. He showed me his crooked arm, and then he asked me if I needed somebody to hold the boards.'] } },
-      { by: 'anselm', call: 'The footbridge is finished, and Anselm Birk has had a parcel from the coast.',
-        say: { anselm: ['I wrote to the harbour office in Sarn. I asked them if anybody knew what had become of Katrin Rook. And yesterday I got a parcel.', 'She had a boatyard, further up the coast. She died six years ago, she was eighty-one. She taught eleven apprentices there, and they’ve sent me a list. Your mother’s name is at the top.', 'And there was a note for me. She never posted it, they found it in her tool box. It says: “Anselm, I should have checked them. You were a child. Have you been eating properly?”', 'I’ve read it about thirty times now. Come on. They’re all waiting for us at the bridge.'] },
-        scene: ['The footbridge', ['It’s still light, and half of the Millstream has come to look. Anselm gives you a hot iron with two letters on it, and you burn “K. R.” into the railing.', 'Then he puts the iron back into the fire, and takes out another one. They’re your own letters. He must have made it in secret. There’s room for them, right next to hers.']],
-        thanks: { anselm: ['Go on, walk across. You first. ... It doesn’t move at all!', 'I’d like to stand here for a bit, if you don’t mind. I haven’t stood on this bridge since I was sixteen. I’ve always gone round by the mill.'] } }],
-    end: ['It’s small enough for one hand. Your mother had it with her on eleven ships, and Katrin Rook had it before her.', 'Under the K and the R there’s a third pair of letters now. They’re yours.'],
-    look: { c: ['The railing', ['It’s oak, and there are twice as many pegs in it as it needs. Two pairs of letters are burned into the wood, a K and an R, and next to them your own.', 'Somebody has written in chalk: “Left side checked.”']] } },
-
-  herb: { t: 'Come before the snow',
-    pre: ['A letter that you didn’t write', ['Bettany Reeve has brought you a letter. She found it in the old herb shop. It belonged to Cecily Marsh, who taught you by post for years, and who went away in the autumn without telling anybody where she was going.', 'It’s in your handwriting, or in something that looks very much like it. You didn’t write it. It says: “I’ve found it. Come before the snow.” You’ve hung it over your desk.']],
-    c: [
-      { by: 'bettany', call: 'Bettany Reeve has been comparing handwriting.',
-        say: { bettany: ['I’ve got the note that you wrote me, the one about the sage, and I’ve got that letter from the wall. Look at the “f”. And look at the “k”, with the little hook! It’s the same hand. If you say that you didn’t write it, then I believe you. But I don’t understand it.', 'And Cecily must have thought that it came from you. She packed a bag and left, in one night, and she’s seventy-three!', 'I’ve smelled the paper. Don’t look at me like that, I do that with everything. It smells of smoke and resin. Nobody in town has paper like that.', 'I’m going to ask everybody who comes in from outside with a cart. Somebody must have seen her. She’s small, but she walks very fast.'] } },
-      { by: 'agathe', call: 'Half of the town has a cough, and Sister Agathe is asking for you at the infirmary.',
-        say: { agathe: ['I have nineteen people in here with the same cough. Syrup helps them to sleep, but in the morning it’s back again. Cecily used to say that there was something much better for it.', 'It’s called white lungwort. It grew up in the hills, and in the Hunger Winter people dug up every single plant. Nobody has seen any since. She went to look for it every summer.', 'Would you make me two more bottles of cough syrup? And if you have the time, sit down with some of them when you bring it. That isn’t medicine, I know. But I write everything down, and it helps.'] },
-        task: 'Make two bottles of cough syrup, and take them to Sister Agathe at the infirmary.', need: { d: 'cough' }, give: 'Give her the bottles', pay: 90,
-        thanks: { agathe: ['Thank you. Eleven of them have slept through. And the old fisherman by the window talked to you for an hour, about herrings. He hadn’t said a word since Monday.', 'I’ve been thinking about that letter of yours. “I’ve found it.” What would Cecily drop everything for, in the middle of the night?'] } },
-      { by: 'bettany', call: 'Something was hidden in the wall of the herb shop on Linden Square. Gideon Plumb has put it on your desk.',
-        find: ['Cecily’s last notebook', ['In spring her handwriting is small and tidy. In summer the letters are as big as your thumb. In autumn there are only three or four words on each page.', '“Can’t read the labels any more. I know them by the smell.” “Haven’t told anybody.” “The new one in Alder learns fast. She couldn’t write at all, so I gave her my best letters to copy. Now she writes exactly like my other one.”']],
-        say: { bettany: ['She was going blind? And I said to her, every single morning, “Look at these colours, Cecily!” And she said, “Lovely.”', 'So that’s why it’s your hand! There’s somebody up in Low Alder who learned to write from your letters. She’s got another pupil. And she’s the one who’s found the lungwort!', 'And her spectacles are still here. I thought that she’d forgotten them. But they weren’t any use to her any more.', 'There’s a cart to Alder tomorrow. She’s been up there since the autumn, so she’ll have used up everything she had. Can you give me some red draught for her?'] },
-        task: 'Make two bottles of red draught for Cecily Marsh, and give them to Bettany Reeve.', need: { d: 'heal' }, give: 'Give her the bottles', pay: 0,
-        thanks: { bettany: ['It’s on the cart. I’ve put in a cake as well, and a letter. I wrote it in very big letters. And then I thought, Bettany, you goose, she can’t read those either!', 'So now the driver knows it by heart. He has to say it to her. He went quite red at the end.'] } },
-      { by: 'bettany', call: 'There’s a letter on your desk, and it’s in your own handwriting.',
-        find: ['A letter from Low Alder', ['“I’m sorry about the handwriting, I haven’t got another one. My name is Liv. Mrs Marsh is with us, and she’s well. She says that the red draught was a bit too sweet.”', '“There’s a whole slope of white lungwort behind the old charcoal pits. She can only see light and dark now, but she feels her way along with her hands, and she finds more of it than I do. She won’t come home before I can do it alone. She says that there’s no hurry, because she’s left somebody in town who doesn’t need her any more.”']],
-        say: { bettany: ['She’s well! She’s well, and she’s complaining! Oh, I’m so glad.', '“Somebody who doesn’t need her any more.” That’s you! Did you read that? I worked next door to her for six years, and she never once let me water anything.', 'And they’ve sent a whole sack of the leaves, already dried. It says on it what you have to do. Two bottles of cough syrup, and a handful of leaves in each. Take them to Sister Agathe, and then we’ll see what she writes down.'] },
-        task: 'Make two bottles of cough syrup with white lungwort in them, and take them to Sister Agathe.', need: { d: 'cough' }, to: 'agathe', give: 'Give her the syrup with the lungwort', pay: 160,
-        thanks: { agathe: ['It was so quiet this morning that I went through the whole ward twice. I thought that something had happened. They were all asleep.', 'I’ve written it down, four pages. And I’ve put three names at the top. Yours, and Cecily’s, and the girl’s.'] } },
-      { by: 'cecily', call: 'An old woman is sitting on the bench in front of the herb shop on Linden Square. Bettany Reeve says that you should come at once.',
-        say: { cecily: ['Say something, so that I know where you are. ... There. So that’s what you sound like. I’d imagined somebody much shorter.', 'I came down with the cart this morning. Liv can manage on her own now, she threw me out. And I’ve been to the infirmary. That syrup is better than mine. I told Agathe that it was mine, but she’d already written it down.', 'I should have told you about my eyes. And I should have told Bettany. I was ashamed of it, as if I’d left them lying around somewhere.', 'The shop is yours. I’m not here to take it back. But I’d like to have this bench in the mornings, if nobody else needs it. People can tell me where it hurts, and you do the rest.', 'And I’ve brought you something. It’s white lungwort, a whole sack of plants, with the earth still on the roots. It likes to stand on the shady side of a house, and it doesn’t like to be fussed over. So don’t tell Bettany.'] },
-        scene: ['White lungwort', ['You plant it together along the front of the house. Cecily makes the holes with her hands, and you put in the plants. She doesn’t bend a single leaf.', 'Your old letters are still hanging over the desk. You hang another one next to them. It’s in your handwriting, and you didn’t write it, and now you know who did.']],
-        thanks: { cecily: ['Good. That’s that. And now I’d like to know who drowned my sage.'] } }],
-    end: ['They’re your own letters, four years of them, with Cecily’s notes in the margin. The last one is from Liv, in Low Alder, who learned to write from yours.', '“I’ve found it. Come before the snow.”'],
-    look: { c: ['White lungwort', ['Small white flowers, with spots on the leaves. In the Hunger Winter people dug up every single plant in the hills. These have come from the slope behind Low Alder.', 'There’s a card in the earth, written in very big letters: “Do not water. This means you, Bettany.”']] } },
-
-  trade: { t: 'When it is safe',
-    pre: ['The list with the names', ['Lucian Gaunt has sent you a list. It used to hang in the old lock-up on Linden Square, and he thinks that it should stay with the crates.', 'There are thirty-one names on it, with an address next to each of them, and none of them has been ticked off. At the top it says: “To be delivered.” And underneath, much smaller: “When it is safe.” You’ve hung it over your desk.']],
-    c: [
-      { by: 'gaunt', call: 'Lucian Gaunt has found out who had the lock-up on Linden Square before you.',
-        say: { gaunt: ['I’ve been through the old papers. The man was called Wendel Ames. He had a carter’s licence, and he always paid on the day. And then, in the February of the Hunger Winter, he stopped.', 'I’ve asked around. Everybody remembers him, and nobody wants to talk about him. They say that he took people’s things, locked them up, and never gave them back.', 'And yet there’s this list. A thief doesn’t write down thirty-one addresses. I’ve met a few, in my profession.', 'By law the crates are yours, because you bought them. You could have opened them on the first evening. I only mention it because I’ve noticed that you haven’t.'] } },
-      { by: 'nettie', call: 'Nettie Marsh has seen her own name on one of the crates in the lock-up.',
-        say: { nettie: ['I wasn’t being nosy! Well, I was. The door was open, and there’s a crate in there that says “N. Marsh, the shop with the bell”. That’s me. I mean, that was me, when I still had a shop.', 'I took it to Wendel Ames in January, in the Hunger Winter. And in February I wanted it back, and he wouldn’t let me in. I hammered on that door half the night, and I called him things that I’ve never called anybody. He just stood behind it and said, “Not yet, Nettie.”', 'I don’t even know if I want to see it. ... Yes, I do. Would you bring it to me? And if you’ve got the cart out anyway, there are a lot of old people in my lane, and they could all do with some candles. Five boxes? I’ll share them out.'] },
-        task: 'Bring Nettie Marsh her crate, and five boxes of candles for the old people in her lane.', need: { w: 'candle', n: 5 }, give: 'Give her the crate and the candles', pay: 120,
-        thanks: { nettie: ['It’s the bell from my shop! And the dolls’ house. My father built that for me, it took him two winters. It’s all there. He’s even wrapped up the little chairs, one by one.', 'So he didn’t sell it. He looked after it. But why wouldn’t he give it back to me? I was standing right there!'] } },
-      { by: 'gaunt', call: 'Something was hidden in the wall of the lock-up on Linden Square. Gideon Plumb has put it on your desk.',
-        find: ['Wendel Ames’ book', ['“The eleventh of January. Twelve people today. They’ve burned their chairs and their beds, and now they’re looking at the cradle. They say: take it away from me, Wendel, and don’t give it back before it’s safe. Whatever I say to you.”', '“The ninth of February. They were at the door again all night. I didn’t open it. It’s very cold in here. There are thirty-one crates of dry wood in this room, and I know what’s in every one of them.” That’s the last page.']],
-        say: { gaunt: ['I’ve looked him up in the register. The tenth of February. A neighbour found him. It says, “Of the cold.”', 'He had enough wood for the whole winter. He was sitting next to it. ... Forgive me. I usually only deal with the things, and not with the people.', 'So that’s what he meant. He was keeping their things safe from themselves. They’d asked him to.', 'I think that we should deliver them now, all of them. I’ll lend you two of my men. The first cart goes out to the farms, and they’re short of salt out there. Five sacks, if you have them, so that we don’t come with nothing but memories.'] },
-        task: 'Get five sacks of salt for the first cart, and give them to Lucian Gaunt.', need: { w: 'salt', n: 5 }, give: 'Give him the salt', pay: 140,
-        thanks: { gaunt: ['Twenty-six of them have been delivered. Four of the families have moved, but I’ve found their addresses.', 'I went along myself for a day. A man in Lantern Street opened his crate on the doorstep, and there was a violin in it. He tuned it, and then he stood there in his shirt and played until it was dark.'] } },
-      { by: 'gaunt', call: 'There’s one crate left in the lock-up, and Lucian Gaunt doesn’t know what to do with it.',
-        say: { gaunt: ['Thirty have been delivered, and one is left. I’ve checked it three times. The name on it is “W. Ames”, and the address is the lock-up.', 'He put something of his own in there as well. It’s the first name on the list. He must have done that before anybody else asked him.', 'You should open it, and not I. I’ve opened a great many crates in my life, but I don’t think that I can open this one.'] },
-        scene: ['Crate number one', ['There’s a lot of straw in it, and a small sledge. It’s painted red, and it has never been used. Somebody has written on the underside with a brush: “For Lena, when she’s big enough.”', 'There’s a receipt in the crate, too. He’d made it out to himself.']],
-        thanks: { gaunt: ['There is a Lena Ames. I’ve looked. She lives with her mother, in a village on the coast. She was five years old when he died.', 'I’m going to write to her. By hand, I think.'] } },
-      { by: 'gaunt', call: 'Lucian Gaunt has had an answer from Lena Ames.',
-        say: { gaunt: ['She writes that she always thought her father had been a thief. That’s what the other children told her. She and her mother left the city because of it.', 'They’re coming on Sunday, both of them. I’ve told everybody on the list. I don’t know who’ll be there.', 'I’d like to put his name back over the door. And I’d like to have a light in the window for each of the crates, if you have the candles. Five boxes would do.'] },
-        task: 'Get five boxes of candles for the window of the lock-up, and give them to Lucian Gaunt.', need: { w: 'candle', n: 5 }, give: 'Give him the candles', pay: 60,
-        thanks: { gaunt: ['They all came. Every one of them, or their children. And they’d brought whatever was in the crate. There was a cradle with a baby in it. Nettie Marsh rang her bell.', 'Nobody made a speech. They went up to the girl, one after the other, and showed her what her father had kept for them. It took three hours.', 'She has left the sledge here. She says that she’s too big for it, and that you should lend it to anybody who asks. I’ve told her that this isn’t how one runs a business. She laughed at me.'] } }],
-    end: ['Thirty-one names, thirty-one addresses, and every one of them is ticked off.', 'Somebody has crossed out the line “When it is safe”, and has written a date next to it. It’s the Sunday when Lena came.'],
-    look: { c: ['W. Ames', ['There’s a new sign over the door, with his name on it. On the window sill there’s a light for each of the thirty-one crates.', 'A small red sledge leans against the wall. A label hangs from it: “Take me with you. Bring me back.”']] } },
-
-  brew: { t: 'The crossed-out line',
-    pre: ['Your grandmother’s recipe', ['Hamish Staveley has told you that your grandmother learned to brew in the small cellar on the Millstream. You still have her recipe for ale, and you’ve hung it over your desk.', '“Water, malt, hops, and a night by the open window.” And then there’s a line that she’s crossed out, so hard that the pen went through the paper. The first letter could be an S. It has never tasted right without that line.']],
-    c: [
-      { by: 'hamish', call: 'Hamish Staveley has had an idea about your grandmother’s recipe.',
-        say: { hamish: ['I’ve been thinking about that line. It begins with an S, you say. So I’ve made a list! Salt, sugar, sage, syrup, saffron, sorrel.', 'And then I tried them all, in six mugs. The one with the salt was bad. The one with the sage was so bad that I had to go outside.', 'So it isn’t any of those. My father always said that there was something in her beer that you couldn’t buy. He made a strange face when he said it. And then my mother would get up and clear the table.', 'But somebody must know. She lived here for six years! I’ll ask around, and you keep brewing.'] } },
-      { by: 'hamish', call: 'Hamish Staveley would like to take a barrel to the men who clear the hill road.',
-        say: { hamish: ['There are eight men who clear the hill road when it snows. They start at four in the morning, and when we get up, it’s done. So nobody ever thinks of them.', 'Old Bartel’s been doing it for fifty years. And when he was a boy, he lived over the brewhouse, when your grandmother was here! If anybody remembers something, then it’s him.', 'You can’t ask a man like that without a beer in your hand. Twenty mugs of small ale, and I’ll do the carrying.'] },
-        task: 'Brew small ale for the men who clear the hill road, twenty mugs of it, and give it to Hamish Staveley.', need: { ale: 20 }, give: 'Give him the ale', pay: 110,
-        thanks: { hamish: ['He drank it very slowly, and then he said, “It’s good. But hers was better when he was there.” I asked him who he meant, and he didn’t hear me. Or he said that he didn’t. I know that trick, I use it myself.', 'And he told me that he always knew when she was brewing, because everybody on the Millstream had their windows open. In November!'] } },
-      { by: 'hamish', call: 'Something was hidden in the wall of the small brewhouse on the Millstream. Gideon Plumb has put it on your desk.',
-        find: ['A sheet of music', ['It’s a song, written out by hand. It’s called “The Miller’s Three Daughters”, and at the top it says “Second voice”. There’s only the one voice on it.', 'Your grandmother has written notes in the margin. “First verse, put in the malt. Second verse, keep stirring. Third verse, lid on.” And at the bottom: “Sing it three times. D. always takes the last verse too slowly. It’s better like that.”']],
-        say: { hamish: ['“Sing it three times.” There’s your S! She had no clock in here, so she sang, and when the song was over, it was done. That’s so clever!', 'And who’s D.? ... Oh. That’s my father. Duncan. He always told us that her beer was the only thing that could ever make him sing. We thought it was a joke. We used to laugh about it.', 'He got married in the spring, and that was the spring when she went away. And then she crossed it out. Oh dear.', 'He never sang at home. Not once. I’ve been singing all my life, and he used to stand in the door and listen, and I thought that he didn’t like it.'] } },
-      { by: 'hamish', call: 'Hamish Staveley has turned his father’s old chest upside down.',
-        say: { hamish: ['I’ve got it! It was in the lining of his good coat. “The Miller’s Three Daughters”, first voice! He’d kept it in there for fifty years.', 'So now we’ve got both of them. I’ll take his, and you take hers. I’ve been told that I’m loud, but I’ve never been told to stop. Well, not often.', 'Brew it the way you always do, twenty mugs. But leave the window open, and don’t look at the clock. We’ll go by the song.'] },
-        task: 'Brew twenty mugs of small ale, with the window open and with both voices, and give them to Hamish Staveley to try.', need: { ale: 20 }, give: 'Try the ale with him', pay: 110,
-        scene: ['Three times through', ['You remember how it was. Hamish sang so loudly that the ladle rattled, and you took the second voice. At the end of the last verse he got slower and slower, and you waited for him.', 'Halfway through the third time, somebody opened a window on the other side of the water. And then somebody else did.', 'Now the barrel is open, and you both taste it, and neither of you says anything for a while.']],
-        thanks: { hamish: ['That’s it, isn’t it? That’s what it’s supposed to taste like!', 'It only had to stand a bit longer. He took the last verse too slowly, so it got two more minutes. After he’d gone she sang it on her own, and it was never right again. And she couldn’t tell anybody why.'] } },
-      { by: 'hamish', call: 'People on the Millstream have been asking Hamish Staveley when the two of you are going to sing again.',
-        say: { hamish: ['They keep asking me when there’s going to be another one. And they don’t mean the beer! They want another evening. Old Bartel wants to know if he can bring his chair.', 'So I’ve built two long tables out of old staves, and we’ve put them down by the water. And I’ve painted a sign. It’s got both their names on it, Edda and Duncan. I thought about it for a week. I think that my mother would have let me.', 'You bring twenty mugs, and I’ll bring the people.'] },
-        task: 'Brew twenty mugs of small ale for the evening on the Millstream, and give them to Hamish Staveley.', need: { ale: 20 }, give: 'Give him the ale for the evening', pay: 160,
-        thanks: { hamish: ['Did you see that? The whole bank was full! And the old ones knew all the words. They’ve known them for fifty years, and nobody ever asked them.', 'I took the last verse too slowly. I didn’t do it on purpose! It just happens.'] } }],
-    end: ['“Water, malt, hops, and a night by the open window.” You’ve written the last line again, under the one that she crossed out.', '“Sing it three times. The last verse slowly.”'],
-    look: { c: ['Edda and Duncan’s', ['Two long tables made of old barrel staves. The sign says “Edda and Duncan’s”, and somebody has painted a few notes under it.', 'People sit here in the evening when it’s warm. Hamish says that you can sit here when it’s cold, too, you only have to sing louder.']] } },
-
-  inn: { t: 'Reserved',
-    pre: ['The card from the free table', ['Roz Tarry has brought you a small card in a frame. It belonged to old Captain Berrow, who had a cookshop on Linden Square. He kept one table free, every evening for nine years, and he never said who it was for.', 'The card says: “Reserved.” There’s a date on the back. It’s the day when the harbour froze, in the Hunger Winter. You’ve hung it over your desk.']],
-    c: [
-      { by: 'roz', call: 'Roz Tarry has been thinking about the date on the captain’s card.',
-        say: { roz: ['I’ve been thinking about that date, love. It’s the day when the harbour froze. He was still out there then, with the Constance. She was the last ship that tried to get in.', 'She got stuck in the ice, half a mile out. They had no coal left, and nobody in town could see them, because it was snowing. There were fourteen of them on board. Thirteen came home.', 'And he never told me how. I did ask him once. He got up and washed his plate.', 'So there’s somebody he was waiting for, every evening, for nine years. And nobody ever came. I can’t stop thinking about it.'] } },
-      { by: 'roz', call: 'Roz Tarry needs some help with the night shift at the harbour.',
-        say: { roz: ['There’s a shift at the harbour that finishes at midnight. By then everything’s shut. I’ve been leaving them some bread on the step, but they need something hot.', 'And one of them was on the Constance! He told me so himself, when he’d had two glasses. He won’t talk to me about it any more, because I started crying. But he might talk to you, if you’ve got a pot in your hand.', 'Make eight bowls of vegetable soup, and we’ll walk down there together.'] },
-        task: 'Cook eight bowls of vegetable soup for the night shift at the harbour, and give them to Roz Tarry.', need: { soup: 8 }, give: 'Go down to the harbour with her and the soup', pay: 120,
-        scene: ['The man from the Constance', ['He eats two bowls before he says anything. “We’d burned the table by then, and the bunks,” he says. “And then there was a light, out on the ice, where nothing can be. It was high up, as if somebody was carrying it on a stick. It came straight towards us.”', '“He told us to walk behind him, and to step where he stepped. We never saw his face, he had a scarf on. And when we got to the quay, he counted us, and he turned round and went out again. Because there were only thirteen.”']],
-        thanks: { roz: ['He went out there again? For the last one? ... And nobody knows who he was!', 'A light on a stick. Who walks around with a light on a stick?'] } },
-      { by: 'roz', call: 'Something was hidden in the wall of the cookshop on Linden Square. Gideon Plumb has put it on your desk.',
-        find: ['The captain’s log', ['“After an hour the light came back. He’d found our boy, but it was too late, and he’d carried him all the way. He laid him down on the quay, and he took off his own coat and put it over him.”', '“I asked him for his name. I told him that there’d be a hot supper for him on any evening of his life, wherever I was. He said: ‘I have to go. The lamps aren’t lit yet.’”']],
-        say: { roz: ['“The lamps aren’t lit yet.” Oh, no. Oh, those silly, silly old men! Both of them!', 'He walks past that window every evening. At the same time, every single evening! He stops, and he puts up his pole, and he lights the lamp right in front of the door. And the captain sat in there and looked at the door.', 'He must have seen him a thousand times. And he never knew it.', 'I’d like to run out and fetch him this minute. But I don’t think that he’d come. You talk to him, love. He likes you.'] } },
-      { by: 'josse', call: 'Somebody has to tell Josse Bellwether about the captain’s log.',
-        say: { josse: ['The captain’s table? Yes, I know it. I’ve seen it through the window. I always thought, that’s nice, there’s somebody he’s waiting for. I used to hope that she’d come.', '... Who told you that? No. I’d seen a light out there that wasn’t one of mine, so I went to have a look. Anybody would have done that.', 'I don’t want a supper for it. There were fourteen of them. I should have counted on the ship, and I only counted on the quay. He was sitting right at the back, and he was too cold to call out.', 'He was called Emmet. I light the lamp at the end of the mole for him, before I start on the others. It isn’t part of my round. Please don’t make a story out of it.'] } },
-      { by: 'roz', call: 'Roz Tarry has a plan, and she needs you for it.',
-        say: { roz: ['He won’t come if we invite him, and he won’t come if we thank him. So we’re not going to do either.', 'You go and tell him that the lamp in front of your door is smoking. He can’t leave that alone. And when he’s there, the soup’s already on the table. He’s never let a plate of soup go cold in his life.', 'Make eight bowls. There might be a few other people there, by accident. I’ve written to all of them.'] },
-        task: 'Cook eight bowls of vegetable soup. Then tell Josse Bellwether that the lamp in front of your door is smoking.', need: { soup: 8 }, to: 'josse', give: 'Tell him that the lamp in front of your door is smoking', pay: 0,
-        scene: ['The free table', ['He looks at the lamp, and he says that there’s nothing wrong with it. Then he sees the table by the door, with the card on it, and a plate of soup. At the other tables there are thirteen people who are trying not to look at him.', 'He takes off his cap and sits down. Nobody says a word. Then an old woman gets up, with a coat over her arm. It’s very old, and it’s been brushed and mended. She hangs it over the back of his chair, and she puts her hand on his shoulder for a moment.', 'When he’s finished, he takes his plate back to the kitchen himself.']],
-        thanks: { josse: ['It was good soup.', 'That was Emmet’s mother. She’s had my coat for nine years. She didn’t know whose it was.', 'I’ll come on Thursdays, if that’s all right. But you’ll have to put the card out for somebody else on the other days. There’s always somebody who’s cold.'] } }],
-    end: ['“Reserved.” Under it you’ve written something, because people kept asking: “For whoever is cold.”', 'On Thursdays you turn it round. Then it says “Josse”.'],
-    look: { c: ['The free table', ['A small table for two, with a lamp on it and a card. “Reserved. For whoever is cold.”', 'The street lamp in front of the house is always the second one to be lit.']] } },
-
-  farm: { t: 'Bean',
-    pre: ['The marks on the wood', ['Gudrun Thwaite has given you a piece of an old door frame. It comes from the empty farm outside the gate, and she didn’t want it to rot out there.', 'There are pencil marks on it, for every birthday of four children. Jonas, Elsbeth, Till, and the smallest one is only called “Bean”. They all stop in the same year. You’ve put it up next to your desk.']],
-    c: [
-      { by: 'gudrun', call: 'Gudrun Thwaite would like to talk to you about the pencil marks.',
-        say: { gudrun: ['You’ve seen the marks on that door frame, haven’t you? I knew that you’d ask me one day. I was hoping that you wouldn’t.', 'Those are the Marlow children. Their parents died in the Hunger Winter, both in the same week, and the four of them were alone out there. Jonas was seventeen, and Bean was seven.', 'He came to my door. And I told him that I had nothing left. That wasn’t true. I had one sack, for us. I said that he should come back in two days, and I’d see what I could do.', 'They didn’t come back. When I went over there, the house was empty, and somebody had wiped the table. That’s why I’ve kept those strips clear for nine years. I couldn’t do anything else for them.'] } },
-      { by: 'gudrun', call: 'Gudrun Thwaite has found out something about the four children.',
-        say: { gudrun: ['I’ve asked about those children at every market for nine years. And now the cook at the infirmary tells me something, and that’s five streets from here! I’d never asked there. I think that I was afraid of the answer.', 'Four children came in that February, with frozen feet. They stayed for three weeks. The big one didn’t want to say what they were called, because he thought that they’d be split up.', 'So they were alive in March! I want to go in there and talk to Sister Agathe, but I can’t go with empty hands. Not again. Would you give me thirty potatoes for their kitchen?'] },
-        task: 'Give Gudrun Thwaite thirty potatoes for the kitchen of the infirmary.', need: { crop: 'potato', n: 30 }, give: 'Give her the potatoes', pay: 100,
-        thanks: { gudrun: ['They went up into the forest, she says. Somebody had told Jonas that there’s always work in Low Alder. He was carrying the little one on his back when they left.', 'I’m going to write to Alder. I’ve started four times already. I don’t know how you begin a letter like that.'] } },
-      { by: 'gudrun', call: 'Something was hidden in the wall of the old farmhouse outside the gate. Gideon Plumb has put it on your desk.',
-        find: ['Four potatoes', ['They’re in a tin, and they’re as hard as stones. Each of them has been wrapped in a piece of cloth. There’s a sheet of paper on top, in a boy’s handwriting.', '“These are for seed. We haven’t eaten them. When we come back, we’re going to plant them. If somebody else finds them, please plant them. Jonas, Elsbeth, Till and BEAN.” The last name is bigger than all the others.']],
-        say: { gudrun: ['They were starving, and they put four potatoes into the wall. For seed. ... Wait. Give me a minute.', 'I’ve had an answer from Alder. Jonas worked for the charcoal burners for two years, and then he went to sea. Elsbeth’s a cook in Sarn. And Till is in the quarries, up at Overmoor.', 'But nobody knows where Bean is. A family took her in, and then they moved away.', 'I’ve written to the three of them. I’ve told them that there’s somebody on the farm again. And I’m going to make a harvest supper, whether they come or not. Would you give me twenty carrots for it?'] },
-        task: 'Give Gudrun Thwaite twenty carrots for the harvest supper.', need: { crop: 'carrot', n: 20 }, give: 'Give her the carrots', pay: 100,
-        thanks: { gudrun: ['Those are lovely. I’ll put them in sand, then they’ll keep.', 'Do you think that they’ll come? I don’t know if I would.'] } },
-      { by: 'gudrun', call: 'A man has been standing at the gate of your farm since this morning. Gudrun Thwaite is quite beside herself.',
-        say: { gudrun: ['Jonas is here! He came on the night boat. He’s been standing at the farm gate since this morning, and he won’t go in.', 'He asked me who it belongs to now, and I explained the law to him. And he said, “Good. I haven’t come to take it back. I only want to see if the door frame’s still there.”', 'Would you go out to him? I couldn’t say anything. He shook my hand! He said, “You’re the lady with the dairy,” and he shook my hand.'] },
-        scene: ['Jonas', ['He has to duck under the door. He looks at the marks for a long time, and then he puts his hand flat on the wood, a good way above the highest one. “I’ve grown,” he says.', 'Later you dig together for an hour, because he can’t sit still. The four potatoes from the wall won’t grow any more, he says. They’re much too old. And then he puts them into the ground anyway.']],
-        thanks: { gudrun: ['He told me something. That day when he came to my door, they’d already packed. He didn’t want any food. He wanted to ask me if I’d look after the strips until they came back.', 'And I was so ashamed about that sack that I didn’t let him finish! Nine years I’ve felt bad about it. And I’ve been looking after his strips the whole time.'] } },
-      { by: 'gudrun', call: 'Gudrun Thwaite is getting everything ready for the harvest supper.',
-        say: { gudrun: ['Elsbeth’s coming, and Till, too! That makes three. I’ve put up notices about Bean in every harbour on the coast. I’ve laid a place for her. I know that it’s silly.', 'Elsbeth wants to cook, and nobody else is allowed near the stove. She needs thirty potatoes, and she says that they have to be from those four strips.'] },
-        task: 'Give Gudrun Thwaite thirty potatoes for the harvest supper.', need: { crop: 'potato', n: 30 }, give: 'Give her the potatoes', pay: 0,
-        scene: ['Harvest supper', ['There are eleven of you at the table when somebody knocks. It’s a girl with a bag over her shoulder, sixteen perhaps. She looks at the faces, one after the other. “I saw a notice at the harbour,” she says. “It said: is anybody here called Bean?”', 'Nobody can say anything. Then Jonas gets up, takes her by the shoulders, and stands her against the door frame, and Till looks for a pencil. She’s taller than Elsbeth. She’s taller than Till.']],
-        thanks: { gudrun: ['Did you see how much she ate? She’s called Beatrix. That’s where the Bean comes from. I never knew that.', 'They’re all coming back next year, for the harvest. I’ve told them that they don’t have to bring anything. And they don’t have to ask, either.'] } }],
-    end: ['Four children, and a mark for every birthday. And a good way above them there are four new ones, nine years later.', 'The new mark for Bean is the second highest. She’s drawn a small star next to it.'],
-    look: { c: ['The long table', ['It’s for the harvest supper, but nobody ever takes it in. Four names are cut into the top, and next to them there’s an empty space. Jonas says that it’s for yours.']] } },
-
-  delve: { t: 'Home',
-    pre: ['The board with the names', ['Philippa Orme has brought you a board from the old lantern house on the Millstream. The lantern keepers used to go down under the town and look for people who hadn’t come back. The last of them was Edric Vale, and he died in the spring.', 'There are forty-three names on it, of people who were never found. One of them is yours. You were four years old, and it took them two days. There’s a thick line through your name, and next to it somebody has written: “Home.” You’ve hung the board over your desk.']],
-    c: [
-      { by: 'philippa', call: 'Philippa Orme would like to ask you something about the board.',
-        say: { philippa: ['I’ve copied all the names from your board. I told myself that it’s for the museum. But that isn’t the real reason. I knew some of them.', 'There are small strokes next to each name, have you seen them? I think that’s how often Edric went down to look. Some of them have sixty. He never stopped.', 'People say that this is why he was the only one left in the end. The others told him that it was no use, and he wouldn’t listen. So they went home, one after the other.', 'He must have marked his way down there somehow. When you go down again, would you look out for that? I’d like to know what he did.'] },
-        task: 'Go down into the old cellars once more, and look for the marks that Edric Vale left there. Then tell Philippa Orme.', need: { trip: 1 }, give: 'Tell her about the chalk marks', pay: 40,
-        thanks: { philippa: ['Chalk marks? Little houses, with a door in them? And why are they so low down, next to your knee? ... Oh. For somebody who’s crawling. So that you can feel your way along the wall and still find them.', 'He’s drawn the way out for people whom he didn’t even know yet. And nobody ever told me about it.'] } },
-      { by: 'philippa', call: 'Philippa Orme has heard something in the old cellars, and she doesn’t want to write it down.',
-        say: { philippa: ['Can I ask you something, and you won’t laugh? I was measuring down there last week, right next to one of his chalk houses. And somebody was knocking. Three knocks, then a pause, and then three more.', 'I’m a scholar. I went up those stairs much faster than a scholar should.', 'And it’s in his notebook as well. “Knocking again. Went down. Nobody there.” He’s written that thirty times! Would you go down and listen? I don’t want to go alone, and I don’t want to go first.'] },
-        task: 'Go down into the old cellars, find out what’s knocking there, and tell Philippa Orme.', need: { trip: 1 }, give: 'Tell her what you heard', pay: 40,
-        thanks: { philippa: ['Water? In an old pipe? It fills up, and then it knocks, and then it runs out? Oh, thank goodness.', 'So he went down there thirty times because of a pipe. Wait, let me look. ... Here. “It’s only the pipe. I know that. But I can’t stay up here when it’s knocking.”'] } },
-      { by: 'philippa', call: 'Something was hidden in the wall of the lantern house on the Millstream. Gideon Plumb has put it on your desk.',
-        find: ['Eight lanterns', ['They were standing in a row behind the plaster, wrapped in oilcloth. All of them have been cleaned. Each one has a small brass plate with a name on it, and you know some of them. One says “B. Tolliver”.', 'There’s a note with them. “I’ve taken these away from you, because every one of you has somebody at home. I haven’t. Please don’t be angry with me. E. V.”']],
-        say: { philippa: ['They didn’t leave him. He sent them away! He took their lanterns, and then he let everybody think that they’d given up.', 'B. Tolliver, that’s our Bram! And Dagny Reed, from the ferry. And Barnaby Quill? He doesn’t even like going into the attic!', 'I’ve asked Barnaby about Edric twice, for my notes. Both times he had to go and look for a book. They must have been ashamed for years.', 'Somebody should give them back. I’d begin with Bram. Would you do it? You’ve got the key to that house, so it should come from you.'] },
-        task: 'Take the lantern with his name on it to Bram Tolliver.', need: { go: 1 }, to: 'bram', give: 'Give him his lantern', pay: 0,
-        thanks: { bram: ['Where did you get that? ... That’s mine. I looked for it for a week. I’d come in one evening, and it wasn’t on its hook, and Edric said, “There isn’t one for you any more. Go home.”', 'I thought that I hadn’t been good enough. My mother was ill that winter, and she only had me. I never told him that. Somebody else must have.', 'I should have asked him why. We nodded to each other in the street for ten years. ... Tell me when you go down again, will you? I’d like to come.'] } },
-      { by: 'philippa', call: 'Eight people came to see Philippa Orme last night, and every one of them had a lantern.',
-        say: { philippa: ['They all came! Eight people with eight lanterns, and they sat in my office until two in the morning. Barnaby had made sandwiches.', 'We’ve been through the whole notebook together. There’s one place that he never described. It only says, “Was with them again today.” It’s behind a door with a chalk house on it, but there’s no arrow next to that one.', 'We all think that we know what it is, and nobody wanted to say it. You’ve been further down than any of us. Would you go and look?'] },
-        task: 'Go down into the old cellars, find the door with the chalk house on it, and tell Philippa Orme what’s behind it.', need: { trip: 1 }, give: 'Tell her what’s behind the door', pay: 60,
-        scene: ['Behind the chalk house', ['You tell her about it. It’s a dry room with a low ceiling. There are forty-two flat stones on the floor, in rows, and there’s a name on every one of them. Next to each stone stands a small lamp, and all of them are filled.', 'So he’d found them. All of them. On the wall it said: “I couldn’t tell the families. As long as they’re on the board, somebody still leaves the door open for them.”']],
-        thanks: { philippa: ['He’d found them all? And he never said a word, and he let the whole town think that he was a stubborn old fool?', 'My cousin’s on that board. My aunt still lays the table for him on his birthday. ... I don’t know if it was right. I really don’t know. But I have to tell her.'] } },
-      { by: 'philippa', call: 'Philippa Orme has talked to her aunt, and to the other families.',
-        say: { philippa: ['I’ve told my aunt. I was so afraid of it. And she said, “Thank God. I’m so tired of leaving that door open.” And then she slept for fourteen hours.', 'I’ve been to see all the families now, as far as there are any. They’d like to have them up here. So we’re going down tonight, all nine of us, with the lanterns.', 'Will you go first? You’ve got the key. And you’re the only one on that board who can.'] },
-        scene: ['Forty-two', ['It takes until the morning. Nine lanterns go down, and nine lanterns come up, again and again. Nobody talks much. Barnaby Quill reads out the names at the top of the stairs, because he has the voice for it.', 'When it gets light, you take the board down from your wall. You draw a line through forty-two names, and next to each of them you write the same word that Edric wrote next to yours.']],
-        thanks: { philippa: ['The stones are by the lantern house now, along the wall, where the sun comes round in the morning. Edric’s is there as well. People have been coming all day.', 'And there are nine lanterns over your door. Barnaby’s written a list of who has to fill them on which day. He says that they have to be lit every night, in case somebody’s lost.'] } }],
-    end: ['Forty-three names, and there’s a line through every one of them.', 'Next to each of them it says: “Home.”'],
-    look: { c: ['The stones by the wall', ['Forty-two flat stones, and one that’s newer than the others. “Edric Vale, lantern keeper. He found everybody.”', 'Somebody has put fresh oil into the lamps.']], d: ['Nine lanterns', ['Each of them has a small brass plate with a name on it. The ninth one has yours.']] } },
-};
-// What the first chapter waits for, and what you need more room for
-const MORE9 = 'The story of your home goes on when there’s more room in it. Gideon Plumb, the master builder on the Overlook, can build a bedroom and a storeroom onto it.';
-return { PW, MORE9 };
-})();
-const { PW, MORE9 } = $plotwords;
 // ---- herdwork.js
 const $herdwork = (() => {
 // Work with the animals, with your own hands: eggs out of the nests, milking, shearing, honey, brushing, feeding, mucking out. And what comes after it: the churn, the cheese, the millstones.
@@ -1130,170 +843,6 @@ return { own, st, KOF, ROOMK, BIG9, buy, lot, HANDS, dayOf, wage9, morning, wash
 })();
 const { bathe } = $grand;
 const Gd9 = $grand;
-
-// ---- openwords.js
-const $openwords = (() => {
-// The words of the first morning, one sheet for each trade except the goldsmith, whose letter is in story.js. The rules are in opening.js.
-// letter: how you got here (paper, nobody reads it out). where: the first goal on the screen. meet: what the person says who is waiting for you. rooms: what you see when you go into your rooms for the first time.
-// thing: [name, what you read when you look at it], the thing over your desk that your own story begins with. owe: [title, what the money is for, what you say to Hesper, what she says when it's paid].
-const OW = {
-  mine: {
-    letter: ['I’m the foreman at the Old Adit in Caldmere. You don’t know me, but I worked next to your father for eleven years, and nobody knew the rock better than he did.',
-      'His claim is still in the company’s book, in his name. Now they’ve sent me a letter about it. If nobody from the family is working it by spring, they’ll cross it out and sell it.',
-      'There’s a hut that goes with it, in the yard, next to the winding tower. It isn’t much, but the bed’s dry and the stove draws. If you want it, come. I’ll be at the gate.', 'Bram Tolliver'],
-    where: ['Bram Tolliver', 'Bram Tolliver is waiting for you by the mine. He wrote the letter. Go and talk to him.'],
-    meet: ['There you are! I’d have known you anywhere. You walk like him.', 'That’s the hut, over there. It was his, and now it’s yours, as long as you work the claim. I’ve lit the fire for you.', 'The company wants to see ore with your name on it. So go in and put your things down first. After that, go up into the Old Adit and bring something back. And if you hear the timbers creak, that’s normal.'],
-    rooms: ['One room, a bed, a table, and a fire that somebody has lit for you. It smells of smoke and wet stone.', 'Your father’s pick is hanging on the wall over the desk. The handle is worn thin in two places, and when you take hold of it, your hands are exactly there.'],
-    thing: ['Your father’s pick', ['The handle is worn thin in two places. Somebody has cut small notches into it, in rows of five, all the way down to the iron.', 'There are a hundred and eleven of them. The last row isn’t finished.']],
-    owe: ['Your father’s claim', 'The company wants money for the years when nobody worked your claim', 'Pay the fee for the claim', 'Then the claim is in your name now. I knew your father’s signature. He pressed so hard that you could read it on the next three pages.'],
-    ask: ['I saw you coming down from the mine last night. You’ve got your lamp on your cap, and I’ve got mine on a pole.', 'I had a wedding ring once, plain silver. I sold it to buy flour in the Hunger Winter. My Annis said she didn’t mind, but I know she did.', 'They’d make me a new one at the Guild Hall, if I bring the silver myself. Would you melt me a small bar? It doesn’t have to look nice.'],
-    thanks: ['It’s heavier than I thought! And you brought that down from the mine yourself?', 'She’d have been seventy on Sunday. I’ll take the ring to her, she’s in the yard at St Orrin’s. Here, this is for you. I’ve been saving up for it.'],
-    fav: ['A bar for Josse', 'Melt a bar of pure silver, 15 grams or more, and take it to Josse.'], mark: 'Hesper buys ore and stones, and bars are worth more than ore.',
-  },
-  clock: {
-    letter: ['Every year, on the ninth of November, there was a parcel for you. There was always a broken clock in it, and never a name. You learned your trade by mending them, one after the other.',
-      'This year there was no clock. There was a key, wrapped in a page from an old calendar, and somebody had written on the back of it:',
-      '“Linden Square, Caldmere. The house with the clock over the door. The last one is standing in there. I can’t mend it. Perhaps you can.”', 'There is no name on it this time either.'],
-    where: ['The house with the clock', 'You’re standing in front of it. The door is open, and somebody is inside. Go in and talk to them.'],
-    meet: ['So you’re the one with the key. I’m Henrike Tack, I look after the big clock in the tower. I saw a light in here on Tuesday, and when I came down, there was nobody.', 'It wasn’t me who sent it to you, and I don’t know who it was. I’d tell you. I’d like to know it myself.', 'The bench at the window is good, and there’s some brass underneath it. That’ll do for a small clock. There was an old one in here that doesn’t run, and I’ve hung it over your desk. You’ll have to sleep under the counter for now. There are two more floors above us, but the pigeons have got them.'],
-    rooms: ['Somebody has been in here not long ago. The bed under the counter is made, there’s wood by the hearth, and there’s no dust on the table.', 'Over the desk there’s an old clock. It isn’t running. All the ones that came in the parcels were stopped at some odd time, and you never thought about it. This one says ten to four.'],
-    thing: ['The clock that doesn’t run', ['It’s an old wall clock with a painted face. It has stopped at ten to four, like somebody had put a finger on it.', 'You’ve opened it three times now. Nothing is broken. It just doesn’t want to run.']],
-    owe: ['Three years of rent', 'Nobody has paid the rent for your shop for three years', 'Pay the rent for the shop', 'That is the full amount. I’ve looked it up for you. The house has never had an owner in my books, only somebody who paid in coins and never left a name.'],
-  },
-  glass: {
-    letter: ['Lorenz Amory died in September, in his sleep. You were his last apprentice, and he talked about you more than about his windows.',
-      'You know about the great window. He worked on it for six years, and it ruined him. There’s no money left. But his glasshouse in Caldmere is still there, and so are his drawings, and he wanted you to have both.',
-      'It’s the round house on the Millstream, with the glass roof. The furnace has been cold for three years, and some of the panes have come down. I’ve had the chimney swept.', 'Astrid Dorrit'],
-    where: ['The house with the glass', 'You’re standing in front of it. Astrid Dorrit, who wrote the letter, is waiting inside. Go in and talk to her.'],
-    meet: ['You’re Lorenz’s apprentice. I’m Astrid. You hold your hands a bit away from your body, as if they were still hot. He did that too.', 'He was the best of us, and he never learned to count. That window took everything that he had. I told him to stop, and he always said “next week”.', 'The furnace draws well when the wind comes from the west. The rods are in the box, and the lamp’s full. Half of the roof is broken, so I’ve put some buckets out. His drawings are over the desk. I haven’t looked at them. They’re yours.'],
-    rooms: ['It’s one big round room, with the furnace in the middle and his bed right next to it. He always slept where it was warm.', 'Over the desk hangs the drawing of the great window. You know it well. But you’ve never seen it from so close, and you’ve never noticed that one of the panes is empty.'],
-    thing: ['The drawing of the great window', ['Lorenz drew every single pane of it, and wrote the colour next to it in his small handwriting. Blue from Sarn. Green, but not too much.', 'Only one pane, near the bottom, is empty. There’s a question mark in it.']],
-    owe: ['What Lorenz owed', 'Lorenz never paid the last bills for his lead and his coal', 'Pay what Lorenz owed', 'Then his account is closed. He used to bring me a glass marble every time he came to ask for more time. I have eleven of them.'],
-  },
-  smith: {
-    letter: ['We’ve heard that you go from farm to farm and mend what’s broken, and that you’ve never had a fire of your own. In Caldmere there’s a forge that nobody works in. Old Garrow died two winters ago, and since then it’s been cold.',
-      'So this is our offer. You can have it, and you won’t pay any rent. There’s only one condition. The fire mustn’t go out for a year. The people on the Millstream say that it brings bad luck when that forge is cold, and I’m tired of arguing with them.',
-      'His niece has the key.', 'Tamsin Reeve, for the Commons'],
-    where: ['The house with the anvil', 'You’re standing in front of it. Sunniva Garrow has the key, and she’s waiting inside. Go in and talk to her.'],
-    meet: ['You’re the one that Tamsin wrote to. I’m Sunniva. Show me your hands. ... Yes, all right.', 'This was my uncle’s forge. He worked here for forty years. The bellows squeak. They’ve always done that, so leave them.', 'There’s coal in the box, and some iron next to the bellows. Start with a hook, everybody can use a hook. The last thing that he worked on is hanging over the desk. I don’t know what it was going to be. You sleep up there on the loft, next to the chimney. He always said that it was the only warm bed on the Millstream.'],
-    rooms: ['It’s one hall, as high as a church, with the fire in the middle and an old sail where the gate should be. The bed is a sack of straw, up on the loft.', 'Over the desk hangs a long piece of iron that isn’t finished. One end is twisted, very evenly. The other end is still a plain bar.'],
-    thing: ['The piece that isn’t finished', ['It’s a bar as long as your arm. One half is twisted like a rope, and you can’t find a single mistake in it. The other half hasn’t been touched.', 'You’ve tried to think of something that looks like that. A gate? A lamp? A handle for something very big?']],
-    owe: ['Coal on account', 'The town has paid for your first coal, and would like to have the money back', 'Pay for the coal', 'Good. Then the only thing you owe the town is a fire that doesn’t go out. I can see your chimney from here, by the way.'],
-  },
-  wood: {
-    letter: ['I was on the quay in Sarn last month, and I saw a handrail on one of the ships. I stood there for so long that they asked me if I was all right. I asked who had made it, and they gave me your name.',
-      'Caldmere needs somebody for the footbridges, the stairs and the market stalls. I used to do it myself, but I’m out in the woods most of the time now, and my knees don’t like ladders any more.',
-      'There’s a workshop that goes with the job, on Linden Square, with a plane over the door. You can live in the rooms behind it. There’s wood in the rack.', 'Anselm Birk'],
-    where: ['The house with the plane', 'You’re standing in front of it. Anselm Birk, who wrote the letter, is waiting inside. Go in and talk to him.'],
-    meet: ['There you are! I’m Anselm. I’ve been sweeping since six, but there’s still sawdust everywhere. There always will be.', 'I built this bench when I was twenty. It’s level, I checked it yesterday. There are boards in the rack, birch and pine, and they’re yours. Make a spoon first, then you’ll know the tools.', 'And about the job. When something in town needs mending, people come to you. They won’t always say thank you, but they’ll all be walking on it. Your rooms are through there, at the back.'],
-    rooms: ['Everything in here is made of light wood, and nothing wobbles. It smells of pine.', 'You’ve hung your mother’s plane over the desk before you even took off your coat. She was a ship’s carpenter, and she never went anywhere without it.'],
-    thing: ['Your mother’s plane', ['It’s small enough for one hand. She had it with her on eleven ships, and the wood has gone dark where her thumb was.', 'There are letters burned into the side. They aren’t hers. You’ve never found out whose they are.']],
-    owe: ['Tools on account', 'The saw and the chisels in your workshop haven’t been paid for yet', 'Pay for the tools', 'That is the full amount. The stairs outside have been loose since the spring, by the way. I only mention it because you’re standing here.'],
-  },
-  herb: {
-    letter: ['This is my last letter for a while. I have to go on a journey, and I don’t know how long it’ll take. I’ve been teaching you by post for four years now, and you know more than you think.',
-      'Somebody has to be there when people start to cough. The shop is on Linden Square in Caldmere, the house with the mortar over the door. You’ll find my books in there, and most of the labels are right.',
-      'The key is in this envelope. Please look after my patients.', 'Cecily Marsh'],
-    where: ['The house with the mortar', 'You’re standing in front of it. The door is open, and somebody is inside. Go in and talk to them.'],
-    meet: ['You’re here! I’m Bettany, I have the flower cart on the market. I’ve been watering everything twice a day, and I think I’ve drowned the sage.', 'Cecily didn’t tell anybody where she was going. One morning the shutters were closed, and there was a note on the door. It said: “Somebody is coming.” And that’s you.', 'Half the town’s got a cough at the moment, so that’s where I’d start. There’s thyme in the third drawer from the left, and honey on the shelf. The rooms behind that door are yours now. I’ve aired them.'],
-    rooms: ['It’s a tidy room, and it smells of dried mint. Her coat isn’t here, and neither are her boots. Her spectacles are lying on the table.', 'She’s hung your letters to her over the desk, all of them, in order. There’s one there that you never sent.'],
-    thing: ['The letters over the desk', ['They’re your own letters, four years of them. She’s underlined things and written notes in the margin. “Good.” “No!” “Ask about this.”', 'The last one is in your handwriting, or in something that looks very much like it. You didn’t write it. It says: “I’ve found it. Come before the snow.”']],
-    owe: ['Cecily’s bills', 'Cecily Marsh left a few bills behind, for bottles and for sugar', 'Pay Cecily’s bills', 'Then that’s settled. She’s always paid on the first of the month, for twenty-two years. That’s why I was surprised.'],
-  },
-  trade: {
-    letter: ['I am writing to confirm the sale. On the third of this month you bought lot forty-one at my auction, by post and unseen. That is a lock-up on Linden Square in Caldmere, with a cart, two living rooms, and everything that’s in it.',
-      'I should mention that there’s rather a lot in it. The last tenant stopped paying nine years ago, and nobody has opened the door since then. There seem to be crates, and there seem to be names on them.',
-      'You can pay the rest of the price at the Assay House. I’m looking forward to meeting you.', 'Lucian Gaunt, Auctioneer'],
-    where: ['The house with the scales', 'You’re standing in front of it. Lucian Gaunt, who sold it to you, is waiting inside. Go in and talk to him.'],
-    meet: ['Ah, lot forty-one! Welcome to Caldmere. I’m Lucian Gaunt. I have to say, most people have a look at a thing before they buy it.', 'I’ve had the salt and the candles put at the front for you. You can sell those. The crates with the names on them are in the back, and I haven’t touched them. I think that they belong to somebody.', 'The cart is sound, and there’s a carter who hasn’t got enough to do. Read the prices before you sell anything. And your living rooms are through that door. I’m told that there’s a bed.'],
-    rooms: ['There is a bed. Somebody has knocked it together from crates, and it’s better than it looks.', 'The last tenant has left a list over the desk. There are thirty-one names on it, with an address next to each one, and none of them has been ticked off.'],
-    thing: ['The list with the names', ['Thirty-one names, thirty-one addresses. Some of the streets aren’t called that any more.', 'At the top it says: “To be delivered.” And underneath, in the same handwriting, but much smaller: “When it is safe.”']],
-    owe: ['The rest of the price', 'You still owe the auction house the rest of the price for lot forty-one', 'Pay for lot forty-one', 'Thank you. I’ll tell Mister Gaunt. He’ll pretend that he’d forgotten about it.'],
-  },
-  brew: {
-    letter: ['You asked me if I knew the cellar where your grandmother learned to brew. I do! It’s three doors down from me, under the street, and it’s empty. People here still talk about her beer. My father used to say it was the only thing that could make him sing.',
-      'You wrote that one line of her recipe is crossed out, and that you can’t get it to taste right without it. I can’t help you with that. But the copper that she learned on is still in there. If you want to find out, that’s where I’d do it.',
-      'The rent isn’t much. Come, and bring the recipe!', 'Hamish Staveley'],
-    where: ['The house with the tankard', 'You’re standing in front of it. Hamish Staveley, who wrote the letter, is waiting inside. Go in and talk to him.'],
-    meet: ['You’re her grandchild! Come here, let me look at you. Yes. It’s the eyes.', 'So, this is it. She stood right there, on a box, because she couldn’t see into the copper otherwise. I’ve scrubbed it for you. There’s malt for one brew, and some hops.', 'Small ale’s the easiest, and everybody drinks it. You have to wait for it, though, that’s the hard part. But your bed is right over there, in that old barrel, so at least you can wait lying down. And mind the third arch, the water in there comes up to your knees.'],
-    rooms: ['It’s a cellar with arches of brick, and the windows are right under the ceiling. You can see people’s boots go past. Somebody has put a sack of straw into an enormous old barrel, and that’s your bed.', 'You’ve pinned your grandmother’s recipe over the desk. You know it by heart, all of it, except for the one line.'],
-    thing: ['Your grandmother’s recipe', ['“Water, malt, hops, and a night by the open window.” And then there’s the line that she crossed out, so hard that the pen went through the paper.', 'You’ve held it against the light a hundred times. The first letter could be an S.']],
-    owe: ['A year’s rent', 'The rent for the cellar has to be paid for a whole year', 'Pay the rent for the cellar', 'That’s the whole year, then. My grandmother had a barrel of hers at her wedding. She said that she couldn’t remember the wedding very well.'],
-  },
-  inn: {
-    letter: ['Captain Berrow died in the autumn. He ate at your table on the Marigold every evening for two winters, so you’ll remember him. He was the one who never said anything, and always brought his plate back himself.',
-      'He had a little cookshop in Caldmere, on Linden Square, and he’s left it to you. There’s one condition, and he was very strict about it. One table always has to stay free.',
-      'He didn’t say who it’s for. I’ll be there when you come, and there’ll be something to eat.', 'Roz Tarry, at the Drowned Lantern'],
-    where: ['The house with the bed over the door', 'You’re standing in front of it. Roz Tarry, who wrote the letter, is waiting inside. Go in and talk to her.'],
-    meet: ['You’re the cook from the Marigold! I’m Roz. Come here, love. No, closer, I can’t hug you from there.', 'He came to me whenever he was in port, and he always talked about your soup. That was the only thing he ever talked about. I asked him once who the table was for, and he just looked at the door.', 'So, the left ring gets hotter than the right one, and there’s a sack of vegetables in the cupboard. Cook a soup, and open the door, so that they can smell it. And the rooms at the back are yours. Eat something yourself before you start, or you’ll be horrible by three o’clock.'],
-    rooms: ['The captain’s room is as tidy as a cabin. Everything has its place, and everything is tied down.', 'Over the desk hangs a small card in a frame. He must have put it on the table every evening. It says: “Reserved.”'],
-    thing: ['The card from the free table', ['“Reserved.” The corners are soft, as if somebody had picked it up every evening and put it down again.', 'There’s a date on the back. It’s the day when the harbour froze, in the Hunger Winter.']],
-    owe: ['The licence', 'A cookshop needs a licence, and the captain’s has run out', 'Pay for the licence', 'Then you may cook for anybody who comes in. The captain always paid in very small coins. I think that he saved them up in a jar.'],
-  },
-  farm: {
-    letter: ['Since the Hunger Winter there’s been a law in Caldmere. When a farm stands empty, the town gives it to anybody who can bring in a harvest within one summer.',
-      'There’s one left, past Hollin End. I won’t lie to you. The roof leaks, the barn has holes in it, and most of the fields are full of brambles. But the soil’s good. I’ve kept four strips clear, because I couldn’t stand looking at it any more.',
-      'The house is open. If you’re quick, one of the strips is just getting ripe.', 'Gudrun Thwaite'],
-    where: ['Gudrun Thwaite', 'Gudrun Thwaite, who wrote the letter, is standing by the house. Go and talk to her.'],
-    meet: ['You came! I’m Gudrun. So, this is it. Don’t look at the roof, look at the soil.', 'Nobody’s lived here for nine years. I’ve kept those four strips going, and one of them is ripe. The potatoes have to come out of the ground this week. The seeds for the others are in the chest, pay me when you can.', 'Bring in a harvest this summer, and nobody can take it away from you. If you want to sell in town, you can use my store on Linden Square, and my cart. But go in first and have a look at your house. I’ve put a bucket under the worst of it.'],
-    rooms: ['It’s dry in here, apart from the one corner with the bucket. Somebody has scrubbed the table and laid a fire.', 'There are pencil marks on the door frame over by the desk, with names next to them. Children have grown up in this house.'],
-    thing: ['The marks on the wood', ['Four children, and a mark for every birthday. Jonas, Elsbeth, Till, and the smallest one is only called “Bean”.', 'They all stop in the same year.']],
-    owe: ['The seed loan', 'The town has lent you the money for the seeds and for the new part of the roof', 'Pay back the seed loan', 'That’s all of it. I’ll write “harvest” next to it. There’s a column for that in my book, and I haven’t used it for years.'],
-  },
-  delve: {
-    letter: ['You won’t remember the lantern house. You were four years old when they carried you into it. You’d gone down into the cellars after a cat, and it took them two days to find you.',
-      'When somebody went down under the town and didn’t come back, the lantern keepers went to look for them. There were nine of them once. The last one was Edric Vale. He died in the spring, and since then the house has been dark.',
-      'There’s a board on his wall, with the names of everybody who was never found. Yours was on it for two days. I thought that you might like to see it.', 'Philippa Orme, at the museum'],
-    where: ['The lantern house', 'You’re standing in front of it. Philippa Orme, who wrote the letter, is waiting inside. Go in and talk to her.'],
-    meet: ['It’s you! I’m Philippa. The last time I saw you, you were this big, and you were wrapped in three blankets, and you wouldn’t let go of the cat.', 'I’m not asking you to do what they did. But somebody should have the key, and I think that Edric would have liked it to be you.', 'The shaft goes down to the old cellars. The sword on the rack was his. Take it, and put it on before you climb down, please. And come back up while you still can. That was the first thing they taught everybody. Your bed’s at the back, on the other side of the shaft. Mind the edge if you get up at night.'],
-    rooms: ['It’s a round room with thick walls, and in the middle of it there’s a hole that goes down further than you can see. An iron ring with eight hooks hangs over it, but there isn’t a single lantern on it any more.', 'The board is hanging over the desk. There are a lot of names on it. Yours is the only one that’s crossed out.'],
-    thing: ['The board with the names', ['Forty-three names, with a date next to each of them. Some of them are so old that you can hardly read them.', 'Yours is near the bottom, with a thick line through it, and next to it somebody has written: “Home.”']],
-    owe: ['Oil and rope', 'The lantern keepers never paid for their last oil and their last rope', 'Pay for the oil and the rope', 'Then the keepers don’t owe anybody anything any more. Edric Vale came in here every month and said that he was sorry. He never had to.'],
-  },
-};
-// Josse, when you meet him for the first time and he doesn't know you
-const JO = 'You’re new here, aren’t you? I’m Josse. I light the street lamps, so I know every door in this town. It’s nice to see a light in yours.';
-// The empty house in Tinker's Lane
-const TH = {
-  door: ['The shutters are closed. There’s a sign over the door with a ring on it, and behind the glass there’s a card: “Enquiries to H. Quill, Assay House.”', 'Through the gap you can see an empty room with a hearth in it. Somebody has swept the floor.'],
-  ask: 'Ask about the empty house in Tinker’s Lane',
-  busy: 'That was Osric Thale’s workshop. Settle your own account first, please. After that I’ll gladly tell you about somebody else’s.',
-  tell: ['That was Osric Thale’s workshop. He was a goldsmith, the best that we ever had. And then they found glass in a crown, where there should have been rubies.', 'He never said a word about it, and he died in the debtors’ ward. The house still belongs to the bank. Nobody wants it. People here say that it’s unlucky.', 'If you’d like to learn the trade, there’s no better place for it. The hearth is good, and so is the light. With everything that was still owing on it, it comes to nine hundred crowns.'],
-  yes: 'Then it’s yours. Here’s the key. I should tell you that I gave evidence against him, and I’ve thought about that a lot. I’m glad that somebody is going to work in there again.',
-  first: ['It’s colder in here than it is in the lane. Somebody has swept the hearth. The tools are all gone, but you can still see the hooks that they hung from.', 'There’s room for a furnace by the chimney and for a bench under the window. Corwin Ashe, across the lane, sells both.'],
-};
-const FIRE = ['The fire’s burning, and it’s nice and warm here.', 'There would be room on the hearth for a clay furnace. Corwin Ashe in Tinker’s Lane sells them for 30 crowns. With one of those you could melt ore into bars at home.'];
-const NODEBT = 'No guild may take you in while you still owe somebody money in this town. It’s an old rule, and it’s the same for everybody. Settle it with Miss Quill at the Assay House, and then come and see me.';
-// What Ysolde says when you come into the Guild Hall for the first time (instead of YS.hi in startwords.js)
-const HI = {
-  mine: 'You’re from the mine, aren’t you? Bram Tolliver told me about you. He knew your father, and he says that you work the same way. I think that he meant it kindly.',
-  clock: 'You have the clock shop on Linden Square, don’t you? Henrike Tack told me about you. She doesn’t talk much, but she talked about you for quite a while.',
-  glass: 'You’re in Lorenz Amory’s old glasshouse, aren’t you? Astrid Dorrit told me about you. She doesn’t often praise anybody, so I was curious.',
-  smith: 'You’re the new blacksmith on the Millstream, aren’t you? Sunniva Garrow says that you know how to hold a hammer. From her, that’s a lot.',
-  wood: 'You have the woodworking shop on Linden Square, don’t you? Anselm Birk told me. He’s very happy that somebody’s working in there again.',
-  herb: 'You’ve taken over from Cecily Marsh, haven’t you? Half of my apprentices were coughing last winter. I’m glad that somebody’s there again.',
-  trade: 'You’ve bought the lock-up on Linden Square, haven’t you? Lucian Gaunt told me about you. He thinks that you have a good eye for a price.',
-  brew: 'You have the small brewhouse on the Millstream, don’t you? When the wind is right, I can smell the malt up here. I like it.',
-  inn: 'You have the cookshop on Linden Square, don’t you? Two of my apprentices had their supper there yesterday. They told everybody about it.',
-  farm: 'You’ve got the old farm outside the gate, haven’t you? Gudrun Thwaite told me about you. We don’t see many farmers in here, and I think that’s a pity.',
-  delve: 'You live in the lantern house, don’t you? Philippa Orme told me about you. Please be careful down there. I knew some of the people on that board.',
-};
-const JOINM = 'You want to be in a guild for miners? There isn’t one at the moment. Bram Tolliver would have to start it again, and he says that he’s no good at speeches. Bring down some more ore, and then ask him. He’ll say no the first time.';
-// Lines that other people say differently when you didn't come because of Osric Thale. dig: Bram, to the miner
-const SAY9 = {
-  dig: 'The bright veins in the rock are ore, so use your pick on those. When you see a crystal, switch to the chisel, because a pick will smash it. Keep an eye on your bag, and come back up when it’s full.',
-  bram: ['You’re new here, aren’t you? I’m Bram Tolliver, I run the mine.', 'The Old Adit is open to anybody. The owners think it’s worked out, but there’s plenty left if you’re ready to dig for it.', 'The bright veins in the rock are ore, so use your pick on those. When you see a crystal, switch to the chisel, because a pick will smash it. Keep an eye on your bag, and come back up when it’s full.'],
-  corwin: 'Hello. I don’t think we’ve met. I’m Corwin Ashe. I sell furnaces and benches, and the tools that go with them.',
-  tamsin: 'You’re new here, aren’t you? I’ve got a stall standing empty, but I can’t let it to anybody who owes the city money. Settle that with Hesper at the Assay House first, and then come back to me.',
-  stall: 'Done, it’s yours. It’s the one with the green awning, next to the baker.',
-};
-// Hesper, when she gives you the key to Thale's house
-const GOLD9 = 'This was among his belongings: a page from his notebook. Four more were torn out after it. I have kept it for nine years because I wasn’t sure whom to give it to. I think it should be you.';
-const MOVED9 = ['Every trade in Caldmere has a home of its own now, and so do you. You live and work under the same roof: there’s a bed, a stove, a wardrobe and a desk, and there’s room for everything that you own. This is where you’ll wake up from now on, and your money has been brought over as well.', 'The house in Tinker’s Lane is still yours. Nothing has been taken away.'];
-const MOVED = ['Every trade in Caldmere has living rooms now, and so do you. They’re behind your workshop: go through the door at the back. There’s a bed, a stove, a wardrobe and a desk in there, and there’s room for everything that you own. This is where you’ll wake up from now on, and your money has been brought over as well.', 'The house in Tinker’s Lane is still yours. Nothing has been taken away.'];
-return { OW, JO, TH, FIRE, NODEBT, HI, JOINM, SAY9, GOLD9, MOVED9, MOVED };
-})();
-const { OW, JO, TH, FIRE, NODEBT, HI, JOINM, MOVED, MOVED9, SAY9, GOLD9 } = $openwords;
 // ---- tavernbook.js
 const $tavernbook = (() => {
 // The book of your inn: the menu, the drinks, the evening ahead, the people, the house. And the front of the house on Market Square: shut up and grey until it is yours.
@@ -1456,6 +1005,7 @@ function finish(o) {
 // Until the end of 2026 the button and the deal both took the money: everybody who had something built by then gets it back, once
 function refund() { if (S.rf9) return; S.rf9 = 1; let n = 0; for (const k in S.hs || {}) { const q = S.hs[k]; if (q.st) continue; n += (q.r ? PRICE.r : 0) + (q.y ? S.hm ? PRICE.y : PRICE.y2 : 0) + (q.w?.length || 0) * PRICE.w; } if (!n) return; S.money += n; setTimeout(() => toast(`Gideon Plumb’s office charged you twice for building on your home. You’ve got ${n} crowns back.`, 'good', 12000), 4000); }
 function morning(L) {
+  hooks.dawn?.(L);
   rents(L); const now = (S.hso || []).filter(o => o.day <= S.day); if (!now.length) return; S.hso = S.hso.filter(o => o.day > S.day);
   for (const o of now) { finish(o); L.push(kind(o.id) === 's' ? ['Gideon’s people are finished.', ...[].concat(Steps.step(o.k, o.id.slice(2)).done)].join(' ') : kind(o.id) === 'w' && here9(o.k) ? `Gideon’s people are finished. Your ${name(o.id.slice(2))} is in your house now, and you got ${BACK[o.id.slice(2)]} crowns of the rent back.` : { r: 'Gideon’s people are finished. You have a bedroom now, and a storeroom next to it.', y: 'Gideon’s people are finished. There’s a door in your storeroom that leads out to the yard.', w: `Gideon’s people are finished. Your ${name(o.id.slice(2))} is behind your storeroom now, and you got ${BACK[o.id.slice(2)]} crowns of the rent back.` }[kind(o.id)]); }
   changed('own'); changed('stock'); G?.remake?.();
@@ -1647,172 +1197,75 @@ void BREW$foodcrew; void BOTTLES; void pay;
 return { CROPS, DRINKS, POTIONS, MAKES, able, from, listFor, nameFor, scullion };
 })();
 const FC = $foodcrew;
-// ---- walls9.js
-const $walls9 = (() => {
-// Walls, floors and stairs for the homes (h_*.js): straight walls with openings, floors with holes, round walls, winding stairs.
+// ---- minehut.js
+const $minehut = (() => {
+// The hut in the yard of the Old Adit that goes with claim number 111. A miner lives in it (h_mine.js), for everybody else the door is locked.
+// Boards and tin, and its back is in the mountain. What a miner builds inside shows on the outside: a roof without holes, a roof over the ore, and rails from the yard.
 
 
 
 
 
-const R9 = PI / 180, tile = m => (MATS[m] || mat(m)).userData.T || 1, seg = () => light$walls9() ? 7.5 : 5;
-// A straight wall from p to q ([x, z]), seen with p on the left. holes: [[from, to, y0, y1]], measured along the wall from p. o.a: how it is lit from corner to corner
-function plane(b, m, p, q, y0, y1, holes = [], o = {}) {
-  const L = Math.hypot(q[0] - p[0], q[1] - p[1]), ux = (q[0] - p[0]) / L, uz = (q[1] - p[1]) / L, cut = new Set([0, L]), at = (t, y) => [p[0] + ux * t, y, p[1] + uz * t]; for (const h of holes) for (const t of [h[0], h[1]]) if (t > 0 && t < L) cut.add(+t.toFixed(4)); const C = [...cut].sort((a, c) => a - c);
-  for (let i = 0; i < C.length - 1; i++) { const a = C[i], c = C[i + 1], mid = (a + c) / 2; let P = [[y0, y1]]; for (const h of holes) if (mid > h[0] && mid < h[1]) P = P.flatMap(([e, f]) => [[e, Math.min(f, h[2])], [Math.max(e, h[3]), f]].filter(([k, l]) => l - k > .004)); for (const [e, f] of P) b.quad(m, at(a, e), at(c, e), at(c, f), at(a, f), { c: o.c, ao: o.ao ?? .8 }); }
+
+
+
+
+ 
+
+
+const HUT = { x: -110.45, z: -11.2, yaw: 0 }; // the middle of the front. The door looks at the road
+const L0 = -2.55, L1 = 2.55, S1 = 3.9, D = 7.4, HF = 2.42, HK = 3.75, DX = .46, OAK = [.62, .47, .34], IRON = [.42, .42, .45], DK = [.42, .33, .25], mul = (c, k) => c.map(v => v * k), roofAt = z => HF - z * (HK - HF) / D, show = [], has = id => S?.hm === 'mine' && !!S.hs?.mine?.st?.[id], mine = () => S?.hm === 'mine';
+let glow = null, M9 = null, cartS = null;
+
+// Two rails on sleepers. pts: [x, z], hf(x, z): how high the ground is there
+function rails(b, pts, hf = () => 0) {
+  const G = .33, L = []; for (let i = 0; i < pts.length - 1; i++) { const [x0, z0] = pts[i], [x1, z1] = pts[i + 1], l = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(x1 - x0, z1 - z0), y = hf((x0 + x1) / 2, (z0 + z1) / 2); for (const s of [-1, 1]) { const k = s * G, ox = Math.cos(a) * k, oz = -Math.sin(a) * k; W2(b, 'iron', .040, .045, l + .03, (x0 + x1) / 2 + ox, y + .046, (z0 + z1) / 2 + oz, { ry: a, c: [.60, .58, .56], r: .008 }); W2(b, 'iron', .075, .012, l + .03, (x0 + x1) / 2 + ox, y + .022, (z0 + z1) / 2 + oz, { ry: a, c: [.44, .36, .30], r: .004 }); } L.push([x0, z0, x1, z1, l, a]); }
+  let d = .25; const r = RNG(17); for (const [x0, z0, x1, z1, l, a] of L) { while (d < l) { const t = d / l, X = x0 + (x1 - x0) * t, Z = z0 + (z1 - z0) * t; W2(b, 'beam', .92 + r() * .1, .05, .17, X, hf(X, Z) - .006, Z, { ry: a + (r() - .5) * .05, c: mul(DK, .9 + r() * .4), r: .012 }); d += .55; } d -= l; }
 }
-// A floor or a ceiling (o.dn: seen from below). holes: { x, z, r } or { x0, z0, x1, z1 }
-function slab(b, m, [x0, z0, x1, z1], y, holes = [], o = {}) {
-  const s = o.dn ? 1 : -1, q = new THREE.Shape([[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => new THREE.Vector2(x, z * s))), T = tile(m); for (const h of holes) { const e = new THREE.Path(); if (h.r) e.absarc(h.x, h.z * s, h.r, 0, TAU, false); else e.setFromPoints([[h.x0, h.z0], [h.x1, h.z0], [h.x1, h.z1], [h.x0, h.z1]].map(([x, z]) => new THREE.Vector2(x, z * s))); q.holes.push(e); }
-  b.geo(m, new THREE.ShapeGeometry(q, 28), 0, y, 0, { rx: o.dn ? PI / 2 : -PI / 2, uvs: [1 / T, 1 / T], c: o.c });
-}
-// The edge of a round hole in a floor, and any other round wall that you look at from the inside
-const well = (b, m, x, z, r, y0, y1, c) => b.geo(m, lathe$walls9([[r, y1], [r, y0]], 64), x, 0, z, { c, uvs: [Math.round(r * TAU / tile(m)), (y1 - y0) / tile(m)] });
-// A flat shape that stands upright and looks to +z (ry turns it): for gables. pts: [[x, y]], holes: [{ x, y, r } or [[x, y]]]
-function gable(b, m, pts, x, y, z, ry, holes = [], o = {}) { const q = new THREE.Shape(pts.map(p => new THREE.Vector2(...p))), T = tile(m); for (const h of holes) { const e = new THREE.Path(); if (h.r) e.absarc(h.x, h.y, h.r, 0, TAU, false); else e.setFromPoints(h.map(p => new THREE.Vector2(...p))); q.holes.push(e); } b.geo(m, new THREE.ShapeGeometry(q, 32), x, y, z, { ry, uvs: [1 / T, 1 / T], c: o.c }); }
+const bend = (cx, cz, r, a0, a1, n = 8) => [...Array(n + 1)].map((_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + Math.cos(a) * r, cz + Math.sin(a) * r]; });
 
-// Along the outer edges of a house, so that no sunlight gets in where two walls or a wall and the roof meet. L: [[p, q]], both [x, y, z]; nobody ever sees these
-function seal(b, L, r = .13) { for (const [p, q] of L) { const d = new THREE.Vector3(q[0] - p[0], q[1] - p[1], q[2] - p[2]), n = d.length(), g = new THREE.CylinderGeometry(r, r, n + r, 6); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); b.geo('dark', g, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2, { c: [.05, .05, .05] }); } }
-
-// ---------- round houses ----------
-// Everything about a round house is given as an angle (0 south, 90 east, 180 north, 270 west) and a distance from its middle
-function round9(CX, CZ) {
-  const at = (deg, r, y = 0) => [CX + Math.sin(deg * R9) * r, y, CZ + Math.cos(deg * R9) * r];
-  // a round wall from y0 to y1, seen from inside, or from outside (out). holes: [{ deg, half, y0, y1 }]
-  function drum(b, m, R, y0, y1, o = {}) {
-    const from = o.a0 ?? 0, to = o.a1 ?? 360, H9 = o.holes || [], cut = new Set([from, to]); for (let a = from; a < to; a += seg()) cut.add(+a.toFixed(3)); for (const h of H9) for (const e of [h.deg - h.half, h.deg + h.half]) for (const q of [e - 360, e, e + 360]) if (q > from && q < to) cut.add(+q.toFixed(3)); const L = [...cut].sort((a, c) => a - c), T = tile(m), sg = o.out ? 1 : -1, col = o.c || [1, 1, 1], sh = o.sh || (() => 1);
-    for (let i = 0; i < L.length - 1; i++) {
-      const a = L[i], c = L[i + 1], mid = (a + c) / 2; if (c - a < .01) continue; let P9 = [[y0, y1]]; for (const h of H9) if (Math.abs(((mid - h.deg + 540) % 360) - 180) < h.half) P9 = P9.flatMap(([p, q]) => [[p, Math.min(q, h.y0)], [Math.max(p, h.y1), q]].filter(([e, f]) => f - e > .004));
-      for (const [p, q] of P9) for (let y = p; y < q - .001;) { const n = Math.min(q, y + 1.4), [e, f] = o.out ? [a, c] : [c, a], k = [sh(y), sh(y), sh(n), sh(n)]; b.smooth(m, [at(e, R, y), at(f, R, y), at(f, R, n), at(e, R, n)], [e, f, f, e].map(d => [sg * Math.sin(d * R9), 0, sg * Math.cos(d * R9)]), [[e, y], [f, y], [f, n], [e, n]].map(([d, h]) => [d * R9 * R / T * -sg, h / T]), { cs: k.map(v => mul(col, v)) }); y = n; }
-    }
-  }
-  // a flat ring, or a part of one. dn: seen from below. holes: [{ x, z, r }]
-  function disc(b, m, r0, r1, y, o = {}) {
-    if (o.holes) { const s = o.dn ? 1 : -1, q = new THREE.Shape(), T = tile(m); q.absarc(CX, CZ * s, r1, 0, TAU, false); if (r0 > .01) { const e = new THREE.Path(); e.absarc(CX, CZ * s, r0, 0, TAU, false); q.holes.push(e); } for (const h of o.holes) { const e = new THREE.Path(); e.absarc(h.x, h.z * s, h.r, 0, TAU, false); q.holes.push(e); } b.geo(m, new THREE.ShapeGeometry(q, 48), 0, y, 0, { rx: o.dn ? PI / 2 : -PI / 2, uvs: [1 / T, 1 / T], c: o.c }); return; }
-    const a0 = o.a0 ?? 0, a1 = o.a1 ?? 360, n = Math.max(1, Math.round((a1 - a0) / seg())), T = tile(m), c = o.c || [1, 1, 1]; for (let i = 0; i < n; i++) { const e = a0 + (a1 - a0) * i / n, f = a0 + (a1 - a0) * (i + 1) / n, Q = o.dn ? [at(e, r0, y), at(f, r0, y), at(f, r1, y), at(e, r1, y)] : [at(e, r1, y), at(f, r1, y), at(f, r0, y), at(e, r0, y)]; b.smooth(m, Q, Q.map(() => [0, o.dn ? -1 : 1, 0]), Q.map(q => [q[0] / T, q[2] / T]), { c }); }
-  }
-  return { at, drum, disc };
+function make(C) {
+  roomMats(); Pit.pitMats(); show.length = 0; const g = new THREE.Group(), b = new Builder(), r = RNG(111), lo = LO(), P = [[L0, 0], [S1, 0], [DX, 0], [L0, -3], [S1, -3]].map(([x, z]) => ground(HUT.x + x, HUT.z + z)), y = Math.max(...P) + .05, h9 = (x, z) => ground(HUT.x + x, HUT.z + z) - y, an = Math.atan2(HK - HF, D), LEN = Math.hypot(HK - HF, D);
+  const tone = () => mul([.74, .60, .46], .78 + r() * .42), grp = f => { const q = new THREE.Group(), e = new Builder(); f(e); e.build(q, {}); g.add(q); q.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); return q; };
+  b.box('rubble', (L0 + S1) / 2, -1, -D / 2, S1 - L0 + .10, 1.0, D + .10, { c: [.86, .84, .80] }); // evens out the slope
+  // the walls: boards, each one as long as it had to be
+  const WN = [[-2.06 + .06, .98, 1.0, .92], [1.87 - .05, .98, 1.0, .92]], bd = .19, wide = (x0, x1, f) => { const n = Math.round((x1 - x0) / bd), w = (x1 - x0) / n; for (let i = 0; i < n; i++) f(x0 + (i + .5) * w, w - .010, i); };
+  wide(L0, L1, (x, w) => { const c = tone(), W = WN.find(q => Math.abs(x - q[0]) < q[2] / 2 + .02), dr = Math.abs(x - DX) < .56; if (dr) { b.box('wood', x, 2.06, -.03, w, HF - 2.06, .05, { c }); return; } if (W) { b.box('wood', x, -.04 - r() * .06, -.03, w, W[1] + .06, .05, { c }); b.box('wood', x, W[1] + W[3], -.03, w, HF - W[1] - W[3], .05, { c }); } else b.box('wood', x, -.04 - r() * .06, -.03, w, HF + .05, .05, { c }); }); b.box('hole', (L0 + L1) / 2, 0, -.075, L1 - L0, HF, .02);
+  for (const [x, e] of [[L0, -1], [L1, 1], [S1, 1]]) { wide(-D, 0, (z, w) => b.box('wood', x + e * -.03, -.04, z, .05, roofAt(z) + .02, w, { c: tone() })); b.box('hole', x - e * .07, 0, -D / 2, .02, HF - .05, D); } for (const x of [L0 + .03, L1 - .03, S1 - .03]) b.box('beam', x, -.05, .015, .13, HF + .04, .13, { c: DK }); b.box('beam', (L0 + S1) / 2, HF - .10, .035, S1 - L0 + .10, .15, .12, { c: DK });
+  // two windows
+  for (const [x, Y, w, h] of WN) { b.box('hole', x, Y, -.012, w, h, .006); for (const s of [-1, 1]) To.pane(b, x + s * w / 4, Y + .04, .002, w / 2 - .06, h - .08, 1, 1, .4 + s * .12); for (const [X, q, W, H] of [[0, 0, .06, h], [-w / 2, -.02, .10, h + .04], [w / 2, -.02, .10, h + .04], [0, h - .03, w + .24, .11], [0, h * .5, w, .045]]) b.box('oak', x + X, Y + q, .018, W, H, .06, { c: mul(OAK, .82) }); b.box('oak', x, Y - .08, .08, w + .26, .07, .20, { c: OAK }); }
+  // the door, with the number of the claim over it
+  b.box('hole', DX, 0, -.09, 1.12, 2.1, .03); for (let i = 0; i < 6; i++) b.box('oak', DX - .455 + i * .182, .02, -.045, .176, 2.02, .05, { c: mul([.44, .33, .25], .82 + (i * 3 % 4) * .10) }); for (const Y of [.32, 1.66]) b.box('iron', DX, Y, -.012, 1.02, .075, .016, { c: IRON }); b.geo('iron', new THREE.TorusGeometry(.055, .011, 7, 22), DX + .38, 1.04, .006, { c: mul(IRON, 1.2) }); for (const s of [-1, 1]) b.box('beam', DX + s * .61, -.03, .022, .13, 2.16, .13, { c: DK }); b.box('beam', DX, 2.06, .03, 1.52, .14, .15, { c: DK });
+  W2(b, 'stone', 1.35, .16, .50, DX, -.07, .28, { c: [.70, .67, .62], r: .02 }); W2(b, 'oak', .52, .22, .035, DX, 2.32, .125, { c: [.80, .72, .56], r: .01 }); for (const s of [-1, 0, 1]) W2(b, 'iron', .026, .14, .01, DX + s * .10, 2.32, .148, { c: [.16, .14, .13], r: .003 }); for (const s of [-1, 1]) b.geo('iron', new THREE.SphereGeometry(.012, 10, 8), DX + s * .22, 2.32, .145, { c: IRON });
+  rod(b, 'iron', [[DX + .86, 2.12, .03], [DX + .86, 2.20, .20], [DX + .86, 2.14, .32]], .010, { c: IRON }); lantern(b, DX + .86, 1.94, .32, 2.13);
+  // the roof: sheets of tin that weren't all the same age when somebody nailed them on
+  const TIN = [[.62, .60, .58], [.60, .42, .30], [.52, .52, .53], [.68, .54, .42], [.56, .48, .42]], n = 8, sw = (L1 - L0 + .50) / n, sheet = (q, i, x0, c, o = {}) => { const m = lo ? 3 : 4; for (let k = 0; k < m; k++) { const t = (k + .5) / m, z = .42 - t * (D + .42), l = LEN * 1.06 / m + .06; W2(q, 'tin', sw + .02, .012, l, x0 + (i + .5) * sw, roofAt(z) + .105 + (m - k) * .004, z, { rx: an + .006, c: mul(c || TIN[(i * 3 + k * 2) % 5], .86 + ((i * 7 + k * 5) % 5) * .06), r: .003, ...o }); } }, seam = (q, x) => W2(q, 'tin', .035, .05, LEN * 1.06, x, roofAt(.42 - (D + .42) / 2) + .135, .42 - (D + .42) / 2, { rx: an, c: [.48, .42, .38], r: .006 }), X9 = L0 - .25, BAD = [1, 4, 6];
+  for (let i = 0; i < n; i++) if (!BAD.includes(i)) sheet(b, i, X9); for (let i = 0; i <= n; i++) seam(b, X9 + i * sw); b.quad('wood', [X9, roofAt(.42) + .055, .42], [X9, roofAt(-D) + .055, -D], [S1 + .22, roofAt(-D) + .055, -D], [S1 + .22, roofAt(.42) + .055, .42], { c: [.42, .34, .27] }); W2(b, 'wood', S1 + .25 - X9, .13, .03, (S1 + .25 + X9) / 2, roofAt(.42) + .06, .43, { c: DK, r: .006 }); for (const x of [X9 + .01, S1 + .21]) W2(b, 'wood', .03, .14, LEN * 1.05, x, roofAt(-D / 2 + .2) + .06, -D / 2 + .2, { rx: an, c: DK, r: .006 });
+  const good = grp(q => { for (const i of BAD) sheet(q, i, X9, [.66, .66, .67]); for (const i of [1, 6]) { const z = -1.7; W2(q, 'steel', .46, .02, .74, X9 + (i + .5) * sw, roofAt(z) + .135, z, { rx: an, c: [.30, .40, .50], r: .004 }); for (const s of [-1, 1]) { W2(q, 'oak', .045, .05, .80, X9 + (i + .5) * sw + s * .24, roofAt(z) + .135, z, { rx: an, c: OAK, r: .006 }); W2(q, 'oak', .52, .05, .045, X9 + (i + .5) * sw, roofAt(z + s * .39) + .135, z + s * .39, { rx: an, c: OAK, r: .006 }); } } });
+  const bad = grp(q => { for (const i of BAD) { const x = X9 + (i + .5) * sw; for (const z of [-.4, -2.5, -4.6, -6.2]) if ((i + Math.round(-z)) % 3) W2(q, 'tin', sw + .02, .012, 1.5, x + .03 * ((i % 2) * 2 - 1), roofAt(z) + .12, z, { rx: an + (i % 2 ? .03 : -.02), ry: (i % 2 ? 1 : -1) * .10, c: TIN[(i + 1) % 5], r: .003 }); W2(q, 'black', sw - .04, .006, LEN * .98, x, roofAt(-D / 2 + .2) + .066, -D / 2 + .2, { rx: an, r: .002 }); for (let k = 0; k < 7; k++) { const z = -.2 - k * 1.0; W2(q, 'beam', sw, .05, .09, x, roofAt(z) + .08, z, { rx: an, c: DK, r: .008 }); } } W2(q, 'cloth', .95, .02, 1.5, X9 + 4.6 * sw, roofAt(-1.5) + .15, -1.5, { rx: an, ry: .16, c: [.30, .29, .20], r: .008 }); for (const [u, v] of [[-.36, -.9], [.40, -2.1]]) b.geo('rock', Pit.lumps()[0], X9 + 4.6 * sw + u, roofAt(v) + .20, v, { s: [.10, .10, .10], c: [.7, .66, .6] }); });
+  show.push([good, () => !mine() || has('roof')], [bad, () => mine() && !has('roof')]);
+  // the chimney of the hearth and the pipe of the stove
+  { const x = 1.87, z = -5.0, Y = roofAt(z) - .3; b.box('brick', x, Y, z, .66, 1.62, .52, { c: [.80, .62, .52] }); b.box('dress', x, Y + 1.62, z, .80, .10, .66, { c: [.86, .8, .68] }); b.cyl('brick', x, Y + 1.72, z, .14, .12, .32, 14, { c: [.84, .56, .42] }); const v = new THREE.Vector3(HUT.x + x, y + Y + 2.1, HUT.z + z), top = v.y; C.chim?.push(v); show.push([new THREE.Group(), () => { v.y = mine() ? top : -60; return true; }]); rod(b, 'iron', [[-2.0, roofAt(-4.8), -4.8], [-2.0, roofAt(-4.8) + 1.05, -4.8]], .065, { c: mul(IRON, .8), n: 1, k: 12 }); b.geo('iron', new THREE.ConeGeometry(.14, .10, 14), -2.0, roofAt(-4.8) + 1.17, -4.8, { c: mul(IRON, .8) }); }
+  // the lean-to: rails in front, and what lies in it
+  for (const [Y, k] of [[.10, .9], [.42, 1.05], [.74, .95]]) W2(b, 'wood', S1 - L1, .21, .035, (S1 + L1) / 2, Y, .02, { c: mul([.74, .60, .46], k), r: .008 }); W2(b, 'oak', S1 - L1, .05, .13, (S1 + L1) / 2, .90, .03, { c: OAK, r: .01 }); b.box('soil', (S1 + L1) / 2, -.06, -D / 2, S1 - L1, .06, D, { c: [.6, .52, .42] });
+  const heap = grp(q => { const r = RNG(77); for (let i = 0; i < (lo ? 26 : 46); i++) { const u = r() * 2 - 1, v = r() * 2 - 1, s = .10 + r() * .12; q.geo('rock', Pit.lumps()[i % 4], (S1 + L1) / 2 + u * .52, .05 + (1 - u * u) * (1 - v * v) * 1.35 * r(), -.98 + v * .85, { s: [s, s, s], rx: r() * 6, ry: r() * 6, c: i % 5 ? [.62, .56, .50] : [.72, .46, .26] }); } }), box = grp(q => { put(q, 'crate', 3.05, 0, -.75, { ry: .1, alt: () => W2(q, 'oak', .5, .5, .45, 3.05, .25, -.75, { c: OAK }) }); put(q, 'barrel', 3.2, 0, -1.7, { alt: () => { } }); sack(q, 3.58, 0, -.62, [.30, .28, .26], { s: .85, bag: [.36, .30, .20] }); });
+  const tarp = grp(q => { const n = 8, m = 6, at = (u, v) => [L1 + .02 + u * (S1 - L1 + .14), roofAt(.5 - v * 3.6) + .10 - .16 * Math.sin(PI * u) * Math.sin(PI * v) + .02 * Math.sin(u * 15 + v * 9), .5 - v * 3.6]; for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) { const A = [[i / n, k / m], [(i + 1) / n, k / m], [(i + 1) / n, (k + 1) / m], [i / n, (k + 1) / m]]; q.smooth('cloth', A.map(e => at(...e)), A.map(([u, v]) => { const e = .16 * PI * Math.cos(PI * u) * Math.sin(PI * v) / 1.5, l = Math.hypot(e, 1); return [e / l, 1 / l, 0]; }), A.map(([u, v]) => [u * 3, v * 7]), { c: [.34, .33, .23] }); q.smooth('cloth', A.map(e => at(...e)).reverse(), Array(4).fill([0, -1, 0]), A.map(([u, v]) => [u * 3, v * 7]).reverse(), { c: [.26, .25, .18] }); } }), tin = grp(q => { for (let i = 0; i < 2; i++) sheet(q, i, L1 + .24, TIN[i * 2]); seam(q, L1 + .24 + 2 * sw - .02); });
+  show.push([heap, () => !has('rails')], [box, () => has('rails')], [tarp, () => mine() && !has('roof')], [tin, () => !mine() || has('roof')]);
+  // rails from the yard, right through the front door, and a cart that waits for the next shift
+  const cart = grp(q => { rails(q, [[DX, -.02], [DX, .95], ...bend(DX - 1.1, .95, 1.1, 0, PI / 2, 7).slice(1), [-1.4, 2.05], [-2.2, 2.05], [-3.0, 2.05]], h9); inside(q, -2.15, h9(-2.15, 2.05) + .066, 2.05, PI / 2, () => Pit.cart(q, { seed: 23 })); const r = RNG(5); for (let i = 0; i < 22; i++) { const s = .09 + r() * .07; q.geo('rock', Pit.lumps()[i % 4], -2.15 + (r() - .5) * .95, h9(-2.15, 2.05) + .80 + r() * .12, 2.05 + (r() - .5) * .55, { s: [s, s, s], rx: r() * 6, ry: r() * 6, c: i % 4 ? [.60, .54, .48] : [.74, .46, .26] }); } }); show.push([cart, () => has('rails')]);
+  // firewood under the window, and the tools of somebody who left them there
+  inside(b, 1.86, 0, .28, 0, () => logs(b, 0, 0, 1.15, .72, .42, { seed: 11 })); inside(b, -.80, 0, .04, 0, () => { for (const [x, t] of [[-.12, 0], [.14, 1]]) { rod(b, 'wood', [[x, .0, .26], [x + .02, 1.18, .05]], .017, { c: [.70, .55, .38] }); if (t === 0) b.geo('iron', new THREE.TorusGeometry(.24, .020, 7, 22, 1.7), x + .02, .97, .10, { rz: PI / 2 - .85, c: IRON }); else W2(b, 'iron', .21, .28, .014, x, .13, .25, { c: IRON, r: .006, rx: -.15 }); } }); Gr.weeds(b, L1 + .1, S1, -.12, .06, r, .9); Gr.weeds(b, L0, L0 + .5, -.04, .06, r, .9);
+  b.build(g, {}); const L = new THREE.Mesh(new THREE.SphereGeometry(.020, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffc070 })); L.scale.y = 1.9; L.position.set(DX + .86, 1.94, .32); g.add(L); glow = L;
+  { const P9 = []; M9 = new THREE.MeshBasicMaterial({ color: 0xffa04c, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }); for (const [X, Y, w, h] of WN) { const u = w / 2 - .05, Z = .028; P9.push(X - u, Y + .04, Z, X + u, Y + .04, Z, X + u, Y + h - .04, Z, X - u, Y + .04, Z, X + u, Y + h - .04, Z, X - u, Y + h - .04, Z); } const G9 = new THREE.BufferGeometry(); G9.setAttribute('position', new THREE.Float32BufferAttribute(P9, 3)); const q = new THREE.Mesh(G9, M9); q.renderOrder = 3; q.userData.glow = 1; g.add(q); }
+  g.position.set(HUT.x, y, HUT.z); g.updateMatrixWorld(true); C.scene.add(g); g.traverse(o => { if (o.isMesh && o !== L && !o.userData.glow) { o.castShadow = o.receiveShadow = true; o.matrixAutoUpdate = false; } });
+  const solid = (x, z, hx, hz, y1 = 99) => { const q = { x: HUT.x + x, z: HUT.z + z, hx, hz, a: 0, y0: -99, y1 }; C.solids.add(q); return q; }; solid((L0 + S1) / 2, -D / 2, (S1 - L0) / 2 + .06, D / 2 + .06); solid(1.86, .28, .60, .24); solid(-.80, .18, .24, .16); cartS = solid(-2.15, 2.05, .72, .46);
+  C.spot('hut9', V3(HUT.x + DX, y + 1.2, HUT.z + .1), 2.5, () => isHome('mine') ? 'Go into your hut' : 'The hut by the mine'); PLACES.hut9 = [HUT.x + DX, HUT.z + 1.6, 0]; return g;
 }
-// ---------- a winding stair through several floors ----------
-// o: { x, z: its middle, r: how wide it is, a0: the angle at which you step on and off (0 south, 90 east, 180 north, 270 west), up: 1 or -1 (the way it turns), F: [the heights of the floors], flat: half the landing in degrees }
-function spiral(o) {
-  const FL = o.F, flat = o.flat || 26, run = 360 - 2 * flat, n = FL.length, up = o.up || 1, rP = o.post || .10, rW = o.r - .22, r0 = rP + .26;
-  const sOf = (dx, dz) => ((Math.atan2(dx, dz) / R9 - o.a0) * up % 360 + 360) % 360, th = s => (o.a0 + up * s) * R9, sgn = s => s > 180 ? s - 360 : s; // how far round you are, and back again
-  const heights = s => { const L = []; for (let k = 0; k < n; k++) { if (s <= flat || s >= 360 - flat) L.push([FL[k], k, 0]); else if (k < n - 1) L.push([FL[k] + (FL[k + 1] - FL[k]) * (s - flat) / run, k, 1]); } return L; };
-  return {
-    ...o, sOf, th, heights, over: (x, z) => Math.hypot(x - o.x, z - o.z) < o.r + .02,
-    // how high the floor is at a place on the stair, for somebody who is at height y. null: next to the stair
-    floor(x, z, y) { const dx = x - o.x, dz = z - o.z; if (Math.hypot(dx, dz) > o.r + .02) return null; let g = -99; for (const [h] of heights(sOf(dx, dz))) if (h <= y + .5 && h > g) g = h; return g < -90 ? null : g; },
-    // keeps somebody on the stair, or out of it. stop(k): the way up from floor k is closed. Returns 1 if they are on it
-    keep(p, stop) {
-      const dx = p.x - o.x, dz = p.z - o.z; let r = Math.hypot(dx, dz) || .001; if (r > o.r + .30) return 0; let s = sOf(dx, dz); const set = () => { const a = th(s); p.x = o.x + Math.sin(a) * r; p.z = o.z + Math.cos(a) * r; }, lv = FL.some(h => Math.abs(h - p.y) < .14);
-      if (r < o.r + .04) { let best = null; for (const q of heights(s)) if (!best || Math.abs(q[0] - p.y) < Math.abs(best[0] - p.y)) best = q; if (!best || Math.abs(best[0] - p.y) > .6) s = s < 180 ? flat - 1 : 361 - flat; else if (best[2] && stop?.(best[1]) && s < 180) s = flat - 1; }
-      // walking against the post leads you on to the steps, walking against the side leads you round to where they begin
-      const e = sgn(s), k = FL.findIndex(h => Math.abs(h - p.y) < .14); if (r < r0 && Math.abs(e) < flat) s += (k === 0 ? stop?.(0) ? 0 : 1 : k === n - 1 ? -1 : 0) * (r0 - r) / r0 * ((k ? e > 0 : e < 0) ? 90 : 75);
-      r = Math.max(r, r0); if (r > rW) { if (lv && Math.abs(e) < flat + 9) s = clamp(e, -flat + 5, flat - 5); else { if (lv && r >= o.r + .06 && Math.abs(e) < flat + 70) s = e - Math.sign(e) * Math.min(Math.abs(e), (o.r + .30 - r) / o.r * 50); r = r < o.r + .06 ? rW : o.r + .30; } } set(); return r < o.r ? 1 : 0;
-    },
-    // is somebody walking round on it? Then the view turns along with the stair (abode.js)
-    curl(p) { const dx = p.x - o.x, dz = p.z - o.z, r = Math.hypot(dx, dz); if (r > o.r - .1) return null; const s = sOf(dx, dz); return s > flat - 4 && s < 364 - flat ? [o.x, o.z] : null; },
-    // the steps, the post, the railing. m: what the steps are made of, c: their colour, rail: the colour of the railing
-    build(b, { W2, rod, inside }, { m = 'oak', c = [.62, .47, .33], rail = [.40, .40, .43], top = 1.0, steps = 14 } = {}) {
-      const y1 = FL.at(-1), pt = (s, r, y) => [o.x + Math.sin(th(s)) * r, y, o.z + Math.cos(th(s)) * r], IR = { c: rail, n: 2, k: 7 }; b.geo(m, new THREE.CylinderGeometry(rP, rP, y1 + top, light$walls9() ? 18 : 28), o.x, (y1 + top) / 2, o.z, { c: mul(c, .82) }); b.geo(m, new THREE.SphereGeometry(rP * 1.15, 20, 14), o.x, y1 + top + .05, o.z, { c });
-      for (let k = 0; k < n - 1; k++) {
-        const H = FL[k + 1] - FL[k], d = run / steps; for (let i = 0; i < steps - 1; i++) { const s0 = flat + i * d - 1.5, s1 = flat + (i + 1) * d, y = FL[k] + (i + 1) * H / steps, sh = new THREE.Shape(), A = s => [Math.sin(s * R9) * (o.r - .03), Math.cos(s * R9) * (o.r - .03)]; sh.moveTo(Math.sin(s0 * R9) * rP * .8, Math.cos(s0 * R9) * rP * .8); for (let q = 0; q <= 4; q++) sh.lineTo(...A(s0 + (s1 - s0) * q / 4)); sh.lineTo(Math.sin(s1 * R9) * rP * .8, Math.cos(s1 * R9) * rP * .8); const g = new THREE.ExtrudeGeometry(sh, { depth: .045, bevelEnabled: true, bevelSize: .006, bevelThickness: .006, bevelSegments: 2, curveSegments: 1 }); if (up > 0) g.scale(1, 1, 1); inside(b, o.x, y, o.z, o.a0 * R9, () => b.geo(m, up > 0 ? g : flip(g), 0, 0, 0, { rx: PI / 2, c: mul(c, .92 + .05 * (i % 3)), s: 1 })); const e = pt((s0 + s1) / 2, o.r - .055, y); rod(b, 'iron', [e, [e[0], y + .83, e[2]]], .010, { c: rail, n: 1, k: 6 }); }
-        const L = []; for (let s = flat; s <= 360 - flat + .1; s += 8) L.push(pt(s, o.r - .055, FL[k] + H * (s - flat) / run + .95)); rod(b, m === 'stone' ? 'iron' : m, L, .024, { c: mul(c, .9), n: 2, k: 8 });
-      }
-      // round the hole on the upper floors, with a gap where you step off
-      for (let k = 1; k < n; k++) { const L = [], R = o.r + .05, last = k === n - 1; for (let s = flat; s <= 360 - flat + .1; s += 9) L.push(pt(s, R, FL[k] + .95)); rod(b, m === 'stone' ? 'iron' : m, L, .026, { c: mul(c, .9), n: 2, k: 8 }); for (let s = flat; s <= 360 - flat + .1; s += 12) { const e = pt(s, R, FL[k]); rod(b, 'iron', [e, [e[0], FL[k] + .95, e[2]]], .009, { c: rail, n: 1, k: 6 }); } for (const s of [flat, 360 - flat]) { const e = pt(s, R, FL[k]); W2(b, m === 'stone' ? 'iron' : m, .07, 1.05, .07, e[0], FL[k] + .525, e[2], { c, ry: th(s), r: .012 }); } if (last) { const A = pt(flat + 3, rP, 0), B = pt(flat + 3, R, 0); rod(b, m === 'stone' ? 'iron' : m, [[A[0], FL[k] + .95, A[2]], [B[0], FL[k] + .95, B[2]]], .022, { c: mul(c, .9), n: 1 }); } }
-      { const s = -flat, e = pt(s, o.r + .02, 0); W2(b, m === 'stone' ? 'iron' : m, .08, 1.1, .08, e[0], .55, e[2], { c, ry: th(s), r: .014 }); } void IR;
-    },
-  };
-}
-// The same shape for a stair that turns the other way
-function flip(g) { const q = g.index ? g.toNonIndexed() : g, P = q.attributes.position, N = q.attributes.normal, U = q.attributes.uv; for (let i = 0; i < P.count; i += 3) { for (let k = 0; k < 3; k++) { P.setX(i + k, -P.getX(i + k)); N.setX(i + k, -N.getX(i + k)); } for (const A of [P, N, U]) for (let c = 0; c < A.itemSize; c++) { const a = A.array[(i + 1) * A.itemSize + c]; A.array[(i + 1) * A.itemSize + c] = A.array[(i + 2) * A.itemSize + c]; A.array[(i + 2) * A.itemSize + c] = a; } } return q; }
-return { R9, seg, tile, plane, slab, well, gable, seal, round9, spiral };
+extras.push({ make(C) { this.C = C; make(C); this.C.hut9 = this; look(); }, tick() { if (glow && S) { glow.material.color.setHex(S.hour >= 18 || S.hour < 7 ? 0xffd08a : 0x6b4a2a); if (M9) M9.opacity = mine() ? .5 * (this.C?.nightK || 0) : 0; look(); } } });
+function look() { for (const [q, f] of show) { const v = !!f(); if (q.visible !== v) q.visible = v; } if (cartS) cartS.off = !has('rails'); }
+return { HUT, rails, bend };
 })();
-const { plane, slab, seal } = $walls9;
-const { well, gable, spiral } = $walls9;
-const { round9, R9 } = $walls9;
-// ---- furn9.js
-const $furn9 = (() => {
-// Furniture for living rooms: beds with different frames, a wardrobe, an armchair, a washstand, a chest, a writing desk, curtains.
-// Every piece is built around its own middle on the floor and looks along +z. Put it in place with inside(b, x, y, z, ry, () => ...).
-
-
-
-
-
-const { W2, inside, rod, knob } = Room, { rbox, grid, put } = Props;
-const n9 = n => Math.max(8, Math.round(n * (light$furn9() ? .6 : 1))), mul = (c, k) => c.map(v => v * k);
-const turn = (b, m, L, x, y, z, o = {}) => b.geo(m, lathe(L, n9(o.n || 24)), x, y, z, o);
-const arch = (w, h, r, d) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(-w / 2, h - r); s.quadraticCurveTo(-w / 4, h, 0, h); s.quadraticCurveTo(w / 4, h, w / 2, h - r); s.lineTo(w / 2, 0); const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: .006, bevelThickness: .006, bevelSegments: 2, curveSegments: 18 }), U = g.attributes.uv, P = g.attributes.position; for (let i = 0; i < U.count; i++) U.setXY(i, P.getY(i) / 1.2, P.getX(i) / 1.2); return g; };
-
-// ---------- beds ----------
-// The mattress and everything on it come from Props.bed. A frame goes round it: 1.03 wide (x), 1.9 long (z), the head at +z
-const FRAME = {
-  // iron rods with brass knobs, made at a forge
-  iron(b, C) {
-    const c = C.metal || [.26, .26, .28];
-    for (const [z, h] of [[.93, 1.12], [-.93, .78]]) {
-      for (const s of [-1, 1]) { rod(b, 'iron', [[s * .485, 0, z], [s * .485, h, z]], .016, { c }); turn(b, 'brass', [[0, 0], [.012, .002], [.012, .01], [.026, .02], [.032, .038], [.026, .058], [.010, .068], [0, .070]], s * .485, h, z, { c: [.92, .72, .38] }); turn(b, 'iron', [[.024, 0], [.028, .008], [.018, .03], [.016, .04]], s * .485, 0, z, { c }); }
-      const L = []; for (let i = 0; i <= 14; i++) { const u = i / 14 * 2 - 1; L.push([u * .485, h - .10 + .16 * (1 - u * u), z]); } rod(b, 'iron', L, .012, { c, n: n9(40), k: 10 }); rod(b, 'iron', [[-.485, .40, z], [.485, .40, z]], .011, { c });
-      for (let i = -3; i <= 3; i++) { const u = i / 3.7, top = h - .10 + .16 * (1 - u * u); rod(b, 'iron', [[u * .485, .40, z], [u * .485, top, z]], .0075, { c }); b.geo('brass', new THREE.SphereGeometry(.015, 14, 10), u * .485, .40 + (top - .40) * .52, z, { c: [.92, .72, .38] }); }
-    }
-    for (const s of [-1, 1]) { W2(b, 'iron', .012, .06, 1.84, s * .478, .335, 0, { c }); for (const z of [-.6, 0, .6]) W2(b, 'wood', .95, .022, .10, 0, .33, z, { c: [.6, .46, .34] }); }
-  },
-  // boards in a frame, with a curved top
-  panel(b, C) {
-    const c = C.wood, d = mul(c, .82), p = C.fill || mul(c, 1.08);
-    for (const [z, h, q] of [[.915, 1.06, 1], [-.915, .66, -1]]) {
-      for (const s of [-1, 1]) { W2(b, 'beam', .07, h - .08, .075, s * .475, (h - .08) / 2, z, { c, r: .010 }); turn(b, 'beam', [[.024, 0], [.042, .008], [.042, .020], [.020, .034], [.034, .058], [.030, .078], [.012, .090], [0, .092]], s * .475, h - .08, z, { c }); }
-      b.geo('beam', arch(.90, .20, .11, .030), 0, h - .20, z - .015, { c }); W2(b, 'beam', .88, .075, .040, 0, .33, z, { c, r: .008 }); W2(b, 'beam', .88, .05, .036, 0, h - .205, z, { c: d, r: .006 });
-      for (const s of [-1, 1]) { W2(b, C.pm || 'oak', .42, h - .60, .014, s * .236, (h - .23 + .37) / 2, z, { c: p, r: .004 }); W2(b, C.pm || 'oak', .33, h - .70, .010, s * .236, (h - .23 + .37) / 2, z - q * .010, { c: mul(p, 1.06), r: .008 }); } W2(b, 'beam', .055, h - .56, .036, 0, (h - .23 + .37) / 2, z, { c, r: .006 });
-    }
-    for (const s of [-1, 1]) { W2(b, 'beam', .036, .17, 1.78, s * .478, .32, 0, { c, r: .009 }); W2(b, 'beam', .012, .10, 1.62, s * .499, .32, 0, { c: d, r: .005 }); }
-  },
-  // four rough posts and planks: somebody has built it out of what was there
-  rough(b, C) {
-    const c = C.wood, r = RNG(C.seed || 6); for (const z of [.90, -.90]) for (const s of [-1, 1]) { const h = z > 0 ? .98 : .56; W2(b, 'wood', .085, h, .085, s * .472, h / 2, z, { c: mul(c, .92 + r() * .14), r: .012, rz: (r() - .5) * .016 }); b.geo('iron', new THREE.CylinderGeometry(.011, .011, .012, 12), s * .472, .34, z - Math.sign(z) * .046, { rx: PI / 2, c: [.3, .3, .32] }); }
-    for (const [z, L] of [[.90, [.45, .64, .83]], [-.90, [.43]]]) for (const y of L) W2(b, 'wood', .98, .155, .028, (r() - .5) * .02, y, z + (z > 0 ? .022 : -.022), { c: mul(c, .84 + r() * .26), r: .007, rz: (r() - .5) * .018 });
-    for (const s of [-1, 1]) W2(b, 'wood', .032, .18, 1.80, s * .482, .32, 0, { c: mul(c, .95), r: .008 });
-  },
-};
-// Curtains on a rod above the head of the bed
-function curtain(b, w, h, c, o = {}) { const k = o.open ?? .3, r = RNG(o.seed || 3); rod(b, 'brass', [[-w / 2 - .06, h, .05], [w / 2 + .06, h, .05]], .009, { c: [.86, .68, .38] }); for (const s of [-1, 1]) turn(b, 'brass', [[0, 0], [.016, .004], [.018, .018], [.008, .03], [0, .031]], s * (w / 2 + .06), h, .05, { rz: -s * PI / 2, c: [.9, .72, .4] });
-  for (const s of [-1, 1]) { const q = w * k, x0 = s * (w / 2 - q / 2), ph = r() * 9; b.geo('soft', grid(n9(54), n9(20), (u, v) => { const x = x0 + (u - .5) * q * (1 - .10 * Math.sin(v * PI)), f = Math.sin(u * TAU * 5 + ph) * (.020 + .010 * v), y = h - .012 - v * (h - (o.y0 ?? .06)); return [x, y + .004 * Math.sin(u * 40), .05 + f, u * q * 1.6, v * 1.4]; }), 0, 0, 0, { c, uvs: [2, 2] }); }
-}
-
-// ---------- cupboards ----------
-// A wardrobe with two doors, 1.16 wide and 2.02 high. One door is open by a hand's breadth, so that you can see a sleeve
-function wardrobe(b, C, o = {}) {
-  const c = C.wood, d = mul(c, .78), p = C.fill || mul(c, 1.10), m = C.pm || 'oak', w = o.w || 1.16, h = 2.0, t = .54;
-  W2(b, 'oak', w, .10, t, 0, .11, t / 2, { c: d, r: .008 }); for (const s of [-1, 1]) for (const z of [.07, t - .06]) turn(b, 'oak', [[.018, 0], [.032, .01], [.036, .03], [.028, .055], [.034, .065]], s * (w / 2 - .06), 0, z, { c: d });
-  for (const s of [-1, 1]) W2(b, 'oak', .030, h - .22, t - .02, s * (w / 2 - .017), .15 + (h - .22) / 2, t / 2, { c, r: .005 }); W2(b, 'oak', w - .04, h - .22, .014, 0, .15 + (h - .22) / 2, .012, { c: d }); W2(b, 'oak', w, .03, t, 0, h - .07, t / 2, { c, r: .006 }); W2(b, 'oak', w + .09, .045, t + .06, 0, h - .035, t / 2 + .01, { c: d, r: .016 }); W2(b, 'oak', w + .05, .035, t + .03, 0, h - .075, t / 2 + .006, { c, r: .012 });
-  rod(b, 'oak', [[-w / 2 + .03, h - .30, t / 2], [w / 2 - .03, h - .30, t / 2]], .013, { c: d }); const cl = o.clothes || [[.34, .22, .16], [.24, .30, .34], [.50, .44, .32]]; cl.forEach((q, i) => Props.hangCloak(b, w / 2 - .15 - i * .10, h - .34, t / 2, PI / 2 - .1, 1.18, .30, q, { seed: i + 2 }));
-  const door = (s, a) => inside(b, s * (w / 2 - .032), 0, t - .006, -s * a, () => { const W = w / 2 - .038, x = -s * W / 2, y0 = .17, H = h - .27; for (const e of [-1, 1]) W2(b, 'oak', .072, H, .026, x + e * (W / 2 - .036), y0 + H / 2, 0, { c, r: .005 }); for (const y of [y0 + .04, y0 + H * .46, y0 + H - .04]) W2(b, 'oak', W - .10, .08, .026, x, y, 0, { c, r: .005 }); for (const [ya, yb] of [[y0 + .08, y0 + H * .46 - .04], [y0 + H * .46 + .04, y0 + H - .08]]) { W2(b, m, W - .13, yb - ya, .010, x, (ya + yb) / 2, 0, { c: p, r: .003 }); W2(b, m, W - .20, yb - ya - .07, .016, x, (ya + yb) / 2, .002, { c: mul(p, 1.05), r: .007 }); } knob(b, -s * (W - .036), y0 + H * .46, .013, 0); for (const y of [y0 + .20, y0 + H - .20]) W2(b, 'iron', .03, .07, .008, -s * .014, y, .015, { c: [.4, .4, .42], r: .002 }); });
-  door(-1, 0); door(1, o.open ?? .30);
-}
-// A chest at the foot of the bed
-function chest(b, C, o = {}) { const c = C.wood, d = mul(c, .8), w = o.w || .86; W2(b, 'oak', w, .34, .42, 0, .21, 0, { c, r: .008 }); W2(b, 'oak', w + .03, .045, .45, 0, .028, 0, { c: d, r: .008 }); W2(b, 'oak', w + .03, .04, .45, 0, .398, 0, { c: mul(c, 1.05), r: .012 }); for (const s of [-1, 1]) { W2(b, 'iron', .035, .345, .008, s * w * .32, .21, .213, { c: [.3, .3, .32] }); W2(b, 'iron', .035, .008, .44, s * w * .32, .421, 0, { c: [.3, .3, .32] }); } W2(b, 'brass', .07, .08, .010, 0, .335, .214, { c: [.9, .72, .4], r: .003 }); if (o.blanket) Props.foldedBlanket(b, -.10, .42, 0, .46, .30, 2, o.blanket, { ry: .06 }); }
-// A desk against the wall with a sloping lid, pigeonholes, letters and a chair in front of it
-function desk(b, C, o = {}) {
-  const c = C.wood, d = mul(c, .8), w = 1.10, H = .76; for (const s of [-1, 1]) for (const z of [.05, .50]) turn(b, 'oak', [[.012, 0], [.020, .02], [.014, .06], [.026, .16], [.018, .30], [.030, .46], [.022, .54], [.028, .60], [.028, H - .10]], s * (w / 2 - .05), 0, z, { c: d }); W2(b, 'oak', w, .10, .54, 0, H - .05, .275, { c, r: .006 }); W2(b, 'oak', w + .04, .026, .60, 0, H + .012, .285, { c: mul(c, 1.06), r: .008 }); for (const s of [-1, 1]) Room.drawer(b, s * .26, H - .05, .548, .44, .076, 0, { c });
-  for (const s of [-1, 1]) W2(b, 'oak', .020, .30, .20, s * (w / 2 - .03), H + .175, .11, { c }); W2(b, 'oak', w - .02, .020, .21, 0, H + .335, .115, { c, r: .005 }); W2(b, 'oak', w - .06, .30, .012, 0, H + .175, .014, { c: d }); W2(b, 'oak', w - .06, .012, .18, 0, H + .19, .11, { c: d }); for (let i = -1; i <= 1; i++) W2(b, 'oak', .012, .29, .18, i * .26, H + .175, .11, { c: d });
-  const r = RNG(o.seed || 5); for (let i = 0; i < 11; i++) { const col = i % 4, x = -.39 + col * .26, up = i % 2; W2(b, 'page', .13 + r() * .05, .004, .15, x + (r() - .5) * .04, H + (up ? .205 : .032) + Math.floor(i / 4) * .005, .115, { c: [.88, .82, .66], ry: (r() - .5) * .3, r: .001 }); }
-  Room.paper(b, -.10, H + .028, .40, .20, .27, .12); Room.paper(b, .14, H + .028, .42, .18, .25, -.22); Room.inkwell(b, .36, H + .026, .34); Room.quill(b, .36, H + .05, .34, .6); put(b, 'stool', .02, 0, .86, { ry: .4, s: 1.12 });
-}
-// A deep chair with cushions, for the evening
-function armchair(b, C, o = {}) {
-  const c = C.wood, k = o.c || [.42, .20, .15]; for (const s of [-1, 1]) { turn(b, 'oak', [[.014, 0], [.024, .02], [.016, .06], [.028, .16], [.024, .24]], s * .29, 0, .25, { c }); W2(b, 'oak', .045, .26, .045, s * .28, .13, -.24, { c, r: .008 }); W2(b, 'oak', .055, .035, .56, s * .335, .62, .0, { c, r: .014 }); turn(b, 'oak', [[.018, 0], [.026, .06], [.016, .14], [.026, .26], [.018, .34]], s * .335, .28, .22, { c }); b.geo('cloth', rbox(.075, .30, .48, .030, 3), s * .315, .44, -.01, { c: mul(k, .9) }); }
-  W2(b, 'oak', .66, .07, .58, 0, .265, 0, { c, r: .012 }); b.geo('cloth', rbox(.56, .15, .54, .055, 4), 0, .375, .02, { c: k }); inside(b, 0, .42, -.24, 0, () => { b.geo('cloth', rbox(.60, .72, .13, .055, 4), 0, .31, -.03, { rx: -.17, c: k }); b.geo('oak', arch(.66, .13, .07, .035), 0, .60, -.135, { rx: -.17, c }); }); Props.pillow(b, .04, .52, -.10, .36, .30, .14, { rx: -1.05, ry: .12, seed: 4, dent: .02, c: o.p || [.78, .70, .52] });
-}
-// A washstand with a bowl and a jug, and a towel over the rail
-function wash(b, C, o = {}) { const c = C.wood, d = mul(c, .8); for (const s of [-1, 1]) for (const z of [-.16, .16]) W2(b, 'oak', .036, .74, .036, s * .27, .37, z, { c: d, r: .006 }); W2(b, 'oak', .62, .024, .40, 0, .752, 0, { c, r: .008 }); W2(b, 'oak', .56, .018, .34, 0, .20, 0, { c: d }); W2(b, 'oak', .60, .14, .016, 0, .83, -.19, { c, r: .005 }); const cl = o.clay || [.86, .88, .86]; turn(b, 'clay', [[0, .006], [.06, .004], [.07, .016], [.12, .05], [.165, .10], [.172, .104], [.158, .100], [.108, .046], [0, .022]], -.05, .764, .02, { c: cl, n: 40 }); b.geo('glass', new THREE.CylinderGeometry(.135, .135, .002, n9(36)), -.05, .832, .02, { c: [.8, .9, .92] }); put(b, 'jug', .20, .764, -.05, { s: .85, ry: 2.4 }); rod(b, 'oak', [[-.29, .60, .185], [.29, .60, .185]], .009, { c: d }); Room.cloth(b, .03, .604, .195, .26, .40, 0, o.towel || [.80, .76, .66], { edge: -.2, seed: 2 }); }
-
-void V3; void noise3;
-return { FRAME, curtain, wardrobe, chest, desk, armchair, wash, inside };
-})();
-const Fu = $furn9;
+const { rails, bend } = $minehut;
 // ---- ironjobs.js
 const $ironjobs = (() => {
 // The slate next to the door of the forge: who needs what made of iron. Nobody has to have a stall to earn their living at the anvil.
@@ -2602,192 +2055,6 @@ const WORDS = {
 return { WORDS };
 })();
 const { WORDS } = $learnwords;
-// ---- dwelling.js
-const $dwelling = (() => {
-// The rooms behind your workshop, where you live: a bed, a stove, a hearth, a wardrobe, a desk with your letters, and the same stores and the same strongroom that Osric Thale's house has (workshop.js).
-// S.hm says whose rooms are yours (dwell.js). S.hq = 'h_<trade>' says that your money lies here.
-
-
-
-
-
-
-
-// ---- wing9.js
-const $wing9 = (() => {
-// What Gideon Plumb builds onto your home (growth.js): a bedroom and a storeroom behind the west wall, a back door to the yard, and up to two doors to workrooms.
-// The bed, the wardrobe, the wash stand and the mirror move over there (dwelling.js). Everything here is part of the same room as the rest of the home.
-
-
- const { put } = Props;
-  const { W2, inside, rod } = Room;
-const XE = -5.6, XW = -10.6, OPEN = [2.2, 3.75], ZB = .16, ZA = 0, DX = [-8.95, -8.0], YZ = -2.35, WX = [-6.75, -9.45], SHIFT = -5.6, WARD = [-6.85, .175]; // the opening, the door between the two rooms, the back door, the doors to the workrooms, and how far the bed moves
-const Y = 3.1, TIM = [1.25, 1.05, .85], mul = (c, k) => c.map(q => q * k);
-
-// From a to c with the room on the left, and with openings [t0, t1, y0, y1], like seg() in workshop.js
-function wall(b, L, a, c, cut = []) {
-  const len = Math.hypot(c[0] - a[0], c[1] - a[1]), ux = (c[0] - a[0]) / len, uz = (c[1] - a[1]) / len, at = t => [a[0] + ux * t, a[1] + uz * t], col = L.wall || [.95, .9, .82];
-  const W = (m, p, q, y0, y1, o) => b.quad(m, [p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]], o);
-  const plaster = (t0, t1, y0, y1) => { const nu = Math.max(1, Math.round((t1 - t0) / .3)), nv = Math.max(1, Math.round((y1 - y0) / .3)); b.geo('plaster', Props.grid(nu, nv, (u, v) => { const t = lerp(t0, t1, u), [x, z] = at(t), y = lerp(y0, y1, v), e = Math.min(t, len - t), k = (.72 + .28 * smooth(0, .5, e)) * (.8 + .2 * smooth(0, .35, Y - y)) * (.94 + .12 * noise3(x * .9 + z * .8, y * .9, 7)); return [x, y, z, t, y, col.map(q => q * k)]; }, { exact: 1, flip: 1 }), 0, 0, 0, { uvs: [1 / 2.6, 1 / 2.6] }); };
-  const part = (t0, t1, y0, y1) => { if (t1 - t0 < .01 || y1 - y0 < .01) return; const p = at(t0), q = at(t1); if (y0 < 1) { if (L.dado) L.dado(b, at, t0, t1, y0, Math.min(1, y1), W, ux, uz); else W('rubble', p, q, y0, Math.min(1, y1), { c: [.74, .69, .63], ao: y0 < .1 ? .5 : 1 }); } if (y0 < .05) b.box('beam', (p[0] + q[0]) / 2 - uz * .012, 0, (p[1] + q[1]) / 2 + ux * .012, Math.abs(ux) * (t1 - t0) + .026, .11, Math.abs(uz) * (t1 - t0) + .026, { c: [.62, .5, .4] }); if (y1 > 1) plaster(t0, t1, Math.max(1, y0), y1); };
-  let p = 0; for (const [t0, t1, y0, y1] of cut) { part(p, t0, 0, Y); part(t0, t1, 0, y0); part(t0, t1, y1, Y); p = t1; } part(p, len, 0, Y);
-}
-const floor = (b, L, z0, z1, seed) => {
-  const c = L.floor || [.9, .8, .7], r = RNG(seed); if (L.flags) return b.geo('flag', Props.grid(26, Math.round((z1 - z0) * 5), (u, v) => { const x = lerp(XW, XE, u), z = lerp(z0, z1, v), e = Math.min(x - XW, XE - x, z - z0, z1 - z), k = (.52 + .34 * smooth(0, .7, e)) * (.92 + .18 * noise3(x * 1.1, z * 1.1, 5)); return [x, 0, z, x, -z, [k * .82 * c[0], k * .80 * c[1], k * .78 * c[2]]]; }, { exact: 1 }), 0, 0, 0, { uvs: [1 / 1.6, 1 / 1.6] });
-  b.geo('wood', Props.grid(30, Math.round((z1 - z0) * 6), (u, v) => { const x = lerp(XW, XE, u), z = lerp(z0, z1, v), e = Math.min(x - XW, XE - x, z - z0, z1 - z), k = (.54 + .44 * smooth(0, .8, e)) * (.93 + .16 * noise3(x * 1.3, z * 1.3, seed)); return [x, 0, z, x, -z, [k * .82 * c[0], k * .84 * c[1], k * .82 * c[2]]]; }, { exact: 1 }), 0, 0, 0, { uvs: [1 / 1.8, 1 / 1.8] });
-};
-function shell(W, b, L, o) {
-  const tim = L.tim || TIM, cx = (XE + XW) / 2; floor(b, L, ZB, 4, 31); floor(b, L, -4, ZA, 47); b.quad('flag', [-5, .002, OPEN[1]], [-5, .002, OPEN[0]], [XE, .002, OPEN[0]], [XE, .002, OPEN[1]], { c: [.62, .6, .57] }); W2(b, 'oak', DX[1] - DX[0], .02, ZB - ZA + .06, (DX[0] + DX[1]) / 2, .002, (ZA + ZB) / 2, { c: mul(tim, .34), r: .004 });
-  b.quad('wood', [XW, Y, -4], [XE, Y, -4], [XE, Y, 4], [XW, Y, 4], { c: [.42, .42, .4] }); b.box('black', cx, Y + .06, 0, XE - XW + .6, .1, 8.8); for (let i = 0; i < 6; i++) if (Math.abs(-3.6 + i * 1.44 - .08) > .2) W2(b, 'beam', XE - XW, .24, .18, cx, 3.02, -3.6 + i * 1.44, { c: tim, r: .02 });
-  const win = [-7.9, 1.4], sw = XE - win[0], N = (o.rooms || []).map((k, i) => [WX[i] - XW - .55, WX[i] - XW + .55, 0, 2.15]).sort((a, c) => a[0] - c[0]);
-  wall(b, L, [XE, 4], [XW, 4], [[sw - win[1] / 2, sw + win[1] / 2, .95, 2.2]]); wall(b, L, [XW, 4], [XW, ZB]); wall(b, L, [XW, ZB], [XE, ZB], [[DX[0] - XW, DX[1] - XW, 0, 2.08]]); wall(b, L, [XE, ZB], [XE, 4], [[OPEN[0] - ZB, OPEN[1] - ZB, 0, 2.25]]);
-  wall(b, L, [XE, ZA], [XW, ZA], [[XE - DX[1], XE - DX[0], 0, 2.08]]); wall(b, L, [XW, ZA], [XW, -4], o.yard ? [[-YZ - .55, -YZ + .55, 0, 2.15]] : []); wall(b, L, [XW, -4], [XE, -4], N); wall(b, L, [XE, -4], [XE, ZA]);
-  for (const [x, z] of [[XE - .07, 3.93], [XW + .07, 3.93], [XE - .07, ZB + .07], [XW + .07, ZB + .07], [XE - .07, ZA - .07], [XW + .07, ZA - .07], [XE - .07, -3.93], [XW + .07, -3.93]]) W2(b, 'beam', .16, 2.95, .16, x, 1.47, z, { c: tim, r: .016 });
-  // the way in: two posts and a lintel, as deep as both walls. Then the frame between the two rooms, without a door
-  for (const z of OPEN) W2(b, 'beam', .72, 2.3, .14, -5.3, 1.15, z + (z > 3 ? .03 : -.03), { c: tim, r: .016 }); W2(b, 'beam', .74, .2, OPEN[1] - OPEN[0] + .34, -5.3, 2.33, (OPEN[0] + OPEN[1]) / 2, { c: tim, r: .018 });
-  for (const x of DX) W2(b, 'beam', .11, 2.10, ZB - ZA + .05, x + (x < -8.5 ? -.02 : .02), 1.05, (ZA + ZB) / 2, { c: tim, r: .012 }); W2(b, 'beam', DX[1] - DX[0] + .26, .15, ZB - ZA + .06, (DX[0] + DX[1]) / 2, 2.15, (ZA + ZB) / 2, { c: tim, r: .014 });
-  // the window over the foot of the bed looks at the same street as the others
-  b.at(win[0], 0, 4.12, 0); Room.window_(b, win[1], .95, 2.2); b.at(0, 0, 0, 0); { const p = new THREE.Mesh(new THREE.PlaneGeometry(win[1] + .1, 1.35), W.pane); p.position.set(win[0], 1.57, 4.34); p.rotation.y = PI; W.scene.add(p); } { const q = new THREE.Mesh(new THREE.BoxGeometry(XE - XW + 1, 1.3, .22), new THREE.MeshStandardMaterial({ color: 0, shadowSide: THREE.FrontSide })); q.position.set(cx, .28, 4.24); W.scene.add(q); }
-  if (o.yard) { b.at(XW - .06, 0, YZ, -PI / 2); Room.door(b); b.at(0, 0, 0, 0); Room.rug(b, XW + .55, YZ, .5, .9, { ry: .02 }); W.spot('yard9', XW + .1, 1.3, YZ, 2.1, 'Go out to the yard'); }
-  (o.rooms || []).forEach((k, i) => { b.at(WX[i], 0, -4.06, PI); Room.door(b); b.at(0, 0, 0, 0); W2(b, 'oak', .50, .17, .022, WX[i], 2.36, -3.985, { c: mul(tim, .72), r: .008 }); W.spot('wr:' + k, WX[i], 1.3, -3.95, 2.1, `Go into your ${o.name(k)}`); });
-}
-// The shelves, sacks and barrels of the storeroom, and a dresser and a settle for the wall where the wardrobe and the wash stand used to be
-function fill(W, b, L, o) {
-  const w = L.wood || [.9, .7, .5], d = mul(w, .8), r = RNG(8);
-  inside(b, XE - .015, 0, -1.55, -PI / 2, () => { for (const y of [.42, .98, 1.54, 2.06]) W2(b, 'oak', 2.5, .034, .40, 0, y, .20, { c: w, r: .006 }); for (const x of [-1.24, 0, 1.24]) for (const z of [.03, .37]) W2(b, 'oak', .05, 2.12, .05, x, 1.06, z, { c: d, r: .008 }); });
-  const X = XE - .22, jar = (y, z, h, c) => Room.jar(b, X, y, z, .062, h, c, { ry: -PI / 2 }); [[1.0, -2.55, .20, [.70, .24, .16]], [1.0, -2.37, .20, [.82, .60, .22]], [1.0, -2.19, .17, [.40, .18, .32]], [1.0, -.62, .22, [.52, .56, .26]], [1.0, -.80, .18, [.74, .68, .52]]].forEach(q => jar(...q));
-  put(b, 'crate', X, .44, -2.35, { ry: PI / 2, s: .78 }); put(b, 'crate', X, .44, -.75, { ry: PI / 2 + .05, s: .78 }); Room.basket(b, X, .44, -1.55, .17, .20); put(b, 'pot', X, 1.0, -1.72, { ry: .8, s: 1 }); put(b, 'jug', X, 1.0, -1.38, { ry: 2.0 }); Room.basket(b, X, 1.56, -2.35, .16, .17); Room.basket(b, X, 1.56, -.85, .15, .16); put(b, 'bowl', X, 1.56, -1.55, { s: 1.5 }); put(b, 'bucket', X, 2.08, -2.1, { ry: .4, s: .8 });
-  put(b, 'barrel', XW + .46, 0, -3.42, { ry: .5, s: .92 }); if (!o.yard) put(b, 'barrel', XW + .44, 0, -2.62, { ry: 1.7, s: .84 }); for (let i = 0; i < 2; i++) if (!(o.rooms || [])[i]) { put(b, 'crate', WX[i], 0, -3.62, { ry: r() * .2 }); put(b, 'crate', WX[i] + .06, .34, -3.64, { ry: .3 + r() * .2, s: .84 }); if (!i) put(b, 'sacks', WX[i] - .95, 0, -3.55, { ry: .3 }); }
-  Room.onions(b, -7.6, 2.86, -2.16, 9); Room.herbs(b, -8.6, 2.86, -2.16, [.44, .50, .26], { seed: 4, len: .34 });
-  // the bedroom: a chest, curtains, a picture over the chest and a rug in front of the wardrobe. In the storeroom there is a bench with hooks above it
-  { const cu = L.wool?.[0] || [.3, .2, .16]; inside(b, -7.9, 0, 3.90, PI, () => Fu.curtain(b, 1.86, 2.42, cu.map(q => q * 1.25 + .10), { open: .20, y0: .80, seed: 5 })); } Room.rug(b, WARD[0], 1.22, 1.5, .8, { ry: .02, c: (L.rug || [.4, .4, .3]).map(q => .45 + q) });
-  inside(b, XE - .015, 0, 1.18, -PI / 2, () => { W2(b, 'oak', .62, .46, .02, 0, 1.62, .012, { c: d, r: .006 }); W2(b, 'painted', .54, .38, .006, 0, 1.62, .024, { c: [.86, .82, .70], r: .001 }); W2(b, 'painted', .54, .15, .004, 0, 1.505, .027, { c: [.42, .50, .30], r: .001 }); W2(b, 'painted', .54, .10, .004, 0, 1.60, .026, { c: [.56, .62, .58], r: .001 }); b.geo('painted', new THREE.CylinderGeometry(.030, .030, .004, 24), .13, 1.72, .028, { rx: PI / 2, c: [.92, .70, .36] }); for (const [x, h] of [[-.17, .13], [-.12, .17], [-.20, .10]]) b.geo('painted', new THREE.ConeGeometry(.026, h, 12), x, 1.54 + h / 2, .031, { s: [1, 1, .1], c: [.20, .30, .20] }); });
-  inside(b, -9.80, 0, ZA - .015, PI, () => { W2(b, 'oak', 1.20, .04, .34, 0, .44, .18, { c: w, r: .010 }); for (const q of [-1, 1]) W2(b, 'oak', .05, .42, .30, q * .54, .21, .18, { c: d, r: .010 }); W2(b, 'oak', 1.20, .10, .026, 0, 1.68, .013, { c: d, r: .006 }); for (let i = 0; i < 5; i++) rod(b, 'iron', [[-.48 + i * .24, 1.69, .026], [-.48 + i * .24, 1.68, .07], [-.48 + i * .24, 1.715, .09]], .006, { c: [.36, .36, .38] }); }); Props.boot(b, -9.55, -.22, .1); Props.boot(b, -9.40, -.20, -.1); Room.basket(b, -10.12, .46, -.18, .15, .15);
-  // the dresser
-  inside(b, -4.985, 0, -1.22, PI / 2, () => { W2(b, 'oak', 1.30, .84, .42, 0, .42, .22, { c: w, r: .010 }); W2(b, 'oak', 1.40, .04, .48, 0, .86, .24, { c: d, r: .010 }); for (const q of [-1, 1]) { W2(b, L.pm || 'oak', .54, .50, .022, q * .31, .36, .436, { c: L.fill || mul(w, 1.12), r: .008 }); W2(b, 'oak', .56, .15, .026, q * .31, .725, .438, { c: mul(w, 1.05), r: .010 }); for (const y of [.40, .725]) b.geo('brass', new THREE.SphereGeometry(.016, 14, 10), q * (y < .5 ? .10 : .31), y, .462, { c: [.86, .66, .36] }); W2(b, 'oak', .045, 1.02, .20, q * .65, 1.39, .11, { c: d, r: .008 }); } for (const y of [1.22, 1.55, 1.89]) W2(b, 'oak', 1.30, .028, .20, 0, y, .11, { c: d, r: .006 }); W2(b, 'oak', 1.30, 1.02, .02, 0, 1.39, .012, { c: mul(w, .62), r: .004 }); const P = (L.quilt || [.9, .9, .84]).map(q => .62 + q * .26), plate = lathe([[0, 0], [.055, .002], [.092, .014], [.096, .018], [.055, .008], [0, .006]], 34); for (const [y, n] of [[1.234, 5], [1.564, 5]]) for (let i = 0; i < n; i++) b.geo('gloss', plate, -.48 + i * .24, y + .094, .055, { rx: PI / 2 - .16, c: i % 2 ? P : mul(P, .9) }); });
-  // the settle
-  inside(b, -4.985, 0, .78, PI / 2, () => { W2(b, 'oak', 1.36, .035, .46, 0, .44, .25, { c: w, r: .010 }); W2(b, 'oak', 1.30, .40, .40, 0, .22, .23, { c: d, r: .008 }); W2(b, 'oak', 1.36, .62, .030, 0, .76, .030, { c: w, r: .010 }); for (const q of [-1, 1]) { W2(b, 'oak', .040, .66, .44, q * .67, .56, .24, { c: d, r: .016 }); } W2(b, 'cloth', 1.24, .07, .40, 0, .49, .25, { c: (L.wool?.[0] || [.3, .2, .16]).map(q => q * 1.1 + .04), r: .030 }); for (const [x, a, c] of [[-.42, .16, 1], [.44, -.12, 0]]) W2(b, 'cloth', .34, .30, .11, x, .67, .13, { rx: -.26, rz: a, c: L.wool?.[c] || [.7, .62, .46], r: .048 }); });
-}
-function blocks(o) {
-  const L = [], sol = (x0, x1, z0, z1) => L.push({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, y0: -9, y1: 9 }); sol(-5.66, -4.98, -7, OPEN[0] + .04); sol(-5.66, -4.98, OPEN[1] - .04, 7); sol(XW - 1, XE, 4, 5); sol(XW - 1, XE, -5, -4); sol(XW - 1, XW, -5, 5); sol(XW, DX[0], ZA, ZB); sol(DX[1], XE, ZA, ZB);
-  sol(XE - .44, XE, -2.85, -.28); sol(-10.42, -9.18, -.40, 0); sol(XW, XW + .78, -3.8, -3.05); if (!o.yard) sol(XW, XW + .74, -2.95, -2.28); for (let i = 0; i < 2; i++) if (!(o.rooms || [])[i]) sol(WX[i] - (i ? .36 : 1.35), WX[i] + .38, -4, -3.28); return L;
-}
-const walls = () => [[-5.3, -9, -5.3, OPEN[0] + .04], [-5.3, OPEN[1] - .04, -5.3, 9], [-30, .08, DX[0], .08], [DX[1], .08, -5.3, .08]];
-function lamps(W) { W.lamp(-8.1, 2.3, 1.75, 13); W.lamp(-7.7, 2.3, -1.75, 13); }
-// While Gideon's people are at work: a ladder, boards and a bucket of plaster at the place where the way through will be
-function site(b, wg) {
-  const X = wg ? -9.9 : -4.86, Z = wg ? -1.0 : .30; put(b, 'ladder', X, 0, Z, { ry: PI / 2 }); for (let i = 0; i < 4; i++) W2(b, 'wood', .19, .028, 1.7, X + .42 + (i % 2) * .05, .018 + i * .030, Z + .1, { ry: .04 * (i % 2 ? 1 : -1), c: [1.2, 1.0, .74], r: .004 }); put(b, 'bucket', X + .72, 0, Z - .5, { ry: .8 }); void rod;
-}
-return { DX, OPEN, SHIFT, WARD, WX, XE, XW, YZ, ZA, ZB, shell, fill, blocks, walls, lamps, site };
-})();
-const Wing = $wing9;
- const { put } = Props;
- const { W2, inside, rod } = Room;
-
-
-
-
-
-
-  
-
-
-
-const std = (c, r = .6, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
-const OAK = [.98, .74, .54], DARK = [.66, .47, .34], PALE = [1.16, .96, .72], GREY = [.80, .76, .70];
-const turn = (b, m, L, x, y, z, o = {}) => b.geo(m, lathe(L, o.n || 24), x, y, z, o);
-// ---------- the lower half of the walls (without one of these it is rough stone) ----------
-const boards = (c, m = 'oak', w = .17) => (b, at, t0, t1, y0, y1, W, ux, uz) => { const n = Math.max(1, Math.round((t1 - t0) / w)), s = (t1 - t0) / n, X = Math.abs(ux) > .5; W('wood', at(t0), at(t1), y0, y1, { c: c.map(q => q * .22) }); for (let i = 0; i < n; i++) { const p = at(t0 + (i + .5) * s), k = .90 + .05 * ((i * 7 + (t0 * 10 | 0)) % 5); b.box(m, p[0] - uz * .010, y0, p[1] + ux * .010, X ? s - .006 : .020, y1 - y0, X ? .020 : s - .006, { c: c.map(q => q * k) }); } if (y1 > .97) { const p = at((t0 + t1) / 2); b.box(m, p[0] - uz * .018, .965, p[1] + ux * .018, X ? t1 - t0 : .045, .045, X ? .045 : t1 - t0, { c: c.map(q => q * .82) }); } };
-const paint = (c, m = 'plaster', line = [.30, .24, .18]) => (b, at, t0, t1, y0, y1, W, ux, uz) => { W(m, at(t0), at(t1), y0, y1, { c }); if (y1 > .97 && line) { const p = at((t0 + t1) / 2), X = Math.abs(ux) > .5; b.box('painted', p[0] - uz * .004, .975, p[1] + ux * .004, X ? t1 - t0 : .008, .03, X ? .008 : t1 - t0, { c: line }); } };
-// ---------- what hangs over the desk (OW[k].thing): x to the right, y up, z into the room ----------
-// The thing belongs to the trade you came with, and it goes along when you move. When its story is over (plot.js) it has changed a little
-const over = () => (S.pl?.c || 0) > 4; function thingOf() { const k = cameAs(S), w = PW[k], o = OW[k]; if (!w || !THING[k] || !(newWay() || S.pl?.pre)) return null; return over() ? { k, t: w.now || o.thing[0], p: w.end } : { k, t: o.thing[0], p: newWay() ? o.thing[1] : w.pre[1].slice(-1) }; }
-const IR = [.40, .40, .43], sheet = (b, x, y, w, h, o = {}) => { W2(b, 'painted', w, h, .003, x, y, .010 + (o.z || 0), { c: o.c || [.88, .83, .69], r: .001, rz: o.rz || 0 }); const n = o.n || 6, C = Math.cos(o.rz || 0), Si = Math.sin(o.rz || 0); for (let i = 0; i < n; i++) { const l = w * (.80 - .05 * ((i * 7 + (o.s || 0)) % 5)), u = -w * .40 + l / 2, v = h * .38 - i * h * .76 / Math.max(1, n - 1), cr = o.cross === i; if (cr) W2(b, 'painted', w * .82, .016, .003, x + u * 0 * C - v * Si, y + v * C, .014 + (o.z || 0), { c: [.06, .05, .05], r: .001, rz: (o.rz || 0) + .01 }); else W2(b, 'painted', l, Math.min(.005, h * .02), .002, x + u * C - v * Si, y + u * Si + v * C, .013 + (o.z || 0), { c: [.22, .18, .16], r: .0008, rz: o.rz || 0 }); } if (!o.nopin) b.geo('brass', new THREE.SphereGeometry(.006, 10, 8), x - (h * .46) * Si * -1, y + h * .46 * C, .016 + (o.z || 0), { c: [.9, .7, .38] }); };
-const frame9 = (b, x, y, w, h, c = [.50, .34, .22], back = [.90, .86, .74]) => { W2(b, 'painted', w, h, .006, x, y, .012, { c: back, r: .001 }); for (const q of [-1, 1]) { W2(b, 'oak', .030, h + .06, .026, x + q * (w / 2 + .012), y, .018, { c, r: .005 }); W2(b, 'oak', w + .054, .030, .026, x, y + q * (h / 2 + .012), .018, { c, r: .005 }); } };
-const pic9 = (T, w, h, x, y, z, draw, clear) => { const [c, q] = Props.canvas(512, Math.round(512 * h / w)); draw(q, c.width, c.height); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: Props.tex(c, 1), roughness: .9, transparent: !!clear, depthWrite: !clear })); if (T.pm9) { m.position.set(x, y, z).applyMatrix4(T.pm9); m.quaternion.setFromRotationMatrix(T.pm9); } /* in a house of its own shape: wherever the desk stands */ else { m.position.set(4.985 - z, y, 2.42 + x); m.rotation.y = -PI / 2; } T.scene.add(m); };
-const NAMES = ['Agnes Holt', 'Tobiah Reeve', 'Marta Lind', 'Jory Finch', 'The Pell brothers', 'Ilse Brandt', 'Old Matthew', 'Rose Amsel', 'Anders Voll', 'Clara Dunn', 'Emil Hartog', 'A sailor', 'Hanne Birk', 'Piet Corver', 'Lena Osk', 'Bartholomew Gray', 'Greta Munn', 'Two from Sarn', 'Johann Eck', 'Little Ada', 'Walter Prynn', 'Sister Odile'];
-const THING = {
-  mine(b) { for (const x of [-.26, .24]) b.geo('iron', new THREE.CylinderGeometry(.007, .007, .09, 10), x, 1.70, .045, { rx: PI / 2, c: IR }); inside(b, 0, 1.745, .055, 0, () => { b.geo('wood', new THREE.CylinderGeometry(.018, .021, .86, 16), 0, 0, 0, { rz: PI / 2, c: [.72, .52, .34] }); for (const x of [-.24, .10]) b.geo('wood', new THREE.CylinderGeometry(.0165, .0165, .13, 16), x, 0, .0028, { rz: PI / 2, c: [.42, .28, .18] }); for (let i = 0; i < (over() ? 45 : 41); i++) W2(b, 'painted', .0022, .016, .003, -.32 + i * .0135 + (i / 5 | 0) * .008, .004, .0185, { c: [.18, .11, .07], r: .0006 }); b.geo('iron', new THREE.TorusGeometry(.36, .021, 10, 34, 1.36), .43 - .33, -.0, 0, { rz: -.68, s: [1, 1, .8], c: IR }); W2(b, 'iron', .07, .075, .055, .435, 0, 0, { c: IR, r: .010 }); }); },
-  clock(b, T) { if (over()) { pic9(T, .56, .90, -.10, 1.76, .004, (x, w, h) => { const a = w * .125, c = h * .085; x.clearRect(0, 0, w, h); x.filter = 'blur(9px)'; x.strokeStyle = 'rgba(48,34,20,.42)'; x.lineWidth = 15; x.strokeRect(a, c, w - 2 * a, h - 2 * c); x.filter = 'blur(3px)'; x.fillStyle = 'rgba(240,226,190,.40)'; x.fillRect(a, c, w - 2 * a, h - 2 * c); x.filter = 'none'; }, 1); b.geo('iron', new THREE.CylinderGeometry(.005, .005, .05, 8), -.10, 2.06, .025, { rx: PI / 2, c: IR }); sheet(b, .33, 1.80, .24, .32, { n: 10, rz: .03, s: 3 }); return; } W2(b, 'oak', .42, .74, .15, 0, 1.76, .080, { c: [.56, .38, .25], r: .012 }); W2(b, 'oak', .50, .05, .19, 0, 2.145, .092, { c: [.48, .32, .21], r: .010 }); W2(b, 'oak', .46, .04, .17, 0, 1.375, .086, { c: [.48, .32, .21], r: .010 }); b.geo('painted', new THREE.CylinderGeometry(.158, .158, .008, 40), 0, 1.90, .158, { rx: PI / 2, c: [.92, .88, .76] }); b.geo('brass', new THREE.TorusGeometry(.160, .009, 10, 44), 0, 1.90, .160, { c: [.88, .68, .38] }); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; W2(b, 'painted', i % 3 ? .005 : .008, i % 3 ? .018 : .026, .002, Math.sin(a) * .132, 1.90 + Math.cos(a) * .132, .163, { rz: -a, c: [.12, .10, .09], r: .0005 }); } for (const [a, l, w] of [[TAU * 50 / 60, .118, .007], [TAU * (3 + 50 / 60) / 12, .078, .010]]) W2(b, 'dark', w, l, .003, Math.sin(a) * l * .42, 1.90 + Math.cos(a) * l * .42, .166, { rz: -a, c: [.06, .06, .07], r: .001 }); b.geo('brass', new THREE.SphereGeometry(.009, 12, 10), 0, 1.90, .168, { c: [.9, .7, .4] }); W2(b, 'dark', .20, .24, .004, 0, 1.55, .157, { c: [.05, .045, .04], r: .002 }); W2(b, 'brass', .007, .17, .004, 0, 1.59, .162, { c: [.8, .62, .34], r: .001 }); b.geo('brass', new THREE.CylinderGeometry(.036, .036, .007, 28), 0, 1.50, .164, { rx: PI / 2, c: [.94, .74, .42] }); },
-  glass(b, T) { frame9(b, 0, 1.80, .66, .84); pic9(T, .62, .80, 0, 1.80, .0165, (x, w, h) => { x.fillStyle = '#e9dfc4'; x.fillRect(0, 0, w, h); x.save(); x.beginPath(); x.moveTo(w * .14, h * .93); x.lineTo(w * .14, h * .38); x.quadraticCurveTo(w * .16, h * .10, w * .5, h * .05); x.quadraticCurveTo(w * .84, h * .10, w * .86, h * .38); x.lineTo(w * .86, h * .93); x.closePath(); x.clip(); const C = ['#30507e', '#4f7fa6', '#7c2f2a', '#b98a34', '#3f6b48', '#8fb0b6', '#5b3a63', '#c9b06a'], r = RNG(4), nx = 7, ny = 10; for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const e = i === 2 && j === 8, q = (a, c) => [w * (.14 + .72 * (a + (a % nx ? Math.sin(a * 3 + c * 5) * .20 : 0)) / nx), h * (.03 + .90 * (c + (c % ny ? Math.cos(a * 4 + c * 2) * .20 : 0)) / ny)], P = [q(i, j), q(i + 1, j), q(i + 1, j + 1), q(i, j + 1)]; x.beginPath(); P.forEach((p, k) => k ? x.lineTo(...p) : x.moveTo(...p)); x.closePath(); x.globalAlpha = e ? 1 : .50 + r() * .3; x.fillStyle = e ? over() && S.pl.gc ? `rgb(${S.pl.gc.map(v => Math.round(Math.sqrt(v) * 235)).join(',')})` : '#e9dfc4' : C[(r() * C.length) | 0]; x.fill(); x.globalAlpha = 1; x.strokeStyle = '#2c2620'; x.lineWidth = 3.2; x.stroke(); if (e && !over()) { x.fillStyle = '#3a2c22'; x.font = 'italic 34px Georgia'; x.textAlign = 'center'; x.fillText('?', (P[0][0] + P[2][0]) / 2, (P[0][1] + P[2][1]) / 2 + 12); } } x.restore(); x.strokeStyle = '#2c2620'; x.lineWidth = 6; x.beginPath(); x.moveTo(w * .14, h * .93); x.lineTo(w * .14, h * .38); x.quadraticCurveTo(w * .16, h * .10, w * .5, h * .05); x.quadraticCurveTo(w * .84, h * .10, w * .86, h * .38); x.lineTo(w * .86, h * .93); x.closePath(); x.stroke(); }); },
-  smith(b) { if (over()) { b.geo('iron', new THREE.CylinderGeometry(.006, .006, .06, 10), 0, 1.76, .03, { rx: PI / 2, c: IR }); b.geo('iron', new THREE.CylinderGeometry(.013, .011, .006, 10), 0, 1.76, .06, { rx: PI / 2, c: IR }); return; } for (const x of [-.36, .36]) { W2(b, 'iron', .05, .11, .012, x, 1.70, .010, { c: IR, r: .003 }); b.geo('iron', new THREE.TorusGeometry(.034, .008, 8, 18, PI), x, 1.685, .046, { rz: PI, ry: PI / 2, c: IR }); } const n = 56; for (let i = 0; i < n; i++) W2(b, 'iron', .0088, .030, .030, -.47 + i * .0085, 1.690, .046, { rx: i / n * PI * 5, c: [.46, .46, .49], r: .002 }); W2(b, 'iron', .46, .030, .030, .237, 1.690, .046, { c: [.42, .42, .45], r: .003 }); },
-  wood(b) { b.geo('iron', new THREE.CylinderGeometry(.006, .006, .05, 10), 0, 1.98, .025, { rx: PI / 2, c: IR }); for (const s of [-1, 1]) W2(b, 'cloth', .005, .255, .005, s * .066, 1.865, .034, { rz: s * .555, c: [.55, .44, .28], r: .001 }); W2(b, 'wood', .30, .066, .062, 0, 1.725, .038, { c: [.44, .28, .17], r: .012 }); W2(b, 'wood', .06, .012, .064, .06, 1.759, .038, { c: [.26, .16, .10], r: .004 }); W2(b, 'iron', .004, .085, .040, .005, 1.772, .038, { rz: -.62, c: [.6, .6, .63], r: .001 }); W2(b, 'wood', .022, .070, .036, -.022, 1.776, .038, { rz: -.62, c: [.64, .44, .28], r: .004 }); b.geo('wood', new THREE.SphereGeometry(.021, 16, 12), .115, 1.773, .038, { c: [.40, .25, .15] }); for (let i = 0; i < (over() ? 5 : 3); i++) W2(b, 'painted', .004, .018, .002, -.10 + i * .016 + (i > 2 ? .02 : 0), 1.725, .070, { c: [.10, .06, .04], r: .0005 }); },
-  herb(b) { const r = RNG(12); if (over()) sheet(b, .62, 1.90, .148, .21, { rz: -.04, n: 9, s: 4, c: [.96, .94, .86] }); for (let i = 0; i < 12; i++) sheet(b, -.44 + (i % 6) * .176, 2.02 - (i / 6 | 0) * .27, .148, .21, { rz: (r() - .5) * .10, n: 9, s: i, z: .0004 * i, c: i === 11 ? [.95, .92, .84] : [.88 - r() * .06, .82 - r() * .06, .66] }); },
-  trade(b) { sheet(b, 0, 1.80, .34, .78, { n: 31, s: 2 }); if (over()) for (let i = 0; i < 31; i++) { const y = 1.80 + .78 * .38 - i * .78 * .76 / 30; W2(b, 'painted', .003, .008, .002, -.158, y - .001, .0142, { rz: .6, c: [.45, .08, .06], r: .0005 }); W2(b, 'painted', .003, .016, .002, -.151, y + .003, .0142, { rz: -.5, c: [.45, .08, .06], r: .0005 }); } },
-  brew(b) { sheet(b, 0, 1.80, .30, .40, { n: over() ? 11 : 9, cross: 5, s: 1, rz: -.02, c: [.82, .73, .54] }); },
-  inn(b, T) { frame9(b, 0, 1.74, .30, .17, [.46, .28, .17]); pic9(T, .27, .145, 0, 1.74, .0165, (x, w, h) => { x.fillStyle = '#e8dcbc'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(120,90,50,.18)'; for (const [a, c] of [[0, 0], [w, 0], [0, h], [w, h]]) { x.beginPath(); x.arc(a, c, 60, 0, 7); x.fill(); } x.fillStyle = '#33241a'; x.textAlign = 'center'; x.font = 'italic 92px Georgia'; x.fillText('Reserved', w / 2, h / 2 + (over() ? 4 : 28)); if (over()) { x.font = 'italic 38px Georgia'; x.fillText('For whoever is cold.', w / 2, h / 2 + 74); } }); },
-  farm(b) { W2(b, 'oak', .15, 2.1, .035, .74, 1.05, .035, { c: [.78, .66, .50], r: .008 }); const r = RNG(5); [[.62, .72, .80, .93, 1.02, 1.12], [.70, .79, .90, .99], [.84, .95, 1.07, 1.17, 1.24], [.55, .66]].map((L, k) => over() ? [...L, [1.86, 1.68, 1.72, 1.79][k]] : L).forEach((L, k) => L.forEach(y => { W2(b, 'painted', .055, .0035, .002, .70 + (k % 2) * .06, y, .054, { c: [.16, .14, .14], r: .0005, rz: (r() - .5) * .05 }); W2(b, 'painted', .024, .009, .002, .70 + (k % 2) * .06 + .016, y + .011, .054, { c: [.30, .27, .26], r: .0005 }); })); },
-  delve(b, T) { frame9(b, 0, 1.82, .92, .74, [.30, .20, .14], [.12, .09, .07]); pic9(T, .90, .72, 0, 1.82, .0165, (x, w, h) => { x.fillStyle = '#2a1f18'; x.fillRect(0, 0, w, h); x.textAlign = 'left'; let at = 90; for (let i = 0; i < 22; i++) { const X = 18 + (i / 11 | 0) * 252, y = 36 + (i % 11) * 35; x.globalAlpha = .45 + (i / 22) * .5; x.fillStyle = '#d8c69c'; x.font = 'italic 21px Georgia'; x.fillText(i === 19 ? S.me?.n || NAMES[i] : NAMES[i], X, y); if (i === 19) at = x.measureText(S.me?.n || NAMES[i]).width; } x.globalAlpha = 1; x.strokeStyle = '#efe2be'; x.lineWidth = 4; x.beginPath(); const y = 36 + 8 * 35 - 7; x.moveTo(264, y); x.lineTo(276 + at, y - 3); x.stroke(); if (over()) for (let i = 0; i < 22; i++) if (i !== 19) { const X = 18 + (i / 11 | 0) * 252, v = 36 + (i % 11) * 35 - 7; x.font = 'italic 21px Georgia'; const l = x.measureText(NAMES[i]).width; x.beginPath(); x.lineWidth = 3; x.moveTo(X - 4, v + 1); x.lineTo(X + l + 5, v - 2); x.stroke(); x.fillStyle = '#efe2be'; x.font = 'italic 19px Georgia'; x.fillText('Home.', X + l + 12, v + 7); } x.fillStyle = '#efe2be'; x.font = 'italic 22px Georgia'; x.fillText('Home.', 290 + at, y + 7); }); },
-};
-// wall, tim: the plaster and the beams. frame: the bed (furn9.js). wood: the furniture. fill, pm: the panels in it. quilt, wool: what lies on the bed. chair: the armchair. rug. own: what belongs to the trade
-const LOOK = {
-  mine: { dado: null, flags: 0, floor: [.80, .76, .70], wall: [.84, .80, .72], tim: [.95, .78, .62], frame: 'rough', wood: [.86, .70, .54], quilt: [.86, .84, .92], wool: [[.40, .16, .12], [.70, .62, .48]], chair: [.36, .30, .22], rug: [.60, .30, .22],
-    own(b) { inside(b, -4.99, 0, -2.55, PI / 2, () => { Room.shelf(b, 0, 1.62, 0, .92, .2, 0); }); for (let i = 0; i < 4; i++) b.geo('rubble', new THREE.IcosahedronGeometry(.055 + .012 * (i % 3), 1), -4.88, 1.665 + .006 * (i % 2), -2.90 + i * .20, { s: [1.1, .85, .95], ry: i * 2, c: [[.80, .62, .40], [.58, .62, .70], [.72, .74, .66], [.92, .80, .56]][i] }); Room.lantern(b, -4.86, 1.20, -2.55, 1.60); } },
-  clock: { dado: boards([.20, .34, .28], 'painted'), floor: [.86, .74, .64], wall: [.80, .90, .76], tim: [1.2, 1.0, .82], frame: 'panel', wood: [.80, .54, .38], quilt: [.84, .96, .90], wool: [[.14, .26, .24], [.74, .66, .46]], chair: [.16, .30, .28], rug: [.34, .46, .42],
-    own(b) { inside(b, -4.99, 0, -2.55, PI / 2, () => { Room.shelf(b, 0, 1.52, 0, .92, .2, 0); for (const [x, r, h] of [[-.28, .10, .24], [.02, .075, .19], [.27, .09, .22]]) { W2(b, 'oak', r * 2.1, h, .10, x, 1.52 + h / 2, .10, { c: [.62, .42, .30], r: .012 }); b.geo('painted', new THREE.CylinderGeometry(r * .82, r * .82, .006, 30), x, 1.52 + h * .58, .153, { rx: PI / 2, c: [.92, .89, .78] }); b.geo('brass', new THREE.TorusGeometry(r * .84, .006, 8, 32), x, 1.52 + h * .58, .155, { c: [.92, .72, .4] }); for (const [a, l] of [[.7, .44], [2.5, .66]]) W2(b, 'dark', .005, r * l, .002, x + Math.sin(a) * r * l / 2, 1.52 + h * .58 + Math.cos(a) * r * l / 2, .159, { rz: -a, c: [.1, .1, .1], r: .001 }); } }); } },
-  glass: { dado: paint([.50, .64, .74]), floor: [1.22, 1.16, 1.06], wall: [.92, 1.0, 1.04], tim: [1.12, 1.04, .96], frame: 'iron', wood: [.90, .72, .54], quilt: [.76, .88, 1.0], wool: [[.16, .28, .42], [.74, .74, .70]], chair: [.18, .30, .40], rug: [.30, .42, .52],
-    own(b) { inside(b, -4.99, 0, -2.55, PI / 2, () => { Room.shelf(b, 0, 1.52, 0, .92, .2, 0); }); [[-2.90, .045, .22, [.30, .52, .72]], [-2.72, .055, .15, [.62, .24, .20]], [-2.54, .040, .26, [.30, .54, .34]], [-2.36, .060, .13, [.82, .66, .26]], [-2.18, .042, .20, [.54, .34, .60]]].forEach(([z, r, h, c]) => b.geo('glass', lathe([[0, 0], [r, .002], [r * 1.02, h * .30], [r * .55, h * .62], [r * .30, h * .78], [r * .34, h], [r * .28, h]], 26), -4.88, 1.52, z, { c })); } },
-  smith: { dado: paint([.92, .82, .76], 'brick', null), flags: 1, wall: [.88, .72, .58], tim: [.88, .76, .66], frame: 'iron', wood: DARK, quilt: [.92, .80, .74], wool: [[.30, .12, .09], [.52, .50, .48]], chair: [.40, .18, .12], rug: [.48, .24, .18],
-    own(b) { inside(b, -4.99, 0, -2.55, PI / 2, () => { W2(b, 'oak', .92, .10, .03, 0, 1.62, .015, { c: DARK, r: .005 }); for (let i = 0; i < 4; i++) b.geo('iron', new THREE.TorusGeometry(.062, .013, 8, 22, PI * 1.35), -.32 + i * .21, 1.55, .045, { rz: -PI * .175 + PI, s: [1, 1.12, 1], c: [.34, .34, .37] }); }); put(b, 'hammer', -4.90, 1.02, -2.2, { rz: .1, s: 1 }); } },
-  wood: { dado: boards([1.24, 1.0, .72], 'wood', .21), floor: [1.36, 1.18, .94], wall: [1.06, .98, .82], tim: PALE, frame: 'panel', wood: PALE, quilt: [1, .94, .84], wool: [[.24, .34, .18], [.80, .72, .52]], chair: [.28, .36, .20], rug: [.44, .40, .24],
-    own(b) { inside(b, -4.99, 0, -2.55, PI / 2, () => { Room.shelf(b, 0, 1.52, 0, .92, .2, 0, { c: PALE }); turn(b, 'wood', [[0, 0], [.05, .002], [.08, .03], [.098, .066], [.092, .066], [.072, .032], [0, .012]], -.28, 1.52, .10, { c: PALE, n: 30 }); turn(b, 'wood', [[0, 0], [.034, .001], [.040, .05], [.028, .11], [.036, .17], [.024, .20], [0, .202]], .0, 1.52, .10, { c: [1.0, .70, .46] }); turn(b, 'wood', [[0, 0], [.03, .001], [.024, .02], [.012, .05], [.026, .10], [.030, .13], [0, .15]], .20, 1.52, .09, { c: [.76, .50, .34] }); W2(b, 'wood', .10, .14, .012, .36, 1.59, .06, { c: PALE, rx: -.2 }); }); } },
-  herb: { dado: boards([.50, .60, .42], 'painted'), floor: [1.10, .98, .84], wall: [.98, 1.02, .82], tim: OAK, frame: 'panel', wood: [.96, .80, .60], fill: [.62, .72, .56], pm: 'painted', quilt: [.92, 1, .84], wool: [[.42, .30, .44], [.80, .76, .62]], chair: [.38, .44, .28], rug: [.40, .46, .28],
-    own(b) { Room.shelf(b, -4.99, 1.52, -2.55, .92, .2, PI / 2); [[-2.9, [.50, .56, .26]], [-2.72, [.62, .38, .50]], [-2.55, [.74, .62, .28]], [-2.38, [.34, .44, .30]], [-2.2, [.72, .70, .60]]].forEach(([z, c], i) => Room.jar(b, -4.89, 1.52, z, .048, .13 + i % 2 * .04, c, { ry: PI / 2 })); for (const [x, c, sd] of [[-2.35, [.36, .46, .20], 2], [-1.95, [.50, .36, .50], 3], [-1.58, [.60, .52, .24], 5]]) Room.herbs(b, x, 2.86, -2.16, c, { seed: sd, len: .34 }); { const X = .42, Y = .815, Z = .92, c = { c: [.90, .72, .40] }; for (const q of [-1, 1]) { b.geo('brass', new THREE.TorusGeometry(.021, .0022, 8, 28), X + q * .030, Y + .008, Z, { rx: -.62, c: c.c }); b.geo('glass', new THREE.CylinderGeometry(.020, .020, .0012, 24), X + q * .030, Y + .008, Z, { rx: PI / 2 - .62, c: [.92, .96, 1] }); rod(b, 'brass', [[X + q * .050, Y + .012, Z], [X + q * .054, Y + .008, Z - .05], [X + q * .046, Y - .009, Z - .115]], .0016, c); } rod(b, 'brass', [[X - .010, Y + .012, Z], [X, Y + .017, Z - .002], [X + .010, Y + .012, Z]], .0018, c); } } },
-  trade: { dado: boards([.86, .62, .44]), floor: [.96, .84, .70], wall: [1.06, .88, .54], tim: [1.05, .86, .66], frame: 'rough', wood: [.92, .76, .56], quilt: [.96, .90, .78], wool: [[.16, .22, .40], [.78, .64, .36]], chair: [.44, .32, .14], rug: [.56, .22, .20],
-    own(b) { inside(b, -4.99, 0, -2.55, PI / 2, () => { W2(b, 'painted', .92, .64, .012, 0, 1.72, .012, { c: [.84, .76, .58], r: .003 }); for (const s of [-1, 1]) W2(b, 'oak', .98, .035, .03, 0, 1.72 + s * .325, .016, { c: DARK, r: .006 }); const r = RNG(9); let x = -.40, y = 1.66; for (let i = 0; i < 26; i++) { const nx = x + .032, ny = 1.72 + .17 * noise3(i * .34, 2, 7); W2(b, 'painted', Math.hypot(nx - x, ny - y) + .004, .007, .003, (x + nx) / 2, (y + ny) / 2, .021, { rz: Math.atan2(ny - y, nx - x), c: [.24, .32, .40], r: .001 }); x = nx; y = ny; } for (const [q, w] of [[-.30, 1.86], [.05, 1.52], [.30, 1.90], [-.12, 1.90]]) b.geo('painted', new THREE.CylinderGeometry(.012, .012, .004, 14), q, w, .021, { rx: PI / 2, c: [.62, .16, .12] }); void r; }); } },
-  brew: { dado: paint([1.0, .94, .88], 'brick', null), floor: [1.06, .90, .74], wall: [1.06, .96, .74], tim: [1.12, .92, .70], frame: 'panel', wood: [.92, .66, .44], quilt: [1, .90, .74], wool: [[.46, .28, .10], [.80, .72, .52]], chair: [.46, .28, .12], rug: [.50, .34, .18],
-    own(b) { Room.shelf(b, -4.99, 1.52, -2.55, .92, .2, PI / 2); for (let i = 0; i < 5; i++) { const z = -2.90 + i * .175; turn(b, i % 2 ? 'tin' : 'clay', [[0, .002], [.040, .002], [.043, .012], [.038, .08], [.041, .135], [.036, .135], [.033, .08], [0, .014]], -4.89, 1.52, z, { c: i % 2 ? [.86, .86, .84] : [[.66, .52, .38], [.46, .50, .52], [.72, .60, .44]][i >> 1], n: 26 }); b.geo(i % 2 ? 'tin' : 'clay', new THREE.TorusGeometry(.030, .007, 8, 18, PI), -4.85, 1.59, z, { rz: -PI / 2, c: i % 2 ? [.86, .86, .84] : [.60, .48, .36] }); } for (const x of [-2.3, -1.85]) Room.herbs(b, x, 2.86, -2.16, [.52, .58, .28], { seed: x * -9 | 0, len: .32 }); } },
-  inn: { dado: boards([.20, .055, .04], 'painted'), floor: [1.0, .82, .66], wall: [1.08, .84, .58], tim: OAK, frame: 'turned', wood: OAK, quilt: [1.02, .90, .82], wool: [[.40, .14, .12], [.82, .74, .56]], chair: [.46, .20, .14], rug: [.58, .28, .20],
-    own(b) { Room.shelf(b, -4.99, 1.52, -2.55, .92, .2, PI / 2); for (const [k, z, s, r] of [['pot', -2.88, .55, .4], ['jug', -2.62, .8, 2.4], ['bowl', -2.40, 1.4, 0], ['goblets1', -2.18, .6, 1]]) put(b, k, -4.88, 1.52, z, { s, ry: r }); Room.onions(b, -2.2, 2.86, -2.16, 9); Room.onions(b, -1.8, 2.86, -2.16, 7); } },
-  farm: { dado: paint([.58, .68, .74]), flags: 1, wall: [1.10, 1.06, .94], tim: [1.2, 1.0, .78], frame: 'turned', wood: [1.02, .80, .58], quilt: [.98, .96, .78], wool: [[.20, .30, .40], [.84, .76, .56]], chair: [.34, .30, .18], rug: [.46, .42, .24],
-    own(b) { Room.shelf(b, -4.99, 1.52, -2.55, .92, .2, PI / 2); Room.basket(b, -4.87, 1.52, -2.80, .13, .14); Room.jar(b, -4.89, 1.52, -2.52, .05, .15, [.70, .20, .14], { ry: PI / 2 }); Room.jar(b, -4.89, 1.52, -2.36, .05, .15, [.80, .58, .20], { ry: PI / 2 }); Room.jar(b, -4.89, 1.52, -2.20, .05, .13, [.40, .16, .32], { ry: PI / 2 }); Room.onions(b, -2.2, 2.86, -2.16, 10); Room.herbs(b, -1.8, 2.86, -2.16, [.72, .60, .28], { seed: 6, len: .42 }); } },
-  delve: { dado: null, floor: [.72, .66, .66], wall: [.74, .74, .88], tim: [.98, .82, .68], frame: 'panel', wood: [.70, .50, .38], quilt: [.80, .84, .96], wool: [[.20, .16, .30], [.70, .62, .48]], chair: [.26, .22, .36], rug: [.34, .24, .36],
-    own(b) { inside(b, -4.99, 0, -2.55, PI / 2, () => { Room.shelf(b, 0, 1.52, 0, .92, .2, 0); turn(b, 'clay', [[0, 0], [.03, 0], [.06, .05], [.056, .10], [.028, .15], [.034, .17], [.026, .17]], -.30, 1.52, .10, { c: [.66, .42, .28] }); W2(b, 'stone', .15, .11, .035, -.02, 1.575, .07, { c: [.76, .74, .66], rx: -.18, r: .012 }); for (let i = 0; i < 3; i++) W2(b, 'dark', .09 - i * .015, .006, .002, -.02, 1.605 - i * .022, .088 + .003 * i, { c: [.2, .18, .16], rx: -.18, r: .001 }); turn(b, 'brass', [[0, 0], [.034, .001], [.036, .012], [.012, .024], [.010, .07], [.026, .085], [.03, .11], [.026, .11], [0, .09]], .26, 1.52, .10, { c: [.70, .74, .54] }); }); W2(b, 'oak', 1.50, .085, .026, -1.10, 1.84, -3.985, { c: [.50, .34, .24], r: .006 }); for (let i = 0; i < 9; i++) { const x = -1.74 + i * .16; rod(b, 'iron', [[x, 1.855, -3.972], [x, 1.84, -3.93], [x, 1.805, -3.910], [x, 1.818, -3.880]], .0058, { c: [.32, .32, .35] }); } Room.lantern(b, -1.42, 1.50, -3.892, 1.80); } },
-};
-
-// One of Gideon's people, as long as they are building (growth.js)
-const worker = I => { const p = new Person({ ...CROWD[2], id: 902 }, I.scene), wg = I.o.wing; p.place(wg ? -8.95 : -3.98, 0, wg ? -1.0 : .62, -PI / 2); p.act = 'tend'; p.sp = 0; return p; };
-LOOK.manor = { dado: boards([.62, .44, .30], 'oak', .34), floor: [1.02, .84, .66], wall: [1.04, .98, .88], tim: [.92, .70, .52], frame: 'panel', wood: [.74, .50, .36], quilt: [.94, .90, .80], wool: [[.34, .10, .12], [.82, .74, .56]], chair: [.36, .12, .13], rug: [.52, .20, .20],
-  own(b) { inside(b, -4.99, 0, -2.55, PI / 2, () => { Room.shelf(b, 0, 1.52, 0, .92, .2, 0, { c: [.74, .50, .36] }); const r = RNG(7); let x = -.40; for (let i = 0; i < 13; i++) { const w = .028 + r() * .022, h = .17 + r() * .07; W2(b, 'leather', w, h, .14, x + w / 2, 1.52 + h / 2, .105, { c: [[.52, .18, .14], [.20, .30, .22], [.24, .22, .36], [.56, .40, .22]][i % 4], r: .004 }); x += w + .002; } turn(b, 'brass', [[0, 0], [.05, .001], [.052, .010], [.016, .022], [.012, .11], [.03, .125], [.03, .13], [0, .12]], .34, 1.52, .10, { c: [.90, .70, .40] }); }); } };
-
-class Dwelling extends Workshop {
-  constructor(k, use, wing, site) { const L = LOOK[k] || LOOK.wood; super({ look: L, site, wing: wing ? { M: Wing, ...wing } : null, k: ROOM9(k), t9: k, use, home: 1, out: big() ? `Into ${bigName(k) || 'the hall'}` : { mine: 'Go out to the yard', farm: 'Go out to the yard', smith: 'Into the forge', glass: 'Into the glasshouse', brew: 'Into the brewhouse', herb: 'Into the shop', clock: 'Into the shop', inn: 'Into the cookshop', trade: 'Into the lock-up', delve: 'To the shaft' }[k] || 'Into the workshop', has: ['ore', 'ingot', 'gem', 'piece'], wall: L.wall, tim: L.tim, dado: L.dado, floor9: L.floor, flags: L.flags }); }
-  // what never changes: the furniture along the west and the south wall
-  dress9(b) {
-    const L = LOOK[this.o.t9] || LOOK.wood, C = { wood: L.wood, fill: L.fill, pm: L.pm, metal: L.metal }, bx = this.bx, wg = this.o.wing; if (wg) Wing.fill(this, b, L, wg); if (this.o.site?.length) Wing.site(b, wg);
-    inside(b, bx - 4.4, 0, 2.95, 0, () => Props.bed(b, { frame: Fu.FRAME[L.frame] && (() => Fu.FRAME[L.frame](b, C)), quilt: L.quilt, wool: L.wool, tim: L.wood })); inside(b, bx - 3.62, 0, 3.7, 0, () => Props.nightStool(b)); inside(b, wg ? bx - .52 : -3.30, 1.72, 3.985, PI, () => Props.pegs(b));
-    inside(b, bx - 4.78, 0, 1.64, PI / 2, () => Fu.wash(b, C, { towel: L.wool[1] })); b.geo('oak', new THREE.TorusGeometry(1, .13, 12, 56).scale(.150, .200, .15), bx - 4.982, 1.65, 1.77, { ry: PI / 2, c: [.62, .42, .26] }); this.mirrors9 = [mirror(bx - 4.966, 1.65, 1.77, PI / 2)]; const th = thingOf(); if (th) inside(b, 4.988, 0, 2.42, -PI / 2, () => THING[th.k](b, this));
-    inside(b, wg ? Wing.WARD[0] : -4.985, 0, wg ? Wing.WARD[1] : -1.22, wg ? 0 : PI / 2, () => Fu.wardrobe(b, C, { clothes: [L.wool[0], [.30, .27, .24], L.wool[1]] })); inside(b, -1.85, 0, 3.70, PI, () => Fu.chest(b, C, { blanket: L.wool })); inside(b, 4.985, 0, 2.42, -PI / 2, () => Fu.desk(b, C)); inside(b, -2.28, 0, -1.50, -2.55, () => Fu.armchair(b, C, { c: L.chair, p: L.wool[1] }));
-    Room.rug(b, .2, 1.15, 2.7, 1.86, { ry: -.02, c: L.rug.map(q => .45 + q) }); Props.ragRug(b, bx - 3.28, 2.72, .46, .8, { ry: .06 }); Props.boot(b, wg ? -10.28 : -3.68, wg ? .44 : 1.6, .15); Props.boot(b, wg ? -10.13 : -3.53, wg ? .50 : 1.66, .5); Room.logs(b, -4.7, -3.5, .5, .66, .78, { seed: 11 }); put(b, 'bucket', -2.06, 0, -3.62, { ry: .6 }); put(b, 'broom', -4.68, 0, -2.0, { rz: .05, s: .98 }); L.own?.(b); 
-    // the board for your orders
-    W2(b, 'oak', .8, .95, .03, .55, 1.625, 3.922, { c: [1.5, 1.55, 1.45] }); for (const q of [-1, 1]) { W2(b, 'oak', .05, 1.03, .05, .55 + q * .42, 1.625, 3.925, { c: [.62, .64, .62] }); W2(b, 'oak', .92, .05, .055, .55, 1.625 + q * .49, 3.925, { c: [.62, .64, .62] }); }
-  }
-  goods(g, b, sol) {
-    const own = S.own, lv = this.cosy;
-    // the hearth: an open fire, until somebody puts a furnace on it
-    b.at(-3.4, 0, -3.35); Room.hearth(b); Room.mantel(b, Math.max(1, lv)); b.at(0, 0, 0, 0); Room.poker(b, -2.28, .03, -2.98, .3, { rz: .12 }); sol(-3.4, -3.35, 2.1, 1.25); this.fl9 = null; this.fireOn = !!own.furnace;
-    if (own.furnace) { const f = new THREE.Group(), n = S.up.furnace; f.position.set(-3.4, .88, -3.33); g.add(f); const c = Room.furnace(f, M, add, n); this.coal = c.bed; this.coals = c.coal; add(f, cyl(.12, .09, .16, 28), std(0x4a3d36, .85), .1, .56, .02); add(f, new THREE.TorusGeometry(.117, .007, 8, 30), std(0x5a4a40, .8), .1, .64, .02, PI / 2); Room.bellows(b, -2.5, .885, -3.0, -.12, .84); Room.tongs(b, -4.36, .895, -3.05, .5, { rx: -PI / 2 + .02 }); this.coalC = n > 2 ? [2.2, 2.6, 4.6] : null; }
-    else { const F = flames(); this.fl9 = [...Array(5)].map((_, i) => { const m = new THREE.Mesh(F.g, F.m); m.position.set(-3.4 + (i - 2) * .10, .90, -3.22 + (i % 2 ? .04 : -.04)); m.renderOrder = 4; g.add(m); return m; }); for (const [x, z, r, a] of [[-3.55, -3.30, .055, .4], [-3.25, -3.28, .060, -.5], [-3.42, -3.18, .050, 1.4]]) Room.log(b, x, .93, z, r, .46, { ry: a }); }
-    this.spot('furnace', -3.4, 1.25, -3.1, 2.4, own.furnace ? 'Work the furnace' : 'Look at the fire');
-    // the table with the ledger and a candle, the stove and the larder, and what your friends have given you
-    Room.table(b, .2, .6, 1.9, .95, .8, { turn: 1, leg: .09, c: [.86, .88, .85] }); sol(.2, .6, 1.9, .95); Room.openBook(b, 1.0, .8, .83, .125, .19, .25); Room.inkwell(b, 1.07, .8, .55); Room.scales(b, 1.06, .8, .27, PI / 2, .82); Props.candle(b, -.42, .8, .3, .09); this.spot('ledger', .95, .95, .75, 2.1, 'Open the ledger'); this.stove9(b, sol);
-    const k = new THREE.Group(); g.add(k); this.keeps(k); this.cat(k);
-    const bx = this.bx, wg = this.o.wing; for (const [x, z, w, d] of [[bx - 4.4, 2.95, 1.05, 1.95], [bx - 3.62, 3.72, .36, .4], [bx - 4.76, 1.60, .46, .66], ...(wg ? [[Wing.WARD[0], Wing.WARD[1] + .27, 1.2, .58], [-4.75, -1.22, .48, 1.4], [-4.75, .78, .50, 1.4]] : [[-4.72, -1.22, .58, 1.2]]), [-1.85, 3.72, .9, .5], [4.70, 2.42, .62, 1.14], ...(this.o.site?.length ? [wg ? [-9.5, -1.0, 1.5, 1.2] : [-4.45, .35, 1.4, 1.2]] : []), [4.12, 2.44, .36, .36], [-2.28, -1.50, .72, .72], [-4.7, -3.0, .55, 1.7], [-.82, 3.6, .84, .5]]) sol(x, z, w, d);
-    { const th = thingOf(), f = th?.k === 'farm'; if (th) this.spot('thing9', 4.9, f ? 1.0 : 1.78, f ? 3.16 : 2.42, 2.0, th.t); } this.spot('bed', bx - 4.35, .7, 2.9, 2.3, 'Sleep until morning'); this.spot('mirror', bx - 4.92, 1.5, 1.60, 1.7, 'Look in the mirror'); this.spot('orders', .55, 1.6, 3.9, 2.1, 'Read the order board'); this.spot('wardrobe9', wg ? Wing.WARD[0] : -4.5, 1.2, wg ? Wing.WARD[1] + .45 : -1.22, 1.9, 'Open the wardrobe'); this.spot('desk9', 4.65, .95, 2.42, 1.9, 'Sit down at your desk');
-  }
-  fillGoods() { this.form(); if (this.o.site?.length && !this.man9) this.man9 = worker(this); }
-  update(dt) {
-    super.update(dt); if (this.man9) { const m = this.man9; m.root.visible = S.hour > 7.5 && S.hour < 18.5; if (m.root.visible) m.update(dt); } if (this.fl9) { const t = this.t; this.fl9.forEach((m, k) => { const h = (.30 + .13 * noise3(t * 3.3, k * 3.7, 1)) * (k === 2 ? 1.3 : 1); m.scale.set(.20 + .03 * noise3(t * 4, k, 2), h, .20); m.rotation.y = Math.atan2(this.camera.position.x - m.position.x, this.camera.position.z - m.position.z); }); this.fire.intensity = 15 * (.84 + .28 * noise3(t * 4.4, 7, 2)); loop('fire', .16); }
-  }
-  enter(from) { super.enter(from === 'home9' ? 'door' : from); const w = this.w, wg = this.o.wing; if (!wg) return; if (from === 'yard9') { w.pos.set(Wing.XW + .95, 0, Wing.YZ); w.yaw = -PI / 2; w.pitch = -.05; } else if (/^wr:/.test(from || '')) { const i = Math.max(0, wg.rooms.indexOf(from.slice(3))); w.pos.set(Wing.WX[i], 0, -3.15); w.yaw = PI; w.pitch = -.05; } }
-  dispose() { this.sea?.dispose?.(); this.envR?.dispose?.(); this.scene.traverse(o => { if (o.isMesh && !o.userData.keep && o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); }); }
-}
-const thing = () => { const q = thingOf(); if (q) note(q.t, q.p); }; void V3; void GREY; void STORE;
-return { thingOf, THING, LOOK, Dwelling, thing };
-})();
-const { thingOf } = $dwelling;
-const { THING } = $dwelling;
-const { Dwelling, thing: thing9 } = $dwelling;
 // ---- h_glass.js
 const $h_glass = (() => {
 // The glassblower's home: an old round furnace house on the Millstream. The furnace stands in the middle, everything else lies in a ring of twelve arches around it, and the light comes in through a roof of glass.
@@ -3292,6 +2559,244 @@ HOMES9[K] = {
 };
 return {  };
 })();
+// ---- h_mine.js
+const $h_mine = (() => {
+// The miner's home: a long, low hut for a crew that has gone. The front is boards and tin, and the back wall is the mountain.
+// It grows inwards. Behind the bunks there's an old tunnel full of rubble, and from there you dig: a warm room to sleep in, a hall for the ore carts, a cave full of crystals, and at the end a place for the money.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const K = 'mine', X0 = -1.3, X1 = 7.0, XS = 10.0, XM = 3.6, ZB = 1.2, Z1 = 5.6, HB = 3.12, HF = 2.36, T0 = 2.35, T1 = 4.85, ZT = -4, has = id => did(K, id);
+const B0 = [-2.35, 1.6, -3.65, -.35], C0 = [5.6, 9.3, -3.75, -.05], G0 = [-6.7, -2.6, -.7, 3.7]; // the sleeping chamber, the hall for the carts, the crystal cave: x from, to, z from, to
+const DK = [.40, .32, .25], OK = [.62, .50, .38], IR = [.34, .34, .36], BR = [1, .80, .45], CU = [.90, .52, .34], RK = [.86, .80, .73], CL = { wood: [.50, .37, .27], fill: [.34, .15, .10], pm: 'oak', metal: [1, .8, .45] };
+const Wst = (z, y = 0, off = .02) => [X0 + off, y, z, PI / 2], Sth = (x, y = 0, off = .02) => [x, y, Z1 - off, PI], Nth = (x, y = 0, off = .02) => [x, y, ZB + off, 0], roofAt = z => HF + (Z1 - z) * (HB - HF) / (Z1 - ZB);
+
+// ---------- where you can walk: rooms, and the ways between them ----------
+const lanes = I => {
+  const r = .28, L = [[X0 + r, X1 - r, ZB + r, Z1 - r], [X1 + r, XS - r, ZB + r, Z1 - r], [X1 - .5, X1 + .5, 3.58, 4.22]]; if (has('tunnel')) L.push([T0 + r, T1 - r, ZT + r, ZB + .6]); if (has('warm')) L.push([B0[0] + r, B0[1] - r, B0[2] + r, B0[3] - r], [B0[1] - .5, T0 + .5, -2.17, -1.63]); if (has('rails')) L.push([C0[0] + r, C0[1] - r, C0[2] + r, C0[3] - r], [T1 - .5, C0[0] + .5, -2.22, -1.58]); if (has('cave')) L.push([G0[0] + .4, G0[1] - .35, G0[2] + .4, G0[3] - .72], [G0[1] - .6, X0 + .5, 2.26, 2.74]); if (I?.vault) L.push([3.13, 4.07, ZT - .5, ZT + .5]); return L;
+};
+function keep(p, I) {
+  if (p.y < 1.5 && p.z < ZT && I.vault) return; let b = 1e9, X = p.x, Z = p.z; for (const [x0, x1, z0, z1] of lanes(I)) { const x = clamp(p.x, x0, x1), z = clamp(p.z, z0, z1), d = (x - p.x) ** 2 + (z - p.z) ** 2; if (d < b) { b = d; X = x; Z = z; if (!d) return; } } p.x = X; p.z = Z;
+}
+
+// ---------- the mountain, seen from inside ----------
+// f(i, j): a point on the smooth surface and the way out of it. cut(p): 1 where there's a hole. The rock never stands out further than the smooth surface, so nothing on the wall gets eaten by it
+function rock(b, nu, nv, f, cut, o = {}) {
+  const P9 = [], U = [], C = [], I9 = [], Q = [], amp = o.amp ?? .15, c = o.c || RK, sd = o.sd || 0; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const q = f(i / nu, j / nv), [x, y, z, nx, ny, nz] = q, n = .5 + .5 * noise3(x * 1.15 + sd, y * 1.3, z * 1.15), m = .5 + .5 * noise3(x * 3.4 + 7, y * 3.1 + sd, z * 3.4), d = q[6] ? 0 : amp * (.62 * n + .38 * m); P9.push(x + nx * d, y + ny * d, z + nz * d); Q.push([x, y, z]); U.push((q[7] ?? (Math.abs(nx) > .7 ? z : x)) * (o.uv || .55), (q[8] ?? y) * (o.uv || .55)); const v = Math.abs(noise3(x * .8 + 3, y * .8 + sd, z * .8)) < .035 ? 1.35 : 1, k = (.72 + .42 * n) * v * (.70 + .30 * clamp(y / .5)); C.push(c[0] * k, c[1] * k, c[2] * k); }
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, L = [a, a + 1, a + nu + 2, a + nu + 1], m = [0, 1, 2].map(k => L.reduce((s, q) => s + Q[q][k], 0) / 4); if (cut?.(m)) continue; o.flip ? I9.push(L[0], L[2], L[1], L[0], L[3], L[2]) : I9.push(L[0], L[1], L[2], L[0], L[2], L[3]); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P9, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I9); g.computeVertexNormals(); if (o.loop) { const N = g.attributes.normal; for (let j = 0; j <= nv; j++) { const a = j * (nu + 1), e = a + nu, s = [0, 1, 2].map(k => N.array[a * 3 + k] + N.array[e * 3 + k]), l = Math.hypot(...s) || 1; for (let k = 0; k < 3; k++) N.array[a * 3 + k] = N.array[e * 3 + k] = s[k] / l; } } b.geo('rock', g, 0, 0, 0, {}); return g;
+}
+const near = (v, L, e) => { for (const q of L) if (Math.abs(v - q) < e) return q; return v; };
+// a cave with a flat floor. holes: [side, from, to, how high]
+function cavern(b, [x0, x1, z0, z1], h, sp, holes = [], o = {}) {
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, a = (x1 - x0) / 2, d = (z1 - z0) / 2, N = o.n || 6, st = light$h_mine() ? .32 : .19, pow = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e), at = t => [a * pow(Math.cos(t), 2 / N), d * pow(Math.sin(t), 2 / N)], T = [0], M = 900; for (let i = 1, p = at(0); i <= M; i++) { const q = at(i / M * TAU); T.push(T[i - 1] + Math.hypot(q[0] - p[0], q[1] - p[1])); p = q; } const per = T[M], nu = Math.round(per / st), wall = Math.round(sp / st), arc = Math.round(Math.hypot(h - sp, Math.min(a, d)) / st), nv = wall + arc, th = s => { let i = 0, j = M; while (j - i > 1) { const m = (i + j) >> 1; T[m] < s ? i = m : j = m; } return (i + (s - T[i]) / Math.max(1e-6, T[j] - T[i])) / M * TAU; }, side = (x, z) => x > a - .22 ? 'e' : x < -a + .22 ? 'w' : z > d - .22 ? 's' : z < -d + .22 ? 'n' : '';
+  const inHole = m => holes.some(([s, u0, u1, y1]) => { const q = side(m[0] - cx, m[2] - cz), u = s === 'e' || s === 'w' ? m[2] : m[0]; return s === q && u > u0 && u < u1 && m[1] < y1; });
+  return rock(b, nu, nv, (u, v) => {
+    const t = th(u * per), j = Math.round(v * nv), [px, pz] = at(t), k = j <= wall ? 1 : Math.cos((j - wall) / arc * PI / 2), y0 = j <= wall ? j / wall * sp : sp + (h - sp) * Math.sin((j - wall) / arc * PI / 2); let x = px * k, z = pz * k, y = y0, fix = 0; if (j <= wall + 2) for (const [s, u0, u1, y1] of holes) if (side(x, z) === s) { const A = s === 'e' || s === 'w', w = (A ? z + cz : x + cx); if (w > u0 - st && w < u1 + st && y < y1 + st) { const n = near(w, [u0, u1], st * .55); if (A) z = n - cz; else x = n - cx; y = near(y, [y1], st * .55); fix = 1; } }
+    const l = Math.hypot(px / a, pz / d) || 1, up = j <= wall ? 0 : Math.sin((j - wall) / arc * PI / 2), hx = pow(px / a, N - 1), hz = pow(pz / d, N - 1), hl = Math.hypot(hx, hz) || 1; void l; return [cx + x, y, cz + z, hx / hl * (1 - up), up, hz / hl * (1 - up), fix, u * per, y + (1 - k) * 1.2];
+  }, inHole, { ...o, loop: 1 });
+}
+// the tunnel: straight walls and a round roof, open at both ends
+function bore(b, x0, x1, z0, z1, sp, h, holes, o = {}) {
+  const st = light$h_mine() ? .32 : .19, w = x1 - x0, xm = (x0 + x1) / 2, arc = Math.PI / 2 * Math.sqrt((w * w / 4 + (h - sp) ** 2) / 2) * 2, L = sp * 2 + arc, nw = Math.round(sp / st), na = Math.round(arc / st), nu = nw * 2 + na, nv = Math.round((z1 - z0) / st);
+  rock(b, nu, nv, (u, v) => { const i = Math.round(u * nu); let z = z0 + (z1 - z0) * v, x, y, nx, ny, fix = v < .001 || v > .999 ? 1 : 0; if (i <= nw) { x = x0; y = i / nw * sp; nx = -1; ny = 0; } else if (i >= nw + na) { x = x1; y = (nu - i) / nw * sp; nx = 1; ny = 0; } else { const a = (i - nw) / na * PI; x = xm - Math.cos(a) * w / 2; y = sp + Math.sin(a) * (h - sp); nx = -Math.cos(a); ny = Math.sin(a); } for (const [s, u0, u1, y1] of holes) if ((s === 'w' ? nx < -.9 : nx > .9) && z > u0 - st && z < u1 + st && y < y1 + st) { z = near(z, [u0, u1], st * .55); y = near(y, [y1], st * .55); fix = 1; } return [x, y, z, nx, ny, 0, fix, z, u * L]; }, m => holes.some(([s, u0, u1, y1]) => (s === 'w' ? m[0] < xm - w / 2 + .1 : m[0] > xm + w / 2 - .1) && m[2] > u0 && m[2] < u1 && m[1] < y1), o);
+}
+// a flat piece of the mountain. p, q: [x, z], seen with p on the left
+function face(b, p, q, y1, holes, o = {}) {
+  const st = light$h_mine() ? .32 : .19, dx = q[0] - p[0], dz = q[1] - p[1], L = Math.hypot(dx, dz), nu = Math.round(L / st), nv = Math.round(y1 / st), ux = dx / L, uz = dz / L; rock(b, nu, nv, (u, v) => { let s = u * L, y = v * y1, fix = 0; for (const [a, e, y2] of holes) if (s > a - st && s < e + st && y < y2 + st) { s = near(s, [a, e], st * .55); y = near(y, [y2], st * .55); fix = 1; } return [p[0] + ux * s, y, p[1] + uz * s, uz, 0, -ux, fix, s, y]; }, m => { const s = (m[0] - p[0]) * ux + (m[2] - p[1]) * uz; return holes.some(([a, e, y2]) => s > a && s < e && m[1] < y2); }, o);
+}
+// a short way through the rock, from x = a to x = c, and two posts with a beam at each end of it
+function through(b, a, c, z0, z1, h, seed) {
+  const k = mul(RK, .62), e = .16, n = 'rock'; b.quad(n, [a - e, 0, z0], [c + e, 0, z0], [c + e, h, z0], [a - e, h, z0], { c: k }); b.quad(n, [c + e, 0, z1], [a - e, 0, z1], [a - e, h, z1], [c + e, h, z1], { c: k }); b.quad(n, [a - e, h, z0], [c + e, h, z0], [c + e, h, z1], [a - e, h, z1], { c: mul(k, .8) });
+  for (const [x, s] of [[a - .01, 1], [c + .01, 2]]) portal(b, x, (z0 + z1) / 2, z1 - z0, h, PI / 2, seed + s);
+}
+const stone = (b, r, x, y, z, s, k) => { const L = Pit.lumps(); b.geo('rock', L[Math.floor(r() * L.length)], x, y, z, { s: [s, s, s], rx: r() * 6, ry: r() * 6, c: mul(RK, k) }); };
+function portal(b, x, z, w, h, ry, seed, k = 1, t = .19) { inside$h_mine(b, x, 0, z, ry, () => { for (const s of [-1, 1]) Pit.beam(b, h, t, t, s * (w / 2 + t * .32), 0, 0, { sd: seed + s, k: k * .8 }); Pit.beam(b, w + t * 3.4, t * 1.1, t * 1.05, w / 2 + t * 1.7, h + t * .42, 0, { rz: PI / 2, sd: seed + 5, k: k * .9, ends: 1 }); }); }
+
+// ---------- crystals ----------
+const CR = [[.36, .16, .62], [.50, .26, .74], [.62, .42, .84], [.28, .14, .52]];
+function crystal(b, x, y, z, R, h, rx, rz, c, m = 'gloss', ry = 0) { // dark where it grows out of the rock, bright at the tip
+  const g = new THREE.CylinderGeometry(R * .90, R, h, 6, 1, true), t = new THREE.ConeGeometry(R * .90, R * 1.7, 6, 1, true); g.translate(0, h / 2, 0); t.translate(0, h + R * .85, 0); for (const q of [g, t]) { const f = q.toNonIndexed(), P9 = f.attributes.position, C = new Float32Array(P9.count * 3); for (let i = 0; i < P9.count; i++) { const k = .35 + 1.15 * clamp(P9.getY(i) / (h + R)); C[i * 3] = k * .95; C[i * 3 + 1] = k * k * .9; C[i * 3 + 2] = k; } f.setAttribute('color', new THREE.BufferAttribute(C, 3)); f.computeVertexNormals(); b.geo(m, f, x, y, z, { rx, ry, rz, c }); }
+}
+const _up = new THREE.Vector3(0, 1, 0);
+function druse(b, p, n9, n, s, seed) { // p: a point on the rock, n9: the way out of the rock
+  const r = RNG(seed), was = b.m, N = new THREE.Vector3(...n9).normalize(); b.m = was.clone().multiply(new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromUnitVectors(_up, N), new THREE.Vector3(1, 1, 1))); for (let i = 0; i < n; i++) { const a = i * 2.4 + r(), d = Math.sqrt((i + .3) / n) * s * .44, t = .05 + d / s * 1.75, R = s * (.085 + r() * .085) * (1.25 - d / s), h = R * (2.6 + r() * 3.6) * (1.25 - d / s * .5); crystal(b, Math.cos(a) * d, -R * 1.2 - d * .28, Math.sin(a) * d, R, h + d * .28, Math.sin(a) * t, -Math.cos(a) * t, mul(CR[Math.floor(r() * 4)], .9 + r() * .7), r() < .2 ? 'glass' : 'gloss'); } b.m = was;
+}
+
+// ---------- the hut ----------
+function build(b, I) {
+  const rf = has('roof'), tn = has('tunnel'), wm = has('warm'), rl = has('rails'), cv = has('cave'), mo = has('money'); I.size = { w: 14, d: 10, h: 9 }; I.far9 = 1; Room.roomMats?.(); Pit.pitMats();
+  slab(b, 'wood', [X0 - .1, ZB - .1, X1, Z1 + .2], 0, [], { c: rf ? [.86, .72, .56] : [.62, .52, .42] }); slab(b, 'soil', [X1, ZB - .2, XS + .1, Z1 + .3], -.004, [], { c: [.62, .54, .44] }); W2$h_mine(b, 'beam', .10, .05, Z1 - ZB, X1, .004, (Z1 + ZB) / 2, { c: DK, r: .01 });
+  // the back of the hut and one end of it are rock
+  face(b, [X0 - .2, ZB], [XS + .2, ZB], HB + .35, tn ? [[T0 - X0 + .2, T1 - X0 + .2, 2.36]] : [], { sd: 3 }); face(b, [X0, Z1 + .2], [X0, ZB - .2], HB + .35, [...(tn ? [[Z1 + .2 - 5.25, Z1 + .2 - 4.45, 2.0]] : []), ...(cv ? [[Z1 + .2 - 3.0, Z1 + .2 - 2.0, 2.05]] : [])], { sd: 8 });
+  hutWalls(b, I, rf, tn); roof(b, I, rf); shed(b, I, rf, rl);
+  if (!tn) boarded(b, I); else tunnel(b, I, rl, wm, mo); if (wm) chamber(b, I); if (rl) hall(b, I); if (cv) cave(b, I);
+  if (rl) { rails(b, [[XM, Z1 - .02], [XM, -.95], ...bend(XM + .95, -.95, .95, PI, 1.5 * PI).slice(1), [6.72, -1.9]]); }
+  // furniture that never goes away
+  { const p = Sth(1.55), th = thingOf(); if (th) inside$h_mine(b, ...p, () => { I.pm9 = b.m.clone(); THING[th.k]?.(b, I); }); } Room.rug(b, ...(rl ? [5.9, 4.5, 1.5, 1.0] : [XM, 4.55, 1.3, .95]), { look: 'grey' });
+  { const p = wm ? [B0[0] + .16, 0, -1.55, PI / 2] : Sth(.52), [x, y, z, ry] = p; inside$h_mine(b, x, y, z, ry, () => { Fu.wash(b, CL, { towel: [.50, .46, .38] }); W2$h_mine(b, 'oak', .34, .46, .02, 0, 1.56, .012, { c: OK, r: .006 }); }); I.mirrors9.push(mirror(x + Math.sin(ry) * .03, y + 1.56, z + Math.cos(ry) * .03, ry, .24)); I.spot('mirror', x + Math.sin(ry) * .2, y + 1.45, z + Math.cos(ry) * .2, 'Look in the mirror', 1.7); b.solid(x + Math.sin(ry) * .22, z + Math.cos(ry) * .22, wm ? .48 : .68, wm ? .68 : .48, { y0: -.1, y1: 1 }); }
+  if (tn) { inside$h_mine(b, X0, 0, 4.85, PI / 2, () => doorIn(b, 0, .80, 2.0, { c: [.30, .34, .30] })); portal(b, X0 + .02, 4.85, .80, 2.0, PI / 2, 91, 1, .13); I.spot('wr:*', X0 + .05, 1.2, 4.85, 'Go into the workrooms', 1.8); }
+  I.lantern(b, 2.3, 1.95, 3.3, roofAt(3.3) - .1, 8, { day: .85 }); I.lantern(b, 5.5, 1.98, 3.7, roofAt(3.7) - .1, 7, { day: .8 }); I.lantern(b, 8.5, 1.95, 3.4, roofAt(3.4) - .16, 6, { day: .7 });
+  { const e = .16, L = [], y = HF + .02, k = HB + .3; for (const x of [X0 - .35, XS + e]) L.push([[x, -.1, Z1 + e], [x, y, Z1 + e]], [[x, y, Z1 + e], [x, k, ZB - .3]]); L.push([[X0 - .35, y + .04, Z1 + e], [XS + e, y + .04, Z1 + e]], [[X0 - .35, k, ZB - .3], [XS + e, k, ZB - .3]]); seal(b, L, .16); }
+  minyard(b, XM, Z1);
+}
+function hutWalls(b, I, rf, tn) {
+  const c = rf ? [.92, .76, .58] : [.70, .60, .50], S1 = [[X1 - 6.45, X1 - 5.35, .98, 1.92], [X1 - 4.25, X1 - 2.95, 0, 2.08], [X1 - 0, X1 + 1.0, .98, 1.92]]; plane(b, 'wood', [X1, Z1], [X0 - .2, Z1], 0, HF + .1, S1, { c, r: true }); { const n = 26, L = X1 - X0; for (let i = 0; i <= n; i++) { const x = X1 - i * L / n; if (S1.some(h => X1 - x > h[0] - .03 && X1 - x < h[1] + .03)) continue; W2$h_mine(b, 'wood', .06, HF, .022, x, HF / 2, Z1 - .010, { c: mul(c, .78 + .06 * (i * 3 % 4)), r: .004 }); } }
+  plane(b, 'wood', [X1, ZB - .1], [X1, Z1 + .1], 0, HB + .1, [[3.3 - ZB + .1, 4.5 - ZB + .1, 0, 2.1]], { c }); plane(b, 'wood', [X1, Z1 + .1], [X1, ZB - .1], 0, HB + .1, [[Z1 + .1 - 4.5, Z1 + .1 - 3.3, 0, 2.1]], { c: mul(c, .8) }); inside$h_mine(b, X1, 0, 3.9, PI / 2, () => { for (const s of [-1, 1]) W2$h_mine(b, 'beam', .13, 2.14, .18, s * .64, 1.07, 0, { c: DK, r: .012 }); W2$h_mine(b, 'beam', 1.5, .15, .20, 0, 2.16, 0, { c: DK, r: .012 }); });
+  for (const x of [X0 + .08, 1.0, 2.82, 4.38, 5.0, X1 - .08]) W2$h_mine(b, 'beam', .13, HF, .13, x, HF / 2, Z1 - .075, { c: DK, r: .012 }); W2$h_mine(b, 'beam', X1 - X0, .15, .15, (X0 + X1) / 2, HF - .06, Z1 - .08, { c: DK, r: .012 }); W2$h_mine(b, 'beam', X1 - X0, .10, .07, (X0 + X1) / 2, .05, Z1 - .05, { c: DK, r: .01 }); for (const z of [2.6, 4.55, Z1 - .08]) W2$h_mine(b, 'beam', .13, roofAt(z), .13, X1 - .075, roofAt(z) / 2, z, { c: DK, r: .012 });
+  for (const x of [-.5, 5.9]) inside$h_mine(b, x, .98, Z1, PI, () => { win(b, 0, 0, 1.1, .94, { d: .16, c: mul(OK, .8), lat: 1 }); for (const s of [-1, 1]) W2$h_mine(b, 'oak', .10, 1.1, .05, s * .60, .47, .02, { c: mul(OK, .8), r: .01 }); W2$h_mine(b, 'oak', 1.4, .06, .20, 0, -.03, .07, { c: OK, r: .012 }); W2$h_mine(b, 'oak', 1.36, .10, .05, 0, 1.0, .02, { c: mul(OK, .8), r: .01 }); }); if (rf) for (const x of [-.5, 5.9]) inside$h_mine(b, x, .86, Z1 - .03, PI, () => Fu.curtain(b, 1.36, 1.20, [.36, .13, .09], { open: .2 }));
+  inside$h_mine(b, XM, 0, Z1, PI, () => { b.box('black', 0, 0, -.14, 1.3, 2.1, .03); for (let i = 0; i < 7; i++) W2$h_mine(b, 'oak', .178, 2.04, .045, -.552 + i * .184, 1.03, -.06, { c: mul([.44, .33, .25], .84 + (i * 3 % 4) * .09), r: .006 }); for (const y of [.34, 1.70]) { W2$h_mine(b, 'iron', 1.18, .07, .012, 0, y, -.032, { c: IR, r: .004 }); W2$h_mine(b, 'oak', 1.22, .13, .03, 0, y + .14, -.024, { c: [.36, .27, .20], r: .008 }); } b.geo('iron', new THREE.TorusGeometry(.05, .010, 7, 20), -.46, 1.02, -.022, { c: mul(IR, 1.3) }); for (const s of [-1, 1]) W2$h_mine(b, 'beam', .12, 2.16, .12, s * .71, 1.08, .02, { c: DK, r: .012 }); W2$h_mine(b, 'beam', 1.6, .13, .13, 0, 2.15, .02, { c: DK, r: .012 }); }); I.spot('out', XM, 1.2, Z1 - .05, 'Go out to the yard', 2.0); void tn;
+  // hooks by the door, with what the crew left there
+  inside$h_mine(b, 4.62, 1.72, Z1 - .02, PI, () => { });
+}
+const HOLES = [[1.95, 2.66, .34], [2.78, 3.55, .26], [4.62, 2.80, .30], [6.2, 4.3, .22]];
+function roof(b, I, rf) {
+  const an = Math.atan2(HB - HF, Z1 - ZB), c = rf ? [.78, .66, .52] : [.50, .42, .34], up = (z, d = 0) => roofAt(z) + d, za = ZB - .5, zb = Z1 + .25; b.quad('wood', [X0 - .4, up(za), za], [X1, up(za), za], [X1, up(zb), zb], [X0 - .4, up(zb), zb], { c, r: true }); for (let x = X0 + .3; x < X1; x += 1.12) W2$h_mine(b, 'beam', .12, .17, Math.hypot(HB - HF, Z1 - ZB) + .4, x, roofAt((ZB + Z1) / 2) - .10, (ZB + Z1) / 2, { rx: an, c: mul(DK, rf ? 1.25 : 1), r: .012 }); for (const z of [2.3, 3.5, 4.7]) W2$h_mine(b, 'wood', X1 - X0, .035, .14, (X0 + X1) / 2, roofAt(z) - .018, z, { rx: an, c: mul(c, .85), r: .005 }); W2$h_mine(b, 'beam', X1 - X0 + .2, .22, .18, (X0 + X1) / 2, HB - .16, ZB + .10, { c: DK, r: .014 }); for (const x of [.1, 2.12, 5.0]) W2$h_mine(b, 'beam', .17, HB - .2, .17, x < 1 ? X0 + .16 : x, (HB - .2) / 2, ZB + .12, { c: DK, r: .014 });
+  const patch = (x, z, f) => inside$h_mine(b, x, roofAt(z) - .012, z, 0, () => { const was = b.m; b.m = b.m.clone().multiply(new THREE.Matrix4().makeRotationX(an)); f(); b.m = was; });
+  if (!rf) { I.drip9 = HOLES.map(([x, z]) => [x, 0, z, roofAt(z)]); for (const [x, z, s] of HOLES) { patch(x, z, () => { const r = RNG(Math.round(x * 9 + 40)), n = 9, p = [...Array(n)].map((_, i) => { const a = i / n * TAU, k = s * (.6 + r() * .5); return [Math.cos(a) * k * .62, 0, Math.sin(a) * k]; }); for (let i = 0; i < n; i++) b.smooth('daysky', [[0, 0, 0], p[i], p[(i + 1) % n], p[(i + 1) % n]], Array(4).fill([0, -1, 0]), Array(4).fill([.4, .8]), { c: [2.1, 2.15, 2.3] }); for (let i = 0; i < 3; i++) W2$h_mine(b, 'wood', .05, .012, s * (.7 + r() * .5), (r() - .5) * s, -.006, (r() - .5) * s * .5, { ry: (r() - .5) * .5, c: mul(c, 1.3), r: .003 }); }); Props.put(b, 'bucket', x, 0, z, { s: .9, alt: () => { b.geo('tin', new THREE.CylinderGeometry(.16, .12, .27, 22, 1, true), x, .135, z, { c: [.8, .8, .82], ds: 1 }); b.geo('tin', new THREE.TorusGeometry(.16, .009, 6, 24), x, .27, z, { rx: PI / 2 }); } }); b.geo('water', new THREE.CircleGeometry(.12, 20), x, .17, z, { rx: -PI / 2, c: [.6, .7, .75] }); b.solid(x, z, .30, .30, { y0: -.1, y1: .4 }); } }
+  else for (const x of [1.4, 5.0]) patch(x, 3.55, () => { W2$h_mine(b, 'daysky', 1.0, .01, .9, 0, .004, 0, { c: [1.6, 1.65, 1.75], r: .003 }); for (const s of [-1, 1]) { W2$h_mine(b, 'oak', .08, .09, 1.06, s * .53, -.03, 0, { c: OK, r: .01 }); W2$h_mine(b, 'oak', 1.14, .09, .08, 0, -.03, s * .49, { c: OK, r: .01 }); } W2$h_mine(b, 'oak', .035, .05, .92, 0, -.02, 0, { c: OK, r: .004 }); W2$h_mine(b, 'oak', 1.0, .05, .035, 0, -.02, 0, { c: OK, r: .004 }); });
+}
+// Next to the hut: first only a sheet of canvas over your heap of ore, later a roof
+function shed(b, I, rf, rl) {
+  const c = rf ? [.84, .70, .54] : [.60, .52, .44]; plane(b, 'wood', [XS, ZB - .1], [XS, Z1 + .1], 0, HB, [], { c }); for (const z of [ZB + .16, 3.4, Z1 - .08]) W2$h_mine(b, 'beam', .13, roofAt(z), .13, XS - .07, roofAt(z) / 2, z, { c: DK, r: .012 }); for (const y of [.18, .50, .82]) W2$h_mine(b, 'wood', XS - X1, .20, .035, (X1 + XS) / 2, y, Z1 - .02, { c: mul(c, .9 + .1 * (y > .3 ? 1 : 0)), r: .008 }); W2$h_mine(b, 'oak', XS - X1, .06, .14, (X1 + XS) / 2, .97, Z1 - .02, { c: OK, r: .012 }); W2$h_mine(b, 'beam', .13, roofAt(Z1), .13, 8.5, roofAt(Z1) / 2, Z1 - .06, { c: DK, r: .012 }); W2$h_mine(b, 'beam', XS - X1, .15, .14, 8.5, HF - .06, Z1 - .06, { c: DK, r: .012 });
+  if (rf) { const an = Math.atan2(HB - HF, Z1 - ZB); b.quad('wood', [X1, roofAt(ZB - .5), ZB - .5], [XS + .2, roofAt(ZB - .5), ZB - .5], [XS + .2, roofAt(Z1 + .3), Z1 + .3], [X1, roofAt(Z1 + .3), Z1 + .3], { c: [.74, .62, .48], r: true }); for (const x of [7.4, 8.5, 9.6]) W2$h_mine(b, 'beam', .11, .15, Math.hypot(HB - HF, Z1 - ZB) + .4, x, roofAt((ZB + Z1) / 2) - .09, (ZB + Z1) / 2, { rx: an, c: DK, r: .012 }); }
+  else { const n = 14, m = 10, at = (u, v) => [X1 + .02 + u * (XS - X1 - .04), roofAt(ZB + v * (Z1 - ZB)) - .10 - .22 * Math.sin(PI * u) * Math.sin(PI * v) - .02 * Math.sin(u * 19 + v * 7), ZB - .05 + v * (Z1 - ZB + .1)], c9 = [.30, .29, .20]; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const q = [[i / n, j / m], [(i + 1) / n, j / m], [(i + 1) / n, (j + 1) / m], [i / n, (j + 1) / m]]; b.smooth('cloth', q.map(e => at(...e)), q.map(([u, v]) => { const g = -.22 * PI * Math.cos(PI * u) * Math.sin(PI * v) / (XS - X1), l = Math.hypot(g, 1); return [g / l, -1 / l, 0]; }), q.map(([u, v]) => [u * 5, v * 7]), { c: c9 }); } for (const u of [.02, .33, .66, .98]) rod$h_mine(b, 'soft', [at(u, 1), [X1 + u * (XS - X1), HF - .06, Z1 - .06]], .012, { c: OK, n: 1, k: 5 }); rod$h_mine(b, 'beam', [[X1, roofAt(3.4) - .34, 3.4], [XS, roofAt(3.4) - .34, 3.4]], .045, { c: DK, n: 1, k: 8 }); }
+  // old tools of the crew
+  inside$h_mine(b, 7.06, 0, 5.12, PI / 2, () => { for (const [x, t] of [[-.22, 0], [.02, 1], [.24, 2]]) { rod$h_mine(b, 'wood', [[x, 0, .26], [x + .02, 1.25, .05]], .017, { c: [.70, .55, .38], n: 1, k: 8 }); if (t === 0) b.geo('iron', new THREE.TorusGeometry(.26, .020, 7, 22, 1.7), x + .02, 1.0, .09, { rz: PI / 2 - .85, c: IR }); else if (t === 1) W2$h_mine(b, 'iron', .21, .28, .014, x, .13, .25, { c: IR, r: .006, rx: -.15 }); else W2$h_mine(b, 'iron', .22, .10, .10, x + .02, 1.24, .06, { c: IR, r: .012 }); } }); b.solid(7.2, 5.12, .34, .7, { y0: -.1, y1: 1.2 });
+  if (rl) { for (const [k, x, z, a] of [['crate', 9.55, 1.75, -.1], ['barrel', 9.58, 2.42, .4]]) Props.put(b, k, x, 0, z, { ry: a, alt: () => W2$h_mine(b, 'oak', .5, .5, .45, x, .25, z, { c: OK }) }); sack(b, 9.62, 0, 2.95, [.30, .28, .26], { s: .85, bag: [.24, .19, .11] }); b.solid(9.6, 2.35, .72, 1.6, { y0: -.1, y1: .9 }); }
+}
+// A bunk for two. o.top, o.low: what lies in it
+function bunk(b, x, z, w, own) {
+  inside$h_mine(b, x, 0, z, 0, () => { const D = .82, c = CL.wood; for (const s of [-1, 1]) for (const q of [-1, 1]) W2$h_mine(b, 'beam', .09, 1.96, .09, s * (w / 2 - .045), .98, q * (D / 2 - .045), { c: mul(c, .9), r: .01 }); for (const y of [.34, 1.36]) { for (const q of [-1, 1]) W2$h_mine(b, 'oak', w - .1, .14, .035, 0, y, q * (D / 2 - .03), { c, r: .008 }); for (let i = 0; i < 9; i++) W2$h_mine(b, 'wood', .11, .022, D - .08, -w / 2 + .14 + i * (w - .28) / 8, y + .05, 0, { c: mul(OK, .9 + .1 * (i % 2)), r: .004 }); } for (const s of [-1, 1]) W2$h_mine(b, 'oak', .035, .24, D - .1, s * (w / 2 - .03), .56, 0, { c, r: .008 }); for (const y of [.62, .90, 1.16]) rod$h_mine(b, 'oak', [[w / 2 - .50, y, D / 2 - .01], [w / 2 - .09, y, D / 2 - .01]], .018, { c: OK, n: 1, k: 7 }); W2$h_mine(b, 'oak', .04, 1.0, .05, w / 2 - .50, .88, D / 2 - .01, { c, r: .006 });
+    if (own) { const was = b.m; b.m = b.m.clone().multiply(new THREE.Matrix4().makeTranslation(-.02, .03, 0)).multiply(new THREE.Matrix4().makeRotationY(PI / 2)).multiply(new THREE.Matrix4().makeScale(.70, .94, .86)); Props.bed(b, { frame: () => { }, quilt: [1.10, .98, .80], wool: [[.34, .15, .10], [.60, .52, .38]], tim: c }); b.m = was; } else { W2$h_mine(b, 'cloth', w - .16, .09, D - .12, 0, .43, 0, { c: [.42, .37, .27], r: .035 }); }
+    const y = 1.42, L = []; for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU * 2.6, R = .05 + i / 40 * .11; L.push([R * Math.cos(a), R * Math.sin(a)]); } for (const k of own ? [1] : [1, .6]) inside$h_mine(b, k === 1 ? -w / 2 + .32 : w / 2 - .4, y + .16, 0, 0, () => { b.geo('cloth', new THREE.CylinderGeometry(.16, .16, D - .16, light$h_mine() ? 16 : 30), 0, 0, 0, { rx: PI / 2, c: [.42, .37, .27] }); for (const s of [-1, 1]) { rod$h_mine(b, 'cloth', L.map(([u, v]) => [u, v, s * (D / 2 - .078)]), .012, { c: [.30, .26, .19], n: 40, k: 5 }); b.geo('soft', new THREE.TorusGeometry(.163, .010, 6, 26), 0, 0, s * .17, { c: OK }); } }); });
+  b.solid(x, z, w, .82, { y0: -.1, y1: 1.9 });
+}
+// ---------- before you've dug: boards over a hole in the rock, and a bunk in front of it ----------
+function boarded(b) {
+  const r = RNG(29); b.box('black', XM, 0, ZB + .005, T1 - T0 + .1, 2.36, .02); for (let i = 0; i < 22; i++) { const x = T0 + .15 + r() * 2.2, y = r() * 2.0; stone(b, r, x, y, ZB + .02, .15 + r() * .1, .3 + r() * .25); } for (let i = 0; i < 9; i++) W2$h_mine(b, 'wood', T1 - T0 + .30 + r() * .2, .205, .035, XM + (r() - .5) * .1, .14 + i * .262, ZB + .14, { rz: (r() - .5) * .05, c: mul([.62, .52, .42], .8 + r() * .4), r: .006 }); for (const s of [-1, 1]) W2$h_mine(b, 'beam', .17, 2.45, .16, XM + s * 1.24, 1.22, ZB + .12, { c: DK, r: .014 }); W2$h_mine(b, 'beam', 2.9, .20, .18, XM, 2.46, ZB + .12, { c: DK, r: .014 }); W2$h_mine(b, 'wood', 2.6, .18, .03, XM, 1.15, ZB + .175, { rz: .66, c: [.66, .54, .42], r: .006 }); bunk(b, 3.62, ZB + .64, 2.05, 0); b.solid(XM, ZB + .1, 2.6, .3, { y0: -.1, y1: 2.4 });
+}
+function tunnel(b, I, rl, wm, mo) {
+  const H = [...(wm ? [['w', -2.45, -1.35, 2.05]] : []), ...(rl ? [['e', -2.5, -1.3, 2.1]] : [])]; bore(b, T0, T1, ZT, ZB + .06, 1.72, 2.62, H, { sd: 21 }); slab(b, mo ? 'flag' : 'soil', [T0 - .3, ZT - .4, T1 + .3, ZB - .1], 0, [], { c: mo ? [.86, .80, .72] : [.66, .58, .48] }); W2$h_mine(b, 'stone', T1 - T0 + .2, .06, .20, XM, .0, ZB - .06, { c: [.7, .66, .6], r: .012 });
+  // the end of it: where the money is, sooner or later
+  rock(b, 16, 16, (u, v) => { const st = 2.9 / 16; let x = T0 - .2 + u * 2.9, y = v * 2.9, fix = 0; if (x > XM - .74 - st && x < XM + .74 + st && y < 2.25 + st) { x = near(x, [XM - .74, XM + .74], st * .55); y = near(y, [2.25], st * .55); fix = 1; } return [x, y, ZT, 0, 0, -1, fix, x, y]; }, m => Math.abs(m[0] - XM) < .74 && m[1] < 2.25, { sd: 33 }); portal(b, XM, ZT + .10, 1.48, 2.25, 0, 71, mo ? 1.25 : 1, .22);
+  if (!I.vault) { const r = RNG(37); b.box('dark', XM, 0, ZT - .26, 1.6, 2.3, .05, { c: [.06, .05, .05] }); for (let j = 0; j < 8; j++) for (let i = 0; i < 4; i++) { const s = .30 + r() * .10; stone(b, r, XM - .60 + i * .40 + (j % 2) * .1, .14 + j * .28, ZT - .10 + (r() - .5) * .1, s * .8, .5 + r() * .35); } b.solid(XM, ZT, 1.5, .5, { y0: -.1, y1: 2.3 }); I.spot('d9:money', XM, 1.2, ZT + .1, 'Look at the end of the tunnel', 1.9); }
+  else if (mo) { inside$h_mine(b, XM - .76, 0, ZT + .20, -1.9, () => { for (let i = 0; i < 6; i++) W2$h_mine(b, 'oak', .215, 2.12, .07, .12 + i * .222, 1.08, 0, { c: mul(CL.wood, .9 + (i * 3 % 4) * .08), r: .006 }); for (const y of [.34, 1.08, 1.84]) W2$h_mine(b, 'iron', 1.34, .09, .016, .68, y, .044, { c: IR, r: .004 }); b.geo('brass', new THREE.TorusGeometry(.13, .016, 8, 32), 1.0, 1.08, .075, { c: BR }); for (let i = 0; i < 4; i++) rod$h_mine(b, 'brass', [[1.0 + Math.cos(i * PI / 4) * .13, 1.08 + Math.sin(i * PI / 4) * .13, .075], [1.0 - Math.cos(i * PI / 4) * .13, 1.08 - Math.sin(i * PI / 4) * .13, .075]], .009, { c: BR, n: 1, k: 6 }); }); }
+  portal(b, XM, ZB + .06, T1 - T0, 2.34, 0, 41, 1, .25); for (const z of [-.98, -2.95]) portal(b, XM, z, T1 - T0 - .22, 2.16, 0, 50 + z, .95, .17);
+  I.lantern(b, XM, 1.92, -.98, 2.10, 8, { day: 1 }); I.lantern(b, XM, 1.92, -2.95, 2.10, 7, { day: 1 }); if (mo) for (const s of [-1, 1]) { b.geo('brass', lathe$h_mine([[0, 0], [.07, 0], [.075, .02], [.02, .04], [.02, .10], [.05, .13], [0, .13]], 20), XM + s * .98, 1.50, ZT + .16, { c: BR }); Props.candle(b, XM + s * .98, 1.63, ZT + .16, .09); W2$h_mine(b, 'iron', .05, .03, .20, XM + s * .98, 1.49, ZT + .08, { c: IR }); I.lamp(XM + s * .92, 1.78, ZT + .30, 4, { f: 0, r: 5, day: 1 }); }
+  if (!rl) { const r = RNG(43); for (let i = 0; i < 34; i++) { const x = T1 - .06 - r() * .5, z = -3.6 + r() * 2.0, s = .08 + r() * .14; stone(b, r, x, s * .45, z, s, .7 + r() * .4); } b.solid(T1 - .3, -2.6, .55, 2.0, { y0: -.1, y1: .5 }); }
+  { const m = 14, sp = 1.72, h = 2.62, w = T1 - T0, z = ZB + .055, c = mul(RK, .55); for (let i = 0; i < m; i++) { const a = i / m * PI, e = (i + 1) / m * PI, A = [XM - Math.cos(a) * w / 2, sp + Math.sin(a) * (h - sp)], B = [XM - Math.cos(e) * w / 2, sp + Math.sin(e) * (h - sp)]; b.quad('rock', [A[0], A[1], z], [B[0], B[1], z], [B[0], h + .02, z], [A[0], h + .02, z], { c }); } } // over the round roof, behind the beam
+}
+// ---------- the room where you sleep ----------
+function chamber(b, I) {
+  through(b, B0[1], T0, -2.45, -1.35, 2.05, 120); cavern(b, B0, 2.66, 1.35, [['e', -2.45, -1.35, 2.05]], { sd: 60, c: [.76, .68, .59] }); slab(b, 'wood', [B0[0] - .3, B0[2] - .3, B0[1] + .2, B0[3] + .3], .006, [], { c: [1.0, .82, .62] }); W2$h_mine(b, 'wood', .9, .03, 1.06, 1.97, .008, -1.9, { c: [.8, .66, .5], r: .006 });
+  const x = -.55, z = B0[2] + 1.22, c = CL.wood; inside$h_mine(b, x, 0, z, PI, () => Props.bed(b, { frame: () => { W2$h_mine(b, 'oak', 1.12, .22, 2.10, 0, .24, 0, { c, r: .012 }); W2$h_mine(b, 'oak', 1.16, .95, .07, 0, .60, 1.05, { c, r: .02 }); W2$h_mine(b, 'oak', 1.24, .10, .12, 0, 1.10, 1.05, { c: mul(c, .8), r: .02 }); W2$h_mine(b, 'oak', 1.16, .52, .06, 0, .38, -1.05, { c, r: .02 }); for (const s of [-1, 1]) for (const q of [-1.05, 1.05]) W2$h_mine(b, 'oak', .09, q > 0 ? 1.16 : .72, .09, s * .58, q > 0 ? .58 : .36, q, { c: mul(c, .8), r: .012 }); }, quilt: [1.12, .92, .74], wool: [[.38, .15, .10], [.62, .52, .36]], tim: c })); b.solid(x, z, 1.24, 2.2, { y0: -.1, y1: .9 }); I.spot('bed', x + .3, .75, z + .1, 'Sleep until morning', 2.3);
+  Room.rug(b, .35, -1.35, 1.5, 1.0, { look: 'amber' }); W2$h_mine(b, 'oak', .44, .05, .40, .38, .54, B0[2] + .42, { c: OK, r: .01 }); for (const s of [-1, 1]) for (const q of [-1, 1]) W2$h_mine(b, 'oak', .04, .52, .04, .38 + s * .17, .26, B0[2] + .42 + q * .15, { c: mul(OK, .8) }); Props.candle(b, .38, .565, B0[2] + .42, .10); I.lamp(.38, .74, B0[2] + .46, 3.5, { f: 0, r: 5, day: 1 }); b.solid(.38, B0[2] + .42, .46, .42, { y0: -.1, y1: .7 });
+  // the warm pipe that comes through the rock from the hearth
+  { const y = 1.95, Z = B0[3] - .10; rod$h_mine(b, 'copper', [[1.15, y + .15, Z + .25], [1.15, y + .05, Z - .02], [1.0, y, Z - .10], [-1.75, y, Z - .10], [-1.95, y - .06, Z - .22], [-1.97, y - .10, Z - .45], [-1.97, y - .10, -1.6]], .055, { c: CU, n: 40, k: 12 }); for (const X of [.7, -.3, -1.3]) b.geo('iron', new THREE.TorusGeometry(.062, .010, 6, 20), X, y, Z - .10, { ry: PI / 2, c: IR }); }
+  I.lantern(b, -.2, 1.90, -1.7, 2.62, 7, { day: 1 }); { const r = RNG(61); for (let i = 0; i < 7; i++) crystal(b, -2.12 + r() * .1, 1.30 + r() * .3, -3.0 + i * .16, .022 + r() * .02, .06 + r() * .08, (r() - .5) * .8, -1.1 + r() * .4, mul([.72, .70, .66], 1.1), 'gloss'); } inside$h_mine(b, T0 - .10, 0, -1.9, PI / 2, () => { rod$h_mine(b, 'oak', [[-.62, 1.98, .12], [.62, 1.98, .12]], .020, { c: OK, n: 1, k: 8 }); });
+}
+// ---------- the hall for the carts, and a way out to the sky ----------
+const CARTS = [[6.62, -3.02], [8.12, -3.02], [6.62, -.80], [8.12, -.80]];
+function hall(b, I) {
+  through(b, T1, C0[0], -2.5, -1.3, 2.1, 140); cavern(b, C0, 2.85, 1.4, [['w', -2.5, -1.3, 2.1], ['e', -2.45, -1.35, 2.1]], { sd: 77, c: [.64, .59, .54] }); slab(b, 'soil', [T1 - .2, C0[2] - .3, C0[1] + 6.5, C0[3] + .3], -.002, [], { c: [.66, .58, .48] });
+  rails(b, [[5.80, -3.02], [9.0, -3.02]]); rails(b, [[5.80, -.80], [9.0, -.80]]); b.geo('iron', new THREE.CylinderGeometry(.66, .66, .03, light$h_mine() ? 24 : 44), 7.37, .012, -1.9, { c: [.50, .46, .43] }); for (const R of [.64, .10]) b.geo('iron', new THREE.TorusGeometry(R, .018, 6, 44), 7.37, .030, -1.9, { rx: PI / 2, c: IR }); for (const s of [-1, 1]) W2$h_mine(b, 'iron', 1.26, .035, .040, 7.37, .044, -1.9 + s * .33, { c: [.62, .60, .58], r: .008 });
+  for (const [i, [x, z]] of CARTS.entries()) { inside$h_mine(b, x, .066, z, PI / 2, () => Pit.cart(b, { seed: 6 + i * 5 })); b.solid(x, z, 1.42, .92, { y0: -.1, y1: 1.1 }); }
+  I.lantern(b, 6.3, 1.98, -1.9, 2.75, 8, { day: 1 }); I.lantern(b, 8.4, 2.05, -1.9, 2.75, 7, { day: .8 });
+  // a hollow in the mountain, open to the sky: that's where the garden is
+  { const a = C0[1], z0 = -2.45, z1 = -1.35; through(b, a, a + .9, z0, z1, 2.1, 160); const x = a + 1.0; slab(b, 'grass', [x, -7, x + 9, 3.5], .004, [], { c: [2.4, 2.6, 1.9] }); face(b, [x - .1, -7], [x + 8.5, -6.2], 7, [], { sd: 91, amp: .8, c: mul(RK, 2.7) }); face(b, [x + 8.5, -6.4], [x + 8.2, 3.2], 6, [], { sd: 93, amp: .9, uv: .31, c: [2.3, 2.3, 2.1] }); face(b, [x + 8.4, 3.0], [x - .1, 3.0], 7, [], { sd: 95, amp: .8, c: mul(RK, 2.7) }); face(b, [x - .1, 3.4], [x - .1, z1], 6, [], { sd: 96, amp: .1, c: mul(RK, 2.4) }); face(b, [x - .1, z0], [x - .1, -7.2], 6, [], { sd: 98, amp: .1, c: mul(RK, 2.4) }); b.smooth('daysky', [[x + 8, 3, -8], [x + 8, 3, 5], [x + 5, 14, 5], [x + 5, 14, -8]].reverse(), Array(4).fill([-1, 0, 0]), [[0, .5], [.5, .5], [.5, .95], [0, .95]].reverse(), { c: [1.5, 1.55, 1.65] }); const r = RNG(97); for (const [y0, y1] of [[.0, 2.6], [1.8, 5.2]]) inside$h_mine(b, x + 8.2, 0, 0, -PI / 2, () => Gr.ivy(b, -5.8, 3.2, y0, y1, .05, { k: 3 })); for (let i = 0; i < 13; i++) { const X = x + 2.0 + r() * 5.6, Z = i < 7 ? -5.9 + r() * 2.6 : -.7 + r() * 2.6; Gr.bush(b, X, 0, Z, .55 + r() * .5, .8 + r() * .9, r, 3.4, { rose: i % 4 === 1 }); } for (let i = 0; i < 46; i++) Gr.tuft(b, x + .4 + r() * 7, .01, -1.9 + (r() - .5) * (1.4 + r() * 6), r, .8, null, 4.2); I.spot('yard9', a + .25, 1.2, -1.9, 'Go out to the garden', 1.9); I.lamp(x + 1.6, 2.6, -1.9, 9, { f: 0, r: 7, c: [.86, .94, 1], day: 1.2 }); }
+}
+// ---------- the cave behind the wall that sounded hollow ----------
+function cave(b, I) {
+  through(b, G0[1], X0, 2.0, 3.0, 2.05, 180); const wall = new THREE.Mesh(cavern(b, G0, 3.15, 1.0, [['e', 2.0, 3.0, 2.05]], { sd: 111, n: 4, amp: .22, c: [.46, .42, .52] }), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), ray = new THREE.Raycaster(), grow = (o, d, n, s, seed) => { const D = new THREE.Vector3(...d).normalize(); ray.set(new THREE.Vector3(...o), D); const h = ray.intersectObject(wall)[0]; if (h) druse(b, h.point.addScaledVector(D, .03).toArray(), h.face.normal.clone().multiplyScalar(h.face.normal.dot(D) > 0 ? -1 : 1).lerp(D.clone().negate(), .4).toArray(), light$h_mine() ? Math.round(n * .7) : n, s, seed); }; slab(b, 'flag', [G0[0] - .3, G0[2] - .4, X0 - .05, G0[3] + .4], .002, [], { c: [.60, .56, .60] });
+  druse(b, [-6.05, -.02, 3.05], [.35, 1, -.3], light$h_mine() ? 20 : 30, 1.15, 200); druse(b, [-6.45, -.02, 1.75], [.5, 1, 0], light$h_mine() ? 14 : 22, .80, 201); druse(b, [-3.10, -.02, -.20], [-.4, 1, .4], light$h_mine() ? 10 : 16, .50, 202); { const o = [-4.65, 1.4, 1.5]; [[[-1, .25, .35], 22, .95], [[-.6, .1, 1], 20, .9], [[.1, 1, .05], 26, 1.0], [[-.75, .85, -.45], 18, .75], [[.5, .9, .8], 16, .7], [[.1, .35, 1], 18, .8], [[-1, .35, -.45], 14, .6], [[.75, .75, -.8], 14, .6], [[-.2, .8, -1], 14, .6], [[-.45, 1, .75], 16, .7]].forEach(([d, n, s], i) => grow(o, d, n, s, 210 + i)); } b.solid(-6.0, 2.95, 1.1, 1.1, { y0: -.1, y1: 1.4 }); b.solid(-6.4, 1.6, .7, .8, { y0: -.1, y1: 1.2 });
+  // a pool, so clear that you only see it when a drop falls into it
+  { const x = -5.75, z = .45; b.geo('dark', new THREE.CircleGeometry(.74, 32), x, .006, z, { rx: -PI / 2, c: [.05, .08, .10] }); b.geo('water', new THREE.CircleGeometry(.76, 36), x, .035, z, { rx: -PI / 2, c: [.45, .60, .75] }); const r = RNG(7); for (let i = 0; i < 17; i++) { const a = i / 17 * TAU, s = .11 + r() * .05; b.geo('rock', new THREE.IcosahedronGeometry(s, 1), x + Math.cos(a) * .82, .03, z + Math.sin(a) * .82, { s: [1.1, .6, 1.1], ry: r() * 6, c: [.62, .56, .64] }); } b.solid(x, z, 1.5, 1.5, { y0: -.1, y1: .4 }); I.pond9 = [x, .04, z, 2.6]; I.lamp(x, .7, z, 6, { f: 0, r: 5, c: [.66, .58, 1], day: 1 }); I.lamp(-5.2, 1.7, 2.5, 8, { f: 0, r: 5, c: [.86, .62, 1], day: 1 }); }
+  // a niche with a lamp behind it, for your stones
+  { const x = -4.35, z = G0[2] + .10; for (let i = 0; i < 13; i++) { const a = i / 12 * PI, X = x - Math.cos(a) * 1.10, Y = .92 + Math.sin(a) * .86; grow([X, Y, z + .8], [-Math.cos(a) * .12, .02 + Math.sin(a) * .1, -1], light$h_mine() ? 7 : 11, .46, 300 + i); } I.lamp(x, 1.45, z + .62, 5, { f: 0, r: 6, c: [1, .72, .50], day: 1.1 }); for (const s of [-1, 1]) { Props.candle(b, x + s * .98, .845, z + .28, .10); I.lamp(x + s * .98, 1.0, z + .30, 2, { f: 0, r: 3, day: 1 }); W2$h_mine(b, 'rock', .26, .84, .40, x + s * .98, .42, z + .24, { c: mul(RK, .8), r: .05 }); } }
+  // somewhere to sit
+  W2$h_mine(b, 'oak', 1.3, .06, .36, -4.4, .45, 3.05, { c: OK, r: .014 }); for (const s of [-1, 1]) W2$h_mine(b, 'rock', .24, .42, .32, -4.4 + s * .46, .21, 3.05, { c: mul(RK, .8), r: .05 }); W2$h_mine(b, 'cloth', .9, .05, .34, -4.5, .505, 3.05, { c: CL.fill, r: .02 }); b.solid(-4.4, 3.05, 1.3, .4, { y0: -.1, y1: .6 }); I.lantern(b, -3.4, 1.9, 1.9, 2.55, 6, { day: 1 });
+}
+
+// ---------- what changes: furniture, hearth, stores ----------
+const gemsHere = () => !has('cave') && (S.st.gem > 0 || S.rough.length + S.stones.length > 0);
+function goods(g, b, I) {
+  const wm = has('warm'), rl = has('rails'); I.hearth9(g, b, Nth(5.95, 0, .64)); I.cook9(b, Nth(-.90, 0, .36), Nth(.02, 0, .24), { H: roofAt(1.6) - .02, lw: .56 });
+  { const p = Sth(1.55, 0, 0); inside$h_mine(b, ...p, () => Fu.desk(b, CL)); I.sol(p, 0, .32, 1.14, .62); I.spot('desk9', 1.55, .95, Z1 - .5, 'Sit down at your desk', 1.9); I.spot('ledger', 1.19, .85, Z1 - .4, 'Open the ledger', 1.7); const th = thingOf(); if (th) I.spot('thing9', 1.55, 1.75, Z1 - .1, th.t, 2.0); }
+  { const p = wm ? [B0[0] + .10, 0, -2.75, PI / 2] : Wst(3.72, 0, .02); inside$h_mine(b, ...p, () => Fu.wardrobe(b, CL, { clothes: [[.24, .20, .16], [.36, .14, .09], [.16, .20, .24]] })); I.sol(p, 0, .30, 1.2, .60, 2); I.spot('wardrobe9', p[0] + .5, 1.2, p[2], 'Open the wardrobe', 1.9); }
+  if (!wm) { bunk(b, 1.32, ZB + .56, 1.92, 1); I.spot('bed', 1.3, .75, ZB + .8, 'Sleep until morning', 2.2); }
+  // the long table of the crew. When you have stones they lie on it
+  if (!gemsHere()) { const x = .85, z = 3.53; Room.table(b, x, z, 1.8, .74, .80, { c: [.70, .56, .42] }); I.sol([x, 0, z, 0], 0, 0, 1.8, .74, 1); for (const [u, v] of [[-.55, .10], [.30, -.16], [.62, .12]]) Props.put(b, 'mug', x + u, .805, z + v, { ry: u * 5, alt: () => b.geo('tin', new THREE.CylinderGeometry(.036, .036, .085, 18), x + u, .845, z + v) }); for (let i = 0; i < 5; i++) W2$h_mine(b, 'painted', .058, .0015, .086, x - .12 + i * .032, .806 + i * .0016, z + .10 - i * .012, { ry: .3 * i - .5, c: [.86, .82, .70], r: .0005 }); }
+  for (const x of [.35, 1.40]) { const z = 2.90; Props.put(b, 'stool', x, 0, z, { ry: x, alt: () => b.geo('oak', new THREE.CylinderGeometry(.17, .17, .04, 20), x, .44, z, { c: OK }) }); I.sol([x, 0, z, 0], 0, 0, .32, .32, .5); }
+  // empty places in the carts are filled with rubble
+  if (rl) { const full = S.st.ore > 0 || Object.values(S.ore).some(q => q > 0), n = full ? ores9().length : 0, r = RNG(55); for (let i = n; i < 24; i++) { const [x, y, z] = cell(i); for (let k = 0; k < 7; k++) { const s = .055 + r() * .055; stone(b, r, x + (k % 3 - 1) * .115 + (r() - .5) * .05, y + .27 + (k > 4 ? .09 : r() * .03), z + ((k / 3 | 0) - 1) * .11 + (r() - .5) * .05, s, .34 + r() * .26); } } }
+}
+const cell = i => { const [x, z] = CARTS[Math.floor(i / 6) % 4], k = i % 6; return [x + (k % 3 - 1) * .345, .60, z + (k > 2 ? .165 : -.165)]; };
+const store = () => { const tn = has('tunnel'), rl = has('rails'); return {
+  coin: [[6.45, 0, 2.95, 0], [2.52, 0, Z1 - .52, PI], tn ? [T1 - .66, 0, -.50, -PI / 2] : [XS - .66, 0, 3.72, -PI / 2], [XS - .66, 0, 4.92, -PI / 2], rl ? [8.05, 0, ZB + .80, 0] : [8.32, 0, Z1 - .82, PI]], bars: tn ? [T1 - .02, 0, .52, -PI / 2] : Wst(4.98), gem: has('cave') ? [-4.35, 0, G0[2] + .08, 0] : [.85, 0, 3.15, 0],
+  gemTable: has('cave') ? (q, b, p) => { inside$h_mine(b, ...p, () => { W2$h_mine(b, 'rock', 2.0, .14, .84, 0, .73, .40, { c: mul(RK, .9), r: .04 }); for (const s of [-1, 1]) W2$h_mine(b, 'rock', .34, .68, .62, s * .66, .33, .38, { c: mul(RK, .7), r: .06 }); }); return 1; } : undefined,
+  ore: [0, 0, 0, 0], oreSpot: rl ? [7.37, .95, -2.3] : [8.4, .6, 2.6], oreAt: i => rl ? [...cell(i), 0, .5] : [7.42 + (i % 6) * .42, 0, 1.52 + Math.floor(i / 6) * .40, 0, .58],
+  piece: [...Array(8)].map((_, i) => tn && i < 5 ? [T0 - .02, .38 + i * .35, .02, PI / 2, 1.7] : rl ? [i % 2 ? 8.12 : 6.62, 1.42 + Math.floor((i - 5) / 2) * .34, C0[2] - .02, 0, 1.3] : i < 5 ? [XS - .02, .72 + i * .35, 2.25, -PI / 2, 1.6] : [XS - .02, 1.42 + (i - 5) * .35, 4.40, -PI / 2, 1.7]),
+}; };
+
+// ---------- the six steps ----------
+const NAME = { cu: 'copper ore', ag: 'silver ore', au: 'gold ore' }, need = (k, n) => ({ n, one: `gram of ${NAME[k]}`, many: `grams of ${NAME[k]}`, have: () => Math.floor(S.ore[k] || 0), take: q => { S.ore[k] = Math.max(0, (S.ore[k] || 0) - q); changed('own'); }, how: 'You find it in the Old Adit. It has to be in your store here, and not in your bag.' });
+const J = (x, y, z, kind, t, n, o = {}) => ({ at: [x, y, z, o.a ?? 0], kind, t, n, ...o }), steps = [
+  { id: 'roof', n: 'The roof', look: 'Look at the holes in the roof', at: [2.0, 1.9, 4.2], r: 2.2, need: need('cu', 150),
+    d: 'There are four holes in it and a bucket under each of them, so you can always hear what the weather is doing. You need new boards, some tin on top, and copper nails, because iron ones rust through. The heap of ore next to the hut gets a roof as well, and two panes of glass go in, so that you can see what time it is.',
+    jobs: [J(-.2, 0, 2.7, 'buckets', 'Empty the buckets', 4), J(3.6, 0, 3.2, 'planks', 'Saw the boards', 5), J(5.3, 0, 4.4, 'plates', 'Cut the tin', 5), J(8.2, 0, 3.7, 'planks', 'Build the roof over the ore', 5)], done: ['It rained that same night. You lay awake for an hour because it was so quiet.', 'You’ve kept one of the buckets, just in case.'] },
+  { id: 'tunnel', n: 'Behind the bunks', look: 'Look behind the empty bunk', at: [XM, 1.4, ZB + 1.0], r: 2.2, need: need('cu', 200),
+    d: 'There’s a draught behind the empty bunk. The boards there aren’t a wall. They’ve been nailed over a hole, and the hole is full of rubble. It’s an old side tunnel, and nobody at the mine knows where it goes. You take the pick to it yourself. A fifth more of everything fits into your stores then.',
+    jobs: [J(3.6, 0, 2.7, 'planks', 'Take the boards off', 5), J(3.0, 0, 3.4, 'rubble', 'Clear the rubble', 7), J(4.4, 0, 3.5, 'stones', 'Carry the stones out', 6), J(2.2, 0, 4.4, 'planks', 'Put the props up', 5)], done: ['It goes in for about five metres, and then there’s only rock. Somebody has stood here before you with a pick. You can see every stroke.', 'You’ve put the props up the way that they do it in the Old Adit. Nothing creaks.'] },
+  { id: 'warm', n: 'A room in the rock', look: 'Knock on the wall', at: [T0 + .1, 1.4, -1.9], r: 1.9, need: need('cu', 250),
+    d: 'The rock on this side is warm, because the hearth stands right behind it. If you dig in here, you get a room that never freezes, and where you can’t hear the wind. You need copper for a pipe that brings the warm air in. After that the last bunk can go, and you sleep in a real bed.',
+    jobs: [J(3.3, 0, -1.8, 'rubble', 'Dig into the rock', 7), J(3.4, 0, -.6, 'stones', 'Carry the stones out', 5), J(3.7, 0, -2.9, 'pipe', 'Lay the pipe', 5), J(3.6, 0, 3.4, 'planks', 'Put the bed together', 5)], done: ['It’s so warm in there that you slept without a blanket, in the middle of winter.', 'And it’s quiet. If you hold your breath, you can hear the mountain. It ticks a little, like a clock that’s got plenty of time.'] },
+  { id: 'rails', n: 'Rails from the yard', look: 'Look at the heap of stones', at: [T1 - .3, 1.0, -2.6], r: 1.9, need: need('cu', 400),
+    d: 'The company throws old rails away, and Sunniva Garrow swaps them for copper. You lay them from the yard through the hut and into the mountain, and at the end you dig a hall where the carts can stand. The others from your shift will send you a cart with ore every night then. And on the far side of that hall there’s light: a hollow with grass in it, that nobody has walked on for a very long time.',
+    jobs: [J(3.6, 0, -1.8, 'rubble', 'Dig out the hall', 7), J(3.6, 0, 3.4, 'planks', 'Lay the sleepers', 5), J(3.6, 0, .2, 'bars', 'Put the rails down', 6), J(8.4, 0, 3.7, 'gears', 'Grease the wheels', 4)], done: ['The first cart came down the rails by itself and stopped exactly where it should. You pretended that you’d expected it.', 'From now on there’s a little ore in it every morning. And behind the hall there’s a garden of your own, with nothing over it but the sky.'] },
+  { id: 'cave', n: 'The wall that sounds hollow', look: 'Knock on the rock', at: [X0 + .1, 1.4, 2.5], r: 2.0, need: need('ag', 100),
+    d: 'You’ve hung your coat on this wall every evening, and today you dropped the hook. It rang. Behind a hand’s width of rock there’s something hollow, and it isn’t small. You need silver for the mirrors, because you’ll want light in there. And if it’s dry, it’s the right place for your stones.',
+    jobs: [J(-.1, 0, 2.7, 'rubble', 'Break through the wall', 7), J(.9, 0, 2.6, 'stones', 'Carry the stones out', 5), J(2.3, 0, 3.9, 'lantern', 'Put the lamps together', 5), J(4.4, 0, 3.6, 'glass', 'Polish the mirrors', 5)], done: ['You held the lamp through the hole, and the whole mountain lit up in violet.', 'The crystals have been growing in there for longer than there’s been a town. Your stones lie in the middle of them now, and they look as if they’d come home.'] },
+  { id: 'money', n: 'The end of the tunnel', look: 'Look at the end of the tunnel', at: [XM, 1.2, ZT + .3], r: 2.0, need: need('ag', 150),
+    d: 'At the very end, where the first digger gave up, you’re going to go on. The floor gets proper flagstones, the way in gets a frame that would hold up a church, and there’ll be a door of oak and iron with a lock of silver and brass. Nobody will ever get to your money from the other side. There’s a whole mountain in the way.',
+    jobs: [J(3.6, 0, -2.7, 'rubble', 'Dig further in', 8), J(3.6, 0, -.9, 'stones', 'Lay the flagstones', 6), J(3.3, 0, 3.4, 'planks', 'Build the frame', 5), J(4.4, 0, 3.7, 'gears', 'Put the lock together', 5)], done: ['You cut your name into the rock next to the door, very small, and the year.', 'When you stand in the yard now, you see a hut made of boards and tin. Nobody would ever guess how far it goes in.'] },
+];
+
+// ---------- the home ----------
+HOMES9[K] = {
+  n: 'Your hut', sub: 'Boards and tin in front, and the mountain behind', exit: 'hut9', floor: () => 0, keep, build, goods, store, steps, mid: [XM, 1.5, 3.4], dustY: .2, eye9: [2.6, 1.6, 4.4], area: 'craft', step: 'wood',
+  sun: [1.8, 9, 19], sw: 4.4, sunK: 8, get hemi() { return has('roof') ? 1.75 : 1.35; }, hemiN: .42, env: 1.0, mood: { exposure: 1.26, bloom: .12, vig: .5, sat: 1.06 }, noCast: ['daysky', 'glass', 'water'], view: 0,
+  at: [XM, 4.9, 0, -.02, 0], get from() { const w = has('warm'); return { out: [XM, 4.9, 0, -.02, 0], door: [XM, 4.9, 0, -.02, 0], bed: w ? [.65, -2.2, PI + .7, -.05, 0] : [1.4, 2.7, PI, -.08, 0], mirror: w ? [-1.4, -1.5, PI / 2, 0, 0] : [.5, 4.7, PI, 0, 0], furnace: [5.8, 3.4, 0, -.12, 0], stove: [-.75, 2.6, 0, -.35, 0], yard9: [8.7, -1.9, PI / 2, -.05, 0], bench: [2.4, 4.5, -.6, -.1, 0], wr: [-.4, 4.85, -PI / 2, -.05, 0], desk9: [1.7, 4.4, PI, -.1, 0] }; },
+  board: [4.70, 1.50, Z1 - .012, PI], keeps: Sth(5.92), cat: [4.55, 0, 2.75, .6], get form() { return has('warm') ? [1.15, 0, -.92, -2.4] : has('tunnel') ? [-.95, 0, 2.62, 1.2] : [9.35, 0, 2.95, -1.2]; }, guest: { door: [XM, 0, 4.95, PI], stand: [XM + .1, 0, 3.7], out: 1 }, keep9: 0,
+  use(id, I) { void I; if (id === 'd9:money') { P.note('The end of the tunnel', ['It’s solid rock from here on. Behind it there’s nothing but more of the mountain, and nobody could wish for a better wall.', 'Sidonie Voss at the bank knows what one could do with a place like this. It’s the fourth size of your coin storage.']); return true; } return false; },
+  live(I, dt) {
+    const p = I.w.pos, fall = (x, y, z, top, vol) => { I.dust.add(x + (Math.random() - .5) * .08, top, z + (Math.random() - .5) * .08, 0, -4.6, 0, { life: (top - y) / 4.6, size: .014, c: [.8, .9, 1], a: .8 }); setTimeout(() => I.on && Math.hypot(p.x - x, p.z - z) < 6 && sfx('drip', vol), (top - y) / 4.6 * 1000); };
+    if (!has('roof') && I.drip9 && Math.random() < dt * 2.2) { const [x, , z, top] = I.drip9[Math.floor(Math.random() * I.drip9.length)]; fall(x, .17, z, top - .02, .28); } if (I.pond9 && Math.random() < dt * .35) { const [x, y, z, top] = I.pond9; fall(x, y, z, top, .4); } if (has('cave')) loop('cave', .10 * clamp(1.3 - Math.hypot(p.x + 4.6, p.z - 1.5) / 5));
+  },
+};
+// The cart that the others fill for you: a little ore every morning, as long as there's room for it
+hooks.dawn = L => { if (S.hm !== K || S.hb || !(S.hs?.[K]?.st?.rails || S.hs?.[K]?.y)) return; let n = 0; for (const [k, q] of [['cu', 80], ['ag', 20], ['au', 5]]) { const m = Math.min(q, Math.floor(room('ore'))); if (m > 0) { S.ore[k] = (S.ore[k] || 0) + m; n += m; } } if (n) L.push(`The others from your shift filled a cart for you last night: ${n} grams of ore.`); };
+void VAULT;
+return {  };
+})();
 // ---- h_smith.js
 const $h_smith = (() => {
 // The blacksmith's home: a tall hall on the Millstream with the fire in the middle, a gate towards the river, and a wooden loft next to the chimney where you sleep.
@@ -3627,12 +3132,12 @@ function herbs(b, g) {
 
 // ---------- the merchant ----------
 function ames(b, g) {
-  sheet(g, 1.46, .34, -2.22, 3.10, WALL + .062, (q, w, h) => { fill(q, w, h, '#3a1512', '#caa15a'); write(q, 'W. Ames', w / 2, h * .54, h * .62, '#e3bd74', 'Georgia, serif', 'bold'); }, { px: 1024 }); W2(b, 'painted', 1.54, .42, .05, -2.22, 3.10, WALL + .033, { c: [.12, .05, .04], r: .008 });
+  sheet(g, 1.46, .34, 0, 2.94, WALL + .152, (q, w, h) => { fill(q, w, h, '#3a1512', '#caa15a'); write(q, 'W. Ames', w / 2, h * .54, h * .62, '#e3bd74', 'Georgia, serif', 'bold'); }, { px: 1024 }); W2(b, 'painted', 1.54, .42, .05, 0, 2.94, WALL + .123, { c: [.12, .05, .04], r: .008 });
   // a light for each of the thirty-one crates, in small jars on the sill
-  const r = RNG(31); for (let i = 0; i < 31; i++) { const w = i < 16 ? 0 : 1, k = w ? i - 16 : i, n = w ? 15 : 16, x = (w ? 1.50 : -.82) + (k + .5) * 1.84 / n + (r() - .5) * .03, z = WALL + .10 + (k % 2) * .075, h = .05 + r() * .045; b.geo('glass', new THREE.CylinderGeometry(.030, .026, .085, 12, 1, true), x, .797, z, { c: [.92, .96, 1] }); b.geo('wax', new THREE.CylinderGeometry(.015, .016, h, 10), x, .755 + h / 2, z, { c: [.95, .90, .78] }); wick(g, x, .77 + h, z, { s: .52, h: 1.15 }); }
-  inside(b, -3.62, 0, WALL + .16, 0, () => { // the sledge, leaning on the wall
+  const r = RNG(31); for (let i = 0; i < 31; i++) { const w = i < 16 ? 0 : 1, k = w ? i - 16 : i, n = w ? 15 : 16, x = (w ? 1.50 : -2.98) + (k + .5) * 1.48 / n + (r() - .5) * .03, z = WALL + .12 + (k % 2) * .075, h = .05 + r() * .045; b.geo('glass', new THREE.CylinderGeometry(.030, .026, .085, 12, 1, true), x, .884, z, { c: [.92, .96, 1] }); b.geo('wax', new THREE.CylinderGeometry(.015, .016, h, 10), x, .842 + h / 2, z, { c: [.95, .90, .78] }); wick(g, x, .857 + h, z, { s: .52, h: 1.15 }); }
+  inside(b, -1.13, 0, WALL + .16, 0, () => { // the sledge, leaning on the wall
     const RD = [.62, .06, .045]; for (const s of [-1, 1]) { rod(b, 'painted', [[s * .16, .02, .20], [s * .16, .55, .10], [s * .16, .92, .035], [s * .16, 1.04, .075], [s * .16, 1.07, .15]], .017, { c: RD }); for (const y of [.22, .52, .82]) W2(b, 'painted', .026, .024, .10, s * .16, y, .20 - y * .19 + .055, { c: RD, r: .004 }); } for (let i = 0; i < 4; i++) W2(b, 'painted', .082, .74, .016, -.135 + i * .09, .50, .222, { rx: -.185, c: [.68, .08, .06], r: .004 }); for (const y of [.22, .82]) W2(b, 'painted', .40, .05, .02, 0, y, .20 - y * .19 + .095, { rx: -.185, c: RD, r: .004 }); rod(b, 'soft', [[-.16, 1.05, .13], [-.08, .92, .20], [.08, .92, .20], [.16, 1.05, .13]], .006, { c: [.80, .72, .54] }); });
-  sheet(g, .15, .10, -3.56, .80, WALL + .395, (q, w, h) => { fill(q, w, h, '#eadfc2'); write(q, 'Take me with you.', w / 2, h * .33, h * .17); write(q, 'Bring me back.', w / 2, h * .68, h * .17); }, { rx: -.2, px: 384 });
+  sheet(g, .15, .10, -1.07, .80, WALL + .395, (q, w, h) => { fill(q, w, h, '#eadfc2'); write(q, 'Take me with you.', w / 2, h * .33, h * .17); write(q, 'Bring me back.', w / 2, h * .68, h * .17); }, { rx: -.2, px: 384 });
 }
 
 // ---------- the brewer: two long tables made of staves, down by the water ----------
@@ -3680,7 +3185,7 @@ const front = k => HOUSE[k], PART = {
   smith: [{ id: 'a', at: 2, p: front('smith'), f: rail, s: [[0, WALL + .1, .84, .14]], sp: [0, .8, WALL + .2], r: 1.9 }, { id: 'c', at: 5, p: front('smith'), f: basket, s: [[FIRE[0], FIRE[1], .30, .30], [FIRE[0] + .66, FIRE[1] - .06, .30, .08]], sp: [FIRE[0] + .2, 1.5, FIRE[1]], r: 2.2 }],
   wood: [{ id: 'c', at: 5, p: [0, 0, 0], f: railing, sp: [BRIDGE[0], 1.6, BRIDGE[1] - 1.0], r: 2.0 }],
   herb: [{ id: 'c', at: 5, p: front('herb'), f: herbs, s: [[1.62, WALL + .36, .54, .22], [BENCH[0] - 57, BENCH[1] + 10.7, .54, .26]], sp: [1.62, .6, WALL + .36], r: 1.9 }],
-  trade: [{ id: 'c', at: 5, p: front('trade'), f: ames, s: [[-3.62, WALL + .26, .22, .16]], sp: [-3.4, 1.0, WALL + .2], r: 2.2 }],
+  trade: [{ id: 'c', at: 5, p: front('trade'), f: ames, s: [[-1.13, WALL + .26, .22, .16]], sp: [-1.1, 1.0, WALL + .3], r: 2.2 }],
   brew: [{ id: 'c', at: 5, p: [0, 0, 0], f: tables, s: TABLE.map(([x, z]) => [x, z, .74, 1.18]).concat([[74.62, -71.8, .07, .5]]), sp: [74.4, 1.4, -71.8], r: 2.4 }],
   inn: [{ id: 'c', at: 5, p: front('inn'), f: reserved, s: [[-2.42, WALL + .98, .84, .38]], sp: [-2.42, .9, WALL + .98], r: 2.1 }],
   delve: [{ id: 'c', at: 5, p: front('delve'), f: stones, s: [[1.24, WALL + .52, 2.4, .48]], sp: [1.2, .5, WALL + .7], r: 2.6 }, { id: 'd', at: 5, p: front('delve'), f: lamps, sp: [-3.0, 2.3, WALL + .2], r: 2.3 }],
@@ -4125,6 +3630,190 @@ HOMES9[K] = {
 void VAULT;
 return {  };
 })();
+// ---- h_wood.js
+const $h_wood = (() => {
+// The woodworker's home: an old ship lies on low walls, upside down. Its hull is the roof, you see the ribs over your head, and the windows up there are portholes.
+// It grows with your own boards, and the kind of wood you take is the wood you'll see. The bow points north (the money is behind it), the stern looks at Linden Square.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const K = 'wood', X0 = -1.2, X1 = 8.4, XM = 3.6, HW = 4.8, Z0 = -4, Z1 = 8, WH = 2.7, HH = 3.6, F1 = 2.92, SW = 1.04, SA = .6, SB = 4.6, DW = 2.1, DZ = 10.5, BNK = -2.85, has = id => did(K, id);
+const HU = [.70, .54, .39], DK = [.40, .29, .21], OK = [.60, .45, .33], WT = [1.16, 1.10, .96], IR = [.32, .32, .34], BR = [1, .80, .45], CL = { wood: [.74, .55, .38], fill: [.22, .32, .36], pm: 'oak', metal: IR };
+const Wst = (z, y = 0, off = .02) => [X0 + off, y, z, PI / 2], Est = (z, y = 0, off = .02) => [X1 - off, y, z, -PI / 2], Sth = (x, y = 0, off = .02) => [x, y, Z1 - off, PI], Nth = (x, y = 0, off = .02) => [x, y, Z0 + off, 0];
+// which wood a step was built with, and what that looks like on things that aren't flat boards
+const kind = id => { const k = S.hs?.[K]?.wk?.[id]; return WOOD[k] ? k : 'oak'; }, tint = (k, f = 1) => { const c = WOOD[k].c0; return [c[0] * 1.2 * f, c[1] * 1.42 * f, c[2] * 1.75 * f]; };
+
+let W9 = {}; const wd = id => W9[id] ||= Jo.wood9(kind(id)), wb = (b, id, w, h, d, x, y, z, o) => wd(id).box(b, w, h, d, x, y, z, o), wr = (b, id, L, r, n) => { for (let i = 1; i < L.length; i++) wd(id).rod(b, L[i - 1], L[i], r, n); }, wg = (b, id, g, x, y, z, o) => wd(id).add(b, g, x, y, z, o);
+const { aw, ah, FI, hull, nrm, headAt } = hullOf({ XM, Z0, Z1, HW, HH, WH });
+
+// ---------- where you can walk ----------
+const ramp = z => F1 * clamp((z - SA) / (SB - SA));
+function floor(x, z, y) { if (y < 1.5 && z < Z0) return 0; if (!has('gallery')) return 0; if (x > X1 - SW - .04 && z > SA && z < SB) return ramp(z); return y > 1.7 && z >= SB - .02 ? F1 : 0; }
+function keep(p, I) {
+  if (p.y < 1.5 && p.z < Z0 && I.vault) return; const g = has('gallery'), up = g && p.y > F1 - .5, e = X1 - SW, on = p.x > e - .28 && p.z > SA && p.z < SB;
+  if (up && has('deck') && p.z > Z1 - .30) { if (p.z < Z1 + .32) { if (Math.abs(p.x - XM) < .72) { p.x = clamp(p.x, XM - .24, XM + .24); return; } if (p.z < Z1 + .02) p.z = Z1 - .30; else p.z = Z1 + .32; } if (p.z > Z1) { p.x = clamp(p.x, XM - DW + .32, XM + DW - .32); p.z = Math.min(p.z, DZ - .32); return; } }
+  p.x = clamp(p.x, X0 + .28, X1 - .28); p.z = Math.min(p.z, Z1 - .28);
+  if (on && g && (Math.abs(p.y - ramp(p.z)) < .55 || up)) { if (ramp(p.z) > .36 || p.x > e + .1) p.x = clamp(p.x, e + .20, X1 - .28); return; }
+  if (up) { const a = aw(p.z) - .42; p.x = clamp(p.x, XM - a, XM + a); if (p.x < e + .1) p.z = Math.max(p.z, SB + .30); return; }
+  if (on) { p.x = e - .28; return; } // the drawers stand under the stair
+  if (I.vault && Math.abs(p.x - XM) < .62 && p.z < Z0 + .29) p.x = clamp(p.x, XM - .47, XM + .47); else p.z = Math.max(p.z, Z0 + .28);
+}
+const hid = (c, p) => has('gallery') && (c.y - 1.5 > 1.7) !== (p.y > F1 - .06) && (p.z > SB || p.y > F1 - .06);
+
+// ---------- the building ----------
+const HOLES = [[.40, .8, 2.1], [.63, -.9, .2], [.27, 3.2, 4.3], [.72, 4.9, 6.0], [.55, 2.7, 3.4]]; // [where round the hull, from z, to z]
+function build(b, I) {
+  const r = RNG(41), hl = has('hull'), bk = has('bunk'), rp = has('ropes'), sd = has('side'), gl = has('gallery'), dk = has('deck'), lo = light$h_wood(), EA = PI / 2; I.size = { w: 22, d: 30, h: 13 }; I.far9 = 1; Jo.mats(); W9 = {}; const mesh = m => { m.userData.keep = 1; I.scene.add(m); return m; };
+  slab(b, 'wood', [X0, Z0, X1, Z1], 0, [], { c: [1.02, .98, .86] });
+  // the low walls, made of ship's planks and painted white once
+  { const S1 = [[X1 - 5.5, X1 - 4.5, 1.0, 2.05], [X1 - 4.12, X1 - 3.08, 0, 2.12], [X1 - 2.0, X1 - 1.0, 1.0, 2.05]], W1 = []; if (bk) W1.push([Z1 - 7.77, Z1 - 6.93, 0, 2.0]); if (sd) W1.push([Z1 + .32, Z1 + 1.18, 0, 2.0]); strakes(b, [X0, Z0], [X1, Z0], WH, [[XM - .74 - X0, XM + .74 - X0, 0, 2.25]], r); strakes(b, [X1, Z0], [X1, Z1], WH, [], r); strakes(b, [X1, Z1], [X0, Z1], WH, S1, r); strakes(b, [X0, Z1], [X0, Z0], WH, W1, r);
+    for (const [p, q, y] of [[[X0, Z0 + .02], [X1, Z0 + .02], 0], [[X0, Z1 - .02], [X1, Z1 - .02], 0]]) { const L = q[0] - p[0]; for (const [x0, x1] of p[1] < 0 ? [[X0, XM - .84], [XM + .84, X1]] : [[X0, XM - .62], [XM + .62, X1]]) W2$h_wood(b, 'oak', x1 - x0, .16, .03, (x0 + x1) / 2, y + .08, p[1], { c: DK, r: .006 }); void L; } }
+  // the strakes of the hull. Where a board is missing, you see the sky
+  { const ns = lo ? 28 : 46, nz = lo ? 18 : 34, zz = i => Z0 + .02 + (Z1 - Z0 - .02) * Math.pow(i / nz, 1.25), hs = [...Array(ns)].map(() => r() * 2.4), tn = {}, NP = I.np9 = []; for (let s = 0; s < ns; s++) { const f0 = FI(s / ns + .0009), f1 = FI((s + 1) / ns - .0009), o0 = FI(s / ns - .001), o1 = FI((s + 1) / ns + .001); for (let i = 0; i < nz; i++) { const z0 = zz(i), z1 = zz(i + 1), zm = (z0 + z1) / 2, mid = (s + .5) / ns, H = HOLES.findIndex(([q, a, e]) => Math.abs(mid - q) < .6 / ns + (lo ? .006 : 0) && zm > a && zm < e), key = s + '|' + Math.floor((zm + hs[s]) / 2.6), t = tn[key] ??= .80 + r() * .34, Q = [[z0, f0], [z1, f0], [z1, f1], [z0, f1]], U = [[z0 * .55, 0], [z1 * .55, 0], [z1 * .55, .3], [z0 * .55, .3]].map(([u, v]) => [u + s * .37, v + (s % 3) * .31]);
+      if (H >= 0 && !hl) { face(b, 'daysky', Q.map(([z, f]) => hull(z, f, .05)), Q.map(() => [0, -1, 0]), [[.2, .74], [.3, .74], [.3, .86], [.2, .86]], [2.1, 2.15, 2.25]); continue; } if (H >= 0) { const A = [new THREE.Vector3(...hull(...Q[0])), new THREE.Vector3(...hull(...Q[1])), new THREE.Vector3(...hull(...Q[2])), new THREE.Vector3(...hull(...Q[3]))], N = Q.map(q => nrm(...q)), g = new THREE.BufferGeometry(), up = A[1].clone().sub(A[0]).cross(A[2].clone().sub(A[0])).dot(new THREE.Vector3(...N[0])) >= 0; g.setAttribute('position', new THREE.Float32BufferAttribute(A.flatMap(v => [v.x, v.y, v.z]), 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N.flat(), 3)); g.setIndex(up ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]); NP.push(g); } else face(b, 'oak', Q.map(q => hull(...q)), Q.map(q => nrm(...q)), U, mul(HU, t)); face(b, 'dark', [[z0, o0], [z1, o0], [z1, o1], [z0, o1]].map(([z, f]) => hull(z, f, .035)), Q.map(q => nrm(...q)), U, [.10, .08, .06]); } } }
+  // the ribs, the keel, and the edge that the ship lies on
+  { const n = lo ? 14 : 26, rib = (z, w, h) => { const L = []; for (let j = 0; j <= n; j++) { const f = FI(j / n), p = hull(z, f), q = nrm(z, f), l = Math.hypot(q[0], q[1]) || 1; L.push([p, [p[0] + q[0] / l * h, p[1] + q[1] / l * h, z], [q[0] / l, q[1] / l, 0]]); } for (let j = 0; j < n; j++) { const [A, B] = [L[j], L[j + 1]], c = mul(DK, .92 + .1 * (j % 2)), at = (p, d) => [p[0], p[1], z + d]; face(b, 'oak', [at(A[1], -w / 2), at(A[1], w / 2), at(B[1], w / 2), at(B[1], -w / 2)], [A[2], A[2], B[2], B[2]], [[0, j * .3], [.2, j * .3], [.2, j * .3 + .3], [0, j * .3 + .3]], c); for (const s of [-1, 1]) face(b, 'oak', [at(A[0], s * w / 2), at(A[1], s * w / 2), at(B[1], s * w / 2), at(B[0], s * w / 2)], Array(4).fill([0, 0, s]), [[0, j * .3], [.2, j * .3], [.2, j * .3 + .3], [0, j * .3 + .3]], mul(c, .85)); } };
+    for (let z = Z0 + 1.0; z < Z1 - .2; z += 1) { rib(z, .15, .15); if (aw(z) > HW - .25) for (const [s, x] of [[-1, X0 + .06], [1, X1 - .06]]) if (!(s > 0 && z > SA - .1 && z < SB) && !(s < 0 && z > .2 && z < 2.9)) W2$h_wood(b, 'oak', .12, WH, .15, x, WH / 2, z, { c: DK, r: .012 }); } rib(Z1 - .10, .18, .20);
+    const N = lo ? 20 : 40, ke = [], e0 = [], e1 = []; for (let i = 0; i <= N; i++) { const z = Z0 + .05 + (Z1 - Z0 - .05) * i / N; ke.push([XM, WH + ah(z) - .12, z]); e0.push([XM - aw(z), WH - .02, z]); e1.push([XM + aw(z), WH - .02, z]); } rod$h_wood(b, 'oak', ke, .12, { c: mul(DK, .9), n: N * 2, k: 6 }); for (const L of [e0, e1]) rod$h_wood(b, 'oak', L, .085, { c: mul(DK, 1.1), n: N * 2, k: 8 });
+    for (let i = 0; i < N; i++) { const z0 = e0[i][2], z1 = e0[i + 1][2]; for (const [E, x] of [[e0, X0], [e1, X1]]) if (Math.abs(E[i][0] - x) > .05 || Math.abs(E[i + 1][0] - x) > .05) face(b, 'wood', [[E[i][0], WH, z0], [E[i + 1][0], WH, z1], [x, WH, z1], [x, WH, z0]], Array(4).fill([0, -1, 0]), [[E[i][0] * .5, z0 * .5], [E[i + 1][0] * .5, z1 * .5], [x * .5, z1 * .5], [x * .5, z0 * .5]], [.90, .76, .58]); } }
+  for (const g of I.np9) wg(b, 'hull', g, 0, 0, 0, { ax: 'z' }); stern(b, I, dk, gl); portholes(b);
+  { const L = [], x0 = X0 - .16, x1 = X1 + .16, z0 = Z0 - .16, z1 = Z1 + .16; for (const x of [x0, x1]) { L.push([[x, 0, z0], [x, 0, z1]], [[x, WH + .06, z0], [x, WH + .06, z1]]); for (const z of [z0, z1]) L.push([[x, -.2, z], [x, WH, z]]); } if (!I.vault) L.push([[x0, 0, z0], [x1, 0, z0]]); L.push([[x0, WH + .06, z0], [x1, WH + .06, z0]], [[x0, WH + .02, z1], [x1, WH + .02, z1]]); seal(b, L); }
+  // ---------- the drawers, and the stair on top of them ----------
+  if (gl) stair(b, I, mesh); gallery(b, I, gl, mesh); if (dk) deck(b, I, mesh); bunk(b, I, bk, mesh);
+  // ---------- the bench, the lathe, the boards ----------
+  inside$h_wood(b, ...Wst(1.55, 0, .46), () => { const was = b.solid; b.solid = () => { }; try { inside$h_wood(b, -Jo.BENCH[0], 0, -Jo.BENCH[1], 0, () => Jo.bench(b)); } finally { b.solid = was; } }); b.solid(X0 + .46, 1.55, .88, 2.7); inside$h_wood(b, ...Wst(1.55, 0, .02), () => Jo.toolWall(b, 0, 1.7, 0)); I.spot('bench', X0 + .7, 1.0, 1.55, 'Work at the bench', 2.1); I.spot('patterns', X0 + .2, 1.7, .55, 'Look through the patterns', 1.9); I.spot('saw', X0 + .8, .6, 2.95, 'Saw a log into boards', 1.7);
+  inside$h_wood(b, ...Wst(5.9, 0, .55), () => { const was = b.solid; b.solid = () => { }; try { Jo.treadle(b, 0, 0); } finally { b.solid = was; } }); b.solid(X0 + .55, 5.9, .8, 1.8); I.spot('lathe', X0 + .7, 1.0, 5.9, 'Work at the lathe', 1.9); for (const y of [1.56, 2.06]) inside$h_wood(b, ...Wst(5.9, y, .02), () => { W2$h_wood(b, 'oak', 1.8, .035, .30, 0, -.018, .15, { c: OK, r: .006 }); for (const s of [-1, 1]) Room.bracket(b, s * .7, -.036, .01, 0, .20); });
+  Jo.shavings(b, .55, 1.6, .8, lo ? 14 : 36, 5); Jo.shavings(b, .55, 5.9, .5, lo ? 8 : 22, 9); for (const [x, z, a] of [[.35, 3.35, .2], [.42, 3.62, .1]]) Room.log(b, x, .13, z, .125, .95, { ry: a }); boardsAt(b, I, rp);
+  // ---------- what a home needs ----------
+  { const p = Sth(6.55), th = thingOf(); if (th) inside$h_wood(b, ...p, () => { I.pm9 = b.m.clone(); THING[th.k]?.(b, I); }); } Room.rug(b, 6.3, 6.5, 1.7, 1.1, { look: 'blue' }); Room.rug(b, 3.6, 1.0, 1.7, 2.4, { look: 'stripe' });
+  for (const x of [1.5, 5.0]) inside$h_wood(b, x - 0, 0, Z1, PI, () => win(b, 0, 1.0, 1.0, 1.05, { d: .26, c: mul(CL.wood, .8), lat: 1 })); inside$h_wood(b, 3.6, 0, Z1, PI, () => doorIn(b, 0, 1.04, 2.12, { c: [.20, .32, .36] })); I.spot('out', 3.6, 1.2, Z1 - .05, 'Out to Linden Square', 2.0);
+  inside$h_wood(b, ...Nth(1.75), () => { Fu.wash(b, CL, { towel: [.42, .52, .56] }); }); I.mirrors9.push(mirror(1.75, 1.55, Z0 + .036, 0, .22)); b.geo('brass', new THREE.TorusGeometry(1, .11, 10, 48).scale(.135, .18, .15), 1.75, 1.55, Z0 + .016, { c: BR }); I.spot('mirror', 1.75, 1.45, Z0 + .2, 'Look in the mirror', 1.7); b.solid(1.75, Z0 + .24, .68, .48, { y0: -.1, y1: 1 });
+  if (sd) { inside$h_wood(b, X0, 0, -.75, PI / 2, () => doorIn(b, 0, .86, 2.0, { c: mul(tint(kind('side')), .7) })); I.spot('yard9', X0 + .05, 1.2, -.75, 'Go out to the yard', 1.9); } if (bk) { inside$h_wood(b, X0, 0, 7.35, PI / 2, () => doorIn(b, 0, .84, 2.0, { c: mul(tint(kind('bunk')), .7) })); I.spot('wr:*', X0 + .05, 1.2, 7.35, 'Go into the workrooms', 1.8); }
+  bow(b, I, dk); for (const id in W9) { const m = W9[id].mesh(); if (m) mesh(m); } W9 = {}; I.lantern(b, .4, 2.35, 1.6, headAt(.4, 1.6), 9, { day: .7 }); I.lantern(b, XM, 3.0, -.4, headAt(XM, -.4), 9, { day: .6 }); I.lantern(b, 4.6, 1.98, 6.4, F1 - .22, 7, { day: .7 }); I.lantern(b, .6, 1.98, 6.6, F1 - .22, 5, { day: .6 }); I.lantern(b, 6.0, 2.0, -2.2, WH, 7, { day: .7 });
+}
+// The stern: a row of windows, as on an old ship
+function stern(b, I, dk, gl) {
+  const n = light$h_wood() ? 24 : 44, O = [...Array(n + 1)].map((_, i) => { const p = hull(Z1, FI(1 - i / n)); return [p[0] - XM, p[1] - WH]; }), y0 = .78, y1 = 2.05, R = (x, w, a = y0, e = y1) => [[x - w / 2, a], [x + w / 2, a], [x + w / 2, e], [x - w / 2, e]], X = [-2.42, -1.22, 1.22, 2.42], H = X.map(x => R(x, .98)); H.push(dk ? R(0, .96, F1 - WH, F1 - WH + 2.0) : R(0, .98)); gable(b, 'wood', O, XM, WH, Z1, PI, H, { c: [1.0, .86, .68] });
+  inside$h_wood(b, XM, WH, Z1, PI, () => { for (const x of dk ? X : [...X, 0]) { for (const s of [-1, 1]) W2$h_wood(b, 'oak', .05, y1 - y0 + .1, .24, x + s * .515, (y0 + y1) / 2, -.12, { c: DK, r: .006 }); W2$h_wood(b, 'oak', 1.08, .05, .24, x, y1 + .025, -.12, { c: DK, r: .006 }); } for (const x of dk ? X : [...X, 0]) win(b, x, y0, .98, y1 - y0, { d: .20, c: mul(CL.wood, .8), lat: 1 }); W2$h_wood(b, 'oak', 6.2, .10, .10, 0, y1 + .12, .03, { c: DK, r: .012 }); if (!dk) W2$h_wood(b, 'oak', 6.2, .10, .16, 0, y0 - .08, .06, { c: DK, r: .012 }); else for (const s of [-1, 1]) W2$h_wood(b, 'oak', 2.5, .10, .16, s * 1.84, y0 - .08, .06, { c: DK, r: .012 }); for (const s of [-1, 1]) { W2$h_wood(b, 'oak', .10, 1.5, .09, s * .62, 1.4, .03, { c: DK, r: .012 }); b.geo('oak', new THREE.TorusGeometry(.20, .035, 8, 30, PI * 1.5), s * 3.15, 1.98, .05, { rz: s > 0 ? PI * .5 : 0, c: mul(DK, 1.2) }); } });
+  square(b, XM, Z1); void I; void gl;
+}
+function portholes(b) {
+  for (const [q, z] of [[.17, .5], [.17, 2.5], [.17, 5.5], [.83, -.5], [.83, 1.5], [.83, 3.5], [.83, 5.5]]) { const f = FI(q), p = hull(z, f), n = nrm(z, f), Q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(...n)), at = (g, d, m, c) => { g.applyQuaternion(Q); b.geo(m, g, p[0] + n[0] * d, p[1] + n[1] * d, p[2] + n[2] * d, { c }); }; at(new THREE.CircleGeometry(.24, 30), .045, 'daysky', [1.5, 1.55, 1.6]); at(new THREE.TorusGeometry(.27, .045, 9, 36), .055, 'brass', BR); at(new THREE.TorusGeometry(.225, .014, 7, 32), .095, 'brass', mul(BR, 1.1)); for (let i = 0; i < 8; i++) { const a = i * PI / 4, g = new THREE.SphereGeometry(.014, 8, 6); g.translate(Math.cos(a) * .27, Math.sin(a) * .27, .045); at(g, .055, 'brass', mul(BR, 1.2)); } }
+}
+// ---------- the stair and the gallery ----------
+const CW = .42, CH = .45, COLS = [...Array(9)].map((_, i) => { const z = SB - .24 - i * CW; return [z, Math.max(0, Math.floor((ramp(z - CW / 2) - .16) / CH))]; }), CELL = [0, 1, 2, 3, 4, 5].flatMap(k => COLS.filter(c => c[1] > k).map(c => [c[0], k]));
+const baluster = (b, x, y, z, h, id) => wg(b, id, lathe$h_wood([[0, 0], [.030, 0], [.030, .10], [.018, .13], [.026, .22], [.030, .34], [.020, .50], [.016, .62], [.024, .68], [.030, .72], [.030, .80], [0, .80]].map(([u, v]) => [u, v / .8 * h]), light$h_wood() ? 8 : 14), x, y, z);
+function stair(b, I, mesh) {
+  const g = 'gallery', n = 15, run = (SB - SA) / n, h = F1 / n, e = X1 - SW; void I; void mesh; for (let i = 0; i < n; i++) wb(b, g, SW - .02, .045, run + .05, X1 - SW / 2, (i + 1) * h - .023, SA + (i + .5) * run - .02); for (const x of [e + .02, X1 - .05]) timberZ(b, x, -.02, SA - .06, x, F1 - .10, SB, .11, DK);
+  for (let i = 0; i <= 12; i++) { const z = SA + .10 + i * (SB - SA - .14) / 12; baluster(b, e, ramp(z), z, .88, g); } wr(b, g, [[e, .93, SA + .06], [e, F1 + .93, SB]], .034); wb(b, g, .11, 1.12, .11, e, .56, SA + .02, { r: .014 }); wg(b, g, new THREE.SphereGeometry(.068, 16, 12), e, 1.17, SA + .02);
+}
+function gallery(b, I, gl, mesh) {
+  const e = X1 - SW, y = F1; for (const z of [SB + .10, 6.3, Z1 - .15]) { const a = aw(z) - .06; W2$h_wood(b, 'oak', a * 2, .20, .16, XM, y - .16, z, { c: DK, r: .014 }); } for (const x of [.55, 6.65]) { W2$h_wood(b, 'oak', .18, y - .26, .18, x, (y - .26) / 2, SB + .10, { c: DK, r: .018 }); for (const s of [-1, 1]) timberZ(b, x, y - .95, SB + .10, x + s * .62, y - .24, SB + .10, .10, DK); b.solid(x, SB + .10, .24, .24, { y0: -.1, y1: 2.6 }); }
+  if (!gl) { for (const [x, a] of [[1.6, .03], [2.1, -.04], [4.9, .05]]) W2$h_wood(b, 'wood', .26, .04, 3.3, x, y - .04, 6.3, { ry: a, c: mul([.62, .50, .38], .9 + a * 3), r: .006 }); return; }
+  const G = 'gallery', k = kind(G), L = [], w = .27; for (let x = XM - 4.62; x < XM + 4.62; x += w) L.push([w - .006, Z1 - SB - .02, .05, x + w / 2, y - .025, (SB + Z1) / 2, PI / 2]); mesh(Jo.planks9(k, L, 8)); slab(b, 'wood', [X0 + .1, SB, X1 - .1, Z1 - .02], y - .09, [], { dn: 1, c: [.86, .72, .55] });
+  { const x0 = XM - aw(SB) + .16, N = light$h_wood() ? 16 : 28; for (let i = 0; i <= N; i++) baluster(b, x0 + (e - x0) * i / N, y, SB + .06, .88, G); wr(b, G, [[x0 - .1, y + .92, SB + .06], [e, y + .92, SB + .06]], .036); wr(b, G, [[x0 - .1, y + .05, SB + .06], [e, y + .05, SB + .06]], .022, 6); wb(b, G, .11, 1.10, .11, e, y + .55, SB + .02, { r: .014 }); wg(b, G, new THREE.SphereGeometry(.068, 16, 12), e, y + 1.15, SB + .02); }
+  // a long seat under the windows, with drawers in it, a rug, and something to read
+  for (const s of [-1, 1]) { const x = XM + s * 1.98, W = 2.5; wb(b, G, W, .40, .46, x, y + .20, Z1 - .26, { r: .012 }); for (let i = 0; i < 3; i++) { wb(b, G, W / 3 - .06, .26, .03, x + (i - 1) * W / 3, y + .20, Z1 - .495); b.geo('brass', new THREE.SphereGeometry(.018, 12, 8), x + (i - 1) * W / 3, y + .20, Z1 - .515, { c: BR }); } W2$h_wood(b, 'cloth', W - .06, .10, .42, x, y + .45, Z1 - .27, { c: [.16, .24, .28], r: .04 }); for (const q of [-1, 1]) W2$h_wood(b, 'cloth', .40, .30, .13, x + q * .9, y + .63, Z1 - .13, { rx: -.22, rz: q * .08, c: q > 0 ? [.56, .42, .20] : [.42, .16, .12], r: .055 }); b.solid(x, Z1 - .26, W, .50, { y0: y - .1, y1: y + .5 }); } Room.rug(b, XM, 6.15, 2.6, 1.6, { look: 'blue', y }); I.lantern(b, XM - 1.3, y + 1.95, 6.2, headAt(XM - 1.3, 6.2), 9, { day: .7 }); I.lantern(b, XM + 1.9, y + 1.75, 5.4, headAt(XM + 1.9, 5.4), 6, { day: .6 });
+  inside$h_wood(b, .15, y, 5.35, PI / 2 + .25, () => { for (const q of [.78, .42, .06]) wb(b, G, 1.1, .05, .30, 0, q, 0, { r: .01 }); for (const s of [-1, 1]) wb(b, G, .05, .84, .30, s * .55, .42, 0, { r: .01 }); const R = RNG(17); for (const q of [.085, .445]) { let x = -.50; while (x < .46) { const t = .030 + R() * .035, h = .20 + R() * .09; W2$h_wood(b, 'cloth', t, h, .20, x + t / 2, q + h / 2, .01, { c: [[.36, .14, .10], [.14, .22, .28], [.42, .34, .18], [.18, .26, .16]][Math.floor(R() * 4)], r: .004 }); x += t + .004; } } b.geo('brass', new THREE.SphereGeometry(.13, 26, 18), -.25, .99, 0, { c: [.42, .56, .60] }); b.geo('brass', new THREE.TorusGeometry(.155, .008, 7, 36), -.25, .99, 0, { ry: .5, rz: .4, c: BR }); b.geo('brass', lathe$h_wood([[0, 0], [.08, 0], [.07, .02], [.015, .04], [.015, .06]], 20), -.25, .805, 0, { c: BR }); }); b.solid(.15, 5.35, .5, 1.1, { y0: y - .1, y1: y + 1.1 });
+}
+function deck(b, I, mesh) {
+  const D = 'deck', k = kind(D), y = F1, x0 = XM - DW, x1 = XM + DW, L = [], n = 15, w = DW * 2 / n; for (let i = 0; i < n; i++) L.push([w - .012, DZ - Z1, .05, x0 + (i + .5) * w, y - .025, (Z1 + DZ) / 2, PI / 2]); mesh(Jo.planks9(k, L, 21)); slab(b, 'wood', [x0, Z1, x1, DZ], y - .10, [], { dn: 1, c: [.5, .4, .3] }); for (const x of [x0 + .1, x1 - .1]) { W2$h_wood(b, 'oak', .16, y - .1, .16, x, (y - .1) / 2, DZ - .12, { c: DK, r: .014 }); W2$h_wood(b, 'oak', .12, .16, DZ - Z1, x, y - .15, (Z1 + DZ) / 2, { c: DK, r: .012 }); }
+  const side = (p, q, N) => { for (let i = 0; i <= N; i++) baluster(b, p[0] + (q[0] - p[0]) * i / N, y, p[1] + (q[1] - p[1]) * i / N, .92, D); wr(b, D, [[p[0], y + .96, p[1]], [q[0], y + .96, q[1]]], .042); }; const lo = light$h_wood(); side([x0 + .06, Z1 + .30], [x0 + .06, DZ - .06], lo ? 7 : 13); side([x1 - .06, Z1 + .30], [x1 - .06, DZ - .06], lo ? 7 : 13); side([x0 + .06, DZ - .06], [x1 - .06, DZ - .06], lo ? 12 : 22); for (const x of [x0 + .06, x1 - .06]) { wb(b, D, .13, 1.2, .13, x, y + .60, DZ - .06, { r: .016 }); b.geo('brass', new THREE.SphereGeometry(.075, 18, 14), x, y + 1.26, DZ - .06, { c: BR }); }
+  // the hull goes on a little way outside: you see its planks next to the door
+  inside$h_wood(b, XM, 0, Z1 + .24, 0, () => { const o = { c: [.13, .22, .26], r: true }; b.quad('painted', [-6, -.02, 0], [-.50, -.02, 0], [-.50, 9, 0], [-6, 9, 0], o); b.quad('painted', [.50, -.02, 0], [6, -.02, 0], [6, 9, 0], [.50, 9, 0], o); b.quad('painted', [-.50, y + 2.0, 0], [.50, y + 2.0, 0], [.50, 9, 0], [-.50, 9, 0], o); for (const s of [-1, 1]) for (const x of [1.22, 2.42]) { W2$h_wood(b, 'painted', 1.14, 1.42, .06, s * x, WH + 1.41, .02, { c: [.62, .45, .19], r: .012 }); b.box('gloss', s * x, WH + .78, .045, .96, 1.27, .02, { c: [.12, .15, .17] }); for (const k of [-.24, 0, .24]) W2$h_wood(b, 'painted', .03, 1.27, .03, s * x + k, WH + 1.415, .06, { c: [.62, .56, .46], r: .004 }); } });
+  inside$h_wood(b, x1 - .42, y, 9.4, -PI / 2, () => { wb(b, D, 1.4, .05, .42, 0, .43, 0, { r: .012 }); wb(b, D, 1.4, .36, .05, 0, .72, -.20, { rx: -.12, r: .012 }); for (const s of [-1, 1]) wb(b, D, .07, .42, .38, s * .58, .21, 0, { r: .01 }); }); b.solid(x1 - .42, 9.4, .5, 1.4, { y0: y - .1, y1: y + .8 }); inside$h_wood(b, x0 + .42, y, 9.9, 0, () => { b.geo('oak', lathe$h_wood([[0, 0], [.20, 0], [.235, .18], [.22, .36], [.20, .36], [.21, .18], [.18, .30], [0, .30]], 22), 0, 0, 0, { c: OK }); const R = RNG(5); for (let i = 0; i < 40; i++) { const a = R() * TAU, q = R() * .22, h = .32 + R() * .34; b.geo('cloth', new THREE.SphereGeometry(1, 7, 5), Math.cos(a) * q, h, Math.sin(a) * q, { s: [.05, .03, .05], rx: R(), c: i % 4 ? [.12, .22, .08] : [.55, .14, .12] }); } }); b.solid(x0 + .42, 9.9, .44, .44, { y0: y - .1, y1: y + .6 });
+  // the door to it
+  inside$h_wood(b, XM, y, Z1, PI, () => { for (const s of [-1, 1]) wb(b, D, .07, 2.04, .24, s * .485, 1.02, -.10, { r: .01 }); wb(b, D, 1.04, .07, .24, 0, 2.02, -.10, { r: .01 }); inside$h_wood(b, -.47, 0, -.22, -1.45, () => { wb(b, D, .90, .84, .045, .45, .44, 0, { r: .01, ax: 'y' }); wb(b, D, .90, .10, .045, .45, 1.93, 0, { r: .01 }); for (const x of [.05, .85]) wb(b, D, .10, 1.96, .047, x, .98, 0, { r: .01 }); W2$h_wood(b, 'glass', .72, 1.02, .008, .45, 1.37, 0, { c: [.95, 1, 1], r: .001 }); for (const x of [.27, .45, .63]) rod$h_wood(b, 'lead' in b.mats ? 'lead' : 'iron', [[x, .87, 0], [x, 1.88, 0]], .007, { c: IR, n: 1, k: 5 }); }); });
+}
+// ---------- the bunk in the bow, or the hammock ----------
+function bunk(b, I, bk, mesh) {
+  if (!bk) { const A = [X0 + .06, 1.78, -3.1], B = [1.38, 1.78, -3.1]; W2$h_wood(b, 'oak', .15, WH, .15, 1.45, WH / 2, -3.1, { c: DK, r: .014 }); b.solid(1.45, -3.1, .16, .16); b.geo('iron', new THREE.TorusGeometry(.035, .008, 7, 18), A[0] + .01, A[1], A[2], { ry: PI / 2, c: IR }); b.geo('iron', new THREE.TorusGeometry(.035, .008, 7, 18), B[0] - .01, B[1], B[2], { ry: PI / 2, c: IR });
+    hammock(b, A, B); Props.candle(b, -.9, .46, -3.72, .09); W2$h_wood(b, 'oak', .40, .46, .36, -.9, .23, -3.72, { c: OK, r: .012 }); b.solid(-.9, -3.72, .4, .36, { y0: -.1, y1: .6 }); b.solid(.1, -3.1, 1.9, .5, { y0: -.1, y1: 1 }); I.lamp(-.9, .62, -3.7, 3, { f: 0, r: 4, day: .7 }); I.spot('bed', .1, 1.0, -3.0, 'Sleep until morning', 2.3); return; }
+  const B = 'bunk', k = kind(B), x0 = X0, x1 = X0 + 2.16, z = BNK, L = [], up = (x, w, y0, y1, d = z) => L.push([w, y1 - y0, .045, x, (y0 + y1) / 2, d]); up(x0 + .07, .14, 0, WH); up(x1 - .07, .14, 0, WH); up(x0 + 1.08, .10, 0, .62); L.push([.16, 1.90, .045, x0 + 1.08, .56, z, 0, 0, PI / 2], [.12, 1.90, .045, x0 + 1.08, .06, z, 0, 0, PI / 2], [.24, 1.90, .045, x0 + 1.08, 2.16, z, 0, 0, PI / 2]); for (let i = 0; i < 9; i++) up(x0 + .245 + i * .209, .205, 2.28, WH); for (let i = 0; i < 6; i++) L.push([.19, WH, .04, x1 - .02, WH / 2, z - .115 - i * .195, 0, PI / 2]); for (const s of [0, 1]) for (let i = 0; i < 1; i++) L.push([.34, .86, .03, x0 + .605 + s * .95, .30, z + .012, 0, 0, PI / 2]);
+  for (let i = 0; i < 3; i++) up(x0 + 1.50 + i * .185, .18, .64, 2.05, z - .05); L.push([.09, .56, .03, x0 + 1.685, .72, z - .02, 0, 0, PI / 2], [.09, .56, .03, x0 + 1.685, 1.98, z - .02, 0, 0, PI / 2]); mesh(Jo.planks9(k, L, 13)); for (const s of [0, 1]) b.geo('brass', new THREE.TorusGeometry(.045, .008, 7, 22), x0 + .605 + s * .95, .30, z + .036, { c: BR }); b.geo('brass', new THREE.TorusGeometry(.15, .018, 8, 34), x0 + 1.685, 1.42, z - .022, { c: BR }); b.geo('gloss', new THREE.CircleGeometry(.145, 28), x0 + 1.685, 1.42, z - .024, { c: [.10, .14, .16] });
+  inside$h_wood(b, x0 + 1.07, .42, -3.44, PI / 2, () => Props.bed(b, { frame: () => { wb(b, B, 1.02, .20, 2.06, 0, .10, 0, { r: .01 }); wb(b, B, 1.02, .5, .04, 0, .5, -1.02, { r: .01 }); }, quilt: [.62, .78, .84], wool: [[.14, .26, .34], [.72, .66, .52]], tim: CL.wood })); wb(b, B, 2.05, .035, .22, x0 + 1.07, 1.72, Z0 + .13, { r: .006 }); { const R = RNG(9); let x = x0 + .2; while (x < x0 + 1.0) { const t = .03 + R() * .03, h = .17 + R() * .08; W2$h_wood(b, 'cloth', t, h, .16, x, 1.74 + h / 2, Z0 + .13, { c: [[.36, .14, .10], [.14, .22, .28], [.42, .34, .18]][Math.floor(R() * 3)], r: .004 }); x += t + .004; } } I.lantern(b, x0 + 1.55, 1.92, -3.75, WH, 5, { day: .8, r: 4 }); b.solid(x0 + 1.08, -3.42, 2.2, 1.18); I.spot('bed', x0 + .75, 1.0, z, 'Sleep until morning', 2.3);
+}
+// ---------- the boards ----------
+function boardsAt(b, I, rp) {
+  if (!rp) { const x = X0; for (const z of [3.12, 4.38]) for (const u of [.08, .62]) W2$h_wood(b, 'wood', .07, 1.9, .07, x + u, .95, z, { c: OK }); for (const y of [.35, 1.35]) for (const z of [3.12, 4.38]) W2$h_wood(b, 'wood', .6, .06, .06, x + .35, y, z, { c: OK }); b.solid(x + .35, 3.75, .7, 1.4); }
+  else { const x = 1.75, y = 3.05, w = 2.2; for (const z of [.5, 2.5]) { wb(b, 'ropes', w + .3, .10, .12, x, y - .05, z, { r: .012 }); for (const s of [-1, 1]) { const X = x + s * (w / 2 + .06), t = headAt(X, z) - .1; rod$h_wood(b, 'wood', [[X, y - .12, z], [X, t, z]], .016, { c: [.66, .54, .36], n: 1, k: 7 }); b.geo('wood', new THREE.SphereGeometry(.035, 10, 8), X, y - .13, z, { c: [.62, .50, .33] }); b.geo('oak', new THREE.CylinderGeometry(.075, .075, .06, 20), X, t - .06, z, { rx: PI / 2, c: DK }); } }
+    // the winch, with the rope that goes up to it
+    inside$h_wood(b, ...Wst(3.75, 0, .02), () => { const R = 'ropes'; for (const s of [-1, 1]) wb(b, R, .10, 1.30, .34, s * .40, .65, .19, { r: .014 }); wg(b, R, new THREE.CylinderGeometry(.13, .13, .70, 24), 0, 1.02, .19, { rz: PI / 2 }); for (let i = 0; i < 9; i++) b.geo('wood', new THREE.TorusGeometry(.145, .015, 7, 26), -.18 + i * .031, 1.02, .19, { ry: PI / 2, c: [.66, .54, .36] }); rod$h_wood(b, 'iron', [[.44, 1.02, .19], [.52, 1.02, .19], [.52, 1.24, .19], [.64, 1.24, .19]], .014, { c: IR, n: 20 }); wg(b, R, new THREE.CylinderGeometry(.024, .024, .13, 12), .66, 1.24, .19, { rz: PI / 2 }); rod$h_wood(b, 'wood', [[0, 1.16, .20], [0, WH + .55, .34]], .013, { c: [.66, .54, .36], n: 1, k: 6 }); }); b.solid(X0 + .2, 3.75, .42, 1.0, { y0: -.1, y1: 1.4 }); } I.spot('rack', X0 + .5, 1.0, 3.75, 'Your wood', 2.0);
+}
+// ---------- the bow: the wheel of the ship, and the door to the money under it ----------
+function bow(b, I, dk) {
+  const D = 'deck', x = XM, z = Z0, bx = (w, h, d, X, y, Z, r, f = 1) => dk ? wb(b, D, w, h, d, X, y, Z, { r }) : W2$h_wood(b, 'oak', w, h, d, X, y, Z, { c: mul(DK, f), r }); for (const s of [-1, 1]) bx(.18, 2.30, .16, x + s * .83, 1.15, z + .04, .018); bx(1.92, .20, .18, x, 2.37, z + .05, .02); if (dk) for (const s of [-1, 1]) { wg(b, D, new THREE.TorusGeometry(.11, .032, 8, 26, PI * 1.6), x + s * 1.02, 2.40, z + .10, { rz: s > 0 ? PI * .8 : -PI * .4 }); b.geo('brass', new THREE.SphereGeometry(.03, 12, 9), x + s * 1.02, 2.40, z + .13, { c: BR }); }
+  if (!I.vault) { inside$h_wood(b, x, 0, z - .02, 0, () => { for (let i = 0; i < 7; i++) bx(.205, 2.24, .06, -.63 + i * .21, 1.12, 0, .008, .8 + .1 * (i % 3)); for (const y of [.35, 1.85]) W2$h_wood(b, 'iron', 1.40, .09, .02, 0, y, .04, { c: IR, r: .006 }); b.geo('iron', new THREE.TorusGeometry(.08, .013, 8, 26), .48, 1.05, .055, { c: mul(IR, 1.3) }); }); I.spot('d9:money', x, 1.2, z + .1, 'Look at the door in the bow', 1.9); }
+  // the wheel
+  { const R = .40, y = 2.94, Z = z + .62; if (dk) { wg(b, D, new THREE.TorusGeometry(R, .035, 9, 48), x, y, Z); b.geo('brass', new THREE.TorusGeometry(R, .012, 7, 48), x, y, Z + .034, { c: BR }); for (let i = 0; i < 8; i++) { const a = i * PI / 4, p = (q, d = 0) => [x + Math.cos(a) * q, y + Math.sin(a) * q, Z + d]; wr(b, D, [p(.06), p(R)], .017, 8); const g = lathe$h_wood([[0, 0], [.018, 0], [.026, .06], [.022, .12], [.012, .15], [0, .155]], 12); wg(b, D, g, ...p(R + .02), { rz: a - PI / 2 }); } wg(b, D, new THREE.CylinderGeometry(.085, .085, .09, 24), x, y, Z, { rx: PI / 2 }); b.geo('brass', new THREE.SphereGeometry(.045, 16, 12), x, y, Z + .05, { c: BR }); rod$h_wood(b, 'iron', [[x, y, Z - .02], [x, y, z + .05]], .03, { c: IR, n: 1, k: 10 }); } }
+}
+
+// ---------- what changes: furniture, hearth, stores ----------
+function goods(g, b, I) {
+  I.hearth9(g, b, Est(-1.35, 0, .64)); I.cook9(b, Nth(6.6, 0, .34), Est(-3.0, 0, .22), { H: WH }); { const p = Sth(6.55, 0, 0); inside$h_wood(b, ...p, () => Fu.desk(b, CL)); I.sol(p, 0, .32, 1.14, .62); I.spot('desk9', 6.55, .95, Z1 - .5, 'Sit down at your desk', 1.9); I.spot('ledger', 6.9, .85, Z1 - .4, 'Open the ledger', 1.7); const th = thingOf(); if (th) I.spot('thing9', 6.55, 1.75, Z1 - .1, th.t, 2.0); }
+  { const p = Wst(-2.1, 0, 0); inside$h_wood(b, ...p, () => Fu.wardrobe(b, CL, { clothes: [[.20, .28, .34], [.62, .54, .40], [.40, .16, .12]] })); I.sol(p, 0, .30, 1.2, .60, 2); I.spot('wardrobe9', X0 + .5, 1.2, -2.1, 'Open the wardrobe', 1.9); }
+  // drawers in every step
+  { const gl = has('gallery'), w9 = gl && Jo.wood9(kind('gallery'), 11), bx = (w, h, d, X, y, z, r, f) => gl ? w9.box(b, w, h, d, X, y, z, { r }) : W2$h_wood(b, 'oak', w, h, d, X, y, z, { c: mul(OK, f), r }), x = X1 - SW + .27, D = .44, full = gl || S.st.ore > 0 || Object.values(S.ore).some(q => q > 0); if (full) for (const [z, n] of COLS) { if (!n) continue; for (const s of [-1, 1]) bx(D, n * CH + .04, .028, x, (n * CH + .04) / 2, z + s * CW / 2, .005, .75); for (let i = 0; i <= n; i++) bx(D, .026, CW, x, i * CH + .013, z, .005, 1); if (gl && !I.o9) for (let i = 0; i < n; i++) { bx(.03, CH - .05, CW - .05, x - D / 2 + .035, (i + .5) * CH + .013, z, .008, 1); b.geo('brass', new THREE.SphereGeometry(.017, 12, 8), x - D / 2 + .012, (i + .5) * CH + .013, z, { c: BR }); } } if (!full) for (const [px, z, a] of [[7.6, 3.9, .1], [7.75, 3.1, -.2], [7.7, 1.9, .3]]) Props.put(b, 'crate', px, 0, z, { ry: a, s: 1.1 }); const m = w9 && w9.mesh(); if (m) g.add(m); }
+}
+const store = () => ({
+  coin: [[5.0, 0, -2.45, 0], Nth(5.33, 0, .5), has('gallery') ? [6.98, F1, 6.62, -PI / 2] : Est(.18, 0, .62), Sth(-.18, 0, .62), Sth(1.48, 0, .78)], bars: Sth(7.8, 0, .06), gem: [5.35, 0, 3.2, PI / 2], barSpot: [7.6, .8, Z1 - .6],
+  ore: [X1 - SW + .50, 0, 0, -PI / 2], oreSpot: [X1 - SW, .9, 3.4], oreAt: i => { const [z, k] = CELL[i % CELL.length]; return [z, .03 + k * CH, .24, 0, .56]; },
+  piece: [[...Est(7.35, 1.35), 1.1], [...Est(7.35, 1.75), 1.1], [...Est(7.35, 2.15), 1.1], [...Sth(-.18, 1.48), 1.4], [...Sth(-.18, 1.86), 1.4], [...Sth(-.18, 2.24), 1.4], [...Nth(5.4, 1.55), .9], [...Nth(5.4, 1.95), .9]],
+});
+
+// ---------- the six steps ----------
+let PK = null; const most = () => WK.slice().sort((a, c) => boards(c) - boards(a))[0], pick = () => PK && boards(PK) > 0 ? PK : most(), low = k => woodN(k).toLowerCase();
+const need = (n, id) => ({ n, get one() { return `board of ${low(pick())}`; }, get many() { return `boards of ${low(pick())}`; }, have: () => boards(pick()), take: k => { const w = pick(); useBoards(w, k); (((S.hs ||= {})[K] ||= {}).wk ||= {})[id] = w; }, how: 'You saw them from logs. They all have to be of the same kind, because that’s the wood you’ll be looking at from then on.', pick: () => WK.filter(k => boards(k) > 0).sort((a, c) => boards(c) - boards(a)).slice(0, 6).map(k => ({ n: `${woodN(k)}, ${boards(k)}`, on: k === pick(), set: () => { PK = k; } })) });
+const J = (x, y, z, kind, t, n, o = {}) => ({ at: [x, y, z, o.a ?? 0], kind, t, n, ...o }), steps = [
+  { id: 'hull', n: 'The holes in the roof', look: 'Look up at the sky', at: [2.6, 2.4, 1.6], r: 3, need: need(8, 'hull'),
+    d: 'Your roof has crossed the sea eleven times, and it never let any water in. Up here on dry land it has five holes. At night you can see the stars through them, and in the rain you can see the rain. A ship’s carpenter would cut out the bad planks and put in new ones.',
+    jobs: [J(2.5, 0, 2.6, 'planks', 'Build a scaffold', 4), J(4.8, 0, 1.2, 'litter', 'Cut out the bad planks', 5), J(3.9, 0, 4.0, 'planks', 'Bend the new planks', 5), J(1.5, 0, -.6, 'jars', 'Heat the tar', 4)], done: ['It rained in the night. You lay there and waited for the first drop, and then it was morning.', 'You can see where the new planks are, and you don’t mind at all.'] },
+  { id: 'bunk', n: 'The bunk', look: 'Look at the hammock', at: [.2, 1.2, -2.8], r: 2.4, need: need(10, 'bunk'),
+    d: 'Everybody says that you sleep well in a hammock, and nobody who says it has ever slept in one for a month. In the bow there’s a corner where a bunk would fit in: with drawers underneath, a shelf for your books, and a door that slides in front of it when the wind blows. A fifth more of everything fits into your stores then.',
+    jobs: [J(.6, 0, -1.9, 'planks', 'Build the frame', 5), J(2.0, 0, -2.5, 'planks', 'Make the drawers', 5), J(2.6, 0, -1.4, 'litter', 'Sweep up the shavings', 3), J(.1, 0, -2.45, 'hang', 'Hang the sliding door', 4, { cross: [0, .012, .5] })], done: ['The door slides without a sound. You opened it and closed it nine times, and then you got in.', 'It’s exactly as long as you are. You measured twice.'] },
+  { id: 'ropes', n: 'Boards under the roof', look: 'Look at the pile of boards', at: [X0 + .6, 1.4, 3.75], r: 2.3, need: need(9, 'ropes'),
+    d: 'Your boards lean against the wall, and whichever one you need is always right at the back. Up between the ribs there’s nothing but warm air. On two beams that hang from ropes they’d be out of the way, and with a winch you can let them down whenever you want to. Up there they dry one night sooner, too.',
+    jobs: [J(1.2, 0, 3.6, 'gears', 'Build the winch', 5), J(2.6, 0, 1.2, 'planks', 'Cut the two beams', 4), J(3.4, 0, 2.6, 'planks', 'Build a scaffold', 4), J(1.6, 0, 4.4, 'litter', 'Clear away the old rack', 4)], done: ['You turned the handle, and a hundredweight of wood went up as if it had only been waiting for somebody to ask.', 'It smells of resin over your head now. Whatever you’ve sawn is dry one night sooner.'] },
+  { id: 'side', n: 'The side door', look: 'Knock on the planks', at: [X0 + .1, 1.2, -.75], r: 2.0, need: need(8, 'side'),
+    d: 'Behind these planks there’s a yard that belongs to the ship. It has four beds, brambles, and an old glasshouse, and the only way to get there is over the neighbour’s wall. You cut a door into the side. You wouldn’t do that at sea.',
+    jobs: [J(X0 + .62, 0, -.75, 'rubble', 'Break through the wall', 5, { a: PI / 2 }), J(1.4, 0, -.9, 'planks', 'Build the door', 5), J(2.6, 0, -.2, 'gears', 'Make the hinges', 4), J(X0 + .12, 0, -.75, 'hang', 'Hang the door', 4, { a: PI / 2, cross: [0, .012, 1.0] })], done: ['The door is in. Behind it there’s a yard: four beds, brambles, and an old glasshouse that still has most of its panes.'] },
+  { id: 'gallery', n: 'The gallery', look: 'Look up at the stern windows', at: [3.6, 2.3, 5.0], r: 2.6, need: need(18, 'gallery'),
+    d: 'The best windows of the whole ship are at the stern, and nobody can get up to them. You put a floor in, and a railing that you turn yourself, and a stair with a drawer in every step. When people on the square can see you working up there in the evening, there’s always one more order for you.',
+    jobs: [J(3.6, 0, 5.6, 'planks', 'Lay the floor', 6), J(6.6, 0, 1.6, 'planks', 'Build the stair', 5, { a: PI / 2 }), J(2.2, 0, 5.8, 'planks', 'Turn the railing', 5), J(5.6, 0, 5.2, 'litter', 'Sweep up the shavings', 3)], done: ['You sat under the windows until it was dark, and watched them light the lamps on Linden Square.', 'Somebody down there waved. There’s always one more order for you now.'] },
+  { id: 'deck', n: 'The deck and the bow', look: 'Look at the middle window', at: [XM, F1 + 1.4, Z1 - .5], r: 2.4, need: need(20, 'deck'),
+    d: 'A ship without a deck is only a very big bowl. In place of the middle window you put a door, and outside a small deck with a bench on it. What’s left goes into the bow: a proper door for your money, with the old wheel over it, that your mother would have liked. When people see all that from the square, they pay you a tenth more for your work.',
+    jobs: [J(3.2, F1, 6.0, 'planks', 'Lay the deck', 6), J(5.0, F1, 6.0, 'planks', 'Turn the railing', 5), J(2.7, 0, -2.7, 'planks', 'Build the door in the bow', 5), J(4.3, 0, -2.3, 'gears', 'Put the wheel together', 5)], done: ['You carried your cup outside and sat down on the bench. The whole square lay in front of you like a harbour.', 'You turned the wheel a little, just to see. Nothing happened. But it felt as if something might. People pay a tenth more for your work now.'] },
+];
+
+// ---------- the home ----------
+HOMES9[K] = {
+  n: 'Your ship', sub: 'It has crossed the sea eleven times, and now it’s your roof', floor, keep, hid, build, goods, store, steps, mid: [XM, 3.4, 1.8], dustY: .2, eye9: [3.4, 1.8, 2.6], area: 'craft', step: 'wood',
+  sun: [1.2, 11, 21], sw: 4.2, sunK: 8.5, hemi: 1.5, hemiN: .42, env: 1.0, mood: { exposure: 1.22, bloom: .10, vig: .45, sat: 1.05 }, noCast: ['daysky', 'glass'], view: 0,
+  at: [3.6, 6.7, .02, -.02, 0], from: { out: [3.6, 6.9, .02, -.02, 0], door: [3.6, 6.9, .02, -.02, 0], bed: [.6, -1.6, PI + .4, -.05, 0], mirror: [1.75, -3.1, 0, 0, 0], furnace: [6.4, -1.35, -PI / 2, -.12, 0], stove: [6.4, -2.7, 0, -.35, 0], yard9: [X0 + 1.0, -.75, -PI / 2, -.05, 0], bench: [.6, 1.55, PI / 2, -.12, 0], wr: [X0 + .9, 7.0, -PI / 2, -.05, 0], rack: [.6, 3.75, PI / 2, 0, 0] },
+  mine: () => [[...Wst(5.9, 1.56), 1.7, 6, .40], [...Wst(5.9, 2.06), 1.7, 6, .40]], board: [2.62, 1.60, Z1 - .012, PI], keeps: [X1 - .02, 0, 5.72, -PI / 2], cat: [2.1, 0, 4.4, .6], form: [5.6, 0, 5.75, -2.5], guest: { door: [3.6, 0, 7.4, PI], stand: [3.5, 0, 5.1], wait: [3.0, 0, 4.0, .3] },
+  use(id, I) { void I; if (id === 'd9:money') { P.note('The door in the bow', [has('deck') ? 'You’ve built it yourself, and it closes so well that you can’t get a sheet of paper into the gap.' : 'It’s nailed shut. On a ship there would be nothing behind it but the sea.', 'Sidonie Voss at the bank knows what one could do with the place behind it. It’s the fourth size of your coin storage.']); return true; } return false; },
+  live(I) { const key = Jo.rackKey() + has('ropes'); if (key !== I.rk9) { I.rk9 = key; if (I.rg9) { I.scene.remove(I.rg9); I.rg9.traverse(o => o.geometry?.dispose()); } I.scene.add(I.rg9 = has('ropes') ? Jo.layRack(1.75, 3.05, 1.5, 2.1) : Jo.smallRack(X0 + .02, 3.75, PI / 2, 1.2)); I.rg9.traverse(o => { if (o.isMesh) o.userData.keep = 1; }); } },
+};
+void VAULT; void sfx; void LOOKS;
+return {  };
+})();
 // ---- craft_enchant.js
 const $craft_enchant = (() => {
 // The work at the enchanting table, in five steps: a circle of crushed stone, the sign in the middle of it, smoke over the piece, a note from the bowl, and then three beats to bind it.
@@ -4433,7 +4122,7 @@ function take(k) { (S.sm ||= {})[k] = 1; T[k].own(); OPEN[k]?.(); const l = S.lr
 function given(k) { (S.sm ||= {})[k] = 1; T[k].own(); OPEN[k]?.(); (S.lr ||= {})[k] = { st: 5, by: 'self', d: S.day, j: 3, in: 0 }; }
 const RID9 = RID, fits9 = (k, d, q = .3) => T[k].fits ? T[k].fits(d, q) : S.items.filter(i => i.design === d && i.q >= q && !i.l9), hand9 = (k, it) => T[k].hand ? T[k].hand(it) : G.take(it);
 const B9 = k => T[k].n[0].toLowerCase() + T[k].n.slice(1) + ' ' + T[k].where;
-hooks.name = k => S.sm?.[k] || isHome(k) ? `Go into your ${isHome(k) && { clock: 'narrow house', glass: 'round house', brew: 'vaults' }[k] || { wood: 'woodworking shop', clock: 'clock shop', smith: 'forge', glass: 'glass house', herb: 'herb shop', brew: 'small brewhouse', inn: 'cookshop', farm: 'farm store', trade: 'lock-up', delve: 'lantern house' }[k] || 'workshop'}` : T[k].hers && !prem9(k) ? guest9(k) ? `Go into ${T[k].hers}` : `${T[k].hers}. Look in at the window` : st(k) === 4 ? 'To let. Have a look at it' : 'Look in at the window';
+hooks.name = k => S.sm?.[k] || isHome(k) ? `Go into your ${isHome(k) && { clock: 'narrow house', glass: 'round house', brew: 'vaults', wood: 'ship', trade: 'storehouse' }[k] || { wood: 'woodworking shop', clock: 'clock shop', smith: 'forge', glass: 'glass house', herb: 'herb shop', brew: 'small brewhouse', inn: 'cookshop', farm: 'farm store', trade: 'lock-up', delve: 'lantern house' }[k] || 'workshop'}` : T[k].hers && !prem9(k) ? guest9(k) ? `Go into ${T[k].hers}` : `${T[k].hers}. Look in at the window` : st(k) === 4 ? 'To let. Have a look at it' : 'Look in at the window';
 hooks.taught = k => guest9(k) && !has9(k);
 hooks.door = k => { if (S.sm?.[k] || isHome(k) || T[k].hers && guest9(k) && !has9(k)) return false; if (T[k].hers && !prem9(k)) { P.note(T[k].hers, WORDS[k].window); return true; } if (st(k) === 4) { rent(k); return true; } prem9(k) ? P.note(T[k].n, ['Somebody else works in here now. You can see a jacket on the hook and half a sandwich on the bench.', 'They wave at you through the window.']) : P.note(T[k].n, ['The room behind the window is empty. It has been swept, and there’s a key on a hook next to the door.', `There’s a card in the window. “To let, but only to somebody who has learned the trade. G. Plumb.” Somebody has written underneath it: “Then learn it! Ask ${name(k)}, at ${T[k].at.replace(/^her /, 'the ')}.”`]); return true; };
 const small = { wood: s => Joi.use(s), clock: s => Clk.use(s), smith: s => Smi.use(s), glass: s => Gla.use(s), herb: s => Pb.use(s, G.cur), brew: s => Bk$learn.use(s, G.cur), inn: s => Ib.use(s), farm: s => Fb.store9(s), trade: s => Wb.use(s), delve: s => Ce.use(s) };
@@ -5329,12 +5018,12 @@ const SW = {
     q: { first: ['Something for a cough', 'Make two bottles of cough syrup at the bench in your shop.'], sale: ['The first bottles', 'Sell something that you’ve made. The slate in your shop says who needs what.'], fav: ['Syrup for Josse', 'Make two bottles of cough syrup for Josse, and take them to him.'] }, mark: 'The slate in your shop says who needs what.',
   },
   trade: {
-    key: ['Lucian Gaunt from the auction house has a lock-up in Linden Square, the house with the scales over the door. There’s a cart in it, and a carter who hasn’t got enough to do.', 'I told him that you threw half your goods in the ditch, because somebody needed the space. He went quite pale. And then he said that he’d like to see what you do with the other half. Here’s the key.'],
+    key: ['Lucian Gaunt from the auction house has a storehouse in Linden Square, the house with the scales over the door. There’s a cart in it, and a carter who hasn’t got enough to do.', 'I told him that you threw half your goods in the ditch, because somebody needed the space. He went quite pale. And then he said that he’d like to see what you do with the other half. Here’s the key.'],
     note: ['“You’ll find four sacks of salt and three boxes of candles. They belonged to somebody who couldn’t pay his rent, and now they belong to you.”', '“Read the prices before you sell anything, and then sell to somebody who needs it. Lucian Gaunt”'],
     hi: ['Ah, the pedlar with the empty cart! I’ve told that story at three dinners, and nobody believes me.', 'I’ll be honest with you. I don’t give keys away because I’m kind. I think that somebody who’ll be trusted by strangers can get rich in this town. Prove me right, would you?'],
     ask: ['I’ve heard that you’ve got a cart and a carter now! I’ve got a ladder.', 'That’s what I wanted to talk to you about. Annis spliced the rope on it for me, the year before she died. It’s thirty feet long, and about six feet of it are still any good. I should have changed it a long time ago, I know.', 'Would you get me a new one? A whole coil. I never know what things like that should cost.'],
     thanks: ['That’s proper rope. It smells of ships!', 'I’ll keep the good end of the old one, for the handle. Six feet are enough to hold on to. Here, this is for you.'],
-    q: { first: ['The first deal', 'Look at the prices of the day in your lock-up, and sell the salt or the candles to somebody who needs them.'], sale: ['Buying and selling', 'Buy something that’s cheap here today, and sell it for more.'], fav: ['A rope for Josse', 'Buy a coil of rope for Josse’s ladder, and take it to him.'] }, mark: 'Buy what’s cheap here, and sell it where they’re short of it.',
+    q: { first: ['The first deal', 'Look at the prices of the day in your storehouse, and sell the salt or the candles to somebody who needs them.'], sale: ['Buying and selling', 'Buy something that’s cheap here today, and sell it for more.'], fav: ['A rope for Josse', 'Buy a coil of rope for Josse’s ladder, and take it to him.'] }, mark: 'Buy what’s cheap here, and sell it where they’re short of it.',
   },
   brew: {
     key: ['Hamish Staveley makes barrels on the Millstream. He’s got a little brewhouse there as well, the one with the tankard over the door. But he says that he’s better at drinking it than at making it.', 'I told him how you put a malt sack round a stranger’s shoulders, so that he wouldn’t freeze. He laughed, and then he was quiet for a bit, and then he gave me the key.'],
@@ -6835,7 +6524,7 @@ const v = q => typeof q === 'function' ? q() : q, own = (q, key, mine) => { cons
 // ---------- the goals ----------
 Object.assign(QUEST, {
   meet9: { t: () => W()?.where[0], s: () => W()?.where[1], at: () => k9() === 'mine' ? 'bram' : Dw.door(), when: () => f().meet9, next: 'home9' },
-  home9: { t: () => here9(k9()) ? 'Your new home' : k9() === 'mine' ? 'Your hut' : k9() === 'farm' ? 'Your house' : 'Your rooms', s: () => here9(k9()) ? 'This is where you live and work from now on. Have a look around.' : k9() === 'mine' ? 'Your hut stands in the yard of the mine, not far from the gate. Go in and have a look around.' : k9() === 'farm' ? 'Go into your house and have a look around.' : 'You live behind your workshop. Go through the door at the back and have a look around.', at: 'home', when: () => f().home9, next: () => k9() === 'mine' ? 'ore' : 'first9' },
+  home9: { t: () => k9() === 'mine' ? 'Your hut' : here9(k9()) ? 'Your new home' : k9() === 'farm' ? 'Your house' : 'Your rooms', s: () => k9() === 'mine' ? 'Your hut stands in the yard of the mine, not far from the gate. Go in and have a look around.' : here9(k9()) ? 'This is where you live and work from now on. Have a look around.' : k9() === 'farm' ? 'Go into your house and have a look around.' : 'You live behind your workshop. Go through the door at the back and have a look around.', at: 'home', when: () => f().home9, next: () => k9() === 'mine' ? 'ore' : 'first9' },
 });
 own(QUEST.first9, 's', was => k9() === 'farm' ? 'One of your four strips is ripe. They’re across the yard from the house. Dig up the potatoes.' : was()); own(QUEST.first9, 's', was => k9() === 'delve' && !f().sw9 ? 'Take the old sword from the rack in your shaft house, and put it on. Then climb down the shaft and look around on the first floor.' : was()); own(QUEST.first9, 'at', was => k9() === 'farm' ? 'farm9' : was());
 own(QUEST.sale9, 's', was => k9() === 'farm' ? 'Sell some of what you’ve brought in. You can do that in Gudrun’s store on Linden Square. It’s the house with the wheat over the door.' : was());
@@ -6891,11 +6580,11 @@ const active = () => {
 // ---------- your own rooms ----------
 const seen = () => { f().inside = 1; };
 function firstIn(k) { // true: the rooms have said something themselves
-  if (!Dw.home()) return false; if (k && here9(k9()) && S.q.id === 'meet9') return true; /* you live and work in the same room here: first you talk to whoever is waiting for you */
+  if (!Dw.home()) return false; if (k && k9() !== 'mine' && here9(k9()) && S.q.id === 'meet9') return true; /* you live and work in the same room here: first you talk to whoever is waiting for you */
   if (!k) { if (!nw() || f().th2) return !!f().inside; f().th2 = 1; seen(); setTimeout(() => P.note('Thale’s workshop', TH.first, () => G.save()), 700); return true; }
-  if (f().home9 || !nw()) { const was = f().inside; seen(); return !!was || !nw(); } f().home9 = 1; seen(); setTimeout(() => P.note(here9(k9()) ? 'Your new home' : k9() === 'mine' ? 'Your hut' : k9() === 'farm' ? 'Your house' : 'Your rooms', W().rooms, () => { check(); G.save(); }), 900); return true;
+  if (f().home9 || !nw()) { const was = f().inside; seen(); return !!was || !nw(); } f().home9 = 1; seen(); setTimeout(() => P.note(k9() === 'mine' ? 'Your hut' : here9(k9()) ? 'Your new home' : k9() === 'farm' ? 'Your house' : 'Your rooms', W().rooms, () => { check(); G.save(); }), 900); return true;
 }
-function leave() { if (Gro.leave()) return; if (here9(Dw.home())) return G.toCity(ROOMS[RID9(Dw.home())]?.exit || 'room:' + RID9(Dw.home())); const k = Dw.tradeOf(G.cur.o.k); return k === 'mine' ? G.toCity('hut9') : k === 'farm' ? G.toFarm('house') : G.toRoom(RID9(k), 'home9'); }
+function leave() { if (Gro.leave()) return; if (here9('mine')) return G.toCity('hut9'); if (here9(Dw.home())) return G.toCity(ROOMS[RID9(Dw.home())]?.exit || 'room:' + RID9(Dw.home())); const k = Dw.tradeOf(G.cur.o.k); return k === 'mine' ? G.toCity('hut9') : k === 'farm' ? G.toFarm('house') : G.toRoom(RID9(k), 'home9'); }
 const fire = () => P.note('The hearth', FIRE);
 function hut() { return Dw.isHome('mine') ? G.toShop('door') : Gro.tenants('mine') ? Gro.tenantNote('mine') : P.note('The hut by the mine', ['The shutters are closed, and there’s a padlock on the door. Somebody has chalked a number on it: 111.']); }
 hooks.home = k => Dw.isHome(k) ? G.toShop('door') : P.note('The door at the back', ['Somebody else lives behind here. You can hear plates, and a chair that needs oiling.']);
@@ -7304,41 +6993,6 @@ Bb.extra.tun = (t, draw) => t.wy7 || B.ready(t) ? null : Sw.button('wyeast', 'Wa
 return { bind };
 })();
 const Mgf9 = $foodmagic;
-// ---- minehut.js
-const $minehut = (() => {
-// The hut in the yard of the Old Adit that goes with claim number 111. A miner lives in it (dwelling.js), for everybody else the door is locked.
-
-
-
-
-
-
-
-
-
-const HUT = { x: -109.6, z: -13.4, yaw: 0 }; // the door looks at the road
-const W = 5.6, D = 4.4, OAK = [.62, .47, .34], IRON = [.42, .42, .45];
-let glow = null, DX = 0;
-function make(C) {
-  roomMats(); const g = new THREE.Group(), b = new Builder(), r = RNG(111), P = [[-W / 2, -D / 2], [W / 2, -D / 2], [-W / 2, D / 2], [W / 2, D / 2], [0, D / 2]].map(([x, z]) => ground(HUT.x + x, HUT.z + z)), y = Math.max(...P) + .04, lo = Math.min(...P) - y;
-  b.box('rubble', 0, lo - .5, 0, W + .16, -lo + .52, D + .16, { c: [.86, .84, .80] }); // evens out the slope
-  const K = To.kit(RNG(7), { style: 'stone', g: 'rubble', gc: [.98, .94, .88], wc: [1.0, .92, .76], sh: [.16, .10, .055], tim: [.52, .40, .30], lat: 1, sash: [.60, .54, .42], rc: [.80, .76, .72] }), h = To.house(b, K, W, D, { fl: 1, door: 1, gate: 0, oriel: 0, dc: [.13, .075, .035], ends: [1, 1], plain: 1 }), d = h.bays.find(q => q.k === 'door') || { x: 0 }; DX = d.x;
-  W2(b, 'stone', 1.35, .16, .52, DX, -.02, D / 2 + .30, { c: [.70, .67, .62], r: .02 }); W2(b, 'stone', 1.7, .16, .60, DX, -.16, D / 2 + .62, { c: [.62, .60, .56], r: .02 });
-  // the number of the claim over the door, a lantern, firewood, a tub with the lamp oil, an old cart wheel and the tools of somebody who left them there
-  W2(b, 'oak', .52, .26, .035, DX, 2.42, D / 2 + .05, { c: [.80, .72, .56], r: .01 }); for (const s of [-1, 0, 1]) W2(b, 'iron', .026, .15, .01, DX + s * .10, 2.42, D / 2 + .072, { c: [.16, .14, .13], r: .003 }); for (const s of [-1, 1]) b.geo('iron', new THREE.SphereGeometry(.012, 10, 8), DX + s * .22, 2.42, D / 2 + .07, { c: IRON });
-  rod(b, 'iron', [[DX + .86, 2.12, D / 2 + .01], [DX + .86, 2.20, D / 2 + .18], [DX + .86, 2.14, D / 2 + .30]], .010, { c: IRON }); lantern(b, DX + .86, 1.94, D / 2 + .30, 2.13);
-  const s0 = DX > 0 ? -1 : 1; inside(b, s0 * (W / 2 - 1.15), 0, D / 2 + .36, 0, () => { logs(b, 0, 0, 1.7, 1.0, .5, { seed: 11 }); W2(b, 'wood', 1.95, .035, .66, 0, 1.16, .02, { c: OAK, rx: .16, r: .006 }); for (const s of [-1, 1]) W2(b, 'oak', .06, 1.22, .06, s * .92, .60, .26, { c: OAK }); });
-  inside(b, W / 2 + .10, 0, -.4, PI / 2, () => { for (const [x, t] of [[-.5, 0], [-.18, 1], [.14, 2]]) { rod(b, 'wood', [[x, .0, .28], [x + .02, 1.18, .06]], .017, { c: [.70, .55, .38] }); if (t === 0) { b.geo('iron', new THREE.TorusGeometry(.24, .020, 7, 22, 1.7), x + .02, .97, .10, { rz: PI / 2 - .85, c: IRON }); } else if (t === 1) W2(b, 'iron', .21, .28, .014, x, .13, .27, { c: IRON, r: .006, rx: -.15 }); else W2(b, 'iron', .22, .10, .10, x + .02, 1.17, .07, { c: IRON, r: .012 }); } });
-  crate(b, 'box', -W / 2 - .42, 0, .7, .2, { tilt: 0, seed: 4, w: .55, d: .45, h: .42 }); sack(b, -W / 2 - .40, 0, -.1, [.30, .28, .26], { s: .85, bag: [.36, .30, .20] });
-  b.build(g, {}); const L = new THREE.Mesh(new THREE.SphereGeometry(.020, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffc070 })); L.scale.y = 1.9; L.position.set(DX + .86, 1.94, D / 2 + .30); g.add(L); glow = L;
-  g.position.set(HUT.x, y, HUT.z); g.rotation.y = HUT.yaw; g.updateMatrixWorld(true); C.scene.add(g); g.traverse(o => { if (o.isMesh && o !== L) { o.castShadow = o.receiveShadow = true; o.matrixAutoUpdate = false; } }); void r;
-  const c = Math.cos(HUT.yaw), s = Math.sin(HUT.yaw), at = (x, z) => [HUT.x + x * c + z * s, HUT.z - x * s + z * c], solid = (x, z, hx, hz) => { const [X, Z] = at(x, z); C.solids.add({ x: X, z: Z, hx, hz, a: HUT.yaw, y0: -99, y1: 99 }); };
-  solid(0, 0, W / 2 + .06, D / 2 + .06); solid(s0 * (W / 2 - 1.15), D / 2 + .36, .95, .36); solid(W / 2 + .28, -.55, .22, .55); solid(-W / 2 - .42, .3, .32, .7);
-  const [X, Z] = at(DX, D / 2 + .1), [ox, oz] = at(DX, D / 2 + 1.6); C.spot('hut9', V3(X, y + 1.2, Z), 2.5, () => isHome('mine') ? 'Go into your hut' : 'The hut by the mine'); PLACES.hut9 = [ox, oz, HUT.yaw]; return g;
-}
-extras.push({ make(C) { this.C = C; make(C); }, tick() { if (glow && S) glow.material.color.setHex(S.hour >= 18 || S.hour < 7 ? 0xffd08a : 0x6b4a2a); } });
-return { HUT };
-})();
 // ---- movebook.js
 const $movebook = (() => {
 // What you've found out about the things that fight you: every blow that you know by now, what it looks like before it comes, and what helps against it.
@@ -7437,7 +7091,7 @@ void F$farmlinks; void Herd;
 return { bind, morning, room };
 })();
 const Farm9 = $farmlinks;
- voices(); import * as Me from './me.js';  import * as You from './you.js'; import { figure as stand9 } from './smithy.js'; import './millplan.js'; import './millstream.js';   import * as Stor9 from './store.js'; import * as Wr9 from './wrights.js';   import * as Small9 from './small.js';     import * as Dw from './dwell.js';       import * as Ab from './abode.js'; import * as Steps9 from './steps9.js';     
+ voices(); import * as Me from './me.js';  import * as You from './you.js'; import { figure as stand9 } from './smithy.js'; import './millplan.js'; import './millstream.js';   import * as Stor9 from './store.js'; import * as Wr9 from './wrights.js';   import * as Small9 from './small.js';     import * as Dw from './dwell.js'; import { Dwelling, thing as thing9 } from './dwelling.js';      import * as Ab from './abode.js'; import * as Steps9 from './steps9.js';       import './h_trade.js'; 
 
 export const G = { mode: 'none', cur: null, city: null, shop: null, busy: false, dirty: false, story: Story, set: {} };
 G.devices = b => Dev.devices(b); bindTree(G); bindDress(G); Crew.bind(G); const over9 = (it, fine) => { const x = it.q + fine - 1; if (x > .0005) it.xq = Math.round(x * 1000) / 1000; }; /* better than perfect */ extra.bk = Bk; extra.kind = Bk.kindUp; G.staff = () => Crew.home(); G.hiring = () => Crew.board(); Yard.bindYard(G); Guards.bind(G); Mate.bind(G); for (const q of [Story, P, Folk, Events, Errands, Guild, Town, Nether, Smith, Works, Clk, Lane, Dn, Fil, Enm, Gk, Stl]) q.bind(G); G.goTo = (...a) => to(...a); G.furnace = () => P.furnace(); G.hallMap = m => Old.map(m); const F = () => S.q.f, WALK = { city: 1, shop: 1, store: 1, mine: 1, garden: 1, indoors: 1, hollin: 1, alder: 1, forest: 1, dun: 1, shore: 1, farm: 1 };
@@ -7510,6 +7164,7 @@ const gain = X.gain, XP = X.XP, NEWS = [ // for games that were begun before the
   () => P.note('Four big houses for sale', ['Until now four trades had nowhere to move to when their small place got too small. Gideon Plumb on the Overlook has something for each of them now.', 'For merchants there’s a warehouse at the harbour, and for miners the old company house in the yard of the mine, with beds for people who dig for you. The lantern house gets a hall with a place for your armour and a bath. And apothecaries can have a potion room built on top of their own shop.', 'There are rooms behind all of them where you can live, just like behind the other big workshops.']),
   () => P.note('Two homes of their own kind', ['The clockmaker and the delver don’t live in rooms like Osric Thale’s any more. The clockmaker has a narrow house with one room on every floor and a winding stair, and the delver lives in a round tower with the shaft to the old cellars in the middle.', 'Both of them grow in six steps, and every step is different. You can do the work yourself, for half the price, with things that your trade brings you anyway. Or Gideon Plumb’s people do it overnight. The plan is on your desk. Whatever you have built already counts, and everything that you own is still there.', 'The homes of the other trades will follow, one after the other.']),
   () => P.note('Three more homes', ['The glassblower, the blacksmith and the brewer have homes of their own kind now, too. The glassblower lives in a round house with the furnace in the middle, and the blacksmith in a hall as high as a church, with the bed up on the loft.', 'The brewer lives under the street, in a cellar with arches of brick. You go in through a big barrel next to the river, and you sleep in another one.', 'They grow in six steps, like the narrow house and the tower. The plan is on your desk. What you have built already counts, and everything that you own is still there.']),
+  () => P.note('A ship, a storehouse and a hut', ['Three more trades have got homes of their own kind. The woodworker lives under an old ship that somebody turned upside down and used as a roof, and the merchant in a storehouse with shelves up to the ceiling, where the crates have to go before there’s room to live.', 'The miner still has the hut in the yard of the mine, but its back wall is the mountain now, and you can dig your way further in from there.', 'They grow in six steps, and the plan is on your desk. What you have built already counts, and everything that you own is still there. The apothecary, the innkeeper and the farmer are next.']),
 ];
 X.bonus.again = k => { const n = { tongue: 1, slow: sk('slow'), best: sk('w:best'), sign: sk('sign'), twice: sk('twice'), 'h:spark': heir('spark') }[k], t = Date.now(); if (!n || t - (X.bonus.at || 0) < 3000) return; X.bonus.at = t; setTimeout(() => toast('Your watch jumps back a little. What you can only do once a day, you can do once more.', 'good', 5000), 1600); };
 const news = () => { if (S.pback) { const n = S.pback; delete S.pback; const c = permitCost(2); earn(c); G.save(); setTimeout(() => toast(`Your permit for ${LEVELS[n].name.replace('The', 'the')} is valid again. The Regent should never have replaced it. He has had the ${crowns(c)} for your old permit for the Deep paid back to you.`, 'good', 14000), 2500); } Pb9.payback(); mendHeirs(); Golem.wake(); Old.settle(); Eng.remember(); Gro.refund(); if (S.due9) setTimeout(() => Errands.owed(), 3000); if (!S.skd.news) { if ((S.nw || 0) < NEWS.length) { const i = S.nw || 0; S.nw = i + 1; if (S.stat.made > 2) { NEWS[i](); if (S.nw < NEWS.length) { const t = setInterval(() => { if (!S || G.busy || modal() || (G.mode !== 'shop' && G.mode !== 'city')) return; clearInterval(t); news(); }, 1500); } } else news(); } return; } delete S.skd.news; const p = X.points(), l = X.level(); if (l > 1) P.note('You have been learning all along', [`Everything you do from now on teaches you something, whether you\u2019re digging, melting, cutting, making or selling. What you\u2019ve done already counts as well, all ${G.played()} of it.`, `You are at level ${l}, and you have ${p} points to spend on whatever you like doing best. ${input.touch ? 'Tap Skills at the top of the screen' : 'Press K'} at any time to see the tree.`], () => setTimeout(() => tree(null), 30), 'Show me'); };

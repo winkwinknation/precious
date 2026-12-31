@@ -140,6 +140,19 @@ let SET = null; export function joinSet(hr) {
   const g = new THREE.Group(); b.build(g, { noCast: ['daysky', 'glass', 'bulb'] }); g.traverse(o => { if (o.isMesh) o.userData.keep = 1; }); return SET = g;
 }
 void V3;
+// Boards of a kind, anywhere and turned any way, all in one piece. L: [[wide, long, thick, x, y, z, rx, ry, rz]], x, y, z: the middle
+export function planks9(k, L, seed = 1) { const r = RNG(seed), M = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), e = new THREE.Mesh(join(L.map(([w, h, t, x, y, z, rx = 0, ry = 0, rz = 0]) => plank(w, h, t, 0, -h / 2, 0, 0, r).applyMatrix4(M.compose(new THREE.Vector3(x, y, z), q.setFromEuler(new THREE.Euler(rx, ry, rz)), one)))), woodMat(k, { attr: 1, off: [0, 0, 0], fin: .3 })); e.castShadow = e.receiveShadow = true; return e; }
+// Everything that has been built from one kind of wood, collected with a builder's place and turned into one shape at the end (h_wood.js). The grain runs along the longest side of a box, or along ax
+export function wood9(k, seed = 5) {
+  const L = [], r = RNG(seed), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), o = {
+    add(b, g, x = 0, y = 0, z = 0, { rx = 0, ry = 0, rz = 0, ax = 'y', q } = {}) { if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]); for (const n of Object.keys(g.attributes)) if (n !== 'position' && n !== 'normal') g.deleteAttribute(n); const P = g.attributes.position, a = new Float32Array(P.count * 3), ox = 1 + r() * 2.4, oz = (r() - .5) * 3, oy = r() * 30, tn = r() * .5 - .25, c = Math.cos(tn), s = Math.sin(tn), K = 6; for (let i = 0; i < P.count; i++) { let X = P.getX(i) * K, Y = P.getY(i) * K, Z = P.getZ(i) * K; if (ax === 'x') [X, Y] = [Y, X]; else if (ax === 'z') [Y, Z] = [Z, Y]; a.set([oz + X * c - Z * s, oy + Y * .7, ox + X * s + Z * c], i * 3); } g.setAttribute('aO', new THREE.BufferAttribute(a, 3)); g.applyMatrix4(M.compose(new THREE.Vector3(x, y, z), q || Q.setFromEuler(new THREE.Euler(rx, ry, rz)), one)); g.applyMatrix4(b.m); L.push(g); return o; },
+    box(b, w, h, d, x, y, z, e = {}) { return o.add(b, rbox(w, h, d, Math.min(e.r ?? .008, w / 2.01, h / 2.01, d / 2.01), light() ? 1 : 2), x, y, z, { ax: w > h && w > d ? 'x' : d > h ? 'z' : 'y', ...e }); },
+    rod(b, p, q, R, n = 10) { const d = new THREE.Vector3(q[0] - p[0], q[1] - p[1], q[2] - p[2]), l = d.length(); return o.add(b, new THREE.CylinderGeometry(R, R, l, n), (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2, { q: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()) }); },
+    mesh() { if (!L.length) return null; const e = new THREE.Mesh(join(L), woodMat(k, { attr: 1, off: [0, 0, 0], fin: .3 })); e.castShadow = e.receiveShadow = true; return e; },
+  }; return o;
+}
+// The rack that hangs from the roof (h_wood.js): the same boards as in smallRack, lying down. W: how wide it is
+export function layRack(x, y, z, W) { const G = new THREE.Group(), HV = WK.filter(k => have(k) > 0).slice(0, 7), bw = W / Math.max(4, HV.length); HV.forEach((k, i) => { const n = Math.min(5, Math.ceil(have(k) / 3)), r = RNG(i * 7 + 3); G.add(planks9(k, [...Array(n)].map((_, j) => [bw * (.76 + r() * .1), 2.9 + r() * .5, .03, x - W / 2 + (i + .5) * bw + (r() - .5) * .014, y + .017 + j * .036, z + (r() - .5) * .2, PI / 2]), i + 5)); }); return G; }
 // The rack of a small place (small.js): what you have, a few boards of every kind, leaning against the wall. x, z: the middle of the wall behind it, RL: how long it is. Gives back a group
 export const rackKey = () => WK.map(k => Math.min(6, Math.ceil(have(k) / 3))).join('');
 export function smallRack(x, z, ry, RL) {

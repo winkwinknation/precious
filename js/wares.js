@@ -22,7 +22,8 @@ const hash = t => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 99991, 7)
 
 export const mw = () => { const m = S.mw ||= {}; m.st ||= {}; m.mk ||= {}; m.go ||= []; m.hg ||= {}; m.pr ||= 0; m.n ||= 0; m.t ??= now(); return m; };
 export const own = () => !!S.mw?.own, pupil = () => !!S && !own() && guest9('trade'), lv = k => S.up?.[{ rack: 'mrack', cart: 'mcart', second: 'mtwo' }[k]] || 0, now = () => S.day * 24 + S.hour;
-export const cap = () => CAP[lv('rack')] * (S.gr9?.trade ? 2 : 1), /* the warehouse at the harbour (grand.js) */ load = () => LOAD[lv('cart')], full = () => Object.values(S.mw?.st || {}).reduce((a, e) => a + e.n, 0), have = k => S.mw?.st?.[k]?.n || 0;
+const at9 = id => S.hm === 'trade' && !!(S.hs?.trade?.st?.[id] || S.hs?.trade?.y && (id === 'racks' || id === 'gate')); // what your own storehouse is good for (h_trade.js)
+export const cap = () => Math.round(CAP[lv('rack')] * (S.gr9?.trade ? 2 : 1) * (at9('racks') ? 1.25 : 1)), /* the warehouse at the harbour (grand.js) */ load = () => LOAD[lv('cart')], full = () => Object.values(S.mw?.st || {}).reduce((a, e) => a + e.n, 0), have = k => S.mw?.st?.[k]?.n || 0;
 export const step = () => { let t = 1; while (t < 5 && (S.mw?.pr || 0) >= STEP[t + 1]) t++; return t; }, nextStep = () => step() < 5 ? STEP[step() + 1] : 0, goods = () => WK.filter(k => WARE[k].t <= step());
 
 // ---------- prices ----------
@@ -47,14 +48,14 @@ export const heard = (k, good) => { mw().hg[k] = { d: S.day, off: good ? .12 : -
 // ---------- who needs something today ----------
 const WANT = { dorcas: ['salt', 'crock', 'tea', 'paper'], roz: ['salt', 'fish', 'soap', 'wine', 'candle'], agathe: ['soap', 'candle', 'linen', 'oil'], tobit: ['rope', 'oil', 'fish', 'scope'], mina: ['tea', 'crock', 'linen', 'silk'], hamish: ['rope', 'oil'], alban: ['salt', 'pepper', 'tea', 'fish'], juno: ['candle', 'linen', 'wool', 'silk'], leonie: ['paper', 'candle', 'pane'], nerys: ['oil', 'paper', 'indigo'], voss: ['wine', 'carpet', 'silk', 'fur'], oona: ['paper', 'pane', 'scope'], soraya: ['pepper', 'rose', 'indigo', 'carpet'] };
 export function asks() {
-  const m = mw(); if (m.ak?.d === S.day) return m.ak.L; const r = RNG(S.day * 389 + 17), G = goods(), L = []; for (let i = 0; i < 40 && L.length < (S.gr9?.trade ? 5 : 3); i++) { const P = Object.keys(WANT), w = P[Math.floor(r() * P.length)], K = WANT[w].filter(k => G.includes(k)); if (!K.length || L.some(q => q.w === w)) continue; const k = K[Math.floor(r() * K.length)]; if (L.some(q => q.k === k)) continue; L.push({ w, k, n: Math.max(1, Math.round(load() * (.25 + .3 * r()))), m: 1.12 + .22 * r() }); }
+  const m = mw(); if (m.ak?.d === S.day) return m.ak.L; const r = RNG(S.day * 389 + 17), G = goods(), L = []; for (let i = 0; i < 40 && L.length < (S.gr9?.trade ? 5 : 3) + (at9('stove') ? 1 : 0); i++) { const P = Object.keys(WANT), w = P[Math.floor(r() * P.length)], K = WANT[w].filter(k => G.includes(k)); if (!K.length || L.some(q => q.w === w)) continue; const k = K[Math.floor(r() * K.length)]; if (L.some(q => q.k === k)) continue; L.push({ w, k, n: Math.max(1, Math.round(load() * (.25 + .3 * r()))), m: 1.12 + .22 * r() }); }
   if (pupil() && m.les === 'salt') L.splice(0, 3, { w: 'dorcas', k: 'salt', n: 3, m: 1.3 }, { w: 'roz', k: 'salt', n: 3, m: 1.25 }, { w: 'alban', k: 'salt', n: 2, m: 1.2 }); m.ak = { d: S.day, L }; return L;
 }
-export const askPay = q => Math.round(q.n * WARE[q.k].p * Math.max(1, usual(q.k)) * q.m);
+export const askPay = q => Math.round(q.n * WARE[q.k].p * Math.max(1, usual(q.k)) * q.m * (at9('office') ? 1.1 : 1));
 export function bring(q) { if (have(q.k) < q.n) return 0; const paid = mw().st[q.k].c * q.n, c = askPay(q); take(q.k, q.n); mw().ak.L = mw().ak.L.filter(x => x !== q); earn(c, 'trade'); won(c - paid); mw().sold9 = (mw().sold9 || 0) + q.n; mw().tot = (mw().tot || 0) + q.n; changed('own'); return c; }
 
 // ---------- carts and ships ----------
-export const hours = port => 18 + 9 * HARB.indexOf(port), FREIGHT = .06, busy = () => mw().go.length >= 1 + lv('second');
+export const hours = port => Math.round((18 + 9 * HARB.indexOf(port)) * (at9('gate') ? .75 : 1)), FREIGHT = .06, busy = () => mw().go.length >= 1 + lv('second');
 // L: [[ware, how many]], q: how well it was loaded, back: what they should buy with the money, or null
 export function send(port, L, q, back) {
   const m = mw(), G = []; for (const [k, n] of L) { const c = m.st[k]?.c || 0, x = take(k, n); if (x) G.push([k, x, c]); } if (!G.length) return null; const e = { to: port, t0: now(), t: now() + hours(port), L: G, q: +q.toFixed(3), back: back || 0 }; m.go.push(e); m.n++; m.best = Math.max(m.best || 0, q); m.sum = (m.sum || 0) + q; changed('own'); return e;
@@ -67,7 +68,7 @@ export function tick() {
   for (const e of m.go.filter(e => e.t <= t)) { const r = result(e); m.go.splice(m.go.indexOf(e), 1); if (r.left > 0) earn(r.left, 'trade'); let n = 0; if (r.n) { n = put(e.back, r.n, r.p); if (n < r.n) earn(Math.round((r.n - n) * r.p), 'trade'); } won(r.gain); m.tot = (m.tot || 0) + e.L.reduce((a, [, x]) => a + x, 0); m.last = { ...e, ...r, n, d: S.day, home: n ? n * sellAt(e.back) - n * r.p : 0 }; (m.log ||= []).unshift(m.last); m.log.length = Math.min(8, m.log.length); for (const h of hooks.home) h(m.last); changed('own'); }
 }
 export const kin = port => PORT[port].n;
-export function morning(L) { if (!own()) return; tick(); const A = asks().filter(q => have(q.k) >= q.n); if (A.length) L.push(`Somebody in town needs ${count(A[0].k, A[0].n)} today, and you’ve got them in your lock-up.`); }
+export function morning(L) { if (!own()) return; tick(); const A = asks().filter(q => have(q.k) >= q.n); if (A.length) L.push(`Somebody in town needs ${count(A[0].k, A[0].n)} today, and you’ve got them in your ${S.hm === 'trade' ? 'storehouse' : 'lock-up'}.`); }
 
 // ---------- with Lucian Gaunt ----------
 export function kit(d) {
