@@ -4,6 +4,9 @@ import { METALS, MK, alloy } from './metal.js';
 import { GEMS, meleeMaterial, meleeGeometry, gemMaterial, gemGeometry, setPlanes, polyhedron, roughPlanes, stoneMesh, cutFaces } from './gems.js';
 import { DESIGNS, itemGroup } from './designs.js';
 import { mat } from './tex.js'; import { isArms, armsSlot } from './arms.js';
+// The big heap lies behind a door at z -4 in every home. Fifty thousand coins aren't drawn while that door is out of sight, or while you look down through it from a floor above and only see the ground behind it
+const DOORB = new THREE.Box3(new THREE.Vector3(2.5, 0, -4.7), new THREE.Vector3(4.7, 2.8, -3.6)), FRU = new THREE.Frustum(), FM = new THREE.Matrix4();
+export function veil(H, cam) { if (!H) return; const c = cam.position, d = c.z + 4, front = 4.7 - (H.h.R || 4.2) - .3; let on = true; if (d > .3) { if (c.y > 2.8 && 2.8 - Math.max(0, front) * (c.y - 2.8) / d < 0) on = false; else { FM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); FRU.setFromProjectionMatrix(FM); on = FRU.intersectsBox(DOORB); } } H.h.I.visible = on; }
 import { thrift } from './clocks.js'; import { wparts } from './joins.js';
 import { sfx } from './audio.js';
 

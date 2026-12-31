@@ -18,7 +18,7 @@ const lv = k => S.up?.[k] || 0, olds = () => S.dv?.old || [];
 // ---------- selling what is broken, as it is ----------
 const K9 = [1, 1.5, 2.1], unitOf = id => X.HALL[id]?.u?.[0] || 5200;
 export const look = { more: () => 1 }; // the hall with the glass cases (grand.js)
-export const priceOf = o => Math.max(30, Math.round(unitOf(o.from) * 5.5 * (.8 + (o.v || .5) * .4) * K9[lv('dtab')] * look.more()));
+export const priceOf = o => Math.max(30, Math.round(unitOf(o.from) * 5.5 * (.8 + (o.v || .5) * .4) * K9[lv('dtab')] * look.more() * (S.hm === 'delve' && S.hs?.delve?.st?.finds ? 1.1 : 1))); // a room for the finds at home (h_delve.js)
 const WHO = ['a retired captain who has a whole room full of them', 'a lady in the Crown who never says what she wants them for', 'a schoolmaster from Tamar', 'two brothers who can’t agree on anything else', 'somebody who writes very long letters and never comes themself'];
 function sell(o) { const c = priceOf(o); S.dv.old = olds().filter(q => q !== o); st().sold++; earn(c, 'found'); changed('own'); return c; }
 

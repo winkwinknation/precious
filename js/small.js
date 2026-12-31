@@ -198,6 +198,7 @@ export function fit9(I) {
 }
 // The same for the delver: a lamp, then a glass case for old things, a better bed, a bath, and a flask that hangs on the rack
 export function fitD(I) {
+  if (I.H) return I.H.fit?.(I); // a house of its own shape puts these things somewhere else (h_delve.js)
   const U = S.up || {}, t = U.dtab || 0, d = U.dbed || 0, f = U.dflask || 0, key = [t, d, f].join(); if (I.fk9 === key) return; I.fk9 = key; if (I.fg9) { I.scene.remove(I.fg9); I.fg9.traverse(o => o.geometry?.dispose?.()); }
   const g = I.fg9 = new THREE.Group(), b = new Builder(); I.scene.add(g); const X = 3.7, Z = 3.2, CU = [.92, .50, .32];
   if (t > 0) { b.geo('brass', lathe([[0, 0], [.075, 0], [.08, .012], [.03, .03], [.018, .12], [.05, .16], [.055, .22], [.02, .235], [0, .235]], 24), 1.02, .80, -.28, { c: [.9, .72, .4] }); b.geo('glass', lathe([[.03, 0], [.052, .05], [.034, .13], [.03, .2]], 22), 1.02, 1.03, -.28, { c: [.95, .95, .9] }); b.geo('brass', new THREE.TorusGeometry(.055, .007, 8, 30), 1.66, .815, -.34, { rx: PI / 2, c: [.9, .72, .4] }); b.geo('glass', new THREE.CylinderGeometry(.052, .052, .006, 28), 1.66, .815, -.34, { c: [.9, .95, .98] }); rod(b, 'oak', [[1.715, .815, -.31], [1.83, .812, -.25]], .010, { c: mul(OK, .7) }); for (let i = 0; i < 4; i++) W2(b, 'painted', .10, .002, .065, 1.95 + (i % 2) * .12, .812, -.38 + Math.floor(i / 2) * .09, { c: [.90, .87, .78], ry: .1 * i }); }
@@ -208,7 +209,7 @@ export function fitD(I) {
   b.build(g, {});
 }
 // The door to the living rooms (dwelling.js): [x, z, the way it faces, [x, z, yaw of whoever waits for you on the first morning]]
-function bladeGeo() { const s = new THREE.Shape(); s.moveTo(-.026, 0); s.lineTo(-.0215, .70); s.lineTo(0, .82); s.lineTo(.0215, .70); s.lineTo(.0255, .46); s.lineTo(.0215, .452); s.lineTo(.0258, .440); s.lineTo(.026, .23); s.lineTo(.0225, .224); s.lineTo(.026, .214); s.lineTo(.026, 0); const g = new THREE.ExtrudeGeometry(s, { depth: .003, bevelEnabled: true, bevelSize: .0045, bevelThickness: .0042, bevelSegments: 2 }); g.translate(0, 0, -.0015); return g; }
+export function bladeGeo() { const s = new THREE.Shape(); s.moveTo(-.026, 0); s.lineTo(-.0215, .70); s.lineTo(0, .82); s.lineTo(.0215, .70); s.lineTo(.0255, .46); s.lineTo(.0215, .452); s.lineTo(.0258, .440); s.lineTo(.026, .23); s.lineTo(.0225, .224); s.lineTo(.026, .214); s.lineTo(.026, 0); const g = new THREE.ExtrudeGeometry(s, { depth: .003, bevelEnabled: true, bevelSize: .0045, bevelThickness: .0042, bevelSegments: 2 }); g.translate(0, 0, -.0015); return g; }
 export const BACK = {
   wood: [3.2, 1.85, -PI / 2, [1.6, .05, .05]], smith: [.36, -2.7, 0, [1.6, 0, .05]], clock: [2.45, -2.7, 0, [1.7, .05, 0]], glass: [-3.2, -.48, PI / 2, [1.7, .05, 0]], brew: [4, -1.03, -PI / 2], inn: [4, 2.22, -PI / 2], delve: [-3.7, 1.42, PI / 2, [2.2, .6, -.27]], trade: [4, -.86, -PI / 2, [1.75, .62, 0]], herb: [-3.75, -1.52, PI / 2],
 };

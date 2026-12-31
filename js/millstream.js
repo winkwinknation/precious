@@ -7,8 +7,70 @@ import { inside, rod } from './room.js';
 import { put, rbox } from './props.js';
 import * as To from './town.js'; import * as Sr from './street.js'; import * as Gr from './green.js';
 import { late, extras, townTrees } from './city.js'; import { boat } from './marks.js'; import { boulder } from './forestfit.js';
-import { guildSheet, guildSign } from './guildsigns.js'; import { headY } from './lantern.js';
+import { guildSheet, guildSign } from './guildsigns.js'; import { headY } from './lantern.js'; 
 import { HW, WY, BED, cx, S0, N0, X0, X1, POND, FALL, STAIR, LOOK, BRIDGES, BL, LINDEN, lawn, shore } from './millplan.js';
+
+import { S } from './state.js';
+// ---- homefront.js
+const $homefront = (() => {
+// The homes of the trades from outside, where they're not simply a house in the row: the lantern tower on the Millstream, the clockmaker's narrow house on Linden Square.
+// millstream.js calls these while it builds the quarter. What only shows once somebody has built it (the glass clock) is a group of its own that is switched on.
+
+
+
+
+ 
+
+
+
+
+const mul = (c, k) => c.map(v => v * k), CR = [.86, .8, .68], SN = [.92, .90, .84], IR = [.34, .35, .38], show = []; // show: [group, is it there?, what moves]
+const built = (k, id) => S.hm === k && !!S.hs?.[k]?.st?.[id];
+// a ring of cut stone round a tower
+const ring = (b, y, R, h, n, c = CR, m = 'dress') => b.cyl(m, 0, y, 0, R, R, h, n, { c, under: 1 });
+
+// ---------- the lantern tower ----------
+// at (x, z), its door looks to ry. icon: the number of the picture over the door. Gives back where the door is
+function tower(C, x, z, ry, icon) {
+  const b = C.b, r = RNG(5058), lo = LO(), n = lo ? 20 : 40, R0 = 4.62, R = 4.34, RT = 4.16, H = 9.3, K = { ...C.K, style: 'stone', g: 'rubble', gc: SN, r: RNG(5059), sh: [.16, .035, .026] }, RG = y => R + (RT - R) * y / H; b.at(x, 0, z, ry);
+  b.cyl('ashlar', 0, -.4, 0, R0 + .1, R + .06, 1.5, n, { c: mul(CR, .92), nocap: 1 }); ring(b, 1.06, R + .14, .16, n); b.cyl('rubble', 0, 1.1, 0, RG(1.1), RT, H - 1.1, n, { c: SN, nocap: 1 }); for (const y of [3.72, 6.62]) ring(b, y, RG(y) + .08, .15, n);
+  // the walk round the top, on small brackets
+  const N = lo ? 20 : 36; for (let i = 0; i < N; i++) inside(b, 0, 0, 0, i / N * TAU, () => { b.box('dress', 0, H - .46, RT + .12, .20, .22, .34, { c: mul(CR, .9), no: 'b' }); b.box('dress', 0, H - .24, RT + .20, .20, .24, .52, { c: CR }); }); ring(b, H, RT + .52, .20, n); b.cyl('lead', 0, H + .19, 0, RT + .4, 1.4, .16, n, { c: [.62, .64, .68], nocap: 1 });
+  { const Q = RT + .42, P = lo ? 14 : 28; for (const [y, w] of [[H + 1.12, .030], [H + .66, .016], [H + .32, .016]]) b.geo('iron', new THREE.TorusGeometry(Q, w, 6, lo ? 40 : 80), 0, y, 0, { rx: PI / 2, c: IR }); for (let i = 0; i < P; i++) { const a = (i + .5) / P * TAU, X = Math.sin(a) * Q, Z = Math.cos(a) * Q; b.box('iron', X, H + .2, Z, .045, .95, .045, { c: IR, ry: a }); if (!lo) b.geo('iron', new THREE.SphereGeometry(.045, 8, 6), X, H + 1.18, Z, { c: IR }); } }
+  // the lantern room: eight panes, an iron frame, and a roof like a hat
+  { const Y = H + .3, a8 = 1.72, W = 2 * a8 * Math.tan(PI / 8); for (let i = 0; i < 8; i++) inside(b, 0, 0, 0, i * PI / 4, () => { b.box('painted', 0, Y, a8 - .05, W, .72, .10, { c: [.13, .18, .20] }); for (const y of [Y + .72, Y + 1.54, Y + 2.34]) b.box('iron', 0, y, a8, W, .06, .09, { c: IR }); b.box('iron', 0, Y + .74, a8 + .005, .035, 1.6, .05, { c: IR }); b.box('iron', W / 2, Y, a8 - .02, .12, 2.42, .12, { c: IR, ry: PI / 8 }); });
+    { const M = new THREE.MeshStandardMaterial({ color: 0x9fb0b0, roughness: .14, emissive: 0xffb45e, emissiveIntensity: 0, envMapIntensity: 1.2 }), g = new THREE.Mesh(new THREE.CylinderGeometry((a8 - .02) / Math.cos(PI / 8), (a8 - .02) / Math.cos(PI / 8), 1.62, 8, 1, true, PI / 8), M), G = new THREE.Group(); G.add(g); G.position.set(x, Y + 1.54, z); G.rotation.y = ry; C.scene.add(G); show.push([G, () => true, city => { M.emissiveIntensity = .06 + 1.5 * (city.nightK || 0); }]); }
+    const F = lo ? 4 : 8, y0 = Y + 2.40, hh = 2.25, q = u => 2.22 * (1 - u) + .10 * u - .30 * Math.sin(u * PI); for (let i = 0; i < F; i++) { const u0 = i / F, u1 = (i + 1) / F; b.cyl('slate', 0, y0 + hh * u0, 0, q(u0) + .035, q(u1), hh / F, 16, { c: mul([.80, .88, .96], .92 + r() * .16), nocap: 1, under: 1, turn: PI / 16 }); } b.geo('lead', new THREE.SphereGeometry(.17, 14, 10), 0, y0 + hh + .08, 0, { c: [.7, .7, .74] }); b.geo('iron', new THREE.CylinderGeometry(.018, .03, 1.2, 8), 0, y0 + hh + .75, 0, { c: IR }); b.box('iron', .10, y0 + hh + 1.02, 0, .56, .03, .03, { c: IR }); b.box('brass', .34, y0 + hh + .90, 0, .20, .26, .015, {}); }
+  // windows: they follow the stair inside
+  const win = (a, y, w, h, o = {}) => inside(b, 0, 0, 0, a, () => To.surfWin(b, K, 0, y, RG(y) + .015, w, h, { stone: 1, lat: 1, B: .16, key: 1, ...o })); for (const a of [-.86, .86]) win(a, 1.55, .62, 1.25); win(-.55, 4.35, .84, 1.35, { sh: K.sh }); win(.12, 4.65, .84, 1.35, { sh: K.sh }); win(.80, 4.35, .84, 1.35, { sh: K.sh }); win(-.86, 7.25, .56, 1.0); win(-.22, 7.25, .56, 1.0); win(.46, 7.25, .56, 1.0);
+  // the porch
+  { const z1 = R0 + .34, sc = mul(CR, 1.04); for (const s of [-1, 1]) { b.box('ashlar', s * .82, 0, z1 - .42, .52, 2.34, .84, { c: sc }); b.box('dress', s * .82, 0, z1 - .41, .60, .34, .92, { c: mul(CR, .92) }); To.slab(b, s * .82, 2.3, z1 - .40, .62, .13, .94, CR); } b.box('ashlar', 0, 2.43, z1 - .42, 2.16, .40, .84, { c: sc }); for (const s of [-1, 1]) b.box('slate', s * .60, 2.96, z1 - .38, 1.42, .07, 1.12, { c: [.78, .86, .95], rz: -s * .42 }); b.quad('ashlar', [-1.08, 2.82, z1], [1.08, 2.82, z1], [0, 3.30, z1], [0, 3.30, z1], { c: sc }); To.doorway(b, K, 0, 0, 1.12, 2.3, z1 - .10, { d: .26, c: [.055, .10, .15], stone: 1, strap: 1 }); b.solid(-.82, z1 - .42, .56, .9); b.solid(.82, z1 - .42, .56, .9);
+    rod(b, 'iron', [[1.02, 2.62, z1 - .02], [1.02, 2.72, z1 + .30], [1.02, 2.62, z1 + .42]], .016, { c: IR }); b.geo('iron', new THREE.CylinderGeometry(.02, .11, .09, 8), 1.02, 2.56, z1 + .42, { c: IR }); b.geo('painted', new THREE.CylinderGeometry(.062, .05, .17, 8), 1.02, 2.43, z1 + .42, { c: [1, .8, .5] }); b.geo('iron', new THREE.CylinderGeometry(.075, .06, .03, 8), 1.02, 2.33, z1 + .42, { c: IR });
+    inside(b, 0, 0, 0, -.40, () => guildSign(b, 0, 2.62, RG(2.6) + .05, icon)); }
+  // two buttresses where the tower stands between its neighbours, and ivy on the northern side
+  for (const s of [-1, 1]) inside(b, 0, 0, 0, s * 1.17, () => { b.box('ashlar', 0, 0, R0 - .02, .62, 2.3, .84, { c: mul(CR, .95) }); To.slab(b, 0, 2.3, R0 - .05, .72, .16, .92, CR); b.box('ashlar', 0, 2.4, R0 - .16, .52, 2.5, .50, { c: mul(CR, .98) }); To.slab(b, 0, 4.9, R0 - .18, .62, .14, .58, CR); }); for (let i = 0; i < 4; i++) inside(b, 0, 0, 0, .52 + i * .16, () => Gr.ivy(b, -.40, .40, 0, 5.6 - Math.abs(i - 1.6) * 1.2, RG(2) + .05 + (i < 1 ? .1 : 0), { seed: 90 + i })); for (let i = 0; i < 6; i++) if (Math.abs(i - 2.5) > .8) inside(b, 0, 0, 0, (i - 2.5) * .36, () => Gr.weeds(b, -.7, .7, 0, R0 + .14, r, .6));
+  // the old lantern store at the back, against the terrace
+  b.box('rubble', 0, 0, -3.6, 7.6, 5.4, 3.2, { c: mul(SN, .9), no: 'b' }); b.box('slate', 0, 5.36, -3.6, 7.7, .14, 3.4, { c: [.78, .86, .95] });
+  for (let i = 0; i < 6; i++) b.solid(0, 0, R * 2 * .97, R * 2 * .26, { ry: i * PI / 6 }); b.solid(0, -3.6, 7.6, 3.2); b.at(0, 0, 0); const d = R0 + .34; return [x + Math.sin(ry) * d, z + Math.cos(ry) * d, ry, 0];
+}
+
+// ---------- the clockmaker's narrow house: what comes with it ----------
+// the gate and the wall in the gap next to the house
+function gap(C, x, z, w) {
+  const b = C.b, K = { ...C.K, g: 'brick', r: RNG(7029) }, c = [.95, .80, .70]; b.at(x, 0, z, 0); To.wall(b, 'brick', -w / 2, w / 2, 0, 2.5, .15, [{ x: 0, y: 0, w: 1.05, h: 2.1, d: .26 }], c); inside(b, 0, 0, -.15, PI, () => To.wall(b, 'brick', -w / 2, w / 2, 0, 2.5, 0, [], c)); To.slab(b, 0, 2.5, 0, w, .12, .46, CR); To.doorway(b, K, 0, 0, 1.05, 2.1, .15, { d: .2, c: [.055, .11, .09], stone: 1 }); for (const s of [-1, 1]) b.geo('dress', new THREE.SphereGeometry(.17, 16, 12), s * (w / 2 - .3), 2.79, 0, { c: CR }); Gr.ivy(b, .55, w / 2, 0, 2.6, .19, { seed: 77, rose: 1 }); Gr.ivy(b, -w / 2 + .05, -.78, 0, 2.2, .19, { seed: 79 }); Gr.weeds(b, -w / 2, -.7, 0, .2, C.r, .6); Gr.bush(b, .2, .1, -3.4, 1.0, 2.6, C.r, .8, { rose: 1 }); b.solid(0, 0, w, .5); b.at(0, 0, 0);
+}
+// the big clock of glass in the gable: numbers of iron, hands that show the time, and light behind it at night
+function glassClock(C, x, y, z, R) {
+  const G = new THREE.Group(), e = new Builder(60), lo = LO(); e.mats = C.b.mats; G.position.set(x, y, z); const mk = (f, p) => { const q = new Builder(8), g = new THREE.Group(); q.mats = C.b.mats; f(q); q.build(g, {}); (p || G).add(g); return g; };
+  const M = new THREE.MeshStandardMaterial({ color: 0xc9d6d4, roughness: .12, metalness: .1, emissive: 0xffc980, emissiveIntensity: 0, envMapIntensity: 1.5 }), disc = new THREE.Mesh(new THREE.CircleGeometry(R, lo ? 40 : 72), M); G.add(disc);
+  mk(b => { b.geo('dress', new THREE.TorusGeometry(R + .07, .10, 10, lo ? 40 : 72), 0, 0, 0, { c: CR }); b.geo('iron', new THREE.TorusGeometry(R * .70, .013, 6, 60), 0, 0, .02, { c: [.14, .14, .15] }); for (let i = 0; i < 4; i++) b.geo('iron', new THREE.BoxGeometry(.022, R * 1.98, .022), 0, 0, .01, { rz: i * PI / 4, c: [.16, .16, .17] }); for (let i = 0; i < 12; i++) { const a = i * PI / 6, L = i % 3 ? .20 : .30; for (const s of i % 3 ? [0] : [-1, 1]) b.geo('iron', new THREE.BoxGeometry(.045, L, .02), Math.sin(a) * (R - .04 - L / 2) + Math.cos(a) * s * .035, Math.cos(a) * (R - .04 - L / 2) - Math.sin(a) * s * .035, .025, { rz: -a, c: [.10, .10, .11] }); } });
+  const hand = (L, w, d) => { const g = mk(b => { b.geo('iron', new THREE.BoxGeometry(w, L, .014), 0, L / 2 - .1, 0, { c: [.08, .08, .09] }); b.geo('iron', new THREE.SphereGeometry(w * 1.5, 12, 8), 0, L * .66, 0, { s: [1, 1.8, .3], c: [.08, .08, .09] }); }); g.position.z = d; return g; }, h = hand(R * .62, .06, .045), m = hand(R * .92, .038, .062); C.scene.add(G);
+  show.push([G, () => built('clock', 'face'), city => { const t = S.hour ?? 10; h.rotation.z = -t / 12 * TAU; m.rotation.z = -(t % 1) * TAU; M.emissiveIntensity = .05 + .95 * (city.nightK || 0); }]); return G;
+}
+let wait = 0; extras.push({ make() { wait = 0; }, tick(C, dt) { if ((wait -= dt) > 0) return; wait = .5; for (const [g, on, f] of show) { const v = on(); if (g.visible !== v) { g.visible = v; C.sunmap?.redraw(); } if (v) f(C); } } });
+return { tower, gap, glassClock };
+})();
+const Hf = $homefront;
 
 const E = PI / 2, W = -PI / 2, mul = (c, k) => c.map(v => v * k), CR = [.86, .8, .68], ST = [.8, .77, .71], UP = Array(4).fill([0, 1, 0]);
 const T = m => (MATS[m] || mat(m)).userData.T || 1;
@@ -151,7 +213,7 @@ function north(C, b, r, g) {
   ground(b); waters(g); fall(b, g, C.H); bridges(b, r); const out = {};
   // west bank, backs against the terrace
   doorOf('potter', shopOf(C, 'pot', 66.5, -65.8, E, 7.6, 8, { seed: 5011, fl: 2, style: 'stone', g: 'field', rc: [.92, .84, .8], ends: [1, 0], sh: [.055, .14, .125], oriel: 0, rh: 3.5 }), 8); shopOf(C, 'tankard', 66.5, -73.2, E, 7.2, 8, { seed: 5023, fl: 3, style: 'tim', g: 'brick', wc: [1.12, .96, .66], ends: [0, 0], front: 1 });
-  doorOf('fitter', shopOf(C, 'cabinet', 66.5, -81, E, 8.4, 8, { seed: 5040, fl: 2, style: 'plain', g: 'rubble', wc: [.84, .92, .98], ends: [0, 0], shop: 6, kd: 5, sc: [.055, .09, .15] }), 8); shopOf(C, 'lantern', 66.5, -89.1, E, 7.8, 8, { seed: 5058, fl: 3, style: 'stone', g: 'ashlar', roof: 'slate', rc: [.86, .9, 1], ends: [0, 0], sh: [.16, .035, .026] }); doorOf('stove', shopOf(C, 'stove', 66.5, -96.8, E, 7.6, 8, { seed: 5061, fl: 2, style: 'tim', g: 'field', wc: [1.04, .68, .48], ends: [0, 0], fl0: .8 }), 8); doorOf('cooper', shopOf(C, 'barrel', 66.5, -104.6, E, 8, 8, { seed: 5077, fl: 3, style: 'plain', g: 'brick', wc: [1.08, 1, .84], ends: [0, 1], fl0: .7 }), 8);
+  doorOf('fitter', shopOf(C, 'cabinet', 66.5, -81, E, 8.4, 8, { seed: 5040, fl: 2, style: 'plain', g: 'rubble', wc: [.84, .92, .98], ends: [0, 0], shop: 6, kd: 5, sc: [.055, .09, .15] }), 8); MDOOR['s:lantern'] = Hf.tower(C, 68.7, -89.1, E, TRADES.indexOf('lantern')); doorOf('stove', shopOf(C, 'stove', 66.5, -96.8, E, 7.6, 8, { seed: 5061, fl: 2, style: 'tim', g: 'field', wc: [1.04, .68, .48], ends: [0, 0], fl0: .8 }), 8); doorOf('cooper', shopOf(C, 'barrel', 66.5, -104.6, E, 8, 8, { seed: 5077, fl: 3, style: 'plain', g: 'brick', wc: [1.08, 1, .84], ends: [0, 1], fl0: .7 }), 8);
   // east bank
   out.wheel = mill(C, b, r, g); const sm = shopOf(C, 'anvil', 97, -76.4, W, 8, 8, { seed: 5102, fl: 2, style: 'tim', g: 'rubble', wc: [1.06, .9, .7], ends: [1, 1], bk: ['gate'], door: 2, gate: 1, front: 1 }); void sm; loft(C, b, r); shopOf(C, 'glass', 95.5, -104.5, W, 8, 8, { seed: 5120, fl: 2, style: 'plain', g: 'brick', wc: [.84, .94, .78], ends: [1, 1], sh: [.055, .09, .15] });
   { b.at(103.4, 0, -107.6); const c = [.98, .82, .72]; b.cyl('brick', 0, -.2, 0, 2.5, 1.15, 9.4, LO() ? 12 : 22, { c, nocap: 1 }); b.cyl('brick', 0, 9.2, 0, 1.15, 1.0, 2.6, LO() ? 12 : 22, { c, nocap: 1 }); for (const [y, R] of [[9.1, 1.24], [11.6, 1.16]]) b.cyl('dress', 0, y, 0, R, R, .26, LO() ? 12 : 22, { c: CR, under: 1 }); b.cyl('hole', 0, 11.88, 0, .8, .8, .01, 14); b.solid(0, 0, 4.4, 4.4); b.at(0, 0, 0); C.chim.push(V3(103.4, 12, -107.6)); }
@@ -176,7 +238,7 @@ function overlook(C, b, r) {
 
 // ---------- Linden Square ----------
 function linden(C, b, r) {
-  const f = b; doorOf('lock', shopOf(C, 'key', 41.9, -10.7, 0, 7.4, 7.4, { seed: 7012, fl: 3, style: 'tim', g: 'ashlar', wc: [1.1, .86, .56], ends: [1, 0], shop: 3, kd: 4, sc: [.055, .10, .10] }), 7.4); shopOf(C, 'clock', 49.4, -10.7, 0, 7.6, 7.4, { seed: 7025, fl: 2, style: 'plain', g: 'brick', wc: [.84, .92, .98], ends: [0, 0], shop: 4, sc: [.055, .09, .15] }); shopOf(C, 'mortar', 57, -10.7, 0, 7.6, 7.4, { seed: 7031, fl: 2, style: 'tim', g: 'field', wc: [.84, .94, .78], ends: [0, 1], shop: 5, sc: [.035, .075, .05] });
+  const f = b; doorOf('lock', shopOf(C, 'key', 41.9, -10.7, 0, 7.4, 7.4, { seed: 7012, fl: 3, style: 'tim', g: 'ashlar', wc: [1.1, .86, .56], ends: [1, 0], shop: 3, kd: 4, sc: [.055, .10, .10] }), 7.4); { const h = shopOf(C, 'clock', 47.98, -10.7, 0, 4.7, 7.4, { seed: 7025, fl: 3, style: 'tim', g: 'brick', wc: [.90, 1.02, .86], ends: [0, 1], shop: 4, kd: 6, sc: [.045, .10, .08], front: 1, rh: 4.1, j: .22 }); Hf.glassClock(C, 47.98, h.h.H0 + 5.3 + 1.42, -10.7 + 3.7 + .22 * 2 + .12, 1.06); Hf.gap(C, 51.78, -7.4, 2.86); } shopOf(C, 'mortar', 57, -10.7, 0, 7.6, 7.4, { seed: 7031, fl: 2, style: 'tim', g: 'field', wc: [.84, .94, .78], ends: [1, 1], shop: 5, sc: [.035, .075, .05] });
   shopOf(C, 'scales', 41.6, 13, PI, 7.2, 8, { seed: 7048, fl: 3, style: 'stone', g: 'sand', ends: [0, 1], shop: 1, sc: [.12, .065, .04] }); shopOf(C, 'wheat', 48.6, 13, PI, 6.8, 8, { seed: 7054, fl: 2, style: 'tim', g: 'field', wc: [1.12, .96, .66], ends: [0, 0], shop: 9, sc: [.09, .12, .055] }); shopOf(C, 'plane', 55.5, 13, PI, 7, 8, { seed: 7063, fl: 2, style: 'plain', g: 'wood', wc: [1.06, .78, .66], ends: [0, 0], bk: ['gate'], gate: 1, door: 2 }); shopOf(C, 'bed', 62.8, 13, PI, 7.6, 8, { seed: 7070, fl: 3, style: 'tim', g: 'brick', wc: [1.12, 1.08, 1], ends: [1, 0], fl0: .9, sh: [.055, .14, .125] });
   // the tree in the middle, with a bench all the way round
   { b.at(LINDEN[0], 0, LINDEN[1]); const lo = LO(), n = lo ? 16 : 32; b.cyl('dress', 0, 0, 0, 1.12, 1.08, .34, n, { c: CR, nocap: 1 }); b.cyl('soil', 0, .3, 0, 1.0, 1.0, .02, n, { c: [.6, .5, .4] }); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; inside(b, 0, 0, 0, a, () => { for (const [z, w] of [[1.3, .72], [1.47, .81], [1.64, .9]]) b.box('wood', 0, .44, z, w, .045, .14, { c: mul([.8, .62, .45], .9 + (i % 3) * .07) }); b.box('oak', .36, 0, 1.36, .07, .44, .4, { c: [.5, .4, .3] }); }); } for (let i = 0; i < 26; i++) { const a = r() * TAU, q = .55 + r() * .35; Gr.tuft(b, Math.cos(a) * q, .3, Math.sin(a) * q, r, .8, r() < .5 ? 'celan' : 'grass', 1.4); } b.solid(0, 0, 3.0, 3.0, { ry: 0 }); b.at(0, 0, 0); }
