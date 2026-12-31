@@ -1,6 +1,7 @@
 // The old halls: which doors there are and what they want to see, one trip from stair to stair, what falls, what is written on the walls, and what is waiting on the bottom floor.
+import { cameAs } from './trades.js';
 import * as Rp from './repute.js'; import { V3 } from './core.js';
-import { S, METALS, GEMS, CUTS, earn, changed, lvOf, itemValue, itemName } from './state.js';
+import { S, METALS, GEMS, CUTS, earn, changed, lvOf, itemValue, itemName, has9 } from './state.js';
 import { LEVELS } from './mine.js'; import * as Kit from './fightkit.js'; import { dressAtLid } from './dress.js';
 import { Halls } from './hallmap.js';
 import { Host, OLD } from './husks.js';
@@ -845,14 +846,15 @@ Object.assign(SIDE, {
   hammer1: { who: 'sunniva', t: 'The First Smith\u2019s hammer', ok: () => !!S.hl?.won?.smith && S.own.smithy, opt: 'Tell her about the First Smith', ask: ['He sat down? On the anvil?', 'My father did that on his last day at work. I told him to get off, because it was still hot. He said he\u2019d been standing in front of it for fifty years, and now he wanted to sit down for once.', 'I\u2019d like to hang something up for them. There are two nails over that forge, and I\u2019ve only got Dad\u2019s hammer. Would you make me another one, out of heartiron, if you can spare it? We won\u2019t use it. I\u2019d just like to have it there.'],
     steps: [{ at: 'sunniva', s: 'Forge a war hammer for Sunniva Garrow, at least two fifths heartiron, and judged 88 or better.', opt: 'Give her the hammer', need: 'A war hammer, at least two fifths heartiron, and judged 88 or better', take: ['piece', i => i.design === 'hammer' && (i.comp?.he || 0) >= .39 && i.q >= .876], pay: 1.7, plus: 40000, back: ['That\u2019s a fine hammer. No, you hang it up. You made it.', 'There. That one\u2019s for the First Smith, and the old one is Dad\u2019s. And you can use mine whenever you need it.', 'Right, the fire\u2019s hot. Shall we make something?'] }], warm: { sunniva: 40 }, rep: { renown: 8 } },
 });
+const first9 = () => cameAs(S) === 'gold'; // whoever began in Osric Thale's house
 // What to look for next, when the story of the crown is over. One thing at a time, and the garden and the smithy have a line of their own
 const NEXT = [
   [() => Nether.nt().lv > 0, 'The iron lid', () => Nether.mayOpen() ? 'Wren Thorne guards an iron lid in the mine yard. It has been shut for nine years, but she might open it for you now.' : 'Wren Thorne guards an iron lid in the mine yard. She might open it once you’ve got a good name in one of the guilds, or if old Isaac, in the tavern, speaks up for you.', 'wren'],
-  [() => S.gd?.own, 'The hook with the green ribbon', 'There is a hook in your workshop with a green ribbon on it, where a key used to hang. Ask Bettany Reeve on Market Square about the garden.', 'bettany'],
-  [() => S.own.smithy, 'The boarded-up door', 'Bring some black iron home from under the lid, and then listen at the boarded-up door in your workshop.', 'home'],
+  [() => S.gd?.own, () => first9() ? 'The hook with the green ribbon' : 'The yard behind your house', () => first9() ? 'There is a hook in your workshop with a green ribbon on it, where a key used to hang. Ask Bettany Reeve on Market Square about the garden.' : 'It’s full of brambles. Gideon Plumb and his people can clear it, and then you have a garden of your own.', () => first9() ? 'bettany' : 'gideon'],
+  [() => S.own.smithy || !first9() && (has9('smith') || S.lr?.smith), () => first9() ? 'The boarded-up door' : 'The smithy in Tinker’s Lane', () => first9() ? 'Bring some black iron home from under the lid, and then listen at the boarded-up door in your workshop.' : 'Sunniva Garrow has forged armour all her life. Go and see her, and ask whether she’ll teach you.', () => first9() ? 'home' : 'sunniva'],
   [() => S.fo?.hi, 'The gate on the Miners\u2019 Road', 'Gerda Holt, who looks after the forest outside the city wall, needs people who can swing an axe. Go through the gate on the Miners\u2019 Road to Hollin End.', 'gerda'],
   [() => S.own.wood || (S.fo?.q || 0) < 1, 'The joinery at Hollin End', 'Anselm Birk\u2019s workshop is too big for one man. Go and talk to him.', 'anselm'],
-  [() => S.own.engine, 'The iron door in the smithy', 'There is an iron door in the corner of the smithy. You can hear somebody humming on the other side.', 'home'],
+  [() => S.own.engine, 'The iron door in the smithy', 'There is an iron door in the corner of the smithy. You can hear somebody humming on the other side.', () => first9() ? 'home' : 'sunniva'],
   [() => S.own.table, 'The empty place in the glasshouse', 'Something round and heavy used to stand in the glasshouse in your garden. Go and look at the mark that it left.', 'home'],
   [() => Nether.nt().lv > 1, 'More rope', 'Wren Thorne needs more rope to get you down to the Lantern Wood.', 'wren'],
   [() => hl().op.count, 'The door behind the timber', () => `There is a door without a handle in the Lantern Wood, the second level under the iron lid. It is right beside the landing, a few steps from where the bucket sets you down, behind some fallen timber. You can also go straight to it from the list at the lid, under The old halls.${brief('count')}`, 'wren'],
@@ -870,7 +872,7 @@ const NEXT = [
   [() => !isOpen('lowhall') || hl().won.halvard, 'The Lower Halls', 'The captain of the old guard is on the fifth floor, behind the great hall of Dun Orrin. Find out what became of him.', 'yrsa'],
   [() => have().length >= Object.keys(HEIR).length, 'The heirlooms of the old halls', () => `You have ${have().length} of the ${Object.keys(HEIR).length} heirlooms. The rest are still out there somewhere.`, 'wren'],
 ];
-const val = v => typeof v === 'function' ? v() : v; after.f = () => { if (!S) return null; const q = NEXT.find(q => !q[0]()); return q ? { t: val(q[1]), s: val(q[2]), at: q[3] } : null; };
+const val = v => typeof v === 'function' ? v() : v; after.f = () => { if (!S) return null; const q = NEXT.find(q => !q[0]()); return q ? { t: val(q[1]), s: val(q[2]), at: val(q[3]) } : null; };
 // Small, lasting things, inside the same limits as everything else (wear.js)
 const was = hooks.city; hooks.city = () => { const H = S.hl; return [...(was?.() || []), ...(H?.won?.steward ? [['coin', 1.2]] : []), ...(H?.won?.cantor ? [['life', 1.2]] : []), ...(H?.won?.smith ? [['edge', 1.2]] : []), ...(H?.won?.miller ? [['loot', 1.2]] : []), ...(H?.won?.warden ? [['nerve', 1.2]] : []), ...(H?.won?.foreman ? [['life', 1.2]] : []), ...(H?.won?.quarter ? [['life', 1.2]] : []), ...(H?.won?.collection ? [['coin', 1.2]] : []), ...(H?.won?.tide ? [['edge', 1.2]] : []), ...(H?.crown ? [['touch', 1.5]] : [])]; };
 { const p0 = hooks.parts; hooks.parts = (L, it) => p0(it.heir && sk('hold1') ? L.map(p => ({ ...p, v: p.v * 1.14 })) : L, it); }

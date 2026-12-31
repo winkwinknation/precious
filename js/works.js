@@ -1,4 +1,5 @@
 // Things in the city that arrive because of the player: better fittings for the stall and the shop, the later public works, and the trading ship at the quay.
+import { cameAs } from './trades.js';
 import { THREE, V3, RNG, PI, TAU, GLSL_NOISE } from './core.js';
 import { Builder } from './world.js'; import { stoneMesh } from './gems.js';
 
@@ -33,7 +34,7 @@ export function garden(leaf) {
 }
 // The bronze ring on Market Square, for the workshop in Tinker's Lane. It is there once your name is one that will last (repute.js)
 export const RING = [7.2, -13.2];
-function brass() { const c = document.createElement('canvas'); c.width = 640; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#7a5626'; g.fillRect(0, 0, 640, 256); g.strokeStyle = '#e8c680'; g.lineWidth = 5; g.strokeRect(14, 14, 612, 228); g.fillStyle = '#f6deA4'; g.textAlign = 'center'; g.font = '600 46px "Alegreya SC", Georgia, serif'; g.fillText('The Workshop', 320, 84); g.fillText('in Tinker’s Lane', 320, 138); g.font = '500 32px "Alegreya SC", Georgia, serif'; g.fillText('with thanks from Caldmere', 320, 200); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+function brass() { const c = document.createElement('canvas'); c.width = 640; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#7a5626'; g.fillRect(0, 0, 640, 256); g.strokeStyle = '#e8c680'; g.lineWidth = 5; g.strokeRect(14, 14, 612, 228); g.fillStyle = '#f6deA4'; g.textAlign = 'center'; g.font = '600 46px "Alegreya SC", Georgia, serif'; const own9 = cameAs(S) !== 'gold' && S.me?.s; g.fillText(own9 ? [S.me.f || S.me.n || '', own9].filter(Boolean).join(' ') : 'The Workshop', 320, own9 ? 112 : 84, 570); if (!own9) g.fillText('in Tinker’s Lane', 320, 138); g.font = '500 32px "Alegreya SC", Georgia, serif'; g.fillText('with thanks from Caldmere', 320, 200); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 export function ring() {
   const g = new THREE.Group(), b = new Builder(), c = [.93, .9, .84]; b.at(RING[0], 0, RING[1], .35);
   b.cyl('ashlar', 0, 0, 0, 1.25, 1.2, .16, 8, { c: [.8, .77, .72] }); b.cyl('ashlar', 0, .16, 0, .98, .95, .16, 8, { c: [.84, .81, .76] }); b.cyl('marble', 0, .32, 0, .7, .6, .95, 8, { c, nocap: 1 }); b.cyl('marble', 0, 1.27, 0, .74, .74, .1, 8, { c, under: 1 }); b.cyl('gilt', 0, 1.37, 0, .34, .26, .1, 20);

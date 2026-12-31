@@ -1,5 +1,6 @@
 // Your name in town: how far it has travelled (renown), what each part of town thinks of you, what you are known for, and what people say to you in the street.
 // Most of it is worked out from what you have done, so an old save has its good name from the first day. Only what fades or can be made good again is stored: S.op = { m, adj, t, k, ... }
+import { cameAs } from './trades.js';
 import { S, has9, changed, below, commission, DESIGNS, GEMS as G9, room, tradeOf, repOf, buyerFor, itemValue, itemName } from './state.js';
 import { el, modal, toast } from './ui.js';
 import { sk } from './skills.js'; import { LEVELS } from './mine.js';
@@ -85,7 +86,7 @@ const seeded = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a 
 // ok: when it is true. Everything that is said is about something that has really happened. w: how gladly it is said
 const F = () => fame(), K = k => op().k.includes(k), M = p => op().m[p] || 0, night = () => S.hour >= 20 || S.hour < 5, morn = () => S.hour < 11;
 export const HAIL = [
-  { t: 'You’re the one from Tinker’s Lane, aren’t you? Somebody told me about you.', ok: () => F() === 1, w: 2 }, { t: 'Is it true that you do everything yourself? Even the digging?', ok: () => F() > 0 && F() < 4 },
+  { t: 'You’re the one from Tinker’s Lane, aren’t you? Somebody told me about you.', ok: () => F() === 1 && cameAs(S) === 'gold', w: 2 }, { t: 'Is it true that you do everything yourself? Even the digging?', ok: () => F() > 0 && F() < 4 },
   { t: 'My sister bought something from you. She hasn’t taken it off since.', ok: () => S.stat.sold > 15 && best() === 'gold' }, { t: 'I walked past your stall yesterday. I’m still thinking about it.', ok: () => S.own.stall && S.stat.sold > 8 },
   { t: 'There’s light in your window until very late, you know. We can see it from our kitchen.', ok: () => F() > 1 },
   { t: 'Look, that’s the goldsmith! No, don’t point.', ok: () => F() > 2 && best() === 'gold', w: 2 }, { t: 'I told my brother that I’d seen you, and he didn’t believe me.', ok: () => F() > 3 }, { t: 'I’ve come all the way from the coast, and the first person I meet is you!', ok: () => F() > 4, w: 2 },

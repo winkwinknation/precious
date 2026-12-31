@@ -2870,6 +2870,11 @@ const second = () => OTHER.some(k => k !== cameAs(S) && has9(k)), days = () => O
 const key = (k, t) => input.touch ? `Tap ${t} at the top of the screen` : `Press ${k}`;
 
 // ---------- the chapters ----------
+// What two of them say to everybody who didn't begin in Tinker's Lane
+const gold9 = () => cameAs(S) === 'gold', ELSE9 = {
+  posy: 'You must be the new one! Josse said that you’d come and see me. So, selling. You put it on the table, you write a price on it, and then you talk to people. Most of them get nervous about the talking.',
+  bettany: 'There’s a yard behind your house, isn’t there? They’re all full of brambles, those yards. Let Gideon Plumb clear yours, and you’ve got yourself a garden.' };
+const words = c => gold9() ? c.say : c.id === 'sell' ? [ELSE9.posy, ...c.say.slice(1)] : c.id === 'green' ? [...(['farm', 'herb'].includes(cameAs(S)) ? [] : [c.say[0]]), ELSE9.bettany, c.say[2]] : c.say;
 const LIST = [
   { id: 'sell', who: 'posy', t: 'A table on Market Square', open: () => goods() && (sold() > 0 || (S.stat.made || 0) > 0) || S.own.stall, why: 'She sells vegetables on Market Square, and she knows how to talk to people.', say: [
     'You’re the one from Tinker’s Lane! Josse said that you’d come and see me. So, selling. You put it on the table, you write a price on it, and then you talk to people. Most of them get nervous about the talking.',
@@ -2925,8 +2930,8 @@ const LIST = [
     'Have you ever had your hands in the soil? You’ve got the right fingernails for it.',
     'There’s a garden behind your workshop, with a wall round it. It gets the sun until four, and nobody’s dug there for years.',
     'I’d start with marigolds. They forgive you everything. Water them in the evening, and pick them when they’re wide open.'], steps: [
-    { id: 'a', t: 'The key to the garden', s: 'Bettany Reeve has it. Her flower cart is on Market Square.', at: 'bettany', ok: () => !!S.gd?.own },
-    { id: 'b', t: 'Pick something that you’ve grown', s: 'Sow it in one of the beds behind your workshop, water it, and come back after a few days.', at: 'home', ok: () => (S.gd?.n || 0) > 0 || any(S.gb?.g) || has9('herb') }] },
+    { id: 'a', get t() { return gold9() ? 'The key to the garden' : 'A garden of your own'; }, s: () => gold9() ? 'Bettany Reeve has it. Her flower cart is on Market Square.' : 'Gideon Plumb builds on to your home: first a bedroom and a storeroom, and then the yard with the garden.', get at() { return gold9() ? 'bettany' : 'gideon'; }, ok: () => !!S.gd?.own },
+    { id: 'b', t: 'Pick something that you’ve grown', s: 'Sow it in one of your beds, water it, and come back after a few days.', at: 'home', ok: () => (S.gd?.n || 0) > 0 || any(S.gb?.g) || has9('herb') }] },
   { id: 'wood', who: 'gerda', t: 'Outside the wall', open: () => S.day >= 6 && (rankAny() > 0 || S.own.shop), why: 'She looks after the forest. The way there is through the gate on the Miners’ Road.', say: [
     'So you’ve come to see what’s on the other side of the wall. Most people in town never do. They think it’s dark in here. It’s only green.',
     'If you’re going to cut anything, look up first and see which way it leans. Then make sure that you’re standing somewhere else.',
@@ -2983,8 +2988,8 @@ function active() {
 
 // ---------- the people ----------
 function start() { const f = fi(), old = S.own.shop || rankAny() > 1; f.on = S.day; check(true); const L = !left().length ? JOSSE.all : old ? JOSSE.late : JOSSE.first; f.on = 0; chain('josse', L, () => { f.on = S.day; sfx('page'); if (!S.q.pin && !old) Follow.pick({ ...active()[0], src: 'firsts' }); G.hud?.(); G.save?.(); open(); }); }
-function explain(c) { const f = fi(), rest = () => c.say.length > 1 ? chain(c.who, c.say.slice(1), end) : end(), end = () => { f.told[c.id] = S.day; check(false); G.hud?.(); G.save?.(); const s = stepOf(c); if (s) toast(`${s.t}. ${val(s.s)}`, '', 8000); };
-  say(c.who, c.say[0], [{ t: 'Go on', fn: rest }, { t: 'Say that you know all about it', fn: () => { skip(c); close(true); } }]); }
+function explain(c) { const f = fi(), L9 = words(c), rest = () => L9.length > 1 ? chain(c.who, L9.slice(1), end) : end(), end = () => { f.told[c.id] = S.day; check(false); G.hud?.(); G.save?.(); const s = stepOf(c); if (s) toast(`${s.t}. ${val(s.s)}`, '', 8000); };
+  say(c.who, L9[0], [{ t: 'Go on', fn: rest }, { t: 'Say that you know all about it', fn: () => { skip(c); close(true); } }]); }
 function skip(c) { fi().skip[c.id] = S.day; sfx('page'); G.hud?.(); G.save?.(); }
 function lastLine() { chain('josse', JOSSE.end.slice(0, 1), () => say('josse', JOSSE.end[1], LINES.map((t, i) => ({ t: `“${t}”`, fn: () => { const f = fi(); f.line = i; f.pt = (f.pt || 0) + 1; warm$firsts('josse', 15); gain$firsts(step9(level()) * .3); say('josse', JOSSE.thanks, [{ t: 'Goodbye', fn: () => { close(true); sfx('quest'); toast('Josse’s sheet is finished. You’ve got a skill point for it.', 'good', 7000); G.hud?.(); G.save?.(); } }]); } }))), 1); }
 
@@ -5050,7 +5055,7 @@ function guestGone() { const s = G.shop; if (s) { s.hot = s.hot.filter(h => h.id
 const HOME = ['bench', 'lap', 'furnace', 'mill', 'garden', 'smithy'];
 function guestPlan(from) { const v = G.gv; if (v && v.st !== 'out' && HOME.includes(from) && v.p.root.parent === G.shop.scene && v.day === S.day && S.hour - v.h < 3) { v.t = Math.max(v.t, 45); return; } guestGone(); G.gw = S.own.bench && F().band && S.orders.length < 4 + sk('board') + (repOf('row', 4) ? 1 : 0) && S.hour >= 8 && S.hour < 20 && (S.guest || 0) < (lvOf('florian') > 2 ? 3 : 2) + (Xe.xp('xshow') ? 1 : 0) && Math.random() < (lvOf('florian') > 2 ? .9 : .65) + .08 * sk('board') + .2 * Xe.xp('xshow') ? 7 + Math.random() * 14 : 0; }
 function guestTick(dt) {
-  const s = G.shop; if (G.gw > 0 && !modal()) { G.gw -= dt; if (G.gw <= 0) { G.gw = 0; S.guest = (S.guest || 0) + 1; const c = commission(Math.random), p = new Person(faceOf(c), s.scene); p.place(1.6, 0, 3.55, PI); G.gv = { p, t: 75, day: S.day, h: S.hour, st: 'in', c }; sfx('door'); toast('There is somebody at the door.'); s.guest = p.root.position; } } const v = G.gv; if (!v) return; v.t -= dt; const p = v.p; if (v.st === 'in') { if (mv(p, dt, 1.75, 2.35, 1)) { v.st = 'stand'; p.act = 'clasp'; s.spot('guest', 1.75, 1.45, 2.35, 2.6, 'Talk to your visitor'); } } else if (v.st === 'stand') { p.sp = 0; p.look = s.camera.position; const q = p.root.position; p.yaw = Math.atan2(s.camera.position.x - q.x, s.camera.position.z - q.z); if (v.t < 0 && !modal()) v.st = 'out'; } else { p.act = 'idle'; p.look = null; s.hot = s.hot.filter(h => h.id !== 'guest'); if (mv(p, dt, 1.6, 3.6, 1.1)) { p.dispose(); G.gv = null; s.guest = null; sfx('door'); return; } } p.update(dt);
+  const s = G.shop; if (!s) return; if (G.gw > 0 && !modal()) { G.gw -= dt; if (G.gw <= 0) { G.gw = 0; S.guest = (S.guest || 0) + 1; const c = commission(Math.random), p = new Person(faceOf(c), s.scene); p.place(1.6, 0, 3.55, PI); G.gv = { p, t: 75, day: S.day, h: S.hour, st: 'in', c }; sfx('door'); toast('There is somebody at the door.'); s.guest = p.root.position; } } const v = G.gv; if (!v) return; v.t -= dt; const p = v.p; if (v.st === 'in') { if (mv(p, dt, 1.75, 2.35, 1)) { v.st = 'stand'; p.act = 'clasp'; s.spot('guest', 1.75, 1.45, 2.35, 2.6, 'Talk to your visitor'); } } else if (v.st === 'stand') { p.sp = 0; p.look = s.camera.position; const q = p.root.position; p.yaw = Math.atan2(s.camera.position.x - q.x, s.camera.position.z - q.z); if (v.t < 0 && !modal()) v.st = 'out'; } else { p.act = 'idle'; p.look = null; s.hot = s.hot.filter(h => h.id !== 'guest'); if (mv(p, dt, 1.6, 3.6, 1.1)) { p.dispose(); G.gv = null; s.guest = null; sfx('door'); return; } } p.update(dt);
 }
 function guestTalk() { const v = G.gv; if (!v) return guestGone(); orderTalk(v.c, () => v.p.headPos(), () => { v.st = 'out'; }); }
 

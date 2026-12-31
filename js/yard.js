@@ -40,7 +40,7 @@ export const weed = i => { const p = H.plot(i); p.d = 0; sfx('leaf'); G.garden?.
 // ---------- the garden book ----------
 let bk = 'shelf'; const tabs = (L, cur, f) => el('div', 'tabs', L.map(([k, n]) => btn(n, () => f(k), { cls: cur === k ? 'on' : '' })));
 export function gardenBook(t) {
-  if (t) bk = t; sheet('The garden book', 'It used to belong to Osric Thale', draw => { const G0 = H.gd(), B = H.bookG(), out = [tabs([['shelf', 'What you have'], ['plants', 'Plants'], ['work', 'The garden']], bk, k => { bk = k; draw(); })];
+  if (t) bk = t; sheet('The garden book', thale() ? 'It used to belong to Osric Thale' : 'Everything that grows in your garden', draw => { const G0 = H.gd(), B = H.bookG(), out = [tabs([['shelf', 'What you have'], ['plants', 'Plants'], ['work', 'The garden']], bk, k => { bk = k; draw(); })];
     if (bk === 'shelf') out.push(...shelf(draw)); if (bk === 'plants') out.push(...plants(B));
     if (bk === 'work') { out.push(el('p', 'note', 'Bettany\u2019s two nephews do the heavy work, and they finish it on the same day.'), rows(...Object.entries(UPG).map(([k, u]) => { const l = G0[k] || 0, n = u.lv[l + 1]; return row(n ? n.n : u.lv[l].n, n ? `${n.d || u.d} ${l || k === 'beds' ? `Now: ${u.lv[l].n.toLowerCase()}.` : ''}` : 'There is nothing better.', null, n ? buy(n.cost, () => { G0[k] = l + 1; if (k === 'can') G0.wt = H.canSize(); G.garden?.rebuild(); if (k === 'can') { G.garden?.camera.remove(G.garden.cg); G.garden?.can(); } toast(`${n.n}: done.`, 'good'); draw(); }) : el('span', '', '')); }), G.houseRow?.(draw))); }
     return out; }, { size: 'mid' });
