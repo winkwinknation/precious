@@ -52,8 +52,8 @@ const WELD = {}; function weld(key, make) { if (WELD[key]) return WELD[key]; con
 
 // worn: { slot: {it} }. Stands on the floor at its own origin and looks along +z.
 export function dummy(worn, o = {}) {
-  const g = new THREE.Group(), M = mats(), tx = o.tx ?? -.43, tz = o.tz ?? .1; for (const [q, m] of weld(tx + '|' + tz, () => { const g = new THREE.Group(), F = form(); for (const [q, m] of [[F.body, M.vel], [F.cap, M.cap], [F.pole, M.dark], [F.ring, M.brass], [F.head, M.wood], ...F.foot.map(f => [f, M.dark])]) mesh(g, q, m);
-  const T = new THREE.Group(); T.position.set(tx, 0, tz); g.add(T); stand(T); hand(place(T, ...HL), 1); hand(place(T, ...HR), 0); mesh(g, beltGeo(), M.belt); for (const s of [-1, 1]) mesh(g, new THREE.TorusGeometry(.005, .0012, 6, 16, PI * 1.4), M.brass, s * .0775, 1.648, .008); return g; })) mesh(g, q, m);
+  const g = new THREE.Group(), M = mats(), tx = o.tx ?? -.43, tz = o.tz ?? .1; for (const [q, m] of weld(tx + '|' + tz + '|' + (o.arm ? 1 : 0), () => { const g = new THREE.Group(), F = form(); if (!o.arm) for (const [q, m] of [[F.body, M.vel], [F.cap, M.cap], [F.pole, M.dark], [F.ring, M.brass], [F.head, M.wood], ...F.foot.map(f => [f, M.dark])]) mesh(g, q, m);
+  const T = new THREE.Group(); T.position.set(tx, 0, tz); g.add(T); stand(T); hand(place(T, ...HL), 1); hand(place(T, ...HR), 0); if (o.arm) return g; mesh(g, beltGeo(), M.belt); for (const s of [-1, 1]) mesh(g, new THREE.TorusGeometry(.005, .0012, 6, 16, PI * 1.4), M.brass, s * .0775, 1.648, .008); return g; })) mesh(g, q, m);
   const get = s => worn[s]?.it, on = (it, k, par = g) => { const p = itemGroup(it, { noChain: true }); p.scale.setScalar(k); par.add(p); return p; };
   // hands on a small round table, at the front
   const T = new THREE.Group(); T.position.set(tx, 0, tz); g.add(T); const hl = place(T, ...HL), hr = place(T, ...HR), H = handGeo();
@@ -61,6 +61,7 @@ export function dummy(worn, o = {}) {
   for (const [s, h, sd] of [['ring', hl, -1], ['ring2', hr, 1]]) if (get(s)) ringOn(get(s), h, sd);
   { const it = get('watch'); if (it?.design === 'ringwatch') !get('ring') ? ringOn(it, hl, -1) : !get('ring2') ? ringOn(it, hr, 1) : ringOn(it, hl, -1, H.alt); } // a watch on a ring takes a free hand, or the next finger
   { const it = get('wrist'); if (it) { if (it.design === 'cufflinks') { const p = on(it, .0052, hr); p.position.set(0, -.045, .024); } else { const p = on(it, .0262 / (DESIGNS[it.design].R || 3), hr); p.rotation.set(PI / 2 - .16, .1, 0, 'YXZ'); p.position.set(0, -.034, 0); p.scale.y *= .9; } } }
+  if (o.arm) return g; // armour stands there instead of the form (workshop.js)
   // neck
   { const it = get('neck'); if (it) { const D = DESIGNS[it.design], al = alloy(it.comp); if (D.stand === 'neck') { const k = .0262, p = on(it, k); p.position.set(0, 1.4 + (it.design === 'torc' ? .004 : -.004), .002); p.rotation.x = .2; p.scale.z = k * .92; } else { const y = 1.262, n = slope(0, y), B = boxOf(it.design, p0(it)), k = .0112, p = on(it, k); facing(p, V3(0, n.y * .6, 1).normalize()); const at = skin(0, y, .003 - B.min.z * k); p.position.copy(at); const top = at.y + B.max.y * k - .004, side = s => { const L = []; for (let i = 0; i <= 14; i++) { const t = i / 14, a = s * lerp(.03, 2.6, Math.pow(t, 2)), h = lerp(top, 1.424, 1 - Math.pow(1 - t, 1.9)); L.push(i ? skin(a, h, .0028) : V3(s * .002, top, at.z + .002)); } return L; }; for (const s of [-1, 1]) g.add(links(al, side(s))); } } }
   // coat

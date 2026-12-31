@@ -38,6 +38,7 @@ export function chainMesh(al, top, o = {}) { // two falls of links running up fr
   pts.forEach((p, i) => { const nx = pts[i + 1] && pts[i + 1][3] === p[3] ? pts[i + 1] : null, pv = nx ? p : pts[i - 1], e = nx || p; t.set(e[0] - pv[0], e[1] - pv[1], e[2] - pv[2]).normalize(); q.setFromUnitVectors(V3(0, 1, 0), t); q.multiply(new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), (i % 2) * PI / 2 + .3)); M.compose(V3(p[0], p[1], p[2]), q, sc); I.setMatrixAt(i, M); }); I.castShadow = true; return I;
 }
 const dummy = new THREE.Object3D();
+export const seatsOf = it => mount(it, piece(it.design)).S;
 export function setStones(group, slots, gems, melee, only) { // gems: finished stones for the main slots in order
   let k = 0; const small = []; slots.forEach((s, i) => { if (s.main) { const st = gems[k++]; if (st && (!only || only(i))) { const m = stoneMesh(st); m.position.set(...s.p); m.quaternion.copy(s.q); m.scale.setScalar(s.r); m.userData.slot = i; group.add(m); } } else small.push(s); });
   if (small.length && melee) { const I = new THREE.InstancedMesh(meleeGeometry(), meleeMaterial(melee), small.length); small.forEach((s, i) => { dummy.position.set(...s.p); dummy.quaternion.copy(s.q); dummy.scale.setScalar(s.r); dummy.updateMatrix(); I.setMatrixAt(i, dummy.matrix); }); I.userData.melee = 1; group.add(I); return I; }

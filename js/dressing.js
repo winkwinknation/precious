@@ -20,7 +20,7 @@ export function cheval(b, x = GLASS.p.x, z = GLASS.p.z, ry = GLASS.ry) {
   });
 }
 export const DRESSING = {
-  id: 'dressing', view: 3, n: 'The Three Posts', at: [0, 2.0, 0], from: {}, sun: [-7, 4.6, 4.4], sw: 0, hemi: 2.9, hemiN: 1.1, sunK: 7.5, env: 1.4, mood: { exposure: 1.16, bloom: .06, vig: .4, sat: 1.05 }, step: 'wood',
+  id: 'dressing', view: 3, n: 'The Three Posts', at: [0, 2.0, 0], from: {}, sun: [-7, 4.6, 4.4], sw: 0, hemi: 2.4, hemiN: 1.0, sunK: 6.0, env: 1.2, mood: { exposure: 1.10, bloom: .06, vig: .4, sat: 1.05 }, step: 'wood',
   build(b, I) {
     Room.roomMats(); Props.softMats(); if (!MATS.brass) defMat('brass', new THREE.MeshStandardMaterial({ color: 0xb08a44, metalness: 1, roughness: .35, vertexColors: true }));
     const w2 = W / 2, d2 = D / 2, c9 = [.60, .53, .43], wn = x => ({ x, y: .86, w: 1.2, h: 1.32, lat: 1, c: c9 });
@@ -37,6 +37,6 @@ export const DRESSING = {
     Room.herbs(b, -w2 + .5, H - .18, -1.4, [.40, .42, .26]); void RNG; void light;
     I.lamp(-1.36, .94, -d2 + .22, 1.6, { r: 4 });
     // the light of the window that is behind you: from the front and a little from the left, so that a face can be seen
-    const key = new THREE.SpotLight(0xfff0dc, 15, 7, .62, .9, 1.4); key.position.set(-1.5, 2.15, 2.3); key.target.position.set(-.05, 1.25, -.18); I.scene.add(key, key.target); const rim = new THREE.SpotLight(0xdfeaff, 7, 6, .6, .9, 1.4); rim.position.set(1.7, 2.3, -2.1); rim.target.position.set(-.05, 1.35, -.18); I.scene.add(rim, rim.target);
+    const key = new THREE.SpotLight(0xffeeda, 9.0, 7, .62, .9, 1.4); key.position.set(-1.5, 2.15, 2.3); key.target.position.set(-.05, 1.25, -.18); I.scene.add(key, key.target); const rim = new THREE.SpotLight(0xdfeaff, 6, 6, .6, .9, 1.4); rim.position.set(1.7, 2.3, -2.1); rim.target.position.set(-.05, 1.35, -.18); I.scene.add(rim, rim.target);
   },
 };

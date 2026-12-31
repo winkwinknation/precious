@@ -220,7 +220,7 @@ export const serIds = s => SER[s].L.map(k => k.replace('*', '')), serDone = s =>
 // everything that you have read, in hundredths: it is added on top of whatever else you have (wear.js)
 export function sum() { const T = {}, k = factor(), add = u => { if (u && STAT[u[0]]) T[u[0]] = (T[u[0]] || 0) + u[1] * k; }; for (const id of bk().read) add(pts(id)); for (const id of X.libRead?.() || []) add(pts(id)); for (const s in SER) if (serDone(s)) for (const u of SER[s].u) { add(u); if (sk('bfull')) add(u); } if (sk('bheart')) { const n = Math.floor(nRead() / 10) / k; add(['price', n]); add(['edge', n]); } return T; }
 hooks.books = sum; hooks.over = () => OVER;
-const KINDS = { Ring: 'kring', Necklace: 'kneck', Crown: 'kcrown', Tiara: 'kcrown', Brooch: 'kbrooch', Earrings: 'kbrooch', Bracelet: 'kbrooch', Clock: 'kclock', Watch: 'kclock', Orrery: 'kclock', Automaton: 'kclock', Weapon: 'karms', Shield: 'karms', Helm: 'karms', 'Body armour': 'karms', Gauntlets: 'karms', Greaves: 'karms' };
+const KINDS = { Ring: 'kring', Necklace: 'kneck', Crown: 'kcrown', Tiara: 'kcrown', Brooch: 'kbrooch', Earrings: 'kbrooch', Bracelet: 'kbrooch', Clock: 'kclock', Watch: 'kclock', Orrery: 'kclock', Automaton: 'kclock', Weapon: 'karms', Shield: 'karms', Helm: 'karms', 'Body armour': 'karms', Gauntlets: 'karms', Greaves: 'karms', 'Arm armour': 'karms', 'Thigh armour': 'karms' };
 export const kindOf = it => it.wd ? 'kwood' : KINDS[DESIGNS[it.design]?.kind] || '';
 export const kindUp = it => { const D = X.kind?.(it); return D ? sk('w:' + D) : 0; };
 

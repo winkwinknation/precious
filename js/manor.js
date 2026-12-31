@@ -1,7 +1,7 @@
 // Hollin House: buying it, putting it right with all four crafts, and living in it. The rooms themselves are in manorrooms.js, what you forge and cast for it in houseparts.js.
 // S.mn: own (the day you bought it), fx { repair: day }, got { repair: [how many of each thing] }, q { repair: [how well] }, it { repair: [pieces that can be seen in the room] }, st (forged pieces that are waiting), ck { clock job: how well },
 //       done { room: day }, put { place: piece }, hall (the day the hall was finished: Anselm Birk waits for it), slept, ate, din, pk, at (how much more the attic holds)
-import { S, changed, pay, earn, itemValue, itemName, stonesValue, roomBack, lvOf } from './state.js';
+import { S, changed, pay, earn, itemValue, itemName, stonesValue, roomBack, lvOf, rankAny } from './state.js';
 import { el, btn, toast, close, crowns, fmt, fade } from './ui.js';
 import { sfx } from './audio.js';
 import * as P from './panels.js';
@@ -97,7 +97,7 @@ return { IRON, isHouse, GOLD };
 })();
 const { IRON, GOLD } = $houseparts;
 
-const PI2 = Math.PI / 2; let G = null; export const PRICE = 240000, mn = () => S.mn ||= {}, own = () => !!S?.mn?.own, forSale = () => !!S.wd?.house && !own();
+const PI2 = Math.PI / 2; let G = null; export const PRICE = 240000, mn = () => S.mn ||= {}, own = () => !!S?.mn?.own, sold9 = () => !!S.wd?.house || rankAny() >= 3, forSale = () => sold9() && !own(); /* rank 3 in any guild will do as well */
 const point = () => { tw().sp = (tw().sp || 0) + 1; }, many = (n, a, b = a + 's') => `${n} ${n === 1 ? a : b}`, low = t => t[0].toLowerCase() + t.slice(1), up1 = t => t[0].toUpperCase() + t.slice(1), join = L => L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1];
 
 // ---------- what is broken, and what it takes ----------
@@ -316,7 +316,7 @@ export const active = () => {
 
 // ---------- buying it ----------
 function sale() {
-  if (!S.wd?.house) return P.note('Hollin House', ['The door has been boarded up for years. You can see your own footprints in the dust on the steps, and nobody else\u2019s.']);
+  if (!sold9()) return P.note('Hollin House', ['The door has been boarded up for years. You can see your own footprints in the dust on the steps, and nobody else\u2019s.']);
   P.sheet('Hollin House', 'For sale, by order of the city', () => [el('p', 'note', 'There is a notice on the door, and it has been there for a long time. \u201cHollin House, with garden, gate, turret and nine rooms. As it stands. No repairs will be made. Ask for the key at the joinery.\u201d'), el('p', 'note', 'You look through a gap between the boards. It is dark inside, and there is a hole in the floor. But the staircase is still there, and so is a fireplace that is bigger than your first workshop.'), P.rows(P.row('The house', 'It will take all four crafts to put it right: wood, iron, clockwork and gold. And a good deal of money on top of it. You can do it piece by piece.', null, btn(`Buy it for ${crowns(PRICE)}`, () => { if (!pay(PRICE)) return toast('You don\u2019t have enough money for that yet.', 'bad'); S.mn = { own: S.day, fx: {}, got: {}, q: {}, it: {}, st: [], ck: {}, done: {}, put: {} }; gain(XP.rank); S.rep.renown += 15; sfx('coins', 12); (S.log ||= []).push(`Day ${S.day}. You bought Hollin House.`); changed('own'); close(true); G.save(); P.note('It\u2019s yours', ['Anselm Birk brings you the key himself. It is as long as his hand, and he has polished it.', '\u201cI\u2019ve put my father\u2019s drawings on the bench,\u201d he says. \u201cStart with the hall and with the roof. If it stays dry, everything else can wait.\u201d', 'There is a slate in every room that says what is broken and what you need for it. The book of the house lies in the hall, and it has all of it in one place. What you make at your benches you bring here, and then you put it in.', 'There is a heap of clean straw by the fireplace. You can sleep in the house from tonight, if you don\u2019t mind mice.'], () => G.toRoom('mhall', 'hollin'), 'Go in'); }, { pri: 1, off: S.money < PRICE })))], { size: 'mid' });
 }
 // ---------- the book of the house ----------
@@ -331,9 +331,9 @@ export function use(id, room) {
 }
 export const arrive = () => {};
 // Where the slate stands in each room. In the hall it is the book: [x, z, ry]
-const BOARD = { mcellar: [3.95, -1.35, -PI2 + .3], mhall: [2.15, 2.95, -2.3], mkitchen: [3.2, 1.2, -1.7], mstudy: [1.0, 1.55, -2.4], mlibrary: [3.7, .35, -.9], mdining: [-3.7, -1.1, PI2], mgallery: [-3.05, 1.85, 2 * PI2], mbed: [1.05, 2.4, 2 * PI2], mattic: [-4.1, 1.15, PI2], mgarden: [-1.0, 2.75, 2 * PI2], msummer: [1.75, 1.9, -2.4], msuite: [2.75, .45, -.25], mnurs: [.95, -.15, 2.75] };
+const BOARD = { mcellar: [3.95, -1.35, -PI2 + .3], mhall: [2.15, 2.95, -2.3], mkitchen: [3.15, 1.02, -1.7], mstudy: [1.0, 1.55, -2.4], mlibrary: [3.7, .35, -.9], mdining: [-3.7, -1.1, PI2], mgallery: [-3.05, 1.85, 2 * PI2], mbed: [1.05, 2.4, 2 * PI2], mattic: [-4.1, 1.15, PI2], mgarden: [-1.0, 2.75, 2 * PI2], msummer: [1.75, 1.9, -2.4], msuite: [2.75, .45, -.25], mnurs: [.95, -.15, 2.75] };
 export function bind(g) {
-  G = g; Harp.bind(g, P); Mw.bind({ G, Wr, Gc, P, redo, moved, comfort }); G.house = { irons, golds, ironLine, ironText, clockJobs, startClock, clockName: k => CLOCKJOB[k].n, clockNeed: k => CLOCKJOB[k].brass }; const self = { arrive, use }; for (const r of ROOMS) Town.annex[r] = self; spots.manor = () => own() ? G.toRoom('mhall', 'hollin') : sale(); spots.manorLabel = () => own() ? 'Go into Hollin House' : S.wd?.house ? 'Read the notice on the door' : 'Try the door';
+  G = g; Harp.bind(g, P); Mw.bind({ G, Wr, Gc, P, redo, moved, comfort }); G.house = { irons, golds, ironLine, ironText, clockJobs, startClock, clockName: k => CLOCKJOB[k].n, clockNeed: k => CLOCKJOB[k].brass }; const self = { arrive, use }; for (const r of ROOMS) Town.annex[r] = self; spots.manor = () => own() ? G.toRoom('mhall', 'hollin') : sale(); spots.manorLabel = () => own() ? 'Go into Hollin House' : sold9() ? 'Read the notice on the door' : 'Try the door';
   spots.fix = () => { const f = fixed; return own() ? { roof: f('roof'), glass: f('glass'), door: f('door'), gate: f('gate'), lamps: f('gate'), clock: f('clock'), garden: f('garden'), lib: f('lroof'), libw: f('lwin'), sum: openR('msummer') ? { clear: f('xclear'), rib: f('xrib'), dome: f('xdome'), win: f('xwin') } : { }, own: Mw.mine } : {}; };
   Joiner.extraJobs.push(joinJobs); Town.extra.push(['Hollin House', { gives }]);
   inside.wing = wingOpen; inside.pickLabel = () => ripe() ? 'Pick what is ready' : '';

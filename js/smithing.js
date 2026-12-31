@@ -182,7 +182,7 @@ function talk() {
 
 // ---------- planning ----------
 const kindOf = d => ARMS[d]?.fell || ARMS[d]?.tool ? 'Axe' : ARMS[d]?.kind, cuts = bar => { const h = trueHard(bar), nm = L => L.map(k => WOOD[k].n.toLowerCase()).join(', ').replace(/, ([^,]+)$/, ' and $1'), yes = WK.filter(k => WOOD[k].hard <= h + .001), no = WK.filter(k => WOOD[k].hard > h + .001); return !no.length ? 'Every kind of wood' : !yes.length ? 'No tree at all, it\u2019s too soft' : no.length < yes.length ? `Everything except ${nm(no)}` : nm(yes).replace(/^./, q => q.toUpperCase()); }; // which trees an axe of this metal can cut
-const TAB = [['Weapon', 'Weapons'], ['Axe', 'For the forest'], ['Helm', 'Helms'], ['Body armour', 'Body'], ['Gauntlets', 'Hands'], ['Greaves', 'Legs'], ['Shield', 'Shields']]; let kt = '', sun = null;
+const TAB = [['Weapon', 'Weapons'], ['Axe', 'For the forest'], ['Helm', 'Helms'], ['Body armour', 'Body'], ['Arm armour', 'Arms'], ['Gauntlets', 'Hands'], ['Thigh armour', 'Thighs'], ['Greaves', 'Legs'], ['Shield', 'Shields']]; let kt = '', sun = null;
 const look = (d, o = {}) => P.pic.item({ design: d, comp: o.comp || { fe: 1 }, trim: o.trim || { cu: .8, sn: .2 }, gems: o.gems || [], q: .8, ...(o.xw ? { xw: o.xw } : {}), ...(o.ps ? { ps: o.ps } : {}) }), hardWord = h => h < .6 ? 'far too soft' : h < .85 ? 'rather soft' : h < 1.1 ? 'hard' : h < 1.349 ? 'very hard' : h < 1.75 ? 'harder than steel' : h < 2.2 ? 'much harder than steel' : 'harder than any other metal';
 export const tooHard = c => hardness(c) > upv('forge') + .001;
 export function plan(pre) {
