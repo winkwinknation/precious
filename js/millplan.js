@@ -26,6 +26,8 @@ export function lawn(x, z) {
 export const hump = (x, z) => { for (const b of BRIDGES) { const u = (x - cx(b.z)) / BL; if (Math.abs(z - b.z) < b.w / 2 && Math.abs(u) < 1) return b.h * (1 - u * u); } };
 export const inQuarter = (x, z) => x > 61.9 && z < S0 && z > -172 && x < 126 || x > 48.4 && z < N0 && z > -172 && x < 126;
 FLOOR.push((x, z) => {
+  // the seams: the terrace of Guild Row begins at -30 and the crown at -112, so everything between those lines and this plan has to be said here, or whoever crosses it stands six or thirteen metres up for a moment
+  if (x > 61.9 && z < -29.9 && z >= S0) return 0; if (x > 48.4 && x <= 61.9 && z < -111.9 && z >= N0) return z > -112.4 ? 6 : 0;
   if (!inQuarter(x, z)) return undefined; const T = STAIR, L = LOOK;
   if (x < T.x1 && z > T.z0 && z < T.z2) return z > T.z1 ? T.h : lerp(0, T.h, (z - T.z0) / (T.z1 - T.z0));
   if (x > L.px0 && x < L.px1 && z < L.z1 && z > L.pz) return L.h; if (x > L.x0 && x < L.x1 && z < L.z0 && z >= L.z1) return lerp(0, L.h, (L.z0 - z) / (L.z0 - L.z1));
