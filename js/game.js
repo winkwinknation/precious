@@ -203,6 +203,12 @@ import { GEMS as GEMS$craft_facet, CUTS as CUTS$craft_facet, roughName, colourOf
 import { Macro, box } from './craft_smelt.js';
 import { wheelSize } from './setting.js';
 
+import { has9 } from './state.js';
+import { cameAs } from './trades.js';
+import { manners } from './story.js';
+import { warm as warm$firsts } from './folk.js';
+import { gain as gain$firsts, need as step9, level } from './skills.js';
+
 import { canvas as canvas$picnic, tex as tex$picnic } from './indoors.js';
 import { grid as grid$picnic } from './props.js';
 import { log as log$picnic } from './room.js';
@@ -221,7 +227,6 @@ import { SKILL, BRANCH } from './skills.js';
 
 import { canvas as canvas$wedding, renderFrame, Particles } from './core.js';
 import { more, warm as warm$wedding } from './folk.js';
-import { manners } from './story.js';
 import { SKIN as SKIN$wedding } from './people.js';
 import { gain as gain$wedding, XP as XP$wedding } from './skills.js';
 import { onYou } from './wear.js';
@@ -1886,6 +1891,163 @@ function bind(g) { G = g; ASKERS.push(k => Court.partner() === k ? [] : ask(k));
 return { state9, can, menu, hopsOf, bind };
 })();
 const Pic9 = $picnic;
+// ---- firsts.js
+const $firsts = (() => {
+// Josse's sheet: everything that somebody new in town should have done once, in an order that makes sense. It is the guided part of the game, and nobody has to follow it.
+// S.js9 = { pt: skill points from it, at: rooms you have been in, n: things you have looked at, d: steps that are done (once done, always done), c: chapters that are done, skip: chapters you know already, told: whoever has explained theirs, line: what you wrote at the bottom }
+// A chapter: who explains it, when it makes sense (open), what they say, and its steps. ok() reads the ordinary save, so an old save ticks itself off.
+
+
+
+
+
+
+
+
+
+
+
+
+let G = null, last = 0;
+const any = o => Object.values(o || {}).some(v => v && (typeof v !== 'object' || Object.keys(v).length)), been = (...L) => L.some(k => S.js9?.at?.[k] || S.tw?.been?.[k]), looked = k => !!S.js9?.n?.[k];
+const lr = k => S.lr?.[k]?.st || 0, sold = () => S.stat?.sold || 0, up = (...L) => L.some(k => (S.up?.[k] || 0) > 0), OTHER = ['wood', 'clock', 'glass', 'smith', 'herb', 'brew', 'inn', 'farm', 'trade', 'delve'];
+const second = () => OTHER.some(k => k !== cameAs(S) && has9(k)), days = () => OTHER.some(k => k !== cameAs(S) && (lr(k) >= 3 || has9(k))), SHOPS = ['wlock', 'wfitter', 'wstove', 'wcooper', 'wpotter', 'wtools', 'wbuild'];
+const key = (k, t) => input.touch ? `Tap ${t} at the top of the screen` : `Press ${k}`;
+
+// ---------- the chapters ----------
+const LIST = [
+  { id: 'sell', who: 'posy', t: 'A table on Market Square', open: () => sold() > 0 || (S.stat.made || 0) > 0 || S.own.stall, why: 'She sells vegetables on Market Square, and she knows how to talk to people.', say: [
+    'You’re the one from Tinker’s Lane! Josse said that you’d come and see me. So, selling. You put it on the table, you write a price on it, and then you talk to people. Most of them get nervous about the talking.',
+    'If somebody says that it’s too dear, don’t give in straight away. Ask them who it’s for. When they start telling you about their sister, they’ve nearly bought it.',
+    'And have a look at what’s on the other tables. When everybody’s got leeks, I bring carrots.'], steps: [
+    { id: 'a', t: 'Rent a stall', s: 'Tamsin Reeve lets the stalls on Market Square.', at: 'tamsin', ok: () => S.own.stall || S.own.shop },
+    { id: 'b', t: 'Put three things on it', s: 'Three things on the table look like a shop. One looks as if you’d lost it there.', at: 'stall', ok: () => (S.stall?.length || 0) >= 3 || sold() >= 3 },
+    { id: 'c', t: 'Sell three things', s: () => `You’ve sold ${Math.min(3, sold())} of 3.`, at: 'stall', ok: () => sold() >= 3 }] },
+  { id: 'order', who: 'dorcas', t: 'Something for somebody', open: () => S.own.stall || S.own.shop, why: 'She bakes, and she’s been taking orders for longer than anybody else in town.', say: [
+    'You’re doing well over there! Can I tell you something? At the beginning I only baked what I liked myself. Half a year of poppy seed rolls. Nobody here eats poppy seeds.',
+    'When somebody asks you for something, write it down: what it is, what it’s made of, and when they need it. And then don’t be late. They forget what they paid. They don’t forget that they had to wait.'], steps: [
+    { id: 'a', t: 'Take an order', s: 'People stop at your table and ask for things that you haven’t got. Say yes to one of them.', at: 'stall', ok: () => (S.orders?.length || 0) > 0 || (S.tr?.orders || 0) > 0 },
+    { id: 'b', t: 'Hand it over in time', s: 'Everything that you’ve promised is in the ledger, under Orders. Make it, and hand it over at your table or in your shop.', at: 'stall', ok: () => (S.tr?.orders || 0) > 0 || (S.stat.favours || 0) > 3 }] },
+  { id: 'keep', who: 'sidonie', t: 'A place for everything', open: () => sold() >= 3 || S.money > 300 || S.own.shop, why: 'She has the shop with the locks.', say: [
+    'Come in, and push the door until it clicks. No, push it. There.',
+    'Everybody who starts out keeps their money in a jar on the shelf. Everybody in Caldmere knows that. So think about who else does.',
+    'Get yourself something that locks. And give your metal and your stones a proper place too. You’ll be quicker when you don’t have to look for things.'], steps: [
+    { id: 'a', t: 'Something that locks', s: 'Sidonie sells boxes and chests for your money, in every size.', at: 'sidonie', ok: () => (S.st?.coin || 0) > 0 },
+    { id: 'b', t: 'Shelves and bins', s: 'Jasper Sedge makes racks and cabinets, and Hamish Staveley makes bins. Whatever they make for you stands in your workshop the next day.', at: 'jasper', ok: () => ['ingot', 'ore', 'gem', 'piece'].some(k => (S.st?.[k] || 0) > 0) }] },
+  { id: 'tools', who: 'josse', t: 'Who makes what', open: () => sold() >= 3 || S.own.shop, why: 'He walks past every shop in town, twice a day.', say: [
+    'I can hear you swearing at your tools from down here in the lane. You don’t have to put up with them, you know.',
+    'Ulrike Harth builds stoves and furnaces. Jasper Sedge does shelves and cupboards. Dorothea Whetstone makes tools, Nerys Cobbold makes everything that’s fired in a kiln, and if there’s a hoop on it, it’s from Hamish Staveley. Their shops are over on Linden Square and by the Millstream.',
+    'Just go in and look round. They like it when somebody comes in who works with their hands.'], steps: [
+    { id: 'a', t: 'Look into one of the shops', s: 'Dorothea Whetstone has tools for every trade.', at: 'dorothea', ok: () => been(...SHOPS) || any(S.sh9?.n) },
+    { id: 'b', t: 'Have something made for your workshop', s: 'A better furnace, a better hammer, a finer blade: whatever slows you down the most. Every shop has a list of what it can do for you.', at: 'dorothea', ok: () => any(S.sh9?.n) || up('furnace', 'hammer', 'torch', 'wheel', 'mould', 'forge', 'fanvil', 'fhammer', 'wsaw', 'wplane', 'gpipe', 'gpot', 'cutter', 'burin') }] },
+  { id: 'skill', who: 'barnaby', t: 'Getting better at it', open: () => level() >= 2, why: 'He looks after the library.', say: [
+    'Shh. No, it’s all right, there’s nobody here. I only say it out of habit.',
+    'You’ve learned a few things since you came here, and I don’t think you’ve noticed. Sit down in the evening and decide what you’d like to be better at. One thing at a time! I started Greek and the trombone in the same winter, and my landlady moved out.',
+    'And read something now and then. There’s a chair by the window, and nobody minds if you fall asleep in it.'], steps: [
+    { id: 'a', t: 'Learn your first skill', s: () => `${key('K', 'Skills')} and choose something that helps you with what you do every day.`, at: 'home', ok: () => any(S.sk) },
+    { id: 'b', t: 'Read a book', s: 'Leonie Pagett sells them, and whoever finishes one keeps something of it for good. Barnaby Quill can tell you which ones are worth it.', at: 'leonie', ok: () => any(S.bk?.read) }] },
+  { id: 'guild', who: 'ysolde', t: 'Your name on the board', open: () => sold() >= 5 || S.own.shop, why: 'She runs the Goldsmiths’ Guild, and she’ll tell you about all the others as well.', say: [
+    'People think that a guild is a room full of old men who drink wine. That’s only on Thursdays.',
+    'What you get from it is this. We buy together, so it’s cheaper. We help when one of us falls ill. And when your name’s on our board, doors on Guild Row open that you’ve never even knocked at.',
+    'It doesn’t have to be mine. Every trade in town has got a guild. Go to the one whose work you do best, and show them something that you’ve made.'], steps: [
+    { id: 'a', t: 'Be taken into a guild', s: 'The Guild Hall is on Guild Row. The boards inside say what each of them wants to see.', at: 'guildhall', ok: () => rankAny() > 0 },
+    { id: 'b', t: 'Reach the second rank', s: 'What you still need for it is in the ledger, under Standing. With that rank you can have a shop on Guild Row, whichever guild you’re in.', at: 'guildhall', ok: () => rankAny() >= 2 }] },
+  { id: 'mine', who: 'bram', t: 'Down the mine', open: () => true, why: 'He’s the foreman, and he stands at the gate of the mine.', say: [
+    'You want to go down? Good. Then listen for a minute, it’s quieter up here.',
+    'Look at the timber before you look at the gold. If it creaks, you go. Nobody’s ever been sorry that they came up too early.',
+    'And don’t fill your bag with copper on the first day. You carry it all the way up, and then you get four crowns for it. Take less, and take better.'], steps: [
+    { id: 'a', t: 'Dig something out', s: 'Whatever you dig yourself, you don’t have to buy.', at: 'mine', ok: () => (S.stat.mined || 0) > 0 || (S.permit || 0) > 0 },
+    { id: 'b', t: 'A better pick or a better lamp', s: 'Bram Tolliver sells both at the gate of the mine.', at: 'bram', ok: () => up('pick', 'lamp') },
+    { id: 'c', t: 'Go one level deeper', s: 'You need a permit for every level. Bram Tolliver has those too.', at: 'bram', ok: () => (S.permit || 0) > 0 }] },
+  { id: 'more', who: 'tamsin', t: 'What other people do', open: () => rankAny() > 0 || sold() >= 12 || S.own.shop, why: 'There’s a board in the Commons Hall that she would like you to see.', say: [
+    'I was hoping that you’d come by! I’ve got a board here, and nobody ever looks at it, because it hangs behind the coats.',
+    'Half the people in this town could do with another pair of hands, and they’ll show you what they know while you’re at it. Nobody minds that you’ve already got a trade. My uncle was a cobbler, and on Sundays he pulled teeth.',
+    'You go for a day. If you don’t like it, you’ve had a day out. If you do like it, they’ll have a bit of work for you, and after that you can rent a little place and do it yourself.'], steps: [
+    { id: 'a', t: 'Look at the board behind the coats', s: 'It’s in the Commons Hall, next to the people who are looking for work.', at: 'commons', ok: () => looked('board') || OTHER.some(k => lr(k) > 0) || second() },
+    { id: 'b', t: 'Spend a day with somebody', s: 'Go and see one of the people from the board. You can also just ask anybody whose work you’d like to learn.', at: 'commons', ok: days },
+    { id: 'c', t: 'A small place of your own', s: 'Do the jobs that they have for you. Then you can take over a little house with everything in it that you need for the start.', at: 'gideon', ok: second }] },
+  { id: 'green', who: 'bettany', t: 'Something that grows', open: () => S.own.stall || S.own.shop, why: 'She sells seeds and flowers.', say: [
+    'Have you ever had your hands in the soil? You’ve got the right fingernails for it.',
+    'There’s a garden behind your workshop, with a wall round it. It gets the sun until four, and nobody’s dug there for years.',
+    'I’d start with marigolds. They forgive you everything. Water them in the evening, and pick them when they’re wide open.'], steps: [
+    { id: 'a', t: 'The key to the garden', s: 'Bettany Reeve has it. Her flower cart is on Market Square.', at: 'bettany', ok: () => !!S.gd?.own },
+    { id: 'b', t: 'Pick something that you’ve grown', s: 'Sow it in one of the beds behind your workshop, water it, and come back after a few days.', at: 'home', ok: () => (S.gd?.n || 0) > 0 || any(S.gb?.g) || has9('herb') }] },
+  { id: 'wood', who: 'gerda', t: 'Outside the wall', open: () => S.day >= 6 && (rankAny() > 0 || S.own.shop), why: 'She looks after the forest. The way there is through the gate on the Miners’ Road.', say: [
+    'So you’ve come to see what’s on the other side of the wall. Most people in town never do. They think it’s dark in here. It’s only green.',
+    'If you’re going to cut anything, look up first and see which way it leans. Then make sure that you’re standing somewhere else.',
+    'And take mushrooms if you like, but leave the small ones. They want to be big ones too.'], steps: [
+    { id: 'a', t: 'Go out to Hollin End', s: 'Through the gate on the Miners’ Road.', at: 'gerda', ok: () => been('hollin', 'forest', 'joinery') || (S.fo?.st || 0) > 0 || S.own.wood },
+    { id: 'b', t: 'Fell a tree', s: 'You need an axe for it, and Gerda tells you which trees you may take.', at: 'gerda', ok: () => (S.fo?.trees || 0) > 0 || Object.values(S.wd?.lg || {}).some(h => h.n > 0) || (S.stat.wood || 0) > 0 }] },
+  { id: 'plate', who: 'roz', t: 'What’s on the plate', open: () => sold() >= 5 || S.own.shop, why: 'The Drowned Lantern is hers, down at the harbour.', say: [
+    'Sit down, love, you look as if you’d forgotten to eat again. Everybody does, in their first weeks here.',
+    'Have you ever thought about where it comes from? Gudrun ploughs, Hamish keeps the beer going, and I stand here with a spoon. Go and help one of us for a day, and you’ll never complain about the price of a pie again.'], steps: [
+    { id: 'a', t: 'Sit down at the Drowned Lantern', s: 'It’s at the harbour.', at: 'roz', ok: () => been('tavern') },
+    { id: 'b', t: 'A day in a field, a kitchen or a brewery', s: 'Gudrun Thwaite, Rosamund Tarry and Hamish Staveley can all do with some help. Ask one of them whether they’d show you.', at: 'gudrun', ok: () => ['farm', 'inn', 'brew'].some(k => lr(k) >= 3 || has9(k)) }] },
+  { id: 'old', who: 'philippa', t: 'Under the town', open: () => rankAny() > 0 || S.own.shop, why: 'She keeps the museum, at the top of Guild Row.', say: [
+    'Do you know what this town stands on? Another town. And under that one there’s a bit of a third. Every time somebody digs a cellar, I get a letter.',
+    'I go down there myself when my knee lets me. It’s dark, it smells of wet dog, and not everything that lives there is glad to see you. But two weeks ago I found a comb that’s eight hundred years old, and it still had a hair in it!',
+    'If you’d like to come along, just say so. We’ll start with the easy cellars.'], steps: [
+    { id: 'a', t: 'See what they’ve found so far', s: 'The museum is at the top of Guild Row.', at: 'museum', ok: () => been('museum') },
+    { id: 'b', t: 'Go down into the old cellars', s: 'Ask Philippa Orme whether she’d show you how it’s done.', at: 'philippa', ok: () => lr('delve') >= 3 || has9('delve') || (S.hl?.n || 0) > 0 || any(S.hl?.deep) }] },
+  { id: 'crew', who: 'hesper', t: 'Not everything yourself', open: () => S.own.shop && rankAny() >= 2, why: 'She works at the Assay House.', say: [
+    'You look tired. Last week you put a bar on my scales, and you’d fallen asleep before the needle stopped.',
+    'Take somebody on. There are people in the Commons Hall who are looking for work, and some of them are better than they say. Pay them properly, and put them where they like to be. My father did it like that, and nobody ever left him.'], steps: [
+    { id: 'a', t: 'Take somebody on', s: 'The people who are looking for work are at the Commons Hall.', at: 'commons', ok: () => (S.crew?.L?.length || 0) > 0 },
+    { id: 'b', t: 'Give them a place to work', s: 'In the ledger, under Staff, you decide who works where.', at: 'commons', ok: () => (S.crew?.L || []).some(p => p.post) }] },
+  { id: 'sale', who: 'gaunt', t: 'Hammer and harbour', open: () => rankAny() > 0 || S.own.shop, why: 'He leads the sales at the auction house.', say: [
+    'Have you ever sat in on a sale? You don’t need to buy anything. Just sit at the back, and keep your hands still. Last month a gentleman scratched his ear, and went home with a stuffed pike.',
+    'Every third day there’s something under the hammer. And when the Magpie’s in the harbour, go on board and look at what they’ve brought. The good things are never in the front row, neither there nor here.'], steps: [
+    { id: 'a', t: 'Sit in on an auction', s: 'There’s a sale every third day. The dates are on the noticeboard.', at: 'auction', ok: () => !!S.auc || looked('auction') || S.q?.done?.includes?.('askbox') },
+    { id: 'b', t: 'Go on board the Magpie', s: 'She’s in the harbour every few days. You can see her masts from Market Square.', at: 'capt', ok: () => !!S.folk?.capt?.met || !!S.folk?.drake?.met || looked('ship') }] },
+];
+// what you can write at the bottom, for whoever comes next
+const LINES = ['Ask people about their work. They’ll tell you for an hour.', 'Finish one thing before you start the next.', 'Buy your bread from Dorcas before nine.', 'It gets easier after the first week.'];
+const JOSSE = { first: ['Wait a moment, I’ve got something for you. It’s in this pocket. No, the other one.', 'Everybody who’s new here comes to me with the same questions. So one winter I wrote it all down. I’ve crossed things out since then, and added some. The brown ring is from a cup.', 'It’s what I’d want to know if I were new here: who to talk to, and more or less in which order. You don’t have to do any of it. But if you don’t know where to go next, have a look at it.'],
+  late: ['I was clearing out my coat, and look what I’ve found! I wrote this for you when you arrived, and then I forgot to give it to you.', 'You hardly need it any more. I’ve ticked off everything that I know about. But there are one or two things on it that I don’t think you’ve ever done, and I think you’d enjoy them.'],
+  all: ['I was clearing out my coat, and look what I’ve found! I wrote this for you when you arrived, and then I forgot to give it to you.', 'And now you’ve done all of it without me. I don’t know whether I should be proud of you or a bit offended.'],
+  end: ['Is that my sheet? You’ve still got it! And look at all those ticks.', 'There’s room for one more line at the bottom. What would you tell somebody who gets off the coach here tomorrow, with one bag, and doesn’t know anybody?'],
+  thanks: 'That’s good. I’ll copy it out tonight, in my best handwriting. The next one who comes here will get it, and they won’t know that it’s from you. But I will.' };
+
+// ---------- how far you are ----------
+const fi = () => { const f = S.js9 ||= {}; for (const k of ['at', 'n', 'd', 'c', 'skip', 'told']) f[k] ||= {}; return f; }, val = v => typeof v === 'function' ? v() : v;
+const has = () => !!S?.js9?.on, over = c => !!(S.js9?.c?.[c.id] || S.js9?.skip?.[c.id]), left = () => LIST.filter(c => !over(c)), stepOf = c => c.steps.find(s => !S.js9.d[c.id + s.id]);
+const now = () => { if (!has()) return null; const L = left().filter(c => c.open()); return L.find(c => c.id === S.js9.cur) || L[0] || null; }, finished = () => has() && !left().length;
+const ready = () => !!S && !S.js9?.on && (S.q?.done?.includes?.('band') || S.own.stall || S.own.shop || sold() >= 3);
+function saw(k) { if (S) fi().n[k] = 1; }
+// Steps are ticked off as soon as they are true, whether anybody has asked for them or not. quiet: when the sheet is new, what you did long ago is no news
+function check(quiet) {
+  const f = fi(); for (const c of LIST) { if (over(c)) continue; for (const s of c.steps) if (!f.d[c.id + s.id] && s.ok()) { f.d[c.id + s.id] = 1; if (!quiet && has() && f.told[c.id] && stepOf(c)) { sfx('page', .6); toast(`Ticked off: ${s.t.charAt(0).toLowerCase() + s.t.slice(1)}.`, 'good', 4000); } } if (!stepOf(c)) done(c, quiet); }
+}
+function done(c, quiet) { const f = fi(); f.c[c.id] = S.day; if (quiet || !has()) return; sfx('quest'); gain$firsts(step9(level()) * .15); warm$firsts(c.who, 6); const n = Object.keys(f.c).length, extra = n % 5 === 0; if (extra) f.pt = (f.pt || 0) + 1; toast(`Josse’s sheet: “${c.t}” is ticked off.${extra ? ' You’ve got a skill point for it.' : ''}`, 'good', 7000); G.save?.(); }
+function tick() { const t = performance.now(); if (!S || t - last < 900) return; last = t; const id = G.mode === 'indoors' ? G.cur?.def?.id : G.mode; if (id && S.js9?.at?.[id] === undefined) fi().at[id] = S.day; if (has()) check(false); else if (G.mode === 'city' && ready() && !fi().hint) { fi().hint = S.day; toast('Josse Bellwether has something for you. You’ll find him in Tinker’s Lane.', '', 9000); } }
+function active() {
+  if (!S) return []; if (ready()) return [{ id: 'sheet', t: 'Something from Josse', s: 'Josse Bellwether has a sheet of paper for you.', at: 'josse' }]; if (!has() || S.js9.line !== undefined) return [];
+  if (finished()) return [{ id: 'sheet', t: 'The last line', s: 'Everything on Josse’s sheet is ticked off. Show it to him.', at: 'josse' }]; const c = now(); if (!c) return [];
+  const s = stepOf(c); return [S.js9.told[c.id] ? { id: 'sheet', t: c.t, s: `${s.t}. ${val(s.s)}`, at: s.at } : { id: 'sheet', t: c.t, s: `Talk to ${CAST[c.who].n}. ${c.why}`, at: c.who }];
+}
+
+// ---------- the people ----------
+function start() { const f = fi(), old = S.own.shop || rankAny() > 1; f.on = S.day; check(true); const L = !left().length ? JOSSE.all : old ? JOSSE.late : JOSSE.first; f.on = 0; chain('josse', L, () => { f.on = S.day; sfx('page'); if (!S.q.pin && !old) Follow.pick({ ...active()[0], src: 'firsts' }); G.hud?.(); G.save?.(); open(); }); }
+function explain(c) { const f = fi(), rest = () => c.say.length > 1 ? chain(c.who, c.say.slice(1), end) : end(), end = () => { f.told[c.id] = S.day; check(false); G.hud?.(); G.save?.(); const s = stepOf(c); if (s) toast(`${s.t}. ${val(s.s)}`, '', 8000); };
+  say(c.who, c.say[0], [{ t: 'Go on', fn: rest }, { t: 'Say that you know all about it', fn: () => { skip(c); close(true); } }]); }
+function skip(c) { fi().skip[c.id] = S.day; sfx('page'); G.hud?.(); G.save?.(); }
+function lastLine() { chain('josse', JOSSE.end.slice(0, 1), () => say('josse', JOSSE.end[1], LINES.map((t, i) => ({ t: `“${t}”`, fn: () => { const f = fi(); f.line = i; f.pt = (f.pt || 0) + 1; warm$firsts('josse', 15); gain$firsts(step9(level()) * .3); say('josse', JOSSE.thanks, [{ t: 'Goodbye', fn: () => { close(true); sfx('quest'); toast('Josse’s sheet is finished. You’ve got a skill point for it.', 'good', 7000); G.hud?.(); G.save?.(); } }]); } }))), 1); }
+
+// ---------- the sheet itself ----------
+function open() {
+  if (!has()) return; const f = fi(); P.sheet('Josse’s sheet', 'What I’d want to know if I were new here', draw => { const cur = now(); return [
+    el('p', 'note', finished() ? f.line !== undefined ? `At the bottom, in your own handwriting: “${LINES[f.line]}”` : 'Everything is ticked off. Josse would like to see it.' : 'You don’t have to do it in this order, and you don’t have to do all of it. What you’ve done already is ticked off by itself.'),
+    P.rows(...LIST.filter(c => over(c) || c.open()).map(c => { const o = over(c), told = f.told[c.id], s = o ? null : stepOf(c); return P.row(`${o ? '✓ ' : ''}${c.t}`, o ? f.c[c.id] ? c.steps.map(q => q.t).join(', ') : 'You know about that already.' : el('span', '', ...c.steps.flatMap((q, i) => [i ? el('br') : null, el('span', f.d[c.id + q.id] ? 'fon' : '', `${f.d[c.id + q.id] ? '✓ ' : '· '}${q.t}`)]).filter(Boolean), el('br'), el('i', 'whr', told ? val(s.s) : `${CAST[c.who].n} can tell you about it.`)), null,
+      o ? null : el('span', 'acts', S.js9.cur === c.id && Follow.is(active()[0] && { ...active()[0], src: 'firsts' }) ? el('span', 'fon', 'On screen') : btn('Show me the way', () => { f.cur = c.id; Follow.pick({ ...active()[0], src: 'firsts' }); G.hud?.(); close(true); }, { pri: c === cur }), btn('I know that already', () => { skip(c); draw(); }))); })),
+    LIST.some(c => !over(c) && !c.open()) ? el('p', 'note', 'Further down, the writing gets smaller. That can wait until you’ve settled in a bit more.') : null]; }, { size: 'wide' });
+}
+function bind(g) {
+  G = g; g.sheet9 = open; g.saw9 = saw;
+  manners.push(k => { if (!S) return false; if (k === 'josse' && ready() && S.q.id !== 'arrive') { start(); return true; } if (!has()) return false; if (k === 'josse' && finished() && S.js9.line === undefined) { lastLine(); return true; } const c = LIST.find(q => q.who === k && !over(q) && !S.js9.told[q.id] && q.open()); if (!c) return false; explain(c); return true; });
+}
+return { LIST, LINES, has, left, over, stepOf, finished, now, saw, tick, active, open, bind };
+})();
+const Firsts = $firsts;
 // ---- craft_facet.js
 const $craft_facet = (() => {
 // The lapidary: set the angle, lower the stone to the lap, cut every facet for real, then polish.
@@ -3365,7 +3527,7 @@ void F$farmlinks; void Herd;
 return { bind, morning, room };
 })();
 const Farm9 = $farmlinks;
- voices(); import * as Me from './me.js';  import * as You from './you.js'; import './millplan.js'; import './millstream.js';    import * as Wr9 from './wrights.js'; import * as WrR9 from './wrightrooms.js';  import * as Small9 from './small.js'; import * as Learn9 from './learn.js';
+ voices(); import * as Me from './me.js';  import * as You from './you.js'; import './millplan.js'; import './millstream.js';    import * as Wr9 from './wrights.js'; import * as WrR9 from './wrightrooms.js';  import * as Small9 from './small.js'; import * as Learn9 from './learn.js'; 
 
 export const G = { mode: 'none', cur: null, city: null, shop: null, busy: false, dirty: false, story: Story, set: {} };
 G.devices = b => Dev.devices(b); bindTree(G); bindDress(G); Crew.bind(G); const over9 = (it, fine) => { const x = it.q + fine - 1; if (x > .0005) it.xq = Math.round(x * 1000) / 1000; }; /* better than perfect */ extra.bk = Bk; extra.kind = Bk.kindUp; G.staff = () => Crew.home(); G.hiring = () => Crew.board(); Yard.bindYard(G); Guards.bind(G); Mate.bind(G); for (const q of [Story, P, Folk, Events, Errands, Guild, Town, Nether, Smith, Works, Clk, Lane, Dn, Fil, Enm, Gk, Stl]) q.bind(G); G.goTo = (...a) => to(...a); G.furnace = () => P.furnace(); G.hallMap = m => Old.map(m); const F = () => S.q.f, WALK = { city: 1, shop: 1, store: 1, mine: 1, garden: 1, indoors: 1, hollin: 1, alder: 1, forest: 1, dun: 1, shore: 1, farm: 1 };
@@ -3430,6 +3592,7 @@ const gain = X.gain, XP = X.XP, NEWS = [ // for games that were begun before the
   () => P.note('You can see what you work with', ['In the smithy, the joinery, the clock workshop and the glassworks, every tool that you own really stands or hangs in its place now. Buy a better one, and next time you come in you\u2019ll find it there: a second pair of bellows, a water hammer, a steam box, a lathe with a flywheel, a new set of pipes. You see them while you work, too.', 'The smithy also has five things that you can improve one by one: the anvil, the hammers, the bellows, the quench tub and the grindstone. You need fewer blows, the work is hot again sooner, and a slip of the hand does less harm. Ask Sunniva Garrow about them.']),
   () => P.note('Six new shops', ['Better tools and bigger chests no longer come out of a list. Somebody in town makes them, and you buy them in their shop. Sidonie Kilby builds locks, chests and strongrooms, on Linden Square. Along the Millstream you\u2019ll find Jasper Sedge for racks and cabinets, Ulrike Harth for everything that burns, Hamish Staveley for barrels and tubs, and Nerys Cobbold for crucibles and pots. Dorothea Whetstone makes tools for all trades in the old watermill.', 'The simple things stand in the window, and you can have them the same day. The better ones are made for you and delivered a few mornings later. For the very best they would like to have something in return that you\u2019ve made yourself, and it gets a place on their shelf. Whoever comes back often pays less.', 'Wherever you could buy an upgrade before, you\u2019ll now see who makes it, and one button takes you there with the compass.']),
   () => P.note('Learn another trade', ['You can learn every trade in the town now, whatever you\u2019ve done until today: wood, clocks, iron, glass, herbs, beer, cooking, farming, trading goods, and going down into the old cellars. Ask the people who do it, look at the board in the Commons Hall, or wait until there\u2019s a note under your door. You spend a day with them and do three small jobs. After that you can have a small place of your own for between 400 and 1,500 crowns, and the big one can wait.', 'Gideon Plumb, the master builder, lets some of those houses. You\u2019ll find him on the Overlook. He also builds barns, cellars and rooms for your farm, your brewhouse and your inn. Tuns, stoves, plates and shelves for them come from the shops in the town as well, so there\u2019s no list in a book any more.', 'A smith doesn\u2019t begin with swords any more, but with nails, hooks, horseshoes and hinges. You bend them at the anvil until they lie on the chalk line. If you have no metal, Hesper Quill sells cast bars at the Assay House.', 'And the trades don\u2019t all pay the same any more. Gold and clocks bring in the most, wood and farming the least. In return, the houses and tools of the poorer trades cost less.' + (S.pb9 > 0 ? ` You bought some of them at the old price, so you\u2019ve got the difference back: ${crowns(S.pb9)}.` : '')]),
+  () => P.note('Josse’s sheet of paper', ['Josse Bellwether has found something in his coat that he meant to give you on your first day: a sheet with everything on it that he’d want to know if he were new in Caldmere. Selling, storing, tools, guilds, the mine, the forest, the kitchen, the old cellars, and who can tell you about each of them.', 'Everything that you’ve done already is ticked off. For the rest, you talk to somebody, they tell you what matters, and the sheet shows you the way. You can do it in any order, and you can leave out whatever you know already. Josse is in Tinker’s Lane. After that, the sheet is in your ledger.']),
 ];
 X.bonus.again = k => { const n = { tongue: 1, slow: sk('slow'), best: sk('w:best'), sign: sk('sign'), twice: sk('twice'), 'h:spark': heir('spark') }[k], t = Date.now(); if (!n || t - (X.bonus.at || 0) < 3000) return; X.bonus.at = t; setTimeout(() => toast('Your watch jumps back a little. What you can only do once a day, you can do once more.', 'good', 5000), 1600); };
 const news = () => { if (S.pback) { const n = S.pback; delete S.pback; const c = permitCost(2); earn(c); G.save(); setTimeout(() => toast(`Your permit for ${LEVELS[n].name.replace('The', 'the')} is valid again. The Regent should never have replaced it. He has had the ${crowns(c)} for your old permit for the Deep paid back to you.`, 'good', 14000), 2500); } Pb9.payback(); mendHeirs(); Golem.wake(); Old.settle(); Eng.remember(); if (S.due9) setTimeout(() => Errands.owed(), 3000); if (!S.skd.news) { if ((S.nw || 0) < NEWS.length) { const i = S.nw || 0; S.nw = i + 1; if (S.stat.made > 2) { NEWS[i](); if (S.nw < NEWS.length) { const t = setInterval(() => { if (!S || G.busy || modal() || (G.mode !== 'shop' && G.mode !== 'city')) return; clearInterval(t); news(); }, 1500); } } else news(); } return; } delete S.skd.news; const p = X.points(), l = X.level(); if (l > 1) P.note('You have been learning all along', [`Everything you do from now on teaches you something, whether you\u2019re digging, melting, cutting, making or selling. What you\u2019ve done already counts as well, all ${G.played()} of it.`, `You are at level ${l}, and you have ${p} points to spend on whatever you like doing best. ${input.touch ? 'Tap Skills at the top of the screen' : 'Press K'} at any time to see the tree.`], () => setTimeout(() => tree(null), 30), 'Show me'); };
@@ -3529,7 +3692,7 @@ export function stuck() { const mine = G.mode === 'mine'; if (G.mode === 'dun') 
 G.stuck = stuck; G.leaveMine = async wat => { const deepw = G.mode === 'mine' && G.cur.hall && Old.inWood(), cist = G.mode === 'mine' && G.cur.hall && Old.inCist(), dun = wat === 'dun' && G.mode === 'mine' && !G.cur.hall, at = G.mode === 'mine' && under(G.cur.o.level) ? 'lid' : 'mine', out = G.mode === 'mine' && G.cur.hall && Old.wayOut(wat); close(true); if (G.mode === 'mine' && !G.busy) { if (G.cur.hall) Old.left(); else { leftMine(G.cur.o.level, G.cur.o.loot, G.cur.seenPart()); Still.pack(G.cur, 1); G.cur.dug = null; } } G.save(); await (dun ? G.toDun('drop') : out ? out() : deepw ? G.toHollin(typeof wat === 'string' ? wat : 'forest') : cist ? G.toRoom('cistern', 'well') : G.toCity(at)); if (bagUsed() >= 1) { const n = S.seen.bag = (S.seen.bag || 0) + 1; toast(n < 4 ? 'Your bag is not empty yet. It unpacks by itself when you walk into your workshop, or into any other room of your own. You can also sell straight from it to Hesper Quill at the Assay House.' : 'Your bag unpacks when you walk into your workshop.', '', n < 4 ? 10000 : 5000); } }; // straight back up, from anywhere, with everything you are carrying
 
 // ---------- the workshop ----------
-You.bind(G); Stor9.bind(G, useShop); Wr9.bind(G); WrR9.bind(sfx); Learn9.bind(G); G.shelf9 = k => Stor9.shelf(k); G.need9 = r => r === 'home' ? { furnace: 'furnace', mould: 'furnace' } : {}; Town.extra.push(['What you brought with you', { gives: Me.gives }]); function useShop(id) { id = id.replace(/^v\d?:/, ''); if (id === 'mirror') return You.open(); if (Food9.use(id)) return; if (id === 'nextout' || id === 'nextout2') return G.toCity(id === 'nextout' ? 'next' : 'next2'); if (Book2.use(id, 'shop') || Magic.use(id, 'shop')) return; if (id.startsWith('q:')) return Errands.look(id.slice(2)); if (id.startsWith('crew:')) return Crew.use(id); if (id === 'keeps') return P.keeps(); if (id === 'books') return Bk.shelf(null, 'shelf'); if (id === 'dress') return dress(); if (id === 'smithy') return Smith.door(); if (id === 'garden') return S.gd?.own ? G.toGarden() : P.note('An empty hook', ['There\u2019s a hook by the door with a green ribbon on it. A long key must have hung there for years, because the wall behind it is paler.', S.stat.made > 0 || S.day > 2 ? 'Josse Bellwether says that there is a garden behind this house. The council let it to Bettany Reeve, who sells flowers from a green cart on Market Square.' : 'It wasn\u2019t the key to the front door, that one is much smaller.']); if (id === 'cat') return P.note('The ship\u2019s cat', ['She opens one eye, looks at you, and goes back to sleep.', 'She purrs when you scratch her behind the ears.']);
+You.bind(G); Stor9.bind(G, useShop); Wr9.bind(G); WrR9.bind(sfx); Learn9.bind(G); Firsts.bind(G); G.shelf9 = k => Stor9.shelf(k); G.need9 = r => r === 'home' ? { furnace: 'furnace', mould: 'furnace' } : {}; Town.extra.push(['What you brought with you', { gives: Me.gives }]); function useShop(id) { id = id.replace(/^v\d?:/, ''); if (id === 'mirror') return You.open(); if (Food9.use(id)) return; if (id === 'nextout' || id === 'nextout2') return G.toCity(id === 'nextout' ? 'next' : 'next2'); if (Book2.use(id, 'shop') || Magic.use(id, 'shop')) return; if (id.startsWith('q:')) return Errands.look(id.slice(2)); if (id.startsWith('crew:')) return Crew.use(id); if (id === 'keeps') return P.keeps(); if (id === 'books') return Bk.shelf(null, 'shelf'); if (id === 'dress') return dress(); if (id === 'smithy') return Smith.door(); if (id === 'garden') return S.gd?.own ? G.toGarden() : P.note('An empty hook', ['There\u2019s a hook by the door with a green ribbon on it. A long key must have hung there for years, because the wall behind it is paler.', S.stat.made > 0 || S.day > 2 ? 'Josse Bellwether says that there is a garden behind this house. The council let it to Bettany Reeve, who sells flowers from a green cart on Market Square.' : 'It wasn\u2019t the key to the front door, that one is much smaller.']); if (id === 'cat') return P.note('The ship\u2019s cat', ['She opens one eye, looks at you, and goes back to sleep.', 'She purrs when you scratch her behind the ears.']);
   const o = S.own, need = (k, t) => P.note(t, [{ furnace: 'The hearth is swept and the chimney is cold. A clay furnace would fit here. Corwin Ashe, across the lane, sells them for 30 crowns.', bench: 'There are four dents in the floorboards where a heavy bench used to stand. Corwin can sell you one for 65 crowns.', lap: 'There\u2019s good light from the north here, and a hook in the beam for a water can. This is where Thale cut his stones. Corwin sells lapidary wheels.' }[k]]);
   ({ door: () => G.toCity('door'), bed: sleepAsk, orders: () => P.orders(), furnace: () => o.furnace ? P.furnace() : need('furnace', 'The cold hearth'), bench: () => o.bench ? P.bench() : need('bench', 'An empty space'), mill: () => P.mill(), lap: () => o.lap ? P.lap() : need('lap', 'Under the window'), ledger: () => P.ledger(), bars: () => P.storage('ingot'), ore: () => P.storage('ore'), gems: () => P.storage('gem'), pieces: () => P.storage('piece'), coin: () => P.storage('coin'), guest: guestTalk })[id]?.() ?? (['portrait', 'bricked'].includes(id) && Story.look(id));
 }
@@ -3680,14 +3843,14 @@ function goAuction(lots) {
 
 // ---------- where to go ----------
 const BELOW = { hild: 'Hild Karr', brokk: 'Brokk Andvar', ragna: 'Ragna Toll', egil: 'Egil Moss', yrsa: 'Yrsa' }, OUTSIDE = { gerda: 'Gerda Holt', wilm: 'Wilm Holt', anselm: 'Anselm Birk', manor: 'Hollin House' }; // they live outside the city wall, so the way there leads through the gate
-Follow.bind(G, [['wright', Wr9.active], ['wood', Wood.active], ['joiner', Joiner.active], ['glass', Gw.active], ['guild', Gu.active], ['contest', Contest.active], ['quarrel', Quarrel.active], ['flue', Tale9.active], ['gtales', Tales9.active], ['table', Big9.active], ['manor', Manor.active], ['court', Court.active], ['wed', Wedding.active], ['family', Family.active], ['smith', Smith.active], ['clocks', Clk.active], ['works', Works.active], ['learn', Learn9.active], ['favour', Errands.active], ['jobs', Jobs.active]]); G.hud = () => hudTick();
+Follow.bind(G, [['firsts', Firsts.active], ['wright', Wr9.active], ['wood', Wood.active], ['joiner', Joiner.active], ['glass', Gw.active], ['guild', Gu.active], ['contest', Contest.active], ['quarrel', Quarrel.active], ['flue', Tale9.active], ['gtales', Tales9.active], ['table', Big9.active], ['manor', Manor.active], ['court', Court.active], ['wed', Wedding.active], ['family', Family.active], ['smith', Smith.active], ['clocks', Clk.active], ['works', Works.active], ['learn', Learn9.active], ['favour', Errands.active], ['jobs', Jobs.active]]); G.hud = () => hudTick();
 G.goalPos = () => { const to = Follow.goal().at, at = to === 'astrid' ? 'shore' : OUTSIDE[to] ? 'hollin' : BELOW[to] ? 'mine' : to, h = G.city?.hot; if (!at || !h) return null; const q = h.find(k => k.id === at) || h.find(k => k.id === 'npc:' + at) || h.find(k => k.id === Follow.door(at)) || h.find(k => k.id === { 'm6:pots': 'm6:pot2', verena: 'm6:door' }[at]), p = q ? (typeof q.p === 'function' ? q.p() : q.p) : null; return p && p.x < -300 ? G.city.usual(at) : p; };
 Object.assign(G, { soldIt, sold: soldIt, woodLook: (d, o) => Joiner.look(d, o), workTime: (h = .6) => clock((tre('watch') ? .5 : 1) * h * (1 - sk('w:time')) * (S.hour >= 5 && S.hour < 12 ? 1 - sk('w:morn') : 1) * Wear.pace()), power: () => (1 + .22 * (S.up.wchisel || 0)) * (1 + sk('w:swift') + sk('w:haste')) * (tre('silk') ? 1.1 : 1), present: P.present, pick: P.pick, sheet: P.sheet, fetchAsk: P.fetchAsk, fetched: P.fetched, clock, talkTo: Story.talkTo, fashText: Events.fashText, richName: () => LEVELS[Events.richLevel()].name });
 const GOALN = { home: 'Your workshop', mine: 'The mine', stall: 'Your stall', shop: 'The shop', auction: 'Auction house', grave: "Thale's grave", lighthouse: 'Lighthouse', sundial: 'Palace garden', cairn: 'The cairn' };
 const time = () => { const h = Math.floor(S.hour) % 24, m = Math.floor(S.hour % 1 * 6) * 10; return `${S.hour >= 24 ? 'Night of day' : 'Day'} ${S.day}, ${h}:${String(m).padStart(2, '0')}${shopsShut() ? '. Shops shut' : ''}`; };
 const ready4 = id => Errands.options(Errands.SIDE[id].steps[S.sq[id]].at).some(o => !o.off && o.id === id); // a favour whose next step you could do right now
 function hudTick() {
-  hud.when(time()); const g = Follow.goal(); hud.goal(g.t, g.s); if ((G.mode === 'shop' || G.mode === 'store') && !G.busy) G.cur.time?.(S.hour); if (G.mode === 'indoors' && !G.busy && !modal()) Town.tick(); if (G.mode === 'city') { setArea(G.city.nightK > .5 ? 'night' : 'city'); const w = G.city.w, m = [], p = G.goalPos(), A = q => Math.atan2(-(q.x - w.pos.x), -(q.z - w.pos.z)); if (p && !G.sv) m.push({ a: A(p), t: `${GOALN[g.at] || (OUTSIDE[g.at] ? `${OUTSIDE[g.at]}, through the gate` : BELOW[g.at] ? `${BELOW[g.at]}, down the mine` : short(g.at) || G.placeName?.(g.at) || 'Your quest')}, ${Math.round(Math.hypot(p.x - w.pos.x, p.z - w.pos.z))} m${CAST[g.at] && !outNow(g.at) ? ', closed' : ''}`, g: 1 }); for (const e of G.sv ? [] : Errands.active()) if (e.at !== g.at && CAST[e.at] && !m.some(q => q.k === e.at)) { const q = G.city.npc?.[e.at]?.root.position; if (q && q.x > -300 && ready4(e.id)) m.push({ k: e.at, a: A(q), t: `${short(e.at)}, ${Math.round(Math.hypot(q.x - w.pos.x, q.z - w.pos.z))} m` }); } hud.compass(w.yaw, m); const L = []; if (p && !CAST[g.at]) L.push([g.at, p]); if (F().page1) for (const [k, n] of [['lighthouse', 2], ['sundial', 3], ['cairn', 4]]) if (!F()['page' + n]) { const h = G.city.hot.find(q => q.id === k); L.push([k, h.p]); } G.city.glints = G.sv ? null : L; }
+  hud.when(time()); Firsts.tick(); const g = Follow.goal(); hud.goal(g.t, g.s); if ((G.mode === 'shop' || G.mode === 'store') && !G.busy) G.cur.time?.(S.hour); if (G.mode === 'indoors' && !G.busy && !modal()) Town.tick(); if (G.mode === 'city') { setArea(G.city.nightK > .5 ? 'night' : 'city'); const w = G.city.w, m = [], p = G.goalPos(), A = q => Math.atan2(-(q.x - w.pos.x), -(q.z - w.pos.z)); if (p && !G.sv) m.push({ a: A(p), t: `${GOALN[g.at] || (OUTSIDE[g.at] ? `${OUTSIDE[g.at]}, through the gate` : BELOW[g.at] ? `${BELOW[g.at]}, down the mine` : short(g.at) || G.placeName?.(g.at) || 'Your quest')}, ${Math.round(Math.hypot(p.x - w.pos.x, p.z - w.pos.z))} m${CAST[g.at] && !outNow(g.at) ? ', closed' : ''}`, g: 1 }); for (const e of G.sv ? [] : Errands.active()) if (e.at !== g.at && CAST[e.at] && !m.some(q => q.k === e.at)) { const q = G.city.npc?.[e.at]?.root.position; if (q && q.x > -300 && ready4(e.id)) m.push({ k: e.at, a: A(q), t: `${short(e.at)}, ${Math.round(Math.hypot(q.x - w.pos.x, q.z - w.pos.z))} m` }); } hud.compass(w.yaw, m); const L = []; if (p && !CAST[g.at]) L.push([g.at, p]); if (F().page1) for (const [k, n] of [['lighthouse', 2], ['sundial', 3], ['cairn', 4]]) if (!F()['page' + n]) { const h = G.city.hot.find(q => q.id === k); L.push([k, h.p]); } G.city.glints = G.sv ? null : L; }
 }
 
 // ---------- title ----------
