@@ -122,6 +122,16 @@ import { lathe } from './designs.js';
 import { craft as ui } from './ui.js';
 import { clockSet } from './clockroom.js';
 
+import { TRADE, cameAs } from './trades.js';
+
+import { QUEST, PAGES, manners, check, start9, isCrown } from './story.js';
+import { given, fits9, hand9, RID9 } from './learn.js';
+import { warm as warm$starts } from './folk.js';
+import * as Tv from './tavern.js';
+import * as Wa from './wares.js';
+import * as Pot from './potion.js';
+import { thirdOpts } from './guilds2.js';
+
 import { light as LO } from './tex.js';
 import { MATS, defMat } from './world.js';
 import { inside, rod } from './room.js';
@@ -204,8 +214,6 @@ import { Macro, box } from './craft_smelt.js';
 import { wheelSize } from './setting.js';
 
 import { has9 } from './state.js';
-import { cameAs } from './trades.js';
-import { manners } from './story.js';
 import { warm as warm$firsts } from './folk.js';
 import { gain as gain$firsts, need as step9, level } from './skills.js';
 
@@ -220,14 +228,9 @@ import { Laid, YOUNG, dishes, drinks, pourOut, speak9, eat, pours, glow } from '
 import * as F$picnic from './food.js';
 import * as BB from './brewbook.js';
 
-import { DRESSING, GLASS } from './dressing.js';
-import { Mirror } from './mirror.js';
-import { forget, SKIN } from './figure.js';
-import { SKILL, BRANCH } from './skills.js';
-
 import { canvas as canvas$wedding, renderFrame, Particles } from './core.js';
 import { more, warm as warm$wedding } from './folk.js';
-import { SKIN as SKIN$wedding } from './people.js';
+import { SKIN } from './people.js';
 import { gain as gain$wedding, XP as XP$wedding } from './skills.js';
 import { onYou } from './wear.js';
 import { CHAPEL, PEWS } from './rooms4.js';
@@ -236,6 +239,12 @@ import { hooks as inside$wedding } from './manorrooms.js';
 import { bunchGeo, floraMat } from './flora.js';
 import { love, by, partner, fill } from './court.js';
 import { VOWS, TOAST } from './wedlines.js';
+
+import { DRESSING, GLASS } from './dressing.js';
+import { Mirror } from './mirror.js';
+import { forget, SKIN as SKIN$create } from './figure.js';
+import { SKILL, BRANCH } from './skills.js';
+import { KEYS } from './trades.js';
 
 import { light as light$store } from './tex.js';
 import * as Props from './props.js';
@@ -1425,6 +1434,153 @@ void V3; void pay; void crowns; void itemName;
 return { STORES, IN, KEYS, Store, bind, shelf, DOOR, use };
 })();
 const Stor9 = $store;
+// ---- create.js
+const $create = (() => {
+// The screen where you make your character. You stand in dressing.js, and everything you change can be seen on you at once.
+// open({ fresh, looks, done, back }): fresh: a new game is about to begin. looks: only your looks and your name, for a mirror at home
+
+
+
+
+
+
+
+
+
+
+
+
+
+const pick = L => L[Math.floor(Math.random() * L.length)], rnd = (a, b) => a + Math.random() * (b - a), hex = v => '#' + v.toString(16).padStart(6, '0');
+// ---------- what there is to choose from ----------
+const SKINS = [0xf0c8ac, 0xe2b394, 0xd8a582, 0xd29b78, 0xc48b66, 0xb97e59, 0xa66e4a, 0x8d5a3b, 0x75492f, 0x5f3b27, 0x4a2d1e], EYES = [0x4a3018, 0x2c1a0e, 0x6a4a22, 0x4a5a2c, 0x3c6a4a, 0x4c6070, 0x3a6a9a, 0x7a8a92, 0x8a6a2a];
+const HAIRC = [0x120d0a, 0x2a1c12, 0x3d2817, 0x553620, 0x6e4526, 0x8a5a30, 0xa87a42, 0xc79c5c, 0xdcc08a, 0x5e2814, 0x84401e, 0x6a655e, 0x9a948a, 0xd8d3c8];
+const DYES = [0x5a4a38, 0x3a3028, 0x7a5a3c, 0x8a7a5c, 0xb8a684, 0xd8d0bc, 0x6a2620, 0x84422c, 0x8f6530, 0x4c5230, 0x34503e, 0x2f4e52, 0x2f4058, 0x4c5a70, 0x4a3650, 0x6c4452, 0x24242a, 0x5a5a5e];
+const HAIRS = [['', 'None'], ['crop', 'Cropped'], ['short', 'Short'], ['short1', 'Parted'], ['slick', 'Combed back'], ['messy', 'Untidy'], ['afro', 'Round'], ['queue', 'Tied back'], ['bob', 'To the chin'], ['fringe', 'With a fringe'], ['slope', 'Longer in front'], ['shaggy', 'Shaggy'], ['curls', 'Curls'], ['long', 'Long'], ['wild', 'Long and wild'], ['braid', 'Braid'], ['bun', 'Bun'], ['braidbun', 'Braided bun']];
+const BEARDS = [[0, 'None'], [1, 'Short'], [2, 'Full'], ['t', 'Moustache']], HEADS = [['', 'Even'], ['oval', 'Oval'], ['round', 'Round'], ['square', 'Square'], ['rectangular', 'Long'], ['invertedtriangular', 'Heart'], ['triangular', 'Pear'], ['diamond', 'Diamond']];
+const OUTS = [['waist', 'Waistcoat'], ['coat', 'Coat'], ['apron', 'Apron'], ['dress', 'Dress'], ['robe', 'Robe']], HATL = [['', 'None'], ['cap', 'Cap'], ['brim', 'Wide brim'], ['straw', 'Straw hat'], ['scarf', 'Headscarf'], ['tricorn', 'Tricorn']];
+const SCARS = [[0, 'None'], [1, 'Eyebrow'], [2, 'Cheek'], [3, 'Lip'], [4, 'Nose'], [5, 'Chin']];
+// Every slider of the face: id, name, what it is called at either end, and the two shapes behind it. k: how strong it is at the end
+const F = [
+  ['Head', [['fh', 'Forehead', 'low', 'high', 'forehead-scale-vert-decr', 'forehead-scale-vert-incr', .6], ['ft', 'Temples', 'narrow', 'wide', null, 'forehead-temple-incr', .9], ['cb', 'Cheekbones', 'soft', 'strong', null, 'cheek-bones-incr', 1], ['cv', 'Cheeks', 'thin', 'full', 'cheek-volume-decr', 'cheek-volume-incr', .9], ['ci', 'Hollows', 'none', 'deep', null, 'cheek-inner-decr', .9]]],
+  ['Eyes', [['es', 'Size', 'small', 'large', 'eye-scale-decr', 'eye-scale-incr', .9], ['et', 'Apart', 'close', 'wide', 'eye-trans-in', 'eye-trans-out', .8], ['ec', 'Corners', 'down', 'up', 'eye-corner2-down', 'eye-corner2-up', .9], ['eh', 'Opening', 'wide', 'narrow', null, 'eye-height2-decr', .9], ['ef', 'Eyelids', 'light', 'heavy', null, 'eye-eyefold-down', .9]]],
+  ['Eyebrows', [['ba', 'Slant', 'worried', 'stern', 'eyebrows-angle-up', 'eyebrows-angle-down', .9], ['bt', 'Height', 'low', 'high', 'eyebrows-trans-down', 'eyebrows-trans-up', .8]]],
+  ['Nose', [['nh', 'Width', 'narrow', 'broad', 'nose-scale-horiz-decr', 'nose-scale-horiz-incr', .9], ['nv', 'Length', 'short', 'long', 'nose-scale-vert-decr', 'nose-scale-vert-incr', .55], ['nd', 'Depth', 'flat', 'far out', null, 'nose-scale-depth-incr', .9], ['nc', 'Bridge', 'curved in', 'curved out', 'nose-curve-concave', 'nose-curve-convex', .9], ['nu', 'Hump', 'none', 'large', null, 'nose-hump-incr', .9], ['np', 'Tip', 'down', 'up', 'nose-point-down', 'nose-point-up', .9], ['nw', 'Tip width', 'fine', 'round', 'nose-point-width-decr', 'nose-point-width-incr', .9], ['nn', 'Nostrils', 'small', 'wide', null, 'nose-nostrils-width-incr', .9]]],
+  ['Mouth', [['mh', 'Width', 'narrow', 'wide', 'mouth-scale-horiz-decr', 'mouth-scale-horiz-incr', .8], ['mu', 'Upper lip', 'thin', 'full', 'mouth-upperlip-volume-decr', 'mouth-upperlip-volume-incr', .9], ['ml', 'Lower lip', 'thin', 'full', null, 'mouth-lowerlip-volume-incr', .9], ['mt', 'Height', 'low', 'high', 'mouth-trans-down', 'mouth-trans-up', .7]]],
+  ['Chin', [['cw', 'Width', 'pointed', 'wide', 'chin-width-decr', 'chin-width-incr', .9], ['ch', 'Height', 'short', 'long', 'chin-height-decr', 'chin-height-incr', .8], ['cp', 'Forward', 'receding', 'strong', 'chin-prominent-decr', 'chin-prominent-incr', .9], ['cj', 'Jaw', 'soft', 'angular', null, 'chin-bones-incr', .9]]],
+  ['Ears', [['as', 'Size', 'small', 'large', 'ear-scale-decr', 'ear-scale-incr', .8], ['aw', 'Sticking out', 'flat', 'far', null, 'ear-wing-incr', .9], ['al', 'Lobes', 'small', 'long', null, 'ear-lobe-incr', .9]]],
+], FL = F.flatMap(g => g[1]);
+const SOFT = { cw: -.55, mu: .5, ml: .45, es: .6, nh: -.3, ch: -.35, bt: .3 }; // where a woman's face begins, as in figure.js
+const NAMES = { she: ['Marit', 'Elspeth', 'Ada', 'Rosalind', 'Ines', 'Thea', 'Maud', 'Isolde', 'Katrin', 'Noor', 'Amara', 'Signe', 'Delphine', 'Yara'], he: ['Edmund', 'Anders', 'Jory', 'Lukas', 'Silas', 'Hugo', 'Rafe', 'Emeric', 'Idris', 'Bastian', 'Kofi', 'Leander', 'Tomas', 'Aldous'], they: ['Robin', 'Rowan', 'Sorrel', 'Merrit', 'Quin', 'Ellis', 'Ash', 'Sacha', 'Linden', 'Marlow'] }, SUR = ['Fairweather', 'Hallam', 'Ashdown', 'Pell', 'Winterbourne', 'Thackeray', 'Lowe', 'Hartley', 'Merriman', 'Skye', 'Aldridge', 'Brandvold', 'Carrow', 'Fenn', 'Stroud', 'Whitlock', 'Amsel', 'Norcross'];
+// The shapes behind the sliders, as figure.js wants them. sl: { id: -1 to 1 }
+function shapes(L) { const o = {}, s = L.sl || {}, base = L.f ? SOFT : {}; for (const [id, , , , a, b, k] of FL) { const v = clamp((base[id] || 0) + (s[id] || 0) * k, -1, 1); if (b) o[b] = v > 0 ? v : 0; if (a) o[a] = v < 0 ? -v : 0; } if (L.head) o['head-' + L.head] = .5; for (const k in o) if (!o[k] && !(k in KEEP)) delete o[k]; return o; }
+const KEEP = { 'chin-width-decr': 1, 'mouth-upperlip-volume-incr': 1, 'mouth-lowerlip-volume-incr': 1, 'eye-scale-incr': 1, 'chin-bones-incr': 1, 'nose-scale-horiz-decr': 1, 'chin-height-decr': 1, 'eyebrows-trans-up': 1 }; // figure.js would put its own value there
+const nearest = c => { let b = 0, d = 1e9; SKIN$create.forEach((s, i) => { const q = [16, 8, 0].reduce((a, h) => a + Math.abs((s >> h & 255) - (c >> h & 255)), 0); if (q < d) { d = q; b = i; } }); return b; };
+function randomLook(f = Math.random() < .5 ? 1 : 0) {
+  const tone = pick(SKINS), skin = nearest(tone), dark = skin > 2, age = Math.random() < .7 ? rnd(.2, .42) : rnd(.42, .8), L = { ...Me.FIRST, f, tone, skin, age, h: (f ? .955 : 1.02) + rnd(-.045, .045), w: rnd(.95, 1.1), belly: Math.random() < .3 ? rnd(.1, .6) : 0, mus: rnd(.1, .7), hair: age > .7 ? pick(HAIRC.slice(-3)) : pick(dark ? HAIRC.slice(0, 3) : HAIRC.slice(0, 11)), eye: pick(dark ? EYES.slice(0, 3) : EYES), smile: rnd(.12, .4), fr: Math.random() < .25 ? rnd(.3, 1) : 0, scar: Math.random() < .12 ? 1 + Math.floor(Math.random() * 5) : 0, brow: 1 + Math.floor(Math.random() * 4), beard: 0, tash: 0, hat: '', eth: [dark ? .9 : skin === 2 ? .2 : 0, Math.random() < .12 ? .8 : 0] };
+  L.hs = pick(f ? ['short', 'bob', 'long', 'braid', 'bun', 'braidbun', 'wild', 'fringe', 'slope', 'shaggy', 'curls', ...(dark ? ['afro', 'crop'] : [])] : ['crop', 'short', 'short1', 'slick', 'messy', 'queue', ...(dark ? ['afro'] : ['long'])]); if (!f && Math.random() < .4) L.beard = pick([1, 2]); if (!f && !L.beard && Math.random() < .12) L.tash = 1;
+  dressUp(L); faceUp(L); return L;
+}
+function dressUp(L) { L.out = pick(L.f ? ['dress', 'dress', 'waist', 'coat', 'apron'] : ['waist', 'waist', 'coat', 'apron']); const d = pick(DYES), e = pick(DYES.slice(0, 6)); L.c1 = d; L.c2 = L.out === 'dress' ? pick([d, e]) : e; L.c3 = pick([0xd8d0bc, 0xb8a684, 0x8a7a5c]); L.neckC = pick([0x6a2620, 0x2f4e52, 0x8f6530, 0xd8d0bc]); }
+function faceUp(L) { L.sl = {}; const n = 9; for (let i = 0; i < n; i++) { const q = pick(FL); L.sl[q[0]] = Math.round((q[4] && Math.random() < .5 ? -1 : 1) * rnd(.2, .7) * 20) / 20; } L.head = pick(HEADS)[0]; L.fx = shapes(L); }
+
+// ---------- the place ----------
+class Create {
+  constructor(o) {
+    this.o = o; const m = S.me || {}; this.m = { n: m.n || '', s: m.s || '', p: m.p || '', look: null, tr: '', up: m.up || '', gifts: [...(m.gifts || [])], flaw: m.flaw || '', keep: m.keep || '', pick: m.pick || '' }; this.L = m.look ? structuredClone(m.look) : null;
+    const h = S.hour; S.hour = 8.1; try { this.I = new Indoors(DRESSING, { use() { }, id: 'shop' }); } finally { S.hour = h; } this.scene = this.I.scene; this.camera = this.I.camera; this.zoom = this.z = 0; this.yaw = this.y = .42; this.spin = 0; this.at = V3(-.05, 0, -.18); this.t = 0; this.tale = o.fresh ? TALE : TALE.slice(1); this.pages = o.looks ? LOOKS.concat('name') : [...LOOKS, ...this.tale]; this.page = 'body'; this.mir = new Mirror(this.scene, { ...GLASS, far: 20 });
+    if (!this.L) { this.L = { ...randomLook(), hat: '' }; } this.sure = !!m.p; if (!this.m.p) this.m.p = this.L.f ? 'she' : 'he'; if (!this.m.n) { this.m.n = pick(NAMES[this.m.p]); this.m.s = pick(SUR); this.auto = 1; } this.build();
+  }
+  enter() {
+    const h = S.hour; S.hour = 8.1; try { this.I.enter(); } finally { S.hour = h; } input.wantLock = false; hud.dot(false); this.ui(); this.show(this.page);
+  }
+  // Nothing here moves with the hour
+  photo() { this.I.photo(); }
+  leave() { this.box?.remove(); this.box = null; this.camera.clearViewOffset(); }
+  dispose() { this.leave(); this.p?.dispose(); if (this.p) forget(this.p.s); this.mir.dispose(); this.I.free(); }
+  // The body is made anew after every change, which takes about a hundredth of a second
+  build() {
+    const L = this.L; L.fx = shapes(L); L.me = 1; const s = structuredClone(L); if (!s.hat) delete s.hat; const old = this.p, t0 = performance.now(), p = new Person(s, this.scene); p.place(this.at.x, 0, this.at.z, this.y); if (old) { p.t = old.t; p.ph = old.ph; p.ly = old.ly; p.lp = old.lp; p.blink = old.blink; old.dispose(); if (JSON.stringify(old.s) !== JSON.stringify(s)) forget(old.s); } p.update(0); this.p = p; this.cost = damp(this.cost ?? 20, performance.now() - t0, 1, .4); this.due = 0;
+  }
+  change(now) { if (now) return this.build(); this.due ||= performance.now() + Math.min(160, this.cost * 2.2); }
+  update(dt) {
+    this.t += dt; const I = this.I, C = this.camera, t = I.t += dt, p = this.p; if (this.due && performance.now() > this.due) this.build();
+    this.z = damp(this.z, this.zoom, 5, dt); this.yaw += this.spin * dt; this.spin *= Math.exp(-4 * dt); this.y = damp(this.y, this.yaw, 12, dt); this.p.place(this.at.x, 0, this.at.z, this.y);
+    const k = this.z, sc = p.root.scale.y, eye = p.K.J['l-eye'][1] * sc, wide = C.aspect > 1.9 ? 1 : 0, d = lerp(2.52, 1.06, k), y = lerp(.90 * sc, eye - .035, k), back = Math.sin(this.y) * .0; C.fov = lerp(wide ? 46 : 45, 25, k); C.position.set(this.at.x + back, lerp(1.28, eye + .02, k), this.at.z + d); C.lookAt(this.at.x, y, this.at.z + lerp(0, .06, k));
+    const w = innerWidth, h = innerHeight, r = this.side?.getBoundingClientRect(), off = r && r.width < w * .9 ? Math.round((w - r.left) / 2) : 0; if (off !== this.off || w !== this.w0 || h !== this.h0) { this.off = off; this.w0 = w; this.h0 = h; C.setViewOffset(w, h, off, 0, w, h); } C.updateProjectionMatrix(); C.updateMatrixWorld();
+    const f = Math.cos(this.y); p.look = f > .25 ? C.position : null; p.update(dt);
+    for (const [i, q] of I.lamps.entries()) q.l.intensity = (q.on ?? q.k) * (.93 + .1 * noise3(t * 5, i * 9, 0)); for (const q of I.fl) { q.f.scale.set(q.s, q.s * (1 + .16 * noise3(t * 6, q.i * 5, 1)), q.s); q.f.quaternion.copy(C.quaternion); } if (Math.random() < dt * 9) { const q = I.size; I.dust.add((Math.random() - .5) * q.w * .8, .4 + Math.random() * 2, (Math.random() - .5) * q.d * .8, (Math.random() - .5) * .03, -.012, (Math.random() - .5) * .03, { life: 7, size: .006, c: [.9, .8, .6], a: .4, fadeIn: .3 }); } I.dust.update(dt); this.mir.draw(C, k < .5);
+  }
+  // ---------- the window at the side ----------
+  ui() {
+    this.box?.remove(); const stage = el('div', 'cstage'); this.side = el('div', 'cside'); this.box = el('div', 'creator' + (this.o.looks ? ' looks' : ''), stage, this.side); document.getElementById('ui').prepend(this.box); this.tip = el('div', 'ctip', input.touch ? 'Drag to turn. Pinch to look closer.' : 'Drag to turn. Scroll to look closer.'); this.eyeB = btn('Look closer', () => { this.zoom = this.zoom > .5 ? 0 : 1; this.label(); }); stage.append(this.tip, el('div', 'cview', btn('Turn', () => { this.yaw += PI / 2; }), this.eyeB));
+    const P = new Map(); let pd = 0; stage.addEventListener('pointerdown', e => { if (e.target.closest('button') || e.button) return; P.set(e.pointerId, [e.clientX, e.clientY]); pd = 0; try { stage.setPointerCapture(e.pointerId); } catch { /* already lifted again */ } this.tip.classList.add('gone'); });
+    stage.addEventListener('pointermove', e => { const q = P.get(e.pointerId); if (!q) return; if (P.size === 1) { const dx = e.clientX - q[0]; this.yaw += dx * .0085; } q[0] = e.clientX; q[1] = e.clientY; if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pd) { this.zoom = clamp(this.zoom + (d - pd) / 260); this.label(); } pd = d; } }); const up = e => { P.delete(e.pointerId); pd = 0; }; stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up); stage.addEventListener('wheel', e => { e.preventDefault(); this.zoom = clamp(this.zoom - Math.sign(e.deltaY) * .16); this.label(); }, { passive: false });
+  }
+  label() { const t = this.eyeB; if (t) t.textContent = this.zoom > .5 ? 'Step back' : 'Look closer'; }
+  show(id, keep) {
+    const top = keep ? this.body?.scrollTop || 0 : 0; this.page = id; const i = this.pages.indexOf(id), tale = TALE.includes(id), g = this.o.looks ? null : el('div', 'cgroup', ...[['How you look', LOOKS], ['Who you are', this.tale]].map(([n, L]) => { const b = btn(n, () => this.show(L[0])); b.classList.toggle('on', L.includes(id)); return b; })), set = this.o.looks ? this.pages : tale ? this.tale : LOOKS, last = i === this.pages.length - 1;
+    const tabs = el('div', 'ctabs', set.map(q => { const b = btn(PAGE[q].n, () => this.show(q)); b.classList.toggle('on', q === id); if (this.need(q)) b.classList.add('need'); return b; })); if (!keep) { if (!tale || id === 'name') { this.zoom = id === 'face' || id === 'hair' ? 1 : 0; this.label(); } }
+    this.body = el('div', 'cbody', PAGE[id].f(this)); this.side.replaceChildren(...[g, tabs, this.body, el('div', 'cfoot', PAGE[id].r ? btn('Surprise me', () => { PAGE[id].r(this); this.show(id, 1); }) : null, this.o.back && i === 0 ? btn('Back', () => this.o.back()) : i > 0 ? btn('Back', () => this.show(this.pages[i - 1])) : null, last || this.o.looks ? btn(this.o.fresh ? 'Begin' : 'Done', () => this.finish(), { pri: 1 }) : btn('Next', () => this.show(this.pages[i + 1]), { pri: 1 }))].filter(Boolean)); this.body.scrollTop = top;
+  }
+  again() { this.show(this.page, 1); }
+  slots() { return 2 + (this.m.flaw ? 1 : 0); }
+  // What is still missing on a page, in words
+  need(q) { const m = this.m; if (this.o.looks && q !== 'name') return ''; if (q === 'trade' && !m.tr) return 'a trade'; if (q === 'up' && !m.up) return 'where you grew up'; if (q === 'gifts') { const n = this.slots() - m.gifts.length; if (n > 0) return n > 1 ? `${n} gifts` : 'one more gift'; if (m.gifts.includes('knew') && !m.pick) return 'the skill that you know already'; } if (q === 'keep' && !m.keep) return 'something that you brought with you'; if (q === 'name' && !m.n.trim()) return 'a name'; return ''; }
+  finish() {
+    const L = this.pages.filter(q => this.need(q)); if (L.length) { const w = L.map(q => this.need(q)); toast(`You still have to choose ${w.length > 1 ? w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1] : w[0]}.`, '', 5000); return this.show(L[0]); }
+    this.build(); const m = this.m, out = { ...(S.me || {}), n: m.n.trim(), s: m.s.trim(), p: m.p, look: structuredClone(this.L) }; if (!this.o.looks) Object.assign(out, { ...(this.o.fresh ? { tr: m.tr } : {}), up: m.up, gifts: m.gifts, flaw: m.flaw, keep: m.keep, pick: m.gifts.includes('knew') ? m.pick : '' }); sfx('quest'); this.o.done(out);
+  }
+}
+
+// ---------- the pages ----------
+const row = (n, a, b, v, min, max, step, fn) => { const i = el('input'); i.type = 'range'; i.min = min; i.max = max; i.step = step; i.value = v; i.setAttribute('aria-label', n); i.oninput = () => fn(+i.value); return el('label', 'csl', el('b', '', n), el('i', '', a), i, el('i', '', b)); };
+const chips = (L, cur, fn, cls = '') => el('div', 'cchips ' + cls, L.map(([k, n]) => { const b = btn(n, () => fn(k)); b.classList.toggle('on', k === cur); return b; }));
+const dots = (L, cur, fn, what) => el('div', 'cdots', L.map((c, i) => { const b = el('button', ''); b.style.background = hex(c); b.setAttribute('aria-label', `${what} ${i + 1}`); b.classList.toggle('on', c === cur); b.onclick = e => { e.stopPropagation(); b.blur(); sfx('click'); fn(c); }; return b; }));
+const h4 = t => el('h4', '', t);
+const set = (c, k, v, soft) => { c.L[k] = v; c.change(!soft); if (!soft) c.again(); };
+const cards = (o, on, fn, more) => el('div', 'ccards', Object.entries(o).map(([k, q]) => { const b = el('button', 'ccard' + (on(k) ? ' on' : ''), el('b', '', q.n), el('span', '', q.d), ...(more?.(k, q) || []).map(t => el('small', '', t))); b.onclick = e => { e.stopPropagation(); b.blur(); sfx('click'); fn(k); }; return b; }));
+
+const PAGE = {
+  body: { n: 'Body', r: c => { const f = c.L.f, k = randomLook(f); Object.assign(c.L, { h: k.h, w: k.w, belly: k.belly, mus: k.mus, tone: k.tone, skin: k.skin, eth: k.eth, age: k.age }); c.change(1); }, f: c => { const L = c.L; return [
+    h4('Body'), chips([[1, 'Woman'], [0, 'Man']], L.f, f => { if (f === L.f) return; const d = L.f ? .955 : 1.02; L.h = clamp(L.h - d + (f ? .955 : 1.02), .9, 1.09); L.f = f; if (f) { L.beard = 0; L.tash = 0; } if (!c.sure) { c.m.p = f ? 'she' : 'he'; if (c.auto) c.m.n = pick(NAMES[c.m.p]); } c.change(1); c.again(); }),
+    row('Height', 'short', 'tall', L.h, L.f ? .89 : .94, L.f ? 1.03 : 1.09, .005, v => set(c, 'h', v, 1)), row('Build', 'slim', 'broad', L.w, .92, 1.2, .01, v => set(c, 'w', v, 1)), row('Belly', 'flat', 'round', L.belly || 0, 0, 1, .05, v => set(c, 'belly', v, 1)), L.f ? null : row('Muscles', 'few', 'many', L.mus ?? .3, 0, 1, .05, v => set(c, 'mus', v, 1)), row('Age', 'young', 'old', L.age, .19, .9, .01, v => set(c, 'age', v, 1)),
+    h4('Skin'), dots(SKINS, L.tone ?? SKIN$create[L.skin], v => { L.tone = v; L.skin = nearest(v); const d = L.skin > 2; if (!L.ethOwn) L.eth = [d ? .9 : L.skin === 2 ? .2 : 0, L.eth?.[1] || 0]; c.change(1); c.again(); }, 'Skin'),
+    h4('Features'), chips([['E', 'Northern'], ['A', 'Southern'], ['S', 'Eastern']], (L.eth?.[1] || 0) > .4 ? 'S' : (L.eth?.[0] || 0) > .4 ? 'A' : 'E', k => { L.eth = k === 'S' ? [0, .9] : k === 'A' ? [.9, 0] : [0, 0]; L.ethOwn = 1; c.change(1); c.again(); }),
+  ]; } },
+  face: { n: 'Face', r: c => { faceUp(c.L); c.L.eye = pick(c.L.skin > 2 ? EYES.slice(0, 3) : EYES); c.change(1); }, f: c => { const L = c.L; L.sl ||= {}; return [
+    h4('Shape'), chips(HEADS, L.head || '', v => set(c, 'head', v)), h4('Colour of your eyes'), dots(EYES, L.eye, v => set(c, 'eye', v), 'Eyes'), row('Expression', 'serious', 'smiling', L.smile ?? .22, 0, .7, .02, v => set(c, 'smile', v, 1)),
+    ...F.flatMap(([n, R]) => [h4(n), ...R.map(([id, t, a, b, neg]) => row(t, a, b, L.sl[id] || 0, neg ? -1 : 0, 1, .05, v => { if (v) L.sl[id] = v; else delete L.sl[id]; c.change(); }))]),
+    h4('Freckles'), row('Freckles', 'none', 'many', L.fr || 0, 0, 1, .05, v => set(c, 'fr', v, 1)), h4('A scar'), chips(SCARS, L.scar || 0, v => set(c, 'scar', v)), el('div', 'acts', btn('Plain face again', () => { L.sl = {}; L.head = ''; L.fr = 0; L.scar = 0; c.change(1); c.again(); })),
+  ]; } },
+  hair: { n: 'Hair', r: c => { const k = randomLook(c.L.f); Object.assign(c.L, { hs: k.hs, hair: k.hair, beard: k.beard, tash: k.tash, brow: k.brow }); c.change(1); }, f: c => { const L = c.L; return [
+    h4('Hair'), chips(HAIRS, L.hs, v => set(c, 'hs', v)), h4('Colour'), dots(HAIRC, L.hair, v => { if (L.beardC === L.hair) L.beardC = v; set(c, 'hair', v); }, 'Hair'), h4('Eyebrows'), chips([[1, 'Fine'], [2, 'Arched'], [3, 'Straight'], [4, 'Heavy']], L.brow ?? (L.f ? 1 : 3), v => set(c, 'brow', v)),
+    h4('Beard'), chips(BEARDS, L.beard ? L.beard : L.tash ? 't' : 0, v => { L.beard = v === 't' ? 0 : v; L.tash = v === 't' ? 1 : 0; c.change(1); c.again(); }), ...(L.beard || L.tash ? [h4('Colour of your beard'), dots(HAIRC, L.beardC ?? L.hair, v => set(c, 'beardC', v), 'Beard')] : []),
+  ]; } },
+  wear: { n: 'Clothes', r: c => { dressUp(c.L); c.change(1); }, f: c => { const L = c.L, o = L.out; return [
+    h4('What you wear'), chips(OUTS, o, v => set(c, 'out', v)), h4({ coat: 'Coat', waist: 'Waistcoat', apron: 'Neckerchief', dress: 'Dress', robe: 'Robe' }[o]), dots(DYES, o === 'apron' ? L.neckC : L.c1, v => { if (o === 'apron') { L.neckC = v; L.neck = 'kerchief'; } else L.c1 = v; c.change(1); c.again(); }, 'Colour'),
+    ...(o === 'robe' ? [] : [h4(o === 'dress' ? 'Skirt' : 'Trousers'), dots(DYES, L.c2, v => set(c, 'c2', v), 'Colour')]), ...(o === 'coat' || o === 'apron' || o === 'dress' ? [h4({ coat: 'Waistcoat', apron: 'Shirt', dress: 'Blouse' }[o]), dots(DYES, L.c3, v => set(c, 'c3', v), 'Colour')] : []), ...(o === 'waist' ? [h4('Neckerchief'), dots(DYES, L.neckC, v => set(c, 'neckC', v), 'Colour')] : []),
+    h4('Hat'), chips(HATL, L.hat || '', v => { L.hat = v; L.straw = v === 'straw' ? 1 : 0; if (v) L.hatC = v === 'straw' ? 0xc9a55e : L.hatC && L.hatC !== 0xc9a55e ? L.hatC : 0x3a3428; c.change(1); c.again(); }), ...(L.hat && L.hat !== 'straw' ? [h4('Colour of your hat'), dots(DYES, L.hatC, v => set(c, 'hatC', v), 'Colour')] : []),
+  ]; } },
+  trade: { n: 'Trade', r: c => { c.m.tr = pick(KEYS); }, f: c => [el('p', 'cp', 'What do you do for a living? That is how you begin, and you can learn all the others later. The dots say how hard the first weeks will be.'), cards(Object.fromEntries(KEYS.slice().sort((a, b) => TRADE[a].hard - TRADE[b].hard).map(k => [k, { n: TRADE[k].n, d: TRADE[k].day }])), k => c.m.tr === k, k => { c.m.tr = k; c.again(); }, k => [`${'\u25cf'.repeat(TRADE[k].hard)}${'\u25cb'.repeat(5 - TRADE[k].hard)} ${HARD[TRADE[k].hard]}`, TRADE[k].why])] },
+  up: { n: 'Past', r: c => { c.m.up = pick(Object.keys(Me.UPS)); }, f: c => [el('p', 'cp', 'Where did you grow up? You learned something there, and somebody from those days lives in Caldmere now.'), cards(Me.UPS, k => c.m.up === k, k => { c.m.up = k; c.again(); }, (k, q) => [`You already know \u201c${SKILL[q.sk].n}\u201d (${BRANCH[SKILL[q.sk].b].n.toLowerCase()}). ${desc(q.sk)}`, q.w])] },
+  gifts: { n: 'Gifts', r: c => { const L = Object.keys(Me.GIFTS).filter(k => k !== 'knew').sort(() => Math.random() - .5); c.m.gifts = L.slice(0, c.slots()); }, f: c => { const m = c.m, n = c.slots(); return [
+    el('p', 'cp', `What are you good at? Choose ${n === 2 ? 'two. If you also choose a flaw, you may have a third.' : 'three.'}`), el('p', 'cnum', `${m.gifts.length} of ${n} chosen`), cards(Me.GIFTS, k => m.gifts.includes(k), k => { if (m.gifts.includes(k)) m.gifts = m.gifts.filter(q => q !== k); else { if (m.gifts.length >= n) m.gifts.shift(); m.gifts.push(k); } c.again(); }, (k, q) => Me.words(q.g)),
+    ...(m.gifts.includes('knew') ? [h4('Which skill did you know already?'), known(c)] : []),
+  ]; } },
+  flaw: { n: 'Flaw', f: c => { const L = Object.fromEntries(Object.entries(Me.FLAWS).filter(([, q]) => c.o.fresh || !q.start)), m = c.m, off = () => { while (m.gifts.length > c.slots()) m.gifts.pop(); }; return [el('p', 'cp', 'Nobody is perfect. You don\u2019t have to choose one of these, but if you do, you get a third gift.'), cards({ '': { n: 'None', d: 'You can\u2019t think of any. That may be one.' }, ...L }, k => m.flaw === k, k => { m.flaw = k; off(); c.again(); }, (k, q) => q.e ? [q.e] : [])]; } },
+  keep: { n: 'Keepsake', r: c => { c.m.keep = pick(Object.keys(Me.KEEPS)); }, f: c => [el('p', 'cp', 'What is the one thing from home that you would never sell?'), cards(Me.KEEPS, k => c.m.keep === k, k => { c.m.keep = k; c.again(); }, (k, q) => Me.words(q.g))] },
+  name: { n: 'Name', r: c => { c.m.n = pick(NAMES[c.m.p] || NAMES.they); c.m.s = pick(SUR); c.auto = 1; }, f: c => { const m = c.m, inp = (k, t, max) => { const i = el('input', 'txt'); i.type = 'text'; i.maxLength = max; i.value = m[k]; i.spellcheck = false; i.autocomplete = 'off'; i.setAttribute('aria-label', t); i.oninput = () => { m[k] = i.value; if (k === 'n') c.auto = 0; }; i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') i.blur(); }; return el('label', 'cname', el('b', '', t), i); }; return [
+    el('p', 'cp', 'What do they call you? Your name will be on the sign over your shop, and on the letters that you get.'), inp('n', 'First name', 18), inp('s', 'Surname', 20), h4('When people talk about you, they say'), chips([['she', 'She'], ['he', 'He'], ['they', 'They']], m.p, v => { m.p = v; c.sure = 1; if (c.auto) m.n = pick(NAMES[v]); c.again(); }), ...(c.o.looks ? [] : [h4('In short'), short9(c)]),
+  ]; } },
+};
+const LOOKS = ['body', 'face', 'hair', 'wear'], TALE = ['trade', 'up', 'gifts', 'flaw', 'keep', 'name'], HARD = ['', 'The easiest start', 'A fairly easy start', 'Neither easy nor hard', 'A hard start', 'The hardest start'];
+const desc = id => { const d = SKILL[id]?.d; try { return typeof d === 'function' ? d(1) : d || ''; } catch { return ''; } };
+function known(c) { const L = Me.FIRSTS().filter(id => id !== Me.UPS[c.m.up]?.sk), s = el('select', ''); s.append(el('option', '', 'Choose a skill')); s.firstChild.value = ''; let g = null, b = ''; for (const id of L) { const q = SKILL[id]; if (q.b !== b) { b = q.b; g = el('optgroup'); g.label = BRANCH[b].n; s.append(g); } const o = el('option', '', q.n); o.value = id; g.append(o); } s.value = c.m.pick || ''; s.onchange = () => { c.m.pick = s.value; sfx('click'); c.again(); }; return el('div', 'cknown', s, c.m.pick ? el('p', '', desc(c.m.pick)) : null); }
+const short9 = c => { const m = c.m, U = Me.UPS[m.up], L = []; if (c.o.fresh && TRADE[m.tr]) L.push(`You are ${TRADE[m.tr].one}.`); if (U) L.push(`You grew up ${U.n[0].toLowerCase() + U.n.slice(1)}.`); if (m.gifts.length) L.push('Your gifts: ' + m.gifts.map(k => Me.GIFTS[k].n.toLowerCase()).join(', ') + '.'); if (m.flaw) L.push(`Your flaw: ${Me.FLAWS[m.flaw].n.toLowerCase()}.`); if (m.keep) L.push(`You brought ${Me.KEEPS[m.keep].n.toLowerCase()}.`); return el('div', 'cshort', L.map(t => el('p', '', t))); };
+return { shapes, randomLook, Create };
+})();
+const { Create } = $create;
 // ---- wedding.js
 const $wedding = (() => {
 // Asking somebody to marry you, the wedding in the chapel, and the evening after it in the hall of Hollin House. What people say is in wedlines.js.
@@ -1494,7 +1650,7 @@ const put = (name, role, text, opts, pitch, k) => new Promise(r => { talk(name, 
 const osm = (t, o = ['Go on']) => put(CAST.osmund.n, '', fill(t, W.k), o, CAST.osmund.pitch, 'osmund'), they = (t, o = ['Go on']) => put(CAST[W.k].n, '', fill(t, W.k), o, CAST[W.k].pitch || 1, W.k), tells = (t, o = ['Go on']) => put('Your wedding', '', fill(t, W.k), o.map(q => fill(q, W.k)), 0, null);
 // What they wear on the day
 const DR = {}, dressed = k => { const s = CAST[k], f = s.f; return DR[k] ||= { ...s, id: 'wed-' + k, hat: undefined, shawl: undefined, apron: undefined, out: f ? 'dress' : 'coat', c1: f ? 0xe9e0cc : 0x2e3a50, c2: f ? 0xf0e9da : 0x2a2c34, c3: 0xf4eee0, rich: 1, smile: Math.max(.5, s.smile || 0) }; };
-const glow = (p, k) => { for (const q of p.own || []) if (q.emissive) q.emissive.setHex(SKIN$wedding[p.s.skin ?? 0]).multiplyScalar(k); };
+const glow = (p, k) => { for (const q of p.own || []) if (q.emissive) q.emissive.setHex(SKIN[p.s.skin ?? 0]).multiplyScalar(k); };
 const flower = (k, s) => { const m = new THREE.Mesh(bunchGeo(k), floraMat()); m.scale.setScalar(s); m.castShadow = m.receiveShadow = true; return m; };
 function set(I) {
   const lo = quality.id === 'phone' || quality.level === 'low', e = eng(), g = W.g = new THREE.Group(), N = lo ? 11 : 22, add = (spec, x, y, z, yaw, act, o = {}) => { const p = new Person(spec, I.scene); p.place(x, y, z, yaw); p.act = act; p.update(.5); W.ps.push({ p, x, y, z, yaw, act, ...o }); return p; }; I.scene.add(g); W.ps = []; W.I = I;
@@ -1590,151 +1746,132 @@ void TAU;
 return { married, feastOn, morning, active, bind };
 })();
 const Wedding = $wedding;
-// ---- create.js
-const $create = (() => {
-// The screen where you make your character. You stand in dressing.js, and everything you change can be seen on you at once.
-// open({ fresh, looks, done, back }): fresh: a new game is about to begin. looks: only your looks and your name, for a mirror at home
 
-
-
-
-
-
-
-
-
-
-
-
-const pick = L => L[Math.floor(Math.random() * L.length)], rnd = (a, b) => a + Math.random() * (b - a), hex = v => '#' + v.toString(16).padStart(6, '0');
-// ---------- what there is to choose from ----------
-const SKINS = [0xf0c8ac, 0xe2b394, 0xd8a582, 0xd29b78, 0xc48b66, 0xb97e59, 0xa66e4a, 0x8d5a3b, 0x75492f, 0x5f3b27, 0x4a2d1e], EYES = [0x4a3018, 0x2c1a0e, 0x6a4a22, 0x4a5a2c, 0x3c6a4a, 0x4c6070, 0x3a6a9a, 0x7a8a92, 0x8a6a2a];
-const HAIRC = [0x120d0a, 0x2a1c12, 0x3d2817, 0x553620, 0x6e4526, 0x8a5a30, 0xa87a42, 0xc79c5c, 0xdcc08a, 0x5e2814, 0x84401e, 0x6a655e, 0x9a948a, 0xd8d3c8];
-const DYES = [0x5a4a38, 0x3a3028, 0x7a5a3c, 0x8a7a5c, 0xb8a684, 0xd8d0bc, 0x6a2620, 0x84422c, 0x8f6530, 0x4c5230, 0x34503e, 0x2f4e52, 0x2f4058, 0x4c5a70, 0x4a3650, 0x6c4452, 0x24242a, 0x5a5a5e];
-const HAIRS = [['', 'None'], ['crop', 'Cropped'], ['short', 'Short'], ['short1', 'Parted'], ['slick', 'Combed back'], ['messy', 'Untidy'], ['afro', 'Round'], ['queue', 'Tied back'], ['bob', 'To the chin'], ['fringe', 'With a fringe'], ['slope', 'Longer in front'], ['shaggy', 'Shaggy'], ['curls', 'Curls'], ['long', 'Long'], ['wild', 'Long and wild'], ['braid', 'Braid'], ['bun', 'Bun'], ['braidbun', 'Braided bun']];
-const BEARDS = [[0, 'None'], [1, 'Short'], [2, 'Full'], ['t', 'Moustache']], HEADS = [['', 'Even'], ['oval', 'Oval'], ['round', 'Round'], ['square', 'Square'], ['rectangular', 'Long'], ['invertedtriangular', 'Heart'], ['triangular', 'Pear'], ['diamond', 'Diamond']];
-const OUTS = [['waist', 'Waistcoat'], ['coat', 'Coat'], ['apron', 'Apron'], ['dress', 'Dress'], ['robe', 'Robe']], HATL = [['', 'None'], ['cap', 'Cap'], ['brim', 'Wide brim'], ['straw', 'Straw hat'], ['scarf', 'Headscarf'], ['tricorn', 'Tricorn']];
-const SCARS = [[0, 'None'], [1, 'Eyebrow'], [2, 'Cheek'], [3, 'Lip'], [4, 'Nose'], [5, 'Chin']];
-// Every slider of the face: id, name, what it is called at either end, and the two shapes behind it. k: how strong it is at the end
-const F = [
-  ['Head', [['fh', 'Forehead', 'low', 'high', 'forehead-scale-vert-decr', 'forehead-scale-vert-incr', .6], ['ft', 'Temples', 'narrow', 'wide', null, 'forehead-temple-incr', .9], ['cb', 'Cheekbones', 'soft', 'strong', null, 'cheek-bones-incr', 1], ['cv', 'Cheeks', 'thin', 'full', 'cheek-volume-decr', 'cheek-volume-incr', .9], ['ci', 'Hollows', 'none', 'deep', null, 'cheek-inner-decr', .9]]],
-  ['Eyes', [['es', 'Size', 'small', 'large', 'eye-scale-decr', 'eye-scale-incr', .9], ['et', 'Apart', 'close', 'wide', 'eye-trans-in', 'eye-trans-out', .8], ['ec', 'Corners', 'down', 'up', 'eye-corner2-down', 'eye-corner2-up', .9], ['eh', 'Opening', 'wide', 'narrow', null, 'eye-height2-decr', .9], ['ef', 'Eyelids', 'light', 'heavy', null, 'eye-eyefold-down', .9]]],
-  ['Eyebrows', [['ba', 'Slant', 'worried', 'stern', 'eyebrows-angle-up', 'eyebrows-angle-down', .9], ['bt', 'Height', 'low', 'high', 'eyebrows-trans-down', 'eyebrows-trans-up', .8]]],
-  ['Nose', [['nh', 'Width', 'narrow', 'broad', 'nose-scale-horiz-decr', 'nose-scale-horiz-incr', .9], ['nv', 'Length', 'short', 'long', 'nose-scale-vert-decr', 'nose-scale-vert-incr', .55], ['nd', 'Depth', 'flat', 'far out', null, 'nose-scale-depth-incr', .9], ['nc', 'Bridge', 'curved in', 'curved out', 'nose-curve-concave', 'nose-curve-convex', .9], ['nu', 'Hump', 'none', 'large', null, 'nose-hump-incr', .9], ['np', 'Tip', 'down', 'up', 'nose-point-down', 'nose-point-up', .9], ['nw', 'Tip width', 'fine', 'round', 'nose-point-width-decr', 'nose-point-width-incr', .9], ['nn', 'Nostrils', 'small', 'wide', null, 'nose-nostrils-width-incr', .9]]],
-  ['Mouth', [['mh', 'Width', 'narrow', 'wide', 'mouth-scale-horiz-decr', 'mouth-scale-horiz-incr', .8], ['mu', 'Upper lip', 'thin', 'full', 'mouth-upperlip-volume-decr', 'mouth-upperlip-volume-incr', .9], ['ml', 'Lower lip', 'thin', 'full', null, 'mouth-lowerlip-volume-incr', .9], ['mt', 'Height', 'low', 'high', 'mouth-trans-down', 'mouth-trans-up', .7]]],
-  ['Chin', [['cw', 'Width', 'pointed', 'wide', 'chin-width-decr', 'chin-width-incr', .9], ['ch', 'Height', 'short', 'long', 'chin-height-decr', 'chin-height-incr', .8], ['cp', 'Forward', 'receding', 'strong', 'chin-prominent-decr', 'chin-prominent-incr', .9], ['cj', 'Jaw', 'soft', 'angular', null, 'chin-bones-incr', .9]]],
-  ['Ears', [['as', 'Size', 'small', 'large', 'ear-scale-decr', 'ear-scale-incr', .8], ['aw', 'Sticking out', 'flat', 'far', null, 'ear-wing-incr', .9], ['al', 'Lobes', 'small', 'long', null, 'ear-lobe-incr', .9]]],
-], FL = F.flatMap(g => g[1]);
-const SOFT = { cw: -.55, mu: .5, ml: .45, es: .6, nh: -.3, ch: -.35, bt: .3 }; // where a woman's face begins, as in figure.js
-const NAMES = { she: ['Marit', 'Elspeth', 'Ada', 'Rosalind', 'Ines', 'Thea', 'Maud', 'Isolde', 'Katrin', 'Noor', 'Amara', 'Signe', 'Delphine', 'Yara'], he: ['Edmund', 'Anders', 'Jory', 'Lukas', 'Silas', 'Hugo', 'Rafe', 'Emeric', 'Idris', 'Bastian', 'Kofi', 'Leander', 'Tomas', 'Aldous'], they: ['Robin', 'Rowan', 'Sorrel', 'Merrit', 'Quin', 'Ellis', 'Ash', 'Sacha', 'Linden', 'Marlow'] }, SUR = ['Fairweather', 'Hallam', 'Ashdown', 'Pell', 'Winterbourne', 'Thackeray', 'Lowe', 'Hartley', 'Merriman', 'Skye', 'Aldridge', 'Brandvold', 'Carrow', 'Fenn', 'Stroud', 'Whitlock', 'Amsel', 'Norcross'];
-// The shapes behind the sliders, as figure.js wants them. sl: { id: -1 to 1 }
-function shapes(L) { const o = {}, s = L.sl || {}, base = L.f ? SOFT : {}; for (const [id, , , , a, b, k] of FL) { const v = clamp((base[id] || 0) + (s[id] || 0) * k, -1, 1); if (b) o[b] = v > 0 ? v : 0; if (a) o[a] = v < 0 ? -v : 0; } if (L.head) o['head-' + L.head] = .5; for (const k in o) if (!o[k] && !(k in KEEP)) delete o[k]; return o; }
-const KEEP = { 'chin-width-decr': 1, 'mouth-upperlip-volume-incr': 1, 'mouth-lowerlip-volume-incr': 1, 'eye-scale-incr': 1, 'chin-bones-incr': 1, 'nose-scale-horiz-decr': 1, 'chin-height-decr': 1, 'eyebrows-trans-up': 1 }; // figure.js would put its own value there
-const nearest = c => { let b = 0, d = 1e9; SKIN.forEach((s, i) => { const q = [16, 8, 0].reduce((a, h) => a + Math.abs((s >> h & 255) - (c >> h & 255)), 0); if (q < d) { d = q; b = i; } }); return b; };
-function randomLook(f = Math.random() < .5 ? 1 : 0) {
-  const tone = pick(SKINS), skin = nearest(tone), dark = skin > 2, age = Math.random() < .7 ? rnd(.2, .42) : rnd(.42, .8), L = { ...Me.FIRST, f, tone, skin, age, h: (f ? .955 : 1.02) + rnd(-.045, .045), w: rnd(.95, 1.1), belly: Math.random() < .3 ? rnd(.1, .6) : 0, mus: rnd(.1, .7), hair: age > .7 ? pick(HAIRC.slice(-3)) : pick(dark ? HAIRC.slice(0, 3) : HAIRC.slice(0, 11)), eye: pick(dark ? EYES.slice(0, 3) : EYES), smile: rnd(.12, .4), fr: Math.random() < .25 ? rnd(.3, 1) : 0, scar: Math.random() < .12 ? 1 + Math.floor(Math.random() * 5) : 0, brow: 1 + Math.floor(Math.random() * 4), beard: 0, tash: 0, hat: '', eth: [dark ? .9 : skin === 2 ? .2 : 0, Math.random() < .12 ? .8 : 0] };
-  L.hs = pick(f ? ['short', 'bob', 'long', 'braid', 'bun', 'braidbun', 'wild', 'fringe', 'slope', 'shaggy', 'curls', ...(dark ? ['afro', 'crop'] : [])] : ['crop', 'short', 'short1', 'slick', 'messy', 'queue', ...(dark ? ['afro'] : ['long'])]); if (!f && Math.random() < .4) L.beard = pick([1, 2]); if (!f && !L.beard && Math.random() < .12) L.tash = 1;
-  dressUp(L); faceUp(L); return L;
-}
-function dressUp(L) { L.out = pick(L.f ? ['dress', 'dress', 'waist', 'coat', 'apron'] : ['waist', 'waist', 'coat', 'apron']); const d = pick(DYES), e = pick(DYES.slice(0, 6)); L.c1 = d; L.c2 = L.out === 'dress' ? pick([d, e]) : e; L.c3 = pick([0xd8d0bc, 0xb8a684, 0x8a7a5c]); L.neckC = pick([0x6a2620, 0x2f4e52, 0x8f6530, 0xd8d0bc]); }
-function faceUp(L) { L.sl = {}; const n = 9; for (let i = 0; i < n; i++) { const q = pick(FL); L.sl[q[0]] = Math.round((q[4] && Math.random() < .5 ? -1 : 1) * rnd(.2, .7) * 20) / 20; } L.head = pick(HEADS)[0]; L.fx = shapes(L); }
-
-// ---------- the place ----------
-class Create {
-  constructor(o) {
-    this.o = o; const m = S.me || {}; this.m = { n: m.n || '', s: m.s || '', p: m.p || '', look: null, up: m.up || '', gifts: [...(m.gifts || [])], flaw: m.flaw || '', keep: m.keep || '', pick: m.pick || '' }; this.L = m.look ? structuredClone(m.look) : null;
-    const h = S.hour; S.hour = 8.1; try { this.I = new Indoors(DRESSING, { use() { }, id: 'shop' }); } finally { S.hour = h; } this.scene = this.I.scene; this.camera = this.I.camera; this.zoom = this.z = 0; this.yaw = this.y = .42; this.spin = 0; this.at = V3(-.05, 0, -.18); this.t = 0; this.pages = o.looks ? LOOKS.concat('name') : [...LOOKS, ...TALE]; this.page = 'body'; this.mir = new Mirror(this.scene, { ...GLASS, far: 20 });
-    if (!this.L) { this.L = { ...randomLook(), hat: '' }; } this.sure = !!m.p; if (!this.m.p) this.m.p = this.L.f ? 'she' : 'he'; if (!this.m.n) { this.m.n = pick(NAMES[this.m.p]); this.m.s = pick(SUR); this.auto = 1; } this.build();
-  }
-  enter() {
-    const h = S.hour; S.hour = 8.1; try { this.I.enter(); } finally { S.hour = h; } input.wantLock = false; hud.dot(false); this.ui(); this.show(this.page);
-  }
-  // Nothing here moves with the hour
-  photo() { this.I.photo(); }
-  leave() { this.box?.remove(); this.box = null; this.camera.clearViewOffset(); }
-  dispose() { this.leave(); this.p?.dispose(); if (this.p) forget(this.p.s); this.mir.dispose(); this.I.free(); }
-  // The body is made anew after every change, which takes about a hundredth of a second
-  build() {
-    const L = this.L; L.fx = shapes(L); L.me = 1; const s = structuredClone(L); if (!s.hat) delete s.hat; const old = this.p, t0 = performance.now(), p = new Person(s, this.scene); p.place(this.at.x, 0, this.at.z, this.y); if (old) { p.t = old.t; p.ph = old.ph; p.ly = old.ly; p.lp = old.lp; p.blink = old.blink; old.dispose(); if (JSON.stringify(old.s) !== JSON.stringify(s)) forget(old.s); } p.update(0); this.p = p; this.cost = damp(this.cost ?? 20, performance.now() - t0, 1, .4); this.due = 0;
-  }
-  change(now) { if (now) return this.build(); this.due ||= performance.now() + Math.min(160, this.cost * 2.2); }
-  update(dt) {
-    this.t += dt; const I = this.I, C = this.camera, t = I.t += dt, p = this.p; if (this.due && performance.now() > this.due) this.build();
-    this.z = damp(this.z, this.zoom, 5, dt); this.yaw += this.spin * dt; this.spin *= Math.exp(-4 * dt); this.y = damp(this.y, this.yaw, 12, dt); this.p.place(this.at.x, 0, this.at.z, this.y);
-    const k = this.z, sc = p.root.scale.y, eye = p.K.J['l-eye'][1] * sc, wide = C.aspect > 1.9 ? 1 : 0, d = lerp(2.52, 1.06, k), y = lerp(.90 * sc, eye - .035, k), back = Math.sin(this.y) * .0; C.fov = lerp(wide ? 46 : 45, 25, k); C.position.set(this.at.x + back, lerp(1.28, eye + .02, k), this.at.z + d); C.lookAt(this.at.x, y, this.at.z + lerp(0, .06, k));
-    const w = innerWidth, h = innerHeight, r = this.side?.getBoundingClientRect(), off = r && r.width < w * .9 ? Math.round((w - r.left) / 2) : 0; if (off !== this.off || w !== this.w0 || h !== this.h0) { this.off = off; this.w0 = w; this.h0 = h; C.setViewOffset(w, h, off, 0, w, h); } C.updateProjectionMatrix(); C.updateMatrixWorld();
-    const f = Math.cos(this.y); p.look = f > .25 ? C.position : null; p.update(dt);
-    for (const [i, q] of I.lamps.entries()) q.l.intensity = (q.on ?? q.k) * (.93 + .1 * noise3(t * 5, i * 9, 0)); for (const q of I.fl) { q.f.scale.set(q.s, q.s * (1 + .16 * noise3(t * 6, q.i * 5, 1)), q.s); q.f.quaternion.copy(C.quaternion); } if (Math.random() < dt * 9) { const q = I.size; I.dust.add((Math.random() - .5) * q.w * .8, .4 + Math.random() * 2, (Math.random() - .5) * q.d * .8, (Math.random() - .5) * .03, -.012, (Math.random() - .5) * .03, { life: 7, size: .006, c: [.9, .8, .6], a: .4, fadeIn: .3 }); } I.dust.update(dt); this.mir.draw(C, k < .5);
-  }
-  // ---------- the window at the side ----------
-  ui() {
-    this.box?.remove(); const stage = el('div', 'cstage'); this.side = el('div', 'cside'); this.box = el('div', 'creator' + (this.o.looks ? ' looks' : ''), stage, this.side); document.getElementById('ui').prepend(this.box); this.tip = el('div', 'ctip', input.touch ? 'Drag to turn. Pinch to look closer.' : 'Drag to turn. Scroll to look closer.'); this.eyeB = btn('Look closer', () => { this.zoom = this.zoom > .5 ? 0 : 1; this.label(); }); stage.append(this.tip, el('div', 'cview', btn('Turn', () => { this.yaw += PI / 2; }), this.eyeB));
-    const P = new Map(); let pd = 0; stage.addEventListener('pointerdown', e => { if (e.target.closest('button') || e.button) return; P.set(e.pointerId, [e.clientX, e.clientY]); pd = 0; try { stage.setPointerCapture(e.pointerId); } catch { /* already lifted again */ } this.tip.classList.add('gone'); });
-    stage.addEventListener('pointermove', e => { const q = P.get(e.pointerId); if (!q) return; if (P.size === 1) { const dx = e.clientX - q[0]; this.yaw += dx * .0085; } q[0] = e.clientX; q[1] = e.clientY; if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pd) { this.zoom = clamp(this.zoom + (d - pd) / 260); this.label(); } pd = d; } }); const up = e => { P.delete(e.pointerId); pd = 0; }; stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up); stage.addEventListener('wheel', e => { e.preventDefault(); this.zoom = clamp(this.zoom - Math.sign(e.deltaY) * .16); this.label(); }, { passive: false });
-  }
-  label() { const t = this.eyeB; if (t) t.textContent = this.zoom > .5 ? 'Step back' : 'Look closer'; }
-  show(id, keep) {
-    const top = keep ? this.body?.scrollTop || 0 : 0; this.page = id; const i = this.pages.indexOf(id), tale = TALE.includes(id), g = this.o.looks ? null : el('div', 'cgroup', ...[['How you look', LOOKS], ['Who you are', TALE]].map(([n, L]) => { const b = btn(n, () => this.show(L[0])); b.classList.toggle('on', L.includes(id)); return b; })), set = this.o.looks ? this.pages : tale ? TALE : LOOKS, last = i === this.pages.length - 1;
-    const tabs = el('div', 'ctabs', set.map(q => { const b = btn(PAGE[q].n, () => this.show(q)); b.classList.toggle('on', q === id); if (this.need(q)) b.classList.add('need'); return b; })); if (!keep) { if (!tale || id === 'name') { this.zoom = id === 'face' || id === 'hair' ? 1 : 0; this.label(); } }
-    this.body = el('div', 'cbody', PAGE[id].f(this)); this.side.replaceChildren(...[g, tabs, this.body, el('div', 'cfoot', PAGE[id].r ? btn('Surprise me', () => { PAGE[id].r(this); this.show(id, 1); }) : null, this.o.back && i === 0 ? btn('Back', () => this.o.back()) : i > 0 ? btn('Back', () => this.show(this.pages[i - 1])) : null, last || this.o.looks ? btn(this.o.fresh ? 'Begin' : 'Done', () => this.finish(), { pri: 1 }) : btn('Next', () => this.show(this.pages[i + 1]), { pri: 1 }))].filter(Boolean)); this.body.scrollTop = top;
-  }
-  again() { this.show(this.page, 1); }
-  slots() { return 2 + (this.m.flaw ? 1 : 0); }
-  // What is still missing on a page, in words
-  need(q) { const m = this.m; if (this.o.looks && q !== 'name') return ''; if (q === 'up' && !m.up) return 'where you grew up'; if (q === 'gifts') { const n = this.slots() - m.gifts.length; if (n > 0) return n > 1 ? `${n} gifts` : 'one more gift'; if (m.gifts.includes('knew') && !m.pick) return 'the skill that you know already'; } if (q === 'keep' && !m.keep) return 'something that you brought with you'; if (q === 'name' && !m.n.trim()) return 'a name'; return ''; }
-  finish() {
-    const L = this.pages.filter(q => this.need(q)); if (L.length) { const w = L.map(q => this.need(q)); toast(`You still have to choose ${w.length > 1 ? w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1] : w[0]}.`, '', 5000); return this.show(L[0]); }
-    this.build(); const m = this.m, out = { ...(S.me || {}), n: m.n.trim(), s: m.s.trim(), p: m.p, look: structuredClone(this.L) }; if (!this.o.looks) Object.assign(out, { up: m.up, gifts: m.gifts, flaw: m.flaw, keep: m.keep, pick: m.gifts.includes('knew') ? m.pick : '' }); sfx('quest'); this.o.done(out);
-  }
-}
-
-// ---------- the pages ----------
-const row = (n, a, b, v, min, max, step, fn) => { const i = el('input'); i.type = 'range'; i.min = min; i.max = max; i.step = step; i.value = v; i.setAttribute('aria-label', n); i.oninput = () => fn(+i.value); return el('label', 'csl', el('b', '', n), el('i', '', a), i, el('i', '', b)); };
-const chips = (L, cur, fn, cls = '') => el('div', 'cchips ' + cls, L.map(([k, n]) => { const b = btn(n, () => fn(k)); b.classList.toggle('on', k === cur); return b; }));
-const dots = (L, cur, fn, what) => el('div', 'cdots', L.map((c, i) => { const b = el('button', ''); b.style.background = hex(c); b.setAttribute('aria-label', `${what} ${i + 1}`); b.classList.toggle('on', c === cur); b.onclick = e => { e.stopPropagation(); b.blur(); sfx('click'); fn(c); }; return b; }));
-const h4 = t => el('h4', '', t);
-const set = (c, k, v, soft) => { c.L[k] = v; c.change(!soft); if (!soft) c.again(); };
-const cards = (o, on, fn, more) => el('div', 'ccards', Object.entries(o).map(([k, q]) => { const b = el('button', 'ccard' + (on(k) ? ' on' : ''), el('b', '', q.n), el('span', '', q.d), ...(more?.(k, q) || []).map(t => el('small', '', t))); b.onclick = e => { e.stopPropagation(); b.blur(); sfx('click'); fn(k); }; return b; }));
-
-const PAGE = {
-  body: { n: 'Body', r: c => { const f = c.L.f, k = randomLook(f); Object.assign(c.L, { h: k.h, w: k.w, belly: k.belly, mus: k.mus, tone: k.tone, skin: k.skin, eth: k.eth, age: k.age }); c.change(1); }, f: c => { const L = c.L; return [
-    h4('Body'), chips([[1, 'Woman'], [0, 'Man']], L.f, f => { if (f === L.f) return; const d = L.f ? .955 : 1.02; L.h = clamp(L.h - d + (f ? .955 : 1.02), .9, 1.09); L.f = f; if (f) { L.beard = 0; L.tash = 0; } if (!c.sure) { c.m.p = f ? 'she' : 'he'; if (c.auto) c.m.n = pick(NAMES[c.m.p]); } c.change(1); c.again(); }),
-    row('Height', 'short', 'tall', L.h, L.f ? .89 : .94, L.f ? 1.03 : 1.09, .005, v => set(c, 'h', v, 1)), row('Build', 'slim', 'broad', L.w, .92, 1.2, .01, v => set(c, 'w', v, 1)), row('Belly', 'flat', 'round', L.belly || 0, 0, 1, .05, v => set(c, 'belly', v, 1)), L.f ? null : row('Muscles', 'few', 'many', L.mus ?? .3, 0, 1, .05, v => set(c, 'mus', v, 1)), row('Age', 'young', 'old', L.age, .19, .9, .01, v => set(c, 'age', v, 1)),
-    h4('Skin'), dots(SKINS, L.tone ?? SKIN[L.skin], v => { L.tone = v; L.skin = nearest(v); const d = L.skin > 2; if (!L.ethOwn) L.eth = [d ? .9 : L.skin === 2 ? .2 : 0, L.eth?.[1] || 0]; c.change(1); c.again(); }, 'Skin'),
-    h4('Features'), chips([['E', 'Northern'], ['A', 'Southern'], ['S', 'Eastern']], (L.eth?.[1] || 0) > .4 ? 'S' : (L.eth?.[0] || 0) > .4 ? 'A' : 'E', k => { L.eth = k === 'S' ? [0, .9] : k === 'A' ? [.9, 0] : [0, 0]; L.ethOwn = 1; c.change(1); c.again(); }),
-  ]; } },
-  face: { n: 'Face', r: c => { faceUp(c.L); c.L.eye = pick(c.L.skin > 2 ? EYES.slice(0, 3) : EYES); c.change(1); }, f: c => { const L = c.L; L.sl ||= {}; return [
-    h4('Shape'), chips(HEADS, L.head || '', v => set(c, 'head', v)), h4('Colour of your eyes'), dots(EYES, L.eye, v => set(c, 'eye', v), 'Eyes'), row('Expression', 'serious', 'smiling', L.smile ?? .22, 0, .7, .02, v => set(c, 'smile', v, 1)),
-    ...F.flatMap(([n, R]) => [h4(n), ...R.map(([id, t, a, b, neg]) => row(t, a, b, L.sl[id] || 0, neg ? -1 : 0, 1, .05, v => { if (v) L.sl[id] = v; else delete L.sl[id]; c.change(); }))]),
-    h4('Freckles'), row('Freckles', 'none', 'many', L.fr || 0, 0, 1, .05, v => set(c, 'fr', v, 1)), h4('A scar'), chips(SCARS, L.scar || 0, v => set(c, 'scar', v)), el('div', 'acts', btn('Plain face again', () => { L.sl = {}; L.head = ''; L.fr = 0; L.scar = 0; c.change(1); c.again(); })),
-  ]; } },
-  hair: { n: 'Hair', r: c => { const k = randomLook(c.L.f); Object.assign(c.L, { hs: k.hs, hair: k.hair, beard: k.beard, tash: k.tash, brow: k.brow }); c.change(1); }, f: c => { const L = c.L; return [
-    h4('Hair'), chips(HAIRS, L.hs, v => set(c, 'hs', v)), h4('Colour'), dots(HAIRC, L.hair, v => { if (L.beardC === L.hair) L.beardC = v; set(c, 'hair', v); }, 'Hair'), h4('Eyebrows'), chips([[1, 'Fine'], [2, 'Arched'], [3, 'Straight'], [4, 'Heavy']], L.brow ?? (L.f ? 1 : 3), v => set(c, 'brow', v)),
-    h4('Beard'), chips(BEARDS, L.beard ? L.beard : L.tash ? 't' : 0, v => { L.beard = v === 't' ? 0 : v; L.tash = v === 't' ? 1 : 0; c.change(1); c.again(); }), ...(L.beard || L.tash ? [h4('Colour of your beard'), dots(HAIRC, L.beardC ?? L.hair, v => set(c, 'beardC', v), 'Beard')] : []),
-  ]; } },
-  wear: { n: 'Clothes', r: c => { dressUp(c.L); c.change(1); }, f: c => { const L = c.L, o = L.out; return [
-    h4('What you wear'), chips(OUTS, o, v => set(c, 'out', v)), h4({ coat: 'Coat', waist: 'Waistcoat', apron: 'Neckerchief', dress: 'Dress', robe: 'Robe' }[o]), dots(DYES, o === 'apron' ? L.neckC : L.c1, v => { if (o === 'apron') { L.neckC = v; L.neck = 'kerchief'; } else L.c1 = v; c.change(1); c.again(); }, 'Colour'),
-    ...(o === 'robe' ? [] : [h4(o === 'dress' ? 'Skirt' : 'Trousers'), dots(DYES, L.c2, v => set(c, 'c2', v), 'Colour')]), ...(o === 'coat' || o === 'apron' || o === 'dress' ? [h4({ coat: 'Waistcoat', apron: 'Shirt', dress: 'Blouse' }[o]), dots(DYES, L.c3, v => set(c, 'c3', v), 'Colour')] : []), ...(o === 'waist' ? [h4('Neckerchief'), dots(DYES, L.neckC, v => set(c, 'neckC', v), 'Colour')] : []),
-    h4('Hat'), chips(HATL, L.hat || '', v => { L.hat = v; L.straw = v === 'straw' ? 1 : 0; if (v) L.hatC = v === 'straw' ? 0xc9a55e : L.hatC && L.hatC !== 0xc9a55e ? L.hatC : 0x3a3428; c.change(1); c.again(); }), ...(L.hat && L.hat !== 'straw' ? [h4('Colour of your hat'), dots(DYES, L.hatC, v => set(c, 'hatC', v), 'Colour')] : []),
-  ]; } },
-  up: { n: 'Past', r: c => { c.m.up = pick(Object.keys(Me.UPS)); }, f: c => [el('p', 'cp', 'Where did you grow up? You learned something there, and somebody from those days lives in Caldmere now.'), cards(Me.UPS, k => c.m.up === k, k => { c.m.up = k; c.again(); }, (k, q) => [`You already know \u201c${SKILL[q.sk].n}\u201d (${BRANCH[SKILL[q.sk].b].n.toLowerCase()}). ${desc(q.sk)}`, q.w])] },
-  gifts: { n: 'Gifts', r: c => { const L = Object.keys(Me.GIFTS).filter(k => k !== 'knew').sort(() => Math.random() - .5); c.m.gifts = L.slice(0, c.slots()); }, f: c => { const m = c.m, n = c.slots(); return [
-    el('p', 'cp', `What are you good at? Choose ${n === 2 ? 'two. If you also choose a flaw, you may have a third.' : 'three.'}`), el('p', 'cnum', `${m.gifts.length} of ${n} chosen`), cards(Me.GIFTS, k => m.gifts.includes(k), k => { if (m.gifts.includes(k)) m.gifts = m.gifts.filter(q => q !== k); else { if (m.gifts.length >= n) m.gifts.shift(); m.gifts.push(k); } c.again(); }, (k, q) => Me.words(q.g)),
-    ...(m.gifts.includes('knew') ? [h4('Which skill did you know already?'), known(c)] : []),
-  ]; } },
-  flaw: { n: 'Flaw', f: c => { const L = Object.fromEntries(Object.entries(Me.FLAWS).filter(([, q]) => c.o.fresh || !q.start)), m = c.m, off = () => { while (m.gifts.length > c.slots()) m.gifts.pop(); }; return [el('p', 'cp', 'Nobody is perfect. You don\u2019t have to choose one of these, but if you do, you get a third gift.'), cards({ '': { n: 'None', d: 'You can\u2019t think of any. That may be one.' }, ...L }, k => m.flaw === k, k => { m.flaw = k; off(); c.again(); }, (k, q) => q.e ? [q.e] : [])]; } },
-  keep: { n: 'Keepsake', r: c => { c.m.keep = pick(Object.keys(Me.KEEPS)); }, f: c => [el('p', 'cp', 'What is the one thing from home that you would never sell?'), cards(Me.KEEPS, k => c.m.keep === k, k => { c.m.keep = k; c.again(); }, (k, q) => Me.words(q.g))] },
-  name: { n: 'Name', r: c => { c.m.n = pick(NAMES[c.m.p] || NAMES.they); c.m.s = pick(SUR); c.auto = 1; }, f: c => { const m = c.m, inp = (k, t, max) => { const i = el('input', 'txt'); i.type = 'text'; i.maxLength = max; i.value = m[k]; i.spellcheck = false; i.autocomplete = 'off'; i.setAttribute('aria-label', t); i.oninput = () => { m[k] = i.value; if (k === 'n') c.auto = 0; }; i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') i.blur(); }; return el('label', 'cname', el('b', '', t), i); }; return [
-    el('p', 'cp', 'What do they call you? Your name will be on the sign over your shop, and on the letters that you get.'), inp('n', 'First name', 18), inp('s', 'Surname', 20), h4('When people talk about you, they say'), chips([['she', 'She'], ['he', 'He'], ['they', 'They']], m.p, v => { m.p = v; c.sure = 1; if (c.auto) m.n = pick(NAMES[v]); c.again(); }), ...(c.o.looks ? [] : [h4('In short'), short9(c)]),
-  ]; } },
+// ---- startwords.js
+const $startwords = (() => {
+// What people say on your first days, depending on the trade that you came to Caldmere with. The rules are in starts.js, the letter is in trades.js.
+// key: Josse, when you have seen the house and he gives you the key to a place where you can work. note: what lies on the table there (on paper, nobody reads it out). hi: the person who gave you the key, when you meet.
+// ask, thanks: the favour that Josse asks of you. q: the goals on the screen, [title, what to do]. mark: how you make yourself known if you have nothing for a stall.
+// What Ysolde Marchetti says to people who don't come as goldsmiths. hi: before you are in any guild. join: about the guild of your own trade. hall: why it only says "Guild Hall" over the door
+const YS = {
+  hi: {
+    clock: 'You live in Thale’s house, don’t you? And you repair clocks. Henrike Tack told me about you. She doesn’t talk much, but she talked about you for quite a while.',
+    glass: 'You live in Thale’s house, don’t you? And you work with glass. Astrid Dorrit told me about you. She doesn’t often praise anybody, so I was curious.',
+    smith: 'You live in Thale’s house, don’t you? And you’re the new blacksmith on the Millstream. Sunniva Garrow says that you know how to hold a hammer. From her, that’s a lot.',
+    wood: 'You live in Thale’s house, don’t you? And you have the woodworking shop in Linden Square. Anselm Birk told me. He’s very happy that somebody’s working in there again.',
+    herb: 'You live in Thale’s house, don’t you? And you have the herb shop in Linden Square. Half of my apprentices were coughing last winter. I wish you’d been here then.',
+    trade: 'You live in Thale’s house, don’t you? And you buy and sell goods. Lucian Gaunt told me about you. He thinks that you have a good eye for a price.',
+    brew: 'You live in Thale’s house, don’t you? And you have the small brewhouse on the Millstream. When the wind is right, I can smell the malt up here. I like it.',
+    inn: 'You live in Thale’s house, don’t you? And you have the cookshop in Linden Square. Two of my apprentices had their supper there yesterday. They told everybody about it.',
+    farm: 'You live in Thale’s house, don’t you? And you have a field outside the gate. Gudrun Thwaite told me about you. We don’t see many farmers in here, and I think that’s a pity.',
+    delve: 'You live in Thale’s house, don’t you? And you go down into the old cellars. Philippa Orme told me about you. Please be careful down there. I knew people who weren’t.',
+  },
+  hall: 'This was the hall of the goldsmiths once, and every other guild had a hall of its own. They sold them in the Hunger Winter, to buy grain. We were the only ones who kept ours. So I’ve had our name taken down from over the door. If one of the others ever comes back, it’ll need a place to meet, and this one is big enough for everybody.',
+  join: {
+    clock: 'You want to be in a guild for clockmakers? There isn’t one at the moment. Henrike Tack would have to start it again, and she hasn’t decided yet. But if you go on like this, I think that she’ll come to you herself.',
+    glass: 'You want to be in a guild for glassmakers? There isn’t one at the moment. Astrid Dorrit would have to start it again, and she thinks that nobody would join. Make a few more things, and show her that she’s wrong.',
+    smith: 'You want to be in a guild for blacksmiths? There isn’t one at the moment. Sunniva Garrow would have to start it again, and until now she had nobody to start it with. Make a few more things at your forge, and see what she says.',
+    wood: 'You want to be in a guild for joiners? There isn’t one at the moment. Anselm Birk would have to start it again, and he’s waiting for somebody he can start it with. Make a few more things at your bench, and he’ll ask you. I know him.',
+    herb: 'You want to be in a guild for apothecaries? There isn’t one at the moment. They shared one with the brewers, and Matthias Kroll was the last head of it. He’s old now, and he doesn’t go out much. But he always hears when somebody is good at it.',
+    trade: 'You want to be in a guild for merchants? There isn’t one at the moment. Lucian Gaunt would have to start it again. He’ll want to see that you can sell things, and that you’re still here next month. After that, I think that he’ll ask you.',
+    brew: 'You want to be in a guild for brewers? There isn’t one at the moment. Matthias Kroll was the last head of it. He’s old now, and he doesn’t go out much. But brew a few more barrels, and he’ll smell it. He always does.',
+    inn: 'You want to be in a guild for cooks and innkeepers? There isn’t one at the moment. Roz Tarry would have to start it again, and she says that she has no time. Cook a little longer, and then ask her. I think that she’d like to.',
+    farm: 'You want to be in a guild for farmers? There isn’t one at the moment. Gudrun Thwaite would have to start it again. Bring in a few more harvests. She wants to know that somebody means it before she does anything.',
+    delve: 'You want to be in a guild for people who go down into the old halls? There isn’t one at the moment. Philippa Orme would have to start it again, at the museum. Go down a few more times, and come back up again. That’s what she wants to see.',
+  },
+  debt: 'I’m afraid that no guild may take you in while there’s a debt on the house. It’s an old rule, and it’s the same for everybody. Settle it with Miss Quill at the Assay House, and then come and see me.',
+  after: 'Good morning. I walked past your banner just now, and I stopped for a moment. It’s good to see another one on that wall.',
 };
-const LOOKS = ['body', 'face', 'hair', 'wear'], TALE = ['up', 'gifts', 'flaw', 'keep', 'name'];
-const desc = id => { const d = SKILL[id]?.d; try { return typeof d === 'function' ? d(1) : d || ''; } catch { return ''; } };
-function known(c) { const L = Me.FIRSTS().filter(id => id !== Me.UPS[c.m.up]?.sk), s = el('select', ''); s.append(el('option', '', 'Choose a skill')); s.firstChild.value = ''; let g = null, b = ''; for (const id of L) { const q = SKILL[id]; if (q.b !== b) { b = q.b; g = el('optgroup'); g.label = BRANCH[b].n; s.append(g); } const o = el('option', '', q.n); o.value = id; g.append(o); } s.value = c.m.pick || ''; s.onchange = () => { c.m.pick = s.value; sfx('click'); c.again(); }; return el('div', 'cknown', s, c.m.pick ? el('p', '', desc(c.m.pick)) : null); }
-const short9 = c => { const m = c.m, U = Me.UPS[m.up], L = []; if (U) L.push(`You grew up ${U.n[0].toLowerCase() + U.n.slice(1)}.`); if (m.gifts.length) L.push('Your gifts: ' + m.gifts.map(k => Me.GIFTS[k].n.toLowerCase()).join(', ') + '.'); if (m.flaw) L.push(`Your flaw: ${Me.FLAWS[m.flaw].n.toLowerCase()}.`); if (m.keep) L.push(`You brought ${Me.KEEPS[m.keep].n.toLowerCase()}.`); return el('div', 'cshort', L.map(t => el('p', '', t))); };
-return { shapes, randomLook, Create };
+const HOUSE = 'So, that’s the house. There’s a bed in it, and the roof doesn’t leak. It’ll be warmer once somebody lives in it.';
+const LATER = 'Come and see me when you’ve settled in. I’m always here in the lane.';
+const SW = {
+  gold: {
+    key: ['Your things came with the carter yesterday. I let him in, I hope that’s all right. He’s put the furnace by the chimney, and your bench is under the window, where Osric’s used to be.', 'It’s good to see a bench in there again. I stood in the door for a while, after he’d gone.'],
+  },
+  clock: {
+    key: ['Henrike Tack looks after the big clock in the tower. She has a little shop in Linden Square, the house with the clock over the door, and she’s got no time for it.', 'I told her that you once sat up all night with somebody else’s watch, and didn’t want any money for it. She said that was foolish of you. And then she went and got the key.'],
+    note: ['“The lamp by the bench smokes if you turn it up too far. There’s some brass on the shelf, that will do for the beginning.”', '“Build something small first, so that you get to know the tools. And wipe your feet. Dust is worse than rust. Henrike Tack”'],
+    hi: ['So it’s you. Josse told me about that watch. Did it run afterwards? Yes? Good. That’s the only thing I wanted to know.', 'The shop’s yours, I won’t come and look over your shoulder. But if a wheel sticks and you can’t find out why, come up here. It’s nearly always the third one.'],
+    ask: ['I walked past your shop last night, and it was ticking. I stood there for a bit. It’s nice when something else is awake.', 'We used to have a clock in the kitchen, Annis and I. When it said a quarter to six, she handed me my coat. In the Hunger Winter we sold it for flour, and since then I’ve been looking out of the window to see how dark it is.', 'Would you make me one? A small one will do. I only need to know when it’s a quarter to six.'],
+    thanks: ['Listen to that! I’d forgotten that you can hear them from the next room.', 'A quarter to six. I’ll have to get my coat myself, but I’ll be on time. Here, this is for you. I’ve been saving up for it.'],
+    q: { first: ['The first clock', 'Build a small clock at the bench in your shop. There’s brass on the shelf.'], sale: ['Clocks from other people', 'Look at the clocks on your wall that want mending, and take one of them on.'], fav: ['A clock for Josse', 'Build a small clock for Josse’s kitchen, and take it to him.'] },
+  },
+  glass: {
+    key: ['Astrid Dorrit has a house on the Millstream, with a glass over the door. There’s a small furnace in it, but she works out on the shore, because she needs the space.', 'I told her about the lamp glass that you carried into the mine. She only asked whether it was still warm. And then she gave me the key.'],
+    note: ['“The furnace draws well when the wind comes from the west. When it doesn’t, open the door at the back.”', '“Rods are in the box, and the lamp’s full. Make a bead. If the first one falls off, that’s normal. Astrid Dorrit”'],
+    hi: ['You’re the one with the lamp glass. I wanted to see your hands. Yes, I thought so. You’ve got the same scars there as I have.', 'Coal costs more than sand, that’s all you need to know about this trade. Never let the fire burn for nothing. And come out here when you want to try something bigger.'],
+    ask: ['There’s been a blue light in your window for a few evenings now. I noticed it straight away. I always notice lights.', 'My Annis had a string of glass beads. In the Hunger Winter she gave them away, one after the other, for milk. It was for the children next door. At the end she only had the string.', 'I’d like to put a bead on it again. Would you make me one? The colour doesn’t matter.'],
+    thanks: ['Look, you can see the whole lane in it, upside down.', 'I’ll put it on the string, and then I’ll take it to her. She’s in the yard at St Orrin’s. Here, please, take this. I’ve been saving up for it.'],
+    q: { first: ['The first bead', 'Make a glass bead at the lamp in your workshop.'], sale: ['What people would like', 'Somebody has written on your slate what they’d like to have. Make it, and hand it over.'], fav: ['A bead for Josse', 'Make a glass bead for Josse, and take it to him.'] },
+  },
+  smith: {
+    key: ['Sunniva Garrow has the smithy next door. She’s also got a small forge on the Millstream, the house with the anvil over the door. Her uncle worked there, and it’s been cold since he died.', 'I told her how you came running up the hill with a hot iron bar. She didn’t say much. She went inside, and then she came back with the key.'],
+    note: ['“There’s coal in the bin and some iron under the bench. The bellows squeak. They’ve always done that, so leave them.”', '“Start with a hook. Everybody can use a hook. Sunniva Garrow”'],
+    hi: ['You’re the one with the iron bar. Did you burn yourself? Of course you did. Show me. ... That’s healed well.', 'My uncle’s forge is small, but the anvil’s better than mine. Don’t tell anybody. If you need iron, buy it before you run out, and not after.'],
+    ask: ['I saw sparks coming out of your chimney last night, and I nearly rang the fire bell. And then I heard the hammer.', 'When Annis was alive, there was always a lantern hanging next to our door, so that I’d see it from far away when I came home. Then the hook broke off, and I never had it mended. There was nobody there any more to light the lantern.', 'But I’d like to have it there again. Would you make me a hook?'],
+    thanks: ['That’s a good hook. That would hold the lantern, and the door as well.', 'I’ll put it up now, before my round. Then there’s a light on when I come home. Here, this is for you, I’ve put it aside.'],
+    q: { first: ['The first hook', 'Forge a hook at the anvil. There’s some iron in your store.'], sale: ['What people need', 'Somebody has written on your slate what they need. Make it, and hand it over.'], fav: ['A hook for Josse', 'Forge a hook for the lantern next to Josse’s door, and take it to him.'] }, mark: 'There’s always something on the slate by your door.',
+  },
+  wood: {
+    key: ['But you can’t saw planks in there. You’d be through the window with the first one. So I’ve asked around. Anselm Birk has a workshop in Linden Square, the house with the plane over the door, and he doesn’t use it any more.', 'He says that somebody who builds a sledge for a stranger can have the key. Here it is. And he’s left some wood there for you.'],
+    note: ['“The bench is level, I checked it yesterday. The saw pulls to the left a little. There are boards in the rack, birch and pine, and they’re yours.”', '“Make a spoon first. Everybody needs one. Anselm Birk”'],
+    hi: ['So you’re the one with the sledge! Josse told me. Two boards and a cord, in the dark, in the snow. And it held all the way down?', 'I built that workshop when I was twenty. I’m glad that somebody’s in it again. If you need wood, go to Gerda Holt. She’ll show you which trees you can have.'],
+    ask: ['I went past your workshop last night. There was still a light on, and there were shavings all the way to the door.', 'My Annis had a wooden spoon from her mother. In the Hunger Winter we burned it, and the chairs too. It didn’t even make the kettle warm.', 'I’ve been eating with a tin one since then, and I don’t like it. Would you make me a wooden one?'],
+    thanks: ['Oh, that’s smooth. And it’s so light! Hers was a bit flat on one side, because she always stirred the same way round.', 'I’ll have soup tonight. Here, take this. I’ve put it aside for you.'],
+    q: { first: ['The first spoon', 'Make a wooden spoon at the bench in your workshop. The boards in the rack are yours.'], sale: ['Names on the slate', 'Somebody has written on your slate what they’d like to have. Make it, and hand it over.'], fav: ['A spoon for Josse', 'Make a wooden spoon for Josse, and take it to him.'] },
+  },
+  herb: {
+    key: ['Bettany Reeve has a shop in Linden Square, the house with the mortar over the door. But she’d rather be outside with her flower cart, so it’s nearly always shut.', 'I told her that you sat with a stranger for three nights, and changed his bandages. She had to sit down for a moment. And then she gave me the key.'],
+    note: ['“There’s thyme in the third drawer from the left, and honey on the shelf. Everything else has a label, and most of the labels are right.”', '“Half the town’s got a cough at the moment, so that’s where I’d start. Bettany Reeve”'],
+    hi: ['It’s you! Josse told me about the three nights. Did you sleep at all? No, you didn’t, I can imagine.', 'I know a lot about plants, but not much about people. You’re better at that. So if you need something that grows, come to me. And I’ll send you everybody who’s got a sore throat.'],
+    ask: ['You can always hear me coming, can’t you? It’s this cough. I’ve been breathing lamp smoke for fifty years.', 'Annis used to make me a syrup for it. There was thyme in it, and honey, and one more thing that she wouldn’t tell me. She thought it was funny that I couldn’t guess it.', 'Would you make me two bottles of something? It doesn’t have to be hers. I’d just like to sleep through the night again.'],
+    thanks: ['Thyme. And honey. And what’s that, at the end? No, don’t tell me. She never did either.', 'Thank you. I think I’ll go to bed early tonight. Here, this is for you.'],
+    q: { first: ['Something for a cough', 'Make two bottles of cough syrup at the bench in your shop.'], sale: ['The first bottles', 'Sell something that you’ve made. The slate in your shop says who needs what.'], fav: ['Syrup for Josse', 'Make two bottles of cough syrup for Josse, and take them to him.'] }, mark: 'The slate in your shop says who needs what.',
+  },
+  trade: {
+    key: ['Lucian Gaunt from the auction house has a lock-up in Linden Square, the house with the scales over the door. There’s a cart in it, and a carter who hasn’t got enough to do.', 'I told him that you threw half your goods in the ditch, because somebody needed the space. He went quite pale. And then he said that he’d like to see what you do with the other half. Here’s the key.'],
+    note: ['“You’ll find four sacks of salt and three boxes of candles. They belonged to somebody who couldn’t pay his rent, and now they belong to you.”', '“Read the prices before you sell anything, and then sell to somebody who needs it. Lucian Gaunt”'],
+    hi: ['Ah, the pedlar with the empty cart! I’ve told that story at three dinners, and nobody believes me.', 'I’ll be honest with you. I don’t give keys away because I’m kind. I think that somebody who’ll be trusted by strangers can get rich in this town. Prove me right, would you?'],
+    ask: ['I’ve heard that you’ve got a cart and a carter now! I’ve got a ladder.', 'That’s what I wanted to talk to you about. Annis spliced the rope on it for me, the year before she died. It’s thirty feet long, and about six feet of it are still any good. I should have changed it a long time ago, I know.', 'Would you get me a new one? A whole coil. I never know what things like that should cost.'],
+    thanks: ['That’s proper rope. It smells of ships!', 'I’ll keep the good end of the old one, for the handle. Six feet are enough to hold on to. Here, this is for you.'],
+    q: { first: ['The first deal', 'Look at the prices of the day in your lock-up, and sell the salt or the candles to somebody who needs them.'], sale: ['Buying and selling', 'Buy something that’s cheap here today, and sell it for more.'], fav: ['A rope for Josse', 'Buy a coil of rope for Josse’s ladder, and take it to him.'] }, mark: 'Buy what’s cheap here, and sell it where they’re short of it.',
+  },
+  brew: {
+    key: ['Hamish Staveley makes barrels on the Millstream. He’s got a little brewhouse there as well, the one with the tankard over the door. But he says that he’s better at drinking it than at making it.', 'I told him how you put a malt sack round a stranger’s shoulders, so that he wouldn’t freeze. He laughed, and then he was quiet for a bit, and then he gave me the key.'],
+    note: ['“The copper’s clean, I scrubbed it. There’s malt for one brew, and some hops. The tap on the left drips.”', '“Small ale’s the easiest, and everybody drinks it. You have to wait for it, though, that’s the hard part. Hamish Staveley”'],
+    hi: ['It’s the one with the malt sack! Come here, let me look at you. I’d have thought you’d be bigger.', 'I make barrels, and you fill them. That suits me very well. And if you ever have one that’s turned out wrong, don’t pour it away. Bring it here, and we’ll decide together how wrong it is.'],
+    ask: ['It smells of warm bread all along the Millstream when you’ve got the kettle on. I’ve changed my round, so that I come past there twice.', 'The lamplighters have a supper together, once a year. There used to be eleven of us, and now there are four. Annis always got us the barrel. Since she died we’ve been drinking water, and telling each other how healthy it is.', 'Would you brew us some small ale? Nothing strong. We all have to go up ladders afterwards.'],
+    thanks: ['Can I try it? Only a mouthful. ... Oh, yes. That’s what it used to taste like.', 'I’ll roll it over there this evening. Come along, if you don’t mind four old men and their stories. Here, we’ve all put something in.'],
+    q: { first: ['The first barrel', 'Brew a small ale, give it time to work, and fill it into barrels.'], sale: ['Somebody who’s thirsty', 'Sell a barrel. The book in your brewhouse says who would like one.'], fav: ['A barrel for Josse', 'Brew a barrel of small ale for the lamplighters’ supper, and tell Josse when it’s ready.'] }, mark: 'The book in your brewhouse says who would like a barrel.',
+  },
+  inn: {
+    key: ['Roz Tarry has the Drowned Lantern, down at the harbour. And she’s got a little cookshop in Linden Square, the house with the bed over the door. Two tables and a range. But she can’t be in two places.', 'I told her that you took somebody in who couldn’t pay, and left his page in the book empty. She said that’s how you lose an inn. And then she wiped her eyes and gave me the key.'],
+    note: ['“There’s a sack of vegetables in the cupboard, and the casks are full. The left ring gets hotter than the right one.”', '“Cook soup. Then open the door, so that they can smell it. They’ll come in by themselves, from eleven in the morning until eleven at night. Roz”'],
+    hi: ['So you’re the one with the empty page! Come here, love. No, closer, I can’t hug you from there.', 'Two things, and then I’ll leave you alone. Be friendly to the ones who complain, they’re the ones who come back. And eat something yourself before you open, or you’ll be horrible by three o’clock.'],
+    ask: ['I looked in at your window yesterday. There were people sitting in there, eating. I didn’t want to disturb you, so I just stood there and smelled it.', 'On Fridays, Annis made soup for everybody in the lane who was on their own. A big pot, and the door was open. After she died I tried it myself once. Nobody said anything. But nobody came the next week either.', 'Would you make it for us? Three bowls are enough. There aren’t so many of us left.'],
+    thanks: ['It’s still hot! Wait, I’ll put a cloth round it. The two ladies from number nine have been sitting there with their spoons since four.', 'I’ll leave the door open, like she did. Here, take this, please. I know what vegetables cost.'],
+    q: { first: ['The first pot of soup', 'Cook some vegetable soup in your cookshop. What you need is in the cupboard.'], sale: ['The first guests', 'People come in between eleven in the morning and eleven at night. Ask them what they’d like, and bring it to them.'], fav: ['Soup for Josse', 'Cook three bowls of vegetable soup for Josse and his neighbours, and tell him when it’s ready.'] }, mark: 'Your guests come between eleven in the morning and eleven at night.',
+  },
+  farm: {
+    key: ['Gudrun Thwaite has got land behind the gate of the old Larkin farm, more than she can manage. She’s giving you four strips of it. Her store’s in Linden Square, the house with the wheat over the door, and the cart at the back takes you out there.', 'One of the strips is ripe, she says. I told her about the night in your barn, and she said that somebody who’s good to strangers will be good to her potatoes too. Here’s the key.'],
+    note: ['“The potatoes have to come out of the ground this week. The other three strips are ploughed. Seeds are in the chest, pay me when you can.”', '“The mare knows the way. Don’t let her tell you that she’s hungry. Gudrun Thwaite”'],
+    hi: ['Ah, the warm barn. Josse told me. Did he snore? They always snore when they’ve been cold.', 'You know what you’re doing, so I won’t tell you how to hold a hoe. But the soil here’s heavier than where you come from. Give it time to dry after the rain. That’s all.'],
+    ask: ['You’ve got soil on your boots. No, leave it, I like that! It’s a long time since anybody brought a bit of field into this lane.', 'Every autumn Annis put potatoes in the ashes, down at the harbour, under the last lamp. And the children came running from everywhere. I’ve still got the pan that she used. I just never had any potatoes that were good enough.', 'Could I have a dozen of yours? The ones in the shops taste of cellar.'],
+    thanks: ['Look at them, they’ve still got the field on them! You just rub it off with your thumb.', 'I’ll light the fire tonight, under the last lamp. If you hear children shouting, that’s us. Here, this is for you.'],
+    q: { first: ['The first harvest', 'One of your four strips is ripe. The cart at the back of your store takes you there.'], sale: ['Off to market', 'Sell some of what you’ve brought in.'], fav: ['A dozen potatoes', 'Take Josse twelve of your potatoes.'] }, mark: 'Plant all four strips, and sell what you bring in.',
+  },
+  delve: {
+    key: ['Philippa Orme from the museum has a house on the Millstream, with a lantern over the door. It’s got a hole in the floor. She says that’s the best thing about it.', 'I told her that you came through a wall with a rope, because somebody was knocking. She wants to meet you as soon as possible. And she’s sent you the key.'],
+    note: ['“The shaft goes down to the old cellars. The first floor is mostly rats, and the second one mostly isn’t.”', '“There’s a sword on the rack, it’s from the museum, so please bring it back in one piece. Yourself as well. Come up while you still can. That’s the whole secret. Philippa Orme”'],
+    hi: ['You’re the one who came through the wall! I’ve got a hundred questions. What was it made of? Was there any plaster on it? Did you keep a piece?', 'No? Next time, please. Everything that you find down there tells us something. I’ll pay you for whatever’s old, and even more if you can tell me where it was lying.'],
+    ask: ['They tell me that you go down into the cellars on purpose. I’ve never understood that. I put lights up, and you go where there aren’t any.', 'But there used to be some. When I was a boy, my father looked after the lamps down there. He told me that there’s a bracket on the second floor, next to the stairs, with his letters scratched into it. I’ve never dared to go and look.', 'When you’re on the second floor one day, would you see whether it’s still there? You don’t have to bring it up. I’d just like to know.'],
+    thanks: ['It’s still there? And the letters as well? He always said that he’d scratched them in for both of us.', 'Sixty years, and you could still hang a lamp on it. Here, take this. No, take it, I’ve wanted to ask somebody that since I was nine.'],
+    q: { first: ['Down the shaft', 'Climb down the shaft in your house, look around on the first floor, and come back up on your own feet with something in your purse.'], sale: ['What it’s worth', 'Bring up something that somebody will pay for. The table with the maps says who’s looking for what.'], fav: ['The bracket on the second floor', 'Go down to the second floor of the old cellars, look for the bracket next to the stairs, and tell Josse about it.'] }, mark: 'Whatever you bring up from the cellars counts, and so do the jobs on the table with the maps.',
+  },
+};
+return { YS, HOUSE, LATER, SW };
 })();
-const { Create } = $create;
+const { SW, HOUSE, LATER: LATER$starts, YS } = $startwords;
 // ---- picnic.js
 const $picnic = (() => {
 // A picnic for two, or with the whole family: down on the beach, or by the pond on your own farm. You need the picnic hamper, and two portions of something in it. Afterwards you skip stones over the water.
@@ -1909,6 +2046,7 @@ const $firsts = (() => {
 
 
 let G = null, last = 0;
+const went = n => (S.stat?.sold || 0) >= n || (S.stat?.earned || 0) >= n * 60, goods = () => S.own.bench || S.own.wood || S.own.clocks || S.own.glass || ['wood', 'clock', 'glass'].some(k => S.sm?.[k]); // goods: you make something that can lie on a table
 const any = o => Object.values(o || {}).some(v => v && (typeof v !== 'object' || Object.keys(v).length)), been = (...L) => L.some(k => S.js9?.at?.[k] || S.tw?.been?.[k]), looked = k => !!S.js9?.n?.[k];
 const lr = k => S.lr?.[k]?.st || 0, sold = () => S.stat?.sold || 0, up = (...L) => L.some(k => (S.up?.[k] || 0) > 0), OTHER = ['wood', 'clock', 'glass', 'smith', 'herb', 'brew', 'inn', 'farm', 'trade', 'delve'];
 const second = () => OTHER.some(k => k !== cameAs(S) && has9(k)), days = () => OTHER.some(k => k !== cameAs(S) && (lr(k) >= 3 || has9(k))), SHOPS = ['wlock', 'wfitter', 'wstove', 'wcooper', 'wpotter', 'wtools', 'wbuild'];
@@ -1916,7 +2054,7 @@ const key = (k, t) => input.touch ? `Tap ${t} at the top of the screen` : `Press
 
 // ---------- the chapters ----------
 const LIST = [
-  { id: 'sell', who: 'posy', t: 'A table on Market Square', open: () => sold() > 0 || (S.stat.made || 0) > 0 || S.own.stall, why: 'She sells vegetables on Market Square, and she knows how to talk to people.', say: [
+  { id: 'sell', who: 'posy', t: 'A table on Market Square', open: () => goods() && (sold() > 0 || (S.stat.made || 0) > 0) || S.own.stall, why: 'She sells vegetables on Market Square, and she knows how to talk to people.', say: [
     'You’re the one from Tinker’s Lane! Josse said that you’d come and see me. So, selling. You put it on the table, you write a price on it, and then you talk to people. Most of them get nervous about the talking.',
     'If somebody says that it’s too dear, don’t give in straight away. Ask them who it’s for. When they start telling you about their sister, they’ve nearly bought it.',
     'And have a look at what’s on the other tables. When everybody’s got leeks, I bring carrots.'], steps: [
@@ -1928,13 +2066,13 @@ const LIST = [
     'When somebody asks you for something, write it down: what it is, what it’s made of, and when they need it. And then don’t be late. They forget what they paid. They don’t forget that they had to wait.'], steps: [
     { id: 'a', t: 'Take an order', s: 'People stop at your table and ask for things that you haven’t got. Say yes to one of them.', at: 'stall', ok: () => (S.orders?.length || 0) > 0 || (S.tr?.orders || 0) > 0 },
     { id: 'b', t: 'Hand it over in time', s: 'Everything that you’ve promised is in the ledger, under Orders. Make it, and hand it over at your table or in your shop.', at: 'stall', ok: () => (S.tr?.orders || 0) > 0 || (S.stat.favours || 0) > 3 }] },
-  { id: 'keep', who: 'sidonie', t: 'A place for everything', open: () => sold() >= 3 || S.money > 300 || S.own.shop, why: 'She has the shop with the locks.', say: [
+  { id: 'keep', who: 'sidonie', t: 'A place for everything', open: () => went(3) || S.money > 300 || S.own.shop, why: 'She has the shop with the locks.', say: [
     'Come in, and push the door until it clicks. No, push it. There.',
     'Everybody who starts out keeps their money in a jar on the shelf. Everybody in Caldmere knows that. So think about who else does.',
     'Get yourself something that locks. And give your metal and your stones a proper place too. You’ll be quicker when you don’t have to look for things.'], steps: [
     { id: 'a', t: 'Something that locks', s: 'Sidonie sells boxes and chests for your money, in every size.', at: 'sidonie', ok: () => (S.st?.coin || 0) > 0 },
     { id: 'b', t: 'Shelves and bins', s: 'Jasper Sedge makes racks and cabinets, and Hamish Staveley makes bins. Whatever they make for you stands in your workshop the next day.', at: 'jasper', ok: () => ['ingot', 'ore', 'gem', 'piece'].some(k => (S.st?.[k] || 0) > 0) }] },
-  { id: 'tools', who: 'josse', t: 'Who makes what', open: () => sold() >= 3 || S.own.shop, why: 'He walks past every shop in town, twice a day.', say: [
+  { id: 'tools', who: 'josse', t: 'Who makes what', open: () => went(3) || S.own.shop, why: 'He walks past every shop in town, twice a day.', say: [
     'I can hear you swearing at your tools from down here in the lane. You don’t have to put up with them, you know.',
     'Ulrike Harth builds stoves and furnaces. Jasper Sedge does shelves and cupboards. Dorothea Whetstone makes tools, Nerys Cobbold makes everything that’s fired in a kiln, and if there’s a hoop on it, it’s from Hamish Staveley. Their shops are over on Linden Square and by the Millstream.',
     'Just go in and look round. They like it when somebody comes in who works with their hands.'], steps: [
@@ -1946,11 +2084,11 @@ const LIST = [
     'And read something now and then. There’s a chair by the window, and nobody minds if you fall asleep in it.'], steps: [
     { id: 'a', t: 'Learn your first skill', s: () => `${key('K', 'Skills')} and choose something that helps you with what you do every day.`, at: 'home', ok: () => any(S.sk) },
     { id: 'b', t: 'Read a book', s: 'Leonie Pagett sells them, and whoever finishes one keeps something of it for good. Barnaby Quill can tell you which ones are worth it.', at: 'leonie', ok: () => any(S.bk?.read) }] },
-  { id: 'guild', who: 'ysolde', t: 'Your name on the board', open: () => sold() >= 5 || S.own.shop, why: 'She runs the Goldsmiths’ Guild, and she’ll tell you about all the others as well.', say: [
+  { id: 'guild', who: 'ysolde', t: 'Your name on the board', open: () => went(5) || S.own.shop, why: 'She looks after the Guild Hall, and she’ll tell you about all of them.', say: [
     'People think that a guild is a room full of old men who drink wine. That’s only on Thursdays.',
     'What you get from it is this. We buy together, so it’s cheaper. We help when one of us falls ill. And when your name’s on our board, doors on Guild Row open that you’ve never even knocked at.',
     'It doesn’t have to be mine. Every trade in town has got a guild. Go to the one whose work you do best, and show them something that you’ve made.'], steps: [
-    { id: 'a', t: 'Be taken into a guild', s: 'The Guild Hall is on Guild Row. The boards inside say what each of them wants to see.', at: 'guildhall', ok: () => rankAny() > 0 },
+    { id: 'a', t: 'Be taken into a guild', s: 'The Guild Hall is on Guild Row. The rolls on Ysolde Marchetti’s desk say what each of them wants to see.', at: 'guildhall', ok: () => rankAny() > 0 },
     { id: 'b', t: 'Reach the second rank', s: 'What you still need for it is in the ledger, under Standing. With that rank you can have a shop on Guild Row, whichever guild you’re in.', at: 'guildhall', ok: () => rankAny() >= 2 }] },
   { id: 'mine', who: 'bram', t: 'Down the mine', open: () => true, why: 'He’s the foreman, and he stands at the gate of the mine.', say: [
     'You want to go down? Good. Then listen for a minute, it’s quieter up here.',
@@ -1959,14 +2097,14 @@ const LIST = [
     { id: 'a', t: 'Dig something out', s: 'Whatever you dig yourself, you don’t have to buy.', at: 'mine', ok: () => (S.stat.mined || 0) > 0 || (S.permit || 0) > 0 },
     { id: 'b', t: 'A better pick or a better lamp', s: 'Bram Tolliver sells both at the gate of the mine.', at: 'bram', ok: () => up('pick', 'lamp') },
     { id: 'c', t: 'Go one level deeper', s: 'You need a permit for every level. Bram Tolliver has those too.', at: 'bram', ok: () => (S.permit || 0) > 0 }] },
-  { id: 'more', who: 'tamsin', t: 'What other people do', open: () => rankAny() > 0 || sold() >= 12 || S.own.shop, why: 'There’s a board in the Commons Hall that she would like you to see.', say: [
+  { id: 'more', who: 'tamsin', t: 'What other people do', open: () => rankAny() > 0 || went(12) || S.own.shop, why: 'There’s a board in the Commons Hall that she would like you to see.', say: [
     'I was hoping that you’d come by! I’ve got a board here, and nobody ever looks at it, because it hangs behind the coats.',
     'Half the people in this town could do with another pair of hands, and they’ll show you what they know while you’re at it. Nobody minds that you’ve already got a trade. My uncle was a cobbler, and on Sundays he pulled teeth.',
     'You go for a day. If you don’t like it, you’ve had a day out. If you do like it, they’ll have a bit of work for you, and after that you can rent a little place and do it yourself.'], steps: [
     { id: 'a', t: 'Look at the board behind the coats', s: 'It’s in the Commons Hall, next to the people who are looking for work.', at: 'commons', ok: () => looked('board') || OTHER.some(k => lr(k) > 0) || second() },
     { id: 'b', t: 'Spend a day with somebody', s: 'Go and see one of the people from the board. You can also just ask anybody whose work you’d like to learn.', at: 'commons', ok: days },
     { id: 'c', t: 'A small place of your own', s: 'Do the jobs that they have for you. Then you can take over a little house with everything in it that you need for the start.', at: 'gideon', ok: second }] },
-  { id: 'green', who: 'bettany', t: 'Something that grows', open: () => S.own.stall || S.own.shop, why: 'She sells seeds and flowers.', say: [
+  { id: 'green', who: 'bettany', t: 'Something that grows', open: () => S.own.stall || S.own.shop || went(6), why: 'She sells seeds and flowers.', say: [
     'Have you ever had your hands in the soil? You’ve got the right fingernails for it.',
     'There’s a garden behind your workshop, with a wall round it. It gets the sun until four, and nobody’s dug there for years.',
     'I’d start with marigolds. They forgive you everything. Water them in the evening, and pick them when they’re wide open.'], steps: [
@@ -1978,7 +2116,7 @@ const LIST = [
     'And take mushrooms if you like, but leave the small ones. They want to be big ones too.'], steps: [
     { id: 'a', t: 'Go out to Hollin End', s: 'Through the gate on the Miners’ Road.', at: 'gerda', ok: () => been('hollin', 'forest', 'joinery') || (S.fo?.st || 0) > 0 || S.own.wood },
     { id: 'b', t: 'Fell a tree', s: 'You need an axe for it, and Gerda tells you which trees you may take.', at: 'gerda', ok: () => (S.fo?.trees || 0) > 0 || Object.values(S.wd?.lg || {}).some(h => h.n > 0) || (S.stat.wood || 0) > 0 }] },
-  { id: 'plate', who: 'roz', t: 'What’s on the plate', open: () => sold() >= 5 || S.own.shop, why: 'The Drowned Lantern is hers, down at the harbour.', say: [
+  { id: 'plate', who: 'roz', t: 'What’s on the plate', open: () => went(5) || S.own.shop, why: 'The Drowned Lantern is hers, down at the harbour.', say: [
     'Sit down, love, you look as if you’d forgotten to eat again. Everybody does, in their first weeks here.',
     'Have you ever thought about where it comes from? Gudrun ploughs, Hamish keeps the beer going, and I stand here with a spoon. Go and help one of us for a day, and you’ll never complain about the price of a pie again.'], steps: [
     { id: 'a', t: 'Sit down at the Drowned Lantern', s: 'It’s at the harbour.', at: 'roz', ok: () => been('tavern') },
@@ -2012,7 +2150,7 @@ const JOSSE = { first: ['Wait a moment, I’ve got something for you. It’s in 
 const fi = () => { const f = S.js9 ||= {}; for (const k of ['at', 'n', 'd', 'c', 'skip', 'told']) f[k] ||= {}; return f; }, val = v => typeof v === 'function' ? v() : v;
 const has = () => !!S?.js9?.on, over = c => !!(S.js9?.c?.[c.id] || S.js9?.skip?.[c.id]), left = () => LIST.filter(c => !over(c)), stepOf = c => c.steps.find(s => !S.js9.d[c.id + s.id]);
 const now = () => { if (!has()) return null; const L = left().filter(c => c.open()); return L.find(c => c.id === S.js9.cur) || L[0] || null; }, finished = () => has() && !left().length;
-const ready = () => !!S && !S.js9?.on && (S.q?.done?.includes?.('band') || S.own.stall || S.own.shop || sold() >= 3);
+const ready = () => !!S && !S.js9?.on && (S.q?.done?.includes?.('band') || S.q?.done?.includes?.('fav9') || S.own.stall || S.own.shop || sold() >= 3);
 function saw(k) { if (S) fi().n[k] = 1; }
 // Steps are ticked off as soon as they are true, whether anybody has asked for them or not. quiet: when the sheet is new, what you did long ago is no news
 function check(quiet) {
@@ -2954,6 +3092,119 @@ late.push(C => {
 });
 return {  };
 })();
+// ---- starts.js
+const $starts = (() => {
+// How a new game begins, depending on the trade that you choose in the character creator. The words are in startwords.js, the trades themselves in trades.js.
+// Everybody gets Josse's letter and the house in Tinker's Lane with its debt. The miner's way is the one that the game has always had (story.js). The goldsmith brings a bench.
+// All the others get the key to a small workshop (small.js, learn.js), and do their first work there: key9 > own9 > first9 > sale9 > ask9 > fav9, and then the debt like everybody else.
+// Flags in S.q.f: key9 Josse has given you the key, own9 you have been in, e0 what you had earned before that, ask9 / fav9 Josse's favour, hi9 you have met whoever gave you the key, e1 what you had earned when the debt was paid.
+// S.cm9 = { d, r }: a piece of jewellery that somebody at the Guild makes for you, and the day when it is ready
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+let G = null;
+const f = () => S.q.f, tr = () => cameAs(S), W = () => SW[tr()], own = () => tr() !== 'mine' && tr() !== 'gold', earned = () => (S.stat.earned || 0) - (f().e0 || 0);
+// Whoever makes things for a stall goes to the market after the debt. The others have customers of their own, and make themselves known that way
+const STALL = ['gold', 'mine', 'clock', 'glass', 'wood'], MARK = 400, FIRST = { wood: 'wdspoon', clock: 'drum', smith: 'iwhook', glass: 'glbead', herb: 'cough', brew: 'ale', inn: 'vegsoup', farm: 'potato', delve: 'first' }, FAV = { ...FIRST, delve: 'deep' }, PAY = 45;
+const MONEY = { gold: 60, mine: 24, clock: 40, glass: 50, smith: 40, wood: 24, herb: 30, trade: 60, brew: 40, inn: 60, farm: 30, delve: 24 };
+
+// ---------- the first morning ----------
+const KIT = {
+  // what people bring on the first day is small. The gold clock and the striped beads come later
+  clock() { const c = S.clk || S.clocks9 || {}, L = c.jobs || []; for (const j of L) { Object.assign(j.it, { comp: { cu: .7, sn: .3 }, trim: { cu: .7, sn: .3 } }); delete j.it.ar; j.pay = Math.min(j.pay, 46); } for (const b of S.ingots) b.mass = 230; },
+  herb() { Pot.kit('cough'); },
+  glass() { const L = S.gl?.ord || []; for (const o of L) if (o.d !== 'glbead') Object.assign(o, { d: 'glbead', q: Math.min(o.q, .5), pay: 24, who: 'Nettie Marsh', say: 'One for my necklace. A child pulled it apart, and I never found the last one.' }); },
+  trade() { S.mw.st.salt.n = 3; S.mw.st.candle.n = 2; },
+  gold() { S.own.furnace = S.own.bench = true; S.ore.ag += 40; },
+  inn() { S.inn.c = []; Tv.kit('vegsoup'); S.inn.c = []; },
+  farm() { const q = Fm.fm(); Object.assign(q.f[0], { s: 3, k: 'potato', g: 1, w: .5, x: .05, wa: .82, xa: .1, sq: .72, pq: .72, dq: .72, n: .74 }); },
+};
+function begin(k) { // called once, when the character is finished
+  if (!TRADE[k]) k = 'mine'; S.me.tr = k; S.money = MONEY[k] ?? 24; if (k !== 'mine' && k !== 'gold') { S.ore = Object.fromEntries(Object.keys(S.ore).map(q => [q, 0])); S.rough = []; given(k); } KIT[k]?.(); changed('money'); changed('own'); changed('stock');
+}
+
+// ---------- the goals ----------
+const have = k => k === 'trade' ? (S.mw?.st?.rope?.n || 0) > 0 ? [{ k: 'rope' }] : [] : k === 'inn' ? (S.inn?.c || []).filter(c => c.r === 'vegsoup' && !c.nm).reduce((a, c) => a + c.n, 0) >= 3 ? [{ r: 1 }] : [] : k === 'farm' ? (S.fm?.st?.potato?.n || 0) >= 12 ? [{ k: 'potato' }] : [] : k === 'brew' ? (S.bw?.c || []).filter(c => c.k === 'ale' && c.n > 0) : fits9(k, FAV[k], .2);
+const take = (k, it) => { if (k === 'trade') S.mw.st.rope.n--; else if (k === 'farm') S.fm.st.potato.n -= 12; else if (k === 'brew') { it.n--; if (it.n <= 0) S.bw.c = S.bw.c.filter(c => c !== it); } else if (k === 'inn') { let n = 3; for (const c of S.inn.c.filter(c => c.r === 'vegsoup' && !c.nm)) { const m = Math.min(n, c.n); c.n -= m; n -= m; } S.inn.c = S.inn.c.filter(c => c.n > 0); } else if (k !== 'delve') hand9(k, it); changed('stock'); };
+const did = k => earned() > 0 || (k === 'trade' ? (S.mw?.sold9 || 0) > 0 : k === 'farm' ? Object.values(S.fm?.st || {}).some(q => q.n > 0) : k === 'delve' ? fits9(k, 'first').length > 0 : have(k).length > 0);
+const T = (k, i) => () => W()?.q?.[k]?.[i] || '';
+Object.assign(QUEST, {
+  key9: { t: 'A place to work', s: 'You have seen the house. Now talk to Josse again.', at: 'josse', when: () => f().key9, next: () => own() ? 'own9' : 'furnace' },
+  own9: { t: 'Your own door', s: () => `${TRADE[tr()].n === 'Delver' ? 'The house' : 'The place'} that Josse gave you the key for is ${/^(smith|glass|brew|delve)$/.test(tr()) ? 'on the Millstream' : 'in Linden Square'}. Look for the sign over the door.`, at: () => RID9(tr()), when: () => f().own9, next: 'first9' },
+  first9: { t: T('first', 0), s: T('first', 1), at: () => RID9(tr()), when: () => did(tr()), next: 'sale9' },
+  sale9: { t: T('sale', 0), s: T('sale', 1), at: () => RID9(tr()), when: () => earned() >= 12, next: 'ask9' },
+  ask9: { t: 'Josse needs a favour', s: 'Josse wants to ask you for something. Go and talk to him.', at: 'josse', when: () => f().ask9, next: 'fav9' },
+  fav9: { t: T('fav', 0), s: T('fav', 1), at: () => have(tr()).length ? 'josse' : RID9(tr()), when: () => f().fav9, next: 'debt' },
+  mark9: { ch: 'A Place in the Town', t: 'Making yourself known', s: () => `Earn ${MARK} crowns with your work, so that people get to know you. ${W()?.mark || ''} You have earned ${Math.max(0, Math.min(MARK, Math.round((S.stat.earned || 0) - (f().e1 || 0))))} of ${MARK}.`, at: () => RID9(tr()), when: () => (S.stat.earned || 0) - (f().e1 || 0) >= MARK || S.stat.sold - (f().sold0 || 0) >= 3 && S.own.stall, next: 'askpendant' },
+});
+QUEST.inside.next = () => tr() === 'mine' ? 'dig' : 'key9'; QUEST.debt.next = () => { if (STALL.includes(tr())) return 'stall'; f().e1 = S.stat.earned || 0; return 'mark9'; };
+QUEST.band.next = () => { if (tr() === 'gold' && !f().ord9) { f().ord9 = 1; S.orders.push({ id: S.id++, who: 'Lettice Crowe', design: 'band', metal: 'silver', gem: null, q: .45, pay: 58, due: S.day + 8, sent: 1 }); toast('Lettice Crowe has seen the ring that you made for Josse, and she would like one like it. The order is on your board.', 'good', 9000); } return 'debt'; }; // the one order that the card promises
+QUEST.furnace.skip = QUEST.bench.skip = 1; // a goldsmith has brought both, so nobody hears about them
+{ // what a goldsmith makes, and the others have made
+  const p = QUEST.pendant, h = QUEST.cutheart, c = QUEST.crown, a = QUEST.appr, ps = p.s, pa = p.at, hs = h.s, ha = h.at, cs = c.s, ca = c.at, as = a.s, aa = a.at, can = () => S.own.bench, W1 = 'Ysolde Marchetti at the Guild Hall';
+  const cm = (d, txt) => S.cm9?.d === d ? S.day >= S.cm9.r ? `It’s finished. You can get it from ${W1}.` : `The Guild’s workshop is working on it. It will be finished tomorrow.` : txt, v = q => typeof q === 'function' ? q() : q;
+  p.s = () => can() ? v(ps) : S.items.some(i => i.design === 'teardrop') ? 'Take the pendant to Dame Perpetua, in the pale house on Guild Row.' : cm('teardrop', `Dame Perpetua would like a teardrop pendant in yellow gold with an amethyst. ${W1} can have it made for you. If you’d rather learn to do it yourself, Corwin Ashe sells a furnace and a goldsmith’s bench, and there’s room for both in Thale’s workshop.`); p.at = () => can() || S.items.some(i => i.design === 'teardrop') ? v(pa) : 'ysolde';
+  h.s = () => can() ? v(hs) : cm('heart', `Somebody has to cut the Heart, and there is only one. ${W1} knows who can do it.`); h.at = () => can() ? v(ha) : 'ysolde'; c.s = () => can() ? v(cs) : cm('crown', `A crown has to be made, with the Heart in it. ${W1} can have it made in the Guild’s workshop.`); c.at = () => can() ? v(ca) : 'ysolde';
+  a.s = () => STALL.slice(0, 2).includes(tr()) ? v(as) : `Join a guild. It doesn’t matter which one. ${GUILD[tr()] ? `The one for your own trade is the ${GUILD[tr()]}. ` : ''}The rolls in the Guild Hall say what each of them would like to see.`; a.at = () => STALL.slice(0, 2).includes(tr()) ? v(aa) : 'guildhall';
+}
+const GUILD = { clock: 'Guild of Clockmakers', smith: 'Guild of Smiths', glass: 'Guild of Glassmakers', wood: 'Guild of Joiners', herb: 'Guild of Brewers and Apothecaries', brew: 'Guild of Brewers and Apothecaries', inn: 'Guild of Cooks and Innkeepers', farm: 'Guild of Farmers', trade: 'Guild of Merchants', delve: 'Guild of Delvers' };
+// In the Guild Hall. Whoever came as something else isn't spoken to as a goldsmith, until they are one
+const other9 = () => YS.hi[tr()] && !(S.rank > 0); start9.hall = () => !other9() ? '' : S.debt > 0 ? YS.debt : rankAny() > 0 ? YS.after : YS.hi[tr()];
+start9.guilds = back => !YS.hi[tr()] ? [] : [{ t: 'Ask why it only says “Guild Hall” over the door', fn: () => say('ysolde', YS.hall, [{ t: 'Something else', fn: back }, bye()]) }, ...(rankAny() > 0 ? [] : [{ t: 'Ask about a guild for your own trade', fn: () => say('ysolde', YS.join[tr()], [{ t: 'Something else', fn: back }, bye()]) }])];
+
+// Whoever joins the brewers and apothecaries first gets to Dame Perpetua before the main story does
+start9.dame = () => { const st = S.gu?.brew?.st || 0, o = st === 4 ? thirdOpts('perpetua') : []; return o.length ? ['Is that the one with the old book? Come in, my dear. Matthias said that you’d come.', [...o, bye()]] : st > 4 ? ['Is that my colleague? Come in, my dear, and sit down. As you can hear, I’ve bought a hat. It has a bell on it.', [bye()]] : null; };
+
+// ---------- Josse, and whoever gave you the key ----------
+const TELL = { inn: 'Tell him that the soup is ready', brew: 'Tell him that his barrel is ready', delve: 'Tell him what you found on the second floor', trade: 'Give him the coil of rope', farm: 'Give him a dozen potatoes', herb: 'Give him two bottles of syrup', wood: 'Give him the spoon', clock: 'Give him the clock', smith: 'Give him the hook', glass: 'Give him the bead' };
+const give = (k, it) => { take(k, it); f().fav9 = 1; earn(PAY); S.rep.commons += 8; S.rep.renown += 3; warm$starts('josse', 10); sfx('coins'); chain('josse', W().thanks, () => { check(); G.save(); }); };
+const wants = k => { const q = S.q.id; return k === 'josse' && (q === 'key9' || q === 'ask9' || q === 'fav9' && have(tr()).length > 0); };
+start9.scene = wants; start9.miner = () => tr() === 'mine'; start9.find = () => TRADE[tr()].letter.find; start9.favour = () => !!f().fav9;
+{ const last = PAGES[4][1]; Object.defineProperty(PAGES[4], 1, { get: () => !S || tr() === 'mine' ? last : last.replace(/On my way up the roof fell in\.[^]*$/, TRADE[tr()].letter.page) }); } // what Thale wrote about you
+manners.push(k => {
+  if (!S?.me?.tr || tr() === 'mine') return false; const q = S.q.id, w = W();
+  if (k === 'josse' && q === 'key9') { chain('josse', [...(own() ? [HOUSE] : []), ...w.key, ...(own() ? [LATER$starts] : [])], () => { f().key9 = 1; f().e0 = S.stat.earned || 0; if (own()) toast('You have the key to a workshop of your own.', 'good', 6000); check(); G.save(); }); return true; }
+  if (!own()) return false;
+  if (k === 'josse' && q === 'ask9') { chain('josse', w.ask, () => { f().ask9 = 1; check(); G.save(); }); return true; }
+  if (k === 'josse' && q === 'fav9') { const L = have(tr()); if (L.length) { say('josse', 'Hello! Is that for me?', [{ t: TELL[tr()], fn: () => tr() === 'clock' || tr() === 'smith' || tr() === 'glass' || tr() === 'wood' ? G.choose('Which one?', L, it => give(tr(), it)) : give(tr(), L[0]) }, bye('Not yet')]); return true; } }
+  if (k === TRADE[tr()].who && f().key9 && !f().hi9 && w.hi) { f().hi9 = 1; warm$starts(k, 8); chain(k, w.hi, () => G.save()); return true; }
+  return false;
+});
+function entered(id) { if (!S?.me?.tr || !own() || f().own9 || id !== RID9(tr()) || !f().key9) return; f().own9 = 1; setTimeout(() => { P.note('A piece of paper on the table', W().note, () => { check(); G.save(); }, 'Put it away'); }, 900); }
+
+// ---------- jewellery that the Guild makes for you ----------
+// The main story needs three pieces that only a goldsmith can make. Whoever has no bench can have them made: it costs money, and it takes a day
+const gold = { au: .75, ag: .125, cu: .125 }, gem = (g, ct, cut, i) => ({ gem: g, cut, ct, clarity: .88, col: 0, quality: .74, seed: 40 + i }), piece = (design, gems, q) => { const x = { id: S.id++, design, comp: { ...gold }, pat: 0, gems, melee: null, skip: [], sc: { forge: q, shape: q, solder: q, file: q, engrave: q, set: q, polish: q, ingot: q }, by: 'the Guild’s workshop' }; x.q = judge(x).q; return x; };
+const MAKE = {
+  teardrop: { on: () => S.q.id === 'pendant' && !S.items.some(i => i.design === 'teardrop'), t: 'Ask who could make a pendant for Dame Perpetua', cost: 220, n: 'the pendant', say: 'For Dame Perpetua? In yellow gold, with an amethyst? We can do that. The apprentices will be glad to have something that isn’t a practice piece.', got: () => S.items.push(piece('teardrop', [gem('amethyst', 1.6, 'oval', 1)], .7)) },
+  heart: { on: () => S.q.id === 'cutheart' && (S.rough || []).some(r => r.heart), t: 'Ask who could cut the Heart', cost: 6000, n: 'the Heart', say: 'Put it on the table, please. No, wait, let me lock the door first. ... There’s one person in the Guild who can cut this, and it’s me. I haven’t slept badly for years, but I will tonight.', got: () => { const r = S.rough.find(r => r.heart); S.rough = S.rough.filter(q => q !== r); S.stones.push({ id: S.id++, gem: r.gem, cut: 'oval', ct: Math.round(r.ct * .48 * 100) / 100, clarity: r.clarity, seed: r.seed, col: r.col, quality: .86, heart: 1 }); } },
+  crown: { on: () => S.q.id === 'crown' && S.stones.some(x => x.heart) && !S.items.some(isCrown), t: 'Ask who could make the crown', cost: 24000, n: 'the crown', say: 'Our last crown nearly finished the Guild. So this one will be weighed, tested and written down, by three people, every evening. It’ll be the most honest crown in the world.', got: () => { const h = S.stones.find(x => x.heart); S.stones = S.stones.filter(x => x !== h); S.items.push(piece('crown', [h, ...[0, 1, 2, 3].map(i => gem('sapphire', 1.4, 'oval', i))], .84)); } },
+};
+const makes = () => Object.keys(MAKE);
+ASKERS.push(k => {
+  if (k !== 'ysolde' || !S || S.own.bench && !S.cm9) return []; const c = S.cm9; if (c) return [S.day >= c.r ? { t: `Fetch ${MAKE[c.d].n}`, fn: () => { S.cm9 = null; MAKE[c.d].got(); changed('stock'); sfx('done'); chain('ysolde', ['Here it is. I’ve looked at it myself, twice. Everybody will want to know who made it, and you can tell them.'], () => { check(); G.save(); }); } } : { t: `Ask about ${MAKE[c.d].n}`, fn: () => say('ysolde', 'It’s on the bench at the back. It’ll be finished tomorrow morning.', [bye()]) }];
+  const d = Object.keys(MAKE).find(q => MAKE[q].on()); if (!d) return []; const m = MAKE[d]; return [{ t: m.t, fn: () => say('ysolde', m.say, [{ t: `Have it made for ${crowns(m.cost)}`, off: S.money < m.cost, fn: () => { if (!pay(m.cost)) return toast('You don’t have enough money for that.'); S.cm9 = { d, r: S.day + 1 }; close(true); sfx('coins'); toast('It will be finished tomorrow. You can get it at the Guild Hall.', 'good', 7000); G.hud?.(); G.save(); } }, bye('Not now')]) }];
+});
+
+// ---------- the letter ----------
+const letterFor = (L, name) => { const q = TRADE[tr()].letter, to = q.to.replace(/,$/, ''), who = to.split(' who ')[1]; return L.map((p, i) => i === 0 ? name ? `To ${name}, ${who ? 'who ' + who : to.slice(3)},` : q.to : i === 1 ? q.did : p); };
+function bind(g) { G = g; }
+return { begin, wants, entered, makes, letterFor, bind };
+})();
+const Starts = $starts;
 // ---- craft_brass.js
 const $craft_brass = (() => {
 // Brass for clocks: melt copper, stir in calamine before the zinc goes up in smoke, pour it on to a casting stone, and hammer the plate flat.
@@ -3527,7 +3778,7 @@ void F$farmlinks; void Herd;
 return { bind, morning, room };
 })();
 const Farm9 = $farmlinks;
- voices(); import * as Me from './me.js';  import * as You from './you.js'; import './millplan.js'; import './millstream.js';    import * as Wr9 from './wrights.js'; import * as WrR9 from './wrightrooms.js';  import * as Small9 from './small.js'; import * as Learn9 from './learn.js'; 
+ voices(); import * as Me from './me.js';  import * as You from './you.js'; import './millplan.js'; import './millstream.js';    import * as Wr9 from './wrights.js'; import * as WrR9 from './wrightrooms.js';  import * as Small9 from './small.js'; import * as Learn9 from './learn.js'; import * as Ij9 from './ironjobs.js';  
 
 export const G = { mode: 'none', cur: null, city: null, shop: null, busy: false, dirty: false, story: Story, set: {} };
 G.devices = b => Dev.devices(b); bindTree(G); bindDress(G); Crew.bind(G); const over9 = (it, fine) => { const x = it.q + fine - 1; if (x > .0005) it.xq = Math.round(x * 1000) / 1000; }; /* better than perfect */ extra.bk = Bk; extra.kind = Bk.kindUp; G.staff = () => Crew.home(); G.hiring = () => Crew.board(); Yard.bindYard(G); Guards.bind(G); Mate.bind(G); for (const q of [Story, P, Folk, Events, Errands, Guild, Town, Nether, Smith, Works, Clk, Lane, Dn, Fil, Enm, Gk, Stl]) q.bind(G); G.goTo = (...a) => to(...a); G.furnace = () => P.furnace(); G.hallMap = m => Old.map(m); const F = () => S.q.f, WALK = { city: 1, shop: 1, store: 1, mine: 1, garden: 1, indoors: 1, hollin: 1, alder: 1, forest: 1, dun: 1, shore: 1, farm: 1 };
@@ -3593,6 +3844,7 @@ const gain = X.gain, XP = X.XP, NEWS = [ // for games that were begun before the
   () => P.note('Six new shops', ['Better tools and bigger chests no longer come out of a list. Somebody in town makes them, and you buy them in their shop. Sidonie Kilby builds locks, chests and strongrooms, on Linden Square. Along the Millstream you\u2019ll find Jasper Sedge for racks and cabinets, Ulrike Harth for everything that burns, Hamish Staveley for barrels and tubs, and Nerys Cobbold for crucibles and pots. Dorothea Whetstone makes tools for all trades in the old watermill.', 'The simple things stand in the window, and you can have them the same day. The better ones are made for you and delivered a few mornings later. For the very best they would like to have something in return that you\u2019ve made yourself, and it gets a place on their shelf. Whoever comes back often pays less.', 'Wherever you could buy an upgrade before, you\u2019ll now see who makes it, and one button takes you there with the compass.']),
   () => P.note('Learn another trade', ['You can learn every trade in the town now, whatever you\u2019ve done until today: wood, clocks, iron, glass, herbs, beer, cooking, farming, trading goods, and going down into the old cellars. Ask the people who do it, look at the board in the Commons Hall, or wait until there\u2019s a note under your door. You spend a day with them and do three small jobs. After that you can have a small place of your own for between 400 and 1,500 crowns, and the big one can wait.', 'Gideon Plumb, the master builder, lets some of those houses. You\u2019ll find him on the Overlook. He also builds barns, cellars and rooms for your farm, your brewhouse and your inn. Tuns, stoves, plates and shelves for them come from the shops in the town as well, so there\u2019s no list in a book any more.', 'A smith doesn\u2019t begin with swords any more, but with nails, hooks, horseshoes and hinges. You bend them at the anvil until they lie on the chalk line. If you have no metal, Hesper Quill sells cast bars at the Assay House.', 'And the trades don\u2019t all pay the same any more. Gold and clocks bring in the most, wood and farming the least. In return, the houses and tools of the poorer trades cost less.' + (S.pb9 > 0 ? ` You bought some of them at the old price, so you\u2019ve got the difference back: ${crowns(S.pb9)}.` : '')]),
   () => P.note('Josse’s sheet of paper', ['Josse Bellwether has found something in his coat that he meant to give you on your first day: a sheet with everything on it that he’d want to know if he were new in Caldmere. Selling, storing, tools, guilds, the mine, the forest, the kitchen, the old cellars, and who can tell you about each of them.', 'Everything that you’ve done already is ticked off. For the rest, you talk to somebody, they tell you what matters, and the sheet shows you the way. You can do it in any order, and you can leave out whatever you know already. Josse is in Tinker’s Lane. After that, the sheet is in your ledger.']),
+  () => P.note('Twelve ways to begin', ['If you start a new game, you choose the trade that you come to Caldmere with: goldsmith, miner, clockmaker, glassblower, blacksmith, woodworker, apothecary, merchant, brewer, innkeeper, farmer or delver. Each of them has its own workshop, its own first weeks, and its own letter. It says how hard each one is, and why. You came as a miner, and that stays as it is.', 'There’s something new for you as well. The sign over the Guild Hall no longer belongs to the goldsmiths alone, and the rolls on Ysolde Marchetti’s desk tell you what each guild is waiting for. And people who need something made of iron now write it on a slate next to the door of the smithy.']),
 ];
 X.bonus.again = k => { const n = { tongue: 1, slow: sk('slow'), best: sk('w:best'), sign: sk('sign'), twice: sk('twice'), 'h:spark': heir('spark') }[k], t = Date.now(); if (!n || t - (X.bonus.at || 0) < 3000) return; X.bonus.at = t; setTimeout(() => toast('Your watch jumps back a little. What you can only do once a day, you can do once more.', 'good', 5000), 1600); };
 const news = () => { if (S.pback) { const n = S.pback; delete S.pback; const c = permitCost(2); earn(c); G.save(); setTimeout(() => toast(`Your permit for ${LEVELS[n].name.replace('The', 'the')} is valid again. The Regent should never have replaced it. He has had the ${crowns(c)} for your old permit for the Deep paid back to you.`, 'good', 14000), 2500); } Pb9.payback(); mendHeirs(); Golem.wake(); Old.settle(); Eng.remember(); if (S.due9) setTimeout(() => Errands.owed(), 3000); if (!S.skd.news) { if ((S.nw || 0) < NEWS.length) { const i = S.nw || 0; S.nw = i + 1; if (S.stat.made > 2) { NEWS[i](); if (S.nw < NEWS.length) { const t = setInterval(() => { if (!S || G.busy || modal() || (G.mode !== 'shop' && G.mode !== 'city')) return; clearInterval(t); news(); }, 1500); } } else news(); } return; } delete S.skd.news; const p = X.points(), l = X.level(); if (l > 1) P.note('You have been learning all along', [`Everything you do from now on teaches you something, whether you\u2019re digging, melting, cutting, making or selling. What you\u2019ve done already counts as well, all ${G.played()} of it.`, `You are at level ${l}, and you have ${p} points to spend on whatever you like doing best. ${input.touch ? 'Tap Skills at the top of the screen' : 'Press K'} at any time to see the tree.`], () => setTimeout(() => tree(null), 30), 'Show me'); };
@@ -3692,7 +3944,7 @@ export function stuck() { const mine = G.mode === 'mine'; if (G.mode === 'dun') 
 G.stuck = stuck; G.leaveMine = async wat => { const deepw = G.mode === 'mine' && G.cur.hall && Old.inWood(), cist = G.mode === 'mine' && G.cur.hall && Old.inCist(), dun = wat === 'dun' && G.mode === 'mine' && !G.cur.hall, at = G.mode === 'mine' && under(G.cur.o.level) ? 'lid' : 'mine', out = G.mode === 'mine' && G.cur.hall && Old.wayOut(wat); close(true); if (G.mode === 'mine' && !G.busy) { if (G.cur.hall) Old.left(); else { leftMine(G.cur.o.level, G.cur.o.loot, G.cur.seenPart()); Still.pack(G.cur, 1); G.cur.dug = null; } } G.save(); await (dun ? G.toDun('drop') : out ? out() : deepw ? G.toHollin(typeof wat === 'string' ? wat : 'forest') : cist ? G.toRoom('cistern', 'well') : G.toCity(at)); if (bagUsed() >= 1) { const n = S.seen.bag = (S.seen.bag || 0) + 1; toast(n < 4 ? 'Your bag is not empty yet. It unpacks by itself when you walk into your workshop, or into any other room of your own. You can also sell straight from it to Hesper Quill at the Assay House.' : 'Your bag unpacks when you walk into your workshop.', '', n < 4 ? 10000 : 5000); } }; // straight back up, from anywhere, with everything you are carrying
 
 // ---------- the workshop ----------
-You.bind(G); Stor9.bind(G, useShop); Wr9.bind(G); WrR9.bind(sfx); Learn9.bind(G); Firsts.bind(G); G.shelf9 = k => Stor9.shelf(k); G.need9 = r => r === 'home' ? { furnace: 'furnace', mould: 'furnace' } : {}; Town.extra.push(['What you brought with you', { gives: Me.gives }]); function useShop(id) { id = id.replace(/^v\d?:/, ''); if (id === 'mirror') return You.open(); if (Food9.use(id)) return; if (id === 'nextout' || id === 'nextout2') return G.toCity(id === 'nextout' ? 'next' : 'next2'); if (Book2.use(id, 'shop') || Magic.use(id, 'shop')) return; if (id.startsWith('q:')) return Errands.look(id.slice(2)); if (id.startsWith('crew:')) return Crew.use(id); if (id === 'keeps') return P.keeps(); if (id === 'books') return Bk.shelf(null, 'shelf'); if (id === 'dress') return dress(); if (id === 'smithy') return Smith.door(); if (id === 'garden') return S.gd?.own ? G.toGarden() : P.note('An empty hook', ['There\u2019s a hook by the door with a green ribbon on it. A long key must have hung there for years, because the wall behind it is paler.', S.stat.made > 0 || S.day > 2 ? 'Josse Bellwether says that there is a garden behind this house. The council let it to Bettany Reeve, who sells flowers from a green cart on Market Square.' : 'It wasn\u2019t the key to the front door, that one is much smaller.']); if (id === 'cat') return P.note('The ship\u2019s cat', ['She opens one eye, looks at you, and goes back to sleep.', 'She purrs when you scratch her behind the ears.']);
+You.bind(G); Stor9.bind(G, useShop); Wr9.bind(G); WrR9.bind(sfx); Learn9.bind(G); Starts.bind(G); Firsts.bind(G); G.shelf9 = k => Stor9.shelf(k); G.need9 = r => r === 'home' ? { furnace: 'furnace', mould: 'furnace' } : {}; Town.extra.push(['What you brought with you', { gives: Me.gives }]); function useShop(id) { id = id.replace(/^v\d?:/, ''); if (id === 'mirror') return You.open(); if (Food9.use(id)) return; if (id === 'nextout' || id === 'nextout2') return G.toCity(id === 'nextout' ? 'next' : 'next2'); if (Book2.use(id, 'shop') || Magic.use(id, 'shop')) return; if (id.startsWith('q:')) return Errands.look(id.slice(2)); if (id.startsWith('crew:')) return Crew.use(id); if (id === 'keeps') return P.keeps(); if (id === 'books') return Bk.shelf(null, 'shelf'); if (id === 'dress') return dress(); if (id === 'smithy') return Smith.door(); if (id === 'garden') return S.gd?.own ? G.toGarden() : P.note('An empty hook', ['There\u2019s a hook by the door with a green ribbon on it. A long key must have hung there for years, because the wall behind it is paler.', S.stat.made > 0 || S.day > 2 ? 'Josse Bellwether says that there is a garden behind this house. The council let it to Bettany Reeve, who sells flowers from a green cart on Market Square.' : 'It wasn\u2019t the key to the front door, that one is much smaller.']); if (id === 'cat') return P.note('The ship\u2019s cat', ['She opens one eye, looks at you, and goes back to sleep.', 'She purrs when you scratch her behind the ears.']);
   const o = S.own, need = (k, t) => P.note(t, [{ furnace: 'The hearth is swept and the chimney is cold. A clay furnace would fit here. Corwin Ashe, across the lane, sells them for 30 crowns.', bench: 'There are four dents in the floorboards where a heavy bench used to stand. Corwin can sell you one for 65 crowns.', lap: 'There\u2019s good light from the north here, and a hook in the beam for a water can. This is where Thale cut his stones. Corwin sells lapidary wheels.' }[k]]);
   ({ door: () => G.toCity('door'), bed: sleepAsk, orders: () => P.orders(), furnace: () => o.furnace ? P.furnace() : need('furnace', 'The cold hearth'), bench: () => o.bench ? P.bench() : need('bench', 'An empty space'), mill: () => P.mill(), lap: () => o.lap ? P.lap() : need('lap', 'Under the window'), ledger: () => P.ledger(), bars: () => P.storage('ingot'), ore: () => P.storage('ore'), gems: () => P.storage('gem'), pieces: () => P.storage('piece'), coin: () => P.storage('coin'), guest: guestTalk })[id]?.() ?? (['portrait', 'bricked'].includes(id) && Story.look(id));
 }
@@ -3710,7 +3962,7 @@ async function sleep(at) {
 function newDay(h) {
   const L = [], n = held(); { const d = Sw.dreamt(); if (d) L.push(d); } if (n > 100 && feeK()) { const c = Math.max(1, Math.round(n * feeK())); S.money -= c; L.push(`Hesper took ${crowns(c)} for looking after the coin that will not fit in here.`); }
   { const got = S.xp - (S.skd.dx ?? S.xp); if (sk('w:dream')) gain(Math.min(X.need(X.level()) * sk('w:dream'), got * .5)); S.skd.dx = S.xp; } /* you only dream of what you did that day */ S.day++; S.hour = h; S.guest = 0; Jobs.fresh(G.city); const later = Xe.xp('xorder') ? 2 : 0, gone = S.orders.filter(o => o.due + later < S.day); if (gone.length) { S.orders = S.orders.filter(o => o.due + later >= S.day); const kind = lvOf('agathe') > 0; Rp.did('late', 6 * gone.length); Rp.mood('row', -3 * gone.length); if (!kind) S.rep.renown = Math.max(0, S.rep.renown - 2 * gone.length); gone.forEach(o => L.push(`${o.who} ${kind ? 'had to go elsewhere, but Sister Agathe spoke up for you.' : 'got tired of waiting and took the order elsewhere.'}`)); }
-  if (S.gd?.own) { const N = Herbs.growOn(); if (N?.ripe) L.push(`In the garden, ${N.ripe > 1 ? `${N.ripe} plots are` : 'one plot is'} ready to pick.`); if (rankAny() >= 2 && !S.own.table && !S.seen.stone) { S.seen.stone = 1; L.push('You\u2019re a Journeyman now, and the Guild has written to you about the bare stone in your glasshouse. There used to be a table on it. Go and have a look.'); } /* a word about what two rare ones can do */ if (!S.seen.fabn && !Herbs.met() && Object.keys(Herbs.bookG().g).filter(k => Herbs.PLANT[k]?.t === 3).length > 1) { S.seen.fabn = 1; L.push('There’s a note from Bettany Reeve on the garden gate: “I had a look over your wall, I hope you don’t mind. Two rare plants, and both of them in flower! My gran said that if two of them stand next to each other that can’t stand each other, like fire and water, you should leave them alone for a while and see what happens. It can take a week or two.”'); } } else if (S.stat.made > 5 && !S.seen.packet) { S.seen.packet = 1; Herbs.addSeed('marigold'); L.push('Somebody has pushed a packet of marigold seed under your door. \u201cI\u2019ve got the key to your garden. Come and see me about it. Bettany Reeve, at the flower cart on Market Square.\u201d'); } post(L); Mates.morning(L); L.push(...Events.morning()); const y = S.today || []; S.today = []; Town.morning(L, y.reduce((a, q) => a + q[1], 0)); Nether.morning(L); Wood.morning(L); Joiner.morning(L); Gw.morning(L); Rp.morning(L); Gu.morning(L); Contest.morning(L); Quarrel.morning(L); Tale9.morning(L); Tales9.morning(L); Big9.morning(L); Food9.morning(L); Farm9.morning(L); Brew9.morning(L); Po9.morning(L); FG9.morning(L); Tl9.morning(L); Tool9.morning(L); Cel9.tick(); Pf9.morning(L); Manor.morning(L); Smith.morning(L); Eng.morning(L); Clk.morning(L); Staff.morning(L); Court.morning(L); Family.morning(L); Wedding.morning(L); Cases.morning(L); Bk.morning(L); Book2.morning(L); Magic.morning(L); Me.morning(L); Wr9.morning(L); Learn9.morning(L); hud.money(S.money); return { L, y, tot: y.reduce((a, q) => a + q[1], 0) };
+  if (S.gd?.own) { const N = Herbs.growOn(); if (N?.ripe) L.push(`In the garden, ${N.ripe > 1 ? `${N.ripe} plots are` : 'one plot is'} ready to pick.`); if (rankAny() >= 2 && !S.own.table && !S.seen.stone) { S.seen.stone = 1; L.push('You\u2019re a Journeyman now, and the Guild has written to you about the bare stone in your glasshouse. There used to be a table on it. Go and have a look.'); } /* a word about what two rare ones can do */ if (!S.seen.fabn && !Herbs.met() && Object.keys(Herbs.bookG().g).filter(k => Herbs.PLANT[k]?.t === 3).length > 1) { S.seen.fabn = 1; L.push('There’s a note from Bettany Reeve on the garden gate: “I had a look over your wall, I hope you don’t mind. Two rare plants, and both of them in flower! My gran said that if two of them stand next to each other that can’t stand each other, like fire and water, you should leave them alone for a while and see what happens. It can take a week or two.”'); } } else if (S.stat.made > 5 && !S.seen.packet) { S.seen.packet = 1; Herbs.addSeed('marigold'); L.push('Somebody has pushed a packet of marigold seed under your door. \u201cI\u2019ve got the key to your garden. Come and see me about it. Bettany Reeve, at the flower cart on Market Square.\u201d'); } post(L); Mates.morning(L); L.push(...Events.morning()); const y = S.today || []; S.today = []; Town.morning(L, y.reduce((a, q) => a + q[1], 0)); Nether.morning(L); Wood.morning(L); Joiner.morning(L); Gw.morning(L); Rp.morning(L); Gu.morning(L); Contest.morning(L); Quarrel.morning(L); Tale9.morning(L); Tales9.morning(L); Big9.morning(L); Food9.morning(L); Farm9.morning(L); Brew9.morning(L); Po9.morning(L); FG9.morning(L); Tl9.morning(L); Tool9.morning(L); Cel9.tick(); Pf9.morning(L); Manor.morning(L); Smith.morning(L); Eng.morning(L); Clk.morning(L); Staff.morning(L); Court.morning(L); Family.morning(L); Wedding.morning(L); Cases.morning(L); Bk.morning(L); Book2.morning(L); Magic.morning(L); Me.morning(L); Wr9.morning(L); Learn9.morning(L); Ij9.refill(L); hud.money(S.money); return { L, y, tot: y.reduce((a, q) => a + q[1], 0) };
 }
 const aWant = c => { const w = want(c); return (/\b(earrings|studs|hoops|drops|cufflinks)\b/i.test(w) ? 'a pair of ' : /^[aeiou]/i.test(w) ? 'an ' : 'a ') + w; };
 // Orders that come by themselves, from people who are too grand to queue.
@@ -3850,7 +4102,7 @@ const GOALN = { home: 'Your workshop', mine: 'The mine', stall: 'Your stall', sh
 const time = () => { const h = Math.floor(S.hour) % 24, m = Math.floor(S.hour % 1 * 6) * 10; return `${S.hour >= 24 ? 'Night of day' : 'Day'} ${S.day}, ${h}:${String(m).padStart(2, '0')}${shopsShut() ? '. Shops shut' : ''}`; };
 const ready4 = id => Errands.options(Errands.SIDE[id].steps[S.sq[id]].at).some(o => !o.off && o.id === id); // a favour whose next step you could do right now
 function hudTick() {
-  hud.when(time()); Firsts.tick(); const g = Follow.goal(); hud.goal(g.t, g.s); if ((G.mode === 'shop' || G.mode === 'store') && !G.busy) G.cur.time?.(S.hour); if (G.mode === 'indoors' && !G.busy && !modal()) Town.tick(); if (G.mode === 'city') { setArea(G.city.nightK > .5 ? 'night' : 'city'); const w = G.city.w, m = [], p = G.goalPos(), A = q => Math.atan2(-(q.x - w.pos.x), -(q.z - w.pos.z)); if (p && !G.sv) m.push({ a: A(p), t: `${GOALN[g.at] || (OUTSIDE[g.at] ? `${OUTSIDE[g.at]}, through the gate` : BELOW[g.at] ? `${BELOW[g.at]}, down the mine` : short(g.at) || G.placeName?.(g.at) || 'Your quest')}, ${Math.round(Math.hypot(p.x - w.pos.x, p.z - w.pos.z))} m${CAST[g.at] && !outNow(g.at) ? ', closed' : ''}`, g: 1 }); for (const e of G.sv ? [] : Errands.active()) if (e.at !== g.at && CAST[e.at] && !m.some(q => q.k === e.at)) { const q = G.city.npc?.[e.at]?.root.position; if (q && q.x > -300 && ready4(e.id)) m.push({ k: e.at, a: A(q), t: `${short(e.at)}, ${Math.round(Math.hypot(q.x - w.pos.x, q.z - w.pos.z))} m` }); } hud.compass(w.yaw, m); const L = []; if (p && !CAST[g.at]) L.push([g.at, p]); if (F().page1) for (const [k, n] of [['lighthouse', 2], ['sundial', 3], ['cairn', 4]]) if (!F()['page' + n]) { const h = G.city.hot.find(q => q.id === k); L.push([k, h.p]); } G.city.glints = G.sv ? null : L; }
+  hud.when(time()); Firsts.tick(); if (G.mode === 'indoors') Starts.entered(G.cur?.def?.id); const g = Follow.goal(); hud.goal(g.t, g.s); if ((G.mode === 'shop' || G.mode === 'store') && !G.busy) G.cur.time?.(S.hour); if (G.mode === 'indoors' && !G.busy && !modal()) Town.tick(); if (G.mode === 'city') { setArea(G.city.nightK > .5 ? 'night' : 'city'); const w = G.city.w, m = [], p = G.goalPos(), A = q => Math.atan2(-(q.x - w.pos.x), -(q.z - w.pos.z)); if (p && !G.sv) m.push({ a: A(p), t: `${GOALN[g.at] || (OUTSIDE[g.at] ? `${OUTSIDE[g.at]}, through the gate` : BELOW[g.at] ? `${BELOW[g.at]}, down the mine` : short(g.at) || G.placeName?.(g.at) || 'Your quest')}, ${Math.round(Math.hypot(p.x - w.pos.x, p.z - w.pos.z))} m${CAST[g.at] && !outNow(g.at) ? ', closed' : ''}`, g: 1 }); for (const e of G.sv ? [] : Errands.active()) if (e.at !== g.at && CAST[e.at] && !m.some(q => q.k === e.at)) { const q = G.city.npc?.[e.at]?.root.position; if (q && q.x > -300 && ready4(e.id)) m.push({ k: e.at, a: A(q), t: `${short(e.at)}, ${Math.round(Math.hypot(q.x - w.pos.x, q.z - w.pos.z))} m` }); } hud.compass(w.yaw, m); const L = []; if (p && !CAST[g.at]) L.push([g.at, p]); if (F().page1) for (const [k, n] of [['lighthouse', 2], ['sundial', 3], ['cairn', 4]]) if (!F()['page' + n]) { const h = G.city.hot.find(q => q.id === k); L.push([k, h.p]); } G.city.glints = G.sv ? null : L; }
 }
 
 // ---------- title ----------
@@ -3864,11 +4116,11 @@ function titleTick(dt) { const c = G.city, C = c.camera, t = G.tt += dt; c.w.fro
 G.menuNews = () => { if (G.mode === 'title' && menuEl) titleMenu(); }; G.playedFor = played;
 G.syncNews = fresh => { Dev.told(); if (fresh) return G.menuNews(); const p = menuEl?.querySelector('.shared'); if (p) p.textContent = Dev.statusLine(); else if (sync.on) G.menuNews(); };
 function titleMenu() {
-  menuEl?.remove(); const L = SLOTS.map(n => ({ n, s: load(n) })).filter(q => q.s).sort((a, b) => b.s.when - a.s.when), desc = q => `Day ${q.s.day}, ${crowns(q.s.money)}. Played for ${played(q.s.played)}`; const play = async (q, newest) => { let slow = setTimeout(() => toast('Looking at your other devices.'), 400); await Promise.race([sync.first, new Promise(r => setTimeout(r, 6000))]); clearTimeout(slow); if (G.mode !== 'title' || G.busy || sync.clash) return; if (newest) q = SLOTS.map(n => ({ n, s: load(n) })).filter(k => k.s).sort((a, b) => b.s.when - a.s.when)[0]; start(load(q.n)); S.slot = q.n; G.shop = null; lvl(0, true); await (F().inside ? G.toShop('bed') : G.toCity([-31.5, 44.4, PI * .75])); news(); if (S.hf === 2) { S.hf = 1; toast(`Hesper has new terms for your spare coin. She ${feeText().slice(4)}. Once you have bought every coin storage upgrade, she will charge nothing.`, '', 9000); } { const k = Clk.mendTouch(); if (k) setTimeout(() => toast(`Turning the arbor and setting the regulator did not work by touch. They do now, and ${k > 1 ? `the ${k} clocks you made that way are` : 'the clock you made that way is'} worth as much as the rest of your work on ${k > 1 ? 'them' : 'it'}.`, 'good', 11000), 2500); } }; G.playSlot = n => play({ n }); const newIn = (n, over) => { start(null); S.slot = 0; lvl(0, true); close(true); G.create({ fresh: 1, done: m => { if (over) erase(n); S.slot = n; Me.settle(m, 1); letter(); }, back: () => G.title() }); };
+  menuEl?.remove(); const L = SLOTS.map(n => ({ n, s: load(n) })).filter(q => q.s).sort((a, b) => b.s.when - a.s.when), desc = q => `Day ${q.s.day}, ${crowns(q.s.money)}. Played for ${played(q.s.played)}`; const play = async (q, newest) => { let slow = setTimeout(() => toast('Looking at your other devices.'), 400); await Promise.race([sync.first, new Promise(r => setTimeout(r, 6000))]); clearTimeout(slow); if (G.mode !== 'title' || G.busy || sync.clash) return; if (newest) q = SLOTS.map(n => ({ n, s: load(n) })).filter(k => k.s).sort((a, b) => b.s.when - a.s.when)[0]; start(load(q.n)); S.slot = q.n; G.shop = null; lvl(0, true); await (F().inside ? G.toShop('bed') : G.toCity([-31.5, 44.4, PI * .75])); news(); if (S.hf === 2) { S.hf = 1; toast(`Hesper has new terms for your spare coin. She ${feeText().slice(4)}. Once you have bought every coin storage upgrade, she will charge nothing.`, '', 9000); } { const k = Clk.mendTouch(); if (k) setTimeout(() => toast(`Turning the arbor and setting the regulator did not work by touch. They do now, and ${k > 1 ? `the ${k} clocks you made that way are` : 'the clock you made that way is'} worth as much as the rest of your work on ${k > 1 ? 'them' : 'it'}.`, 'good', 11000), 2500); } }; G.playSlot = n => play({ n }); const newIn = (n, over) => { start(null); S.slot = 0; lvl(0, true); close(true); G.create({ fresh: 1, done: m => { if (over) erase(n); S.slot = n; Me.settle(m, 1); Starts.begin(m.tr); letter(); }, back: () => G.title() }); };
   const pickSlot = () => panel('New game', 'Choose where to keep it', el('div', 'mb', SLOTS.map(n => { const q = L.find(k => k.n === n); return btn(q ? `Write over game ${n}` : `Game ${n}`, () => q ? panel('Write over it?', `Game ${n}, ${desc(q)}, will be gone for good`, el('div', 'acts', btn('Keep it', pickSlot, { pri: 1 }), btn('Write over it', () => newIn(n, 1))), { size: 'small' }) : newIn(n), { note: q ? desc(q) : 'Empty' }); })), { size: 'small' });
   menuEl = el('div', 'menu', el('h1', '', GAME), el('p', '', LINE), el('div', 'mb', L.length ? btn('Continue', calm(() => play(L[0], true)), { pri: 1, note: desc(L[0]) }) : null, btn('New game', calm(() => { const f = SLOTS.find(n => !L.some(q => q.n === n)); L.length ? pickSlot() : newIn(f); }), { pri: !L.length }), L.length > 1 ? btn('Load a game', () => panel('Load a game', '', el('div', 'mb', L.map(q => btn(`Game ${q.n}`, () => { close(true); play(q); }, { note: desc(q) }))), { size: 'small' })) : null, btn('How to play', () => { P.setHelpBack(() => close()); P.help(); P.setHelpBack(() => P.menu()); G.hb = 1; }), btn('Settings', () => P.settings()), btn('Phone and computer', () => Dev.devices(), { data: 'keep' }), btn('Credits', () => P.credits())), sync.on ? el('p', 'shared', Dev.statusLine()) : null); document.getElementById('ui').prepend(menuEl);
 }
-function letter() { panel('A letter', '', el('div', 'letter hand', Story.LETTER.map((p, i) => el('p', i === Story.LETTER.length - 1 ? 'sig' : '', i ? p : Story.letterTo(Me.full()))), el('div', 'acts', btn('Go to Caldmere', async () => { close(true); await G.toCity([-31.5, 44.4, PI * .75]); setTimeout(() => toast('Click to look around. W A S D to walk, Shift to run, E to use things and talk.', '', 11000), 1500); G.save(); }, { pri: 1 }))), { noClose: true, size: 'mid' }); }
+function letter() { panel('A letter', '', el('div', 'letter hand', Starts.letterFor(Story.LETTER, Me.full()).map((p, i, L) => el('p', i === L.length - 1 ? 'sig' : '', p)), el('div', 'acts', btn('Go to Caldmere', async () => { close(true); await G.toCity([-31.5, 44.4, PI * .75]); setTimeout(() => toast('Click to look around. W A S D to walk, Shift to run, E to use things and talk.', '', 11000), 1500); G.save(); }, { pri: 1 }))), { noClose: true, size: 'mid' }); }
 
 // Word gets round when you are ready for harder patterns.
 function ranks() { const r = S.rep.renown >= 80 ? 4 : S.rep.renown >= 40 ? 3 : S.stat.made >= 10 ? 2 : S.stat.made >= 4 ? 1 : 0; if (r > (S.seen.rank || 0)) { S.seen.rank = r; toast(r > 2 ? 'Your name is known well enough now. The Guild has new patterns to show you.' : `You have made ${S.stat.made} pieces. The Guild will teach you harder patterns now.`, 'good', 8000); } }

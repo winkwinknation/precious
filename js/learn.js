@@ -14,7 +14,7 @@ import { hooks, RID, fit9, fitD } from './small.js';
 import * as Joi from './joiner.js';
 import * as Clk from './clockwork.js';
 import * as Gla from './glassworks.js';
-import * as Smi from './smithing.js';
+import * as Smi from './smithing.js'; import * as Ij from './ironjobs.js';
 import { JOINS } from './joins.js';
 import { boards, addBoards, WK } from './timber.js';
 import { clocksIn, woodsIn, glassIn, armsIn } from './state.js';
@@ -237,7 +237,7 @@ const quote = () => { const o = newest(); return o ? priceOf(o) : 0; };
 function give() { const o = newest(); if (!o) return 0; const c = priceOf(o); S.dv.old = olds().filter(q => q !== o); return c; }
 function begin() { const s = st(); s.own = S.day; s.les = 0; X.unlock(ID); changed('own'); }
 const more = id => id === ID && S.dl9?.les === 'piece' && pupil() ? 7 : 1; // while she's waiting for one, there is one
-function bind(g) { G = g; X.ends.push((r, v) => { if (r?.id === ID) st().last = { f: r.f, v, ok: !r.ko, n: S.day }; }); Dv.luck.more = more; void G; void fmt; void UP; void DESIGNS$cellars; }
+function bind(g) { G = g; X.ends.push((r, v) => { if (r?.id === ID) { st().last = { f: r.f, v, ok: !r.ko, n: S.day }; S.dl9.fl = (S.dl9.fl || 0) + r.f; } }); Dv.luck.more = more; void G; void fmt; void UP; void DESIGNS$cellars; }
 return { ID, st, own, pupil, priceOf, maps, use, kit, newest, did, quote, give, begin, more, bind };
 })();
 const Ce = $cellars;
@@ -367,13 +367,18 @@ export function room(id, I, go) {
 // ---------- the small place ----------
 const cost = k => T[k].price;
 function rent(k) { const B = T[k]; P.sheet(B.hers || 'To let', `${B.n} ${B.where}`, () => [el('p', 'note', B.hers ? WORDS[k].key : 'There’s a slip of paper behind the glass, in square handwriting: “Dry, warm, and the roof is new. Put the money in the box and take the key from the hook. No subletting and no goats. G. Plumb.”'), P.rows(P.row(B.what || 'A small workshop', B.about, null, P.buy(cost(k), () => take(k), { t: `Take the key, ${cost(k).toLocaleString('en-US')}` }))), el('p', 'note', 'You pay once. Your money and everything in your stores is there for you as well, wherever you work.')], { size: 'mid' }); }
-function take(k) { (S.sm ||= {})[k] = 1; T[k].own(); const l = S.lr[k]; l.st = 5; l.in = 0; l.d = S.day; gain(XP.rank); sfx('done'); changed('own'); changed('stock'); close(true); (S.log ||= []).push(`Day ${S.day}. You rented ${B9(k)}.`); toast('The key is a bit stiff, but it turns.', 'good', 5000); G.city?.refresh?.(); G.save(); if (G.cur?.def?.id !== RID(k)) G.toRoom(RID(k)); }
+// The first people come on the very day that you open
+const OPEN = { wood: () => Joi.refill(), clock: () => Clk.refill(), smith: () => Ij.refill(), glass: () => Gla.refill(), herb: () => Pot.first9(), brew: () => Bw.first9(), farm: () => Fm.first9() };
+function take(k) { (S.sm ||= {})[k] = 1; T[k].own(); OPEN[k]?.(); const l = S.lr[k]; l.st = 5; l.in = 0; l.d = S.day; gain(XP.rank); sfx('done'); changed('own'); changed('stock'); close(true); (S.log ||= []).push(`Day ${S.day}. You rented ${B9(k)}.`); toast('The key is a bit stiff, but it turns.', 'good', 5000); G.city?.refresh?.(); G.save(); if (G.cur?.def?.id !== RID(k)) G.toRoom(RID(k)); }
+// Whoever came to Caldmere with this trade has the small place from the first day on (starts.js)
+export function given(k) { (S.sm ||= {})[k] = 1; T[k].own(); OPEN[k]?.(); (S.lr ||= {})[k] = { st: 5, by: 'self', d: S.day, j: 3, in: 0 }; }
+export const RID9 = RID, fits9 = (k, d, q = .3) => T[k].fits ? T[k].fits(d, q) : S.items.filter(i => i.design === d && i.q >= q && !i.l9), hand9 = (k, it) => T[k].hand ? T[k].hand(it) : G.take(it);
 const B9 = k => T[k].n[0].toLowerCase() + T[k].n.slice(1) + ' ' + T[k].where;
 hooks.name = k => S.sm?.[k] ? `Go into your ${{ wood: 'woodworking shop', clock: 'clock shop', smith: 'forge', glass: 'glass house', herb: 'herb shop', brew: 'small brewhouse', inn: 'cookshop', farm: 'farm store', trade: 'lock-up', delve: 'lantern house' }[k] || 'workshop'}` : T[k].hers && !prem9(k) ? guest9(k) ? `Go into ${T[k].hers}` : `${T[k].hers}. Look in at the window` : st(k) === 4 ? 'To let. Have a look at it' : 'Look in at the window';
 hooks.taught = k => guest9(k) && !has9(k);
 hooks.door = k => { if (S.sm?.[k] || T[k].hers && guest9(k) && !has9(k)) return false; if (T[k].hers && !prem9(k)) { P.note(T[k].hers, WORDS[k].window); return true; } if (st(k) === 4) { rent(k); return true; } prem9(k) ? P.note(T[k].n, ['Somebody else works in here now. You can see a jacket on the hook and half a sandwich on the bench.', 'They wave at you through the window.']) : P.note(T[k].n, ['The room behind the window is empty. It has been swept, and there’s a key on a hook next to the door.', `There’s a card in the window. “To let, but only to somebody who has learned the trade. G. Plumb.” Somebody has written underneath it: “Then learn it! Ask ${name(k)}, at ${T[k].at.replace(/^her /, 'the ')}.”`]); return true; };
 const small = { wood: s => Joi.use(s), clock: s => Clk.use(s), smith: s => Smi.use(s), glass: s => Gla.use(s), herb: s => Pb.use(s, G.cur), brew: s => Bk.use(s, G.cur), inn: s => Ib.use(s), farm: s => Fb.store9(s), trade: s => Wb.use(s), delve: s => Ce.use(s) };
-for (const k of LIST) { hooks.mine[k] = () => T[k].mine(); hooks.use[k] = s => s === 'box' ? strongbox(k) : s === 'keep' ? T[k].keep ? T[k].keep() : keep(k) : small[k](s); }
+for (const k of LIST) { hooks.mine[k] = () => T[k].mine(); hooks.use[k] = s => s === 'slate' && k === 'smith' ? Ij.slate() : s === 'slate' && k === 'herb' ? Pb.book('orders') : s === 'box' ? strongbox(k) : s === 'keep' ? T[k].keep ? T[k].keep() : keep(k) : small[k](s); }
 hooks.enter.farm = hooks.tick.farm = I => Fb.stock9(I); hooks.enter.delve = hooks.tick.delve = I => fitD(I); hooks.enter.trade = I => { Wa.tick(); fit9(I); Wb.stock9(I); }; hooks.tick.trade = I => { fit9(I); Wb.stock9(I); };
 hooks.enter.inn = I => { seats9(1); Lf.start(I); }; hooks.tick.inn = (I, dt) => I.life?.tick(dt); hooks.leave.inn = I => { I.life?.leave(); I.life = null; };
 hooks.enter.brew = (I, f) => { place9(1); Hall.enter?.(I, f); }; hooks.tick.brew = (I, dt) => Hall.tick?.(I, dt); hooks.leave.brew = I => Hall.leave?.(I);
@@ -382,7 +387,7 @@ function keep(k) { P.sheet('What you have made here', () => { const n = T[k].min
 function strongbox(k) { const M = S.ingots.reduce((a, b) => a + b.mass, 0), ore = Object.values(S.ore).reduce((a, b) => a + (+b || 0), 0), bd = WK.reduce((a, w) => a + boards(w), 0); P.sheet('The strongbox', `${crowns(Math.floor(S.money))}`, () => [P.rows(P.row('Metal', `${S.ingots.length} ${S.ingots.length === 1 ? 'bar' : 'bars'}, ${Math.round(M)} grams. ${Math.round(ore)} grams of ore`), P.row('Stones', `${S.stones.length} cut, ${S.rough.length} rough`), bd ? P.row('Wood', `${bd} ${bd === 1 ? 'board' : 'boards'}`) : null, P.row('Finished pieces', `${S.items.length}`)), el('p', 'note', 'A runner from the Counting House carries it back and forth, so you always have the same money and the same stores in each of your workshops.'), el('div', 'acts', btn('Look at what you have made', () => { close(true); keep(k); }), btn('Close', () => close()))], { size: 'small' }); }
 
 export function bind(g) {
-  G = g; Ce.bind(g); Wb.bind(g); setInterval(() => { if (S?.mw?.go?.length && !g.cur?.play) Wa.tick(); }, 4000); ASKERS.push(p => BY[p] ? options(BY[p]) : []); manners.push(p => { if (p === 'philippa') need('delve'); if (p === 'henrike') need('clock'); const k = BY[p], l = k && lr(k); if (!l || l.st !== 1 || l.told || l.by === 'asked' || has9(k) || !T[k].met()) return false; invite(k); return true; });
+  G = g; Ij.bind(g); Ce.bind(g); Wb.bind(g); setInterval(() => { if (S?.mw?.go?.length && !g.cur?.play) Wa.tick(); }, 4000); ASKERS.push(p => BY[p] ? options(BY[p]) : []); manners.push(p => { if (p === 'philippa') need('delve'); if (p === 'henrike') need('clock'); const k = BY[p], l = k && lr(k); if (!l || l.st !== 1 || l.told || l.by === 'asked' || has9(k) || !T[k].met()) return false; invite(k); return true; });
   Wr.lets.push(() => LIST.filter(k => st(k) === 4 && !T[k].hers && !S.sm?.[k]).map(k => P.row(T[k].n, `${T[k].where[0].toUpperCase() + T[k].where.slice(1)}. ${T[k].about}`, crowns(cost(k)), btn('Look at the contract', () => { close(true); rent(k); }, { pri: 1 }))));
   g.lessons = cards; g.needs = need; Bw.hooks.need = need; Pot.hooks.need = need; Fo.hooks.need = need;
 }

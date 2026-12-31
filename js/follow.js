@@ -20,4 +20,5 @@ export function goal() {
 // Who works behind which door, so that the compass can point to it.
 const ROOM = { sidonie: 'wlock', jasper: 'wfitter', ulrike: 'wstove', hamish: 'wcooper', nerys: 'wpotter', dorothea: 'wtools', gideon: 'wbuild', roz: 'tavern', thorne: 'tavern', barnaby: 'library', philippa: 'museum', ottoline: 'theatre', pell: 'council', agathe: 'infirmary', osmund: 'chapel', mina: 'teahouse', alban: 'grocer', gudrun: 'grocer', matthias: 'brewhouse', adela: 'brewhouse', nora: 'theatre', henrike: 'clocks', elias: 'locked', cyprian: 'observ', oona: 'gloves', aske: 'archive', sunniva: 'home', philo: 'home', tower: 'clocks', smithy: 'home', engine: 'home' };
 const SAME = { astrid: 'shore', bones: 'museum', plan: 'council', scope: 'observ', board: 'home', crewp: 'locked', lamproom: 'lighthouse' };
-export const door = k => { const r = ROOM[k] || SAME[k] || k; return r === 'home' || r === 'lighthouse' || r === 'shore' ? r : 'room:' + r; };
+export const moved = {}; // people who aren't always behind the same door
+export const door = k => { const r = moved[k]?.() || ROOM[k] || SAME[k] || k; return r === 'home' || r === 'lighthouse' || r === 'shore' ? r : 'room:' + r; };

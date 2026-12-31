@@ -24,6 +24,7 @@ import * as F from './food.js';
 import * as B from './brew.js';
 
 import * as Fm from './farm.js'; import * as FB from './farmbook.js';
+import * as Small from './small.js'; import { moved } from './follow.js';
 import * as P from './panels.js';
 import { el, btn, crowns } from './ui.js';
 import { sfx } from './audio.js';
@@ -33,7 +34,8 @@ let G = null; const any = L => L[Math.floor(Math.random() * L.length)], pick = (
 export const bind = g => { G = g; };
 
 // ---------- Matthias Kroll ----------
-export const sits = () => st('brew') > 0 && B.big();
+export const sits = () => st('brew') > 0 && B.big(); // or he stands in your small place, if that is all you have
+const small9 = () => st('brew') > 0 && !B.big() ? S.sm?.brew ? 'brew' : S.sm?.herb ? 'herb' : '' : ''; setTimeout(() => { Small.hooks.old = k => small9() === k && S.hour >= 8 && S.hour < 19; moved.matthias = () => small9() && 'sm_' + small9(); });
 Object.assign(CAST, { matthias: { hs: 'crop', fx: { 'head-rectangular': .4, 'cheek-bones-incr': .5, 'nose-volume-incr': .5, 'nose-scale-vert-incr': .3, 'chin-width-incr': .3, 'mouth-angles-down': .3 }, n: 'Matthias Kroll', role: 'He brewed here for forty years', skin: 0, hair: 0xd8d4cc, style: 'short', beard: 1, age: 1, w: 1.08, out: 'waist', c1: 0x5a4a34, c2: 0x3a3430, c3: 0xcfc4a8, act: 'sit', h: 1.02, eye: 0x4a5a5a, pitch: .84 } });
 OUT.matthias = [8, 19];
 Object.assign(FOLK, { matthias: { bd: 90, at: 'Your brewhouse, in the chair by the window', love: ['pipe', 'm:cu', 'd:mantelclock', 'k:Clock'], like: ['tea', 'novel', 'scarf', 'candle'], hate: ['soap', 'sweets'],
@@ -74,7 +76,7 @@ const brands = on => pic('brand' + on, 1024, 60, (x, w, h) => { x.strokeStyle = 
 
 // ---------- going back to them, paid work and presents ----------
 export const install = () => { for (const [id, k, at] of [['tavern', 'roz', [-1.9, -1.35, .25, 0]], ['grocer', 'gudrun', [1.7, -.55, 0, 0]], ['brewhouse', 'kroll', [4.1, 2.35, Math.PI * 1.12, -.12]]]) (ROOMS[id].from ||= {})[k] = at; };
-Object.assign(X3.home, { cook: () => G.toRoom('tavern', 'roz'), brew: () => G.toRoom('brewhouse', 'kroll'), farm: () => G.toRoom('grocer', 'gudrun') });
+Object.assign(X3.home, { cook: () => G.toRoom('tavern', 'roz'), brew: () => small9() ? G.toRoom('sm_' + small9()) : G.toRoom('brewhouse', 'kroll'), farm: () => G.toRoom('grocer', 'gudrun') });
 const less = v => Math.round(v * .3), an = t => `${/^[aeiou]/.test(t) ? 'an' : 'a'} ${t}`;
 X3.rew.cook = (r, ok, q, v) => { const p = ok ? Math.round(v * (.8 + .4 * q.q)) : less(v); earn(p, 'favour'); if (!ok) return `${crowns(p)}.`; const L = Object.keys(ING).filter(k => ING[k].p > 3 && ING[k].p < 6 + 3 * r), k = any(L), n = 2 + (r > 3 ? 1 : 0); F.add(F.home?.() || F.basket(), k, n, .86); return `${crowns(p)}, and ${NUM[n]} ${ING[k].n[1]} that were left over.`; };
 X3.rew.brew = (r, ok, q, v) => { const p = ok ? Math.round(v * (.8 + .4 * q.q)) : less(v); earn(p, 'favour'); if (!ok) return `${crowns(p)}.`; const k = any(Object.keys(STUFF).filter(k => (STUFF[k].r || 0) <= r && STUFF[k].p < 20 + 25 * r)), n = 1 + (r > 3 ? 1 : 0); B.put(k, n, .8); return `${crowns(p)}, and ${n > 1 ? `two ${STUFF[k].n[1]}` : an(STUFF[k].n[0])} for your brewhouse.`; };

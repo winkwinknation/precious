@@ -1,9 +1,9 @@
 // Your name in town: how far it has travelled (renown), what each part of town thinks of you, what you are known for, and what people say to you in the street.
 // Most of it is worked out from what you have done, so an old save has its good name from the first day. Only what fades or can be made good again is stored: S.op = { m, adj, t, k, ... }
-import { S, changed, below, commission, DESIGNS, GEMS as G9, room, tradeOf, repOf, buyerFor, itemValue, itemName } from './state.js';
+import { S, has9, changed, below, commission, DESIGNS, GEMS as G9, room, tradeOf, repOf, buyerFor, itemValue, itemName } from './state.js';
 import { el, modal, toast } from './ui.js';
 import { sk } from './skills.js'; import { LEVELS } from './mine.js';
-import { speak, speaking } from './voice.js';
+import { speak, speaking } from './voice.js'; import { TRADE, cameAs } from './trades.js';
 
 let G = null; export const bind = g => { G = g; }; const LEVELS9 = i => LEVELS[i] ? LEVELS[i].name.replace(/^The /, 'the ') : 'the first level';
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), pick = L => L[Math.floor(Math.random() * L.length)];
@@ -86,9 +86,9 @@ const seeded = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a 
 const F = () => fame(), K = k => op().k.includes(k), M = p => op().m[p] || 0, night = () => S.hour >= 20 || S.hour < 5, morn = () => S.hour < 11;
 export const HAIL = [
   { t: 'You’re the one from Tinker’s Lane, aren’t you? Somebody told me about you.', ok: () => F() === 1, w: 2 }, { t: 'Is it true that you do everything yourself? Even the digging?', ok: () => F() > 0 && F() < 4 },
-  { t: 'My sister bought something from you. She hasn’t taken it off since.', ok: () => S.stat.sold > 15 }, { t: 'I walked past your stall yesterday. I’m still thinking about it.', ok: () => S.own.stall && S.stat.sold > 8 },
+  { t: 'My sister bought something from you. She hasn’t taken it off since.', ok: () => S.stat.sold > 15 && best() === 'gold' }, { t: 'I walked past your stall yesterday. I’m still thinking about it.', ok: () => S.own.stall && S.stat.sold > 8 },
   { t: 'There’s light in your window until very late, you know. We can see it from our kitchen.', ok: () => F() > 1 },
-  { t: 'Look, that’s the goldsmith! No, don’t point.', ok: () => F() > 2, w: 2 }, { t: 'I told my brother that I’d seen you, and he didn’t believe me.', ok: () => F() > 3 }, { t: 'I’ve come all the way from the coast, and the first person I meet is you!', ok: () => F() > 4, w: 2 },
+  { t: 'Look, that’s the goldsmith! No, don’t point.', ok: () => F() > 2 && best() === 'gold', w: 2 }, { t: 'I told my brother that I’d seen you, and he didn’t believe me.', ok: () => F() > 3 }, { t: 'I’ve come all the way from the coast, and the first person I meet is you!', ok: () => F() > 4, w: 2 },
   { t: 'They talk about you in Tamar, did you know that? I heard it from a sailor.', ok: () => F() > 4, w: 2 }, { t: 'My little girl wants to be a goldsmith now. She’s started digging in the garden.', ok: () => F() > 5, w: 2 }, { t: 'When I’m old, I’m going to tell people that I used to say good morning to you.', ok: () => F() > 6, w: 2 },
   { t: 'Your shop looks lovely. I always walk home that way now.', ok: () => S.own.shop, w: 1.4 }, { t: 'I nearly bought something in your shop last week. I’m coming back when I’ve been paid.', ok: () => S.own.shop },
   { t: 'I can hear the hammer from your smithy in the mornings. I like it. It sounds as if somebody is getting things done.', ok: () => S.own.smithy }, { t: 'The clock on the tower was exactly right this morning. That was you, wasn’t it?', ok: () => S.clk?.tower, w: 1.6 },
@@ -113,17 +113,35 @@ export const HAILB = [
   { t: 'You’re up late. So am I. Good night!', ok: () => night(), w: .8 },
   { t: 'Good morning!', ok: () => morn() && F() > 0 },
   { t: 'Good evening to you.', ok: () => night() && F() > 0 },
-  { t: 'Good day, goldsmith.', ok: () => !night() && F() > 0 },
+  { t: 'Good day, goldsmith.', ok: () => !night() && F() > 0 && best() === 'gold' },
   { t: 'We all wondered who would take over that old workshop. I’m glad it was you.', ok: () => F() > 1 },
   { t: 'I lit a lamp last night, and I thought of what you did for this town. That’s all. Have a good day.', ok: () => Object.keys(S.civic || {}).length > 2, w: 1.5 },
   { t: 'Thank you for the new things in the town. I know that it was you who paid for them.', ok: () => Object.keys(S.civic || {}).length > 0, w: 1.3 }
 ];
 export const HAILO = [
   { t: 'It’s going to rain later. I can feel it in my knee.', ok: () => true, w: .5 },
-  { t: 'When I was young, this street was full of workshops. It’s nice to hear a hammer here again.', ok: () => F() > 0 },
+  { t: 'When I was young, this street was full of workshops. It’s nice to hear a hammer here again.', ok: () => F() > 0 && ['gold', 'smith'].includes(best()) },
   { t: 'My back isn’t what it was. But I still walk past your window every morning, just to see what’s new.', ok: () => F() > 1, w: 1.4 },
-  { t: 'I’ve seen four goldsmiths come and go in this town. You’re the first one who says good morning.', ok: () => F() > 2, w: 1.4 }
+  { t: 'I’ve seen four goldsmiths come and go in this town. You’re the first one who says good morning.', ok: () => F() > 2 && best() === 'gold', w: 1.4 }
 ];
+export const HAILT = { // the same for the other trades: whatever you're best known for
+  smith: ['You made the hinges for our gate. It closes by itself now.', 'I could hear your hammer from my bed this morning. I don’t mind. I had to get up anyway.', 'Good day, smith.'],
+  wood: ['We’ve got one of your bread boards at home. Nobody is allowed to cut on it.', 'You always smell of fresh wood. It’s nice.', 'Good day, joiner.'],
+  clock: ['Excuse me, what time is it? You must know, if anybody does.', 'Our clock has been right ever since you looked at it.', 'Good day, clockmaker.'],
+  glass: ['We only drink from your glasses on Sundays. Nobody has dropped one yet.', 'I saw your fire last night, all the way from the bridge.', 'Good day, glassblower.'],
+  herb: ['That syrup of yours helped. He slept through the whole night, and so did I.', 'Do you have something for a sore throat? No, I’ll come to the shop. Don’t let me keep you.', 'Good day. You’re the one with the herb shop, aren’t you?'],
+  trade: ['You’re the one with the cart, aren’t you? What have you got this week?', 'They say that you pay fair prices. I’ll remember that when I clear out the attic.', 'Good day. Have you bought anything nice?'],
+  brew: ['We had your ale on Saturday. My father asked for a second one, and he never does that.', 'The whole street smells of malt when you’re brewing. I open the window on purpose.', 'Good day, brewer.'],
+  inn: ['I’m still thinking about that soup. Will there be some tomorrow?', 'We wanted to eat at your place yesterday, but it was full. We’ll come earlier next time.', 'What’s on the table today? No, don’t tell me. I’ll come and see.'],
+  farm: ['Those potatoes were good. My children ate them without being told to.', 'Do you think it’s going to rain? You must know, you work out there.', 'Good day. How’s the field?'],
+  delve: ['You’re the one who goes down into the old cellars, aren’t you? I wouldn’t, not for any money.', 'My son wants to go down there with you. If he asks you, please say no.', 'I’m glad to see you up here, and in one piece.'],
+  mine: ['You’ve got dust on your face. You’ve come straight from the mine, haven’t you?', 'My grandfather worked in the Old Adit. When he came home, he wanted soup, and he didn’t want to talk.', 'Good day, miner.'],
+};
+export function best() { // the trade with the highest rank in a guild. Nobody has one yet: the trade that you came with
+  const came = cameAs(S); let k = came, r = came === 'gold' ? S.rank || 0 : S.gu?.[TRADE[came].g]?.r || 0; if ((S.rank || 0) > r) { k = 'gold'; r = S.rank; }
+  for (const t in HAILT) { const q = S.gu?.[TRADE[t].g]?.r || 0; if (q > r && has9(t)) { k = t; r = q; } } return k;
+}
+const OWN9 = () => (HAILT[best()] || []).map((t, i) => ({ t, ok: () => i === 0 ? (S.stat.sold || 0) > 6 || S.stat.earned > 400 : i === 1 ? S.day > 3 : !night(), w: 2 }));
 const OLD = s => (s.age ?? .4) > .7 || s.beard === 2, VOICE = s => 'pool:' + (s.f ? OLD(s) ? 'ow1' : 'yw2' : OLD(s) ? 'om2' : 'mm2');
 let wait = 26, box = null, who = null, left = 0, said = [];
 // Called every frame while you are walking through the town
@@ -131,7 +149,7 @@ export function tick(dt) {
   if (left > 0) { left -= dt; if (who) { who.look = G.city.camera.position; who.wait = Math.max(who.wait || 0, .3); if (left > 1.2) who.talk = Math.max(who.talk || 0, .2); } if (left <= 0 || G.mode !== 'city' || modal()) { box?.classList.remove('on'); if (who) who.look = null; who = null; left = 0; } return; }
   if (G.mode !== 'city' || G.busy || modal() || G.sv || speaking() || !S.own.bench) return; if ((wait -= dt) > 0) return; wait = 1.2;
   const C = G.city, P = C.w.pos, y = C.w.yaw, p = (C.crowd || []).find(p => { if (p.goal || p.temp || p.watch || p.abed || p.s.guard || (p.s.h || 1) < .8 || !p.root.visible) return false; const q = p.root.position, dx = q.x - P.x, dz = q.z - P.z, d = Math.hypot(dx, dz); return d < 3.4 && d > .8 && (-Math.sin(y) * dx - Math.cos(y) * dz) / d > .45; }); if (!p) return;
-  const L = [...HAILB, ...OLD(p.s) ? HAILO : HAIL].filter(h => !said.includes(h.t) && h.ok()); if (!L.length) { said = []; wait = 60; return; } let k = Math.random() * L.reduce((a, h) => a + (h.w || 1), 0), i = 0; while (i < L.length - 1 && (k -= L[i].w || 1) > 0) i++; const h = L[i]; said = [h.t, ...said].slice(0, 24);
+  const L = [...OWN9(), ...HAILB, ...OLD(p.s) ? HAILO : HAIL].filter(h => !said.includes(h.t) && h.ok()); if (!L.length) { said = []; wait = 60; return; } let k = Math.random() * L.reduce((a, h) => a + (h.w || 1), 0), i = 0; while (i < L.length - 1 && (k -= L[i].w || 1) > 0) i++; const h = L[i]; said = [h.t, ...said].slice(0, 24);
   const tips = sk('rtip'), o9 = op(); if (tips && (o9.tip?.d !== S.day || o9.tip.n < tips) && Math.random() < .6) { if (o9.tip?.d !== S.day) o9.tip = { d: S.day, n: 0 }; o9.tip.n++; const g = pick(['tea', 'sweets', 'candle', 'cheese']); S.trin[g] = (S.trin[g] || 0) + 1; setTimeout(() => toast(`They pressed ${{ tea: 'a packet of tea', sweets: 'a bag of sweets', candle: 'a candle', cheese: 'a piece of cheese' }[g]} into your hand.`, 'good', 5000), 1800); }
   if (!box) { document.body.append(box = el('div', 'hail')); setInterval(() => { if (modal()) box.classList.remove('on'); }, 150); } box.textContent = `“${h.t}”`; box.classList.add('on'); who = p; p.talk = 1; left = 2.6 + h.t.length * .055; speak('', h.t, { v: VOICE(p.s) }); wait = 110 + Math.random() * 90;
 }
