@@ -1,7 +1,7 @@
 // The screen between two places: a picture of where you are going, its name, and a hint.
 // Everything on it moves by itself (ui.css), so it goes on moving while the next place is being built.
 // The pictures are taken in the game itself: testload.js makes art/at-*.webp.
-import { S } from './state.js';
+import { S } from './state.js'; import { cameAs } from './trades.js'; import * as Dw from './dwell.js';
 import { input } from './core.js';
 import { fade } from './ui.js';
 import { LEVELS } from './mine.js';
@@ -11,21 +11,25 @@ import { pack } from './art.js';
 
 const wait = ms => new Promise(r => setTimeout(r, ms)), touch = () => input.touch;
 const part = h => h < 5 ? 'at night' : h < 11.5 ? 'in the morning' : h < 14 ? 'around noon' : h < 18 ? 'in the afternoon' : h < 21.5 ? 'in the evening' : 'at night', dark = h => h < 5.6 || h > 20.4;
-const LIES = { dunbook: 'Dun Orrin', dunwater: 'Dun Orrin', dunhall: 'Dun Orrin', dunvault: 'Dun Orrin', nursery: 'At the top of the house', gloves: 'Tinker\u2019s Lane', archive: 'Guild Row', cistern: 'Market Square', round: 'On the Miners\u2019 Road', round2: 'On the Miners\u2019 Road', golems: 'Behind the round house', infirmary: 'At the harbour', glassworks: 'On the shore', winroom: 'In the glassworks', coldroom: 'In the glassworks', gshow: 'Next to the glassworks', teahouse: 'Market Square', grocer: 'Market Square', brewhouse: 'At the harbour', brewcellar: 'Under the brewhouse', stillroom: 'Under the roof of the brewhouse', myinn: 'Market Square', myinnup: 'Upstairs', myinncellar: 'Under the bar', lamproom: 'High above the harbour', assay: 'Market Square', guildhall: 'Guild Row', locked: 'Tinker\u2019s Lane', observ: 'Guild Row', commons: 'Market Square', chapel: 'St Orrin\u2019s Yard', tavern: 'On the quay', library: 'Down the lane from Market Square', museum: 'Guild Row', gallery: 'In the museum', theatre: 'Guild Row', council: 'In the palace', smithy: 'Next door to your workshop', sm_wood: 'Linden Square', sm_clock: 'Linden Square', sm_herb: 'Linden Square', sm_inn: 'Linden Square', sm_trade: 'Linden Square', sm_smith: 'On the Millstream', sm_glass: 'On the Millstream', sm_brew: 'On the Millstream', sm_delve: 'On the Millstream', engine: 'Behind the smithy', wlock: 'Linden Square', wfitter: 'On the Millstream', wstove: 'On the Millstream', wcooper: 'On the Millstream', wpotter: 'On the Millstream', wtools: 'In the old watermill', wbuild: 'On the Overlook', cellar: 'Under the engine room', clocks: 'Guild Row', tower: 'High above Guild Row', joinery: 'Hollin End', sawshed: 'Behind the joinery' };
+const LIES = { whouse: 'At the harbour', cohouse: 'Next to the mine yard', lhall: 'Behind the lantern house', dunbook: 'Dun Orrin', dunwater: 'Dun Orrin', dunhall: 'Dun Orrin', dunvault: 'Dun Orrin', nursery: 'At the top of the house', gloves: 'Tinker\u2019s Lane', archive: 'Guild Row', cistern: 'Market Square', round: 'On the Miners\u2019 Road', round2: 'On the Miners\u2019 Road', golems: 'Behind the round house', infirmary: 'At the harbour', glassworks: 'On the shore', winroom: 'In the glassworks', coldroom: 'In the glassworks', gshow: 'Next to the glassworks', teahouse: 'Market Square', grocer: 'Market Square', brewhouse: 'At the harbour', brewcellar: 'Under the brewhouse', stillroom: 'Under the roof of the brewhouse', myinn: 'Market Square', myinnup: 'Upstairs', myinncellar: 'Under the bar', lamproom: 'High above the harbour', assay: 'Market Square', guildhall: 'Guild Row', locked: 'Tinker\u2019s Lane', observ: 'Guild Row', commons: 'Market Square', chapel: 'St Orrin\u2019s Yard', tavern: 'On the quay', library: 'Down the lane from Market Square', museum: 'Guild Row', gallery: 'In the museum', theatre: 'Guild Row', council: 'In the palace', smithy: 'Next door to your workshop', sm_wood: 'Linden Square', sm_clock: 'Linden Square', sm_herb: 'Linden Square', sm_inn: 'Linden Square', sm_trade: 'Linden Square', sm_smith: 'On the Millstream', sm_glass: 'On the Millstream', sm_brew: 'On the Millstream', sm_delve: 'On the Millstream', engine: 'Behind the smithy', wlock: 'Linden Square', wfitter: 'On the Millstream', wstove: 'On the Millstream', wcooper: 'On the Millstream', wpotter: 'On the Millstream', wtools: 'In the old watermill', wbuild: 'On the Overlook', cellar: 'Under the engine room', clocks: 'Guild Row', tower: 'High above Guild Row', joinery: 'Hollin End', sawshed: 'Behind the joinery' };
 
+const lies = at => at === 'smithy' && cameAs(S) !== 'gold' ? 'Tinker’s Lane' : at === 'stillroom' && S.gr9?.herb ? 'Over your herb shop' : LIES[at] || '', up = t => t ? t[0].toUpperCase() + t.slice(1) : '';
 // at: a room, { level, floor }, { hall, n, f }, or nothing, and then it depends on the mode
 function where(mode, at) {
   const h = S.hour % 24;
+  // Your own rooms, wherever they are. A bench in them is just a bench, and only the goldsmith's stands in Tinker's Lane
+  if (/^h_/.test(at || '')) return at === 'h_manor' ? ['mhall2', 'Your rooms', 'Hollin House', 'home'] : [at, Dw.short(), up(Dw.lives()), 'home'];
+  if (mode === 'craft' && !at && Dw.home() && !S.th9) return [Dw.home() === 'manor' ? 'mhall2' : 'h_' + Dw.home(), 'At work', '', 'home'];
   if (at?.hall) return ['hall' + at.hall, at.n, at.hall === 'other' ? [, 'The market', 'Lantern Street', 'Guild Row', 'The chapel', 'The harbour'][at.f] : at.hall === 'ferry' ? `Deck ${at.f}` : `Floor ${at.f}`, at.hall === 'grey' || at.hall === 'other' ? at.hall : 'hall'];
   if (at?.level !== undefined) { const L = LEVELS[at.level]; return ['mine' + at.level, at.floor ? at.floor : L.name, at.floor ? L.name : L.sub, L.under ? 'under' : 'mine']; }
-  if (ROOMS[at]?.manor) return [at + (S.mn?.done?.[at] ? '2' : ''), ROOMS[at].n, at === 'mhall' ? 'Hollin End' : 'Hollin House', 'manor']; if (ROOMS[at]) return [at === 'guildrolls' ? 'guildhall' : at === 'gallery' && Object.values(S.dm?.bk?.p || {}).flatMap(q => Object.values(q)).filter(q => q.s).length < 12 ? 'gallery0' : at === 'round' && !S.mg?.fix?.lab || at === 'round2' && !S.mg?.up ? 'round0' : at === 'glassworks' && !S.gl?.lit ? 'glasscold' : at === 'golems' && !S.go?.L?.length ? S.go?.hall ? 'golems1' : 'golems0' : at, ROOMS[at].n, LIES[at] || '', at];
+  if (ROOMS[at]?.manor) return [at + (S.mn?.done?.[at] ? '2' : ''), ROOMS[at].n, at === 'mhall' ? 'Hollin End' : 'Hollin House', 'manor']; if (ROOMS[at]) return [at === 'guildrolls' ? 'guildhall' : at === 'gallery' && Object.values(S.dm?.bk?.p || {}).flatMap(q => Object.values(q)).filter(q => q.s).length < 12 ? 'gallery0' : at === 'round' && !S.mg?.fix?.lab || at === 'round2' && !S.mg?.up ? 'round0' : at === 'glassworks' && !S.gl?.lit ? 'glasscold' : at === 'golems' && !S.go?.L?.length ? S.go?.hall ? 'golems1' : 'golems0' : at, ROOMS[at].n, lies(at), at];
   if (at?.wood !== undefined) { const R = REG[at.wood]; return ['wood' + at.wood, R.n, `Day ${S.day}, ${part(h)}`, 'wood']; }
   if (mode === 'hollin') return [S?.mn?.done?.out ? 'hollin2' : 'hollin', 'Hollin End', 'Outside the city wall', 'hollin'];
   if (mode === 'shore') return ['shore', 'The shore', 'Behind the lighthouse', 'shore'];
   if (mode === 'farm') return [S?.fm?.own ? 'farm' : 'farm0', S?.fm?.own ? S.fm.nm : 'The last farm', 'Past Hollin End', 'farm'];
   if (mode === 'alder') return ['alder', 'Low Alder', 'On the other side of the river', 'alder'];
   if (mode === 'dun') return S?.dc?.sq ? ['dun', 'Dun Orrin', 'Under the mountain', 'dun'] : S?.dc?.seen ? ['dun1', 'Dun Orrin', 'Under the mountain', 'dun'] : ['dun0', 'Behind the wall', 'The Great Drop', 'mine'];
-  if (mode === 'garden' || at === 'garden') return ['garden', 'Your garden', 'Behind the workshop', 'garden'];
+  if (mode === 'garden' || at === 'garden') return ['garden', 'Your garden', Dw.home() && !S.th9 ? 'Behind the house' : 'Behind the workshop', 'garden'];
   if (mode === 'auction') return ['auction', 'Gaunt & Daughters', 'The auction house', 'auction'];
   if (at === 'mirror' && mode === 'craft') return ['inn', S?.me?.look ? 'In front of the mirror' : 'The Three Posts', S?.me?.look ? '' : 'The last inn before Caldmere', 'any'];
   if (mode === 'store') { const q = where('indoors', at, h); return [q[0], 'Your storeroom', q[1], 'shop']; }
@@ -35,10 +39,8 @@ function where(mode, at) {
 
 const HINT = {
   any: [
-    'The stones in a piece count towards its price, so a good gem makes a ring worth more.',
-    'Friends help you with new patterns, new cuts and lower prices. A present now and then goes a long way.',
-    'You can wear what you make. A new piece works fully from the next day.',
-    'The noticeboard on Market Square shows when the next auction and the next Goldsmiths\u2019 Cup are held.',
+    'Friends show you things that they know, and give you lower prices. A present now and then goes a long way.',
+    'The noticeboard on Market Square shows when the next auction is held.',
     () => `Everything you do teaches you something. ${touch() ? 'Tap Skills at the top' : 'Press K'} to spend your skill points.`,
   ],
   dun: [
@@ -76,9 +78,47 @@ const HINT = {
     'The compass at the top of the screen shows you where to go next.',
     () => `${touch() ? 'Open the map' : 'Press M to open the map'} and choose a place that you know, and you will be there right away.`,
     'Most shops are closed at night. You can wait at the door until they open, or go home and sleep.',
-    'Look at what people are wearing at the moment. It is on the noticeboard, and it sells for more.',
   ],
-  shop: [
+  // your own rooms, and then a few hints for the trade that you came with
+  home: [
+    'Gideon Plumb builds on to your home: first a bedroom and a storeroom, and later a yard with room for plants.',
+    'Everything you own is in one store. A runner carries it back and forth between your workshops.',
+    'You can learn every other trade in town as well. There’s room for more than one workroom in your home.',
+  ],
+  herb: [
+    'Not every recipe has been written down. Three pinches of something are enough for a try.',
+    'A lot of herbs grow in a garden, if you have the seeds. The rest is in the forest and in the mine.',
+    'A potion needs a bottle. You can buy plain ones in your shop, and a glassworks makes better ones.',
+  ],
+  brew: [
+    'Malt, hot water, a long boil, and yeast. That’s a beer, and after that it goes into the barrel.',
+    'When there’s no room left in the cellar, sell something, or have more racks built.',
+    'Not every recipe has been written down. The others are there for you to find.',
+  ],
+  inn: [
+    'What isn’t in your larder can be bought at the grocer’s on Market Square.',
+    'With good glasses, people pay a little more for the same drink.',
+    'A good meal helps you until the next day.',
+  ],
+  trade: [
+    'Every harbour is short of something else. Read the notes in your lock-up before you load the cart.',
+    'People in town ask for goods as well. They often pay more than the market does.',
+    'Don’t take the first price. There’s usually a bit more in it if you talk to them.',
+  ],
+  delve: [
+    'A golden star means: hit it now. A white ring means: catch it.',
+    'Collectors pay well for old things, even for broken ones.',
+    'You don’t have to go all the way down. Whatever is in your bag when you turn round is yours.',
+  ],
+  wood9: [
+    'Dry boards of good quality make a better piece. Damp ones warp.',
+    'Dark wood looks good next to light wood.',
+    'Draw the gouge down over the wood. Upwards tears the grain.',
+  ],
+  gold: [
+    'The stones in a piece count towards its price, so a good gem makes a ring worth more.',
+    'You can wear what you make. A new piece works fully from the next day.',
+    'Look at what people are wearing at the moment. It is on the noticeboard, and it sells for more.',
     'Choose a cut that suits the shape of the rough stone. You lose less weight that way.',
     'You can sort your stones by price wherever you have to choose one.',
     'A stone mill turns cheap stones into powder, so they don\u2019t fill up your storage. Corwin sells one.',
@@ -89,7 +129,7 @@ const HINT = {
     'Dig around a gem and not into it. A stone that has been hit can crack, and then it is worth less.',
     'The larger a gem looks in the rock, the heavier it is.',
     'The rock moves as soon as the last lamp has left a level.',
-    'You can leave the mine at any time from the menu. Your bag is unpacked when you get back to your workshop.',
+    'You can leave the mine at any time from the menu. Your bag is unpacked when you get home.',
   ],
   under: [
     'A sword slides off a shell. A hammer or a mace works better.',
@@ -177,10 +217,11 @@ const HINT = {
   tower: ['The tower clock can be heard as far as the harbour.'],
 };
 let said = '';
-function hint(k) { const own = HINT[k] || [], L = (own.length && Math.random() < .75 ? own : HINT.any).map(t => typeof t === 'function' ? t() : t).filter(t => t !== said || own.length === 1); return said = L[Math.floor(Math.random() * L.length)] || HINT.any[0]; }
+const HIS = { clock: 'clocks', smith: 'smithy', glass: 'glassworks', wood: 'wood9' }, trade = () => { const t = cameAs(S); return HINT[HIS[t] || t] || HINT.gold; };
+function hint(k) { const own = k === 'shop' ? trade() : k === 'home' ? [...HINT.home, ...trade()] : HINT[k] || [], L = (own.length && Math.random() < .75 ? own : k === 'any' ? HINT.any : [...HINT.any, ...trade()]).map(t => typeof t === 'function' ? t() : t).filter(t => t !== said || own.length === 1); return said = L[Math.floor(Math.random() * L.length)] || HINT.any[0]; }
 
 // Pictures that belong together lie in one file (tools\pack-at.ps1). go: when a picture out of such a file is ready
-const PACKS = [['atmine', /^mine\d+$/], ['athalls', /^(hall|dun)/], ['atmanor', /^m(attic|bed|cellar|dining|gallery|garden|hall|kitchen|nurs|study|suite|summer)2?$/], ['atwood', /^wood/], ['attown', /^(archive|assay|auction|chapel|cistern|clocks|commons|council|gallery0?|gloves|guildhall|infirmary|lamproom|shore|farm0?|farmhouse|glassworks|glasscold|library|locked|museum|nursery|observ|tavern|teahouse|grocer|kitchen|brewhouse|brewcellar|stillroom|myinn|myinnup|myinncellar|theatre|tower|winroom|coldroom|gshow|wlock|wfitter|wstove|wcooper|wpotter|wtools|wbuild|sm_[a-z]+)$/]], packOf = k => PACKS.find(q => q[1].test(k))?.[0];
+const PACKS = [['atmine', /^mine\d+$/], ['athalls', /^(hall|dun)/], ['atmanor', /^m(attic|bed|cellar|dining|gallery|garden|hall|kitchen|nurs|study|suite|summer)2?$/], ['atwood', /^wood/], ['attown', /^(archive|assay|auction|chapel|cistern|clocks|commons|council|gallery0?|gloves|guildhall|infirmary|lamproom|shore|farm0?|farmhouse|glassworks|glasscold|library|locked|museum|nursery|observ|tavern|teahouse|grocer|kitchen|brewhouse|brewcellar|stillroom|myinn|myinnup|myinncellar|theatre|tower|winroom|coldroom|gshow|wlock|wfitter|wstove|wcooper|wpotter|wtools|wbuild|sm_[a-z]+|h_[a-z]+|whouse|cohouse|lhall)$/]], packOf = k => PACKS.find(q => q[1].test(k))?.[0];
 const PIC = {}, picture = k => PIC[k] ||= (() => { const im = Object.assign(new Image(), { alt: '', draggable: false }), n = packOf(k); if (!n) { im.src = `art/at-${k}.webp`; return im; } im.go = pack(n).then(p => { if (!p?.has(k)) { delete PIC[k]; return; } im.src = URL.createObjectURL(new Blob([p.bytes(k)], { type: 'image/webp' })); return im.decode(); }).catch(() => { }).then(() => { im.ok = 1; }); return im; })();
 let box = null, t0 = 0, late = 0, trip = 0; // trip: which journey this is. A picture that comes too late for its journey must not be shown any more
 const div = (cls, t, tag = 'div') => { const e = document.createElement(tag); if (cls) e.className = cls; if (t) e.textContent = t; return e; };

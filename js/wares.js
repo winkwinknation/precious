@@ -22,7 +22,7 @@ const hash = t => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 99991, 7)
 
 export const mw = () => { const m = S.mw ||= {}; m.st ||= {}; m.mk ||= {}; m.go ||= []; m.hg ||= {}; m.pr ||= 0; m.n ||= 0; m.t ??= now(); return m; };
 export const own = () => !!S.mw?.own, pupil = () => !!S && !own() && guest9('trade'), lv = k => S.up?.[{ rack: 'mrack', cart: 'mcart', second: 'mtwo' }[k]] || 0, now = () => S.day * 24 + S.hour;
-export const cap = () => CAP[lv('rack')], load = () => LOAD[lv('cart')], full = () => Object.values(S.mw?.st || {}).reduce((a, e) => a + e.n, 0), have = k => S.mw?.st?.[k]?.n || 0;
+export const cap = () => CAP[lv('rack')] * (S.gr9?.trade ? 2 : 1), /* the warehouse at the harbour (grand.js) */ load = () => LOAD[lv('cart')], full = () => Object.values(S.mw?.st || {}).reduce((a, e) => a + e.n, 0), have = k => S.mw?.st?.[k]?.n || 0;
 export const step = () => { let t = 1; while (t < 5 && (S.mw?.pr || 0) >= STEP[t + 1]) t++; return t; }, nextStep = () => step() < 5 ? STEP[step() + 1] : 0, goods = () => WK.filter(k => WARE[k].t <= step());
 
 // ---------- prices ----------
@@ -47,7 +47,7 @@ export const heard = (k, good) => { mw().hg[k] = { d: S.day, off: good ? .12 : -
 // ---------- who needs something today ----------
 const WANT = { dorcas: ['salt', 'crock', 'tea', 'paper'], roz: ['salt', 'fish', 'soap', 'wine', 'candle'], agathe: ['soap', 'candle', 'linen', 'oil'], tobit: ['rope', 'oil', 'fish', 'scope'], mina: ['tea', 'crock', 'linen', 'silk'], hamish: ['rope', 'oil'], alban: ['salt', 'pepper', 'tea', 'fish'], juno: ['candle', 'linen', 'wool', 'silk'], leonie: ['paper', 'candle', 'pane'], nerys: ['oil', 'paper', 'indigo'], voss: ['wine', 'carpet', 'silk', 'fur'], oona: ['paper', 'pane', 'scope'], soraya: ['pepper', 'rose', 'indigo', 'carpet'] };
 export function asks() {
-  const m = mw(); if (m.ak?.d === S.day) return m.ak.L; const r = RNG(S.day * 389 + 17), G = goods(), L = []; for (let i = 0; i < 40 && L.length < 3; i++) { const P = Object.keys(WANT), w = P[Math.floor(r() * P.length)], K = WANT[w].filter(k => G.includes(k)); if (!K.length || L.some(q => q.w === w)) continue; const k = K[Math.floor(r() * K.length)]; if (L.some(q => q.k === k)) continue; L.push({ w, k, n: Math.max(1, Math.round(load() * (.25 + .3 * r()))), m: 1.12 + .22 * r() }); }
+  const m = mw(); if (m.ak?.d === S.day) return m.ak.L; const r = RNG(S.day * 389 + 17), G = goods(), L = []; for (let i = 0; i < 40 && L.length < (S.gr9?.trade ? 5 : 3); i++) { const P = Object.keys(WANT), w = P[Math.floor(r() * P.length)], K = WANT[w].filter(k => G.includes(k)); if (!K.length || L.some(q => q.w === w)) continue; const k = K[Math.floor(r() * K.length)]; if (L.some(q => q.k === k)) continue; L.push({ w, k, n: Math.max(1, Math.round(load() * (.25 + .3 * r()))), m: 1.12 + .22 * r() }); }
   if (pupil() && m.les === 'salt') L.splice(0, 3, { w: 'dorcas', k: 'salt', n: 3, m: 1.3 }, { w: 'roz', k: 'salt', n: 3, m: 1.25 }, { w: 'alban', k: 'salt', n: 2, m: 1.2 }); m.ak = { d: S.day, L }; return L;
 }
 export const askPay = q => Math.round(q.n * WARE[q.k].p * Math.max(1, usual(q.k)) * q.m);

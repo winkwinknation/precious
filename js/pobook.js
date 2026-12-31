@@ -176,10 +176,11 @@ const chip = p => { const e = el('span', 'prop9', PROP[p].n); e.style.setPropert
 // ---------- the book ----------
 let tab = 'make', sel = null, use9 = 'all', gl9 = null;
 // big: the room under the roof is yours. Otherwise it's the small herb shop (small.js), and as long as you're only learning there, just the book lies open
+export const over = { own: () => false, brew: () => { } }; /* a potion room over your own shop (grand.js) */
 const big = () => prem9('herb'), pupil = () => !R.own() && guest9('herb');
 const TABS = () => pupil() ? [['make', 'Potions'], ['bottles', 'Bottles']] : [['make', 'Potions'], ['try', 'Try something'], ['jars', 'Ingredients'], ['bottles', 'Bottles'], ['orders', R.po().od.length ? `Orders (${R.po().od.length})` : 'Orders'], ['room', big() ? 'The room' : 'The shop']];
 export function book(t, k) { if (t) { tab = t; sel = k ?? null; } if (pupil() && !['make', 'bottles'].includes(tab)) tab = 'make'; R.tick(); P.sheet(big() ? 'The room under the roof' : pupil() ? 'Bettany’s herb shop' : 'Your herb shop', () => `${bot(R.bottles())} in the cabinet, room for ${R.racks()}`, draw => [K.tabs(TABS(), tab, k => { tab = k; sel = null; draw(); }), ...({ make, try: trying, jars, bottles, orders, room: house })[tab](draw)], { size: 'wide', onClose: rebuilt }); }
-const here = () => ['stillroom', 'sm_herb'].includes(G.cur?.def?.id), go = () => { const I = G.cur; close(true); if (!here()) { toast(big() ? 'You do that at the harbour, under the roof of the brewhouse.' : 'You do that in the herb shop on Linden Square.'); return; } W.go(I); };
+const here = () => ['stillroom', 'sm_herb'].includes(G.cur?.def?.id), go = () => { const I = G.cur; close(true); if (!here()) { toast(over.own() ? 'You do that in the potion room over your herb shop.' : big() ? 'You do that at the harbour, under the roof of the brewhouse.' : 'You do that in the herb shop on Linden Square.'); return; } W.go(I); };
 const sure = (t, d, fn) => P.sheet(t, '', () => [el('p', 'note', d), el('div', 'acts', btn('Yes', () => { close(true); fn(); }, { pri: 1 }), btn('No', () => book(tab)))], { size: 'small' });
 // the glass that you fill it into
 const glass9 = () => { const L = Object.keys(R.po().gl).filter(k => R.empty(k) > 0); if (!gl9 || !L.includes(gl9)) gl9 = L.includes('round:clear') ? 'round:clear' : L[0] || null; return gl9; }, gName = k => { const [s, c] = k.split(':'); return `${SHAPE[s].n}, ${GLASS[c].n.toLowerCase()}`; };
@@ -243,7 +244,7 @@ const tight = k => !big() && (k === 'drip' || k === 'rack' || k === 'flask' && R
 // Who makes what: see HOMES in wrights.js
 const BY9 = { flask: 'potter', drip: 'stove', rack: 'fitter', shelf: 'fitter', seal: 'lock' };
 function hrow(k, draw) {
-  const u = R.nextUp(k), l = R.lv(k), n = UP[k].lv.length, id = BY9[k]; if (u && tight(k)) return P.row(u[0], `${u[2]} There’s no room for it in here. You’d need the big one under the roof of the brewhouse.`, '', null); if (!u) return P.row(UP[k].n, UP[k].lv[l - 1][0] + '.', 'Done', null); const wd = u[3], c = R.upCost(k), hb = wd ? allBoards() : 0, go = (f, w) => () => { if (Wr.deal(id, f, () => R.build(k, w))) { if (w) spend(wd); built(u, id); draw(); } };
+  const u = R.nextUp(k), l = R.lv(k), n = UP[k].lv.length, id = BY9[k]; if (u && tight(k)) return P.row(u[0], `${u[2]} There’s no room for it in here. You’d need the big one under the roof of the brewhouse, or one like it over your own shop. Gideon Plumb could build you that.`, '', null); if (!u) return P.row(UP[k].n, UP[k].lv[l - 1][0] + '.', 'Done', null); const wd = u[3], c = R.upCost(k), hb = wd ? allBoards() : 0, go = (f, w) => () => { if (Wr.deal(id, f, () => R.build(k, w))) { if (w) spend(wd); built(u, id); draw(); } };
   return P.row(u[0], `${u[2]}${wd ? ` With ${wd} boards of your own it costs a third less.` : ''}${Wr.viaNote(id)}`, `${l} / ${n}`, Wr.via(id, () => el('div', 'acts', wd && hb >= wd ? btn(`${wd} boards and ${crowns(Wr.cut(id, R.upCost(k, 1)))}`, go(R.upCost(k, 1), 1), { off: S.money < Wr.cut(id, R.upCost(k, 1)) }) : null, btn(crowns(Wr.cut(id, c)), go(c), { off: S.money < Wr.cut(id, c), pri: S.money >= Wr.cut(id, c) }))));
 }
 Wr.HOMES.herb = { n: 'the stillroom', a: 'a stillroom', for: ['potter', 'stove', 'fitter', 'lock'], own: () => !!S.po?.own, keys: () => Object.keys(UP).filter(k => R.nextUp(k)), by: k => BY9[k], row: hrow };
@@ -281,5 +282,5 @@ function opened(was) { close(true); sfx('quest'); G.save?.(); room().then(() => 
 
 export const enter = I => { I.lab9 = label; I.up9 = ups(); I.keep9 = null; R.home(); R.tick(); }, leave = I => { if (working()) shut(I); };
 export function bind(g) {
-  G = g; ROOMS.stillroom = STILLROOM; Bk.extra.side = big; Bk.extra.up = () => big() ? 'Go up to the room under the roof' : 'Go up the steep staircase'; Bk.extra.goUp = () => { if (big()) room(); else dusty(); }; W.hooks.done = done; STILLROOM.enter = enter; STILLROOM.leave = leave; STILLROOM.tick = () => { }; G.potionBook = book; R.hooks.friend = w => warm(w, 1.4); R.hooks.clock = h => G.clock?.(h);
+  G = g; ROOMS.stillroom = STILLROOM; Bk.extra.side = () => big() && !over.own(); Bk.extra.up = () => big() ? 'Go up to the room under the roof' : 'Go up the steep staircase'; Bk.extra.goUp = () => { if (big()) { over.brew(); room(); } else dusty(); }; W.hooks.done = done; STILLROOM.enter = enter; STILLROOM.leave = leave; STILLROOM.tick = () => { }; G.potionBook = book; R.hooks.friend = w => warm(w, 1.4); R.hooks.clock = h => G.clock?.(h);
 }
