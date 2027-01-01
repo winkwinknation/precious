@@ -935,7 +935,7 @@ const weaveT = e => cloth9(e).T;
 const lines = e => e.k !== 'w' ? 0 : (new Set(e.a.map(q => q[0])).size > 1 ? 1 : 0) | (new Set((e.b || e.a).map(q => q[0])).size > 1 ? 2 : 0);
 
 // What people would say that there is on it, for wishes like 'with flowers on it' (clothorders.js)
-const SEEN = { 0: 'dots', 1: 'dots', 2: 'flowers', 3: 'flowers', 4: 'flowers', 8: 'stars', 9: 'stars' }; const looks = id => { const e = entry(id); if (!e) return []; if (e.k === 'w') return [[], ['stripes'], ['stripes'], ['checks']][lines(e)]; return [...new Set(e.L.filter(q => q[0] === 2).map(q => SEEN[q[2]]).filter(Boolean))]; };
+const SEEN = { 0: 'dots', 1: 'dots', 2: 'flowers', 3: 'flowers', 4: 'flowers', 8: 'stars', 9: 'stars', 12: 'hearts', 17: 'birds' }, CALLED = [[/flower|rose|tulip|dais|lil(y|ies)|popp|blossom|violet|clover|carnation|thistle/i, 'flowers'], [/star/i, 'stars'], [/heart/i, 'hearts'], [/bird|swallow|robin|owl|raven|crow\b|duck|goose|sparrow|dove|swan|heron|cockerel|magpie|jay\b/i, 'birds']]; const looks = id => { const e = entry(id); if (!e) return []; if (e.k === 'w') return [[], ['stripes'], ['stripes'], ['checks']][lines(e)]; return [...new Set([...e.L.filter(q => q[0] === 2).map(q => SEEN[q[2]]).filter(Boolean), ...CALLED.filter(q => q[0].test(e.n || '')).map(q => q[1])])]; };
 
 // ---------- colours ----------
 const LIN = new Float32Array(256).map((_, i) => { const c = i / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }), ENC = new Uint8Array(4097).map((_, i) => { const c = i / 4096; return Math.round(255 * clamp(c <= .0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - .055)); });
@@ -999,14 +999,15 @@ function one(x, e, op, G) {
   if (t === 1) { const seen = new Set(); for (const m of G) { const [u, v] = at(m, op[2], op[3]); if (u < 0 || v < 0 || u >= 1 || v >= 1) continue; const k = (u * 64 | 0) + ':' + (v * 64 | 0); if (seen.has(k)) continue; seen.add(k); pour(x, c, u * N, v * N, e.r || 0); } return; }
   const col = c < 0 ? '#000' : css(c); x.globalCompositeOperation = c < 0 ? 'destination-out' : 'source-over';
   if (t === 2) { const [, , k, px, py, h, a] = op; for (const m of G) { if (!inside(m, px - h * 1.4, py - h * 1.4, px + h * 1.4, py + h * 1.4)) continue; const d = (y, g) => { y.setTransform(g[0] * N, g[1] * N, g[2] * N, g[3] * N, g[4] * N, g[5] * N); y.translate(px, py); y.rotate((a || 0) * Math.PI / 180); y.scale(h, h); y.fillStyle = col; y.fill(stamp(k), typeof STAMPS[k][1] === 'function' ? 'nonzero' : 'evenodd'); }; if (sew && c >= 0) silky(x, d, m, c, .7); else d(x, m); } x.setTransform(1, 0, 0, 1, 0, 0); return; }
+  if (t === 3) { for (const g of G) silky(x, (y, m) => { y.setTransform(m[0] * N, m[1] * N, m[2] * N, m[3] * N, m[4] * N, m[5] * N); y.fillStyle = col; LIB.letter?.(y, op); }, g, c, .7); x.setTransform(1, 0, 0, 1, 0, 0); return; }
   const P = points(op), w = op[2], xs = [], ys = []; for (let i = 0; i + 1 < P.length; i += 2) { xs.push(P[i]); ys.push(P[i + 1]); } if (!xs.length) return; const b = [Math.min(...xs) - w, Math.min(...ys) - w, Math.max(...xs) + w, Math.max(...ys) + w];
   const d = (y, g) => { y.setTransform(g[0] * N, g[1] * N, g[2] * N, g[3] * N, g[4] * N, g[5] * N); y.lineCap = y.lineJoin = 'round'; y.lineWidth = w; y.strokeStyle = y.fillStyle = col; y.beginPath(); if (xs.length === 1) { y.arc(xs[0], ys[0], w / 2, 0, 7); y.fill(); return; } y.moveTo(xs[0], ys[0]); for (let i = 1; i < xs.length - 1; i++) y.quadraticCurveTo(xs[i], ys[i], (xs[i] + xs[i + 1]) / 2, (ys[i] + ys[i + 1]) / 2); y.lineTo(xs.at(-1), ys.at(-1)); y.stroke(); };
   for (const m of G) { if (!inside(m, ...b)) continue; if (sew && c >= 0) silky(x, d, m, c, -.5); else d(x, m); } x.setTransform(1, 0, 0, 1, 0, 0);
 }
 // Draws everything in the list, or only what is new since the last time
-function paint(x, e, from = 0) { const G = spread(e); if (!from) { x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, N, N); } for (let i = from; i < e.L.length; i++) one(x, e, e.L[i], G); x.globalCompositeOperation = 'source-over'; }
+function paint(x, e, from = 0) { if (e.k === 'e' && LIB.sew) return LIB.sew(x, e); const G = spread(e); if (!from) { x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, N, N); } for (let i = from; i < e.L.length; i++) one(x, e, e.L[i], G); x.globalCompositeOperation = 'source-over'; }
 // One more stroke on a drawing that has been painted already
-function add(x, e, op) { one(x, e, op, spread(e)); x.globalCompositeOperation = 'source-over'; }
+function add(x, e, op) { if (e.k === 'e' && LIB.sew && e.L.at(-1) === op) return LIB.sew(x, e); one(x, e, op, e.k === 'e' ? op[0] === 3 ? MIRROR[0][1] : MIRROR[e.M || 0][1] : spread(e)); x.globalCompositeOperation = 'source-over'; }
 let cv = null; const board = () => { if (!cv) { const c = document.createElement('canvas'); c.width = c.height = N; cv = c.getContext('2d', { willReadFrequently: true }); } return cv; };
 
 // ---------- the stack of pictures ----------
@@ -1030,12 +1031,12 @@ LIB.renew = () => { for (const id of [...drawn.keys()]) { const e = entry(id); i
 const bytes = (m, col) => !m.p ? [0, 0, 0, 0] : m.p === OWN ? [ready(m.d || TRY), 0, 0, 251] : [...col(m.d ?? 0xf0e8d8), m.p * 8 + (m.s ?? 3)];
 
 // What a design looks like depends on the patterns as well, not only on their numbers. For pictures that are kept by name
-function sig(g) { let t = ''; for (const k in g) { const m = g[k]; if (m?.p === OWN) { const e = entry(m.d); let h = 7; if (e) for (const c of JSON.stringify([e.a, e.b, e.m, e.t, e.w, e.L, e.M, e.r, e.T])) h = h * 31 + c.charCodeAt(0) | 0; t += '#' + h; } } return t; }
+function sig(g) { let t = ''; for (const k in g) { const m = g[k]; if (m?.p === OWN) { const e = entry(m.d); let h = 7; if (e) for (const c of JSON.stringify([e.a, e.b, e.m, e.t, e.w, e.L, e.M, e.r, e.T])) h = h * 31 + c.charCodeAt(0) | 0; t += '#' + h; } } for (const q of g.e || []) { const e = entry(q.n); let h = 5; if (e) for (const c of JSON.stringify([e.L, e.M, e.D])) h = h * 31 + c.charCodeAt(0) | 0; t += '~' + h; } return t; }
 
 // ---------- on paper ----------
 // A piece of the cloth as a picture for a button or a page: w, h in dots, k: how many metres it is wide, c: the colour of the ground
 function swatch(e, w, h, k, c = 0xf1ece0, ctx) {
-  const o = document.createElement('canvas'); o.width = w; o.height = h; const x = o.getContext('2d'), T = sizeT(e), s = document.createElement('canvas'); s.width = s.height = N; const y = s.getContext('2d'); if (e.k === 'w') { const I = y.createImageData(N, N); weave9(e, I.data); y.putImageData(I, 0, 0); } else if (ctx) y.drawImage(ctx.canvas, 0, 0); else paint(y, e); x.fillStyle = css(c); x.fillRect(0, 0, w, h); x.imageSmoothingQuality = 'high';
+  const o = document.createElement('canvas'); o.width = w; o.height = h; const x = o.getContext('2d'), T = sizeT(e), s = document.createElement('canvas'); s.width = s.height = N; const y = s.getContext('2d'); if (e.k === 'w') { const I = y.createImageData(N, N); weave9(e, I.data); y.putImageData(I, 0, 0); } else if (ctx) y.drawImage(ctx.canvas, 0, 0); else paint(y, e); x.fillStyle = css(c); x.fillRect(0, 0, w, h); x.imageSmoothingQuality = 'high'; if (e.k === 'e') { const a = Math.min(h * .92, T[0] / k * w); x.drawImage(s, (w - a) / 2, (h - a) / 2, a, a); return o; } /* embroidery stands by itself */
   // the square is brought to a whole number of dots first, otherwise you would see a thin line between one and the next
   const ev = v => Math.max(2, Math.round(v / 2) * 2), a = ev(T[0] / k * w), b = ev(T[1] / k * w), R = e.k === 'w' ? REPEAT[0][1] : REPEAT[e.r || 0][1], q = document.createElement('canvas'); q.width = a; q.height = b; const z = q.getContext('2d'); z.imageSmoothingQuality = 'high'; z.drawImage(s, 0, 0, a, b); for (let i = 0; i * a < w + a; i++) for (let j = -1; j * b < h + b; j++) { const m = R(i, j); x.setTransform(m[0], m[1] * b / a, m[2] * a / b, m[3], m[4] * a, m[5] * b); x.drawImage(q, 0, 0); } return o;
 }

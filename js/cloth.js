@@ -3,7 +3,7 @@
 // patterns in DESIGNS, but hidden from everything that goes through all patterns. CUT is the list of them. it.wear is the design, in the words of tailor.js.
 import { clamp, lerp } from './core.js';
 import { DESIGNS } from './designs.js';
-import { ownpat$OWN as OWN, ownpat$LIB as LIB, ownpat$entry as entry, ownpat$lines as lines, ownpat$sizeT as sizeT } from './core.js';
+import { ownpat$OWN as OWN, ownpat$LIB as LIB, ownpat$entry as entry, ownpat$lines as lines, ownpat$sizeT as sizeT } from './core.js'; import { sewn, worn } from './needle.js';
 
 // ---------- cloth ----------
 // p: what a metre costs, v: what it is worth next to linen, slip: how much it moves under the scissors, stiff: how slowly it lets itself be cut, hot: how long an iron may stand on it, at: how many pieces you have to have made before Florian orders it for you
@@ -80,7 +80,7 @@ export function need(g) {
   if (g.m4) add(g.m4, { jacket: 1.2, coat: 2.1, cloak: 2.4 }[g.t] || 0); if (can(g, 'collar') && g.c && g.c !== 'none') add(m3, { ruff: .7, frill: .45, sailor: .35, hood: .6 }[g.c] || .2); if (g.cf) add(m3, .1 * g.cf); if (g.fr) add(m3, .3); if (g.hm && g.hm !== 'none') add(m3, { band: .25, rows: .35, frill: .7, frills: 1.9 }[g.hm] || 0); if (g.sa && g.sa !== 'none') add(g.sam || m3, g.sa === 'belt' ? .15 : .35); if (g.p && g.t !== 'apron') add(m3, .08 * g.p);
   for (const q of L) q.n = Math.max(.1, Math.round(q.n * 10) / 10); return L.sort((a, b) => b.n - a.n);
 }
-export const metres = g => need(g).reduce((a, q) => a + q.n, 0), clothCost = g => need(g).reduce((a, q) => a + q.n * metreCost(q.m), 0);
+export const metres = g => need(g).reduce((a, q) => a + q.n, 0), threadCost = g => { const s = sewn(g); return s.a * .05 + s.au * 1.2 + s.ag * .3; }, clothCost = g => need(g).reduce((a, q) => a + q.n * metreCost(q.m), 0) + threadCost(g);
 // What there is to do on it beyond the plainest way of making it
 export function fancy(g) {
   let k = 1; if (can(g, 'sleeve')) k += { none: -.10, cap: .0, close: .05, straight: 0, loose: .02, bell: .07, puff: .10, bishop: .12, mutton: .16 }[g.s || 'straight'] || 0; if (can(g, 'collar')) k += { stand: .03, turn: .05, flat: .06, sailor: .10, ruff: .24, frill: .13, bow: .10, lapel: .08, shawl: .08, hood: .10 }[g.c] || 0;
@@ -90,20 +90,23 @@ export function fancy(g) {
 export const noble = g => { const L = need(g); let a = 0, b = 0; for (const q of L) { a += q.n * FAB[q.m.f].v; b += q.n; } return a / Math.max(.1, b); };
 // Nobody else has cloth like that, and the better it is made, the more that counts. qOf(key): how well it was made
 export const rare = (g, qOf) => { let a = 0, b = 0; for (const q of need(g)) { a += q.n * (homemade(q.m) ? 1.25 + .35 * clamp(qOf(q.k) ?? .7) : 1); b += q.n; } return Math.round(a / Math.max(.1, b) * 1000) / 1000; };
-export const workOf = it => { const g = it.wear || CUT[it.design].g; return CUT[it.design].base * fancy(g) * noble(g) * (it.ow || 1); };
+// What embroidery adds to the work: the more of it there is the better, but the second flower never counts as much as the first. q: how well it was done. it.oe keeps it
+// What embroidery adds to the work in a piece. lv: the better the hoop, the finer the thread, and the more a large piece of it is worth
+export const stitchV = (g, q, lv = 1) => { const s = sewn(g); if (!s.a) return 1; const top = [.45, .45, 1, 1.6][lv] || 1.6, x = .055 * s.a ** .45 * (1 + (.6 * s.au + .3 * s.ag) / s.a); return Math.round((1 + top * (1 - Math.exp(-x / top)) * (.4 + .75 * clamp(q ?? .7))) * 1000) / 1000; };
+export const workOf = it => { const g = it.wear || CUT[it.design].g; return CUT[it.design].base * fancy(g) * noble(g) * (it.ow || 1) * (it.oe || 1); };
 
 // ---------- names ----------
 const GN = { apron: 'apron', shirt: 'shirt', trousers: 'trousers', skirt: 'skirt', dress: 'dress', vest: 'waistcoat', jacket: 'jacket', coat: 'coat', cloak: 'cloak' };
-export const baseName = g => { const m = g.m, P = patOf(m), big = s => s[0].toUpperCase() + s.slice(1); return big([P[0], tone9(m), FAB[m.f].n.toLowerCase(), GN[g.t], P[1]].filter(Boolean).join(' ')); };
+export const baseName = g => { const m = g.m, P = patOf(m), big = s => s[0].toUpperCase() + s.slice(1); return big([worn(g).length ? 'embroidered' : '', P[0], tone9(m), FAB[m.f].n.toLowerCase(), GN[g.t], P[1]].filter(Boolean).join(' ')); };
 export const clothName = it => it.wear ? it.wear.nm || baseName(it.wear) : CUT[it.design].name;
 export const madeOf = g => need(g).map(q => matName(q.m)).slice(0, 3).join(', ');
 
 // ---------- how it is judged ----------
 // sc: cut, seam, press, fit, trim, and meet if the cloth has lines that ought to meet. Never what it looks like: the game judges the work and not the taste
-const JW = { ccut: .20, cseam: .32, cpress: .13, cfit: .23, cfin: .12, cmeet: .12 }, JK = { ccut: 'cut', cseam: 'seam', cpress: 'press', cfit: 'fit', cfin: 'trim', cmeet: 'meet' };
-export function judgeCloth(it) { const s = it.sc || {}, out = {}; let a = 0, w = 0; for (const k in JW) { const v = s[JK[k]]; if (k === 'cmeet' && typeof v !== 'number') continue; out[k] = typeof v === 'number' ? clamp(v) : it.q ?? .7; a += out[k] * JW[k]; w += JW[k]; } out.q = clamp(a / w); return out; }
-export const CATTR = { ccut: 'Cut', cseam: 'Seams', cpress: 'Pressing', cfit: 'Fit', cfin: 'Finish', cmeet: 'Pattern' }, CWHY = { ccut: 'How closely the scissors followed the chalk', cseam: 'How straight the seams are, and how even the stitches', cpress: 'Whether it is smooth, and whether the iron stood still somewhere', cfit: 'Whether it sits where it should', cfin: 'The buttons, the hem and the label', cmeet: 'Whether the lines of the pattern meet at the seams' };
-export const CPRAISE = { ccut: ['It’s cut so cleanly.', 'The edge is a little wavy here.'], cseam: ['Look at those stitches, every one the same!', 'This seam isn’t quite straight.'], cpress: ['There isn’t a crease in it.', 'Somebody should go over this with an iron again.'], cfit: ['It fits as if it had been made for me.', 'It pulls a little under the arms.'], cfin: ['I like the buttons. They’re exactly in line.', 'One of the buttons sits lower than the others.'], cmeet: ['The stripes go right round without a break!', 'The pattern doesn’t quite meet at the side.'] };
+const JW = { ccut: .20, cseam: .32, cpress: .13, cfit: .23, cfin: .12, cmeet: .12, cstitch: .22 }, JK = { ccut: 'cut', cseam: 'seam', cpress: 'press', cfit: 'fit', cfin: 'trim', cmeet: 'meet', cstitch: 'stitch' };
+export function judgeCloth(it) { const s = it.sc || {}, out = {}; let a = 0, w = 0; for (const k in JW) { const v = s[JK[k]]; if ((k === 'cmeet' || k === 'cstitch') && typeof v !== 'number') continue; out[k] = typeof v === 'number' ? clamp(v) : it.q ?? .7; a += out[k] * JW[k]; w += JW[k]; } out.q = clamp(a / w); return out; }
+export const CATTR = { ccut: 'Cut', cseam: 'Seams', cpress: 'Pressing', cfit: 'Fit', cfin: 'Finish', cmeet: 'Pattern', cstitch: 'Embroidery' }, CWHY = { ccut: 'How closely the scissors followed the chalk', cseam: 'How straight the seams are, and how even the stitches', cpress: 'Whether it is smooth, and whether the iron stood still somewhere', cfit: 'Whether it sits where it should', cfin: 'The buttons, the hem and the label', cmeet: 'Whether the lines of the pattern meet at the seams', cstitch: 'How closely and evenly the threads lie, and whether they stay inside the drawing' };
+export const CPRAISE = { ccut: ['It’s cut so cleanly.', 'The edge is a little wavy here.'], cseam: ['Look at those stitches, every one the same!', 'This seam isn’t quite straight.'], cpress: ['There isn’t a crease in it.', 'Somebody should go over this with an iron again.'], cfit: ['It fits as if it had been made for me.', 'It pulls a little under the arms.'], cfin: ['I like the buttons. They’re exactly in line.', 'One of the buttons sits lower than the others.'], cmeet: ['The stripes go right round without a break!', 'The pattern doesn’t quite meet at the side.'], cstitch: ['Did you really do all of that with a needle?', 'You can still see the cloth between some of the threads.'] };
 export const lined = g => need(g).filter(q => q.m === g.m || q.n > .5).some(q => patOf(q.m)[2]); // is there a pattern in it whose lines should meet?
 
 // ---------- among the other patterns ----------

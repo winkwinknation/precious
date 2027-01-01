@@ -2,12 +2,12 @@
 // What a pattern looks like is in ownpat.js, the pages where you think one up in patroom.js, the work with the hands in craft_loom.js, craft_print.js and craft_vat.js.
 // S.cl9.pw: the patterns by their number, dy: the colours, cq: how well the cloth on the shelf was made, by its key, mk9: how many lengths of each kind, hq9: the best of them
 import { S, changed } from './state.js';
-import { FAB, TONES, matKey, matName, homemade, metreCost, toneOf, tone9, rare, isCloth } from './cloth.js';
-import { ownpat$OWN as OWN, ownpat$LIB as LIB, ownpat$TRY as TRY, ownpat$WEAVES as WEAVES, ownpat$YARN as YARN, ownpat$entry as entry, ownpat$lines as lines, ownpat$sizeT as sizeT, ownpat$swatch as swatch } from './core.js';
+import { FAB, TONES, matKey, matName, homemade, metreCost, toneOf, tone9, rare, isCloth } from './cloth.js'; import { worn, sewn, sizeOf, PLACES } from './needle.js'; 
+import { ownpat$OWN as OWN, ownpat$LIB as LIB, ownpat$TRY as TRY, ownpat$WEAVES as WEAVES, ownpat$YARN as YARN, ownpat$STAMPS as STAMPS, ownpat$entry as entry, ownpat$lines as lines, ownpat$sizeT as sizeT, ownpat$swatch as swatch, ownpat$put as putTex } from './core.js';
 import { small9, GOOD9, mainC, mix, PIG } from './patroom.js';
   
 import * as P from './panels.js';
-import { el, btn, toast, close, crowns } from './ui.js';
+import { el, btn, toast, close, crowns, fmt } from './ui.js';
 import { gain, sk } from './skills.js';
 import { sfx } from './audio.js';
 
@@ -26,6 +26,171 @@ import { ownpat$cloth9 as cloth9 } from './core.js';
 
 import { RNG, look, ownpat$paint as paint, ownpat$N as N, ownpat$REPEAT as REPEAT } from './core.js';
 import { mat } from './tex.js';
+
+import { ownpat$MIRROR as MIRROR } from './core.js';
+import { areas, stitches, rim, of9, home, at as at$craft_stitch, inv, GRID, NONE, TW, LT, GOLD, SILVER } from './needle.js';
+// ---- craft_stitch.js
+const $craft_stitch = (() => {
+// Embroidery: the cloth is stretched in a hoop, the drawing is on it in chalk, and the needle follows your hand.
+// You stroke over a shape, and the threads lie the way your hand goes. Lines, knots and crosses: the needle goes from mark to mark while you follow them.
+// Only the largest shapes go through your own hands. The other side of a mirrored drawing, and the small things, are then done in the same way.
+
+
+
+
+
+
+
+
+
+
+
+const { cos, sin, hypot, floor, round, abs, atan2 } = Math, say = (t, m) => input.touch ? t : m, low = () => innerHeight < 520, HR = 3.0, canvas = w => { const c = document.createElement('canvas'); c.width = c.height = w; return c; };
+const bright = c => { const q = new THREE.Color(c); return q.r * .3 + q.g * .6 + q.b * .1; }, css = (c, a) => `rgba(${c >> 16 & 255},${c >> 8 & 255},${c & 255},${a})`, dark = (c, k) => [16, 8, 0].reduce((s, h) => s | round((c >> h & 255) * k) << h, 0), metal = c => c === GOLD || c === SILVER;
+let B = 4, CX = .5, CY = .5; // how large the drawing is in the hoop, and which point of it is in the middle: a small one comes closer
+const NEED = .00100, MOST = 190, RATE = [13, 13, 19, 25], FULL = .92; // how much one stitch covers, how many of them go through your own hands, how many a second, and when a shape counts as covered
+
+// One thread, from -.5 to .5 along x: thin where it goes into the cloth, and round on top
+function strand(nu, nv) { const P = [], I = []; for (let i = 0; i <= nu; i++) { const t = i / nu, s = sin(PI * clamp(t, .03, .97)), r = .5 * s ** .4; for (let j = 0; j <= nv; j++) { const a = PI * (j / nv); P.push(t - .5, -.22 + .46 * s ** .8 + sin(a) * r * .8, cos(a) * r); } } const w = nv + 1; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = i * w + j; I.push(a, a + w, a + 1, a + 1, a + w, a + w + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); if (g.attributes.normal.getY(floor(nu / 2) * w + floor(nv / 2)) < 0) { for (let i = 0; i < I.length; i += 3) { const q = I[i]; I[i] = I[i + 1]; I[i + 1] = q; } g.setIndex(I); g.computeVertexNormals(); } return g; }
+
+// o: { e: the drawing, m: the cloth, z: how large it is (mm), title, sub, lesson, steady 0 to 1, lv, heart: how well you do it by heart or 0, describe(res), onDone(res), onCancel(started) }. res: { q, bars, D }
+class Hoop extends Macro {
+  constructor(o) {
+    super({ fov: 30 }); this.o = o; this.ease = 4; this.dofA = .9; this.st = clamp(o.steady || 0); this.ph = 'sew'; this.q = 0; this.tx = []; this.R = RNG(7 + floor(Math.random() * 1e6)); this.n = 0; this.in9 = this.out9 = 0; this.li = []; this.acc = 0; this.bob = 0; this.gx = new Float32Array(GRID * GRID); this.gy = new Float32Array(GRID * GRID); this.gn = new Float32Array(GRID * GRID);
+    const br = this.br = bright(o.m.c); this.key.position.set(-10, 19, 5); this.key.intensity = lerp(3.3, 1.5, smooth(.15, .75, br)); this.key.distance = 90; this.key.angle = .8; this.key.shadow.camera.far = 60; this.rim.intensity = lerp(.9, .35, smooth(.15, .75, br)); const f = new THREE.DirectionalLight(0xdfe8f4, lerp(.5, .15, smooth(.15, .75, br))); f.position.set(6, 16, 12); this.scene.add(f);
+    this.plan(); this.cloth(); this.ring(); this.skeins(); this.threads(); this.tool(); this.guide();
+    ui.show(o.title, o.sub, ['Stitch', 'Look at it']); ui.step(0); this.view(1); this.btns(); this.tells(); this.hints();
+  }
+  backdrop() { const s = this.scene, T = this.table = new THREE.Group(); this.candles = []; s.add(T); const w = mat('oak', { vc: false, rep: [.11, .11], color: 0x8f7a5c }); for (let i = 0; i < 5; i++) { const b = rbox(58, 1.0, 5.55, .06, 2), P = b.attributes.position, V = b.attributes.uv; for (let k = 0; k < P.count; k++) V.setXY(k, P.getX(k) * .5 + i * 7.3, P.getZ(k) * .5 + i * 3.1); add(T, b, w, 0, -1.10, (i - 2) * 5.6); } const f = add(s, new THREE.PlaneGeometry(160, 120), std(0x0b0806, 1), 0, -16, 0, -PI / 2); f.receiveShadow = false; }
+  enter() { super.enter(); const q = smooth(.15, .75, this.br); look.exposure = lerp(1.05, .80, q); look.bloom = lerp(.05, .012, q); }
+  view(snap) { const a = this.camera.aspect || innerWidth / innerHeight, L = low(), w = 2 * HR + 2.2, h = L ? 2 * HR + .1 : 2 * HR + 1.9, d = Math.max(h / .536, w / (.536 * a)), x = L ? .1 : .25; this.cam([x, d * .985, d * .20 + (L ? .12 : .05)], [x, 0, L ? -.02 : 0], snap); }
+  btns() { const p = this.part(), k = this.ph === 'end' ? 0 : p > .7 ? 2 : 1; if (this.bk === k) return; this.bk = k; if (!k) return ui.buttons([]); leave({ onCancel: () => this.o.onCancel(this.n > 0 && this.ph !== 'end') }, [...(k > 1 ? [{ label: 'That will do', fn: () => this.rest() }] : []), ...(this.o.heart ? [{ label: `By heart: ${round(this.o.heart * 100)}`, fn: () => this.skip(this.o.heart) }] : this.o.lesson || k > 1 ? [] : [{ label: 'Skip the rest', fn: () => this.skip() }])]); }
+  hints() { const T = new Set(this.jobs.map(j => j.t)); ui.hint(T.has('a') ? `${say('Put your finger on', 'Press and go over')} the bright shapes${say(' and stroke over them', '')}. The threads lie the way your hand goes${T.size > 1 ? ', and lines and marks only have to be followed' : ''}.` : T.has('l') ? `${say('Put your finger on', 'Press and follow')} the bright line${say(' and follow it', '')}.` : `${say('Put your finger on', 'Press and go over')} the bright marks${say(' and go from one to the next', '')}.`); }
+
+  // ---------- what there is to do ----------
+  plan() {
+    const e = this.e = { ...this.o.e, D: undefined }, L = this.L = areas(e), S = this.S = stitches(e), C = [], own = this.own = new Int16Array(N * N).fill(-1), seen = new Uint8Array(N * N), G = this.G = MIRROR[e.M || 0][1]; { let a = N, b = N, c = 0, d = 0; for (let p = 0; p < N * N; p++) if (L[p] >= 0) { const x = p % N, y = floor(p / N); a = Math.min(a, x); c = Math.max(c, x); b = Math.min(b, y); d = Math.max(d, y); } const h = clamp((Math.max(c - a, d - b) + 1) / N / 2, .1, .5); B = h < .5 ? Math.min(7, 2 / h * .98) : 4; if (B < 4.2) B = 4; CX = B > 4 ? (a + c + 1) / 2 / N : .5; CY = B > 4 ? (b + d + 1) / 2 / N : .5; this.B9 = [B, CX, CY]; }
+    for (let p = 0; p < N * N; p++) { const i = L[p]; if (i < 0 || seen[p] || of9(e.L[i]) !== 0) continue; const Q = [p], A = []; seen[p] = 1; while (Q.length) { const k = Q.pop(), x = k % N; A.push(k); for (const n of [x ? k - 1 : -1, x < N - 1 ? k + 1 : -1, k - N, k + N]) if (n >= 0 && n < N * N && !seen[n] && L[n] === i) { seen[n] = 1; Q.push(n); } } if (A.length < 90) continue; let x = 0, y = 0; for (const k of A) { x += k % N; y += floor(k / N); } C.push({ t: 'a', i, A, need: A.length / N / N / NEED, x: x / A.length / N, y: y / A.length / N }); }
+    // lines, knots and crosses: the stitches one after the other, cut where the next one is somewhere else
+    const U = new Map(); for (let k = 0; k < S.length; k += 7) { const i = S[k + 5], s = of9(e.L[i]); if (!s) continue; const z = s === 2 ? 4 : s === 5 ? 2 : 1; let u = U.get(i); if (!u) U.set(i, u = []); const l = u.at(-1); if (l && l.k.length < z) l.k.push(k); else u.push({ k: [k] }); }
+    for (const [i, u] of U) { const s = of9(e.L[i]); for (const q of u) { q.x = q.y = 0; for (const k of q.k) { q.x += (S[k] + S[k + 2]) / 2 / q.k.length; q.y += (S[k + 1] + S[k + 3]) / 2 / q.k.length; } } let run = null; for (const q of u) { const l = run?.u.at(-1); if (!l || s < 4 && hypot(q.x - l.x, q.y - l.y) > .07) C.push(run = { t: s < 4 ? 'l' : 'k', i, u: [] }); run.u.push(q); } }
+    for (const c of C) if (c.u) { c.need = c.u.length * .8; c.x = c.u.reduce((a, q) => a + q.x, 0) / c.u.length; c.y = c.u.reduce((a, q) => a + q.y, 0) / c.u.length; }
+    const J = this.jobs = [], most = this.o.lesson ? 150 : MOST; let sum = 0; for (const c of C.sort((a, b) => b.need - a.need)) { if (J.length >= 9 || J.length && sum + c.need * .6 > most) continue; if (G.some((g, h) => { if (!h) return false; const [x, y] = at$craft_stitch(g, c.x, c.y); return J.some(j => j.i === c.i && hypot(j.x - x, j.y - y) < .03 && hypot(j.x - c.x, j.y - c.y) > .03); })) continue; J.push(c); sum += c.need; }
+    this.pack = Math.max(1, Math.ceil(sum / (most * 1.25))); J.forEach((j, k) => { j.got = 0; if (j.t === 'a') for (const p of j.A) own[p] = k; }); this.cov = new Uint8Array(N * N); this.thin = new Uint8Array(N * N); this.gap = [];
+  }
+  job(x, y) { return x < 0 || y < 0 || x >= 1 || y >= 1 ? -1 : this.own[floor(y * N) * N + floor(x * N)]; }
+  part() { let a = 0, b = 0; for (const j of this.jobs) { a += j.need; b += j.need * Math.min(1, j.fin ? 1 : this.cover(j) / FULL); } return a ? b / a : 1; }
+  cover(j) { return j.t === 'a' ? j.got / j.A.length : j.got / j.u.length; }
+
+  // ---------- what you see ----------
+  cloth() {
+    const m = this.o.m, mm = this.o.z / B, g = new THREE.CircleGeometry(HR + .12, 96); g.rotateX(-PI / 2); const Q = g.attributes.position; weave(g, m, { uv: i => [Q.getX(i) * mm, -Q.getZ(i) * mm] }); const o = new THREE.Mesh(g, clothMat()); o.receiveShadow = true; this.scene.add(o);
+    const nu = 180, nv = 26, V = [], U = [], I = [], H9 = this.H9 = (a, r) => { const t = (r - HR - .30) / 7.2, k = smooth(0, .22, t), f = sin(a * 13 + 2 * sin(a * 3)) * .5 + .5; return lerp(-.05, -.50, k) + .30 * k * f * (1 - .55 * t) + .05 * k * (1 + noise3(cos(a) * r * .5, sin(a) * r * .5, 3)); }; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const a = i / nu * PI * 2, t = j / nv, r = HR + .30 + 7.2 * t; V.push(cos(a) * r, H9(a, r), sin(a) * r); U.push(cos(a) * (HR + (r - HR) * 1.08) * mm, -sin(a) * (HR + (r - HR) * 1.08) * mm); } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + nu + 1; I.push(a, a + 1, b, a + 1, b + 1, b); } const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); h.setIndex(I); h.computeVertexNormals(); weave(h, m, { uv: i => [U[i * 2], U[i * 2 + 1]] }); const d = new THREE.Mesh(h, clothMat()); d.castShadow = d.receiveShadow = true; this.scene.add(d);
+  }
+  ring() {
+    const prof = (r0, r1, y0, y1) => { const c = .05, L = [[r0 + c, y0], [r1 - c, y0], [r1, y0 + c], [r1, y1 - c], [r1 - c, y1], [r0 + c, y1], [r0, y1 - c], [r0, y0 + c], [r0 + c, y0]]; return new THREE.LatheGeometry(L.map(p => new THREE.Vector2(...p)), 120); }, w = mat('oak', { vc: false, rep: [22, .5], color: 0xd0a878 }), w2 = mat('oak', { vc: false, rep: [22, .5], color: 0xb98d5c }); add(this.scene, prof(HR + .02, HR + .17, -.30, .17), w, 0, 0, 0); add(this.scene, prof(HR + .20, HR + .42, -.34, .13), w2, 0, 0, 0);
+    const z = -HR - .58; for (const s of [-1, 1]) add(this.scene, rbox(.20, .36, .42, .04), w2, s * .20, -.08, z); add(this.scene, cyl(.055, .055, .95, 14), M.brass(), .10, -.06, z, 0, 0, PI / 2); add(this.scene, cyl(.17, .17, .12, 20), M.brass(), .62, -.06, z, 0, 0, PI / 2); add(this.scene, rbox(.05, .34, .16, .02), M.brass(), .72, -.06, z);
+  }
+  skeins() { const H = (x, z, w) => { let h = -9; for (const [u, v] of [[0, 0], [w, 0], [-w, 0], [0, w], [0, -w]]) h = Math.max(h, this.H9(atan2(z + v, x + u), hypot(x + u, z + v))); return h; }; // the thread that is used, wound up and lying next to the hoop
+    const C = [...new Set(this.e.L.filter(q => q[1] >= 0).map(q => q[1]))].slice(0, 6); C.forEach((c, k) => { const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: c, roughness: metal(c) ? .3 : .5, metalness: metal(c) ? .9 : 0 }); for (let i = 0; i < 9; i++) { const t = new THREE.TorusGeometry(.34 + .03 * sin(i * 2.1), .035, 7, 30); t.scale(.62, 1, 1); t.rotateX(-PI / 2); t.rotateY((i - 4) * .035); t.translate((i % 3 - 1) * .07, .04 + floor(i / 3) * .055, 0); add(g, t, m, 0, 0, 0); } const b = cyl(.17, .17, .17, 16); b.rotateX(PI / 2); add(g, b, std(0xe8dcc4, .9), 0, .09, 0); const X = HR + 1.55 + (k % 2) * .95, Z = (low() ? -1.05 : -2.1) + floor(k / 2) * 1.5; g.position.set(X, H(X, Z, .34), Z); g.rotation.y = -.5 + k * .37; this.scene.add(g); });
+    const p = new THREE.SphereGeometry(.62, 30, 16, 0, PI * 2, 0, PI / 2), P = p.attributes.position; p.scale(1, .72, 1); weave(p, { f: 'velvet', c: 0x641c22 }, { uv: i => [P.getX(i) * 30, P.getZ(i) * 30] }); const y0 = H(-HR - 1.9, -1.7, .4) - .05; add(this.scene, p, clothMat(), -HR - 1.9, y0, -1.7); const st = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: .25, metalness: .95 }); for (let i = 0; i < 7; i++) { const a = i * 2.4, r = .1 + .055 * i, q = cyl(.012, .012, .5, 6), G = new THREE.Group(); add(G, q, st, 0, .25, 0); add(G, new THREE.SphereGeometry(.045, 10, 8), std([0xf1ece0, 0x27365c, 0xc79a3a][i % 3], .4), 0, .5, 0); G.position.set(-HR - 1.9 + cos(a) * r, y0 + .68 * .62 * Math.sqrt(1 - r * r / .4), -1.7 + sin(a) * r); G.rotation.set(sin(a) * .5, 0, -cos(a) * .5); this.scene.add(G); }
+  }
+  threads() {
+    const l = light(), cap = this.cap = l ? 2600 : 3600, g = strand(l ? 4 : 6, l ? 3 : 5), mk = (geo, n, o) => { const m = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial(o), n); m.count = 0; m.castShadow = !l; m.receiveShadow = true; m.frustumCulled = false; m.setColorAt(0, new THREE.Color(1, 1, 1)); this.scene.add(m); return m; }; const k = new THREE.SphereGeometry(1, l ? 9 : 14, l ? 6 : 9); k.scale(1, .72, 1);
+    this.T = { silk: mk(g, cap, { roughness: .40 }), gold: mk(g, this.e.L.some(q => metal(q[1])) ? cap : 1, { roughness: .28, metalness: .92 }), knot: mk(k, 420, { roughness: .45 }) }; this.m4 = new THREE.Matrix4(); this.c3 = new THREE.Color();
+  }
+  // One stitch from a to b (0 to 1 across the drawing), w thick, of step i. k: a knot
+  lay(x0, y0, x1, y1, w, i, k) {
+    const c = this.e.L[i][1], T = k ? this.T.knot : metal(c) ? this.T.gold : this.T.silk, n = T.count; if (n >= T.instanceMatrix.count) return; const X = ((x0 + x1) / 2 - CX) * B, Z = ((y0 + y1) / 2 - CY) * B, v = .9 + .2 * this.R();
+    if (k) { const r = w * B * 1.12; this.m4.fromArray([r, 0, 0, 0, 0, r, 0, 0, 0, 0, r, 0, X, .05 + r * .4, Z, 1]); } else { const dx = (x1 - x0) * B, dz = (y1 - y0) * B, l = hypot(dx, dz) || .01, t = w * B * 1.12, u = dx / l, s = dz / l; this.m4.fromArray([dx * 1.06, 0, dz * 1.06, 0, 0, t, 0, 0, -s * t, 0, u * t, 0, X, .045 + (n % 97) * .00012, Z, 1]); }
+    T.setMatrixAt(n, this.m4); this.c3.set(c).multiplyScalar(v); T.setColorAt(n, this.c3); T.count = n + 1; T.instanceMatrix.needsUpdate = T.instanceColor.needsUpdate = true;
+    if (!k) { const S = this.cs, y = this.y; y.strokeStyle = css(dark(c, .55), .92); y.lineWidth = w * S * 1.5; y.lineCap = 'round'; y.beginPath(); y.moveTo(x0 * S, y0 * S); y.lineTo(x1 * S, y1 * S); y.stroke(); this.wet = 1; }
+  }
+  tool() {
+    const g = this.nd = new THREE.Group(), st = new THREE.MeshStandardMaterial({ color: 0xd4d8de, roughness: .2, metalness: .95 }), n = new THREE.LatheGeometry([[0, 0], [.012, .10], [.026, .36], [.030, 1.35], [.022, 1.62], [0, 1.66]].map(p => new THREE.Vector2(...p)), 10); add(g, n, st, 0, 0, 0); const t = new THREE.Group(); t.add(g); g.rotation.set(.62, 0, -.50); this.tip = t; this.scene.add(t); this.eye = V3(0, 1.5, 0);
+    const K = this.K9 = 18, P = new Float32Array(K * 2 * 3), I = []; for (let i = 0; i < K - 1; i++) I.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(P, 3)); const U = new Float32Array(K * 6); for (let i = 0; i < K * 2; i++) U[i * 3 + 1] = 1; q.setAttribute('normal', new THREE.BufferAttribute(U, 3)); q.setIndex(I); this.yarn = new THREE.Mesh(q, new THREE.MeshStandardMaterial({ roughness: .5, side: THREE.DoubleSide })); this.yarn.frustumCulled = false; this.yarn.castShadow = true; this.scene.add(this.yarn); this.p = V3(1.6, 0, 1.4); this.h = .5; this.from = V3(0, .06, 0); this.dir = [1, 0];
+  }
+  guide() { // the drawing in chalk, with the shapes that you do yourself brighter than the others
+    const S = this.cs = light() ? 512 : 1024, c = canvas(S), y = this.y = c.getContext('2d'), a = canvas(N), x = a.getContext('2d'), D = x.createImageData(N, N), pale = this.br > .22, L = this.L, chalk = pale ? '30,52,110' : '255,250,240'; for (let p = 0; p < N * N; p++) { const i = L[p]; if (i < 0) continue; const c9 = this.e.L[i][1], mine = this.own[p] >= 0; D.data.set([c9 >> 16 & 255, c9 >> 8 & 255, c9 & 255, mine ? 120 : of9(this.e.L[i]) ? 0 : 34], p * 4); } x.putImageData(D, 0, 0); y.imageSmoothingQuality = 'high'; y.drawImage(a, 0, 0, S, S); y.lineJoin = y.lineCap = 'round';
+    const done = new Set(this.jobs.filter(j => j.t === 'a').map(j => j.i)); for (const i of new Set(L)) { if (i < 0 || of9(this.e.L[i])) continue; for (const P of rim(L, i)) { const k = done.has(i) && P.some(p => { const q = [floor(p[0] * N), floor(p[1] * N)]; return [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([u, v]) => this.own[(q[1] + v) * N + q[0] + u] >= 0); }); y.strokeStyle = `rgba(${chalk},${k ? .95 : .34})`; y.lineWidth = S * (k ? .0052 : .0034); y.beginPath(); P.forEach((p, n) => n ? y.lineTo(p[0] * S, p[1] * S) : y.moveTo(p[0] * S, p[1] * S)); y.stroke(); } }
+    const mark = new Set(this.jobs.flatMap(j => j.u || [])), all = new Map(); for (let k = 0; k < this.S.length; k += 7) if (of9(this.e.L[this.S[k + 5]])) all.set(k, 0); for (const q of mark) for (const k of q.k) all.set(k, 1); for (const [k, on] of all) { const q = this.S.subarray(k, k + 7); y.strokeStyle = y.fillStyle = `rgba(${chalk},${on ? .95 : .34})`; y.lineWidth = S * (on ? .0055 : .0035); y.beginPath(); if (q[6]) { y.arc(q[0] * S, q[1] * S, S * .006, 0, 7); y.fill(); } else { y.moveTo(q[0] * S, q[1] * S); y.lineTo(q[2] * S, q[3] * S); y.stroke(); } }
+    const t = this.map = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; this.tx.push(t); const g = new THREE.PlaneGeometry(B, B); g.rotateX(-PI / 2); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.position.set((.5 - CX) * B, .022, (.5 - CY) * B); m.receiveShadow = true; this.scene.add(m);
+  }
+
+  // ---------- what you do ----------
+  tol() { return .010 + .020 * this.st + (input.touch ? .008 : 0); }
+  mark(k, x0, y0, x1, y1, w) { const j = this.jobs[k], r = w * N * .88, l = hypot(x1 - x0, y1 - y0) * N, n = Math.ceil(l) + 1, R = Math.ceil(r); for (let s = 0; s <= n; s++) { const X = (x0 + (x1 - x0) * s / n) * N, Y = (y0 + (y1 - y0) * s / n) * N; for (let v = -R; v <= R; v++) for (let u = -R; u <= R; u++) { const a = floor(X + u), b = floor(Y + v); if (a < 0 || b < 0 || a >= N || b >= N || (a + .5 - X) ** 2 + (b + .5 - Y) ** 2 > r * r) continue; const p = b * N + a; if (this.own[p] !== k) continue; if (!this.cov[p]) { this.cov[p] = 1; j.got++; } if ((a + .5 - X) ** 2 + (b + .5 - Y) ** 2 < r * r * .36) this.thin[p] = 1; } } }
+  cell(x, y) { return clamp(floor(y * GRID), 0, GRID - 1) * GRID + clamp(floor(x * GRID), 0, GRID - 1); }
+  // The needle goes in at x, y while the hand moves along u, v
+  prick(x, y, u, v) {
+    const R = this.R; let k = this.job(x, y); if (k < 0) { const t = this.tol(); for (const [a, b] of [[t, 0], [-t, 0], [0, t], [0, -t]]) if ((k = this.job(x + a, y + b)) >= 0) break; }
+    if (k >= 0) {
+      const j = this.jobs[k]; this.in9++; this.col = this.e.L[j.i][1]; if (j.fin) return 0; const c0 = this.cell(x, y), n0 = this.gn[c0]; if (n0 > 2) { const a = atan2(this.gy[c0], this.gx[c0]) / 2, s = (cos(a) * u + sin(a) * v) < 0 ? -1 : 1, q = .25 + .5 * this.st; u = lerp(u, cos(a) * s, q); v = lerp(v, sin(a) * s, q); const l = hypot(u, v) || 1; u /= l; v /= l; }
+      let made = 0; for (let b = 0; b < this.pack; b++) { let X = x, Y = y, ok = 0; for (let t = 0; t < 7; t++) { const d = (R() - .5) * (.044 + .020 * this.pack), e = (R() - .5) * .05, a = x - v * d + u * e, c = y + u * d + v * e; if (this.job(a, c) !== k) continue; X = a; Y = c; ok = 1; if (!this.cov[floor(c * N) * N + floor(a * N)]) { ok = 2; break; } } if (!ok || ok < 2 && R() < .7) continue; const m = LT * (.36 + .22 * R()), P = []; for (const g of [-1, 1]) { let l = 0; while (l < m && this.job(X + u * g * (l + .004), Y + v * g * (l + .004)) === k) l += .004; P.push(X + u * g * l, Y + v * g * l); } if (hypot(P[2] - P[0], P[3] - P[1]) < .012) continue; this.lay(...P, TW * 1.3, j.i, 0); this.mark(k, ...P, TW * 1.3); const c9 = this.cell(X, Y), a2 = 2 * atan2(v, u); this.gx[c9] += cos(a2); this.gy[c9] += sin(a2); this.gn[c9]++; this.to9 = [P[2], P[3]]; made++; }
+      if (j.got / j.A.length >= FULL) this.close(j, k); return made;
+    }
+    let best = null, bd = .052 + .01 * this.st, jo = null; for (const j of this.jobs) { if (!j.u) continue; for (const q of j.u) { const d = hypot(q.x - x, q.y - y); if (d < bd + (q.made ? -.012 : 0)) { bd = d + (q.made ? .012 : 0); best = q; jo = j; } } }
+    if (best) { this.in9++; this.col = this.e.L[jo.i][1]; if (jo.t === 'l') { let d = bd; for (const t of best.k) { const ax = this.S[t], ay = this.S[t + 1], ex = this.S[t + 2] - ax, ey = this.S[t + 3] - ay, s = clamp(((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey || 1)); d = Math.min(d, hypot(x - ax - ex * s, y - ay - ey * s)); } this.li.push(clamp(1 - (d - .007 - .01 * this.st) / .038)); } if (best.made) return 0; best.made = 1; jo.got++; const S = this.S; for (const t of best.k) this.lay(S[t], S[t + 1], S[t + 2], S[t + 3], S[t + 4], S[t + 5], S[t + 6]); this.to9 = [best.x, best.y]; if (jo.t === 'k') sfx('tick'); if (jo.got / jo.u.length >= .95) this.close(jo); return 1; }
+    const p = floor(y * N) * N + floor(x * N); if (x < 0 || y < 0 || x >= 1 || y >= 1 || this.L[p] >= 0) return 0; if (this.in9 + this.n < 1) return 0; this.out9++; if (this.out9 === 3 && !this.told) { this.told = 1; ui.flash('Outside the line', 'bad'); } return 0;
+  }
+  // A shape is covered: the last gaps close by themselves
+  close(j, k) {
+    if (j.fin) return; j.fin = 1; if (j.t === 'a') { const A = j.A.slice(), e = new Uint8Array(N * N); for (let t = A.length - 1; t > 0; t--) { const r = floor(this.R() * (t + 1)); [A[t], A[r]] = [A[r], A[t]]; } for (const p of A) if (!this.thin[p] && !e[p]) { this.gap.push([p, k, j.i]); for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) e[p + v * N + u] = 1; } } else for (const q of j.u) if (!q.made) { q.made = 1; for (const t of q.k) this.lay(...this.S.subarray(t, t + 7)); }
+    sfx('snip'); const n = this.jobs.filter(q => !q.fin).length; if (n) { if (this.jobs.length - n < 4) ui.flash(n === 1 ? 'One more' : 'Good', 'good'); } else this.rest();
+  }
+  // one of the gaps, in the way its neighbours lie
+  patch([p, k, i]) {
+    if (this.thin[p]) return 0; const x = (p % N + .5) / N, y = (floor(p / N) + .5) / N, c = this.cell(x, y), a = (this.gn[c] ? atan2(this.gy[c], this.gx[c]) / 2 : atan2(this.dir[1], this.dir[0])) + (this.R() - .5) * .10, u = cos(a), v = sin(a), P = []; for (const g of [-1, 1]) { let l = 0; const m = LT * (.34 + .2 * this.R()); while (l < m && this.job(x + u * g * (l + .004), y + v * g * (l + .004)) === k) l += .004; P.push(x + u * g * l, y + v * g * l); }
+    this.thin[p] = 1; if (hypot(P[2] - P[0], P[3] - P[1]) < .008) return 0; this.lay(...P, TW * 1.3, i, 0); this.mark(k, ...P, TW * 1.3); return 1;
+  }
+  tells() { const p = this.part(); ui.gauge('a', { label: 'Stitched', v: p, text: `${round(p * 100)}%` }); const E = this.even(); if (E !== null) ui.gauge('b', { label: 'Evenness', v: E, zone: [.8, 1], text: '' }); }
+  // How much neighbouring threads run the same way: 1 is all of them. null: there is nothing yet that could
+  even() { let a = 0, n = 0; for (let i = 0; i < GRID * GRID; i++) if (this.gn[i] > 1) { a += hypot(this.gx[i], this.gy[i]); n += this.gn[i]; } return n < 6 ? null : clamp((a / n - .35) / .60); }
+  update(dt) { dt = Math.min(dt, .05); if (!this.dead) this.run(dt); this.base(dt); }
+  run(dt) {
+    this.q += dt; if (this.ph !== 'end') this.view(); else look.exposure = damp(look.exposure, this.dim, 1.6, dt); const h = this.hitPlane(.05), p = this.p, touch = input.touch, on = this.ph === 'sew' && input.down && h && !this.block9;
+    if (input.press) this.block9 = this.ph !== 'sew' || this.q < .15; if (!input.down) this.block9 = 0;
+    if (this.ph === 'sew') {
+      if (h && (!touch || input.down)) { const z = h.z - (touch ? .58 : 0), k = touch ? 26 : 40; if (touch && !this.was) { p.x = h.x; p.z = z; } p.x = damp(p.x, h.x, k, dt); p.z = damp(p.z, z, k, dt); } const x = p.x / B + CX, y = p.z / B + CY; this.h = damp(this.h, on ? 0 : touch ? .9 : .28, 18, dt);
+      if (on) { if (!this.was) { this.lx = x; this.ly = y; this.sx = x; this.sy = y; } const dx = x - this.lx, dy = y - this.ly, l = hypot(dx, dy); if (l > .0035) { let u = dx / l, v = dy / l; const d = this.dir; if (d[0] * u + d[1] * v < 0) { d[0] = -d[0]; d[1] = -d[1]; } const k = clamp(l / .05, .12, .6); d[0] = lerp(d[0], u, k); d[1] = lerp(d[1], v, k); const m = hypot(...d) || 1; d[0] /= m; d[1] /= m; this.go = .12; this.lx = x; this.ly = y; }
+        this.go = (this.go || 0) - dt; if (this.go > 0) { this.acc += dt * RATE[clamp(this.o.lv || 1, 1, 3)] * (this.o.lesson ? 1.15 : 1); const n = Math.min(3, floor(this.acc)); this.acc -= n; for (let i = 1; i <= n && this.ph === 'sew'; i++) { const t = i / n; if (this.prick(lerp(this.sx, x, t), lerp(this.sy, y, t), ...this.dir)) { this.n++; this.bob = 1; if (this.t9 === undefined || this.q - this.t9 > .10) { this.t9 = this.q; sfx('stitch'); } } } if (n) { this.sx = x; this.sy = y; this.tells(); this.btns(); } if (this.n > 24 && !this.quiet) { this.quiet = 1; ui.hint(''); } } } this.was = on;
+    } else if (this.ph === 'rest') {
+      const A = this.more, n = Math.min(A.length, Math.ceil(A.length * clamp(this.q / 1.5))); while (this.mi < n) { const q = A[this.mi++]; this.lay(...q); if (this.mi === n) { p.x = damp(p.x, (q[0] - CX) * B, 20, dt); p.z = damp(p.z, (q[1] - CY) * B, 20, dt); this.to9 = [q[2], q[3]]; } } this.bob = 1; if (this.q - (this.t9 || 0) > .09) { this.t9 = this.q; sfx('stitch'); } if (this.q > 1.6) this.end();
+    }
+    if (this.gap.length) { let n = 7; while (n > 0 && this.gap.length) n -= this.patch(this.gap.pop()) ? 1 : .05; }
+    this.bob = Math.max(0, this.bob - dt * 9); this.thread(dt); if (this.wet) { this.wet = 0; this.map.needsUpdate = true; }
+  }
+  thread() {
+    const p = this.p, T = this.tip, y = .05 + this.h * .8 + .30 * sin(this.bob * PI) * (1 - this.h); T.position.set(p.x, y - .10 * (1 - this.h), p.z); T.updateMatrixWorld(true); const a = this.eye.clone().applyMatrix4(this.nd.matrixWorld), f = this.from; if (this.to9) { f.x = damp(f.x, (this.to9[0] - CX) * B, 30, .016); f.z = damp(f.z, (this.to9[1] - CY) * B, 30, .016); } this.yarn.visible = T.visible && !!this.to9; if (this.col !== undefined) { this.yarn.material.color.set(this.col); this.yarn.material.metalness = metal(this.col) ? .9 : 0; }
+    const A = this.yarn.geometry.attributes.position, K = this.K9, dx = a.x - f.x, dz = a.z - f.z, l = hypot(dx, dz) || 1, w = .019; for (let i = 0; i < K; i++) { const t = i / (K - 1), b = sin(t * PI), x = f.x + dx * t + b * .55, z = f.z + dz * t + b * .50, h = lerp(.07, a.y, t * t) + b * .05, nx = -dz / l, nz = dx / l; A.setXYZ(i * 2, x - nx * w, h, z - nz * w); A.setXYZ(i * 2 + 1, x + nx * w, h, z + nz * w); } A.needsUpdate = true;
+  }
+
+  // ---------- the end ----------
+  // Which way the threads lie, one letter for every place of the grid (needle.js). The mirrored sides get what your hand did, mirrored as well
+  lie() {
+    const X = new Float32Array(this.gx), Y = new Float32Array(this.gy), have = new Uint8Array(GRID * GRID); let any = 0; for (let i = 0; i < GRID * GRID; i++) if (this.gn[i] > 0) { have[i] = 1; any++; } if (!any) return null; for (let t = 0; t < 2; t++) { const H = have.slice(); for (let i = 0; i < GRID * GRID; i++) { if (H[i]) continue; let a = 0, b = 0, n = 0; for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = i % GRID + u, y = floor(i / GRID) + v, k = y * GRID + x; if (x < 0 || y < 0 || x >= GRID || y >= GRID || !H[k]) continue; const l = hypot(X[k], Y[k]) || 1; a += X[k] / l; b += Y[k] / l; n++; } if (n) { X[i] = a; Y[i] = b; have[i] = 1; } } }
+    const own = this.own, L = this.L, I = this.G.map(inv), twin = (i, x, y) => { for (let h = 0; h < I.length; h++) { const [u, v] = at$craft_stitch(I[h], x, y); for (let g = 0; g < I.length; g++) { const [a, b] = at$craft_stitch(this.G[g], u, v); if (a < 0 || b < 0 || a >= 1 || b >= 1) continue; const p = floor(b * N) * N + floor(a * N), k = this.cell(a, b); if (own[p] < 0 || L[p] !== i || !have[k]) continue; const t = atan2(Y[k], X[k]) / 2, c = cos(t), s = sin(t), J = I[g], M9 = this.G[h], c1 = J[0] * c + J[2] * s, s1 = J[1] * c + J[3] * s; return atan2(M9[1] * c1 + M9[3] * s1, M9[0] * c1 + M9[2] * s1); } } return null; };
+    let D = ''; for (let k = 0; k < GRID * GRID; k++) { const C = new Map(), gx = k % GRID, gy = floor(k / GRID); for (let v = 1; v < 10; v += 2) for (let u = 1; u < 10; u += 2) { const p = floor((gy + v / 10) / GRID * N) * N + floor((gx + u / 10) / GRID * N), i = L[p]; if (i >= 0 && of9(this.e.L[i]) === 0) C.set(i, (C.get(i) || 0) + 1); } let a = null; const top = [...C].sort((p, q) => q[1] - p[1])[0]; if (top) { const x = (gx + .5) / GRID, y = (gy + .5) / GRID; a = have[k] && this.gn[k] ? atan2(Y[k], X[k]) / 2 : twin(top[0], x, y); if (a === null && have[k]) a = atan2(Y[k], X[k]) / 2; } D += a === null ? NONE : String.fromCharCode(97 + ((round(a / PI * 16) % 16) + 16) % 16); } return D;
+  }
+  rest() {
+    if (this.ph !== 'sew') return; this.ph = 'rest'; this.q = 0; for (const j of this.jobs) if (j.t === 'a' && !j.fin && j.got / j.A.length > .6) { j.fin = 1; const k = this.jobs.indexOf(j); for (const p of j.A) if (!this.thin[p] && this.R() < .3) this.gap.push([p, k, j.i]); } this.t9 = 0; this.bk = -1; ui.buttons([]); ui.hint(''); this.scores(); this.D = this.lie(); const S = stitches({ ...this.o.e, D: this.D || undefined }), A = this.more = [], mine = new Set(this.jobs.flatMap(j => (j.u || []).filter(q => q.made).flatMap(q => q.k))), ok = new Set(); for (const k of mine) ok.add([...this.S.subarray(k, k + 2)].map(v => round(v * 400)).join()); this.mi = 0;
+    for (let k = 0; k < S.length; k += 7) { const x = (S[k] + S[k + 2]) / 2, y = (S[k + 1] + S[k + 3]) / 2; if (of9(this.e.L[S[k + 5]]) === 0) { const j = this.job(x, y); if (j >= 0 && this.jobs[j].fin) continue; } else if (ok.has([S[k], S[k + 1]].map(v => round(v * 400)).join())) continue; A.push([...S.subarray(k, k + 7)]); }
+  }
+  scores() {
+    if (this.res) return; const up = v => lerp(v, 1, this.st * .4), cv = up(clamp(this.part() ** 1.5)), lt = this.in9 + this.out9, sat = lt ? clamp(1 - 1.5 * Math.max(0, this.out9 / lt - .02)) : 1, ln = this.li.length ? this.li.reduce((a, b) => a + b, 0) / this.li.length : null, on = up(ln === null ? sat : sat * .4 + ln * .6), E = this.even(), B9 = [['Covered', cv], ['On the line', on], ...(E === null ? [] : [['Evenness', up(E)]])]; this.res = { q: clamp(E === null ? .5 * cv + .5 * on - .02 : .34 * cv + .34 * on + .32 * up(E) - .01), bars: B9 };
+  }
+  skip(q) { if (this.ph !== 'sew') return; const p = this.part(); this.scores(); const v = q || .5; this.res.bars = this.res.bars.length < 3 ? [...this.res.bars, ['Evenness', v]] : this.res.bars; this.res.bars = this.res.bars.map(([n, b]) => [n, q ? q : lerp(v, b, p)]); this.res.q = q || lerp(v, this.res.q, p); this.byheart = q; this.rest(); }
+  end() {
+    if (this.ph === 'end') return; this.ph = 'end'; stopLoops(); ui.clear(); ui.hint(''); ui.step(2); ui.buttons([]); this.tip.visible = this.yarn.visible = false; this.res.D = this.D; sfx('good'); this.ease = 2.2; this.cam([-.9, 10.3, 10.9], [-.1, 0, 2.55]); this.dim = look.exposure * lerp(.95, .74, smooth(.15, .75, this.br));
+    this.wait = setTimeout(() => { if (this.dead) return; const r = this.o.describe?.(this.res) || { name: this.o.title, grade: String(round(this.res.q * 100)), bars: this.res.bars }; sfx('done'); ui.reveal({ ...r, buttons: [{ label: 'Go on', pri: 1, key: 'E', code: 'KeyE', fn: () => this.o.onDone(this.res) }] }); }, 1300);
+  }
+  auto() { if (this.ph !== 'sew') return; this.n = 1; this.res = { q: .94, bars: [['Covered', .95], ['On the line', .94], ['Evenness', .93]] }; this.rest(); }
+  dispose() { this.dead = 1; clearTimeout(this.wait); for (const t of this.tx) t.dispose(); super.dispose(); }
+}
+void abs; void home;
+return { Hoop };
+})();
+const { Hoop } = $craft_stitch;
 // ---- craft_print.js
 const $craft_print = (() => {
 // Printing a pattern on cloth. Every colour has a block of its own, with that part of the drawing cut into it. You dab it into the ink, hold it over the marks and press it down, square after square.
@@ -306,6 +471,7 @@ export const MACH = {
   w: { up: 'cloom', at: 'loom', n: 'The loom', sub: 'Whatever you weave here doesn’t exist anywhere else', neu: 'Think up a new pattern', none: 'You haven’t thought up a pattern yet. Two colours and a few stripes are enough to begin with.', go: 'Weave it', stuff: 'The thread costs', did: 'woven', where: 'You need a loom for that. Jasper Sedge builds them.', lack: 'You have to weave it first.' },
   p: { up: 'cprint', at: 'table', n: 'The printing blocks', sub: 'Your own drawing, pressed onto the cloth by hand', neu: 'Draw a new one', none: 'You haven’t drawn anything yet. One flower is enough to begin with.', go: 'Print it', stuff: 'The cloth and the ink cost', did: 'printed', where: 'You need printing blocks for that. Dorothea Whetstone sells the tools.', lack: 'You have to print it first.' },
   d: { up: 'cvat', at: 'vat', n: 'The vat', sub: 'Any colour that you can mix', neu: 'Mix a new colour', none: 'You haven’t mixed a colour yet.', go: 'Dye it', stuff: 'The cloth and the dye cost', did: 'dyed', where: 'You need a vat for that. Hamish Staveley makes them.', lack: 'You have to dye it first.' },
+  e: { up: 'choop', at: 'table', n: 'Embroidery', where: 'You need a hoop for that. Jasper Sedge makes them.' },
 };
 export const lv9 = k => S.up?.[MACH[k].up] || 0, kindOf = m => m.p === OWN ? entry(m.d)?.k || 'w' : 'd', any9 = () => ['w', 'p', 'd'].some(k => lv9(k) > 0);
 const LEN = k => lv9(k) > 1 ? [4, 8, 12, 20] : [4, 8, 12], BASE = 0xf1ece0; // plain white cloth goes into the vat
@@ -313,20 +479,27 @@ const LEN = k => lv9(k) > 1 ? [4, 8, 12, 20] : [4, 8, 12], BASE = 0xf1ece0; // p
 // ---------- the book ----------
 export const list = k => k === 'd' ? cl().dy.filter(q => !q.off).map(q => ({ k: 'd', id: q.c, ...q })) : Object.values(cl().pw).filter(e => e.k === k && !e.off).sort((a, b) => (b.z || 0) - (a.z || 0) || b.id - a.id); // z: when it was used last
 // Is anything in the game made of it, or meant to be?
-function used(id) { let hit = false; const seen = new Set(), t = `|${OWN}|${id}|`, walk = o => { if (hit || o === null) return; if (typeof o === 'string') { if (o.includes(t)) hit = true; return; } if (typeof o !== 'object' || seen.has(o)) return; seen.add(o); if (o.p === OWN && o.d === id) { hit = true; return; } if (Array.isArray(o)) o.forEach(walk); else for (const k in o) { if (k.includes(t)) hit = true; if (k !== 'pw') walk(o[k]); } }; walk(S); return hit; }
+let on9 = null; // what lies on the drawing table and isn't written down anywhere yet
+function used(id) { let hit = false; const seen = new Set(), t = `|${OWN}|${id}|`, walk = o => { if (hit || o === null) return; if (typeof o === 'string') { if (o.includes(t)) hit = true; return; } if (typeof o !== 'object' || seen.has(o)) return; seen.add(o); if (o.p === OWN && o.d === id || o.n === id && typeof o.at === 'string' && typeof o.z === 'number') { hit = true; return; } if (Array.isArray(o)) o.forEach(walk); else for (const k in o) { if (k.includes(t)) hit = true; if (k !== 'pw') walk(o[k]); } }; if (on9) walk(on9() || null); walk(S); return hit; }
 let last = 1; function number() { const L = cl().pw; for (let i = 0; i < 62; i++) { last = last >= 63 ? 2 : last + 1; if (!L[last]) return last; } const old = Object.values(L).sort((a, b) => (b.off ? 1 : 0) - (a.off ? 1 : 0) || (a.z || 0) - (b.z || 0)).find(e => !used(e.id)); if (!old) return 0; delete L[old.id]; return old.id; }
+// What a motif is called as long as nobody has given it a name: its letters, or whatever there is most of
+const name9 = e => { const t = e.L.filter(q => q[0] === 3 && q[1] >= 0).map(q => q[2]).join(" ").replace(/[“”"|]/g, "").trim(), C = {}; if (t) return t.slice(0, 24); for (const q of e.L) if (q[0] === 2 && q[1] >= 0) C[q[2]] = (C[q[2]] || 0) + 1; const k = Object.keys(C).sort((a, b) => C[b] - C[a])[0]; return k === undefined ? "" : STAMPS[k][0]; };
 // Writes a pattern or a colour down. was: the number that it was changed from. That one goes, unless something has been made of it already
 export function keep(e, was) {
   const q = cl(), now = q.tk = (q.tk || 0) + 1; if (e.k === 'd') { const c = mix(e.R); if (TONES.includes(c)) { toast(`You can buy that colour. It’s just ${toneOf(c)}.`, '', 4500); return undefined; } const o = q.dy.find(x => x.c === c); if (o) { o.n = e.n || o.n; delete o.off; } else q.dy.unshift({ c, n: e.n, R: [...e.R], z: now }); if (q.dy.length > 30) { const i = q.dy.findLastIndex(x => x.off); if (i >= 0) q.dy.splice(i, 1); } sfx('page'); changed('own'); G.save(); return c; }
-  if (e.k === 'p' && !e.L.length) { toast('There’s nothing on the block yet.', '', 3500); return undefined; } const id = number(); if (!id) { toast('Your pattern book is full. Cross one out that you don’t need any more.', 'bad', 5000); return undefined; } const x = { ...structuredClone(e), id, z: now }; delete x.ink; delete x.was9; q.pw[id] = x; if (was && q.pw[was] && !used(was)) delete q.pw[was]; sfx('page'); if (!S.seen.own9) { S.seen.own9 = S.day; toast('Your own pattern is in the book now. You can use it for everything that you draw.', 'good', 6000); } changed('own'); G.save(); return id;
+  if (e.L && !e.L.length) { toast(e.k === 'e' ? 'There’s nothing drawn yet.' : 'There’s nothing on the block yet.', '', 3500); return undefined; } const id = number(); if (!id) { toast('Your pattern book is full. Cross one out that you don’t need any more.', 'bad', 5000); return undefined; } const x = { ...structuredClone(e), id, z: now }; delete x.ink; delete x.was9; if (x.k === 'e' && !x.n) x.n = name9(x); q.pw[id] = x; if (was && q.pw[was] && !used(was)) delete q.pw[was]; sfx('page'); if (!S.seen.own9 && e.k !== 'e') { S.seen.own9 = S.day; toast('Your own pattern is in the book now. You can use it for everything that you draw.', 'good', 6000); } changed('own'); G.save(); return id;
 }
 function cross(k, e) { const q = cl(); if (k === 'd') { const o = q.dy.find(x => x.c === e.id); if (o) o.off = 1; } else if (used(e.id)) e.off = 1; else delete q.pw[e.id]; sfx('page'); changed('own'); G.save(); }
 
 // What the drawing room has to know (drawroom.js)
-export const book = () => ({
+const tidy = () => { for (const e of list('e')) if (e.o && !used(e.id)) delete cl().pw[e.id]; }; // a ready-made one that has only been tried on
+export const book = g => (on9 = g ? () => g : null, tidy(), {
+  at: f => { on9 = f; }, off: f => { if (on9 === f) on9 = null; },
   shades: () => list('d').map(q => q.c), list, can: k => lv9(k) > 0, keep, have: m => cl().st[matKey(m)] || 0, lack: m => MACH[kindOf(m)].lack,
   hint: () => T.has() && !lv9('w') ? 'With a loom you could weave stripes and checks of your own. Jasper Sedge builds one.' : T.has() && !lv9('p') ? 'With printing blocks you could put your own drawings on the cloth. Dorothea Whetstone sells the tools for them.' : '',
   dye: () => T.has() && !lv9('d') ? 'With a vat you could mix your own colours. Hamish Staveley makes one.' : '',
+  sew: () => lv9('e'), hoop: () => !lv9('e') && cl().hi && T.made() > 3 ? 'With a hoop you could embroider flowers, letters or a border on it. Jasper Sedge makes one.' : '', time: g => { const s = sewn(g); return s.a ? `About ${fmt(s.n)} stitches, and ${long9(hours9(g))} of work.` : ''; },
+  take: r => { const old = list('e').find(x => x.o === r.o); if (old) return old.id; const q = cl(), id = number(); if (!id) { toast('Your pattern book is full. Cross one out that you don’t need any more.', 'bad', 5000); return 0; } q.pw[id] = { ...structuredClone(r), id, z: q.tk = (q.tk || 0) + 1 }; changed('own'); G.save(); return id; }, cross: e => cross('e', e),
 });
 
 // ---------- at the loom, the printing table and the vat ----------
@@ -366,6 +539,25 @@ function work(k, e, A, goal) {
   return G.stage(() => new { w: Loom, p: PrintBench, d: Vat }[k](o), T.room());
 }
 const clamp9 = v => Math.min(1, Math.max(0, Math.round(v * 1000) / 1000));
+// ---------- in the hoop ----------
+// How long it takes, in hours of the day. A better frame makes it quicker
+export const hours9 = g => { const s = sewn(g); return s.a ? (.2 + s.a / 260) * [1, 1, .67, .5][lv9('e')] : 0; };
+const long9 = h => h < .4 ? 'a quarter of an hour' : h < .75 ? 'half an hour' : h < 1.25 ? 'about an hour' : h < 1.75 ? 'an hour and a half' : `${['two', 'two and a half', 'three', 'three and a half', 'four', 'four and a half', 'five', 'five and a half', 'six'][Math.min(8, Math.round(h * 2) - 4)]} hours`;
+export const knowsE = () => knows('e'), heartE = () => heartQ('e');
+const keyE = g => JSON.stringify([worn(g), g.m.f, g.m.c, g.t]); // the cloth that lies embroidered and hasn't been sewn yet
+export const ready9 = g => { const q = cl().eq; return q && q.k === keyE(g) ? q.q : null; };
+export function wrote9(g, q, D) { // it is done: q how well, D which way the threads lie
+  const z = cl(), s = sewn(g); z.mk9.e = (z.mk9.e || 0) + 1; z.hq9.e = Math.max(z.hq9.e || 0, q); z.eq = { k: keyE(g), q }; for (const w of worn(g)) { const e = entry(w.n); e.z = z.tk = (z.tk || 0) + 1; } if (D) { D.e.D = D.t; putTex(D.e.id, D.e); } gain(12 + 20 * q + Math.min(40, s.a / 14)); G.workTime(hours9(g)); G.save();
+}
+// Only the largest piece goes through your own hands, the others are done in the same way
+export function hoop(g, then, back) {
+  const L = worn(g).map(q => ({ q, e: entry(q.n), a: sizeOf(g, q) })).sort((a, b) => b.a - a.a), { q, e } = L[0], n = cl().mk9.e || 0, lv = lv9('e'), low9 = ['low', 'lowside', 'lowtwo', 'hem'].includes(q.at); let out = null;
+  const o = { e, z: q.z, m: low9 && g.m2 || ['arm', 'cuff'].includes(q.at) && g.m2 || g.m, title: e.n || 'Embroidery', sub: `${PLACES[q.at].n}${L.length > 1 ? `, and ${L.length > 2 ? 'two more pieces' : 'one more piece'}` : ''}`, n: sewn(g).n, lesson: !n, steady: Math.min(.8, .07 * Math.min(6, n) + .16 * (lv - 1) + .06 * sk('clsteady')), lv, heart: knows('e') ? heartQ('e') : 0,
+    onCancel: started => { if (!started) return back(); P.sheet('Stop here?', 'You take it out of the hoop again. The thread you have used is lost, but nothing else.', () => el('div', 'acts', btn('Keep working', () => close(), { pri: 1 }), btn('Stop', () => { close(true); back(); })), { size: 'small' }); },
+    describe: r => { out = clamp9(r.q + .04 * sk('w:touch')); return { name: e.n || 'Embroidery', grade: String(Math.round(out * 100)), bars: r.bars, text: `About ${fmt(sewn(g).n)} stitches. Now the cloth can be cut.` }; },
+    onDone: r => { if (out === null) return; const v = out; out = null; wrote9(g, v, r.D ? { e, t: r.D } : null); then(v); } };
+  return G.stage(() => new Hoop(o), T.room());
+}
 // There isn't enough of your own cloth for a design: straight to the place where it is made. d: the cut that it is for
 export function lacks(q, d) { const k = kindOf(q.m); if (!T.mine() || lv9(k) < 1) return toast(`You need ${m1(q.buy)} more of ${matName(q.m)}. ${!T.mine() && lv9(k) ? 'You have to make it in your own workshop.' : MACH[k].where}`, 'bad', 6000); close(true); return shed(k, { id: k === 'd' ? q.m.c : q.m.d, f: q.m.f, c: q.m.c, need: [q.buy, d] }); }
 export const worth = g => rare(g, k => cl().cq[k]);

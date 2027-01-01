@@ -18,7 +18,7 @@ export const st = () => { const s = S.sh9 ||= {}; s.n ||= {}; s.del ||= []; s.wa
 // ---------- who makes what ----------
 export const SHOPS = {
   lock: { by: 'sidonie', n: 'Sidonie Kilby', shop: 'Kilby\u2019s locks', what: 'Locks, chests and strongrooms', st: ['coin'], likes: 'clock', like: 'a clock' },
-  fitter: { by: 'jasper', n: 'Jasper Sedge', shop: 'Sedge, cabinets and shelves', what: 'Racks, cabinets and shelves', st: ['ingot', 'gem', 'piece'], up: ['rack', 'mrack', 'dtab', 'crail', 'cstand', 'cloom'], sr: 1, likes: 'glass', like: 'something made of glass' },
+  fitter: { by: 'jasper', n: 'Jasper Sedge', shop: 'Sedge, cabinets and shelves', what: 'Racks, cabinets and shelves', st: ['ingot', 'gem', 'piece'], up: ['rack', 'mrack', 'dtab', 'crail', 'cstand', 'cloom', 'choop'], sr: 1, likes: 'glass', like: 'something made of glass' },
   stove: { by: 'ulrike', n: 'Ulrike Harth', shop: 'Harth\u2019s hearths', what: 'Hearths, furnaces and ovens', up: ['furnace', 'forge', 'fbellow', 'pot', 'goven', 'dbed', 'ciron'], likes: 'arms', like: 'something that has been forged' },
   cooper: { by: 'hamish', n: 'Hamish Staveley', shop: 'Staveley\u2019s cooperage', what: 'Barrels, tubs, bins and carts', st: ['ore'], up: ['ftub', 'wsteam', 'mcart', 'mtwo', 'cvat'], likes: 'wood', like: 'something made of wood' },
   potter: { by: 'nerys', n: 'Nerys Cobbold', shop: 'Cobbold\u2019s pottery', what: 'Crucibles, moulds and pots', up: ['mould', 'gpot', 'gsmall', 'dflask'], likes: 'jewel', like: 'a piece of jewellery' },
@@ -27,7 +27,7 @@ export const SHOPS = {
 };
 export const MAKER = {}, KEEPER = {}; for (const id in SHOPS) { const q = SHOPS[id]; KEEPER[q.by] = id; for (const k of q.up || []) MAKER['up:' + k] = id; for (const k of q.st || []) MAKER['st:' + k] = id; if (q.sr) MAKER.sr = id; }
 // In which workshop a tool is of any use, and whether you have that workshop
-const ROOMOF = { smithy: ['forge', 'fanvil', 'fhammer', 'fbellow', 'ftub', 'fstone'], joinery: ['wsaw', 'wplane', 'wlathe', 'wchisel', 'wsteam', 'rack'], clocks: ['cutter', 'lathe', 'timer', 'burin', 'pot'], glassworks: ['gpipe', 'gtools', 'gpot', 'goven', 'gsmall'], sm_trade: ['mrack', 'mcart', 'mtwo'], sm_delve: ['dtab', 'dbed', 'dflask'], sm_cloth: ['cshear', 'cneedle', 'ciron', 'cstand', 'crail', 'cloom', 'cprint', 'cvat'] };
+const ROOMOF = { smithy: ['forge', 'fanvil', 'fhammer', 'fbellow', 'ftub', 'fstone'], joinery: ['wsaw', 'wplane', 'wlathe', 'wchisel', 'wsteam', 'rack'], clocks: ['cutter', 'lathe', 'timer', 'burin', 'pot'], glassworks: ['gpipe', 'gtools', 'gpot', 'goven', 'gsmall'], sm_trade: ['mrack', 'mcart', 'mtwo'], sm_delve: ['dtab', 'dbed', 'dflask'], sm_cloth: ['cshear', 'cneedle', 'ciron', 'cstand', 'crail', 'cloom', 'cprint', 'cvat', 'choop'] };
 const WHERE = { smithy: 'the smithy', joinery: 'the joinery', clocks: 'the clock workshop', glassworks: 'the glassworks', get sm_trade() { return S.hm === 'trade' ? 'your storehouse' : 'your lock-up'; }, sm_delve: 'your lantern house', get sm_cloth() { return S.hm === 'cloth' ? 'your house on the Millstream' : 'your workroom'; }, get home() { return Dw.nameOf(Dw.home()); } };
 // Whoever isn't a goldsmith has a hearth at home too, and can put a furnace on it. Before that, a better furnace and bigger moulds are of no use to them
 const hearth = () => !!S.own.furnace || Dw.thale(), USE = { furnace: hearth, mould: () => hearth() || prem9('smith') || prem9('clock') }, fits = k => USE[k] ? USE[k]() : mine(roomOf(k));

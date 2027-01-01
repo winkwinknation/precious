@@ -1,7 +1,7 @@
 // Clothes that somebody has asked for. The orders stand in Florian's book. Some come from people whom you know by name: you take the piece to them, they change, and from then on they go about in it.
 // An order: { id, k (somebody by name) or who and say, d: the cut, w: what they wish for, q: how well it has to be made, max: what they can spend, due }. S.cl9.o: what is open. S.cl9.np: who wears what. S.cl9.nd: who has had theirs.
 import { S, changed, earn, itemName, itemValue, clothIn, rng, guildFour } from './state.js';
-import { FAB, CUT, CLAY, plain, toneOf, cutOf, layers } from './cloth.js'; import { ownpat$OWN as OWN, ownpat$looks as looks } from './core.js';
+import { FAB, CUT, CLAY, plain, toneOf, cutOf, layers } from './cloth.js'; import { ownpat$OWN as OWN, ownpat$looks as looks, ownpat$entry as entry } from './core.js'; import { PLACES, worn } from './needle.js';
 import { el, btn, toast, close, crowns, fade } from './ui.js';
 import * as P from './panels.js';
 import { warm } from './folk.js';
@@ -17,11 +17,12 @@ const q9 = () => { const q = T.cl(); q.o ||= []; q.np ||= {}; q.nd ||= {}; q.on9
 // ---------- what somebody can wish for ----------
 const HUE = { white: ['white', 'cream'], yellow: ['yellow', 'straw', 'amber'], red: ['red', 'dark red', 'raspberry'], pink: ['rose', 'pale pink', 'raspberry'], purple: ['purple', 'violet', 'lilac'], blue: ['dark blue', 'blue', 'pale blue'], 'dark blue': ['dark blue'], green: ['sea green', 'dark green', 'green', 'pale green', 'olive'], brown: ['brown', 'dark brown'], grey: ['pale grey', 'grey', 'dark grey'], black: ['black'], 'a dark colour': ['dark red', 'dark blue', 'dark green', 'dark brown', 'dark grey', 'black'] };
 const PT9 = { stripes: [1, 2, 3], checks: [4, 5, 8], dots: [6], flowers: [9, 10], stars: [13], 'a pattern': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] }, KR = { hood: ['a hood', ['hood']], stand: ['a standing collar', ['stand']], frill: ['a frill at the neck', ['frill', 'ruff']] }, BR = { double: ['two rows of buttons', ['double']], no: ['no buttons at all', ['none', 'laces']], small: ['many small buttons', ['small']] };
-const main = g => [g.m, g.m2].filter(Boolean);
+const main = g => [g.m, g.m2].filter(Boolean), EW = { flowers: 'flowers', stars: 'a star', birds: 'a bird', hearts: 'a heart', band: 'a border' }, said = (id, t) => entry(id).L.some(q => q[0] === 3 && String(q[2]).toUpperCase().replace(/[^A-Z]/g, '').includes(t)); // '=TM': these letters
 const WISH = {
   f: { t: v => `in ${or(v.map(f => FAB[f].n.toLowerCase()))}`, ok: (g, v) => main(g).some(m => v.includes(m.f)), set: (g, v) => { g.m.f = v[0]; if (g.m2) g.m2.f = v[0]; } },
   c: { t: v => `in ${v}`, ok: (g, v) => main(g).some(m => HUE[v].includes(toneOf(m.c))) }, nc: { t: v => `in any colour except ${v}`, ok: (g, v) => !main(g).some(m => HUE[v].includes(toneOf(m.c))) },
   p: { t: v => `with ${v === 'a pattern' ? v : `${v} on it`}`, ok: (g, v) => main(g).some(m => PT9[v].includes(m.p || 0) || m.p === OWN && (v === 'a pattern' || looks(m.d).includes(v))), set: (g, v) => { g.m.p = PT9[v][0]; g.m.d = 0xf1ece0; g.m.s = 3; } },
+  e: { t: v => `with ${v[0] !== '=' ? EW[v] : v.length > 2 ? `the letters ${v.slice(1)}` : `${/[AEFHILMNORSX]/.test(v[1]) ? 'an' : 'a'} ${v[1]}`} embroidered on ${v === 'band' ? 'the edge' : 'it'}`, ok: (g, v) => worn(g).some(q => v === 'band' ? PLACES[q.at].band : v[0] === '=' ? said(q.n, v.slice(1)) : looks(q.n).includes(v)) },
   pk: { t: v => `with ${v > 1 ? 'three' : 'two'} pockets`, ok: (g, v) => (g.p || 0) >= v, set: (g, v) => { g.p = v; } },
   long: { t: () => 'nice and long', ok: g => (g.l ?? .5) >= .7, set: g => { g.l = .85; } }, short: { t: () => 'not too long', ok: g => (g.l ?? .5) <= .5, set: g => { g.l = .35; } },
   slim: { t: () => 'with narrow legs', ok: g => (g.f ?? .3) <= .4, set: g => { g.f = .25; } }, ss: { t: () => 'with short sleeves', ok: g => ['none', 'cap'].includes(g.s) || (g.sl ?? 1.95) <= 1.15, set: g => { g.sl = .8; } },
@@ -63,17 +64,20 @@ const MAY = { clapron: ['pk', 'c', 'f'], clshirt: ['ss', 'c', 'p', 'k', 'b'], cl
 const COLS = ['blue', 'green', 'red', 'white', 'brown', 'grey', 'yellow', 'pink', 'purple', 'black'];
 const homeStep = id => S.hm === 'cloth' && !!S.hs?.cloth?.st?.[id], top9 = o => Math.round(o.max * (homeStep('mirror') ? 1.1 : 1)); // what you have built at home (h_cloth.js): one more order, and a tenth more for each
 export const ordMax = () => 2 + (T.made() >= 10 ? 1 : 0) + (T.made() >= 25 ? 1 : 0) + (homeStep('loft') ? 1 : 0) + sk('clorder'), open9 = () => q9().hi && q9().q >= 3, name = o => o.k ? CAST[o.k].n : o.who, whoT = o => o.k ? CAST[o.k].n : low(o.who.replace(/^(?!(A|An|The) )/, '\u0001')).replace('\u0001', ''), him = k => CAST[k].f ? 'her' : 'him', he = k => CAST[k].f ? 'she' : 'he';
-function price(o) { const v = itemValue(mock(want(o), .8)); o.max = Math.max(30, Math.round(v * 1.35 * 1.5 / 5) * 5); return o; }
+function price(o) { const v = itemValue(mock(want(o), .8)) * (o.w.e ? 1.3 : 1); o.max = Math.max(30, Math.round(v * 1.35 * 1.5 / 5) * 5); return o; }
 export const payFor = (o, it) => Math.max(5, Math.round(Math.min(itemValue(it) * 1.35, o.max) * (homeStep('mirror') ? 1.1 : 1) * guildFour('cloth') * (1 + .06 * sk('clpay')) * (meets(o, it.wear) ? 1 : .75)));
 function wishFor(d, r, fix) {
   const w = { ...(fix || {}) }, L = MAY[d].filter(k => !(k in w) && !(k === 'c' && 'nc' in w)), n = Math.max(0, (T.made() > 8 && r() < .55 ? 2 : 1) - Object.keys(w).length), F = T.fabs(); for (let i = 0; i < n && L.length; i++) {
     const k = L.splice(Math.floor(r() * L.length), 1)[0], one = A => A[Math.floor(r() * A.length)]; if (k === 'long' && 'short' in w || k === 'short' && 'long' in w) continue; w[k] = k === 'c' ? one(COLS) : k === 'p' ? one(['stripes', 'checks', 'dots', 'flowers', 'stars']) : k === 'f' ? [one(d === 'clapron' ? ['linen', 'cotton'] : d === 'cldress' ? F.filter(f => f !== 'felt') : ['clcoat', 'cljacket'].includes(d) ? F.filter(f => ['wool', 'felt', 'velvet', 'damask'].includes(f)) : ['wool', 'felt', 'linen'])] : k === 'pk' ? (d === 'clapron' || r() < .6 ? 1 : 2) : k === 'k' ? { clcloak: 'hood', cljacket: 'stand', clshirt: one(['stand', 'frill']) }[d] : k === 'b' ? { clcoat: 'double', clshirt: one(['no', 'small']) }[d] : 1;
   } return w;
 }
+// Once you have a hoop, some of them would like something embroidered on it as well: a motif, a border, or their initials
+const INI = { 'Mrs Lund': 'L', 'Farmer Ode': 'O', 'Old Pettibone': 'P', 'Tilda Marsh': 'TM', 'Wilhelmina Ross': 'WR', 'The Three Barrels': 'B', 'The bell ringer': 'J', 'A fiddler': 'F' };
+function sew9(w, d, who, r) { if (!T.sew?.() || r() > .42) return w; const K = Object.keys(w).filter(k => k !== 'nc' && k !== 'f'); if (K.length > 1) delete w[K.at(-1)]; w.e = INI[who] && r() < .6 ? `=${INI[who]}` : ['flowers', 'flowers', 'birds', 'stars', 'hearts', 'band', 'band'][Math.floor(r() * 7)]; return w; }
 function named() { const q = q9(); return Object.keys(FOR9).filter(k => CAST[k] && !q.nd[k] && !q.o.some(o => o.k === k) && FOR9[k].n <= T.made() && T.known(FOR9[k].d) && (FOR9[k].w.f || []).concat(FOR9[k].w.li || []).every((f, i, A) => A.some(x => T.fabs().includes(x)))); }
 function newOrd(r) {
   const q = q9(), K = named(); if (K.length && !q.o.some(o => o.k) && (q.on9 === 0 || r() < .7)) return named9(K[0]);
-  const used = q.o.map(o => o.who), A = WHO.filter(w => !used.includes(w[0]) && w[2].split(' ').some(T.known)), w = A[Math.floor(r() * A.length)]; if (!w) return null; const D = w[2].split(' ').filter(T.known), L = D.filter(d => !q.o.some(o => o.d === d)), d = (L.length ? L : D)[Math.floor(r() * (L.length || D.length))]; return price({ id: S.id++, who: w[0], say: w[1], d, w: wishFor(d, r, w[3]), q: Math.round(Math.min(.82, .42 + .04 * CUT[d].rank + Math.min(.2, T.made() * .008) + r() * .12) * 100) / 100, due: S.day + 8 + 2 * CUT[d].rank + Math.floor(r() * 4) });
+  const used = q.o.map(o => o.who), A = WHO.filter(w => !used.includes(w[0]) && w[2].split(' ').some(T.known)), w = A[Math.floor(r() * A.length)]; if (!w) return null; const D = w[2].split(' ').filter(T.known), L = D.filter(d => !q.o.some(o => o.d === d)), d = (L.length ? L : D)[Math.floor(r() * (L.length || D.length))]; return price({ id: S.id++, who: w[0], say: w[1], d, w: sew9(wishFor(d, r, w[3]), d, w[0], r), q: Math.round(Math.min(.82, .42 + .04 * CUT[d].rank + Math.min(.2, T.made() * .008) + r() * .12) * 100) / 100, due: S.day + 8 + 2 * CUT[d].rank + Math.floor(r() * 4) });
 }
 export function named9(k) { const F = FOR9[k]; return price({ id: S.id++, k, d: F.d, w: structuredClone(F.w), q: Math.round(Math.min(.8, .42 + F.n * .018) * 100) / 100 }); }
 export function refill(L) {
