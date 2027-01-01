@@ -5,7 +5,7 @@ import { S, DESIGNS, GEMS, METALS, MK, alloy, onChange, hardOf, changed } from '
 import { meleeSlots } from './designs.js'; import { BLENDS } from './blends.js';
 import { clamp } from './core.js';
 import { bonus, sk } from './skills.js';
-import { psPow } from './folded.js'; import { ARMS, isArms, armsSlot, blowOf, plateOf, weightOf, lessHurt } from './arms.js'; import { BOWS, isBow, blowOfBow, linesOf } from './longbow.js';
+import { folded$psPow as psPow } from './core.js'; import { ARMS, isArms, armsSlot, blowOf, plateOf, weightOf, lessHurt } from './arms.js'; import { BOWS, isBow, blowOfBow, linesOf } from './longbow.js';
 
 // ---------- the bonuses ----------
 // u: what one plain piece of strength 1 gives, in hundredths. cap: the ceiling. w: where it counts. t: in words

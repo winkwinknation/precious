@@ -11,7 +11,7 @@ import { Person } from './people.js';
 import { forget, SKIN } from './figure.js';
 import { SKILL, BRANCH } from './skills.js';
 import * as Me from './me.js';
-import { TRADE, KEYS } from './trades.js';
+import { trades$TRADE as TRADE, trades$KEYS as KEYS } from './core.js';
 
 const pick = L => L[Math.floor(Math.random() * L.length)], rnd = (a, b) => a + Math.random() * (b - a), hex = v => '#' + v.toString(16).padStart(6, '0');
 // ---------- what there is to choose from ----------
@@ -76,7 +76,7 @@ export class Create {
   update(dt) {
     this.t += dt; const I = this.I, C = this.camera, t = I.t += dt, p = this.p; if (this.due && performance.now() > this.due) this.build();
     this.z = damp(this.z, this.zoom, 5, dt); this.yaw += this.spin * dt; this.spin *= Math.exp(-4 * dt); this.y = damp(this.y, this.yaw, 12, dt); this.p.place(this.at.x, 0, this.at.z, this.y);
-    const k = this.z, sc = p.root.scale.y, eye = p.K.J['l-eye'][1] * sc, wide = C.aspect > 1.9 ? 1 : 0, d = lerp(2.52, 1.06, k), y = lerp(.90 * sc, eye - .035, k), back = Math.sin(this.y) * .0; C.fov = lerp(wide ? 46 : 45, 25, k); C.position.set(this.at.x + back, lerp(1.28, eye + .02, k), this.at.z + d); C.lookAt(this.at.x, y, this.at.z + lerp(0, .06, k));
+    const k = this.z, sc = p.root.scale.y, eye = p.K.J['l-eye'][1] * sc, wide = C.aspect > 1.9 ? 1 : 0, N = this.near9?.(eye), d = lerp(2.52, N ? N[2] : 1.06, k), y = lerp(.90 * sc, N ? N[0] : eye - .035, k), back = Math.sin(this.y) * .0; C.fov = lerp(wide ? 46 : 45, N ? N[1] : 25, k); C.position.set(this.at.x + back, lerp(1.28, N ? N[0] + .14 : eye + .02, k), this.at.z + d); C.lookAt(this.at.x, y, this.at.z + lerp(0, .06, k));
     const w = innerWidth, h = innerHeight, r = this.side?.getBoundingClientRect(), off = r && r.width < w * .9 ? Math.round((w - r.left) / 2) : 0; if (off !== this.off || w !== this.w0 || h !== this.h0) { this.off = off; this.w0 = w; this.h0 = h; C.setViewOffset(w, h, off, 0, w, h); } C.updateProjectionMatrix(); C.updateMatrixWorld();
     const f = Math.cos(this.y); p.look = f > .25 ? C.position : null; p.update(dt);
     for (const [i, q] of I.lamps.entries()) q.l.intensity = (q.on ?? q.k) * (.93 + .1 * noise3(t * 5, i * 9, 0)); for (const q of I.fl) { q.f.scale.set(q.s, q.s * (1 + .16 * noise3(t * 6, q.i * 5, 1)), q.s); q.f.quaternion.copy(C.quaternion); } if (Math.random() < dt * 9) { const q = I.size; I.dust.add((Math.random() - .5) * q.w * .8, .4 + Math.random() * 2, (Math.random() - .5) * q.d * .8, (Math.random() - .5) * .03, -.012, (Math.random() - .5) * .03, { life: 7, size: .006, c: [.9, .8, .6], a: .4, fadeIn: .3 }); } I.dust.update(dt); this.mir.draw(C, k < .5);
@@ -85,7 +85,7 @@ export class Create {
   ui() {
     this.box?.remove(); const stage = el('div', 'cstage'); this.side = el('div', 'cside'); this.box = el('div', 'creator' + (this.o.looks ? ' looks' : ''), stage, this.side); document.getElementById('ui').prepend(this.box); this.tip = el('div', 'ctip', input.touch ? 'Drag to turn. Pinch to look closer.' : 'Drag to turn. Scroll to look closer.'); this.eyeB = btn('Look closer', () => { this.zoom = this.zoom > .5 ? 0 : 1; this.label(); }); stage.append(this.tip, el('div', 'cview', btn('Turn', () => { this.yaw += PI / 2; }), this.eyeB));
     const P = new Map(); let pd = 0; stage.addEventListener('pointerdown', e => { if (e.target.closest('button') || e.button) return; P.set(e.pointerId, [e.clientX, e.clientY]); pd = 0; try { stage.setPointerCapture(e.pointerId); } catch { /* already lifted again */ } this.tip.classList.add('gone'); });
-    stage.addEventListener('pointermove', e => { const q = P.get(e.pointerId); if (!q) return; if (P.size === 1) { const dx = e.clientX - q[0]; this.yaw += dx * .0085; } q[0] = e.clientX; q[1] = e.clientY; if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pd) { this.zoom = clamp(this.zoom + (d - pd) / 260); this.label(); } pd = d; } }); const up = e => { P.delete(e.pointerId); pd = 0; }; stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up); stage.addEventListener('wheel', e => { e.preventDefault(); this.zoom = clamp(this.zoom - Math.sign(e.deltaY) * .16); this.label(); }, { passive: false });
+    stage.addEventListener('pointermove', e => { const q = P.get(e.pointerId); if (!q) return; if (P.size === 1) { const dx = e.clientX - q[0]; this.yaw += dx * .0085; if (this.near9 && this.zoom > .3) this.up9 = clamp((this.up9 || 0) + (e.clientY - q[1]) * .0022, -1.2, 1.2); } q[0] = e.clientX; q[1] = e.clientY; if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pd) { this.zoom = clamp(this.zoom + (d - pd) / 260); this.label(); } pd = d; } }); const up = e => { P.delete(e.pointerId); pd = 0; }; stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up); stage.addEventListener('wheel', e => { e.preventDefault(); this.zoom = clamp(this.zoom - Math.sign(e.deltaY) * .16); this.label(); }, { passive: false });
   }
   label() { const t = this.eyeB; if (t) t.textContent = this.zoom > .5 ? 'Step back' : 'Look closer'; }
   show(id, keep) {

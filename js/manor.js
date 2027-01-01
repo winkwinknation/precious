@@ -23,7 +23,7 @@ import { gain, XP } from './skills.js';
 import { FOLK, warm, met } from './folk.js';
 import { short } from './people.js';
 import { REAG, addReag } from './herbs.js';
-import * as Mw from './manorwin.js'; import * as Wr from './windowroom.js'; import * as Gc from './glasscolour.js'; import { GLASS } from './glass.js'; import './summer.js'; import './manorcellar.js'; import * as Harp from './glassharp.js'; import { patch as patch9 } from './shades.js';
+import * as Mw from './manorwin.js'; import * as Wr from './windowroom.js'; import * as Gc from './glasscolour.js'; import { GLASS } from './glass.js'; import './summer.js'; import './manorcellar.js'; import * as Harp from './glassharp.js'; import { shades$patch as patch9 } from './core.js';
 
 import { THREE, PI, TAU, V3, clamp, lerp, smooth } from './core.js';
 import { m2 } from './designs.js';

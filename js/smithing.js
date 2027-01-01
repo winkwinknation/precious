@@ -1,5 +1,5 @@
 // The smithy next door: how you come by it, what there is to buy for it, planning a piece of work, where arms are sold, and Sunniva Garrow, who used to make them.
-import { cameAs } from './trades.js';
+import { trades$cameAs as cameAs } from './core.js';
 import { prem9, grown9, work9, fair9, S, DESIGNS, alloy, upv, changed, pay, earn, lvOf, itemName, barName, itemValue, armsIn, armsRoom, armsMax, TRIM, FIT, GOOD, stonesValue, hardOnes } from './state.js';
 import { ARMS, hardness, trueHard, metalName, forgeable } from './arms.js';  import * as Eng from './engine.js';  import * as Iw from './ironware.js';
 import { FOLK, KEEPN, TALK2, warm } from './folk.js'; import * as Gu from './guilds.js'; import { guildOff } from './state.js';

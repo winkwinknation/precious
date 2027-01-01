@@ -1,7 +1,7 @@
 // Clothes that somebody has asked for. The orders stand in Florian's book. Some come from people whom you know by name: you take the piece to them, they change, and from then on they go about in it.
 // An order: { id, k (somebody by name) or who and say, d: the cut, w: what they wish for, q: how well it has to be made, max: what they can spend, due }. S.cl9.o: what is open. S.cl9.np: who wears what. S.cl9.nd: who has had theirs.
 import { S, changed, earn, itemName, itemValue, clothIn, rng, guildFour } from './state.js';
-import { FAB, CUT, CLAY, plain, toneOf, cutOf, layers } from './cloth.js';
+import { FAB, CUT, CLAY, plain, toneOf, cutOf, layers } from './cloth.js'; import { ownpat$OWN as OWN, ownpat$looks as looks } from './core.js';
 import { el, btn, toast, close, crowns, fade } from './ui.js';
 import * as P from './panels.js';
 import { warm } from './folk.js';
@@ -21,7 +21,7 @@ const main = g => [g.m, g.m2].filter(Boolean);
 const WISH = {
   f: { t: v => `in ${or(v.map(f => FAB[f].n.toLowerCase()))}`, ok: (g, v) => main(g).some(m => v.includes(m.f)), set: (g, v) => { g.m.f = v[0]; if (g.m2) g.m2.f = v[0]; } },
   c: { t: v => `in ${v}`, ok: (g, v) => main(g).some(m => HUE[v].includes(toneOf(m.c))) }, nc: { t: v => `in any colour except ${v}`, ok: (g, v) => !main(g).some(m => HUE[v].includes(toneOf(m.c))) },
-  p: { t: v => `with ${v === 'a pattern' ? v : `${v} on it`}`, ok: (g, v) => main(g).some(m => PT9[v].includes(m.p || 0)), set: (g, v) => { g.m.p = PT9[v][0]; g.m.d = 0xf1ece0; g.m.s = 3; } },
+  p: { t: v => `with ${v === 'a pattern' ? v : `${v} on it`}`, ok: (g, v) => main(g).some(m => PT9[v].includes(m.p || 0) || m.p === OWN && (v === 'a pattern' || looks(m.d).includes(v))), set: (g, v) => { g.m.p = PT9[v][0]; g.m.d = 0xf1ece0; g.m.s = 3; } },
   pk: { t: v => `with ${v > 1 ? 'three' : 'two'} pockets`, ok: (g, v) => (g.p || 0) >= v, set: (g, v) => { g.p = v; } },
   long: { t: () => 'nice and long', ok: g => (g.l ?? .5) >= .7, set: g => { g.l = .85; } }, short: { t: () => 'not too long', ok: g => (g.l ?? .5) <= .5, set: g => { g.l = .35; } },
   slim: { t: () => 'with narrow legs', ok: g => (g.f ?? .3) <= .4, set: g => { g.f = .25; } }, ss: { t: () => 'with short sleeves', ok: g => ['none', 'cap'].includes(g.s) || (g.sl ?? 1.95) <= 1.15, set: g => { g.sl = .8; } },

@@ -1,7 +1,7 @@
 // The mine: a volume of rock you can really dig, with metal veins and gem pockets behind the quartz.
-import { PLAY } from './tunes.js';
+import { tunes$PLAY as PLAY } from './core.js';
 import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, damp, noise3, fbm3, pick, input, look, resetLook, Walker, Particles, GLSL_NOISE, uTime } from './core.js';
-import { surfaceNets } from './sdf.js'; import * as Cast from './cast.js'; import * as Xe from './xench.js'; import { toss } from './xact.js'; import { begun } from './spells.js';
+import { sdf$surfaceNets as surfaceNets } from './core.js'; import * as Cast from './cast.js'; import * as Xe from './xench.js'; import { toss } from './xact.js'; import { begun } from './spells.js';
 import { mat, maps, light } from './tex.js';
 import { METALS } from './metal.js';
 import { GEMS, kinds, roughMesh, roughPlanes, polyhedron, volume, shapeOf, clarityGrade, knock, shards } from './gems.js';

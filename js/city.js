@@ -18,7 +18,7 @@ import { Build } from './build.js';
 import { Marks } from './marks.js'; import { nextStreet, nextSync } from './nextlane.js';
 import { cartBlooms } from './flora.js';
 import { sfx, loop, stopLoops, setArea } from './audio.js';
-import { Smith } from './smith.js';
+import { smith$Smith as Smith } from './core.js';
  import * as Jobs from './postings.js';
 import { skyMat, sea, waves, Afar } from './sea.js';
 import { cutBank, quayPath } from './cityside.js'; import { lie, landMesh, woodsIn, undergrowth } from './land.js';

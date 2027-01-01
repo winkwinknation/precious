@@ -2,7 +2,7 @@
 import { W8 } from './wildlords.js'; import { V3 } from './core.js'; import * as Beside from './beside.js'; import { rankAny, opened } from './state.js';
 import { S, GEMS, earn, changed, lvOf, below, alsoIn, metalsOf } from './state.js';
 import { LEVELS, under } from './mine.js';
-import { rel } from './relics.js'; import { pit9 } from './trades.js';
+import { rel } from './relics.js'; import { trades$pit9 as pit9 } from './core.js';
 import { FOLK, KEEPN, TALK2, warm } from './folk.js';
 import { OUT, outNow, opens } from './hours.js';
 import { hooks, fightLine, fighting, ASLOTS, fitsIn } from './wear.js'; import { dressAtLid } from './dress.js'; import { DESIGNS } from './designs.js';

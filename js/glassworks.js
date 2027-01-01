@@ -2,7 +2,7 @@
 // The place is in shore.js, the work at the bench in craft_glass.js, the pieces in glass.js.
 import * as Rp from './repute.js'; import { prem9, grown9, work9, fair9, S, DESIGNS, upv, changed, pay, earn, lvOf, itemName, itemValue, priceParts, later, rng, GOOD, glassIn, glassRoom, glassMax, guildOff } from './state.js';
 import { GLASS, GK, GKINDS, KINDN, NOMETAL, CUTT, cuttable, spec, pack, tintOf, drawn, small, sample } from './glass.js'; import { CUTS } from './coldcut.js';
-import { GlassBench, BeadBench } from './craft_glass.js';   import * as Gc from './glasscolour.js'; import * as Gu from './guilds.js'; import { HUES } from './shades.js'; import { DECO } from './deco.js'; import * as Wr from './windowroom.js'; import * as Cs from './coldshop.js'; import * as Hands9 from './glasscrew.js'; import * as Show9 from './glassshow.js'; import * as Press9 from './pressglass.js'; import { WN } from './glass.js';
+import { GlassBench, BeadBench } from './craft_glass.js';   import * as Gc from './glasscolour.js'; import * as Gu from './guilds.js'; import { shades$HUES as HUES } from './core.js'; import { DECO } from './deco.js'; import * as Wr from './windowroom.js'; import * as Cs from './coldshop.js'; import * as Hands9 from './glasscrew.js'; import * as Show9 from './glassshow.js'; import * as Press9 from './pressglass.js'; import { WN } from './glass.js';
 import { Shore, works, isLow, tideText } from './shore.js';
 import { judge, ATTR } from './judge.js';
 import { FOLK, KEEPN, TALK2, warm } from './folk.js';
@@ -28,12 +28,11 @@ import { benchGlass, rodGlass, joinGlass, turnedGlass } from './hotglass.js';
 import { Behind } from './craft_glass.js';
 import { FIG, glassOf, pack1, unpack1 } from './glass.js';
 
-import { RNG } from './core.js';
+import { RNG, shades$css as css } from './core.js';
 import { AX, X0 } from './craft_glass.js';
 import { NP, softness, curve } from './hotglass.js';
 import { draw, asTex, slice } from './deco.js';
 import { stemLine, handleLine, drawMeadow, RINGS } from './glass.js';
-import { css } from './shades.js';
 // ---- craft_hot.js
 const $craft_hot = (() => {
 // The blower's bench with everything that can be put on hot glass: threads, feathers, splinters, ribs, slices, a stem with a foot, handles, and the meadow in a paperweight.

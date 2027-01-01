@@ -13,7 +13,7 @@ import { gain } from './skills.js';
 import { foodK } from './food.js';
 import * as F from './farm.js'; import { UP as FU } from './farmstuff.js'; import * as FW from './farmwork.js'; import * as Book from './farmbook.js'; import { yard9, FIELD, SW, SL } from './farmland.js';
 import * as H from './livestock.js';
-import * as B from './brew.js'; import { UP as BU } from './brewstuff.js'; import { hooks as BR } from './brewroom.js'; import * as BB from './brewbook.js'; import * as Lb from './brewlabel.js';
+import * as B from './brew.js'; import { UP as BU } from './brewstuff.js'; import { hooks as BR } from './brewroom.js'; import * as BB from './brewbook.js'; import { brewlabel$ as Lb } from './core.js';
 import * as T from './tavern.js';
 import * as Eng from './engine.js';
 

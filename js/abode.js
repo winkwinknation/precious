@@ -21,7 +21,7 @@ import * as Room from './room.js';
 import { CoinHeap, CoinRain, BarStack, OreHeap, StoneSet, velvet, veil } from './piles.js';
 import { hud } from './ui.js';
 import { bare } from './core.js';
-import { TRADE } from './trades.js';
+import { trades$TRADE as TRADE } from './core.js';
 import { hooks } from './small.js';
 import { itemGroup } from './designs.js';
 

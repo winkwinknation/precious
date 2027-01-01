@@ -6,13 +6,13 @@ import { kitOf, forget, clothMat } from './figure.js';
 import { kindOf } from './tailor.js';
 import { mat, light } from './tex.js';
 import { rbox } from './props.js';
-import { MESH, CUT, cutOf } from './cloth.js';
+import { MESH, CUT, cutOf } from './cloth.js'; import { ownpat$bytes as patB } from './core.js';
 
 const st = v => Math.round(255 * Math.sqrt(clamp(v))), col = h => { const c = new THREE.Color(h); return [st(c.r), st(c.g), st(c.b)]; };
 export { clothMat };
 // Gives any shape the look of a cloth. uv(i) gives the place on the cloth in millimetres: [across it, along it]. o.ao(i): how much light reaches that place, 0 to 1
 export function weave(geo, m, o = {}) {
-  const P = geo.attributes.position, n = P.count, A = new Uint8Array(n * 4), X = new Uint8Array(n * 4), B = new Uint8Array(n * 4), U = new Int16Array(n * 2), k = o.mm || 50, c = col(m.c), d = [...col(m.d ?? 0xf0e8d8), m.p ? m.p * 8 + (m.s ?? 3) : 0], f = kindOf(m.f);
+  const P = geo.attributes.position, n = P.count, A = new Uint8Array(n * 4), X = new Uint8Array(n * 4), B = new Uint8Array(n * 4), U = new Int16Array(n * 2), k = o.mm || 50, c = col(m.c), d = patB(m, col), f = kindOf(m.f);
   for (let i = 0; i < n; i++) { A.set(c, i * 4); A[i * 4 + 3] = Math.round(255 * (o.ao ? o.ao(i) : 1)); X[i * 4] = f; B.set(d, i * 4); const q = o.uv ? o.uv(i) : [P.getZ(i) * k, P.getX(i) * k]; U[i * 2] = clamp(q[0], -32000, 32000); U[i * 2 + 1] = clamp(q[1], -32000, 32000); }
   geo.setAttribute('aC', new THREE.BufferAttribute(A, 4, true)); geo.setAttribute('aX', new THREE.BufferAttribute(X, 4, true)); geo.setAttribute('aP', new THREE.BufferAttribute(B, 4, true)); geo.setAttribute('uv', new THREE.BufferAttribute(U, 2)); return geo;
 }

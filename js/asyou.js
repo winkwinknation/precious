@@ -1,7 +1,7 @@
 // What people say to you depends on what you are: the first words of people who meet you, what your friends promise you, and what they say once you have learned several trades.
 // A new trade needs one line in each group of AS. If a line is missing, the goldsmith's is NOT used: as9 falls back to `any`.
 import { S, has9 } from './state.js';
-import { TRADE, cameAs } from './trades.js';
+import { trades$TRADE as TRADE, trades$cameAs as cameAs } from './core.js';
 
 export const LIST = ['mine', 'clock', 'glass', 'smith', 'wood', 'herb', 'trade', 'brew', 'inn', 'farm', 'delve', 'cloth'];
 export function best() { // the trade with the highest rank in a guild. Nobody has one yet: the trade that you came with

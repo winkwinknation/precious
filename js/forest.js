@@ -1,7 +1,7 @@
 // A walk in the forest. Every trip has a new map: clearings, paths between them, hills, water, trees. What stands in the clearings is in forestfit.js, what lives there in wildlife.js, the felling in felling.js.
 import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, damp, noise3, input } from './core.js';
 import { Country, hash } from './country.js';
-import { REG } from './regions.js';
+import { regions$REG as REG } from './core.js';
 import { TREE } from './trees.js'; import { treeShape } from './country.js';
 
 import { painted } from './logcut.js'; import { read, windOf } from './treeread.js';
@@ -53,7 +53,7 @@ import { S } from './state.js';
 import { mat } from './tex.js';
 import { trunk } from './forestfit.js';
 import { part, tick as logsMove } from './logcut.js';
-import { layer, hard } from './strata.js';
+import { strata$layer as layer, strata$hard as hard } from './core.js';
 import { FOS, outline, plate, face, rimMat } from './fossils.js';
 
 import { renderer } from './core.js';

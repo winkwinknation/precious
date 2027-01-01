@@ -8,7 +8,7 @@ import { lathe } from './designs.js';
 import { craft as ui } from './ui.js';
 import { sfx, loop, stopLoops } from './audio.js';
 import { light, mat } from './tex.js';
-import { FAB, PAT, CUT, cutOf, sizeOf, lined, need, matName } from './cloth.js';
+import { FAB, patOf, CUT, cutOf, sizeOf, lined, need, matName } from './cloth.js';
 import { weave, clothMat, dressForm, onForm, manly } from './clothmesh.js';
 
 const say = (t, m) => input.touch ? t : m, mean = L => L.reduce((a, b) => a + b, 0) / (L.length || 1), low = () => innerHeight < 520, U = .2, LEN = 185, WID = 70;
@@ -86,7 +86,7 @@ export class SewBench extends Macro {
 
   // ---------- 1. laying it out ----------
   layout() {
-    const G = this.G.lay, m = this.m, P = this.P = papers(this.g).map(p => ({ ...p, M: mask(p.L) })), Ms = P.map(p => p.M), turn = this.turns = this.g.m.f !== 'velvet'; this.best = plan(Ms, turn) || pack(Ms, Ms.map((_, i) => i), turn, 0, 260); let at = null; for (const gap of [7, 5, 4, 3, 2, 1, 0]) { at = pack(Ms, Ms.map((_, i) => i), 0, gap); if (at) break; } at ||= this.best; this.first = at.end; this.T = sizeOf(m) * 100; this.kind = PAT[m.p || 0][2];
+    const G = this.G.lay, m = this.m, P = this.P = papers(this.g).map(p => ({ ...p, M: mask(p.L) })), Ms = P.map(p => p.M), turn = this.turns = this.g.m.f !== 'velvet'; this.best = plan(Ms, turn) || pack(Ms, Ms.map((_, i) => i), turn, 0, 260); let at = null; for (const gap of [7, 5, 4, 3, 2, 1, 0]) { at = pack(Ms, Ms.map((_, i) => i), 0, gap); if (at) break; } at ||= this.best; this.first = at.end; this.T = sizeOf(m) * 100; this.kind = patOf(m)[2];
     const big = new THREE.PlaneGeometry(LEN * U, WID * U, 100, 36); big.rotateX(-PI / 2); const Q = big.attributes.position; for (let i = 0; i < Q.count; i++) Q.setY(i, .125 + .03 * noise3(Q.getX(i) * .22, Q.getZ(i) * .3, 4)); big.computeVertexNormals(); weave(big, m, { uv: i => [(Q.getZ(i) / U + WID / 2) * 10, (Q.getX(i) / U + LEN / 2) * 10] }); this.big = new THREE.Mesh(big, clothMat()); this.big.receiveShadow = true; G.add(this.big);
     const b2 = weave(rbox(LEN * U, .05, WID * U, .02), m); const un = add(G, b2, clothMat(), 0, .025, 0); un.castShadow = true; const r = new THREE.CylinderGeometry(1.15, 1.15, WID * U, 40, 1); r.rotateX(PI / 2); weave(r, m, { uv: i => [(r.attributes.position.getZ(i) / U) * 10, Math.atan2(r.attributes.position.getY(i), r.attributes.position.getX(i)) * 1.15 * 50] }); this.bolt = add(G, r, clothMat(), LEN * U / 2 + .9, 1.15, 0); add(G, cyl(.3, .3, WID * U + 1.2, 16), M.handle(), LEN * U / 2 + .9, 1.15, 0, PI / 2);
     P.forEach((p, i) => { const q = at.at[i]; Object.assign(p, { x: q.x, y: q.y, r: 0, i }); const S = new THREE.Shape(p.M.P.map(a => new THREE.Vector2(a[0] * U, a[1] * U))), e = new THREE.ShapeGeometry(S), A = e.attributes.position, V = e.attributes.uv; for (let k = 0; k < A.count; k++) V.setXY(k, A.getX(k) / (p.M.w * U), A.getY(k) / (p.M.h * U)); e.rotateX(PI / 2); e.translate(-p.M.w * U / 2, 0, -p.M.h * U / 2); const mt = new THREE.MeshStandardMaterial({ map: this.sheet(p), roughness: .95, side: THREE.DoubleSide, transparent: true, opacity: .86 }), o = p.o = new THREE.Group(); const k = new THREE.Mesh(e, mt); k.castShadow = k.receiveShadow = true; o.add(k); p.mt = mt; if (p.mk && this.kind) { const a = this.local(p, p.mk); p.dot = new THREE.Mesh(new THREE.CircleGeometry(.24, 24), glow([.25, .22, .2], .9)); p.dot.rotation.x = -PI / 2; p.dot.position.set(a[0] * U, .03, a[1] * U); p.dot.renderOrder = 7; o.add(p.dot); } o.position.y = .2; G.add(o); });

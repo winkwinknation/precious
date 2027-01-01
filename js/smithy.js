@@ -9,7 +9,7 @@ import { put } from './props.js';
 import { shell, slabs, beams, chair, mul, W2, rod, inside, lathe, grid, rbox, canvas, tex, OAK, DARK } from './indoors.js';
 import { itemGroup } from './designs.js';
 import { ARMS, armsSlot, isArms, isTool } from './arms.js';
-import { cameAs } from './trades.js';
+import { trades$cameAs as cameAs } from './core.js';
 import { S, thirdHere, GEAR, gearSig } from './state.js'; import { wparts } from './joins.js';
 import { valve, mats as brassMats } from './machines.js';
 

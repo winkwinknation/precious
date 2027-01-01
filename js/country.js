@@ -10,7 +10,7 @@ import { sfx, stopLoops, setArea } from './audio.js';
 import { S } from './state.js';
 import { Person, CAST, short } from './people.js';
 import { snowy } from './snow.js';
-import { GLSL as STRATA } from './strata.js';
+import { strata$GLSL as STRATA } from './core.js';
 
 export const hash = (x, z, s = 0) => { let h = (Math.imul(x | 0, 374761393) + Math.imul(z | 0, 668265263) + Math.imul(s | 0, 1274126177)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const PH = 12, PW = 11; // how high and how wide the picture of a tree is

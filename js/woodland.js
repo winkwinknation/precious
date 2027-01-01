@@ -5,7 +5,7 @@ import { rankAny, repOf, extra, S, GEMS, DESIGNS, alloy, changed, pay, earn, lvO
 import { Forest } from './forest.js';
 import { Hollin, extras9 } from './hollin.js';
 import * as Fit from './forestfit.js';
-import { REG } from './regions.js';
+import { regions$REG as REG } from './core.js';
 import { logX, WOOD, WK, WT, wd, own, addLogs, logs, logPrice, takeLogs, allBoards, LENT, woodN } from './timber.js';
 import { PICK } from './forage.js';
 import { hardness, trueHard, isAxe } from './arms.js';

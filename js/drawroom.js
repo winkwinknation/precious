@@ -6,7 +6,8 @@ import { Create, row, chips, dots } from './create.js';
 import { Person } from './people.js';
 import { forget } from './figure.js';
 import { sfx } from './audio.js';
-import { FAB, FK, TONES, PAT, CUT, CK, cutOf, can, plain, baseName, metreCost } from './cloth.js';
+import { FAB, FK, TONES, PAT, CUT, CK, cutOf, can, plain, baseName, metreCost, homemade, nearTone } from './cloth.js';
+import { ownpat$OWN as OWN, ownpat$TRY as TRY, ownpat$LIB as LIB, ownpat$entry as entry, ownpat$lines as lines, ownpat$sizeT as sizeT, ownpat$put as putTex } from './core.js'; import { SUBS, GOOD9, small9, mainC, mix } from './patroom.js';
 
 const pick = L => L[Math.floor(Math.random() * L.length)], rnd = (a, b) => a + Math.random() * (b - a), h4 = t => el('h4', '', t);
 // ---------- what there is to choose from ----------
@@ -32,17 +33,30 @@ export function chance(d, fabs) {
   if ('sl' in g) g.sl = pick([.55, 1.1, 1.5, 1.9, 1.97]); if (can(g, 'high')) g.h = Math.round(rnd(-.4, .9) * 10) / 10; if (Math.random() < .6) g.m3 = M(pick(fabs)); if (Math.random() < .3 && can(g, 'second')) g.m2 = M(f); if (can(g, 'lining') && Math.random() < .6) g.m4 = { f: pick(fabs), c: c() }; if (can(g, 'close')) g.bc = pick(BUT); if (can(g, 'pocket')) g.p = pick([0, 1, 1, 2]); if (can(g, 'sleeve')) g.cf = pick([0, 1, 1, 2]); if (['skirt', 'dress'].includes(g.t)) g.pl = Math.random() < .25 ? 1 : 0; if (g.sa && g.sa !== 'none') g.sam = { f: g.sa === 'belt' ? 'felt' : pick(fabs), c: c() }; return tidy(g);
 }
 
+// own: the book of your own patterns (clothown.js), ed: { k, e, made(id) } when you have only come to think one up
 // o: { g: the design, spec: who wears it, cuts: the kinds that may be chosen here, fabs: the cloth there is, next: a line about the cloth there isn't yet, mine: designs that were kept [{ n, d, g }], info(g): nodes that stand below, keep(g), done(g), back }
+const CLOSE = { shirt: [.76, 33], vest: [.74, 31], jacket: [.72, 38], trousers: [.38, 46], skirt: [.40, 46], apron: [.55, 42], dress: [.56, 52], cloak: [.60, 54], coat: [.56, 52] };
 export class Draw extends Create {
   constructor(o) { super({ looks: 1, ...o }); this.pages = ['cut', 'shape', 'parts', 'cloth', 'name'].filter(k => k !== 'cut' || (o.cuts || []).length > 1 || o.mine?.length); this.page = this.pages[0]; this.part = 'm'; }
   get g() { return this.o.g; }
+  // Close up you see the piece that you are drawing, not the face: how high, how wide the view is, and how far away. Dragging up and down moves it
+  near9(eye) { const [h, f] = CLOSE[this.g.t] || [.6, 40]; const y = clamp(eye * h + (this.up9 || 0), .16, eye); this.up9 = y - eye * h; return [y, f, 1.25]; }
   build() {
     const g = tidy(this.o.g), s = structuredClone(this.o.spec || {}); delete s.hat; s.clean = 1; s.wear = [structuredClone(g)]; const old = this.p, t0 = performance.now(), p = new Person(s, this.scene); p.place(this.at.x, 0, this.at.z, this.y); if (old) { p.t = old.t; p.ph = old.ph; p.ly = old.ly; p.lp = old.lp; p.blink = old.blink; old.dispose(); if (JSON.stringify(old.s) !== JSON.stringify(s)) forget(old.s); } p.update(0); this.p = p; this.cost = damp(this.cost ?? 60, performance.now() - t0, 1, .4); this.due = 0; this.tell();
   }
-  tell() { this.line?.replaceChildren(...(this.o.info?.(this.g) || [])); }
-  ui() { super.ui(); this.box.classList.add('draw'); }
+  tell() { this.line?.replaceChildren(...(this.ed ? this.about() : this.o.info?.(this.g) || [])); }
+  ui() { super.ui(); this.box.classList.add('draw'); const q = this.o.ed; if (q && !this.ed) { this.ui9 = 1; this.edit(q.k, q.e); } }
+  // ---------- a pattern of your own ----------
+  // While you are working on one, the other pages are put away. ed: { k: loom, block or vat, e: the pattern, part: which part of the garment shows it, was: its cloth before, from: the pattern that it was copied from }
+  edit(k, e) {
+    const U = SUBS[k], g = this.g, part = this.part, had = g[part], m = had || g.m, x = e ? structuredClone(e) : U.neu(), f = GOOD9[k].includes(m.f) ? m.f : GOOD9[k].find(q => this.o.fabs.includes(q)) || 'linen'; delete x.id; this.ed = { k, e: x, part, was: had ? structuredClone(had) : null, from: e?.id };
+    if (k === 'd') g[part] = { f, c: mix(x.R) }; else { LIB.mine = x; const c = homemade({ f, c: m.c }) || TONES.includes(m.c) ? m.c : nearTone(m.c); g[part] = { f, c: k === 'w' ? mainC(x) : !e && c === x.ink ? 0xf1ece0 : c, p: OWN, d: TRY, s: 3 }; putTex(TRY, x); } this.change(1); this.show(U.page);
+  }
+  kept(yes) { const E = this.ed, g = this.g, m = g[E.part]; let id; if (yes) { id = this.o.own.keep(E.e, E.from); if (id === undefined) return; g[E.part] = E.k === 'd' ? { f: m.f, c: id } : { ...m, d: id }; } else { sfx('page'); if (E.was) g[E.part] = E.was; else delete g[E.part]; } this.ed = null; if (this.o.ed) return this.o.ed.made(id); this.change(1); this.show('cloth'); }
+  about() { const E = this.ed, m = this.g[E.part], T = E.k === 'd' ? null : sizeT(E.e), cm = v => Math.round(v * 1000) / 10; return [el('span', '', T ? `It repeats every ${cm(T[0])} centimetres. ` : '', `${{ w: 'The thread', p: 'The cloth and the ink', d: 'The cloth and the dye' }[E.k]} for a metre ${E.k === 'w' ? 'costs' : 'cost'} `, el('b', '', `${metreCost(E.k === 'd' ? { ...m, c: -1 } : m).toFixed(1).replace('.0', '')} crowns`), '.')]; }
   show(id, keep) {
-    const top = keep ? this.body?.scrollTop || 0 : 0; this.page = id; if (!keep) { this.zoom = id === 'parts' ? .36 : 0; this.label(); } const i = this.pages.indexOf(id), o = this.o;
+    if (this.ed) { const E = this.ed, U = SUBS[E.k], y = keep ? this.body?.scrollTop || 0 : 0; this.page = U.page; if (!keep) { this.zoom = this.up9 = 0; this.label(); } this.body = el('div', 'cbody pw9', U.f(this)); this.line = el('div', 'cinfo'); this.side.replaceChildren(el('div', 'pw9h', U.n), this.body, this.line, el('div', 'cfoot', btn('Cancel', () => this.kept(0)), btn('Surprise me', () => { U.any(E.e, this); E.tile = null; E.i = 0; E.side = 'a'; if (E.k === 'd') { this.g[E.part].c = mix(E.e.R); this.change(1); } else { if (E.k === 'w') this.g[E.part].c = mainC(E.e); putTex(TRY, E.e); } this.show(U.page, 1); }), btn('Keep it', () => this.kept(1), { pri: 1 }))); this.body.scrollTop = y; return this.tell(); }
+    const top = keep ? this.body?.scrollTop || 0 : 0; this.page = id; if (!keep) { this.zoom = id === 'parts' ? .36 : 0; this.up9 = 0; this.label(); } const i = this.pages.indexOf(id), o = this.o;
     const tabs = el('div', 'ctabs', this.pages.map(q => { const b = btn(PAGE[q].n, () => this.show(q)); b.classList.toggle('on', q === id); return b; })); this.body = el('div', 'cbody', PAGE[id].f(this)); this.line = el('div', 'cinfo');
     this.side.replaceChildren(tabs, this.body, this.line, el('div', 'cfoot', btn('Back', () => i > 0 ? this.show(this.pages[i - 1]) : o.back()), btn('Surprise me', () => { const n = chance(cutOf(this.g), o.fabs); if (o.fix) o.fix(n); this.take(n); this.show(id, 1); }), i < this.pages.length - 1 ? btn('Next', () => this.show(this.pages[i + 1])) : null, btn(o.go || 'Make it', () => { if (this.due) this.build(); sfx('page'); o.done(this.g); }, { pri: 1 }))); this.body.scrollTop = top; this.tell();
   }
@@ -50,7 +64,7 @@ export class Draw extends Create {
   set(k, v, soft) { if (v === undefined) delete this.g[k]; else this.g[k] = v; this.change(!soft); if (!soft) this.again(); }
 }
 
-const yes = (c, k, t, a = 'No', b = 'Yes') => [h4(t), chips([[0, a], [1, b]], c.g[k] ? 1 : 0, v => c.set(k, v))], choose = (c, k, t) => c.g && OPT[k][c.g.t] ? [h4(t), chips(opts(c.g, k), c.g[k] ?? OPT[k][c.g.t][0], v => c.set(k, v))] : [], sl = (c, k, t, a, b, d, lo = 0, hi = 1, st = .05) => row(t, a, b, c.g[k] ?? d, lo, hi, st, v => c.set(k, v, 1));
+const have9 = (O, m) => { const n = O?.have(m) || 0; return n ? `You have ${Math.round(n * 10) / 10} metres of it.` : O?.lack(m) || ''; }, yes = (c, k, t, a = 'No', b = 'Yes') => [h4(t), chips([[0, a], [1, b]], c.g[k] ? 1 : 0, v => c.set(k, v))], choose = (c, k, t) => c.g && OPT[k][c.g.t] ? [h4(t), chips(opts(c.g, k), c.g[k] ?? OPT[k][c.g.t][0], v => c.set(k, v))] : [], sl = (c, k, t, a, b, d, lo = 0, hi = 1, st = .05) => row(t, a, b, c.g[k] ?? d, lo, hi, st, v => c.set(k, v, 1));
 const PAGE = {
   cut: { n: 'Cut', f: c => { const o = c.o, at = cutOf(c.g); return [...(o.cuts?.length > 1 ? [h4('What is it going to be?'), chips(o.cuts.map(k => [k, CUT[k].name]), at, k => { if (k === at) return; const was = c.g, n = plain(k); n.m = { ...was.m }; if (n.m2) n.m2 = { ...was.m }; c.take(n); c.again(); }), el('p', 'cp', CUT[at].blurb)] : []), ...(o.mine?.length ? [h4('Designs that you have kept'), el('div', 'cmine', o.mine.filter(q => !o.cuts || o.cuts.includes(q.d)).map(q => { const b = el('button', 'cmi', o.pic(q.g), el('span', '', q.n)); b.onclick = e => { e.stopPropagation(); b.blur(); sfx('page'); c.take(q.g); c.again(); }; return b; }))] : [])]; } },
   shape: { n: 'Shape', f: c => { const g = c.g; return [
@@ -63,9 +77,13 @@ const PAGE = {
     ...(can(g, 'pocket') ? [h4('Pockets'), chips(g.t === 'apron' ? [[0, 'None'], [1, 'Two']] : [[0, 'None'], [1, 'Two'], [2, 'Three']], g.p || 0, v => c.set('p', v))] : []), ...choose(c, 'sa', 'Round the waist'), ...choose(c, 'hm', 'The hem'), ...(g.t === 'shirt' ? yes(c, 'fr', 'A frill down the front') : []), ...(g.t === 'dress' ? yes(c, 'ne', 'A border round the neck') : []),
   ].filter(Boolean); } },
   cloth: { n: 'Cloth', f: c => {
-    const g = c.g, P = parts(g), k = c.part = P.some(q => q[0] === c.part) ? c.part : 'm', own = k === 'm' || !!g[k], m = g[k] || g.m, put = q => { g[k] = { ...m, ...q }; if (!g[k].p) { delete g[k].p; delete g[k].d; delete g[k].s; } c.change(1); c.again(); };
+    const O = c.o.own, mine = O ? [...O.list('w'), ...O.list('p')] : [];
+    const g = c.g, P = parts(g), k = c.part = P.some(q => q[0] === c.part) ? c.part : 'm', own = k === 'm' || !!g[k], m = g[k] || g.m, e9 = m.p === OWN ? entry(m.d) : null, woven = e9?.k === 'w', put = q => { g[k] = { ...m, ...q }; if (!g[k].p) { delete g[k].p; delete g[k].d; delete g[k].s; } c.change(1); c.again(); };
     return [P.length > 1 ? h4('Which part?') : null, P.length > 1 ? chips(P, k, v => { c.part = v; c.again(); }) : null, ...(k === 'm' ? [] : [h4('Its cloth'), chips([[0, 'The same as the rest'], [1, 'Its own']], own ? 1 : 0, v => { if (v) g[k] = { ...m, c: pick(TONES) }; else delete g[k]; c.change(1); c.again(); })]), ...(own ? [
-      h4('What is it made of?'), chips(c.o.fabs.map(f => [f, FAB[f].n]), m.f, f => put({ f })), el('p', 'cp', `${FAB[m.f].d} ${metreCost(m)} crowns a metre.`), c.o.next ? el('p', 'cp dim', c.o.next) : null, h4('Colour'), dots(TONES, m.c, v => put({ c: v }), 'Colour'), h4('Pattern'), chips(PAT.map((q, i) => [i, q[4]]), m.p || 0, v => put({ p: v, d: m.d ?? 0xf0e8d8, s: m.s ?? 3 })), ...(m.p ? [h4('Its second colour'), dots(TONES, m.d, v => put({ d: v }), 'Colour'), row('Size', 'small', 'large', m.s ?? 3, 0, 7, 1, v => { m.s = v; c.change(); })] : [])] : [])].filter(Boolean);
+      h4('What is it made of?'), chips(c.o.fabs.filter(f => m.p !== OWN || GOOD9[e9?.k || 'w'].includes(f)).map(f => [f, FAB[f].n]), m.f, f => put({ f })), el('p', 'cp', homemade(m) ? `${FAB[m.f].d} ${have9(O, m)}` : `${FAB[m.f].d} ${metreCost(m)} crowns a metre.`), c.o.next ? el('p', 'cp dim', c.o.next) : null,
+      ...(woven ? [] : [h4(m.p === OWN ? 'The cloth under it' : 'Colour'), dots([...TONES, ...(!m.p || m.p === OWN ? O?.shades() || [] : [])], m.c, v => put({ c: v }), 'Colour'), O?.can('d') ? el('div', 'pw9b', btn('Mix a colour of your own', () => c.edit('d'))) : O?.dye() ? el('p', 'cp dim', O.dye()) : null]),
+      ...(mine.length || O?.can('w') || O?.can('p') ? [h4('Patterns of your own'), mine.length ? el('div', 'pw9l', mine.map(q => { const on = m.p === OWN && m.d === q.id, b = el('button', on ? 'on' : '', small9(q, q.k === 'p' ? on ? m.c : 0xf1ece0 : 0), el('span', '', q.n || { w: ['Plain', 'Stripes', 'Stripes across', 'Checks'][lines(q)], p: 'Printed' }[q.k])); b.onclick = ev => { ev.stopPropagation(); b.blur(); sfx('click'); put({ f: GOOD9[q.k].includes(m.f) ? m.f : GOOD9[q.k][1], c: q.k === 'w' ? mainC(q) : m.p === OWN && !woven || !m.p ? m.c : 0xf1ece0, p: OWN, d: q.id, s: 3 }); }; return b; })) : null, el('div', 'pw9b', O.can('w') ? btn('Weave a new one', () => c.edit('w')) : null, O.can('p') ? btn('Draw a new one', () => c.edit('p')) : null, e9 && O.can(e9.k) ? btn('Change this one', () => c.edit(e9.k, e9)) : null)] : O?.hint() ? [el('p', 'cp dim', O.hint())] : []),
+      h4(mine.length ? 'Patterns that you can buy' : 'Pattern'), chips(PAT.map((q, i) => [i, q[4]]), m.p === OWN ? -1 : m.p || 0, v => put({ p: v, c: v && !TONES.includes(m.c) ? nearTone(m.c) : m.c, d: m.p === OWN ? 0xf0e8d8 : m.d ?? 0xf0e8d8, s: m.p === OWN ? 3 : m.s ?? 3 })), ...(m.p && m.p !== OWN ? [h4('Its second colour'), dots(TONES, m.d, v => put({ d: v }), 'Colour'), row('Size', 'small', 'large', m.s ?? 3, 0, 7, 1, v => { m.s = v; c.change(); })] : [])] : [])].filter(Boolean);
   } },
   name: { n: 'Name', f: c => { const g = c.g, i = el('input', 'txt'); i.type = 'text'; i.maxLength = 34; i.value = g.nm || ''; i.placeholder = baseName({ ...g, nm: '' }); i.spellcheck = false; i.autocomplete = 'off'; i.setAttribute('aria-label', 'Name'); i.oninput = () => { const v = i.value.trim(); if (v) g.nm = v; else delete g.nm; }; i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') i.blur(); }; return [el('p', 'cp', 'You can give it a name of its own. Then that is what people will ask for.'), el('label', 'cname', el('b', '', 'Name'), i), el('div', 'acts', btn('Keep this design', () => { c.o.keep?.(structuredClone(g)); toast('It’s in your book now. You can make it again, or change it, whenever you like.', 'good', 4500); }))]; } },
 };

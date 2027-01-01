@@ -5,7 +5,7 @@ import { S, changed, itemName, priceParts, extra } from './state.js';
 import { DESIGNS, over } from './designs.js'; import { glass as inGarden } from './garden.js';
 import { isClock } from './clocks.js';
 import { PLANT, gd, plot, plots, bell } from './herbs.js';
-import { patch } from './shades.js';
+import { shades$patch as patch } from './core.js';
 import { hooks as wearHooks } from './wear.js';
 import { el, btn, crowns, fmt, toast, close } from './ui.js';
 import { sfx } from './audio.js';

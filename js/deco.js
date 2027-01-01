@@ -2,7 +2,7 @@
 // u goes once round the piece (0 to 1). s goes from the pipe to the end, and it counts glass, not length: where the glass is stretched, the pattern is stretched along with it.
 import { THREE, PI, TAU, clamp, lerp, RNG } from './core.js';
 import { light } from './tex.js';
-import { css } from './shades.js';
+import { shades$css as css } from './core.js';
 
 // ---------- slices ----------
 // What you see when a thick rod with a pattern in it is stretched out and cut. c: colours from the middle to the outside. Drawn with radius 1 round 0, 0

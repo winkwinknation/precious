@@ -18,16 +18,16 @@ export const st = () => { const s = S.sh9 ||= {}; s.n ||= {}; s.del ||= []; s.wa
 // ---------- who makes what ----------
 export const SHOPS = {
   lock: { by: 'sidonie', n: 'Sidonie Kilby', shop: 'Kilby\u2019s locks', what: 'Locks, chests and strongrooms', st: ['coin'], likes: 'clock', like: 'a clock' },
-  fitter: { by: 'jasper', n: 'Jasper Sedge', shop: 'Sedge, cabinets and shelves', what: 'Racks, cabinets and shelves', st: ['ingot', 'gem', 'piece'], up: ['rack', 'mrack', 'dtab', 'crail', 'cstand'], sr: 1, likes: 'glass', like: 'something made of glass' },
+  fitter: { by: 'jasper', n: 'Jasper Sedge', shop: 'Sedge, cabinets and shelves', what: 'Racks, cabinets and shelves', st: ['ingot', 'gem', 'piece'], up: ['rack', 'mrack', 'dtab', 'crail', 'cstand', 'cloom'], sr: 1, likes: 'glass', like: 'something made of glass' },
   stove: { by: 'ulrike', n: 'Ulrike Harth', shop: 'Harth\u2019s hearths', what: 'Hearths, furnaces and ovens', up: ['furnace', 'forge', 'fbellow', 'pot', 'goven', 'dbed', 'ciron'], likes: 'arms', like: 'something that has been forged' },
-  cooper: { by: 'hamish', n: 'Hamish Staveley', shop: 'Staveley\u2019s cooperage', what: 'Barrels, tubs, bins and carts', st: ['ore'], up: ['ftub', 'wsteam', 'mcart', 'mtwo'], likes: 'wood', like: 'something made of wood' },
+  cooper: { by: 'hamish', n: 'Hamish Staveley', shop: 'Staveley\u2019s cooperage', what: 'Barrels, tubs, bins and carts', st: ['ore'], up: ['ftub', 'wsteam', 'mcart', 'mtwo', 'cvat'], likes: 'wood', like: 'something made of wood' },
   potter: { by: 'nerys', n: 'Nerys Cobbold', shop: 'Cobbold\u2019s pottery', what: 'Crucibles, moulds and pots', up: ['mould', 'gpot', 'gsmall', 'dflask'], likes: 'jewel', like: 'a piece of jewellery' },
-  tools: { by: 'dorothea', n: 'Dorothea Whetstone', shop: 'Whetstone\u2019s tools', what: 'Tools for every trade', up: ['fanvil', 'fhammer', 'fstone', 'wsaw', 'wplane', 'wlathe', 'wchisel', 'cutter', 'lathe', 'timer', 'burin', 'gpipe', 'gtools', 'cshear', 'cneedle'], likes: 'arms', like: 'something that has been forged' },
+  tools: { by: 'dorothea', n: 'Dorothea Whetstone', shop: 'Whetstone\u2019s tools', what: 'Tools for every trade', up: ['fanvil', 'fhammer', 'fstone', 'wsaw', 'wplane', 'wlathe', 'wchisel', 'cutter', 'lathe', 'timer', 'burin', 'gpipe', 'gtools', 'cshear', 'cneedle', 'cprint'], likes: 'arms', like: 'something that has been forged' },
   build: { by: 'gideon', n: 'Gideon Plumb', shop: 'Plumb, master builder', what: 'Roofs, cellars, barns, and houses to let', likes: 'wood', like: 'something made of wood' },
 };
 export const MAKER = {}, KEEPER = {}; for (const id in SHOPS) { const q = SHOPS[id]; KEEPER[q.by] = id; for (const k of q.up || []) MAKER['up:' + k] = id; for (const k of q.st || []) MAKER['st:' + k] = id; if (q.sr) MAKER.sr = id; }
 // In which workshop a tool is of any use, and whether you have that workshop
-const ROOMOF = { smithy: ['forge', 'fanvil', 'fhammer', 'fbellow', 'ftub', 'fstone'], joinery: ['wsaw', 'wplane', 'wlathe', 'wchisel', 'wsteam', 'rack'], clocks: ['cutter', 'lathe', 'timer', 'burin', 'pot'], glassworks: ['gpipe', 'gtools', 'gpot', 'goven', 'gsmall'], sm_trade: ['mrack', 'mcart', 'mtwo'], sm_delve: ['dtab', 'dbed', 'dflask'], sm_cloth: ['cshear', 'cneedle', 'ciron', 'cstand', 'crail'] };
+const ROOMOF = { smithy: ['forge', 'fanvil', 'fhammer', 'fbellow', 'ftub', 'fstone'], joinery: ['wsaw', 'wplane', 'wlathe', 'wchisel', 'wsteam', 'rack'], clocks: ['cutter', 'lathe', 'timer', 'burin', 'pot'], glassworks: ['gpipe', 'gtools', 'gpot', 'goven', 'gsmall'], sm_trade: ['mrack', 'mcart', 'mtwo'], sm_delve: ['dtab', 'dbed', 'dflask'], sm_cloth: ['cshear', 'cneedle', 'ciron', 'cstand', 'crail', 'cloom', 'cprint', 'cvat'] };
 const WHERE = { smithy: 'the smithy', joinery: 'the joinery', clocks: 'the clock workshop', glassworks: 'the glassworks', get sm_trade() { return S.hm === 'trade' ? 'your storehouse' : 'your lock-up'; }, sm_delve: 'your lantern house', get sm_cloth() { return S.hm === 'cloth' ? 'your house on the Millstream' : 'your workroom'; }, get home() { return Dw.nameOf(Dw.home()); } };
 // Whoever isn't a goldsmith has a hearth at home too, and can put a furnace on it. Before that, a better furnace and bigger moulds are of no use to them
 const hearth = () => !!S.own.furnace || Dw.thale(), USE = { furnace: hearth, mould: () => hearth() || prem9('smith') || prem9('clock') }, fits = k => USE[k] ? USE[k]() : mine(roomOf(k));
@@ -63,11 +63,12 @@ function swap(id, k, lv, cost, draw) {
     el('div', 'acts', P.buy(round(cost * 1.25), () => { order(id, k, lv); close(true); open(id); }, { t: `Without anything in exchange, ${fmt(round(cost * 1.25))}` }), btn('Back', () => { close(true); open(id); draw?.(); }))]; }, { size: 'mid' });
 }
 // Called by upRows in panels.js for every tool that one of the seven makes. price: what it costs with your friends' discounts
+const MANY = ['cshear', 'cneedle', 'cprint', 'wchisel', 'gtools']; // names that stand for several things
 export function row(k, price, draw, miss) {
   const id = MAKER['up:' + k]; if (!id) return null; const q = SHOPS[id], u = UP[k], l = S.up[k] || 0, n = u.lv[l + 1]; if (!n) return null;
   const have = miss ? '' : ` You have: ${lower(u.lv[l].n)}.`, o = ordered(k); if (o) return P.row(n.n, `${n.d}${have}`, null, el('span', 'has', `On order, ${inDays(o.day - S.day)}`));
   if (!inShop(id)) return P.row(n.n, `${n.d}${have} ${q.n} makes these.`, null, btn('Show me the way', () => lead(id)));
-  const lv = l + 1, c = round(price * off(id)), first = lv > 2 && !(st().n[id] > 0), t = lv < 2 ? `In the window. You can have ${['cshear', 'cneedle', 'wchisel', 'gtools'].includes(id) ? 'them' : 'it'} today.` : `Made to order. Ready ${inDays(nights(id, lv))}.`;
+  const lv = l + 1, c = round(price * off(id)), first = lv > 2 && !(st().n[id] > 0), t = lv < 2 ? `In the window. You can have ${MANY.includes(k) ? 'them' : 'it'} today.` : `Made to order. Ready ${inDays(nights(id, lv))}.`;
   return P.row(n.n, `${n.d}${have} ${first ? `${q.n.split(' ')[0]} only makes these for people who have bought something here before.` : t}${miss || ''}`, null, lv > 2 ? btn(`From ${fmt(round(c * .9))}`, () => swap(id, k, lv, c, draw), { off: first || !!miss }) : P.buy(c, () => order(id, k, lv, draw), { off: !!miss, t: lv < 2 ? undefined : `Order, ${fmt(c)}` }));
 }
 // The same for chests, racks, bins and shelves: only the way to the shop. In the shop itself the usual button stays
@@ -95,7 +96,7 @@ export const gift = id => { const L = st().wall[id] || [], it = L[L.length - 1];
 // ---------- what is delivered ----------
 export function morning(L) {
   const s = S.sh9; if (!s?.del?.length) return; const now = s.del.filter(d => d.day <= S.day); if (!now.length) return; s.del = s.del.filter(d => d.day > S.day);
-  for (const d of now) { S.up[d.k] = Math.max(S.up[d.k] || 0, d.lv); L.push(`${SHOPS[d.id]?.n || 'Somebody'} has delivered: ${lower(UP[d.k].lv[d.lv].n)}. You\u2019ll find ${['cshear', 'cneedle', 'wchisel', 'gtools'].includes(d.k) ? 'them' : 'it'} in ${WHERE[roomOf(d.k)]}.`); } G.dirty = true; changed('own');
+  for (const d of now) { S.up[d.k] = Math.max(S.up[d.k] || 0, d.lv); L.push(`${SHOPS[d.id]?.n || 'Somebody'} has delivered: ${lower(UP[d.k].lv[d.lv].n)}. You\u2019ll find ${MANY.includes(d.k) ? 'them' : 'it'} in ${WHERE[roomOf(d.k)]}.`); } G.dirty = true; changed('own');
 }
 
 // ---------- the shop itself ----------

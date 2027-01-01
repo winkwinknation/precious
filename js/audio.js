@@ -1,6 +1,6 @@
 // Sound effects and ambience are synthesised. The music is recorded, and streams from music/ one track at a time. If a recording will not load, a slow generated score plays instead.
 import { clamp, RNG } from './core.js';
-import { TRACKS, PLAY, ride } from './tunes.js';
+import { tunes$TRACKS as TRACKS, tunes$PLAY as PLAY, tunes$ride as ride } from './core.js';
 let ctx = null, master, sfxBus, musBus, ambBus, recBus, talkBus, verb, noiseBuf, low = 1; const loops = {}; const rnd = Math.random;
 export const vol = { master: .8, music: .5, sfx: .9, voice: .9 };
 export const actx = () => ctx, voiceOut = () => talkBus; // for voice.js

@@ -36,11 +36,11 @@ import { M as M$craft_field2 } from './craft_smelt.js';
 import { finish } from './craft_field.js';
 
 import { M as M$craft_field3 } from './craft_smelt.js';
-import { picture } from './oldpic.js';
+import { oldpic$picture as picture } from './core.js';
 import { handGeo } from './sbkit.js';
 
 import { lathe } from './designs.js';
-import { WIDE } from './oldpic.js';
+import { oldpic$WIDE as WIDE } from './core.js';
 // ---- craft_field5.js
 const $craft_field5 = (() => {
 // The fourth circle's experiments outside the round house: a burning glass on the balustrade, a stone that loses its shadow, a wall that sounds hollow, and waves that all arrive at once.

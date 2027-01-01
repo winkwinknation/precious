@@ -1,6 +1,6 @@
 // The fourth circle: nine enchantments that are awake. Each one begins as a question in the notebook, is answered at the benches of the round house, and is then put on a piece at the enchanting table.
 // Only data. What they do: xench.js. How enchanting works: enchant.js, craft_enchant.js. The notebook: magic.js.
-import { sign } from './signs.js';
+import { signs$sign as sign } from './core.js';
 
 
 // ---- xdata2.js

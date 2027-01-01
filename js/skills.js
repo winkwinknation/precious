@@ -1,6 +1,6 @@
 // Levels, skill points and the skill tree: what every skill is called, what it needs and what it does. What they do is looked up with sk('name') all over the game; how it looks is in tree.js.
 // Experience is paid for time spent at the work and not for money earned, so there is no best way to grind it, and trying new things pays most.
-import { rankAny, S, DESIGNS, changed, pay } from './state.js'; import { HARD } from './arms.js'; import { pit9 } from './trades.js';
+import { rankAny, S, DESIGNS, changed, pay } from './state.js'; import { HARD } from './arms.js'; import { trades$pit9 as pit9 } from './core.js';
 
 // ---------- the branches, in the order they stand round the wheel. Neighbours share a skill ----------
 export const BRANCH = {

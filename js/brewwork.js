@@ -1,6 +1,6 @@
 // Brewing, with your own hands, at the vessels in the brewhouse: mash, boil, add the yeast, press, mix, distil, look after the tuns, fill the barrels, make malt, fill bottles, make a barrel.
 // Everything happens in the room itself (brewroom.js). The rules are in brew.js. When one step is done, the view glides on to the next vessel.
-import { sticker } from './brewlabel.js';
+import { brewlabel$sticker as sticker } from './core.js';
 import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, damp, noise3, input, Particles } from './core.js';
 import { mat, light } from './tex.js';
 import { Builder } from './world.js';

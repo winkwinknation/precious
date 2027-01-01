@@ -6,7 +6,7 @@ import { inside, log, stump, rope, rod, W2, basket, roomMats, coalHeap, cloth, l
 import { MATS, defMat } from './world.js';
 import { barkOf } from './trees.js';
 import { light } from './tex.js';
-import { REG } from './regions.js';
+import { regions$REG as REG } from './core.js';
 import { pickMesh, scatter, PICK } from './forage.js';
 import { PLANT } from './herbs.js'; import { fords } from './brook.js';
 import { sfx } from './audio.js';

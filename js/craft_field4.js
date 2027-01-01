@@ -8,7 +8,7 @@ import { craft as ui, el } from './ui.js';
 import { sfx, loop, hum } from './audio.js';
 import { std, leave } from './craft_lab.js';
 import { held, shine, finish, NOISE } from './craft_field.js';
-import { picture, WIDE } from './oldpic.js';
+import { oldpic$picture as picture, oldpic$WIDE as WIDE } from './core.js';
 
 const grade = q => q > .92 ? 'Without a single mistake' : q > .78 ? 'Very nearly perfect' : q > .6 ? 'It took a few attempts' : 'It wasn’t pretty, but it worked';
 

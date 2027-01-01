@@ -3,6 +3,7 @@
 // patterns in DESIGNS, but hidden from everything that goes through all patterns. CUT is the list of them. it.wear is the design, in the words of tailor.js.
 import { clamp, lerp } from './core.js';
 import { DESIGNS } from './designs.js';
+import { ownpat$OWN as OWN, ownpat$LIB as LIB, ownpat$entry as entry, ownpat$lines as lines, ownpat$sizeT as sizeT } from './core.js';
 
 // ---------- cloth ----------
 // p: what a metre costs, v: what it is worth next to linen, slip: how much it moves under the scissors, stiff: how slowly it lets itself be cut, hot: how long an iron may stand on it, at: how many pieces you have to have made before Florian orders it for you
@@ -18,14 +19,24 @@ export const FAB = {
 }, FK = Object.keys(FAB);
 // The tones that you can choose from, and what people call them
 export const TONE = [[0xf1ece0, 'white'], [0xd9cfb6, 'cream'], [0xb7a27c, 'sand'], [0x8b7753, 'straw'], [0xc79a3a, 'yellow'], [0xb8742a, 'amber'], [0xb4532a, 'orange'], [0x8f2d22, 'red'], [0x641c22, 'dark red'], [0xc26a70, 'rose'], [0xd9a3a0, 'pale pink'], [0x8c3a5c, 'raspberry'], [0x5e3a62, 'purple'], [0x8d7aa6, 'lilac'], [0x3a3560, 'violet'], [0x27365c, 'dark blue'], [0x38639a, 'blue'], [0x86a5bf, 'pale blue'], [0x2f6c73, 'sea green'], [0x24483c, 'dark green'], [0x4f7a42, 'green'], [0x8fa066, 'pale green'], [0x6a6a34, 'olive'], [0x7a5233, 'brown'], [0x47301f, 'dark brown'], [0xa9a49a, 'pale grey'], [0x6c6a68, 'grey'], [0x35343a, 'dark grey'], [0x17161a, 'black']], TONES = TONE.map(t => t[0]);
-const near = c => { let b = 0, d = 1e9; TONE.forEach(([t], i) => { const q = [16, 8, 0].reduce((a, h) => a + ((t >> h & 255) - (c >> h & 255)) ** 2, 0); if (q < d) { d = q; b = i; } }); return b; };
-export const toneOf = c => TONE[near(c)][1];
+// Which of them a colour that you have mixed yourself comes closest to, the way the eye sees it: a grey is only a grey if there's hardly any colour in it
+const lch = c => { const [r, g, b] = [16, 8, 0].map(h => { const v = (c >> h & 255) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }), l = Math.cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b), m = Math.cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b), s = Math.cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b), A = 1.9779984951 * l - 2.4285922050 * m + .4505937099 * s, B = .0259040371 * l + .7827717662 * m - .8086757660 * s; return [.2104542553 * l + .7936177850 * m - .0040720468 * s, Math.hypot(A, B), Math.atan2(B, A)]; };
+// Colours that can only be mixed, and what people would call them
+const MIXED = [[0xe78e6d, 'orange'], [0xeccecf, 'pale pink'], [0xd12d6c, 'raspberry'], [0xece090, 'yellow'], [0xead65d, 'yellow'], [0xe5c523, 'yellow'], [0xcbc443, 'yellow'], [0xd5bf9f, 'sand'], [0x976739, 'brown'], [0xe8af65, 'amber'], [0xbf937f, 'sand'], [0xcfc1cb, 'lilac'], [0x7f965c, 'green'], [0xd12221, 'red'], [0xe0606c, 'rose'], [0x386b28, 'green'], [0x9cc0a4, 'pale green'], [0xcfe0cf, 'pale green'], [0x160100, 'black'], [0x906d5f, 'brown'], [0x86696a, 'brown'], [0x9a9c30, 'olive'], [0xb1b22f, 'olive'], [0xb17d69, 'rose'], [0xa28916, 'yellow'], [0x617f92, 'blue'], [0xb7ced4, 'pale blue'], [0xe9c275, 'yellow']].map(([c, n]) => [c, TONE.findIndex(t => t[1] === n)]);
+let LCH = null; const near = (c, buy) => { const k = TONES.indexOf(c); if (k >= 0) return k; LCH ||= [...TONES, ...MIXED.map(q => q[0])].map(lch); const [L, C, h] = lch(c), grey = C < .024; let b = 0, d = 1e9; LCH.forEach(([l, q, a], i) => { if (buy && i >= TONES.length) return; if (q < .024 !== grey) return; const H = 2 * Math.sqrt(C * q) * Math.sin((h - a) / 2), e = (.6 * (L - l)) ** 2 + (grey ? 0 : (.55 * (C - q)) ** 2 + (1.4 * H) ** 2); if (e < d) { d = e; b = i; } }); return b < TONES.length ? b : MIXED[b - TONES.length][1]; };
+export const toneOf = c => TONE[near(c)][1], nearTone = c => TONE[near(c, 1)][0];
 // The patterns: what comes before the tone, what comes at the end, and whether its lines ought to meet at the seams (1 along the cloth, 2 across it, 3 both). T: how large it is, in metres
 export const PAT = [['', '', 0, 0, 'Plain'], ['striped', '', 1, .030, 'Stripes'], ['pinstriped', '', 1, .022, 'Pinstripes'], ['striped', '', 2, .030, 'Stripes across'], ['checked', '', 3, .020, 'Checks'], ['tartan', '', 3, .085, 'Tartan'], ['dotted', '', 0, .026, 'Dots'], ['herringbone', '', 0, .030, 'Herringbone'], ['houndstooth', '', 0, .034, 'Houndstooth'], ['', 'with small flowers', 0, .050, 'Small flowers'], ['', 'with roses', 0, .130, 'Roses'], ['', 'with diamonds', 3, .070, 'Diamonds'], ['', 'with vines', 0, .110, 'Vines'], ['', 'with stars', 0, .055, 'Stars'], ['', 'with scales', 0, .045, 'Scales'], ['', 'with leaves', 0, .070, 'Leaves'], ['', 'with zigzags', 2, .040, 'Zigzags']];
-export const sizeOf = m => m.p ? PAT[m.p][3] * 2 ** (((m.s ?? 3) - 3) * .5) : 0;
-export const matName = m => `${[PAT[m.p || 0][0], toneOf(m.c), FAB[m.f].n.toLowerCase()].filter(Boolean).join(' ')}${PAT[m.p || 0][1] ? ' ' + PAT[m.p][1] : ''}`;
+// The same five things for a pattern that you have made yourself (ownpat.js). One with a name doesn't need its colour to be told apart
+const own9 = id => { const e = entry(id); if (!e) return ['patterned', '', 0, .1, '']; const L = lines(e), T = sizeT(e); return [e.k === 'w' ? ['', 'striped', 'striped', 'checked'][L] : 'printed', e.n ? `“${e.n}”` : '', L, T[L === 2 ? 1 : 0], e.n || '']; };
+export const patOf = m => !m.p ? PAT[0] : m.p === OWN ? own9(m.d) : PAT[m.p] || PAT[0], tone9 = m => m.p === OWN && patOf(m)[4] ? '' : toneOf(m.c);
+// Cloth that nobody sells: you have woven, printed or dyed it yourself
+export const homemade = m => m.p === OWN || !m.p && !!LIB.dyed(m.c);
+export const sizeOf = m => m.p === OWN ? patOf(m)[3] : m.p ? PAT[m.p][3] * 2 ** (((m.s ?? 3) - 3) * .5) : 0;
+export const matName = m => { const P = patOf(m); return [P[0], tone9(m), FAB[m.f].n.toLowerCase(), P[1]].filter(Boolean).join(' '); };
 export const matKey = m => [m.f, m.c, m.p || 0, m.p ? m.d ?? 0xf0e8d8 : 0, m.p ? m.s ?? 3 : 0].join('|'), ofKey = k => { const [f, c, p, d, s] = k.split('|'); return { f, c: +c, ...(+p ? { p: +p, d: +d, s: +s } : {}) }; };
-export const metreCost = m => Math.round(FAB[m.f].p * (m.p ? 1.2 : 1) * 10) / 10;
+// Of your own cloth it is what the thread, the ink or the dye for a metre costs
+export const metreCost = m => { const p = FAB[m.f].p, e = m.p === OWN ? entry(m.d) : null; return Math.round((m.p === OWN ? e?.k === 'w' ? p * .6 : p * 1.05 + .5 : homemade(m) ? p * 1.03 + .4 : p * (m.p ? 1.2 : 1)) * 10) / 10; };
 
 // ---------- the cuts ----------
 // base and rank: as for every other trade. ty: which garment of tailor.js. g: what it looks like before anybody has changed it. fit: the places where it has to sit. arts: the paper pieces (craft_sew.js)
@@ -77,11 +88,13 @@ export function fancy(g) {
 }
 // How much the cloth itself lifts what people pay for the work
 export const noble = g => { const L = need(g); let a = 0, b = 0; for (const q of L) { a += q.n * FAB[q.m.f].v; b += q.n; } return a / Math.max(.1, b); };
-export const workOf = it => { const g = it.wear || CUT[it.design].g; return CUT[it.design].base * fancy(g) * noble(g); };
+// Nobody else has cloth like that, and the better it is made, the more that counts. qOf(key): how well it was made
+export const rare = (g, qOf) => { let a = 0, b = 0; for (const q of need(g)) { a += q.n * (homemade(q.m) ? 1.25 + .35 * clamp(qOf(q.k) ?? .7) : 1); b += q.n; } return Math.round(a / Math.max(.1, b) * 1000) / 1000; };
+export const workOf = it => { const g = it.wear || CUT[it.design].g; return CUT[it.design].base * fancy(g) * noble(g) * (it.ow || 1); };
 
 // ---------- names ----------
 const GN = { apron: 'apron', shirt: 'shirt', trousers: 'trousers', skirt: 'skirt', dress: 'dress', vest: 'waistcoat', jacket: 'jacket', coat: 'coat', cloak: 'cloak' };
-export const baseName = g => { const m = g.m, P = PAT[m.p || 0], big = s => s[0].toUpperCase() + s.slice(1); return big([P[0], toneOf(m.c), FAB[m.f].n.toLowerCase(), GN[g.t], P[1]].filter(Boolean).join(' ')); };
+export const baseName = g => { const m = g.m, P = patOf(m), big = s => s[0].toUpperCase() + s.slice(1); return big([P[0], tone9(m), FAB[m.f].n.toLowerCase(), GN[g.t], P[1]].filter(Boolean).join(' ')); };
 export const clothName = it => it.wear ? it.wear.nm || baseName(it.wear) : CUT[it.design].name;
 export const madeOf = g => need(g).map(q => matName(q.m)).slice(0, 3).join(', ');
 
@@ -91,7 +104,7 @@ const JW = { ccut: .20, cseam: .32, cpress: .13, cfit: .23, cfin: .12, cmeet: .1
 export function judgeCloth(it) { const s = it.sc || {}, out = {}; let a = 0, w = 0; for (const k in JW) { const v = s[JK[k]]; if (k === 'cmeet' && typeof v !== 'number') continue; out[k] = typeof v === 'number' ? clamp(v) : it.q ?? .7; a += out[k] * JW[k]; w += JW[k]; } out.q = clamp(a / w); return out; }
 export const CATTR = { ccut: 'Cut', cseam: 'Seams', cpress: 'Pressing', cfit: 'Fit', cfin: 'Finish', cmeet: 'Pattern' }, CWHY = { ccut: 'How closely the scissors followed the chalk', cseam: 'How straight the seams are, and how even the stitches', cpress: 'Whether it is smooth, and whether the iron stood still somewhere', cfit: 'Whether it sits where it should', cfin: 'The buttons, the hem and the label', cmeet: 'Whether the lines of the pattern meet at the seams' };
 export const CPRAISE = { ccut: ['It’s cut so cleanly.', 'The edge is a little wavy here.'], cseam: ['Look at those stitches, every one the same!', 'This seam isn’t quite straight.'], cpress: ['There isn’t a crease in it.', 'Somebody should go over this with an iron again.'], cfit: ['It fits as if it had been made for me.', 'It pulls a little under the arms.'], cfin: ['I like the buttons. They’re exactly in line.', 'One of the buttons sits lower than the others.'], cmeet: ['The stripes go right round without a break!', 'The pattern doesn’t quite meet at the side.'] };
-export const lined = g => need(g).filter(q => q.m === g.m || q.n > .5).some(q => PAT[q.m.p || 0][2]); // is there a pattern in it whose lines should meet?
+export const lined = g => need(g).filter(q => q.m === g.m || q.n > .5).some(q => patOf(q.m)[2]); // is there a pattern in it whose lines should meet?
 
 // ---------- among the other patterns ----------
 export const MESH = { make: () => null }; // clothmesh.js puts the picture of a garment in here

@@ -2,7 +2,7 @@
 // S.hm: '' or nothing = Thale's house in Tinker's Lane, otherwise the trade behind whose small workshop you live. S.th9: Thale's house belongs to you as well. S.nb9: this game was begun with the openings in opening.js.
 // Only the state and the trades are imported here, so that every other file may ask.
 import { S } from './state.js';
-import { TRADE, cameAs } from './trades.js';
+import { trades$TRADE as TRADE, trades$cameAs as cameAs } from './core.js';
 export const home = () => S?.hm || '', thale = () => !S?.hm || !!S.th9, isHome = k => !!k && home() === k, ROOM9 = k => 'h_' + k, tradeOf = id => /^h_/.test(id || '') ? id.slice(2) : '';
 // The stranger whom you once got out of the snow was Osric Thale. Since the new openings only the goldsmith has met him
 export const rescued = () => !S?.nb9 || cameAs(S) === 'gold';

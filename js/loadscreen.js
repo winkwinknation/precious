@@ -1,12 +1,12 @@
 // The screen between two places: a picture of where you are going, its name, and a hint.
 // Everything on it moves by itself (ui.css), so it goes on moving while the next place is being built.
 // The pictures are taken in the game itself: testload.js makes art/at-*.webp.
-import { S } from './state.js'; import { cameAs } from './trades.js'; import * as Dw from './dwell.js';
+import { S } from './state.js'; import { trades$cameAs as cameAs } from './core.js'; import * as Dw from './dwell.js';
 import { input } from './core.js';
 import { fade } from './ui.js';
 import { LEVELS } from './mine.js';
 import { ROOMS } from './rooms.js';
-import { REG } from './regions.js';
+import { regions$REG as REG } from './core.js';
 import { pack } from './core.js';
 
 const wait = ms => new Promise(r => setTimeout(r, ms)), touch = () => input.touch;

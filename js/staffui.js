@@ -8,7 +8,7 @@ import { Person, pending, CAST } from './people.js';
 import { el, btn, crowns, toast, close, talk, thumb } from './ui.js';
 import { sheet, row, rows, grid, empty, kit, pic } from './panels.js';
 import { sfx } from './audio.js';
-import * as C from './staff.js'; import * as Gw from './glasscrew.js'; import { CUTT } from './glass.js'; import { golem } from './golemkit.js'; import * as GO from './golem.js'; import * as Sw from './spellwork.js'; import { ground, ELSE } from './city.js'; import { Smith } from './smith.js'; import { Work } from './worker.js'; import { M } from './craft_smelt.js';
+import * as C from './staff.js'; import * as Gw from './glasscrew.js'; import { CUTT } from './glass.js'; import { golem } from './golemkit.js'; import * as GO from './golem.js'; import * as Sw from './spellwork.js'; import { ground, ELSE } from './city.js'; import { smith$Smith as Smith } from './core.js'; import { Work } from './worker.js'; import { M } from './craft_smelt.js';
 
 const { WHO, POST, PK } = C, name = p => WHO[p.id].n, short = p => name(p).split(' ')[0], He = p => p.gm ? 'It' : WHO[p.id].f ? 'She' : 'He', his = p => p.gm ? 'its' : WHO[p.id].f ? 'her' : 'his', him = p => p.gm ? 'it' : WHO[p.id].f ? 'her' : 'him', win = (p, t) => p.gm ? C.GM.talk(p) : person(p, t), low = t => t[0].toLowerCase() + t.slice(1);
 let G = null; export const bind = g => { G = g; g.pip = askPip; g.pipNote = pipNote; Town.annex.commons = { arrive() { }, use(id) { if (id === 'hire') board(); else if (id === 'box') box(); } }; C.hooks.up = p => { sfx('done'); toast(`${name(p)} is level ${p.lv} now.${C.dueP(p) ? ` Talk to ${him(p)}: ${He(p).toLowerCase()} has learned something new.` : ''}`, 'good', 7000); }; };

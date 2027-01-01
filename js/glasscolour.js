@@ -3,7 +3,7 @@
 import { S, upv, changed, known, itemName } from './state.js';
 import { METALS } from './metal.js';
 import { clamp, lerp, smooth } from './core.js';
-import { DYE, DK, POT, SOAP, brew, HUES, plainName, skin, patch } from './shades.js';
+import { shades$DYE as DYE, shades$DK as DK, shades$POT as POT, shades$SOAP as SOAP, shades$brew as brew, shades$HUES as HUES, shades$plainName as plainName, shades$skin as skin, shades$patch as patch } from './core.js';
 import { CANE, CK, DECO, slice, plan9 } from './deco.js';
 import { GLASS, DECOS, RINGS, gtOf, small, SCENES } from './glass.js';
 
@@ -14,7 +14,7 @@ import { gain, sk } from './skills.js';
 import { sfx } from './audio.js';
 import { tw as cityTw } from './state.js';
 
-import { THREE, V3, RNG, PI, TAU, damp, noise3, input } from './core.js';
+import { THREE, V3, RNG, PI, TAU, damp, noise3, input, shades$shine as shine, shades$rareK as rareK } from './core.js';
 import { mat, light } from './tex.js';
 import { Macro, add, cyl, M } from './craft_smelt.js';
 import { std, leave } from './craft_lab.js';
@@ -23,7 +23,6 @@ import { lathe } from './designs.js';
 import { craft as ui } from './ui.js';
 import { loop, stopLoops } from './audio.js';
 import { turnedGlass, shelfGlass } from './hotglass.js';
-import { shine, rareK } from './shades.js';
 // ---- craft_mix.js
 const $craft_mix = (() => {
 // Two scenes of the glassworks: the scales, where sand, ash and lime are weighed and raked together, and the small pot, where a metal gives the glass its colour.

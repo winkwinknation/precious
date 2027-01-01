@@ -2,7 +2,7 @@
 // small cogs going into a clock, a plane on a board. Like smith.js, everything is measured from the feet of whoever works:
 // x to their left, y up, z the way they face. When there is nothing to do, the tools are put away (staffui.js).
 import { THREE, PI, TAU, V3, clamp, lerp, smooth } from './core.js';
-import { reach } from './smith.js';
+import { smith$reach as reach } from './core.js';
 
 const UP = V3(0, 1, 0), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), MT = {}, std = (k, o) => MT[k] ||= new THREE.MeshStandardMaterial(o);
 const steel = () => std('steel', { color: 0x9a9da2, roughness: .38, metalness: .95 }), iron = () => std('iron', { color: 0x35332f, roughness: .62, metalness: .8 }), brass = () => std('brass', { color: 0xd8a848, roughness: .3, metalness: 1 }), gold = () => std('gold', { color: 0xffc860, roughness: .22, metalness: 1 }), pale = () => std('pale', { color: 0xc79a62, roughness: .7 }), dark = () => std('dark', { color: 0x5a3820, roughness: .6 });

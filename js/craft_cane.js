@@ -11,7 +11,7 @@ import { sfx, loop, stopLoops } from './audio.js';
 import { Person, CAST } from './people.js';
 import { turnedGlass, shelfGlass } from './hotglass.js';
 import { slice } from './deco.js';
-import { shine } from './shades.js';
+import { shades$shine as shine } from './core.js';
 import { glassMesh, heightOf } from './glass.js';
 
 const face = (k, c, n = 256) => { const v = document.createElement('canvas'); v.width = v.height = n; slice(v.getContext('2d'), n / 2, n / 2, n * .49, n * .49, k, c); const t = new THREE.CanvasTexture(v); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }, rgb = c => new THREE.Color(c[0], c[1], c[2]);

@@ -7,7 +7,7 @@ import { DESIGNS, m2 } from './designs.js';
 import { hold } from './setting.js';
 import { alloy } from './metal.js';
 import { finish, lathe, tube, xf, merge, plate, ball, bar, hoop, rad, FRONT, Q, gauss } from './shapes.js';
-import * as Bk from './bowkit.js';  import { psHard } from './folded.js';
+import * as Bk from './bowkit.js';  import { folded$psHard as psHard } from './core.js';
 
 // ---- woodtools.js
 const $woodtools = (() => {

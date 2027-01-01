@@ -3,7 +3,7 @@
 // All of them look along +z. Everything is in metres.
 import { THREE, V3, PI, TAU, clamp, lerp, smooth, noise3, RNG } from './core.js';
 import { light } from './tex.js';
-import { surfaceNets } from './sdf.js';
+import { sdf$surfaceNets as surfaceNets } from './core.js';
 
 const mix = (a, b, t) => { t = clamp(t); return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }, mul = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
 const n3 = (x, y, z, f, s = 0) => noise3(x * f + s, y * f + s * 1.7, z * f - s);

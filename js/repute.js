@@ -1,6 +1,6 @@
 // Your name in town: how far it has travelled (renown), what each part of town thinks of you, what you are known for, and what people say to you in the street.
 // Most of it is worked out from what you have done, so an old save has its good name from the first day. Only what fades or can be made good again is stored: S.op = { m, adj, t, k, ... }
-import { cameAs } from './trades.js';
+import { trades$cameAs as cameAs } from './core.js';
 import { S, has9, changed, below, commission, DESIGNS, GEMS as G9, room, tradeOf, repOf, buyerFor, itemValue, itemName } from './state.js';
 import { el, modal, toast } from './ui.js';
 import { sk } from './skills.js'; import { LEVELS } from './mine.js';

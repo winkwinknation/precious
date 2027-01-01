@@ -1,5 +1,5 @@
 // The dungeons: which doors there are and what they want to see, one trip from stair to stair, what falls, what is written on the walls, and what is waiting on the bottom floor.
-import { cameAs } from './trades.js';
+import { trades$cameAs as cameAs } from './core.js';
 import * as Rp from './repute.js'; import { V3 } from './core.js';
 import { S, METALS, GEMS, CUTS, earn, changed, lvOf, itemValue, itemName, has9 } from './state.js';
 import { LEVELS } from './mine.js'; import * as Kit from './fightkit.js'; import { dressAtLid } from './dress.js';

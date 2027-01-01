@@ -9,7 +9,7 @@ import * as B from './brew.js';
 import { STUFF, SK, GN, MALT, YEAST, BREW, BK, TYPE, WORK, UP, STARS, STARN, WANT, RACK } from './brewstuff.js';
 import * as W from './brewwork.js';
 import * as R from './brewroom.js';
-import * as Lb from './brewlabel.js';
+import { brewlabel$ as Lb } from './core.js';
 import * as F from './food.js';
 import * as T from './tavern.js';
 import { drinkObj } from './tavernlife.js';

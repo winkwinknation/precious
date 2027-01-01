@@ -12,7 +12,7 @@ import { X4, QU4, ORDER4 } from './xdata.js';
 
 import { SP7, QU7, ORDER7 } from './spells7.js';
 
-import { sign } from './signs.js';
+import { signs$sign as sign } from './core.js';
 
 // ---- spells5.js
 const $spells5 = (() => {

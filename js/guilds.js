@@ -6,7 +6,7 @@ import { gain, XP } from './skills.js';
 import { el, toast, crowns } from './ui.js';
 import { sfx } from './audio.js';
 import { clamp } from './core.js';
-import { WOOD } from './timber.js'; import { TRADE } from './trades.js';
+import { WOOD } from './timber.js'; import { trades$TRADE as TRADE } from './core.js';
 import { NEW5, MORE, WHAT5, PERK5, trial5, bind5, gifts, sow, rolls5, token9 } from './guilds2.js'; // the five that do not look at a piece of work
 
 let G = null; export const bind = g => { G = g; bind5(g, { options, tryOpt, ranks, raise, cut: houseCut }); const was = TALK2.lund; Object.assign(TALK2, { dunstan: () => talkThird('smith'), caspar: () => talkThird('clock'), ivar: () => G.ivar9 ? G.ivar9(() => talkThird('glass')) : talkThird('glass'), lund: () => G.mode === 'indoors' && G.cur?.def?.id === 'joinery' ? lundHere() : was() }); };

@@ -1,6 +1,6 @@
 // Inside the brewhouse at the harbour: the hall with the copper, the mash tun, the press, the still and the row of tuns, and the vaulted cellar underneath.
 // What stands in it depends on what you have built (brewstuff.js UP). The work itself is in brewwork.js.
-import * as Lb from './brewlabel.js';
+import { brewlabel$ as Lb } from './core.js';
 import { THREE, V3, RNG, PI, TAU } from './core.js';
 import { light, mat } from './tex.js';
 import { MATS, defMat } from './world.js';

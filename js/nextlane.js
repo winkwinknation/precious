@@ -7,7 +7,7 @@ import { PLACES } from './city.js';
 import { Builder } from './world.js';
 import { wallLamp } from './build.js';
 import { el, toast, close, fmt } from './ui.js';
-import * as P from './panels.js'; import { start9 } from './story.js'; import { cameAs } from './trades.js';
+import * as P from './panels.js'; import { start9 } from './story.js'; import { trades$cameAs as cameAs } from './core.js';
 
 let G = null;
 const SIGN = { next: 'THE ORE HOUSE', next2: 'THE COUNTING HOUSE', smithy: 'THE SMITHY', engine: 'THE ENGINE HOUSE' }, INK = { bg: '#3a2c22', fg: '#b89a5c', frame: 0 }; // painted like the sign on the workshop

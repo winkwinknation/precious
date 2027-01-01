@@ -1,6 +1,6 @@
 // Four spells for the kitchen, the larder, the farm and the brewhouse. Only words and numbers. The rules are in spells.js, and what they do is in foodmagic.js.
 // Their questions only come up when you do the work they are for: need7 is filled in by foodmagic.js.
-import { sign } from './signs.js';
+import { signs$sign as sign } from './core.js';
 
 export const SP7 = {
   lowf: { n: 'Low flame', el: 'ember', cost: 16, k: 'C', b: 'The fire under your pan does as it’s told. Nothing that you have on the stove or in the oven can burn, until the dish is finished.', w: 'While you’re cooking.' },

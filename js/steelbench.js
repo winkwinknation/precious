@@ -5,21 +5,20 @@ import { S, MK, alloy, changed, room, fullOf, upv, metalValue, stow } from './st
 import { blendOf } from './blends.js';
 import * as Mixes from './mixes.js';
 import { ARMS, hardness, metalName } from './arms.js';
-import { PATS, PALL, patOf, patName, layers, psWork, NMIN } from './folded.js';
+import { folded$PATS as PATS, folded$PALL as PALL, folded$patOf as patOf, folded$patName as patName, folded$layers as layers, folded$psWork as psWork, folded$NMIN as NMIN } from './core.js';
 
 import { el, btn, crowns, toast, close } from './ui.js';
 import { sfx } from './audio.js';
 import * as P from './panels.js';
 import * as X from './skills.js';
 
-import { THREE, V3, TAU, PI, clamp, lerp, smooth, damp, input } from './core.js';
+import { THREE, V3, TAU, PI, clamp, lerp, smooth, damp, input, folded$twistOf as twistOf, folded$NMAX as NMAX } from './core.js';
 import { workMaterial, addWork, folded, alloy as alloy$craft_steel } from './metal.js';
 import { Macro, M, add, cyl } from './craft_smelt.js';
 import { tool, grade } from './craft_bench.js';
 import { Forge, Chart } from './craft_forge.js';
 import { place } from './smithy.js';
 import { rbox } from './props.js';
-import { twistOf, NMAX } from './folded.js';
 import { craft as ui } from './ui.js';
 import { loop, stopLoops } from './audio.js';
 // ---- craft_steel.js

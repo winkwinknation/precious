@@ -83,7 +83,7 @@ import { flames } from './indoors.js';
 import { small as mirror } from './you.js';
 import { loop } from './audio.js';
 import { ROOM9, newWay, big, bigName } from './dwell.js';
-import { OW } from './openwords.js'; import { PW } from './plotwords.js'; import { cameAs } from './trades.js';
+import { OW } from './openwords.js'; import { PW } from './plotwords.js'; import { trades$cameAs as cameAs } from './core.js';
 import { note } from './panels.js'; import * as Me from './me.js'; import { onForm, clothMat } from './clothmesh.js'; import { CUT } from './cloth.js';
 import { Person, CROWD } from './people.js';
 

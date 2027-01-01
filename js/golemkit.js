@@ -13,7 +13,7 @@ import { GEMS } from './gems.js';
 import { woodMat } from './woodtex.js';
 
 
-import { reach } from './smith.js';
+import { smith$reach as reach } from './core.js';
 // ---- guardkit.js
 const $guardkit = (() => {
 // The four golems that come along with you: their heads, what they carry, and how they hold it. The body itself is in golemkit.js, what they do in a fight is in guards.js.

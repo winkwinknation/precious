@@ -21,7 +21,7 @@ import { ROOMS } from './rooms.js';
 import { PLACES, late } from './city.js';
 import { MDOOR } from './millstream.js';
 import { doorName, annex } from './townlife.js';
-import { TRADE } from './trades.js';
+import { trades$TRADE as TRADE } from './core.js';
 import { isHome } from './dwell.js';
 import { cuttable, shelfwall, tallframe } from './tailorroom.js'; import { bundle, clothMat } from './clothmesh.js';
 
@@ -144,7 +144,7 @@ const DEF = {
   cloth: { n: 'Your workshop for clothes', big: 'tailor', sub: 'A long table, a wall of cloth, and a tall mirror', w: 8.2, d: 6.8, h: 3.2, wc: [1.02, .95, .84], dc: [.13, .22, .23], tc: [.80, .78, .70], fc: [.84, .68, .52], bc: [.34, .25, .19], hemi: 2.4, nx: .9, nw: 2.3, lx: -1.7, lz: 1.9, ly: 2.35, lp: 12, noc: 1, per: 3, fit: [.56, .34, .26], at: [1.7, 2.6, 0], from: { table: [.1, 1.25, 0] },
     build(b, I) {
       const X = 4.1, Z = 3.4, L = [], G = { p: V3(X - .76, 1.47, -Z + .76), ry: -PI / 4, w: .9, h: 2.0, far: 8 }, T = [.16, .26, .28];
-      cuttable(b, I, L, .1, -.45, { f: 'linen', c: 0x8f2d22 }, 3.2); I.spot('tl:table', .1, .98, -.2, 'Work at the cutting table', 2.4); I.cw9 = [[-X, .62, PI / 2], 1.30, 3]; shelfwall(b, ...I.cw9); I.spot('tl:cloth', -X + .4, 1.45, .62, 'Look at the cloth', 2.1); I.fp9 = [[-.95, 2.75, 2.9], [2.75, -.1, -1.2]];
+      cuttable(b, I, L, .1, -.45, { f: 'linen', c: 0x8f2d22 }, 3.2); I.spot('tl:table', .1, .98, -.2, 'Work at the cutting table', 2.4); I.cw9 = [[-X, .62, PI / 2], 1.30, 3]; shelfwall(b, ...I.cw9); I.spot('tl:cloth', -X + .4, 1.45, .62, 'Look at the cloth', 2.1); I.fp9 = [[2.95, .05, -1.0], [3.50, -.78, -1.2]];
       tallframe(b, G); (I.mirrors9 ||= []).push({ ...G }); I.spot('tl:mirror', G.p.x - .2, 1.5, G.p.z + .2, 'Look in the mirror', 2.1); Room.rug(b, 2.55, -1.75, 1.3, 1.0, { ry: PI / 4, c: [.20, .32, .34] });
       // the small desk with the order book, next to the door
       inside(b, 3.05, 0, Z - .02, PI, () => { W2(b, 'painted', .56, .96, .40, 0, .48, .22, { c: T, r: .012 }); W2(b, 'oak', .64, .035, .50, 0, .985, .25, { c: OK, r: .010 }); b.solid(0, .24, .64, .5); Room.openBook(b, 0, 1.004, .26, .17, .26, .06); Room.inkwell(b, .24, 1.004, .12); Room.quill(b, .24, 1.03, .12, .5); }); I.spot('tl:book', 3.05, 1.05, Z - .28, 'Look at the order book', 1.7);

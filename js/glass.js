@@ -1,7 +1,7 @@
 // Everything that is made of glass: the kinds of glass, the pieces, what they need, what they are worth and how they are judged. The work itself is in craft_glass.js, the glass in hotglass.js.
 // Like arms, clocks and things of wood, these live next to the jewellery patterns in DESIGNS, but hidden from everything that goes through all patterns. GLASS is the list of them.
 import { THREE, PI, clamp, lerp, smooth, RNG } from './core.js';
-import { css, rareK as rare9 } from './shades.js';
+import { shades$css as css, shades$rareK as rare9 } from './core.js';
 import { DESIGNS } from './designs.js';
 import { curve, shelfGlass, turnedGlass, rodGlass, joinGlass } from './hotglass.js';
 import { light, mat } from './tex.js';

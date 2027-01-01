@@ -2,7 +2,7 @@
 // A piece is { c: which of the colours, p: its outline, g: the part of the picture it belongs to }. x runs from 0 to A (width / height), y from 0 (top) to 1. Later pieces lie on top of earlier ones.
 // A window in the game is { p: picture, c: [colours, each { a, o, g }], q: how well it has been made }.
 import { RNG, PI, TAU, clamp, lerp } from './core.js';
-import { shine } from './shades.js';
+import { shades$shine as shine } from './core.js';
 
 // ---------- outlines ----------
 const arc = (x, y, r, a0, a1, n = 18, ry = r) => Array.from({ length: n + 1 }, (_, i) => { const a = lerp(a0, a1, i / n); return [x + Math.cos(a) * r, y + Math.sin(a) * ry]; });
