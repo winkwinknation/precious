@@ -7,7 +7,7 @@ import { Builder, MATS, defMat } from './world.js';
 import { star } from './beastkit.js';
 import { toast } from './ui.js';
 import { sfx } from './audio.js';
-import { FOE, HPK, HITK } from './beasts.js';
+import { FOE, HPK, HITK, harm9 } from './beasts.js';
 import * as Mv from './moves.js'; import * as Cl from './clash.js';
 
 export const FOES = {}; const ang = a => Math.atan2(Math.sin(a), Math.cos(a)), CALM = ['stand', 'roam', 'dead', 'chest', 'hide', 'sit'], rnd = Math.random;
@@ -97,7 +97,7 @@ export const puff = (B, p, R = 2, c = [.4, .34, .28]) => { const m = B.m; for (l
 // ---------- the head that all of them share. husks.js hands it to Host ----------
 export const Brain = {
   hatch(k, p, o = {}) {
-    const m = this.m, D = FOES[k], u = m.L.pow, s = D.s * (D.big ? 1 : 1 + (m.r() - .5) * .1) * (o.s || 1), b = { k, D, name: D.n, p: p.clone(), home: p.clone(), yaw: o.yaw ?? Math.floor(m.r() * 4) * PI / 2, st: D.hide ? 'hide' : 'roam', t: m.r() * 3, ph: 0, amt: 0, up: D.hide ? 0 : 1, sd: m.r() * 99, f: m.hall.deep, max: D.hp * Math.pow(HPK, u - 1) * (o.hp || 1), hit: D.hit * Math.pow(HITK, u - 1) * (o.hit || 1), r: D.r * (o.s || 1), side: m.r() < .5 ? 1 : -1, stones: [], iron: 1, s, big: D.big ? 1 : 0, brain: 'foe', phase: 1, cd: {}, wA: 0, sA: 0, dz: 0, rec: 0, dead: 0, fly: D.fly || 0, need: D.need || (D.big ? 2 : 1), wood: D.mat === 'wood' ? 1 : 0, flesh: D.mat === 'flesh' ? 1 : 0, sea: D.sea || 0, hide: D.say || '', thin: 1 }; b.hp = b.max; b.midY = D.mid ?? (b.fly || .9 * s); b.eyeY = D.eye ?? b.midY + .1;
+    const m = this.m, D = FOES[k], u = m.L.pow, s = D.s * (D.big ? 1 : 1 + (m.r() - .5) * .1) * (o.s || 1), b = { k, D, name: D.n, p: p.clone(), home: p.clone(), yaw: o.yaw ?? Math.floor(m.r() * 4) * PI / 2, st: D.hide ? 'hide' : 'roam', t: m.r() * 3, ph: 0, amt: 0, up: D.hide ? 0 : 1, sd: m.r() * 99, f: m.hall.deep, max: D.hp * Math.pow(HPK, u - 1) * (o.hp || 1), hit: D.hit * Math.pow(HITK, D.big ? u - 1 : harm9(u)) * (o.hit || 1), r: D.r * (o.s || 1), side: m.r() < .5 ? 1 : -1, stones: [], iron: 1, s, big: D.big ? 1 : 0, brain: 'foe', phase: 1, cd: {}, wA: 0, sA: 0, dz: 0, rec: 0, dead: 0, fly: D.fly || 0, need: D.need || (D.big ? 2 : 1), wood: D.mat === 'wood' ? 1 : 0, flesh: D.mat === 'flesh' ? 1 : 0, sea: D.sea || 0, hide: D.say || '', thin: 1 }; b.hp = b.max; b.midY = D.mid ?? (b.fly || .9 * s); b.eyeY = D.eye ?? b.midY + .1;
     b.v = D.body({ s, sd: Math.floor(b.sd * 7) % 997, th: m.hall.th, b, m }); b.v.g.position.copy(b.p); b.v.g.rotation.y = b.yaw; m.scene.add(b.v.g); if (b.v.lamp) m.lampP?.push(b.v.lamp); D.born?.(this, b); this.foe(b, .016, { D: 99, T: b.yaw, sees: 0, q: V3(0, 0, 1), k: 1, P: m.camera.position }); return b;
   },
   // which blow comes next

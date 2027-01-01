@@ -194,7 +194,7 @@ export function trace(m) { for (const q of m.rooms) { q.in9 = null; q.dp9 = -1; 
 const wt = k => clamp((FOES[k]?.hp || 90) / 95, .4, 1.25), far = k => k === 'lamp' || k === 'bat9x' || ['shoot', 'help'].includes(FOES[k]?.role), pack = k => !!FOES[k]?.pack, hides = k => !!FOES[k]?.hide;
 const spot = (H, q, x, z, g = .5) => { const m = H.m, ok = (X, Z) => m.free(q, X, Z, g) && !H.L.some(b => !b.gone && Math.hypot(b.p.x - X, b.p.z - Z) < 1.1); if (ok(x, z)) return V3(x, q.y, z); for (let d = .35; d < 3.2; d += .35) for (let i = 0; i < 10; i++) { const a = i * .628 + d * 3; if (ok(x + Math.cos(a) * d, z + Math.sin(a) * d)) return V3(x + Math.cos(a) * d, q.y, z + Math.sin(a) * d); } return H.inRoom(q); };
 // Somebody at a place of its own. look: where it's looking. o.b: what else it should know
-function put(H, q, k, x, z, look, o = {}) {
+export function put(H, q, k, x, z, look, o = {}) {
   const P = H.m.hall; if (!k || P.cap && H.L.length >= P.cap + 2) return null; const p = spot(H, q, x, z); if (!p) return null; const b = H.make(k, p); b.R = q; b.home.copy(p); H.L.push(b); if (hides(k)) return b; const yaw = look === undefined ? rnd() * 6.283 : typeof look === 'number' ? look : Math.atan2(look.x - p.x, look.z - p.z); b.yaw = yaw; b.v.g.rotation.y = yaw; b.st = 'roam'; if (o.post) b.post9 = { x: p.x, z: p.z, yaw, k: o.post }; if (o.nap) nap(b); Object.assign(b, o.b); return b;
 }
 const nap = b => { if (b.k === 'lamp' || b.fly) return; b.st = 'stand'; b.zz9 = 1; b.post9 = null; b.up = b.D ? b.D.nap ?? .25 : 0; };

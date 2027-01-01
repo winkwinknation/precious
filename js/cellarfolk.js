@@ -57,7 +57,7 @@ export class Rat9 extends Body {
 }
 const CRAT = [{ key: 'cr0', sd: 3, b: [.098, .076, .060], q: [.155, .130, .102], n: 1700, L: .044, w: .0078, eye: [.55, .16, .03] }, { key: 'cr1', sd: 8, b: [.056, .050, .047], q: [.100, .090, .082], n: 1700, L: .046, w: .0078, eye: [.55, .16, .03] }, { key: 'cr2', sd: 12, b: [.145, .104, .068], q: [.215, .175, .130], n: 1700, L: .042, w: .0078, eye: [.55, .16, .03] }];
 const lieStill = (B, b) => { void B; b.v.g.traverse(o => { if (o.isMesh) o.castShadow = o.castShadow; }); };
-foe('crat9', { n: 'A cellar rat', hp: 28, hit: 10.5, r: .27, sp: 3.1, keep: 1.35, tk: 7, mat: 'flesh', wakeS: 'squeak9', pack: [2, 3], body: o => new Rat9(o, CRAT[o.sd % 3]), mid: .26, eye: .3, spots: [[0, .18, .02, .24], [0, .18, .24, .15, 'head']], foot: 'skit', starY: .62, dieT: .35, dieS: 'squeak9', c: [2.4, 1.2, .5], dust: [.34, .28, .22], s: 1.75, goneT: 9, die: lieStill,
+foe('crat9', { n: 'A cellar rat', hp: 40, hit: 10.5, r: .27, sp: 3.1, keep: 1.35, tk: 7, mat: 'flesh', wakeS: 'squeak9', pack: [2, 3], body: o => new Rat9(o, CRAT[o.sd % 3]), mid: .26, eye: .3, spots: [[0, .18, .02, .24], [0, .18, .24, .15, 'head']], foot: 'skit', starY: .62, dieT: .35, dieS: 'squeak9', c: [2.4, 1.2, .5], dust: [.34, .28, .22], s: 1.75, goneT: 9, die: lieStill,
   mv: {
     bite: { n: 'Bite', a: 'hit', r: [0, 1.9], t: [.30, .42], reach: 1.3, ang: .9, run: 3.6, len: .24, rest: .95, w: 3, how: 'It sits back, lifts its head and shows you its teeth.' },
     leap: { n: 'At your throat', a: 'step', r: [1.2, 3.8], t: [.42, .42], sh: 'pounce', reach: .9, len: .42, lift: .7, maxd: 3.4, rest: 1.15, how: 'It presses its belly to the floor and lays its ears back.' },
@@ -81,7 +81,7 @@ class Louse extends Body {
     E(this.hd, 1.0 * k + (p.mv === 'butt' ? -.45 * p.w + .3 * p.s : 0), p.look * .4, 0); for (const s of [-1, 1]) E(J['an' + s], .22 * S(p.t * 4 + s) - .2 * p.w, s * (.15 * S(p.t * 5.3 + s) - .8 * k), 0); this.ey.visible = k < .8; this.gl.position.set(0, .40, .1);
   }
 }
-foe('louse9', { n: 'A woodlouse', hp: 48, hit: 14, r: .36, sp: 1.5, keep: 1.7, mat: 'iron', wakeS: ['skit', 'creak'], body: o => new Louse(o), mid: .36, eye: .4, spots: [[0, .12, 0, .22], [0, .12, .22, .16], [0, .12, -.22, .16]], foot: 'skit', starY: .9, dieT: .5, dieS: 'crack', c: [2.2, 2.0, 1.4], dust: [.4, .36, .3], s: 2.1, goneT: 9, die: lieStill,
+foe('louse9', { n: 'A woodlouse', hp: 60, hit: 14, r: .36, sp: 1.5, keep: 1.7, mat: 'iron', wakeS: ['skit', 'creak'], body: o => new Louse(o), mid: .36, eye: .4, spots: [[0, .12, 0, .22], [0, .12, .22, .16], [0, .12, -.22, .16]], foot: 'skit', starY: .9, dieT: .5, dieS: 'crack', c: [2.2, 2.0, 1.4], dust: [.4, .36, .3], s: 2.1, goneT: 9, die: lieStill,
   armour(B, b) { return b.st !== 'dazed' ? .45 : 0; }, say: 'Its back is as hard as a roof. Step aside when it rolls, and let it run into a wall.', tick(B, b, dt) { if (b.st === 'own' && b.own === 'snap' && b.mv?.id === 'roll') { if (rnd() < dt * 12) sfx('knock', .25); crash(B, b, dt, 3.4, 'It’s hit the wall, and now it’s lying on its back. That’s where it’s soft.'); } },
   mv: {
     butt: { n: 'Head down', a: 'hit', r: [0, 1.9], t: [.36, .46], reach: 1.45, ang: .9, run: 3, len: .26, rest: 1.05, w: 2.4, how: 'It draws in its feelers and lowers its head.' },

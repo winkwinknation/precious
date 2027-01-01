@@ -6,7 +6,7 @@ import { el, btn, close, toast, crowns, fmt } from './ui.js';
 import * as P from './panels.js';
 import * as X from './halls.js'; import * as Kit from './fightkit.js';
 import * as Dv from './delve.js';
-import { dressAtLid } from './dress.js';
+import { dressAtLid } from './dress.js'; import * as Sp from './spoils.js';
 import { sfx } from './audio.js';
 import { DESIGNS } from './designs.js';
 
@@ -22,12 +22,14 @@ export const priceOf = o => Math.max(30, Math.round(unitOf(o.from) * 5.5 * (.8 +
 const WHO = ['a retired captain who has a whole room full of them', 'a lady in the Crown who never says what she wants them for', 'a schoolmaster from Tamar', 'two brothers who can’t agree on anything else', 'somebody who writes very long letters and never comes themself'];
 function sell(o) { const c = priceOf(o); S.dv.old = olds().filter(q => q !== o); st().sold++; earn(c, 'found'); changed('own'); return c; }
 
+// The strongest place that you have been to, and what the money is like there
+const depth = () => { const D = X.hl().deep || {}; let p = .9, u = 5; for (const id in D) { const h = X.HALL[id]; if (!h?.pow) { if (id === 'below' && D[id]) { const q = 5.6 + .2 * Math.min(D[id], 30); if (q > p) { p = q; u = 2500 + (q - 5.6) * 900; } } continue; } const f = Math.min(h.pow.length, D[id]); if (f && h.pow[f - 1] > p) { p = h.pow[f - 1]; u = h.u[f - 1]; } } return [p, u]; };
 // ---------- the table with the maps ----------
 export function maps() {
   const H = X.hl(), d = H.deep?.[ID] || 0, h = X.HALL[ID]; P.sheet(own() ? 'Your lantern house' : 'Philippa’s lantern house', 'What’s down there, and what you’ve brought up', draw => {
     const L = olds(), l = st().last; return [P.h4('The old cellars'), P.rows(P.row(d ? `You’ve been to floor ${d} of ${h.floors}.` : 'You haven’t been down there yet.', d ? d < h.floors ? 'It gets harder further down, and there’s more to find.' : 'You’ve seen all of it. But the cellars are never quite the same twice.' : 'Climb down through the shaft in the middle of the room.', null, l ? el('span', '', l.ok ? `Last time: ${crowns(l.v)}` : 'Last time you were carried out') : null)),
       P.h4('Old and broken things'), L.length ? P.rows(...L.slice(0, 12).map(o => P.row(Dv.oldN(o).replace(/^./, c => c.toUpperCase()), `From ${X.HALL[o.from]?.n.replace(/^The /, 'the ') || 'the dungeons'}. A goldsmith could mend it. A collector takes it as it is.`, crowns(priceOf(o)), btn('Sell it', () => { const c = sell(o); sfx('coins'); toast(`Sold to ${WHO[st().sold % WHO.length]}, for ${crowns(c)}.`, 'good', 5000); draw(); }, { pri: 1, off: pupil() && st().les === 'piece' })))) : P.empty('You haven’t got any at the moment. They lie in chests, and in places where nobody has looked for a long time.'), L.length > 1 && !pupil() ? el('div', 'acts', btn(`Sell all ${L.length}, ${crowns(L.reduce((a, o) => a + priceOf(o), 0))}`, () => { let c = 0; for (const o of [...L]) c += sell(o); sfx('coins', 8); toast(`Sold for ${crowns(c)}.`, 'good'); draw(); })) : null,
-      ...(own() ? [P.h4('For the house'), P.kit.upRows(['dtab', 'dbed', 'dflask'], draw, {}, 'philippa')] : [])];
+      ...(S.q?.f?.sw9 || d ? Sp.rows(draw, ...depth()) : []), ...(own() ? [P.h4('For the house'), P.kit.upRows(['dtab', 'dbed', 'dflask'], draw, {}, 'philippa')] : [])];
   }, { size: 'mid' });
 }
 export function use(id) { if (id === 'hatch') { X.unlock(ID); X.enter(ID); } else if (id === 'arms') S.q.f.sw9 ? dressAtLid(() => close(true)) : Kit.rackSword(P, close, () => G?.save?.()); else if (id === 'maps') maps(); }
