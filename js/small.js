@@ -23,6 +23,7 @@ import { MDOOR } from './millstream.js';
 import { doorName, annex } from './townlife.js';
 import { TRADE } from './trades.js';
 import { isHome } from './dwell.js';
+import { cuttable, shelfwall, tallframe } from './tailorroom.js'; import { bundle, clothMat } from './clothmesh.js';
 
 const { put } = Props, OK = [.62, .47, .34], PALE = [.92, .84, .66], IRON = [.42, .42, .45], GLOW = [.85, .26, .06], SM = () => light() ? .5 : 1, seg = n => Math.max(8, Math.round(n * SM()));
 const turn = (b, m, P, x, y, z, o = {}) => b.geo(m, lathe(P, seg(o.n || 28)), x, y, z, o), ball = (b, m, r, x, y, z, o = {}) => b.geo(m, new THREE.SphereGeometry(r, seg(16), seg(12)), x, y, z, o);
@@ -53,7 +54,7 @@ function room(b, I, o) {
   const W = o.w || 6.4, D = o.d || 5.4, w2 = W / 2, d2 = D / 2, H = o.h || 2.75;
   shell(b, I, { w: W, d: D, h: H, wall: 'plaster', wc: o.wc, dado: o.dado ?? .9, dc: o.dc || [.70, .56, .44], holes: { n: [{ x: o.nx ?? 0, y: o.ny || .98, w: o.nw || 1.5, h: 1.15, c: o.tc || [.66, .5, .38] }], s: [/* the shell counts from the left as you look at a wall, so the south wall is the other way round */ { x: -1.7, y: 0, w: 1.05, h: 2.1, door: 1, c: [.42, .31, .23] }, { x: 1.1, y: .95, w: 1.5, h: 1.15, c: o.tc || [.66, .5, .38] }], e: [], w: [] } });
   if (o.floor === 'stone') slabs(b, 'flag', -w2, -d2, w2, d2, 0, .62, [.62, .58, .52], [.86, .8, .72]); else boards(b, 'wood', -w2, -d2, w2, d2, 0, o.fc || [.76, .60, .46], { w: .19, seed: o.seed || 5 });
-  beams(b, W, D, H, { gap: 1.5, c: o.bc || [.38, .28, .2] }); I.lamp(o.lx ?? .2, o.ly || 2.05, o.lz ?? .1, o.lp || 10, { r: 8 }); if (!o.noc) hang(b, w2 - .16, 1.72, d2 - 1.35 - (o.cz || 0), -PI / 2, .86, o.ap || [.5, .36, .24]); if (!o.noc) rod(b, 'brass', [[w2 - .005, 1.72, d2 - 1.35 - (o.cz || 0)], [w2 - .1, 1.74, d2 - 1.35 - (o.cz || 0)]], .009); if (o.pic) for (const [m, x, y, ry, z, a, c] of o.pic) inside(b, x, 0, z, ry, () => framedPic(b, m, 0, y, a, c, { fm: 'oak', c: [.5, .38, .28] }));
+  beams(b, W, D, H, { gap: 1.5, c: o.bc || [.38, .28, .2] }); Room.lantern(b, o.lx ?? .2, o.ly || 2.05, o.lz ?? .1, H); I.lamp(o.lx ?? .2, o.ly || 2.05, o.lz ?? .1, o.lp || 10, { r: 8 }); if (!o.noc) hang(b, w2 - .16, 1.72, d2 - 1.35 - (o.cz || 0), -PI / 2, .86, o.ap || [.5, .36, .24]); if (!o.noc) rod(b, 'brass', [[w2 - .005, 1.72, d2 - 1.35 - (o.cz || 0)], [w2 - .1, 1.74, d2 - 1.35 - (o.cz || 0)]], .009); if (o.pic) for (const [m, x, y, ry, z, a, c] of o.pic) inside(b, x, 0, z, ry, () => framedPic(b, m, 0, y, a, c, { fm: 'oak', c: [.5, .38, .28] }));
   if (!o.noc) put(b, 'pegs9' in Props ? 'pegs9' : 'broom', w2 - .2, 0, d2 - .35, { ry: -PI / 2, alt: () => { rod(b, 'wood', [[w2 - .16, .02, d2 - .42], [w2 - .07, 1.42, d2 - .3]], .013, { c: PALE }); turn(b, 'straw' in MATS ? 'straw' : 'cloth', [[0, 0], [.09, .02], [.07, .2], [.03, .3], [0, .31]], w2 - .165, 0, d2 - .425, { c: [.8, .66, .36] }); } });
 }
 
@@ -140,6 +141,16 @@ const DEF = {
       inside(b, X, 0, .15, -PI / 2, () => { W2(b, 'oak', 2.3, .10, .05, 0, 1.92, .03, { c: OK, r: .01 }); for (let i = 0; i < 5; i++) rod(b, 'iron', [[-.92 + i * .46, 1.92, .05], [-.92 + i * .46, 1.86, .14], [-.92 + i * .46, 1.90, .19]], .008, { c: IRON }); for (const [x, y] of [[.46, 1.62], [.92, 1.62]]) for (let i = 0; i < 4; i++) b.geo('wood', new THREE.TorusGeometry(.17 - .008 * i, .017, 7, 26), x, y, .10 + i * .028, { s: [1, 1.35, 1], c: [.46, .35, .22] }); }); for (let i = 0; i < 3; i++) Room.lantern(b, X - .19, 1.78, -.77 + i * .46, 1.9);
       for (const [x, z, r] of [[3.05, -2.72, .3], [2.5, -2.82, 1.2]]) crate(b, r > 1 ? 'box' : 'crate', x, 0, z, r, { tilt: 0, seed: r * 10, w: .55, d: .42, h: .4 }); strongbox(b, I, -.4, 2.86, PI); hearthy(b, I, 'delve');
     } },
+  cloth: { n: 'Your workshop for clothes', big: 'tailor', sub: 'A long table, a wall of cloth, and a tall mirror', w: 8.2, d: 6.8, h: 3.2, wc: [1.02, .95, .84], dc: [.13, .22, .23], tc: [.80, .78, .70], fc: [.84, .68, .52], bc: [.34, .25, .19], hemi: 2.4, nx: .9, nw: 2.3, lx: -1.7, lz: 1.9, ly: 2.35, lp: 12, noc: 1, per: 3, fit: [.56, .34, .26], at: [1.7, 2.6, 0], from: { table: [.1, 1.25, 0] },
+    build(b, I) {
+      const X = 4.1, Z = 3.4, L = [], G = { p: V3(X - .76, 1.47, -Z + .76), ry: -PI / 4, w: .9, h: 2.0, far: 8 }, T = [.16, .26, .28];
+      cuttable(b, I, L, .1, -.45, { f: 'linen', c: 0x8f2d22 }, 3.2); I.spot('tl:table', .1, .98, -.2, 'Work at the cutting table', 2.4); I.cw9 = [[-X, .62, PI / 2], 1.30, 3]; shelfwall(b, ...I.cw9); I.spot('tl:cloth', -X + .4, 1.45, .62, 'Look at the cloth', 2.1); I.fp9 = [[-.95, 2.75, 2.9], [2.75, -.1, -1.2]];
+      tallframe(b, G); (I.mirrors9 ||= []).push({ ...G }); I.spot('tl:mirror', G.p.x - .2, 1.5, G.p.z + .2, 'Look in the mirror', 2.1); Room.rug(b, 2.55, -1.75, 1.3, 1.0, { ry: PI / 4, c: [.20, .32, .34] });
+      // the small desk with the order book, next to the door
+      inside(b, 3.05, 0, Z - .02, PI, () => { W2(b, 'painted', .56, .96, .40, 0, .48, .22, { c: T, r: .012 }); W2(b, 'oak', .64, .035, .50, 0, .985, .25, { c: OK, r: .010 }); b.solid(0, .24, .64, .5); Room.openBook(b, 0, 1.004, .26, .17, .26, .06); Room.inkwell(b, .24, 1.004, .12); Room.quill(b, .24, 1.03, .12, .5); }); I.spot('tl:book', 3.05, 1.05, Z - .28, 'Look at the order book', 1.7);
+      { const me = new THREE.Mesh(bundle(L), clothMat()); me.receiveShadow = true; me.userData.keep = 1; I.scene.add(me); }
+      shelves(b, I, X - .01, 1.45, -PI / 2, 1.9); strongbox(b, I, -2.95, Z - .35, PI); hearthy(b, I, 'cloth');
+    } },
   trade: { n: 'Your lock-up', big: 'trade', sub: 'A rack, a pair of scales, and a cart by the door', w: 8, d: 6.6, h: 3.0, wc: [.90, .90, .84], dc: [.40, .42, .42], fc: [.78, .62, .46], bc: [.40, .30, .21], hemi: 2.3, nx: -1.9, nw: 1.3, lx: 1.0, lz: -.6, ly: 2.35, lp: 21, at: [1.7, 2.5, 0], from: { cart: [-.1, .2, -.9] },
     build(b, I) {
       const X = 4, Z = 3.3;
@@ -222,9 +233,9 @@ function backdoor(b, I, k, x, z, ry) {
   });
   I.spot('home9', x + Math.sin(ry) * .1, 1.15, z + Math.cos(ry) * .1, () => isHome(k) ? 'Go through to your rooms' : 'Knock at the door', 1.9);
 }
-export const hooks = { use: {}, mine: {}, enter: {}, leave: {}, tick: {}, taught: null, name: null, door: null, out: null };
+export const hooks = { use: {}, mine: {}, enter: {}, leave: {}, tick: {}, taught: null, name: null, door: null, out: null, only: {} }; // only: which of your pieces lie on the shelf, when some of them hang somewhere else (h_cloth.js)
 function goods(I, k) {
-  const L = (hooks.mine[k]?.() || []).slice(-2 * (DEF[k].per || 5)), key = L.map(i => i.id).join(); if (I.sg9 === key || !I.shelf9 || I.shelf9.L < .2) return; I.sg9 = key; if (I.goods9) { I.scene.remove(I.goods9); I.goods9.traverse(o => o.geometry?.dispose?.()); }
+  const L = (hooks.mine[k]?.() || []).filter(hooks.only[k] || (() => true)).slice(-2 * (DEF[k].per || 5)), key = L.map(i => i.id).join(); if (I.sg9 === key || !I.shelf9 || I.shelf9.L < .2) return; I.sg9 = key; if (I.goods9) { I.scene.remove(I.goods9); I.goods9.traverse(o => o.geometry?.dispose?.()); }
   const g = I.goods9 = new THREE.Group(), { x, z, ry, L: len } = I.shelf9, n = DEF[k].per || 5, bx = new THREE.Box3(), v = new THREE.Vector3(); I.scene.add(g); g.position.set(x, 0, z); g.rotation.y = ry;
   if (!L.length) return;
   L.forEach((it, i) => { let m; try { m = it.g9 ? it.g9() : itemGroup(it); } catch { return; } const h = new THREE.Group(); h.add(m); bx.setFromObject(h); bx.getSize(v); const fit = DEF[k].fit || [len / n - .03, .40, .24], q = Math.min(1, fit[0] / Math.max(v.x, .001), fit[1] / Math.max(v.y, .001), fit[2] / Math.max(v.z, .001)); m.scale.multiplyScalar(q); h.updateMatrixWorld(true); bx.setFromObject(h); bx.getCenter(v); m.position.x -= v.x; m.position.z -= v.z; m.position.y -= bx.min.y; h.position.set(-len / 2 + (i % n + .5) * len / n, (DEF[k].row || ROW)[Math.floor(i / n)] + .017, DEF[k].dz || .14); g.add(h); });
@@ -232,7 +243,7 @@ function goods(I, k) {
 function boards9(I) { if (!I.rack9) return; const key = Jo.rackKey(); if (key === I.rk9) return; I.rk9 = key; if (I.rg9) { I.scene.remove(I.rg9); I.rg9.traverse(o => o.geometry?.dispose()); } I.scene.add(I.rg9 = Jo.smallRack(...I.rack9)); }
 void OF; void mul; void fireplace; void framedPic;
 // ---------- where the work goes home to ----------
-const HOME = ['bench', 'saw', 'lathe', 'rack', 'forge', 'brass', 'lamp', 'pot'];
+const HOME = ['bench', 'saw', 'lathe', 'rack', 'forge', 'brass', 'lamp', 'pot', 'table'];
 export const at = { k: null }; // the small place in which the work was started
 export function back(id, from) { const k = at.k; if (!k || DEF[k]?.big !== id) return null; if (!S?.sm?.[k] && !isHome(k) || !HOME.includes(from)) { at.k = null; return null; } return [RID(k), from]; }
 

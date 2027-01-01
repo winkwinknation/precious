@@ -4,9 +4,9 @@ import { THREE, V3, PI, clamp, lerp } from './core.js';
 import { Person } from './people.js';
 import { kitOf, forget, clothMat } from './figure.js';
 import { kindOf } from './tailor.js';
-import { mat } from './tex.js';
+import { mat, light } from './tex.js';
 import { rbox } from './props.js';
-import { MESH, CUT } from './cloth.js';
+import { MESH, CUT, cutOf } from './cloth.js';
 
 const st = v => Math.round(255 * Math.sqrt(clamp(v))), col = h => { const c = new THREE.Color(h); return [st(c.r), st(c.g), st(c.b)]; };
 export { clothMat };
@@ -69,6 +69,18 @@ export function folded(it) {
   g.userData.tall = top + .012; g.userData.w = W; return g;
 }
 
+// ---------- on a rail ----------
+// Clothes that hang next to each other, pressed flat between each other and turned a little towards whoever looks at them. W: what hangs there, w: how long the rail is. The rail runs along x and goes through the origin
+const fold9 = (v, t, k) => t * Math.tanh(v * k / t), flat9 = v => { const a = Math.abs(v), q = Math.max(0, a - .15); return Math.sign(v) * (.40 * (a - q) + .07 * q); };
+export function onRail(W, w = 1.6, o = {}) {
+  W = W.filter(g => g && CUT[cutOf(g)]); const n = W.length; if (!n) return null; const lod = o.lod ?? (light() ? 2 : 1), gap = Math.min(.17, (w - .26) / Math.max(1, n - 1)), L = [], a = o.a ?? .98, q = V3(), wire = { f: 'silk', c: 0x8a8a90 }, oak = { f: 'felt', c: 0x8a5f3c };
+  W.forEach((g, i) => {
+    const e = onForm(g, { lod }).geo.clone(), P = e.attributes.position, N = e.attributes.normal, low = ['skirt', 'apron', 'trousers'].includes(g.t), x0 = (i - (n - 1) / 2) * gap, r = a + .05 * Math.sin(i * 2.4 + 1), c = Math.cos(r), s = Math.sin(r), put = q => { q.rotateY(r); q.translate(x0, 0, 0); L.push(q); }; let top = -9; const y9 = low ? -.108 : -.085; { /* without the body of the dress form */ const A = e.attributes.aC.array, I = e.index.array, b9 = k => Math.abs(A[k * 4] - 161) < 3, J = []; for (let k = 0; k < I.length; k += 3) if (!b9(I[k]) || !b9(I[k + 1]) || !b9(I[k + 2])) for (let t = 0; t < 3; t++) { J.push(I[k + t]); top = Math.max(top, P.getY(I[k + t])); } e.setIndex(J); }
+    for (let k = 0; k < P.count; k++) { const x = P.getX(k), z = P.getZ(k), d = top - P.getY(k), low9 = o.loop ? .62 * Math.max(0, Math.abs(x) - .07) * (1 - Math.min(1, d / .62)) : 0, e9 = Math.min(1, (d + low9) / .95), t9 = o.loop ? .065 + .245 * e9 * e9 * (3 - 2 * e9) : .36, X = fold9(x, t9, 1), Z = flat9(z), dx = Math.max(.15, 1 - (X / t9) ** 2), dz = Math.abs(z) < .15 ? .40 : .12, y = P.getY(k) - top + y9 - low9; q.set(N.getX(k) / dx, N.getY(k), N.getZ(k) / dz).normalize(); P.setXYZ(k, X * c + Z * s + x0, y, -X * s + Z * c); N.setXYZ(k, q.x * c + q.z * s, q.y, -q.x * s + q.z * c); } L.push(e);
+    if (o.loop) return; const h = new THREE.TorusGeometry(.019, .0023, 5, 12, PI * 1.25); h.rotateZ(-PI * .25); put(weave(h, wire)); const k = new THREE.CylinderGeometry(.0023, .0023, low ? .060 : .075, 5); k.translate(0, low ? -.048 : -.055, 0); put(weave(k, wire)); if (low) { const b = rbox(.31, .022, .014, .006, 2); b.translate(0, -.084, 0); put(weave(b, oak)); for (const s of [-1, 1]) { const u = rbox(.024, .036, .022, .004, 1); u.translate(s * .125, -.100, 0); put(weave(u, wire)); } }
+  });
+  const m = new THREE.Mesh(bundle(L), clothMat()); m.castShadow = m.receiveShadow = true; m.userData.keep = 1; return m;
+}
 // What a garment looks like wherever a finished piece is shown: on its form, about four units high and with its middle at 0
 MESH.make = it => { const g = dressForm(it.wear || CUT[it.design].g, { lod: 1 }), o = new THREE.Group(), b = new THREE.Box3().setFromObject(g), h = b.max.y - b.min.y; g.scale.setScalar(4 / h); g.position.y = -(b.min.y + h / 2) * 4 / h; o.add(g); o.rotation.y = -.35; return o; };
 void kitOf; void lerp;

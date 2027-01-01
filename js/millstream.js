@@ -11,6 +11,8 @@ import { guildSheet, guildSign } from './guildsigns.js'; import { headY } from '
 import { HW, WY, BED, cx, S0, N0, X0, X1, POND, FALL, STAIR, LOOK, BRIDGES, BL, LINDEN, lawn, shore } from './millplan.js';
 
 import { S } from './state.js';
+import { ofKey } from './cloth.js';
+import { weave, bundle, clothMat } from './clothmesh.js';
 import * as Jo from './joinery.js';
 import { WOOD } from './timber.js';
 import { gable } from './walls9.js';
@@ -26,7 +28,7 @@ const $homefront = (() => {
  
 
 
-
+  
    
 
 const mul = (c, k) => c.map(v => v * k), CR = [.86, .8, .68], SN = [.92, .90, .84], IR = [.34, .35, .38], show = []; // show: [group, is it there?, what moves]
@@ -291,8 +293,18 @@ function glassClock(C, x, y, z, R) {
   const hand = (L, w, d) => { const g = mk(b => { b.geo('iron', new THREE.BoxGeometry(w, L, .014), 0, L / 2 - .1, 0, { c: [.08, .08, .09] }); b.geo('iron', new THREE.SphereGeometry(w * 1.5, 12, 8), 0, L * .66, 0, { s: [1, 1.8, .3], c: [.08, .08, .09] }); }); g.position.z = d; return g; }, h = hand(R * .62, .06, .045), m = hand(R * .92, .038, .062); C.scene.add(G);
   show.push([G, () => built('clock', 'face'), city => { const t = S.hour ?? 10; h.rotation.z = -t / 12 * TAU; m.rotation.z = -(t % 1) * TAU; M.emissiveIntensity = .05 + .95 * (city.nightK || 0); }]); return G;
 }
+// ---------- the big house with the tall windows ----------
+// xs: where the windows are, rows: [height of the sill, height of the window] for both floors of the hall. What you see: the boards on the upper windows until they're gone, your own curtains, and the light in the evening
+function tall(C, x, z, ry, zf, xs, rows) {
+  const mine = () => S.hm === 'cloth', grp = f => { const q = new Builder(), g = new THREE.Group(); f(q); q.build(g, {}); g.position.set(x, 0, z); g.rotation.y = ry; C.scene.add(g); return g; }, WW = 1.75;
+  const boards = grp(q => { const r = RNG(77), [y, h] = rows[1]; for (const X of xs) { for (let i = 0; i < 9; i++) q.box('wood', X + (r() - .5) * .06, y + .02 + i * h / 9, zf + .035 + (i % 2) * .012, WW + .12 + r() * .16, h / 9 - .03, .03, { rz: (r() - .5) * .035, c: [.60 + r() * .14, .52 + r() * .1, .42 + r() * .08] }); for (const s of [-1, 1]) q.box('wood', X + s * .6, y - .03, zf + .08, .13, h + .08, .03, { c: [.52, .44, .34] }); } });
+  const cur = new THREE.Group(); cur.position.set(x, 0, z); cur.rotation.y = ry; C.scene.add(cur); let sig = '';
+  const draw = k => { for (const o of [...cur.children]) { cur.remove(o); o.geometry.dispose(); } let m; try { m = ofKey(k); } catch { return; } const L = []; for (const X of xs) for (const [y, h] of rows) for (const s of [-1, 1]) { const w = .50, nu = LO() ? 14 : 32, g = new THREE.PlaneGeometry(w, h - .10, nu, 1), P9 = g.attributes.position; for (let i = 0; i < P9.count; i++) P9.setZ(i, .022 * Math.sin((P9.getX(i) / w + .5) * TAU * 4 + s)); g.computeVertexNormals(); g.translate(X + s * (WW / 2 - w / 2 - .03), y + h / 2 - .03, zf - .112); const U = g.attributes.uv; L.push(weave(g, m, { uv: i => [U.getX(i) * w * 1700, (1 - U.getY(i)) * h * 1000] })); } const q = new THREE.Mesh(bundle(L), clothMat()); q.userData.keep = 1; cur.add(q); };
+  const P9 = [], pl = (X, Y, u, v) => P9.push(X - u, Y, 0, X + u, Y, 0, X + u, Y + v, 0, X - u, Y, 0, X + u, Y + v, 0, X - u, Y + v, 0); for (const X of xs) for (const [y, h] of rows) pl(X, y + .05, WW / 2 - .04, h - .38); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P9, 3)); const M9 = new THREE.MeshBasicMaterial({ color: 0xffa04c, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }), q = new THREE.Mesh(g, M9); q.position.set(x + Math.sin(ry) * (zf - .06), 0, z + Math.cos(ry) * (zf - .06)); q.rotation.y = ry; q.renderOrder = 3; C.scene.add(q);
+  show.push([boards, () => mine() && !built('cloth', 'panes'), () => { }], [cur, () => built('cloth', 'panes'), () => { const k = S.hs.cloth.wk?.panes || ''; if (k !== sig) { sig = k; draw(k); C.sunmap?.redraw(); } }], [q, () => mine() || !!S.own?.cloth, c => { M9.opacity = .50 * (c.nightK || 0); }]);
+}
 let wait = 0; extras.push({ make() { wait = 0; }, tick(C, dt) { for (const f of spin) f(C, dt); if ((wait -= dt) > 0) return; wait = .5; for (const [g, on, f] of show) { const v = on(); if (g.visible !== v) { g.visible = v; C.sunmap?.redraw(); } if (v) f(C); } } });
-return { tower, kiln, forge, cask, ship, store, inn, herb, gap, glassClock };
+return { tower, kiln, forge, cask, ship, store, inn, herb, gap, glassClock, tall };
 })();
 const Hf = $homefront;
 
@@ -388,7 +400,7 @@ const shopOf = (C, k, x, z, ry, w, d, o) => { const h = C.house(x, z, ry, w, d, 
 // windows on a back that people walk past
 function backWins(b, h, w, d, fl, o = {}) { b.at(h.x, h.y0, h.z, h.ry); const J = h.h.J || 0; inside(b, 0, 0, -d / 2, PI, () => { const n = Math.max(2, Math.round(w / 3)); for (let f = 0; f < fl; f++) for (let i = 0; i < n; i++) { if (o.skip?.(f, i)) continue; To.surfWin(b, h.K, (i + .5 - n / 2) * w / n, (f ? h.H0 + (f - 1) * 2.65 + .95 : 1.1), 0, .84, 1.12, { stone: h.K.style !== 'tim', sh: f ? h.K.sh : null }); } if (o.ivy) Gr.ivy(b, -w / 2, w / 2 * o.ivy, 0, h.top - .8, .06, { seed: Math.floor(h.x * 7 - h.z), rose: o.rose, no: [] }); Gr.weeds(b, -w / 2, w / 2, 0, .03, h.K.r, .5); }); b.at(0, 0, 0); void J; }
 
-// The big house by the water, with tall windows and a door on every floor for the hoist. Nobody has it yet.
+// The clothmaker's house by the water, with tall windows and a door on every floor for the hoist (h_cloth.js)
 function loft(C, b, r) {
   const w = 15, d = 11, X = 92 + d / 2, Z = -89, zf = d / 2, K = To.kit(r, { style: 'stone', g: 'brick', lat: 0, roof: 'slate', rc: [.86, .9, 1], sh: null, tim: [.42, .32, .25], sash: [.86, .84, .78] }), br = [1.02, .84, .74], sc = [1, .95, .84], h0 = 4.3, h1 = 3.7, F = [0, h0, h0 + h1], top = h0 + h1 * 2, rh = 5.4, dc = [.05, .15, .16], xs = [-6, -3, 3, 6]; b.at(X, 0, Z, W);
   F.forEach((y, f) => {
@@ -401,7 +413,7 @@ function loft(C, b, r) {
   To.band(b, 'dress', -w / 2, w / 2, top - .16, zf, .26, .12, sc); inside(b, 0, 0, 0, E, () => To.roofs(b, K, -d / 2, d / 2, top, 0, w / 2, rh, { so: .4, raft: 0, gut: 0 })); for (const [z, a] of [[zf, 0], [-zf, PI]]) inside(b, 0, 0, z, a, () => { To.gable(b, K, top, w / 2, rh, 'brick', br, { win: 0 }); if (!a) { for (const x of [-2.7, 2.7]) To.surfWin(b, K, x, top + .5, 0, 1.3, 1.7, { stone: 1, lat: 0, kd: 0, sc }); To.surfWin(b, K, 0, top + .35, 0, 1.5, 2.3, { stone: 1, lat: 0, kd: 0, sc, key: 1 }); } });
   { const y = top + 3.3; b.box('beam', 0, y, zf + .55, .26, .3, 2.3, { c: K.tim }); To.timberZ(b, 0, y - .8, zf + .05, 0, y + .02, zf + 1.05, .15, K.tim); b.geo('iron', new THREE.TorusGeometry(.17, .035, 6, 16), 0, y - .26, zf + 1.5, { ry: E }); rod(b, 'iron', [[0, y, zf + 1.5], [0, y - .12, zf + 1.5]], .02, { n: 1, k: 5 }); rod(b, 'soft', [[0, y - .3, zf + 1.66], [0, h0 + 1.2, zf + 1.66]], .022, { n: 1, k: 5, c: [.8, .68, .48] }); b.geo('iron', new THREE.TorusGeometry(.1, .024, 6, 12, 4.4), 0, h0 + 1.08, zf + 1.66, {}); }
   To.stack(b, K, -w / 2 + 1.6, -2.4, top, top + 4.4, { w: .9 }); To.stack(b, K, w / 2 - 1.6, -2.4, top, top + 4.4, { w: .9 }); b.solid(0, 0, w + .1, d + .1); for (const s of [-1, 1]) { b.at(X, 0, Z, W); Sr.STUFF.planter[3] && inside(b, s * 2.5, 0, zf + .08, 0, () => Sr.thing(b, 'planter', r)); }
-  b.at(X, 0, Z, W); C.sign('To let|Ask at the Commons Hall', 4.5, 1.7, zf + .2, 1.9, { bg: '#d9caa0', fg: '#3a2412' }); Gr.weeds(b, -w / 2, -1.6, 0, zf + .04, r, .5); Gr.weeds(b, 1.6, w / 2, 0, zf + .04, r, .5); b.at(0, 0, 0);
+  b.at(X, 0, Z, W); guildSign(b, 1.95, 2.55, zf + .05, TRADES.indexOf('spool')); Hf.tall(C, X, Z, W, zf, xs, [[.95, 2.75], [5.02, 2.55]]); b.at(X, 0, Z, W); Gr.weeds(b, -w / 2, -1.6, 0, zf + .04, r, .5); Gr.weeds(b, 1.6, w / 2, 0, zf + .04, r, .5); b.at(0, 0, 0);
 }
 
 // ---------- the mill ----------
@@ -439,7 +451,7 @@ function north(C, b, r, g) {
   doorOf('potter', shopOf(C, 'pot', 66.5, -65.8, E, 7.6, 8, { seed: 5011, fl: 2, style: 'stone', g: 'field', rc: [.92, .84, .8], ends: [1, 0], sh: [.055, .14, .125], oriel: 0, rh: 3.5 }), 8); shopOf(C, 'tankard', 66.5, -73.2, E, 7.2, 8, { seed: 5023, fl: 3, style: 'tim', g: 'brick', wc: [1.12, .96, .66], ends: [0, 0], front: 1 }); MDOOR['s:tankard'] = Hf.cask(C, 66.5, -73.2, E);
   doorOf('fitter', shopOf(C, 'cabinet', 66.5, -81, E, 8.4, 8, { seed: 5040, fl: 2, style: 'plain', g: 'rubble', wc: [.84, .92, .98], ends: [0, 0], shop: 6, kd: 5, sc: [.055, .09, .15] }), 8); MDOOR['s:lantern'] = Hf.tower(C, 68.7, -89.1, E, TRADES.indexOf('lantern')); doorOf('stove', shopOf(C, 'stove', 66.5, -96.8, E, 7.6, 8, { seed: 5061, fl: 2, style: 'tim', g: 'field', wc: [1.04, .68, .48], ends: [0, 0], fl0: .8 }), 8); doorOf('cooper', shopOf(C, 'barrel', 66.5, -104.6, E, 8, 8, { seed: 5077, fl: 3, style: 'plain', g: 'brick', wc: [1.08, 1, .84], ends: [0, 1], fl0: .7 }), 8);
   // east bank
-  out.wheel = mill(C, b, r, g); MDOOR['s:anvil'] = Hf.forge(C, 97, -76.4, W, TRADES.indexOf('anvil')); loft(C, b, r); MDOOR['s:glass'] = Hf.kiln(C, 96.3, -104.3, W, TRADES.indexOf('glass'));
+  out.wheel = mill(C, b, r, g); MDOOR['s:anvil'] = Hf.forge(C, 97, -76.4, W, TRADES.indexOf('anvil')); loft(C, b, r); MDOOR['s:spool'] = [92, -89, W, 0]; MDOOR['s:glass'] = Hf.kiln(C, 96.3, -104.3, W, TRADES.indexOf('glass'));
   { b.at(103.4, 0, -107.6); const c = [.98, .82, .72]; b.cyl('brick', 0, -.2, 0, 2.5, 1.15, 9.4, LO() ? 12 : 22, { c, nocap: 1 }); b.cyl('brick', 0, 9.2, 0, 1.15, 1.0, 2.6, LO() ? 12 : 22, { c, nocap: 1 }); for (const [y, R] of [[9.1, 1.24], [11.6, 1.16]]) b.cyl('dress', 0, y, 0, R, R, .26, LO() ? 12 : 22, { c: CR, under: 1 }); b.cyl('hole', 0, 11.88, 0, .8, .8, .01, 14); b.solid(0, 0, 4.4, 4.4); b.at(0, 0, 0); C.chim.push(V3(103.4, 12, -107.6)); }
   // the stair from the Overlook
   { const S = STAIR, n = 36, dz = (S.z1 - S.z0) / n, dh = S.h / n, xm = (S.x0 + S.x1 - .3) / 2, w = S.x1 - .3 - S.x0; for (let i = 0; i < n; i++) b.box('dress', xm, i * dh, S.z0 + (i + .5) * dz, w, dh, dz + .04, { c: mul([.86, .8, .7], .86 + r() * .2), no: 'sew' }); C.fl('flag', S.x0 - .05, S.z1, S.x1, S.z2, S.h, [1, 1, 1]); const xo = S.x1, xi = S.x1 - .3, c = [.86, .8, .7], t = .9; b.quad('ashlar', [xo, 0, S.z1], [xo, 0, S.z0 - .3], [xo, t, S.z0 - .3], [xo, S.h + t, S.z1], { c, ao: .7 }); b.quad('ashlar', [xi, 0, S.z0 - .3], [xi, 0, S.z1], [xi, S.h + t, S.z1], [xi, t, S.z0 - .3], { c: mul(c, .92) }); b.quad('ashlar', [xo, 0, S.z0 - .3], [xi, 0, S.z0 - .3], [xi, t, S.z0 - .3], [xo, t, S.z0 - .3], { c }); capstone(b, 'dress', xi - .06, xo + .06, t - .045, S.z0 - .36, S.h + t - .02, S.z1, .14, { c: CR }); b.quad('ashlar', [xo, 0, S.z2], [xo, 0, S.z1], [xo, S.h + t, S.z1], [xo, S.h + t, S.z2], { c, ao: .7 }); b.quad('ashlar', [xi, S.h, S.z1], [xi, S.h, S.z2], [xi, S.h + t, S.z2], [xi, S.h + t, S.z1], { c: mul(c, .92) }); b.quad('ashlar', [S.x0, 0, S.z2], [xo, 0, S.z2], [xo, S.h + t, S.z2], [S.x0, S.h + t, S.z2], { c, ao: .7 }); b.quad('ashlar', [xi, S.h, S.z2 - .3], [S.x0, S.h, S.z2 - .3], [S.x0, S.h + t, S.z2 - .3], [xi, S.h + t, S.z2 - .3], { c: mul(c, .92) });

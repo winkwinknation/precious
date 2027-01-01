@@ -22,7 +22,7 @@ export const byId = id => all().find(p => p.id === id), rom = g => ['', 'I', 'II
 // posts: where it can work. w: what its word needs from the enchanting table: two elements and what else goes in. d: what it does. a: what people say about it
 export const KIND = {
   tender: { n: 'Tender', posts: ['furnace', 'blow'], e: ['ember', 'dawn'], d: 'Looks after the furnace, and pours bars.', a: 'It isn’t afraid of the fire, and it never forgets the time.' },
-  handler: { n: 'Handler', posts: ['bench', 'wheel', 'clocks', 'cutg'], e: ['dawn', 'moon'], d: 'Has four arms, and works at the jeweller’s bench, the cutting wheel or the clock bench.', a: 'Two of its hands hold the work, and the other two hold the tools.' },
+  handler: { n: 'Handler', posts: ['bench', 'wheel', 'clocks', 'cutg', 'sew'], e: ['dawn', 'moon'], d: 'Has four arms, and does everything that needs quiet hands: at the jeweller’s bench, the cutting wheel, the clock bench or the cutting table.', a: 'Two of its hands hold the work, and the other two hold the tools.' },
   hammerer: { n: 'Hammerer', posts: ['smithy'], e: ['ember', 'root'], d: 'Forges weapons and armour in the smithy.', a: 'It hits the same spot every time.' },
   joiner: { n: 'Joiner', posts: ['joinery'], e: ['root', 'tide'], d: 'Saws, planes and builds in the joinery.', a: 'It keeps a pencil behind its ear, because Hugh does.' },
   woodward: { n: 'Woodward', posts: ['forest'], e: ['root', 'moon'], d: 'Fells trees and brings the logs to your yard.', a: 'Birds sit down on it when it stands still for long enough.' },

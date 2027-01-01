@@ -40,6 +40,12 @@ export const TRADE = {
       did: 'You won’t know my name. Nine winters ago the roof came down in the Old Adit. You were cutting props for the mine that week. There was a stranger who couldn’t walk, so you made a sledge out of two boards and pulled him down the hill through the snow. He never told you who he was, and you were kind enough not to ask.',
       page: 'On my way up the roof fell in. I couldn’t walk. Somebody who cut props for the mine made a sledge out of two boards and pulled me down the hill. I should have thanked them, but I could not get a word out.',
       find: 'tied round with a cord. It is your own cord, with your own knot in it. You tied him on with it, so that he wouldn’t fall off.' } },
+  cloth: { n: 'Clothmaker', one: 'a clothmaker', g: 'cloth', who: 'florian', sign: 'spool', at: [92, -89, W], hard: 2, pay: 65,
+    why: 'Cloth is cheap, and everybody needs clothes. But one good piece takes you half the morning.', day: 'You have a cutting table, cloth in three colours, and an order for an apron.',
+    letter: { to: 'To the clothmaker who cut their best cloth in two,',
+      did: 'You won’t know my name. Nine winters ago the roof came down in the Old Adit, and they carried a stranger out who was wet to the skin. You were on the road with a cart full of cloth. You took the best piece you had, cut it in two without measuring it, and wrapped him up in it. He never told you who he was, and you were kind enough not to ask.',
+      page: 'On my way up the roof fell in. When they carried me out I was wet to the skin. Somebody who had a cart full of cloth cut the best piece in two and wrapped me up in it. I should have thanked them, but I could not get a word out.',
+      find: 'wrapped in half a length of brown wool. It is your own cloth. The edge is crooked, because you didn’t measure it.' } },
   herb: { n: 'Apothecary', one: 'an apothecary', g: 'brew', who: 'bettany', sign: 'mortar', at: [57, -10.7, N], hard: 3, pay: 65,
     why: 'Good prices, but you have to find out what works.', day: 'You have a herb shop on Linden Square, a garden that has grown into the house, and herbs for the first bottles.',
     letter: { to: 'To the one who gathered herbs on the hill,',
@@ -78,7 +84,7 @@ export const TRADE = {
       find: 'tied up with the end of a rope. It is your own rope. You cut him loose at the top, because the knot was frozen.' } },
 };
 // Trades that are planned but can't be learned yet. Nothing in the game shows them except the empty house by the water
-export const LATER = { cloth: { n: 'Clothmaker', one: 'a clothmaker', at: [95, -90, W] } };
+export const LATER = {};
 export const KEYS = Object.keys(TRADE);
 // The trade that somebody came to Caldmere with. Everybody who began before there was a choice was a miner
 export const cameAs = S => TRADE[S?.me?.tr] ? S.me.tr : 'mine';

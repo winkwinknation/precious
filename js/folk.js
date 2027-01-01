@@ -126,7 +126,7 @@ export const perkText = (k, l) => FOLK[k].perk[l] || (l === 4 ? 'Something of th
 // ---------- how well you know them ----------
 export const fk = k => S.folk[k] ||= { p: 0, lv: 0, met: 0 };
 export const tierOf = p => TIER.reduce((a, t, i) => p >= t ? i : a, 0), due = k => tierOf(S.folk[k]?.p || 0) > lvOf(k), open = k => !!FOLK[k] && (!FOLK[k].gate || !!FOLK[k].gate()) && (k !== 'perpetua' || !!S.q.f.askpendant);
-export function warm(k, n) { if (!FOLK[k]) return; const f = fk(k); f.p = clamp(f.p + (n > 0 && S.op?.k?.includes('giving') ? n * 1.1 : n), 0, 240); } // no level is ever lost
+export function warm(k, n) { if (!FOLK[k]) return; const f = fk(k); f.p = clamp(f.p + (n > 0 && S.op?.k?.includes('giving') ? n * 1.1 : n) * (n > 0 && S.cl9?.np?.[k] && S.sk?.both57 ? 1.25 : 1), 0, 240); } // no level is ever lost
 export const met = () => Object.keys(FOLK).filter(k => S.folk[k]?.met);
 // Everything a present could be called, so that tastes can be written as a list of words.
 export const kinds9 = {}, prize9 = {}; // other kinds of presents (dishes: foodfolk.js), and what somebody gives you at a new level: 'posy3'

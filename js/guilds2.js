@@ -98,8 +98,8 @@ for (const k of NEW3) WHAT5[k] = MORE3[k].what;
 const HOME = { mine: () => G.toCity(near('bram')), forest: () => G.toHollin('lodge'), garden: () => { now9.tea = 1; return G.toRoom('teahouse', 'table'); }, delve: () => G.toRoom('museum', 'desk'), trade: () => G.toCity(near('gaunt')) };
 export const home5 = k => (HOME[k] || X3.home[k])();
 // done(ok, result) is called as soon as it is over, and you are not back yet
-export async function scene(k, r, sub, done, title) {
-  const o = { r, sub, title, onCancel: () => home5(k) }; if (NEW3.includes(k)) { const M = await import('./craft_trial4.js'); if (k === 'farm') await (await import('./green.js')).loadGreen?.(); return G.stage(() => new M[{ cook: 'Stove', brew: 'Blend', farm: 'Dog' }[k]]({ ...o, onDone: q => done(q.ok, q) }), { cook: 'tavern', brew: 'brewhouse', farm: 'farm' }[k]); } if (k === 'forest') await (await import('./green.js')).loadGreen?.(); const M = await import(k === 'forest' || k === 'trade' ? './craft_trial3.js' : './craft_trial2.js');
+export async function scene(k, r, sub, done, title, which) {
+  const o = { r, sub, title, which, onCancel: () => home5(k) }; if (NEW3.includes(k)) { const M = await import(k === 'cloth' ? './craft_trial5.js' : './craft_trial4.js'); if (k === 'farm') await (await import('./green.js')).loadGreen?.(); return G.stage(() => new M[{ cook: 'Stove', brew: 'Blend', farm: 'Dog', cloth: 'Pins' }[k]]({ ...o, onDone: q => done(q.ok, q) }), { cook: 'tavern', brew: 'brewhouse', farm: 'farm', cloth: 'tailor' }[k]); } if (k === 'forest') await (await import('./green.js')).loadGreen?.(); const M = await import(k === 'forest' || k === 'trade' ? './craft_trial3.js' : './craft_trial2.js');
   if (k === 'mine') return G.stage(() => new M.Rock({ ...o, onDone: q => done(q.ok, q) }), 'mine');
   if (k === 'forest') return G.stage(() => new M.Peg({ ...o, onDone: q => done(q.ok, q) }), 'lodge');
   if (k === 'garden') return G.stage(() => new M.Tea({ ...o, need: NEED.garden[r], onDone: q => done(q.q >= NEED.garden[r], q) }), 'teahouse');
@@ -139,14 +139,14 @@ const REW = {
   trade: (r, ok, q) => { const v = five(PAY[r] * 1.2 * clamp(q.share || 0, 0, 1) * (ok ? 1 : .5)); earn(v); return `Your share is ${crowns(v)}.`; },
 };
 function job(k) {
-  const A = MORE[k], g = S.gu[k], r = g.r, i = S.day % 2; return scene(k, r, 'Paid work for the guild', (ok, q) => {
+  const A = MORE[k], g = S.gu[k], r = g.r, i = S.day % A.jobL.length; return scene(k, r, 'Paid work for the guild', (ok, q) => {
     g.job = S.day; G.workTime?.(.8); const t = (REW[k] || X3.rew[k])(r, ok, q, PAY[r]); gain(XP.favour * (.5 + .25 * r) * (ok ? 1 : .4)); changed('stock'); changed('garden'); G.save();
-    Promise.resolve(home5(k)).then(() => later(() => { if (t) { sfx('coins', 6); toast(t, ok ? 'good' : '', 9000); } say(A.who, ok ? A.jobY[i] : A.jobX, [bye()]); }));
-  }, A.jobS || A.jobT.replace(/^Ask (whether|for) /, '').replace(/^./, c => c.toUpperCase()).replace(/^He has a wall for you/, 'A wall that sounds wrong').replace(/^There is a difficult tree/, 'A difficult tree').replace(/^Somebody needs a tea/, 'Somebody’s tea').replace(/^There is something to dig out/, 'Something in the earth').replace(/^He needs somebody with a hammer/, 'An evening with the hammer'));
+    Promise.resolve(home5(k)).then(() => later(() => { if (t) { sfx('coins', 6); toast(t, ok ? 'good' : '', 9000); } say(A.who, ok ? A.jobY[i % A.jobY.length] : A.jobX, [bye()]); }));
+  }, A.jobS || A.jobT.replace(/^Ask (whether|for) /, '').replace(/^./, c => c.toUpperCase()).replace(/^He has a wall for you/, 'A wall that sounds wrong').replace(/^There is a difficult tree/, 'A difficult tree').replace(/^Somebody needs a tea/, 'Somebody’s tea').replace(/^There is something to dig out/, 'Something in the earth').replace(/^He needs somebody with a hammer/, 'An evening with the hammer'), i);
 }
 export const free = k => { const g = had(k); return g.r >= 2 && S.day - (g.job ?? -9) >= 3; };
 function jobOpt(k, back9) {
-  const A = MORE[k], g = S.gu[k], w = 3 - (S.day - (g.job ?? -9)); return { t: A.jobT, note: w > 0 ? w === 1 ? 'Tomorrow' : `In ${['', '', 'two', 'three'][w]} days` : A.jobN, off: w > 0, fn: () => say(A.who, A.jobL[S.day % 2], [{ t: A.jobGo, pri: 1, fn: () => { G.close(); job(k); } }, { t: 'Not today', fn: back9 }]) };
+  const A = MORE[k], g = S.gu[k], w = 3 - (S.day - (g.job ?? -9)); return { t: A.jobT, note: w > 0 ? w === 1 ? 'Tomorrow' : `In ${['', '', 'two', 'three'][w]} days` : A.jobN, off: w > 0, fn: () => say(A.who, A.jobL[S.day % A.jobL.length], [{ t: A.jobGo, pri: 1, fn: () => { G.close(); job(k); } }, { t: 'Not today', fn: back9 }]) };
 }
 
 // ---------- the seeds from the chest ----------

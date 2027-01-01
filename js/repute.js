@@ -136,6 +136,7 @@ export const HAILT = { // the same for the other trades: whatever you're best kn
   inn: ['I’m still thinking about that soup. Will there be some tomorrow?', 'We wanted to eat at your place yesterday, but it was full. We’ll come earlier next time.', 'What’s on the table today? No, don’t tell me. I’ll come and see.'],
   farm: ['Those potatoes were good. My children ate them without being told to.', 'Do you think it’s going to rain? You must know, you work out there.', 'Good day. How’s the field?'],
   delve: ['You’re the one who goes down into the old cellars, aren’t you? I wouldn’t, not for any money.', 'My son wants to go down there with you. If he asks you, please say no.', 'I’m glad to see you up here, and in one piece.'],
+  cloth: ['You’re the one who makes the clothes, aren’t you? My wife stops in front of your windows every time, and I have to wait.', 'I’ve never seen so many colours in this town. I like it.', 'Somebody at the market had such a beautiful sleeve. I walked behind them all the way to the bridge, just to look at it. That was yours, wasn’t it?'],
   mine: ['You’ve got dust on your face. You’ve come straight from the mine, haven’t you?', 'My grandfather worked in the Old Adit. When he came home, he wanted soup, and he didn’t want to talk.', 'Good day, miner.'],
 };
 

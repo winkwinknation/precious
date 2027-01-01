@@ -91,7 +91,7 @@ float pz(int i){return i==1?.030:i==2?.022:i==3?.030:i==4?.020:i==5?.085:i==6?.0
 float ln9(float x,float w,float e){return 1.-smoothstep(w-e,w+e,abs(x));}
 vec2 h9(vec2 i){return fract(sin(vec2(dot(i,vec2(127.1,311.7)),dot(i,vec2(269.5,183.3))))*43758.5453);}
 float leaf9(vec2 q,float l,float w,float e){float t=clamp(q.y/l,0.,1.),h=w*sin(3.1416*pow(t,.8));return (1.-smoothstep(h-e,h+e,abs(q.x)))*step(0.,q.y)*step(q.y,l);}
-vec3 cut9(int i,float sc,vec2 cu,vec3 a,vec3 b){float T=pz(i)*exp2((sc-3.)*.5);vec2 p=cu/T,w=fwidth(p);float e=clamp(max(w.x,w.y),.002,.5)*.7,k=0.,m=.5;vec3 c=b;
+vec3 cut9(int i,float sc,vec2 cu,vec3 a,vec3 b){float T=pz(i)*exp2((sc-3.)*.5);vec2 p=cu/T,w=fwidth(p);float e=clamp(max(w.x,w.y),.002,.5)*.7,k=0.,m=.40;vec3 c=b;
  if(i==1){k=smoothstep(.25-e,.25+e,abs(fract(p.x)-.5));}
  else if(i==2){k=ln9(fract(p.x)-.5,.07,e);m=.14;}
  else if(i==3){k=smoothstep(.25-e,.25+e,abs(fract(p.y)-.5));}

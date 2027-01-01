@@ -111,7 +111,7 @@ export class Abode extends Indoors {
   time() { this.light(true); }
   // ---------- light ----------
   // A home may have as many lamps as it likes, but only a few of them are really shining: the ones that count most where you stand. The number of lights never changes, so nothing has to be made ready again
-  lamp(x, y, z, k = 6, o = {}) { const q = { x, y: y + .06, z, k, r: o.r || 9, c: o.c || [1, .79, .55], day: o.day ?? .45, fire: o.fire || 0, on: 1, i: (this.lam9 ||= []).length }; this.lam9.push(q); if (o.f !== 0) this.flame(x, y, z, o.f || 1.7); return q; }
+  lamp(x, y, z, k = 6, o = {}) { const q = { x, y: y + .06, z, k, r: o.r || 9, c: Array.isArray(o.c) ? o.c : [1, .79, .55], day: o.day ?? .45, fire: o.fire || 0, on: 1, i: (this.lam9 ||= []).length }; this.lam9.push(q); if (o.f !== 0) this.flame(x, y, z, o.f || 1.7); return q; }
   lantern(b, x, y, z, top, k = 6, o = {}) { Room.lantern(b, x, y, z, top); return this.lamp(x, y, z, k, o); }
   shine(dt) {
     const L = this.lam9 || [], c = this.w.pos, n = light() ? 5 : 7; if (!this.pool9) { this.pool9 = [...Array(n)].map(() => { const l = new THREE.PointLight(0xffffff, 0, 9, 1.6); l.position.set(0, -50, 0); this.scene.add(l); return { l, q: null, w: 0 }; }); }

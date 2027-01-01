@@ -3,7 +3,7 @@
 import { S, has9 } from './state.js';
 import { TRADE, cameAs } from './trades.js';
 
-export const LIST = ['mine', 'clock', 'glass', 'smith', 'wood', 'herb', 'trade', 'brew', 'inn', 'farm', 'delve'];
+export const LIST = ['mine', 'clock', 'glass', 'smith', 'wood', 'herb', 'trade', 'brew', 'inn', 'farm', 'delve', 'cloth'];
 export function best() { // the trade with the highest rank in a guild. Nobody has one yet: the trade that you came with
   const came = cameAs(S); let k = came, r = came === 'gold' ? S.rank || 0 : S.gu?.[TRADE[came].g]?.r || 0; if ((S.rank || 0) > r) { k = 'gold'; r = S.rank; }
   for (const t of LIST) { const q = S.gu?.[TRADE[t].g]?.r || 0; if (q > r && has9(t)) { k = t; r = q; } } return k;
@@ -25,6 +25,7 @@ export const AS = {
     inn: 'Hello! Who are you? The beekeeper? But that’s me. ... Oh, the INNkeeper! I’m sorry, my ears aren’t what they used to be. I’m Osmund. I look after this place, and the bell, and eleven hives of bees.',
     farm: 'Hello! Who are you? Whose father? ... Oh, the FARMer! I’m sorry, my ears aren’t what they used to be. I’m Osmund. I look after this place, and the bell, and eleven hives of bees.',
     delve: 'Hello! Who are you? You play the cello? ... Oh, the CELLARS! You’re the one who goes down there! I’m sorry, my ears aren’t what they used to be. I’m Osmund. I look after this place, and the bell, and eleven hives of bees.',
+    cloth: 'Hello! Who are you? Another clockmaker? ... Oh, the CLOTHmaker! I’m sorry, my ears aren’t what they used to be. I’m Osmund. I look after this place, and the bell, and eleven hives of bees.',
   },
   capt: {
     gold: 'You must be the goldsmith. I’m Ottilie Kittering, and that’s my ship. Philomena talks about you even when we’re at sea, so I thought that I should come down and have a look at you.',
@@ -39,6 +40,7 @@ export const AS = {
     inn: 'You must be the innkeeper. I’m Ottilie Kittering, and that’s my ship. Philomena talks about you even when we’re at sea, so I thought that I should come down and have a look at you.',
     farm: 'You must be the farmer. I’m Ottilie Kittering, and that’s my ship. Philomena talks about you even when we’re at sea, so I thought that I should come down and have a look at you.',
     delve: 'You must be the one who goes down into the old cellars. I’m Ottilie Kittering, and that’s my ship. Philomena talks about you even when we’re at sea, so I thought that I should come down and have a look at you.',
+    cloth: 'You must be the one who makes the clothes. I’m Ottilie Kittering, and that’s my ship. Philomena talks about you even when we’re at sea, so I thought that I should come down and have a look at you.',
   },
   juno: {
     gold: 'I’m Juno! I’m the lookout. Are you the one who makes the rings? Can I see your hands? Oh. They’re just normal hands.',
@@ -53,6 +55,7 @@ export const AS = {
     inn: 'I’m Juno! I’m the lookout. Are you the one who cooks for everybody? Can I see your hands? Oh. They’re just normal hands.',
     farm: 'I’m Juno! I’m the lookout. Are you the one with the horse and the plough? Can I see your hands? Oh. They’re just normal hands.',
     delve: 'I’m Juno! I’m the lookout. Are you the one who fights the monsters? Can I see your hands? Oh. They’re just normal hands.',
+    cloth: 'I’m Juno! I’m the lookout. Are you the one who sews the dresses? Can I see your hands? Oh. They’re just normal hands.',
   },
   oona: {
     gold: 'Good day. Would you show me your hands for a moment? ... Goldsmith, isn’t it? You’ve got burns where other people have rings. I’m Oona Merrit, and I make gloves.',
@@ -67,6 +70,7 @@ export const AS = {
     inn: 'Good day. Would you show me your hands for a moment? ... Innkeeper, isn’t it? That one’s from a bread knife, and that one’s from a hot pan. I’m Oona Merrit, and I make gloves.',
     farm: 'Good day. Would you show me your hands for a moment? ... Farmer, isn’t it? There’s still a bit of your field under the nails. I’m Oona Merrit, and I make gloves.',
     delve: 'Good day. Would you show me your hands for a moment? ... You’re the one who goes down into the cellars, aren’t you? The skin is hard where you hold your weapon. I’m Oona Merrit, and I make gloves.',
+    cloth: 'Good day. Would you show me your hands for a moment? ... You sew, don’t you? Your left finger is full of little holes. Mine is too. I’m Oona Merrit, and I make gloves.',
   },
   ottoline: {
     gold: 'You’re late! Oh, no, I’m sorry, I thought you were my new stagehand. I’m Ottoline Vane. I run this theatre, I write the plays, and I act in them too. You’re the goldsmith, aren’t you? You’re just the person I need!',
@@ -81,6 +85,7 @@ export const AS = {
     inn: 'You’re late! Oh, no, I’m sorry, I thought you were my new stagehand. I’m Ottoline Vane. I run this theatre, I write the plays, and I act in them too. You’re the innkeeper, aren’t you? You’re just the person I need!',
     farm: 'You’re late! Oh, no, I’m sorry, I thought you were my new stagehand. I’m Ottoline Vane. I run this theatre, I write the plays, and I act in them too. You’re the farmer, aren’t you? You’re just the person I need!',
     delve: 'You’re late! Oh, no, I’m sorry, I thought you were my new stagehand. I’m Ottoline Vane. I run this theatre, I write the plays, and I act in them too. You’re the one who goes down into the cellars, aren’t you? You’re just the person I need!',
+    cloth: 'You’re late! Oh, no, I’m sorry, I thought you were my new stagehand. I’m Ottoline Vane. I run this theatre, I write the plays, and I act in them too. You’re the one who makes the clothes, aren’t you? You’re just the person I need!',
   },
   roz: {
     gold: 'Drinks for everybody! This round’s on the goldsmith!',
@@ -95,6 +100,7 @@ export const AS = {
     inn: 'Drinks for everybody! This round’s on the competition!',
     farm: 'Drinks for everybody! This round’s on the farmer!',
     delve: 'Drinks for everybody! This round’s on the one who comes back from the cellars!',
+    cloth: 'Drinks for everybody! This round’s on the clothmaker!',
   },
   anselm: {
     gold: 'You’ve got good hands, people talk about your rings even out here. Wood is different, though. Metal does what you want in the end. Wood has its own idea, and you have to find out what it is.',
@@ -109,6 +115,7 @@ export const AS = {
     inn: 'You’ve got quick hands. I’ve seen you carry six plates. Wood is slower, though. It has its own idea, and you have to find out what it is.',
     farm: 'You’ve got good hands, and you’re used to waiting until something has grown. That helps. Wood has its own idea, and you have to find out what it is.',
     delve: 'You’ve got steady hands, or you wouldn’t come back up out of there. Nothing bites you in here. But wood has its own idea, and you have to find out what it is.',
+    cloth: 'You’ve got good hands, I’ve had a look at your seams. Wood is different, though. You can unpick a seam and start again. Wood has its own idea, and you have to find out what it is.',
   },
 };
 export const as9 = who => { const A = AS[who]; return A[best()] || A[cameAs(S)] || A.mine; };
@@ -133,7 +140,8 @@ export const MORE = {
   dorcas: { id: 'three', ok: () => n() >= 3, t: 'Three trades! When do you sleep? My gran had two, and she used to nod off over the dough.' },
   josse: { id: 'five', ok: () => n() >= 5, t: 'A man on the bridge wanted to know what you do for a living. I started to count it all up for him, and he missed his boat.' },
   ysolde: { id: 'seven', ok: () => n() >= 7, t: 'I’ve been looking through the old rolls. Nobody has ever learned so many trades in this town. There was a man who managed five, but he never paid his dues.' },
-  wick: { id: 'all', ok: () => n() >= 12, t: 'Is there anything left that you can’t do? I’ve thought about it all morning, and I could only come up with sewing.' },
+  wick: { id: 'all', ok: () => n() >= 12 && !got('cloth'), t: 'Is there anything left that you can’t do? I’ve thought about it all morning, and I could only come up with sewing.' },
+  nettie: { id: 'allsew', ok: () => n() >= 13, t: 'And now sewing as well. My cousin had a bet with his neighbour that you’d never do it. He has to paint the whole fence.' },
   roz: { id: 'brewinn', ok: () => both('brew', 'inn'), t: 'So now you brew it, and you pour it as well. My grandmother did both. She said that the hard part is leaving some of it for the guests.' },
   gudrun: { id: 'farminn', ok: () => both('farm', 'inn'), t: 'From your own field to your own table. That’s how it should be. Half of the cooks in this town have never seen a potato with earth on it.' },
   henrike: { id: 'clockwood', ok: () => both('clock', 'wood'), t: 'You make the works, and now you make the cases too. I’ve always had to go to Anselm for mine, and then we argue about the door.' },
