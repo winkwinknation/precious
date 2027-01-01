@@ -24,7 +24,7 @@ function front(C, k) {
   const { a: [x, z, w, d, o], seed } = C.nxP[k], own = !!S.own[k], H = C.home, hs = C.hs; C.hs = [];
   if (!own) C.house(x, z, 0, w, d, { ...o, seed, out: 0 });
   else { const l = k === 'smithy' ? H.x + 5 : x - w / 2 - .002, r = k === 'next' ? H.x - 5 : x + w / 2 + .002, K = H.K; C.house((l + r) / 2, H.z, 0, r - l - .004, 8, { like: K, wc: K.wc, g: 'rubble', style: 'tim', sh: K.sh, tim: K.tim, rc: K.rc, roof: K.roof, rh: H.h.rh, fl: 2, front: false, plain: 1, oriel: 0, gate: 0, bk: o.bk, door: o.jd, dc: [.06, .15, .13], ends: [0, 0], seed, out: 0 }); }
-  const h = C.hs[0]; C.hs = hs; const b = C.b, X = h.x + h.door, zf = h.d / 2, q = h.door + h.dw > h.w / 2 - .2 ? -1 : 1; b.at(h.x, h.y0, h.z, h.ry); wallLamp(C, h.door - q * 1.0, 1.9, zf + .02);
+  const h = C.hs[0] || { x, z, d, w, ry: 0, y0: 0, door: 0, dw: 1.1 }; C.hs = hs; /* a house without a door of its own still gets its lamp in the middle */ const b = C.b, X = h.x + h.door, zf = h.d / 2, q = h.door + h.dw > h.w / 2 - .2 ? -1 : 1; b.at(h.x, h.y0, h.z, h.ry); wallLamp(C, h.door - q * 1.0, 1.9, zf + .02);
   const n = own || hers(k) ? C.sign(SIGN[k], h.door + q * h.dw, 2.72, zf + (h.J ? h.J + .24 : .1), 2.3, INK) : null; if (n) { const fr = (w, a, x, y) => { const e = new THREE.Mesh(new THREE.BoxGeometry(w, a, .1), M.wood()); e.position.set(x, y, 0); e.castShadow = true; n.add(e); }; for (const s of [-1, 1]) { fr(2.4, .05, 0, s * .3125); fr(.05, .575, s * 1.175, 0); } }
   const s = !own && NEXT.some(e => e.id === k) ? C.sign('TO BE SOLD', h.door, 1.58, zf - .12, .94, { bg: '#e9ddc2', fg: '#6a2418', frame: 0 }) : null; b.at(0, 0, 0, 0); PLACES[k] = [X, h.z + zf + 1.0, 0]; C.nx[k] = { s, p: V3(X, h.y0 + 1.25, h.z + zf + .05) };
 }

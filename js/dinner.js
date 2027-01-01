@@ -1,6 +1,6 @@
 // Dinner for two in the dining room of Hollin House. You choose what comes on the table, you pour with your own hand, and you eat with the person you have invited.
 // What they tell you is in tabletalk.js. Laid: what stands between two people, also on a picnic (picnic.js)
-import { THREE, V3, PI, clamp, lerp, damp, smooth, noise3, input } from './core.js';
+import { THREE, V3, PI, clamp, lerp, damp, smooth, noise3, input, releaseLock } from './core.js';
 import { Builder } from './world.js';
 import { S, changed, lvOf } from './state.js';
 import { CAST, Person, SKIN, short } from './people.js';
@@ -114,7 +114,7 @@ async function start(k, M) {
     const C1 = at9(I, 'din2') || at9(I, 'din3'), z1 = Z - hz - .22, z2 = Z + hz + .30; for (const id of ['din2', 'din3', 'din4']) { const c = at9(I, id); if (c) { c.visible = false; N.off.push(c); } } let sy = .515; if (C1) { for (const [z, ry] of [[z1, 0]]) { const c = C1.clone(); c.visible = true; c.position.set(X, C1.position.y, z); c.rotation.y = ry; g.add(c); c.updateMatrixWorld(true); const h = topAt(c, X, z + .06); if (h > .25 && h < .75) sy = h; } } else { const b = new Builder(24), q = new THREE.Group(); chair(b, X, z1, 0, {}); b.build(q, {}); g.add(q); }
     { const b = new Builder(24), q = new THREE.Group(); candle(b, X - .30, top, Z - .05, .12); candle(b, X - .37, top, Z + .06, .09); b.build(q, {}); g.add(q); N.fl = [[X - .30, .12, Z - .05], [X - .37, .09, Z + .06]].map(([x, h, z]) => { const f = FLAME(); f.position.set(x, top + h + .034, z); f.userData.s = .8; f.scale.setScalar(.8); g.add(f); return f; }); }
     const dr = M.drink, r = M.main ? M.main.c.r : 'cheesetoast', d = dr ? dr.c.k : null, laid = N.laid = new Laid(I.scene, { main: r, at1: V3(X, top, Z - hz + .20), at2: V3(X, top, Z + hz - .20), d, bot: !!dr?.bot, gl1: V3(X + .20, top, Z - hz + .24), gl2: V3(X + .21, top, Z + hz - .26), rest: V3(X + .37, top, Z + .02) });
-    const p = N.p = new Person(CAST[k], I.scene); p.place(X, 0, z1 + .02, 0); p.act = 'sit'; p.perch = sy - .515; p.update(.5); glow(p, .05); const w = I.w; I.keep9 = [w.pos.x, w.pos.z, w.yaw, w.pitch]; w.frozen = true; I.hands = 1; input.wantLock = false; if (document.pointerLockElement) document.exitPointerLock(); hud.show(false); I.view = { p: V3(X + .05, 1.36, z2 + .12), at: V3(X, .95, z1 + .10), fov: 47 }; I.play = { step }; void laid;
+    const p = N.p = new Person(CAST[k], I.scene); p.place(X, 0, z1 + .02, 0); p.act = 'sit'; p.perch = sy - .515; p.update(.5); glow(p, .05); const w = I.w; I.keep9 = [w.pos.x, w.pos.z, w.yaw, w.pitch]; w.frozen = true; I.hands = 1; input.wantLock = false; releaseLock(); hud.show(false); I.view = { p: V3(X + .05, 1.36, z2 + .12), at: V3(X, .95, z1 + .10), fov: 47 }; I.play = { step }; void laid;
   } catch (e) { console.error(e); G.busy = false; end(); await fade(false); return; }
   G.busy = false; await fade(false); await evening(k, M);
 }

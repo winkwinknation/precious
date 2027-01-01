@@ -10,6 +10,10 @@ const WORDS = [[/Hold the mouse button/g, 'Hold your finger down'], [/Hold the l
 WORDS.unshift(WORDS.pop()); export const say = t => { if (input.touch && typeof t === 'string' && /lick|mouse|button|W and S|ress |Q to|\(2\)/.test(t)) for (const [a, b] of WORDS) t = t.replace(a, b); return t; };
 export function el(tag, cls, ...kids) { const e = document.createElement(tag); if (cls) e.className = cls; for (const k of kids.flat(9)) if (k !== null && k !== undefined && k !== false) e.append(k.nodeType ? k : document.createTextNode(say(k))); return e; }
 export function btn(label, fn, o = {}) { const b = el('button', (o.pri ? 'pri ' : '') + (o.cls || ''), o.key ? el('kbd', '', o.key) : null, label); if (o.note) b.append(el('small', '', o.note)); b.disabled = !!o.off; b.onclick = e => { e.stopPropagation(); b.blur(); sfx('click'); fn(b); }; if (o.code) b.dataset.code = o.code; if (o.data) b.dataset[o.data] = 1; return b; }
+// What went wrong is written down, so that somebody can find out why: what it was, what the browser said about it, where, and what it was working on. Settings shows the list
+const FAULT = 'precious.faults', fileOf = e => String(e?.stack || '').split('\n').filter(l => /[\w-]+\.js/.test(l)).slice(0, 5).map(l => l.replace(/^.*?([\w-]+\.js)[^:]*:(\d+)(:(\d+))?.*$/, '$1 $2 $4').trim()).join(', ');
+export const faults = () => { try { return JSON.parse(localStorage.getItem(FAULT) || '[]'); } catch { return []; } }, noFaults = () => { try { localStorage.removeItem(FAULT); } catch { } };
+export function fault(n, e, d) { console.error(n, e); let x = ''; try { x = d === undefined ? '' : JSON.stringify(d).slice(0, 900); } catch { } const m = String(e?.message || e).slice(0, 200), at = fileOf(e), L = faults().filter(q => q.n !== n || q.m !== m); L.unshift({ n, m, at, d: x, b: window.__build || '', t: Date.now() }); try { localStorage.setItem(FAULT, JSON.stringify(L.slice(0, 10))); } catch { } }
 export const fmt = n => Math.round(n).toLocaleString('en-US');
 export const crowns = n => fmt(n) + (Math.round(n) === 1 ? ' crown' : ' crowns');
 

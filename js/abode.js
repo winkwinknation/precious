@@ -47,8 +47,8 @@ export class Abode extends Indoors {
   // ---------- everything that changes with what you own ----------
   stations() {
     const s = this.scene; if (this.stG) { s.remove(this.stG); this.stG.traverse(o => { if (o.isMesh && !o.userData.keep && o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); }); } this.stS.forEach(q => q.off = 1); this.stS = []; this.oreS = null;
-    const g = this.stG = new THREE.Group(), b = this.sb = new Builder(), H = this.H; s.add(g); this.cosy = [6, 25, 70].filter(n => S.stat.sold >= n).length; const was = b.solid; b.solid = (x, z, w, d, o = {}) => { const q = { x, z, hx: w / 2, hz: d / 2, y0: o.y0 ?? -9, y1: o.y1 ?? 9 }; this.solids.add(q); this.stS.push(q); }; H.goods?.(g, b, this); b.solid = was; this.floorStore(g); put9(this);
-    if (H.keeps) this.move(g, [-4.98, 2.92, PI / 2], H.keeps, q => W9.keeps.call(this, q)); if (H.cat) this.move(g, [-4.3, 2.42, 0], H.cat, q => W9.cat.call(this, q)); b.build(g, { noCast: ['glass'] });
+    const g = this.stG = new THREE.Group(), b = this.sb = new Builder(), H = this.H; s.add(g); this.cosy = [6, 25, 70].filter(n => S.stat.sold >= n).length; const was = b.solid; b.solid = (x, z, w, d, o = {}) => { const q = { x, z, hx: w / 2, hz: d / 2, y0: o.y0 ?? -9, y1: o.y1 ?? 9 }; this.solids.add(q); this.stS.push(q); }; this.part('the furniture', () => H.goods?.(g, b, this)); b.solid = was; this.part('the store', () => this.floorStore(g)); this.part('what stands about in here', () => put9(this));
+    if (H.keeps) this.part('what your friends have given you', () => this.move(g, [-4.98, 2.92, PI / 2], H.keeps, q => W9.keeps.call(this, q))); if (H.cat) this.part('the cat', () => this.move(g, [-4.3, 2.42, 0], H.cat, q => W9.cat.call(this, q))); b.build(g, { noCast: ['glass'] });
   }
   floorStore(g) {
     const T = typeof this.H.store === 'function' ? this.H.store(this) : this.H.store, b = this.sb, here = (S.hq || '') === this.o.k, st = here ? S.st : { ...S.st, coin: Math.min(1, S.st.coin) }, V = this.vault, plank = OAKM(), dark = DARKM(), skid = SKID(), lv = i => STORE.coin.lv[i].v, C = this.cont = [];
@@ -103,6 +103,7 @@ export class Abode extends Indoors {
     if (this.H.keep9 !== 0) { const [x, y, z] = this.H.keep9 || R[0]; this.spot('keep', x, y + (R[0][7] ? -.3 : .15), z, 'What you have made', 2.0); }
   }
   fillJars() { }
+  part(n, f, d) { return W9.part.call(this, n, f, d); }
   fill(m) { W9.fill.call(this, m); }
   refresh(snap) { W9.refresh.call(this, snap); }
   rebuild() { this.stations(); this.refresh(); this.bake(); }

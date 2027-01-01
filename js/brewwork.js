@@ -1,7 +1,7 @@
 // Brewing, with your own hands, at the vessels in the brewhouse: mash, boil, add the yeast, press, mix, distil, look after the tuns, fill the barrels, make malt, fill bottles, make a barrel.
 // Everything happens in the room itself (brewroom.js). The rules are in brew.js. When one step is done, the view glides on to the next vessel.
 import { brewlabel$sticker as sticker } from './core.js';
-import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, damp, noise3, input, Particles } from './core.js';
+import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, damp, noise3, input, Particles, releaseLock } from './core.js';
 import { mat, light } from './tex.js';
 import { Builder } from './world.js';
 import { sfx, loop, stopLoops } from './audio.js';
@@ -261,7 +261,7 @@ const JOB = { mash: Mash, boil: Boil, yeast: Yeast, press: Press, mix: Mix, stil
 export const hooks = { end: null, clock: null };
 // o: { c: the brew, tun: where, done: q => …, n: title, steps, i, heart, skip }
 export function work(I, t, o) {
-  if (W9) return; const fresh = !I.keep9; if (fresh) { I.keep9 = [I.w.yaw, I.w.pitch]; I.w.frozen = true; I.hands = 1; input.wantLock = false; if (document.pointerLockElement) document.exitPointerLock(); hud.show(false); } const w = W9 = new JOB[t](I, o); w.t = t; if (o.tun !== undefined) for (const q of I.bw?.live || []) if (q.tun === o.tun) q.P.m.visible = false;
+  if (W9) return; const fresh = !I.keep9; if (fresh) { I.keep9 = [I.w.yaw, I.w.pitch]; I.w.frozen = true; I.hands = 1; input.wantLock = false; releaseLock(); hud.show(false); } const w = W9 = new JOB[t](I, o); w.t = t; if (o.tun !== undefined) for (const q of I.bw?.live || []) if (q.tun === o.tun) q.P.m.visible = false;
   ui.show(o.n || WORK[t], o.sub || '', o.steps || []); if (o.steps) ui.step(o.i || 0); w.redo = () => ui.buttons([...w.btns(), { label: o.heart ? `By heart (${Math.round(o.heart * 100)})` : 'Do it quickly (45)', key: 'F', code: 'KeyF', fn: () => { if (W9 !== w || w.over) return; w.last = o.heart || .45; w.fs = 1; finish(I); } }, ...(o.all && !o.i ? [{ label: 'The whole brew by heart', key: 'G', code: 'KeyG', fn: () => { if (W9 !== w || w.over) return; const f = o.all; shut(I); f(); } }] : []), { label: 'Leave it for now', key: 'Q', code: 'KeyQ', fn: () => { shut(I); if (o.quit) o.quit(I); else hooks.end?.(I, null); } }]);
   I.play = { step: dt => { if (W9 !== w) return; w.step(dt); if (W9 === w && w.over && w.T > w.T9) finish(I); } }; w.start(); w.redo();
 }
