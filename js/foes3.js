@@ -210,7 +210,7 @@ foe('coat9', { n: 'An empty coat', hp: 80, hit: 13, r: .42, sp: 2.1, keep: 2.1, 
   mv: {
     wrap: { n: 'It fits you', a: 'step', r: [0, 3.4], t: [.5, .45], sh: 'grab', reach: 1.9, ang: .8, run: 4.6, len: .5, hold: 1, rest: 1.25, hit: .9, cd: 5, w: 3, snd2: 'flap', how: 'It holds both sleeves out to you, as if it wanted to help you into it.' },
     slap: { n: 'An empty sleeve', a: 'guard', r: [0, 2.6], t: [.36, .46], reach: 2.1, ang: 1.2, run: 2.8, len: .3, rest: .95, w: 3, snd: 'swish', how: 'It turns its shoulder away, and one sleeve swings out behind it.' },
-    swoop: { n: 'In the draught', a: 'back', r: [1.8, 5.5], t: [.46, .45], reach: 1.6, ang: 1, run: 7.4, len: .5, cont: 1, rest: 1.2, hit: 1.1, w: 2.4, snd: 'gust', how: 'It rises, and the wind gets under its tails.' },
+    swoop: { n: 'In the draught', a: 'step', r: [1.8, 5.5], t: [.46, .45], reach: 1.6, ang: 1, run: 7.4, len: .5, cont: 1, rest: 1.2, hit: 1.1, w: 2.4, snd: 'gust', how: 'It rises, and the wind gets under its tails.' },
   } });
 
 // ---------- a billhook that has taken root ----------
@@ -268,7 +268,7 @@ class Arm extends Body {
   }
   pose(p) {
     const u = smooth(0, 1, p.up) * (1 - .85 * p.dead), w = p.w, s = p.s, sl = p.mv === 'slam', sw = p.mv === 'sweep', gr = p.mv === 'catch', t = p.t; this.J.root.position.y = -2.35 * (1 - u) - .02; this.J.root.rotation.y = p.look * .5 + (sw ? 1.3 * w - 2.8 * p.sk * s : 0);
-    this.C.forEach((c, i) => { const f = i / 8, idle = .10 * S(t * 1.7 - i * .7) + (i > 4 ? .16 : -.05); let x = idle + .10 * p.rec; if (sl) x += -.125 * w + (i < 4 ? .40 : .02) * s; else if (sw) x += (i < 3 ? .42 : .10) * (w * .6 + s) - (i > 5 ? .1 : 0) * s; else if (gr) x += (-.16 * w + (i < 3 ? .40 : -.02) * s); x += .28 * p.dz * S(i) + .35 * p.dead * f; E(c, x, 0, .10 * S(t * 1.2 - i * .9) * (1 - s) + .2 * p.dz * S(t * 5 - i)); }); const op = .15 + .12 * S(t * 3) + (gr ? .9 * w - .3 * s : .25 * w); for (const f of this.F) f.children[0].rotation.x = op; this.ey.visible = !p.dead;
+    this.C.forEach((c, i) => { const f = i / 8, idle = .10 * S(t * 1.7 - i * .7) + (i > 4 ? .16 : -.05); let x = idle + .10 * p.rec; if (sl) x += -.125 * w + (i < 4 ? .40 : .02) * s; else if (sw) x += (i < 3 ? .42 : .10) * (w * .6 + s) - (i > 5 ? .1 : 0) * s; else if (gr) x += (-.16 * w + (i < 3 ? .40 : -.02) * s); x += .28 * p.dz * S(i) + .35 * p.dead * f; E(c, x, 0, .10 * S(t * 1.2 - i * .9) * (1 - s) + .2 * p.dz * S(t * 5 - i)); }); const op = .15 + .12 * S(t * 3) + (gr ? .9 * w - .3 * s : .25 * w); for (const f of this.F) if (f.children[0]) f.children[0].rotation.x = op; this.ey.visible = !p.dead;
   }
 }
 foe('arml', { n: 'An arm', hp: 86, hit: 15, r: .4, sp: 0, keep: 2.2, hide: 1, blind: 1, still: 1, wake: 2.9, mat: 'flesh', wakeS: ['slither', 'rubble'], rise: .6, upK: 5, body: o => new Arm(o), mid: 1.0, eye: 1.5, spots: [[0, .4, 0, .34], [0, 1.0, 0, .32], [0, 1.6, .1, .30]], starY: 2.3, dieT: .9, dieS: 'squelch', c: PAL, dust: [.3, .28, .28],

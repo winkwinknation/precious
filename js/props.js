@@ -1,7 +1,7 @@
 // Soft, turned and worn things for the rooms: bedding, rugs, boots, books, candles. Everything goes into a Builder, so it all merges.
 import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, noise3, quality } from './core.js';
 import { mat, sheet, light } from './tex.js';
-import { pack } from './art.js';
+import { pack } from './core.js';
 import { MATS, defMat } from './world.js';
 import { lathe } from './designs.js';
 

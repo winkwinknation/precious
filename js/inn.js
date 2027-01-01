@@ -13,7 +13,7 @@ import { shipIn } from './ship.js';
 import { LEVELS } from './mine.js';
 import { sheet, row, rows } from './panels.js';
 import { mat } from './tex.js';
-import { tw } from './tw.js';
+import { tw } from './state.js';
 
 let G = null; export const bind = g => { G = g; };
 const T = () => tw().inn, rk = L => L[Math.min(L.length - 1, rankAny())];

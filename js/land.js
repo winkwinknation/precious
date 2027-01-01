@@ -1,7 +1,7 @@
 // The country around Caldmere: mountains, meadows, snow and woods. The shape was made and rained on by tools\land.js; here it is put on the screen.
 import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, noise3, fbm3, quality, renderer, fsMat, fsPass, uTime, maxAniso } from './core.js';
 import { maps, mat, light, noise } from './tex.js';
-import { pack } from './art.js';
+import { pack } from './core.js';
 import { MATS } from './world.js';
 import * as Gr from './green.js'; import { RH, padRH, nearRH } from './sbtown.js';
 

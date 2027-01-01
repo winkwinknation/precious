@@ -1,4 +1,4 @@
-import { GAME } from './title.js';
+import { GAME } from './core.js';
 // The same saved games on every device, without anybody having to carry them. They are kept in one unlisted gist on the
 // player's own GitHub account. The player makes the key for it on GitHub, and it may do nothing but write gists.
 // Nothing here ever replaces a game that has been played on since the devices last agreed: both are kept, or the player is asked.

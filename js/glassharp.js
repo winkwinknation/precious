@@ -13,7 +13,7 @@ import { rbox } from './props.js';
 import { craft as ui, el, btn, crowns, toast, close } from './ui.js';
 import { sfx, loop, bowl, bowlsOff, duet, duck } from './audio.js';
 import * as X from './skills.js';
-import { tw as cityTw } from './tw.js';
+import { tw as cityTw } from './state.js';
 
 const N = 10, STEP = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16], FREQ = (i, c = 0) => 349.23 * Math.pow(2, STEP[i] / 12 + c / 1200), PAY = 8000, WANT = .6;
 // How large each bowl is: rim, depth, and where its rim sits on the spindle. In units of the scene, the room uses a sixth of it

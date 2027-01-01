@@ -1,7 +1,7 @@
 // Everything that grows: ivy, roses, window boxes, weeds, hedges and trees. All of it is cut from one sheet of photographed leaves, made by tools\green-cards.js.
 import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, noise3, uTime, quality, renderer, fsMat, fsPass, maxAniso } from './core.js';
 import { mat, sheet, light } from './tex.js';
-import { pack } from './art.js';
+import { pack } from './core.js';
 import { MATS, defMat } from './world.js';
 import { put } from './props.js';
 

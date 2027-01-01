@@ -19,7 +19,7 @@ import * as Gu from './guilds.js';
 import * as Crew from './staff.js';
 import { sfx } from './audio.js';
 import { clamp } from './core.js';
-import { tw as cityTw } from './tw.js';
+import { tw as cityTw } from './state.js';
 import { COLDROOM, cold } from './coldroom.js';
 import * as Town from './townlife.js';
 

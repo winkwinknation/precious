@@ -1,6 +1,6 @@
 // Scanned stone, wood and cloth, with materials drawn on the GPU for the rest and for when the scans cannot be fetched.
 import { THREE, renderer, fsMat, fsPass, maxAniso, quality } from './core.js';
-import { pack } from './art.js';
+import { pack } from './core.js';
 
 const LIB = /*glsl*/`
 precision highp float;

@@ -7,7 +7,7 @@ import * as Room from './room.js';
 import { CROWD, GUESTS } from './people.js';
 import { S, changed } from './state.js';
 import { LEVELS } from './mine.js';
-import { tw } from './tw.js';
+import { tw } from './state.js';
 import { el, btn, toast } from './ui.js';
 import { sfx } from './audio.js';
 import { chain, topic } from './story.js';

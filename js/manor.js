@@ -14,7 +14,7 @@ import * as Clk from './clockwork.js';
 import { isClock } from './clocks.js';
 import * as Town from './townlife.js';
 import * as Inn from './inn.js';
-import { tw } from './tw.js';
+import { tw } from './state.js';
 import { STAT, soft, say as sayStat } from './wear.js';
 import { isArms, armsSlot } from './arms.js';
 import { JOINS } from './joins.js';

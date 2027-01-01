@@ -11,7 +11,7 @@ import { NOMETAL, outline, glassMesh, heightOf, realOf } from './glass.js';
 import { turnedGlass } from './hotglass.js';
 import * as Wr from './windowroom.js';
 import { chain, topic } from './story.js';
-import { tw } from './tw.js';
+import { tw } from './state.js';
 import { sfx } from './audio.js';
 
 const { put, nut, castC } = M, BLACK = [.1, .105, .115], E = () => Eng.eng(), point = () => { tw().sp = (tw().sp || 0) + 1; }, r3 = q => Math.round(clamp(q) * 1000) / 1000;

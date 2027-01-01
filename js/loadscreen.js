@@ -7,7 +7,7 @@ import { fade } from './ui.js';
 import { LEVELS } from './mine.js';
 import { ROOMS } from './rooms.js';
 import { REG } from './regions.js';
-import { pack } from './art.js';
+import { pack } from './core.js';
 
 const wait = ms => new Promise(r => setTimeout(r, ms)), touch = () => input.touch;
 const part = h => h < 5 ? 'at night' : h < 11.5 ? 'in the morning' : h < 14 ? 'around noon' : h < 18 ? 'in the afternoon' : h < 21.5 ? 'in the evening' : 'at night', dark = h => h < 5.6 || h > 20.4;

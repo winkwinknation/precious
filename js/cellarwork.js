@@ -7,7 +7,7 @@ import { el, toast, close, crowns } from './ui.js';
 import * as P from './panels.js';
 import * as Eng from './engine.js';
 import { gain, XP } from './skills.js';
-import { tw } from './tw.js';
+import { tw } from './state.js';
 import { sfx } from './audio.js';
 
 let G = null, finish = null; const E = () => Eng.eng(), point = () => { tw().sp = (tw().sp || 0) + 1; };

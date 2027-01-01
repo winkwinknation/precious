@@ -1,2 +1,0 @@
-// The name of the game. Every script takes it from here. To change it, run tools\name.ps1 -Name "New name": that also puts it into index.html, the manifest and the README.
-export const GAME = 'Guildmere', LINE = 'Learn a trade, make a living, and then learn all the others.';

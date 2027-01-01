@@ -48,7 +48,7 @@ export function wings(m, h) {
 export function hidden(m, h) { const { r, R, G, N, add, join } = h, P = m.hall.grow; if (!P?.secret) return; for (let i = 0; i < 60; i++) { const L = R.filter(q => !['boss', 'court', 'rest', 'start', 'treasury', 'secret', 'turner'].includes(q.kind)), a = L[Math.floor(r() * L.length)]; if (!a) return; const D = Object.keys(SIDE).filter(k => { const x = a.gx + SIDE[k][0], z = a.gz + SIDE[k][1]; return x >= 0 && z >= 0 && x < N && z < N && !G.has(x + ',' + z); }); if (!D.length) continue; const k = pick(r, D), l = join(a, add(a.gx + SIDE[k][0], a.gz + SIDE[k][1], { kind: 'secret', wing: 'hide' }), k); l.hide = 1; return; } }
 
 // ---------- everything that has to stand somewhere, before the furniture does ----------
-const mouth = (m, q, l) => { const a = l.a === q, u = a ? l.p0 : l.p1, s = a ? l.s : -l.s; return { x: l.z ? l.c : u, z: l.z ? u : l.c, dx: l.z ? 0 : s, dz: l.z ? s : 0 }; }; // where a passage leaves this room, and which way it goes from there
+export const mouth = (m, q, l) => { const a = l.a === q, u = a ? l.p0 : l.p1, s = a ? l.s : -l.s; return { x: l.z ? l.c : u, z: l.z ? u : l.c, dx: l.z ? 0 : s, dz: l.z ? s : 0 }; }; // where a passage leaves this room, and which way it goes from there
 export function fill(fit) {
   const m = fit.m, P = m.hall, r = m.r, H = API?.hl() || {}; m.gates9 = []; if (!P.grow) return; for (const q of m.rooms) ROOM[q.kind]?.fill?.(fit, q, m, r); RULE[P.th]?.(fit, m, r); API?.place?.(fit, m, r);
   for (const l of m.links) {

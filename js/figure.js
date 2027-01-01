@@ -2,7 +2,7 @@
 // Every person is mixed from a few shapes, gets a face of their own, and wears clothes that are hung on their own body.
 import { THREE, quality, renderer, fsMat, fsPass, RNG, clamp, lerp, smooth, PI, TAU, V3 } from './core.js';
 import { maps, light } from './tex.js';
-import { pack } from './art.js';
+import { pack } from './core.js';
 import { measure } from './armroom.js';
 let K = null, PX = null; const H0 = 16.58;
 export async function loadFolk(on) { [K, PX] = await Promise.all([pack('folk', on), pack(light() ? 'folkpic_s' : 'folkpic')]); if (!K || !PX) throw Error('some of its files did not arrive. Please check the connection and reload the page.'); wake(); }

@@ -57,7 +57,7 @@ export class Rat9 extends Body {
 }
 const CRAT = [{ key: 'cr0', sd: 3, b: [.098, .076, .060], q: [.155, .130, .102], n: 1700, L: .044, w: .0078, eye: [.55, .16, .03] }, { key: 'cr1', sd: 8, b: [.056, .050, .047], q: [.100, .090, .082], n: 1700, L: .046, w: .0078, eye: [.55, .16, .03] }, { key: 'cr2', sd: 12, b: [.145, .104, .068], q: [.215, .175, .130], n: 1700, L: .042, w: .0078, eye: [.55, .16, .03] }];
 const lieStill = (B, b) => { void B; b.v.g.traverse(o => { if (o.isMesh) o.castShadow = o.castShadow; }); };
-foe('crat9', { n: 'A cellar rat', hp: 27, hit: 7, r: .27, sp: 3.1, keep: 1.35, tk: 7, mat: 'flesh', wakeS: 'squeak9', pack: [2, 3], body: o => new Rat9(o, CRAT[o.sd % 3]), mid: .26, eye: .3, spots: [[0, .18, .02, .24], [0, .18, .24, .15, 'head']], foot: 'skit', starY: .62, dieT: .35, dieS: 'squeak9', c: [2.4, 1.2, .5], dust: [.34, .28, .22], s: 1.75, goneT: 9, die: lieStill,
+foe('crat9', { n: 'A cellar rat', hp: 28, hit: 10.5, r: .27, sp: 3.1, keep: 1.35, tk: 7, mat: 'flesh', wakeS: 'squeak9', pack: [2, 3], body: o => new Rat9(o, CRAT[o.sd % 3]), mid: .26, eye: .3, spots: [[0, .18, .02, .24], [0, .18, .24, .15, 'head']], foot: 'skit', starY: .62, dieT: .35, dieS: 'squeak9', c: [2.4, 1.2, .5], dust: [.34, .28, .22], s: 1.75, goneT: 9, die: lieStill,
   mv: {
     bite: { n: 'Bite', a: 'hit', r: [0, 1.9], t: [.30, .42], reach: 1.3, ang: .9, run: 3.6, len: .24, rest: .95, w: 3, how: 'It sits back, lifts its head and shows you its teeth.' },
     leap: { n: 'At your throat', a: 'step', r: [1.2, 3.8], t: [.42, .42], sh: 'pounce', reach: .9, len: .42, lift: .7, maxd: 3.4, rest: 1.15, how: 'It presses its belly to the floor and lays its ears back.' },
@@ -81,7 +81,7 @@ class Louse extends Body {
     E(this.hd, 1.0 * k + (p.mv === 'butt' ? -.45 * p.w + .3 * p.s : 0), p.look * .4, 0); for (const s of [-1, 1]) E(J['an' + s], .22 * S(p.t * 4 + s) - .2 * p.w, s * (.15 * S(p.t * 5.3 + s) - .8 * k), 0); this.ey.visible = k < .8; this.gl.position.set(0, .40, .1);
   }
 }
-foe('louse9', { n: 'A woodlouse', hp: 46, hit: 10, r: .36, sp: 1.5, keep: 1.7, mat: 'iron', wakeS: ['skit', 'creak'], body: o => new Louse(o), mid: .36, eye: .4, spots: [[0, .12, 0, .22], [0, .12, .22, .16], [0, .12, -.22, .16]], foot: 'skit', starY: .9, dieT: .5, dieS: 'crack', c: [2.2, 2.0, 1.4], dust: [.4, .36, .3], s: 2.1, goneT: 9, die: lieStill,
+foe('louse9', { n: 'A woodlouse', hp: 48, hit: 14, r: .36, sp: 1.5, keep: 1.7, mat: 'iron', wakeS: ['skit', 'creak'], body: o => new Louse(o), mid: .36, eye: .4, spots: [[0, .12, 0, .22], [0, .12, .22, .16], [0, .12, -.22, .16]], foot: 'skit', starY: .9, dieT: .5, dieS: 'crack', c: [2.2, 2.0, 1.4], dust: [.4, .36, .3], s: 2.1, goneT: 9, die: lieStill,
   armour(B, b) { return b.st !== 'dazed' ? .45 : 0; }, say: 'Its back is as hard as a roof. Step aside when it rolls, and let it run into a wall.', tick(B, b, dt) { if (b.st === 'own' && b.own === 'snap' && b.mv?.id === 'roll') { if (rnd() < dt * 12) sfx('knock', .25); crash(B, b, dt, 3.4, 'It’s hit the wall, and now it’s lying on its back. That’s where it’s soft.'); } },
   mv: {
     butt: { n: 'Head down', a: 'hit', r: [0, 1.9], t: [.36, .46], reach: 1.45, ang: .9, run: 3, len: .26, rest: 1.05, w: 2.4, how: 'It draws in its feelers and lowers its head.' },
@@ -154,7 +154,7 @@ export const GIVE = { take: null, back: null }; // how somebody takes coins out 
 // Whoever has the key to the locked room wears it where you can see it
 const KEYON = (par, x, y, z, s) => b => { kit(); const g = b.v.key9 = part('gokey9', q => { THING.key(q, 0, 0, 0, 2.5, 0); }); g.position.set(x, y, z); b.v.J[par].add(g); const h = haze(4.2, 3.0, .8, s); h.position.set(0, -.06, .03); g.add(h); };
 FOES.crat9.keyed = KEYON('head', 0, -.03, .03, .5);
-foe('gob9', { n: 'A goblin with a kitchen knife', hp: 58, hit: 10, r: .34, sp: 2.5, keep: 1.9, tk: 6, mat: 'flesh', wakeS: ['gob9', 'skit'], body: o => new Gob(o, 'knife'), mid: .58, eye: .95, spots: [[0, .20, 0, .22], [0, .50, 0, .25], [0, .82, .04, .22, 'head']], foot: 'skit', starY: 1.3, dieS: 'gob9x', c: [2.4, 2.2, .7], dust: [.42, .36, .28], s: 1.12, ...leave,
+foe('gob9', { n: 'A goblin with a kitchen knife', hp: 64, hit: 14, r: .34, sp: 2.5, keep: 1.9, tk: 6, mat: 'flesh', wakeS: ['gob9', 'skit'], body: o => new Gob(o, 'knife'), mid: .58, eye: .95, spots: [[0, .20, 0, .22], [0, .50, 0, .25], [0, .82, .04, .22, 'head']], foot: 'skit', starY: 1.3, dieS: 'gob9x', c: [2.4, 2.2, .7], dust: [.42, .36, .28], s: 1.12, ...leave,
   die(B, b) { leave.die(B, b); if (b.took) { GIVE.back?.(B, b, b.took); b.took = 0; } },
   mv: {
     stab: { n: 'A quick one', a: 'hit', r: [0, 2.1], t: [.34, .44], reach: 1.6, ang: .8, run: 3.6, len: .24, rest: .95, w: 3, how: 'It draws its elbow back, close to its ribs.' },
@@ -164,17 +164,17 @@ foe('gob9', { n: 'A goblin with a kitchen knife', hp: 58, hit: 10, r: .34, sp: 2
 { const t0 = leave.tick; FOES.gob9.tick = (B, b, dt, c, st) => { if (b.hp9 !== undefined && b.mv?.id === 'pinch' && b.hitDone && b.st === 'own') { if (B.F.hp < b.hp9 && !b.took) b.took = GIVE.take?.(B, b) || 0; b.hp9 = undefined; } t0(B, b, dt, c, st); }; }
 // what comes flying out of the sling
 let PT = null; const potato = () => (PT ||= (() => { const g = new THREE.Group(), q = new THREE.Mesh(new THREE.SphereGeometry(.05, 12, 9).scale(1, 1.3, .9), new THREE.MeshStandardMaterial({ color: 0x8a5a2c, roughness: .8, emissive: new THREE.Color(.9, .28, .04) })); g.add(q, haze(3.4, 1.5, .3, .55)); return g; })()).clone();
-foe('gobs9', { n: 'A goblin with a sling', hp: 44, hit: 9, r: .34, sp: 2.1, keep: 4.6, far: 5.4, role: 'shoot', mat: 'flesh', wakeS: ['gob9', 'skit'], body: o => new Gob(o, 'sling'), mid: .58, eye: .95, spots: [[0, .20, 0, .22], [0, .50, 0, .25], [0, .82, .04, .22, 'head']], foot: 'skit', starY: 1.3, dieS: 'gob9x', c: [2.4, 2.2, .7], dust: [.42, .36, .28], s: 1.06, ...leave, say: 'Baked potatoes, straight from the fire. Get close to it while it’s reaching for the next one.', born: (B, b) => { b.shot = potato; b.shotC = [3.2, 1.4, .3]; },
+foe('gobs9', { n: 'A goblin with a sling', hp: 48, hit: 13, r: .34, sp: 2.1, keep: 4.6, far: 5.4, role: 'shoot', mat: 'flesh', wakeS: ['gob9', 'skit'], body: o => new Gob(o, 'sling'), mid: .58, eye: .95, spots: [[0, .20, 0, .22], [0, .50, 0, .25], [0, .82, .04, .22, 'head']], foot: 'skit', starY: 1.3, dieS: 'gob9x', c: [2.4, 2.2, .7], dust: [.42, .36, .28], s: 1.06, ...leave, say: 'Baked potatoes, straight from the fire. Get close to it while it’s reaching for the next one.', born: (B, b) => { b.shot = potato; b.shotC = [3.2, 1.4, .3]; },
   mv: {
     lob: { n: 'Hot potato', a: 'step', r: [2.2, 9], t: [.62, .5], sh: 'shots', fan: 1, reach: 9, len: .34, rest: 1.35, hit: 1, w: 3, snd: 'swish', how: 'It whirls the sling over its head, and the potato in it begins to glow.' },
     hop: { n: 'Keep off', a: 'hit', r: [0, 1.9], t: [.34, .46], reach: 1.5, ang: 1, run: 3, len: .24, rest: 1.1, hit: .7, w: 3, how: 'It bends its knees and puts its head down.' },
   } });
-foe('gobp9', { n: 'A goblin with a pot lid', hp: 78, hit: 12, r: .36, sp: 2.0, keep: 1.9, mat: 'flesh', wakeS: ['gob9', 'bell'], body: o => new Gob(o, 'pan'), mid: .58, eye: .95, spots: [[0, .20, 0, .22], [0, .50, 0, .25], [0, .84, .04, .23, 'head']], foot: 'skit', starY: 1.35, dieS: 'gob9x', c: [3, 2.6, 1.2], dust: [.42, .36, .28], s: 1.2, ...leave, say: 'It’s behind the pot lid. Wait until it strikes, or go round it.',
+foe('gobp9', { n: 'A goblin with a pot lid', hp: 84, hit: 17, r: .36, sp: 2.0, keep: 1.9, mat: 'flesh', wakeS: ['gob9', 'bell'], body: o => new Gob(o, 'pan'), mid: .58, eye: .95, spots: [[0, .20, 0, .22], [0, .50, 0, .25], [0, .84, .04, .23, 'head']], foot: 'skit', starY: 1.35, dieS: 'gob9x', c: [3, 2.6, 1.2], dust: [.42, .36, .28], s: 1.2, ...leave, say: 'It’s behind the pot lid. Wait until it strikes, or go round it.',
   armour(B, b) { const m = B.m.w.pos, T = Math.atan2(m.x - b.p.x, m.z - b.p.z), d = Math.abs(Math.atan2(S(T - b.yaw), C(T - b.yaw))); return b.st === 'circle' && d < .9 ? .6 : 0; },
   mv: {
     bonk: { n: 'Bonk', a: 'guard', r: [0, 2.2], t: [.46, .48], reach: 1.75, ang: .8, run: 3, len: .28, rest: 1.1, hit: 1, push: 1.5, w: 3, snd: 'swish', how: 'It lifts the pan over its shoulder with a straight arm.' },
     spin: { n: 'Pan and lid', a: 'back', r: [0, 2.4], t: [.55, .5], sh: 'around', reach: 1.9, len: .5, rest: 1.5, hit: 1, w: 1.8, how: 'It stretches out both arms and begins to turn.' },
-    bang: { n: 'Bangs them together', a: 'back', r: [1.2, 6], t: [.6, .48], sh: 'rings', num: 1, hit: .6, rv: 5, max: 6, len: .3, rest: 1.5, w: 1.6, snd: 'bell', snd2: 'bell', how: 'It holds the pan and the lid far apart. When they meet, a ring runs over the floor: jump over it.' },
+    bang: { n: 'Bangs them together', a: 'back', r: [.8, 3.8], t: [.6, .48], sh: 'rings', num: 1, hit: .6, rv: 5, max: 4.6, len: .3, rest: 1.5, w: 1.6, snd: 'bell', snd2: 'bell', how: 'It holds the pan and the lid far apart. When they meet, a ring runs over the floor: get away from it, or jump over it.' },
   } });
 
 void ball; void ik;

@@ -12,7 +12,7 @@ import * as P from './panels.js';
 import { gain, XP, ready, pieceGains, bake } from './skills.js';
 import { wearBox, dress } from './dress.js';
 import { armsLines } from './wear.js'; import { WOOD, WT as WK } from './timber.js';
-import { tw } from './tw.js';
+import { tw } from './state.js';
 import { sfx } from './audio.js';
 
 import { THREE, PI, TAU, V3, clamp, lerp, smooth } from './core.js';

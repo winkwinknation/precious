@@ -8,7 +8,7 @@ import { lathe, hollow } from './designs.js';
 import { W2, rod, mul } from './indoors.js';
 import { toast } from './ui.js';
 import { sfx } from './audio.js';
-import * as Den from './den.js';
+import * as Den from './den.js'; import * as Sty from './storeys.js';
 
 Object.assign(KIND, {
   carrier: { rad: .5, solid: .34, say: 'Look at the armour', name: 'A suit of armour with a cup', tall: 1.5, r: 0 },
@@ -29,7 +29,7 @@ export class Fit extends Finds {
     for (const q of by('puzzle')) this.puzzle(q, P.puzzle);
     for (const q of by('fount')) { this.put('fount', q.x, q.z, q.y, 0, { q }); m.keep(q, q.x, q.z, 1.2); }
     if (P.cup) { const q = R[0], U = q.up || q; let b = null, bd = 0; for (let i = 0; i < 24; i++) { const p = m.byWall(q, 1.1, .46), d = p ? Math.hypot(p.x - U.x, p.z - U.z) : 0; if (d > bd) { bd = d; b = p; } } this.car = b ? this.put('carrier', b.x, b.z, q.y, b.ry, { q, thin: 1 }) : this.put('carrier', q.x + q.hx - .6, q.z, q.y, -PI / 2, { q }); m.keep(q, this.car.p.x, this.car.p.z, .8); }
-    Den.fill(this); m.extra?.(this); const quiet = [...by('study'), ...by('end'), ...by('store'), ...by('guard'), ...by('hall')]; if (P.tablet !== null) for (const q of [...quiet, ...R.slice(1)]) if (this.against('tablet', q, 1.6, .1, { thin: 1 })) break;
+    Den.fill(this); Sty.fill(this); m.extra?.(this); const quiet = [...by('study'), ...by('end'), ...by('store'), ...by('guard'), ...by('hall')]; if (P.tablet !== null) for (const q of [...quiet, ...R.slice(1)]) if (this.against('tablet', q, 1.6, .1, { thin: 1 })) break;
     const some = (k, L, n, w, off) => { for (let i = 0, t = 0; i < n && L.length && t < 40; t++) if (this.against(k, L[Math.floor(r() * L.length)], w, off)) i++; }; some('iron', [...by('guard'), ...by('hall'), ...by('end')], P.boss ? 1 : 1 + (r() < .5 ? 1 : 0), 1.3, .62); some('box', [...by('study'), ...by('store'), ...by('guard')], 2 + (r() < .4 ? 1 : 0), 1, .5); some('crate', [...by('store'), ...by('guard'), ...by('start')], 5, 1, .55); some('caps', [...by('store'), ...by('fount'), ...by('study')], 1 + (r() < .5 ? 1 : 0), .6, .5);
     if (P.blades) { let n = P.blades; for (const l of m.links.filter(l => !l.lock && l.L > 2.6 && Math.abs(l.a.y - l.b.y) < .01 && !m.rooms.slice(0, 1).includes(l.a)).sort(() => r() - .5)) { if (n-- <= 0) break; const mid = (l.p0 + l.p1) / 2; m.traps.push({ x: l.z ? l.c : mid, z: l.z ? mid : l.c, y: l.a.y, hx: l.z ? 1.05 : .5, hz: l.z ? .5 : 1.05, per: 3 + r() * .8, ph: r() * 3 }); } }
     if (P.boss && P.altar) { const b = m.end; this.put('altar', b.x, b.z, b.y, 0, { q: b, gone: 1 }); }

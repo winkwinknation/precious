@@ -11,7 +11,7 @@ import { addSeed, addReag, PLANT, REAG } from './herbs.js';
 import { sheet, row, rows } from './panels.js';
 import { canvas } from './props.js';
 import { NINE, sketch, specOf } from './museum.js';
-import { tw } from './tw.js';
+import { tw } from './state.js';
 
 let G = null; export const bind = g => { G = g; };
 const T = () => tw().lib;

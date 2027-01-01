@@ -10,11 +10,11 @@ import { sheet, row, rows, pic, grid } from './panels.js';
 import { itemGroup, mainSlots } from './designs.js';
 import { stoneMesh } from './gems.js';
 import { standFor } from './piles.js';
-import { MATS, Builder } from './world.js'; import { pack } from './art.js'; import { W2 } from './indoors.js'; import { HEIR } from './heirs.js'; import { W8 } from './wildlords.js';
+import { MATS, Builder } from './world.js'; import { pack } from './core.js'; import { W2 } from './indoors.js'; import { HEIR } from './heirs.js'; import { W8 } from './wildlords.js';
 import { canvas, tex } from './props.js';
 import { MUSEUM, PLACE } from './rooms2.js'; import * as Gal from './gallery.js';
 import { kindName } from './guild.js';
-import { tw } from './tw.js'; import * as Field from './fieldbook.js'; import { FOS, FK, face, rimMat, outline, plate, pic as slabPic } from './fossils.js'; import { FOOD, PICK } from './forage.js';
+import { tw } from './state.js'; import * as Field from './fieldbook.js'; import { FOS, FK, face, rimMat, outline, plate, pic as slabPic } from './fossils.js'; import { FOOD, PICK } from './forage.js';
 
 let G = null; export const bind = g => { G = g; Gal.bind(g, { sheet }); }; MUSEUM.gal = Gal.label; MUSEUM.from = { ...MUSEUM.from, gallery: [-5.75, 4.2, -PI / 2] };
 const T = () => { const t = tw().mus; t.fos ||= {}; return t; }, N = L => Object.keys(L).length;

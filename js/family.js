@@ -17,7 +17,7 @@ import { manners } from './story.js';
 import { hoursOf } from './hours.js';
 import { soft, say as sayStat } from './wear.js';
 import { addBoards } from './timber.js';
-import { tw } from './tw.js';
+import { tw } from './state.js';
 import { love, by, partner, where, fill } from './court.js';
 import { WHOM } from './courtlines.js'; import { VOWS } from './wedlines.js';
 

@@ -82,7 +82,7 @@ export const line = () => { const v = nerve(); if (!R) return ''; const L = []; 
 
 // ---------- paid work: three jobs, new ones every three days ----------
 const WHO = ['The museum', 'The town archive', 'The harbour office', 'The Guild', 'A collector on the hill', 'Wren Thorne'], JOB = {
-  clean: { n: () => 2 + Math.floor(rnd() * 3), w: n => 4 * n, t: n => `Clear ${NUM[n]} rooms without a scratch, in one trip` },
+  clean: { n: () => 2 + Math.floor(rnd() * 3), w: n => 3 * n, t: n => `Clear ${NUM[n]} rooms without a scratch, in one trip` },
   champ: { g: 1, n: () => 1, w: () => 9, t: () => 'Beat a champion' },
   vault: { n: () => 2, w: () => 13, t: () => 'Open two treasuries' },
   marks: { n: () => 2, w: () => 14, t: () => 'Find two old marks. You can keep them' },
@@ -90,9 +90,11 @@ const WHO = ['The museum', 'The town archive', 'The harbour office', 'The Guild'
   hid: { g: 1, n: () => 1, w: () => 10, t: () => 'Find a hidden room' },
   deep: { n: () => 3, w: () => 13, t: () => 'Go down three floors in one trip', ok: h => h.floors > 2 },
 };
+// They pay by how far down you have been in there, up to the third floor: nobody gives a beginner what the third floor is worth for two rooms of the first
+const fair = (id, k, n) => { const h = X.HALL[id], f = Math.max(1, Math.min(3, h.floors, X.hl().deep?.[id] || 1)); return Math.max(10, Math.round(X.unit(h, f) * JOB[k].w(n) * 1.35 / 5) * 5); };
 export function jobs() {
-  const d = dv(), J = d.jobs, L = Object.keys(X.HALL).filter(id => X.isOpen(id)); if (J && S.day < J.d + 3 && J.L.length) return J.L; if (!L.length) return []; if (J?.L.some(j => j.ok)) return J.L; const out = [], used = []; for (let i = 0, t = 0; out.length < 3 + (sk('djobs') ? 1 : 0) && t < 60; t++) { const id = one(L), h = X.HALL[id], q = one(Object.keys(JOB)), T = JOB[q]; if (used.includes(q) || T.g && !X.grown(id) || T.ok && !T.ok(h, id) || t < 40 && L.length > out.length && out.some(j => j.h === id)) continue; used.push(q); const n = T.n(); out.push({ k: q, h: id, n, have: 0, by: one(WHO), pay: Math.max(20, Math.round(X.unit(h, Math.min(3, h.floors)) * T.w(n) * 1.35 / 10) * 10) }); i++; }
-  d.jobs = { d: S.day, L: out }; return out;
+  const d = dv(), J = d.jobs, L = Object.keys(X.HALL).filter(id => X.isOpen(id)); if (J && !J.b) { J.b = 1; for (const q of J.L) if (!q.ok && X.HALL[q.h] && JOB[q.k]) q.pay = Math.min(q.pay, fair(q.h, q.k, q.n)); } if (J && S.day < J.d + 3 && J.L.length) return J.L; if (!L.length) return []; if (J?.L.some(j => j.ok)) return J.L; const out = [], used = []; for (let i = 0, t = 0; out.length < 3 + (sk('djobs') ? 1 : 0) && t < 60; t++) { const id = one(L), h = X.HALL[id], q = one(Object.keys(JOB)), T = JOB[q]; if (used.includes(q) || T.g && !X.grown(id) || T.ok && !T.ok(h, id) || t < 40 && L.length > out.length && out.some(j => j.h === id)) continue; used.push(q); const n = T.n(); out.push({ k: q, h: id, n, have: 0, by: one(WHO), pay: fair(id, q, n) }); i++; }
+  d.jobs = { d: S.day, L: out, b: 1 }; return out;
 }
 const say = j => JOB[j.k].t(j.n, X.HALL[j.h]), payFor = j => Math.round(j.pay * guildUp('delve') * (1 + sk('w:jobk')) * (1 + .04 * rank()) * (1 + .25 * sk('djobs')));
 function job(q, id, v, set) { for (const j of dv().jobs?.L || []) { if (j.k !== q || j.h !== id || j.ok) continue; j.have = Math.min(j.n, set ? Math.max(j.have, v) : j.have + v); if (j.have >= j.n) { j.ok = 1; sfx('quest'); toast(`Done: ${low(say(j))}. You get ${crowns(payFor(j))} for it when you are back up.`, 'good', 6000); } } }

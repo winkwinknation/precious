@@ -15,7 +15,7 @@ import * as X from './skills.js'; import { gain, XP, sk, ready } from './skills.
 import * as Gc from './glasscolour.js';
 import { sfx } from './audio.js';
 import { clamp, lerp } from './core.js';
-import { tw as cityTw } from './tw.js';
+import { tw as cityTw } from './state.js';
 import { WINROOM, hung } from './winroom.js';
 import * as Town from './townlife.js';
 

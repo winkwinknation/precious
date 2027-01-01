@@ -11,7 +11,7 @@ import * as M from './machines.js';
 import { plan, lookAt } from './smithing.js';
 import * as Sw from './spellwork.js'; import { gain, XP } from './skills.js';
 import { mine as garden } from './herbs.js';
-import { tw } from './tw.js';
+import { tw } from './state.js';
 import { sfx } from './audio.js';
 import * as Cw from './cellarwork.js';  import { WOOD, WK, woodN, boards, dry as dryOf, allBoards } from './timber.js';
 import { zincRow } from './clockwork.js';

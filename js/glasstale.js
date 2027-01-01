@@ -5,7 +5,7 @@ import * as Gr from './green.js';
 import { S, changed, pay } from './state.js';
 import { ASKERS, say, bye, chain } from './story.js';
 import { rankOf } from './guilds.js';
-import { tw as cityTw } from './tw.js';
+import { tw as cityTw } from './state.js';
 import { mood } from './repute.js';
 import { warm } from './folk.js';
 import { gain, XP } from './skills.js';

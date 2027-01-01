@@ -12,7 +12,7 @@ import { el, btn, toast, close, crowns, fmt, placeTitle } from './ui.js';
 import * as P from './panels.js';
 import * as X from './skills.js'; import { gain, XP, ready, sk } from './skills.js';
 import * as Town from './townlife.js';
-import { tw as cityTw } from './tw.js';
+import { tw as cityTw } from './state.js';
 import { sfx } from './audio.js';
 import { heir } from './heirs.js'; import * as Guild from './guild.js';
 

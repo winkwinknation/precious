@@ -43,12 +43,11 @@ import * as P from './panels.js';
 import { el, btn } from './ui.js';
 
 
-import { rankAny, earn } from './state.js';
+import { rankAny, earn, tw as cityTw } from './state.js';
 import { FIRST } from './story.js';
 import { warm } from './folk.js';
 import { mood, homeOf } from './repute.js';
 import { gain, XP } from './skills.js';
-import { tw as cityTw } from './tw.js';
 import { extra as looks } from './lookat.js';
 import { DISH } from './foodstuff.js';
 import * as Ls from './livestock.js';

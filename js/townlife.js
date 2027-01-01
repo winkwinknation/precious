@@ -5,7 +5,7 @@ import { hooks, STAT } from './wear.js';
 import { hud, toast, el, btn, close, crowns } from './ui.js';
 import { OUT, KEEPS, outNow, opens, untilOpen } from './hours.js';
 import { sheet } from './panels.js';
-import { tw } from './tw.js';
+import { tw } from './state.js';
 import * as Inn from './inn.js';
 import * as Read from './reading.js';
 import * as Mus from './museum.js'; import * as Gal from './gallery.js';

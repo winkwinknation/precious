@@ -1,7 +1,7 @@
 // Patterned metal: the page at the forge where you choose the two bars, what comes of it, and what Brokk Andvar teaches you for it.
 // He lets you in on it once he has his family's sign back (S.dc.ps, waysin.js). The rules are in folded.js, the work at the anvil in craft_steel.js.
 // S.pw: { k: { which pattern: the best one so far }, t: good ones altogether, d: patterns that Brokk has seen }
-import { S, MK, alloy, changed, room, fullOf, upv, metalValue, stow } from './state.js'; import { tw } from './tw.js';
+import { S, MK, alloy, changed, room, fullOf, upv, metalValue, stow } from './state.js'; import { tw } from './state.js';
 import { blendOf } from './blends.js';
 import * as Mixes from './mixes.js';
 import { ARMS, hardness, metalName } from './arms.js';

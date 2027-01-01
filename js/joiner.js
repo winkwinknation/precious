@@ -14,7 +14,7 @@ import { judge } from './judge.js';
 import { el, btn, toast, close, crowns, fmt, modal, hud } from './ui.js';
 import * as P from './panels.js';
 import * as X from './skills.js'; import { gain, XP, ready, sk } from './skills.js';
-import { tw as cityTw } from './tw.js';
+import { tw as cityTw } from './state.js';
 import { sfx } from './audio.js';
 import { spots, finds, sellLogs, known as forestKnown } from './woodland.js';
 import { deal as haggle } from './haggle.js'; import * as Crew9 from './staff.js';
