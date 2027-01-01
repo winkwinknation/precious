@@ -1,7 +1,7 @@
 // The seven people who make what stands in a workshop: locks, cabinets, hearths, barrels, pots, tools, and whole rooms.
 // What they sell, how it is ordered and delivered, how they come to trust you, and what they say. Their shops are in wrightrooms.js.
 // S.sh9: n = how many things you have bought from each of them, del = what is on order, wall = what you have given them in exchange, hi = who has met you, go = whose shop the compass leads to
-import { prem9, has9, S, UP, STORE, SROOM, pay, changed, itemValue, itemName } from './state.js';
+import { prem9, has9, S, UP, STORE, SROOM, pay, changed, itemValue, itemName } from './state.js'; import * as Dw from './dwell.js';
 import { isClock } from './clocks.js'; import { isArms } from './arms.js'; import { isWood } from './joins.js'; import { isGlass } from './glass.js'; import { colours } from './glasscolour.js';
 import { CAST } from './people.js';
 import { OUT, KEEPS } from './hours.js';
@@ -28,7 +28,15 @@ export const SHOPS = {
 export const MAKER = {}, KEEPER = {}; for (const id in SHOPS) { const q = SHOPS[id]; KEEPER[q.by] = id; for (const k of q.up || []) MAKER['up:' + k] = id; for (const k of q.st || []) MAKER['st:' + k] = id; if (q.sr) MAKER.sr = id; }
 // In which workshop a tool is of any use, and whether you have that workshop
 const ROOMOF = { smithy: ['forge', 'fanvil', 'fhammer', 'fbellow', 'ftub', 'fstone'], joinery: ['wsaw', 'wplane', 'wlathe', 'wchisel', 'wsteam', 'rack'], clocks: ['cutter', 'lathe', 'timer', 'burin', 'pot'], glassworks: ['gpipe', 'gtools', 'gpot', 'goven', 'gsmall'], sm_trade: ['mrack', 'mcart', 'mtwo'], sm_delve: ['dtab', 'dbed', 'dflask'] };
-const WHERE = { smithy: 'the smithy', joinery: 'the joinery', clocks: 'the clock workshop', glassworks: 'the glassworks', get sm_trade() { return S.hm === 'trade' ? 'your storehouse' : 'your lock-up'; }, sm_delve: 'your lantern house', home: 'the workshop in Tinker\u2019s Lane' };
+const WHERE = { smithy: 'the smithy', joinery: 'the joinery', clocks: 'the clock workshop', glassworks: 'the glassworks', get sm_trade() { return S.hm === 'trade' ? 'your storehouse' : 'your lock-up'; }, sm_delve: 'your lantern house', get home() { return Dw.nameOf(Dw.home()); } };
+// Whoever isn't a goldsmith has a hearth at home too, and can put a furnace on it. Before that, a better furnace and bigger moulds are of no use to them
+const hearth = () => !!S.own.furnace || Dw.thale(), USE = { furnace: hearth, mould: () => hearth() || prem9('smith') || prem9('clock') }, fits = k => USE[k] ? USE[k]() : mine(roomOf(k));
+// Trades whose big workshop the seven work for: [trade, the big workshop (nothing: the first place is enough), who works there]
+const FOR9 = { smithy: ['smith', 'smithy', 'smiths'], joinery: ['wood', 'joinery', 'joiners'], clocks: ['clock', 'clock workshop', 'clockmakers'], glassworks: ['glass', 'glassworks', 'glassblowers'], sm_trade: ['trade', '', 'merchants'], sm_delve: ['delve', '', 'delvers'] };
+const list = (L, w = 'and') => L.join(', ').replace(/, ([^,]*)$/, ` ${w} $1`);
+// what is waiting for you in a shop, apart from chests and shelves: all the tools and everything for the inn, the farm and so on
+const wares = id => (SHOPS[id].up || []).filter(k => fits(k) && UP[k].lv[(S.up[k] || 0) + 1]).length + Object.values(HOMES).filter(h => h !== HOMES.home9 && h.own()).reduce((a, h) => a + h.keys().filter(k => h.by(k) === id).length, 0);
+export const suits = () => { const L = ['tools', 'stove', 'fitter', 'cooper', 'potter']; return L.find(wares) || 'fitter'; }; // the shop that has something for you (firsts.js)
 export const roomOf = k => Object.keys(ROOMOF).find(r => ROOMOF[r].includes(k)) || 'home';
 const mine = r => r === 'home' || (r === 'joinery' ? prem9('wood') : r === 'glassworks' ? prem9('glass') : r === 'smithy' ? prem9('smith') : r === 'clocks' ? prem9('clock') : r === 'sm_trade' ? has9('trade') : r === 'sm_delve' ? has9('delve') : !!S.own[r]);
 const OLD = { smithy: 'sunniva', joinery: 'anselm', clocks: 'henrike', glassworks: 'astrid', sm_trade: 'gaunt', sm_delve: 'philippa', home: 'corwin' };
@@ -57,7 +65,7 @@ function swap(id, k, lv, cost, draw) {
 // Called by upRows in panels.js for every tool that one of the seven makes. price: what it costs with your friends' discounts
 export function row(k, price, draw, miss) {
   const id = MAKER['up:' + k]; if (!id) return null; const q = SHOPS[id], u = UP[k], l = S.up[k] || 0, n = u.lv[l + 1]; if (!n) return null;
-  const have = ` You have: ${lower(u.lv[l].n)}.`, o = ordered(k); if (o) return P.row(n.n, `${n.d}${have}`, null, el('span', 'has', `On order, ${inDays(o.day - S.day)}`));
+  const have = miss ? '' : ` You have: ${lower(u.lv[l].n)}.`, o = ordered(k); if (o) return P.row(n.n, `${n.d}${have}`, null, el('span', 'has', `On order, ${inDays(o.day - S.day)}`));
   if (!inShop(id)) return P.row(n.n, `${n.d}${have} ${q.n} makes these.`, null, btn('Show me the way', () => lead(id)));
   const lv = l + 1, c = round(price * off(id)), first = lv > 2 && !(st().n[id] > 0), t = lv < 2 ? 'In the window. You can have it today.' : `Made to order. Ready ${inDays(nights(id, lv))}.`;
   return P.row(n.n, `${n.d}${have} ${first ? `${q.n.split(' ')[0]} only makes these for people who have bought something here before.` : t}${miss || ''}`, null, lv > 2 ? btn(`From ${fmt(round(c * .9))}`, () => swap(id, k, lv, c, draw), { off: first || !!miss }) : P.buy(c, () => order(id, k, lv, draw), { off: !!miss, t: lv < 2 ? undefined : `Order, ${fmt(c)}` }));
@@ -94,13 +102,17 @@ export function morning(L) {
 const STN = { coin: ['For your money', 'Chests, a strongroom, and what comes after that'], ingot: ['For your bars', 'Racks and pallets'], gem: ['For your stones', 'Trays, drawers and cabinets'], piece: ['For finished pieces', 'Shelves and glass cases'], ore: ['For your ore', 'Bins and hoppers'] };
 export function open(id) {
   const q = SHOPS[id], T = () => ['', 'You know each other by now: a twentieth off everything', 'You\u2019re one of the regulars here: a tenth off everything'][trust(id)];
-  P.sheet(q.shop, () => T() || q.what, draw => { const out = [], by = {}; for (const k of q.up || []) if (mine(roomOf(k)) || roomOf(k) === 'home') (by[roomOf(k)] ||= []).push(k);
+  P.sheet(q.shop, () => T() || q.what, draw => { const out = [], by = {}; for (const k of q.up || []) if (fits(k)) (by[roomOf(k)] ||= []).push(k);
     for (const k of q.st || []) { const lv = S.st[k], n = STORE[k].lv[lv + 1]; out.push(P.row(STN[k][0], n ? `${STN[k][1]}. Next: ${lower(n.n)}.` : 'You already have the best there is.', null, btn('Look at it', () => P.storage(k)))); }
     if (q.sr) for (const [y, r, t] of [['arms', 'smithy', 'Racks for weapons and armour'], ['clock', 'clocks', 'Shelves for clocks'], ['wood', 'joinery', 'Shelves for things made of wood'], ['glass', 'glassworks', 'Shelves for glass']]) if (mine(r)) { const n = SROOM[(S.sr?.[y] || 0) + 1]; out.push(P.row(t, n ? `For the storeroom behind ${WHERE[r]}. Next: ${lower(n.n)}.` : 'There is no wall left to put a shelf on.', null, btn('Look at it', () => G.shelf9(r)))); }
-    const L = out.length ? [P.rows(...out)] : []; for (const r in by) { const R = by[r].filter(k => !(k === 'wsteam' && !S.up.wsteam && (S.stat.wood || 0) < 8) && !(k === 'gsmall' && !colours())); if (R.length) L.push(P.h4(`For ${WHERE[r]}`), P.kit.upRows(R, draw, G.need9?.(r) || {}, OLD[r])); }
+    const L = out.length ? [P.rows(...out)] : [], heads = {}; for (const r in by) { const R = by[r].filter(k => !(k === 'wsteam' && !S.up.wsteam && (S.stat.wood || 0) < 8) && !(k === 'gsmall' && !colours())); if (R.length) (heads[WHERE[r]] ||= []).push(P.kit.upRows(R, draw, G.need9?.(r) || {}, OLD[r])); } for (const h in heads) L.push(P.h4(`For ${h}`), ...heads[h]); // your home and your trade may be the same place
     for (const h of Object.values(HOMES)) if (h.own()) { const R = h.keys().filter(k => h.by(k) === id); if (R.length) L.push(P.h4(`For ${h.n}`), P.rows(...R.map(k => h.row(k, draw)))); }
     if (id === 'build') { const R = lets.flatMap(f => f(draw)); L.push(P.h4('To let and for sale'), R.length ? P.rows(...R) : el('p', 'note', 'There\u2019s nothing on the board that would be right for you at the moment. When you learn a trade, your teacher will tell you which house is free.')); }
-    const no = [...new Set((q.up || []).map(roomOf))].filter(r => !mine(r)), nh = Object.values(HOMES).filter(h => !h.own() && h.for?.includes(id)); if (nh.length && !no.length) L.push(el('p', 'note', `${q.n.split(' ')[0]} also ${id === 'build' ? 'builds' : 'makes things'} for people who have ${nh.map(h => h.a).join(', ').replace(/, ([^,]*)$/, ' or $1')}.`)); if (no.length) L.push(el('p', 'note', `${q.n.split(' ')[0]} also makes things for ${no.map(r => WHERE[r]).join(', ').replace(/, ([^,]*)$/, ' and $1')}. You don\u2019t work there yet.`));
+    const f = first(id), none = !L.length, no = [...new Set((q.up || []).map(roomOf))].filter(r => r !== 'home' && !mine(r)), nh = Object.keys(HOMES).filter(h => !HOMES[h].own() && HOMES[h].for?.includes(id)), does = id === 'build' ? 'builds' : 'makes things', P2 = t => L.push(el('p', 'note', t));
+    if (none) P2('There\u2019s nothing here for you at the moment.');
+    if (id === 'stove' && !hearth() && (has9('smith') || has9('clock') || Dw.home() === 'mine')) P2(`${f} also has better furnaces, for people who melt their own ore. Corwin Ashe in Tinker\u2019s Lane sells the first small one.`);
+    const big = [...no.filter(r => FOR9[r][1] && has9(FOR9[r][0])).map(r => FOR9[r][1]), ...nh.filter(h => has9(h)).map(h => HOMES[h].n.replace(/^the /, ''))]; if (big.length) P2(`${f} ${none ? '' : 'also '}${does} for the big ${list(big, 'and the big')}. You can have those once ${big.length > 1 ? 'they\u2019re' : 'it\u2019s'} yours.`); // you have the trade, but only the small place
+    const other = no.filter(r => !has9(FOR9[r][0])).map(r => FOR9[r][2]), oh = nh.filter(h => !has9(h)); if (other.length) P2(`${f} ${none && !big.length ? '' : 'also '}${does} for ${list(other)}. You haven\u2019t learned ${other.length > 1 ? 'those trades' : 'that trade'} yet.`); else if (oh.length) P2(`${f} also ${does} for people who have ${list(oh.map(h => HOMES[h].a), 'or')}.`);
     return L; }, { size: 'mid' });
 }
 

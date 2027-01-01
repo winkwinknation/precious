@@ -224,6 +224,7 @@ import { wheelSize } from './setting.js';
 import { has9 } from './state.js';
 import { warm as warm$firsts } from './folk.js';
 import { gain as gain$firsts, need as step9, level } from './skills.js';
+import { SHOPS as WSHOP, suits as suits$firsts } from './wrights.js';
 
 import { canvas as canvas$picnic, tex as tex$picnic } from './indoors.js';
 import { grid as grid$picnic } from './props.js';
@@ -6401,7 +6402,7 @@ const $firsts = (() => {
 
 
 
-
+ 
 
 let G = null, last = 0;
 const went = n => (S.stat?.sold || 0) >= n || (S.stat?.earned || 0) >= n * 60, goods = () => S.own.bench || S.own.wood || S.own.clocks || S.own.glass || ['wood', 'clock', 'glass'].some(k => S.sm?.[k]); // goods: you make something that can lie on a table
@@ -6439,8 +6440,8 @@ const LIST = [
     'I can hear you swearing at your tools from down here in the lane. You don’t have to put up with them, you know.',
     'Ulrike Harth builds stoves and furnaces. Jasper Sedge does shelves and cupboards. Dorothea Whetstone makes tools, Nerys Cobbold makes everything that’s fired in a kiln, and if there’s a hoop on it, it’s from Hamish Staveley. Their shops are over on Linden Square and by the Millstream.',
     'Just go in and look round. They like it when somebody comes in who works with their hands.'], steps: [
-    { id: 'a', t: 'Look into one of the shops', s: 'Dorothea Whetstone has tools for every trade.', at: 'dorothea', ok: () => been(...SHOPS) || any(S.sh9?.n) },
-    { id: 'b', t: 'Have something made for your workshop', s: 'A better furnace, a better hammer, a finer blade: whatever slows you down the most. Every shop has a list of what it can do for you.', at: 'dorothea', ok: () => any(S.sh9?.n) || up('furnace', 'hammer', 'torch', 'wheel', 'mould', 'forge', 'fanvil', 'fhammer', 'wsaw', 'wplane', 'gpipe', 'gpot', 'cutter', 'burin') }] },
+    { id: 'a', t: 'Look into one of the shops', s: () => { const q = WSHOP[suits$firsts()]; return `${q.n} has something that you can use. ${q.what}.`; }, get at() { return S ? WSHOP[suits$firsts()].by : 'dorothea'; }, ok: () => been(...SHOPS) || any(S.sh9?.n) },
+    { id: 'b', t: 'Have something made for your workshop', s: 'A better furnace, a better hammer, a finer blade: whatever slows you down the most. Every shop has a list of what it can do for you.', get at() { return S ? WSHOP[suits$firsts()].by : 'dorothea'; }, ok: () => any(S.sh9?.n) || up('furnace', 'hammer', 'torch', 'wheel', 'mould', 'forge', 'fanvil', 'fhammer', 'wsaw', 'wplane', 'gpipe', 'gpot', 'cutter', 'burin') }] },
   { id: 'skill', who: 'barnaby', t: 'Getting better at it', open: () => level() >= 2, why: 'He looks after the library.', say: [
     'Shh. No, it’s all right, there’s nobody here. I only say it out of habit.',
     'You’ve learned a few things since you came here, and I don’t think you’ve noticed. Sit down in the evening and decide what you’d like to be better at. One thing at a time! I started Greek and the trombone in the same winter, and my landlady moved out.',
