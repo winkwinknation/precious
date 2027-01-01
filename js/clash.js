@@ -44,7 +44,7 @@ export function threat(b, p) {
   const v = b.mv, M = v?.M; if (!M) return false; const dx = p.x - b.p.x, dz = p.z - b.p.z, D = Math.hypot(dx, dz), suit = b.tall && !b.D, K = suit ? b.B : M; if (!K) return false; if (v.at) return Math.hypot(p.x - v.at.x, p.z - v.at.z) < (M.reach || 2) + .5; const sh = suit ? 'front' : M.sh || 'front'; if (b.k === 'lamp' || FAR.includes(sh)) return D < 11; if (suit && !K.reach) return D < 9;
   const run = (K.run || 0) * (suit ? .16 * (b.big ? 1.3 : 1) : (M.len || .28) * (sh === 'leap' ? 1 : .85)); return D < (K.reach || 1.8) * (suit && !b.big ? b.s : 1) + run + .5 && (sh === 'around' || (K.ang || .9) > 3 || Math.abs(ang(Math.atan2(dx, dz) - b.yaw)) < (K.ang || .9) + .55);
 }
-const LATE = () => input.touch ? .46 : .4, LAST = () => input.touch ? .22 : .18;
+const LATE = () => input.touch ? .46 : .4; export const LAST = () => input.touch ? .22 : .18;
 
 // ---------- stepping aside ----------
 // f, s: where to, as seen by you. Straight back is always only safe. Past it or to the side, and late enough, you come out beside it or behind it

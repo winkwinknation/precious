@@ -8,7 +8,101 @@ import { toast } from './ui.js';
 import { sfx, setFight } from './audio.js';
 import { Fighter } from './fight.js';
 import * as K from './beastkit.js';
-import { blow, touch } from './pairs.js'; import { kit9 } from './tins.js'; import * as Mv from './moves.js'; import * as Cl from './clash.js';
+import { blow, touch } from './pairs.js'; import { kit9 } from './tins.js'; import * as Mv from './moves.js'; import * as Cl from './clash.js'; 
+
+import { S } from './state.js';
+import { el, hud, under } from './ui.js';
+// ---- stepschool.js
+const $stepschool = (() => {
+// Learning to step aside. The first time that somebody really means to hit you, everything stops just before the blow, and you take the step yourself. The next blow comes slowly, for the right moment.
+// Whoever has learned the dash gets the same once more. On a computer, the key for it stays on the screen for as long as a fight lasts.
+
+
+
+
+
+
+
+// S.seen.st9: 1 you have done it once, 3 you're through with it. S.seen.ds9: 1 the dash has had its turn as well
+const got = k => S.seen[k] || 0, ang = a => Math.atan2(Math.sin(a), Math.cos(a)), PLAIN = [undefined, 'front', 'leap', 'flurry', 'grab', 'pounce'], dash = m => !!m.K('dash');
+const due9 = m => !(m.hall || m.L?.under) ? '' : got('st9') < 1 ? 'stop' : got('st9') < 3 && m.hall ? 'slow' : dash(m) && !got('ds9') ? 'dash' : '';
+const fit = b => !(b.big || b.boss || b.k === 'king' || b.lord9 || b.hold9 || b.feint) && b.mv?.a === 'step' && PLAIN.includes(b.mv.M?.sh);
+// As long as there is something to learn, they use the red ones more often, and nobody says the same thing in a line of text
+Mv.C9.want = (B, b, M) => M.a === 'step' && PLAIN.includes(M.sh) && !(b.big || b.boss || b.lord9 || b.k === 'king') && due9(B.m) ? 6 : 1;
+Mv.C9.turn = (B, b, L, n) => { if (b.big || b.boss || !due9(B.m) || Math.random() > .6) return n; const T = Mv.MV[b.k]; return L.find(k => T?.[k]?.a === 'step' && PLAIN.includes(T[k].sh)) || n; }; // suits of armour choose in a way of their own (husks.js)
+Mv.C9.mute = (B, b) => !!due9(B.m) && fit(b);
+
+// ---------- what you see of it ----------
+let box = null, dark = null, key = '', caps = [];
+const cap = (t, ...codes) => { const e = el('kbd', '', t); caps.push([e, codes]); return e; };
+const keys = any => input.touch ? el('div', 'tut9k', el('div', 'tut9p' + (any ? ' any' : ''), el('i')), el('b', '', '+'), el('div', 'tut9q', any ? 'Dash' : 'Step')) : el('div', 'tut9k', ...(any ? [cap('W', 'KeyW', 'ArrowUp'), cap('A', 'KeyA', 'ArrowLeft'), cap('S', 'KeyS', 'ArrowDown'), cap('D', 'KeyD', 'ArrowRight')] : [cap('A', 'KeyA', 'ArrowLeft'), 'or', cap('D', 'KeyD', 'ArrowRight')]), el('b', '', '+'), cap('Space', 'Space'));
+function show(k, d) {
+  if (!box) { box = el('div', 'tut9 off'); under(box); dark = el('div', 'tut9v'); document.getElementById('ui')?.before(dark); }
+  if (k === key) { for (const [e, c] of caps) e.classList.toggle('on', c.some(q => input.k[q])); return; }
+  key = k; caps = []; const c = d.keys ? keys(d.any) : null; box.replaceChildren(...[d.sign ? Mv.icon(d.sign, input.touch ? 44 : 58) : null, el('div', '', el('b', 'tut9t', d.t), c, d.s ? el('span', '', d.s) : null)].filter(Boolean)); box.className = 'tut9 off'; void box.offsetWidth; box.className = 'tut9 ' + (d.cls || ''); dark.classList.toggle('on', !!d.keys); document.body.classList.toggle('sc9', !!d.keys); document.body.classList.add('sc9t');
+}
+function hide() { if (!key) return; key = ''; caps = []; box.classList.add('off'); dark.classList.remove('on'); document.body.classList.remove('sc9', 'sc9t'); }
+function leave() { hide(); hud.step(null); document.body.classList.remove('hot9'); }
+
+// ---------- the key, all through a fight ----------
+function row(B) {
+  const F = B.F, m = B.m, P = m.w.pos, t = m.t; if (F.heavy?.full && !F.hv9) S.seen.hv9 = got('hv9') + 1; F.hv9 = F.heavy?.full; let hot = false;
+  if (F.near && !F.out) for (const b of B.L) { const v = b.mv; if (!v || b.gone || b.hid || b.hp <= 0 || b.nomk || v.step || !(v.a === 'step' || v.a === 'back' || v.a === 'guard' && !F.arm?.block) || !(b.st === 'wind' ? b.flash : b.st === 'snap' && !b.hitDone)) continue; if (Math.hypot(b.p.x - P.x, b.p.z - P.z) < 11 && Cl.threat(b, P)) { hot = true; break; } }
+  if (document.body.classList.contains('hot9') !== hot) document.body.classList.toggle('hot9', hot); hud.step(F.near && !F.out && !input.touch ? { t: dash(m) ? 'Dash' : 'Step aside', off: F.winded || t < F.next ? 1 : 0, hot: hot ? 1 : 0, hv: !F.W?.bow && got('hv9') < 4 ? 1 : 0 } : null);
+}
+
+// ---------- the lesson ----------
+// Somebody in front of you whose red mark is up, and who would get you where you stand. when: how long until it strikes, at most
+function coming(B, when) {
+  const w = B.m.w; let best = null;
+  for (const b of B.L) { if (b.st !== 'wind' || !b.flash || b.gone || b.hid || b.hp <= 0 || !fit(b)) continue; const dx = b.p.x - w.pos.x, dz = b.p.z - w.pos.z, D = Math.hypot(dx, dz) || .01, left = b.tell1 - b.t; if (left > when || D > 4.6 || Math.abs(b.p.y - w.pos.y) > 1.5 || (-Math.sin(w.yaw) * dx - Math.cos(w.yaw) * dz) / D < .5 || !Cl.threat(b, w.pos)) continue; if (!best || left < best.left) best = { b, left, D }; }
+  return best;
+}
+const far = (B, b) => Math.hypot(b.p.x - B.m.w.pos.x, b.p.z - B.m.w.pos.z) || .01;
+function begin(B, L, dt) {
+  const F = B.F, m = B.m, w = m.w, t = m.t, q = due9(m); if (!q || F.out || w.frozen || !w.ground || m.rider || F.dash || F.drink > t || t < F.safe) return;
+  const c = coming(B, q === 'slow' ? 9 : Math.max(.05, dt * 1.3)); if (!c) return; if (q === 'slow') { const d = Cl.due(c.b, c.D); if (d > .62 || d < .32) return; }
+  Object.assign(L, { ph: q === 'slow' ? 'slow' : 'stop', any: q === 'dash', b: c.b, mv: c.b.mv, t0: t, s: 0, wrong: 0, say: '' }); F.safe = Math.max(F.safe, t + .5); sfx(q === 'slow' ? 'swish' : 'glint'); if (q !== 'slow') sfx('tick');
+}
+function after(L, t, k, d, s = 3.3) { L.ph = 'after'; L.until = t + s; show(k, d); }
+const over = () => { S.seen.st9 = 3; S.seen.mt_step = 1; };
+// Every moment, before anybody moves. Gives back how fast time goes for all of them
+function tick(B, dt) {
+  const F = B.F, m = B.m, w = m.w, t = m.t, L = F.sc9 ||= { ph: '', next: 0, n: 0 }; row(B); if (!L.ph) { if (!F.near || t < L.next) return 1; begin(B, L, dt); if (!L.ph) return 1; }
+  if (L.ph === 'after') { if (t > L.until || F.out) { L.ph = ''; L.next = t + 1; hide(); } return 1; }
+  const b = L.b, D = far(B, b), tc = input.touch, done = F.step0 >= L.t0, left = Cl.due(b, D); Mv.TIP.t = Math.max(Mv.TIP.t, performance.now() + 1200);
+  if (F.out || b.gone || b.hp <= 0 || !done && L.ph === 'stop' && b.mv !== L.mv) { L.ph = ''; L.next = t + 1; hide(); return 1; }
+  if (L.ph === 'stop') {
+    F.safe = Math.max(F.safe, t + .6);
+    if (done) { // you've done it. This one counts as the very last moment
+      const v = L.mv; v.step = 1; v.sq = 2; F.safe = Math.max(F.safe, t + Math.max(0, left) + .4); S.seen.mt_step = 1; sfx('good'); if (L.any) { S.seen.ds9 = 1; after(L, t, 'dash1', { cls: 'good', t: 'That’s your dash!', s: 'Nothing can touch you on the way, so you can go right past somebody who strikes at you.' }, 3.8); return 1; }
+      S.seen.st9 = 1; L.n = 0; if (dash(m)) S.seen.ds9 = 1; after(L, t, 'did', { cls: 'good', t: 'That’s it!', s: m.hall ? 'You’re beside it now, and it’s off balance. Hit it: this blow counts twice.' : 'It has missed you. Now hit it.' }); return 1;
+    }
+    L.s += dt; if (L.s > 22) { L.n++; F.safe = t + 1.6; L.ph = ''; L.next = t + 2.5; hide(); if (L.n > 2) { if (L.any) S.seen.ds9 = 1; else over(); } return 1; }
+    if (L.s < .8) { const k = 1 - Math.exp(-dt * 7), y = b.p.y + (+b.fly || 0) + (b.tall ? 1.2 : .5) * (b.s || 1); w.yaw += ang(Math.atan2(-(b.p.x - w.pos.x), -(b.p.z - w.pos.z)) - w.yaw) * k; w.pitch += (clamp(Math.atan2(y - m.camera.position.y, D), -.55, .4) - w.pitch) * k * .6; }
+    const hint = { '': tc ? 'Push the stick to one side and tap Step. The red mark always means this: no shield and no blow will stop it.' : 'Hold A or D and press Space. The red mark always means this: no shield and no blow will stop it.', none: tc ? 'Push the stick to one side first, and keep it there while you tap Step.' : 'Hold A or D as well. Space alone only takes you back a step.', back: 'Not backwards, to the side. Then you come out right beside it.', at: 'Not towards it, to the side. Then you come out right beside it.' }[L.say];
+    show('stop' + L.say + L.wrong + L.any, L.any ? { cls: 'red', sign: 'step', keys: 1, any: 1, t: 'Now try your dash!', s: tc ? 'Push the stick anywhere and tap Dash. It takes you twice as far as a step, and nothing can hit you on the way.' : 'Any direction will do. It takes you twice as far as a step, and nothing can hit you on the way.' } : { cls: 'red', sign: 'step', keys: 1, t: L.say ? 'To the side!' : 'It’s about to hit you. Step aside!', s: hint }); return 1e-4;
+  }
+  // slowly: when is the right moment?
+  F.safe = Math.max(F.safe, t + .35);
+  if (done) { const d = F.dash, away = d && (d.x * (b.p.x - w.pos.x) + d.z * (b.p.z - w.pos.z)) / D / (Math.hypot(d.x, d.z) || 1) < -.62, q = L.now9 && !away ? 2 : L.mv.sq ?? 0; if (q > 1) { L.mv.step = 1; L.mv.sq = 2; } F.safe = Math.max(F.safe, t + Math.max(0, left) + .4); L.n++; if (q > 1 || L.n > 2) over(); sfx(q > 1 ? 'good' : 'tick'); after(L, t, 'slow' + L.n, q > 1 ? { cls: 'good', t: 'Just right!', s: 'You’re beside it, it’s off balance, and your next blow counts twice. That’s how you win every fight down here.' } : { t: 'You’re safe.', s: away ? 'But straight back only saves you. Step to the side, and you come out right beside it.' : 'But that was early, so it isn’t off balance. Wait until the blow is nearly there.' }, 3.8); if (got('st9') > 2) more(m); return 1; }
+  if (b.mv !== L.mv || b.hitDone || left < -.06) { const near = D < (L.mv.M?.reach || 1.8) + .9; L.ph = ''; L.next = t + 1.2; if (!near) { hide(); return 1; } L.n++; if (L.n > 2) { over(); more(m); } sfx('thud'); after(L, t, 'miss' + L.n, { t: 'That one would have hit you.', s: L.n > 2 ? 'You’ll get the hang of it. “How to play” in the menu has it all once more, under Fighting.' : 'You’ll get another one. Step aside when it says “Now!”' }); return 1; }
+  const now = left <= Cl.LAST() + .06; if (now && !L.now9) { L.now9 = 1; sfx('glint'); } else if (!now) L.now9 = 0;
+  show(now ? 'now' : 'wait', now ? { cls: 'red now', sign: 'step', keys: 1, t: 'Now!' } : { sign: 'step', keys: 1, t: 'Wait for it...', s: 'The later you step aside, the better.' }); return now ? .2 : .28;
+}
+const more = m => { if (!dash(m)) setTimeout(() => toast('Later you can learn a real dash. It’s in your skills, under Fighting.', '', 6500), 4200); };
+const idle = () => { if (key) hide(); hud.step(null); };
+
+// Before you move (fight.js): while everything stands still, so do your feet, and only a step that gets you out of the way counts
+function before(F) {
+  const L = F.sc9, m = F.m; if (!L?.ph || L.ph === 'after') return; if (L.ph === 'slow') { m.held = Math.min(m.held || 1, .4); return; }
+  m.held = .001; F.heavy = null; input.press = false; F.next = 0; F.winded = 0; F.st = Math.max(F.st, Math.min(F.stM, 50)); if (!input.hit.Space) return;
+  const k = input.k, f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0) + (input.ay || 0), s = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0) + (input.ax || 0), l = Math.hypot(f, s);
+  if (L.any || l >= .2 && Math.abs(s) > Math.abs(f) * .6) return; if (++L.wrong > 2) { F.side9 = s < 0 ? -1 : 1; return; } input.hit.Space = false; sfx('tick', .8); L.say = l < .2 ? 'none' : f < 0 ? 'back' : 'at';
+}
+return { leave, tick, idle, before };
+})();
+const Sc = $stepschool;
 
 // hp and hit are for the first level down. Every level further multiplies them.
 export const FOE = {
@@ -19,7 +113,7 @@ const MIX = [null, { crab: 9 }, { crab: 6, moth: 6 }, { crab: 5, beetle: 5 }, { 
 const SLIDE = [0, .5, -.5, 1.1, -1.1], CALM = ['hide', 'roam', 'dead', 'flee', 'tame', 'stand', 'chest'], ang = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 export class Beasts {
-  constructor(m, o) { this.m = m; this.o = o; this.F = new Fighter(m, o); this.L = []; this.shots = []; this.place(); }
+  constructor(m, o) { this.m = m; this.o = o; this.F = new Fighter(m, o); this.F.sch = Sc; this.L = []; this.shots = []; this.place(); }
   // ---------- who is here ----------
   spot(f, deep) { const m = this.m, r = m.r, S = m.segs.filter(s => !s.ramp && s.f === f); for (let i = 0; i < 40; i++) { const s = pick(r, S); if (!s) return null; const c = s.a.clone().lerp(s.b, s.room ? 0 : r()), a = r() * TAU, q = s.r * r() * .7; c.x += Math.cos(a) * q; c.z += Math.sin(a) * q; if (m.d(c.x, c.y, c.z) > -.3 || c.distanceTo(m.start) < (deep ? 0 : 17)) continue; const y = m.floorY(c.x, c.y, c.z); if (!(y > c.y - 3)) continue; c.y = y; if (m.finds.near(c, .7) || this.L.some(b => b.p.distanceTo(c) < 5) || m.posts?.some(o => o.p.distanceTo(c) < o.r + .7) || m.finds.seals?.some(q => q.c && Math.hypot(q.c.x - c.x, q.c.z - c.z) < q.r && Math.abs(q.c.y - c.y) < 3)) continue; return c; } return null; }
   place() {
@@ -81,7 +175,7 @@ export class Beasts {
   // what the pieces from the grown dungeons add to a blow (heirs.js)
   own9(b) { const F = this.F, H = k => this.o.heir?.(k), t = this.m.t; let k = 1; if (F.owe) { F.owe = 0; if (H('owed')) k *= 2; } if (b.big && H('paid')) k *= 1.2; if (H('gnawc9') && F.hp < F.max * .5) k *= 1.25; if (H('lampp9') && !b.lp9) { b.lp9 = 1; k *= 1.5; } if (H('nib9')) k *= 1 + .03 * Math.floor((this.o.read9?.() || 0) / 10); if (H('thanks9')) k *= 1 + .02 * (this.o.done9?.() || 0); if (H('knife9') && b.hp < b.max / 2) k *= 1.4; if (H('margin9')) { const p = this.m.w.pos; if (Math.hypot(p.x - b.p.x, p.z - b.p.z) - (b.r || .4) > 1.25) k *= 1.4; } if (H('stillh9') && F.still9 >= 1) { k *= 4 / 3; this.spark(this.mid(b), 8, [6, 4, 1.6], 3); } if (H('relay9') && F.rl9 > t - 3) { k *= 1.5; F.rl9 = -9; sfx('glint', .6); } if (H('drillm9') && (b.c3n = (b.c3n || 0) + 1) % 3 === 0) k *= 1.5; if (H('heavy9w')) { b.spT = t + 2; b.spK = b.big ? .85 : .67; } if (H('twice9') && Math.random() < 1 / 6) { k *= 2; sfx('glint', .7); this.spark(this.mid(b), 14, [6, 6, 7], 4); } if (H('hands9')) { F.hn9 = t - (F.ht9 ?? -9) < 2.2 ? Math.min(6, (F.hn9 || 0) + 1) : 0; F.ht9 = t; k *= 1 + .1 * F.hn9; } if (H('frag9') && (b.st === 'wind' || b.st === 'own' && b.own === 'wind')) k *= 1.25; if (H('expr9') && t < 60) k *= 1.2; if (F.still9 > 2 && H('lever9h')) { k *= 2; sfx('winch', .6); this.spark(this.mid(b), 20, [3, 5, 8], 5); } F.still9 = 0; if (t - (F.step0 ?? -9) < 3 && H('baton')) k *= 1.5; if (b.sea && H('lown')) k *= 4 / 3; if (F.hv && H('sail9')) k *= 4 / 3; if (F.lad9 > 0) { F.lad9--; if (H('ladle9')) k *= 1.5; } if (F.full9 && H('valve9')) k *= 4 / 3; if (b.st === 'dazed' && H('poker9')) k *= 1.5; if (b.st === 'dazed' && H('tooth9')) F.heal(3); if (H('talon9') && Math.cos(Math.atan2(this.m.w.pos.x - b.p.x, this.m.w.pos.z - b.p.z) - b.yaw) < -.2) { k *= 1.4; this.spark(this.mid(b), 14, [6, 5, 3], 4); } if ((b.big || b.lord9) && H('whistle9')) { b.met9 ??= t; if (t - b.met9 < 20) k *= 4 / 3; } if (H('ninth9') && this.L.filter(e => !e.gone && !CALM.includes(e.st) && e.st !== 'sit' && e.p.distanceTo(this.m.w.pos) < 13).length < 2) k *= 1.15; if (F.lock === b && H('green9')) k *= 1.2; if (H('gaff9')) { const Q = F.row9?.b === b ? F.row9 : F.row9 = { b, n: 0 }; k *= 1 + .05 * Math.min(10, Q.n++); } if (H('pend8') && (F.pn8 = !F.pn8)) k *= 4 / 3; if (H('hourh9') && !((F.hr8 = (F.hr8 || 0) + 1) % 12)) { k *= 4; sfx('dong', 196); this.spark(this.mid(b), 30, [8, 6, 2], 6); } if (H('dial8') && (ST8.hour >= 20 || ST8.hour < 6)) k *= 1.25; if (H('stag8') && Math.hypot(this.m.w.vel.x, this.m.w.vel.z) > this.m.w.speed * 1.1) k *= 4 / 3; if (H('eel8') && b.st !== 'tame') { b.burn = Math.max(b.burn || 0, 2); b.burnV = Math.max(b.burnV || 0, F.power(false) * .11); } if (H('maw8') && b.hp < b.max * .2) { k *= b.big || b.boss || b.k === 'king' ? 1.5 : 30; sfx('gnash'); } if (F.hv && H('king8')) for (const e of this.L) if (e !== b && !e.gone && e.hp > 0 && !e.hid && !CALM.includes(e.st) && !['under', 'sit', 'chest', 'tame'].includes(e.st) && e.p.distanceTo(b.p) < 2.6 + e.r) { e.hp -= F.power(false) * .7 * (e.dim ?? 1); e.jolt = 1; this.spark(this.mid(e), 12, [6, 4, 1.6], 4); if (e.hp <= 0) this.kill(e); } if (H('sickle9')) k *= 1 + .1 * Math.min(5, this.L.filter(e => !e.gone && !CALM.includes(e.st) && e.st !== 'sit' && e.p.distanceTo(this.m.w.pos) < 13).length); return k; }
   update(dt) {
-    const m = this.m, w = m.w, P = m.camera.position, F = this.F, q = V3(), t = m.t; let near = 0, act = 0, cl = 99; if (this.o.peace) return; if (this.slow > t) dt *= .3; if (this.stop > t) dt *= .08; /* a heavy blow holds everything still for a moment */ if (m.hall) Cl.tick(this, dt);
+    const m = this.m, w = m.w, P = m.camera.position, F = this.F, q = V3(), t = m.t; let near = 0, act = 0, cl = 99; if (this.o.peace) return Sc.idle(); const pace = Sc.tick(this, dt); dt *= pace; /* the first time, it all waits for you to step aside */ if (this.slow > t) dt *= .3; if (this.stop > t) dt *= .08; /* a heavy blow holds everything still for a moment */ if (m.hall) Cl.tick(this, dt);
     for (const b of this.L) {
       if (b.gone) continue; if (!b.fit9) { Mv.fit(b); this.lord9?.(b); } this.src = b; const you = this.lure && this.lure.t > t && this.lure.n > 0 && b.k !== 'king' && !b.boss ? this.lure.p : b.tar && b.tar.st !== 'down' ? b.tar.p : w.pos; /* somebody who looks just like you (cast3.js), or a guard who stands in its way (guards.js) */ q.set(you.x - b.p.x, 0, you.z - b.p.z); const dy = you.y - b.p.y, D = q.length(), far = D > 26 || Math.abs(dy) > 7; b.v.g.visible = !(far && !(m.high && D < 40)) && !b.hid && !(b.st === 'under') && !(b.st === 'dead' && (b.k === 'shard' || b.k === 'moth')); if (far && b.st !== 'flee' && !(b.way9 || b.lead9 || b.run9 || b.hnt9)) continue; if (b.frz9 > t && b.st !== 'dead') { b.v.g.position.copy(b.p); b.jolt = damp(b.jolt || 0, 0, 9, dt); if (b.jolt > .02) b.v.g.position.x += Math.sin(t * 90) * .02 * b.jolt; near++; cl = Math.min(cl, D); continue; } /* stopped in the middle of whatever it was doing (rules9.js) */ const T = Math.atan2(q.x, q.z), sees = Math.abs(dy) < 2.6, k = (this.o.whistle ? .5 : 1) * (this.o.heir?.('candl9') ? .75 : 1) * (this.o.lid ? .5 : 1) * (this.quiet > t ? .24 : 1) * (m.map?.X?.calm?.(w.pos.x, w.pos.z) ? .12 : 1) * (m.K('both12') ? .75 : 1) * (1 - .35 * (m.weather?.fog || 0)) * (m.hall ? Cl.notice(m) : 1); b.t += dt; b.jolt = damp(b.jolt || 0, 0, 9, dt); act++; if (b.burn > 0 && b.st !== 'dead' && b.st !== 'flee') { b.burn -= dt; b.hp -= b.burnV * 1.3 * dt; if (Math.random() < dt * 26) { const e = this.mid(b); m.sparks.add(e.x + (Math.random() - .5) * .4, e.y + (Math.random() - .5) * .8, e.z + (Math.random() - .5) * .4, 0, .9, 0, { life: .6, size: .022, c: [7, 2.4, .5] }); } if (b.hp <= 0) { this.kill(b); continue; } } const awake = !CALM.includes(b.st); if (awake && D < 13 && sees && !(b.k === 'root' && b.st === 'under' && D > 9)) { near++; cl = Math.min(cl, D); }
       if (awake && b.st !== 'dazed' && (D > 17 || !sees) && b.k !== 'root') { b.lost = (b.lost || 0) + dt; if (b.lost > 3 && !(m.hall ? b.hunt > 0 : b.hunt > t)) { b.st = 'roam'; b.t = 0; b.lost = 0; } } else b.lost = 0;

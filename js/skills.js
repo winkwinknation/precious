@@ -6,7 +6,7 @@ import { rankAny, S, DESIGNS, changed, pay } from './state.js'; import { HARD } 
 export const BRANCH = {
   mine: { n: 'Mining', s: 'More ore, and more and better gems', c: '#e0915a', i: 'pick' },
   roam: { n: 'Exploring', s: 'What is lying about down there', c: '#ecc25c', i: 'lamp' },
-  beast: { n: 'Under the lid', s: 'For when the rocks have legs', c: '#d8705c', i: 'claw' },
+  beast: { n: 'Fighting', s: 'Stepping aside, hitting hard, and staying on your feet', c: '#d8705c', i: 'shield' },
   hall: { n: 'Dungeons', s: 'Fights, keys and locked doors', c: '#b79a6a', i: 'key' },
   delve: { n: 'Treasure hunting', s: 'What you bring up, and what it is worth', c: '#cfd45a', i: 'chest' },
   read: { n: 'Reading', s: 'Your books, and what you take out of them', c: '#c98a6a', i: 'book' },
@@ -36,11 +36,11 @@ export const BRANCH = {
 export const ORDER = Object.keys(BRANCH), GATE = [0, 3, 7, 12, 17, 22, 27], LINK = 8; // points that a branch needs before each column opens, and what a shared skill needs from both sides
 const one = ['', 'One', 'Two', 'Three'];
 // A branch shows once you have begun with that kind of work, and stays for good once there are points in it.
-const HAS = { mine: () => pit9(S), roam: () => pit9(S), fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, delve: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, read: () => S.bk && Object.keys(S.bk.own || {}).length || S.tw?.lib?.read?.length, arms: () => S.own.smithy, gear: () => S.own.engine, cellar: () => S.own.cellar, tick: () => S.own.clocks, wild: () => S.fo?.hi, wood: () => S.own.wood, cloth: () => S.own.cloth || S.stat.cloth > 0, glass: () => S.own.glass, food: () => S.own.stove || S.inn?.own || S.mn?.done?.mkitchen, farm: () => S.fm?.own, brew: () => S.bw?.own, crew: () => S.crew?.on, magic: () => S.mg?.ap?.bath, golem: () => S.go?.hall };
+const HAS = { mine: () => pit9(S), roam: () => pit9(S), fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0 || Object.keys(S.hl?.op || {}).length || S.hl?.runs, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, delve: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, read: () => S.bk && Object.keys(S.bk.own || {}).length || S.tw?.lib?.read?.length, arms: () => S.own.smithy, gear: () => S.own.engine, cellar: () => S.own.cellar, tick: () => S.own.clocks, wild: () => S.fo?.hi, wood: () => S.own.wood, cloth: () => S.own.cloth || S.stat.cloth > 0, glass: () => S.own.glass, food: () => S.own.stove || S.inn?.own || S.mn?.done?.mkitchen, farm: () => S.fm?.own, brew: () => S.bw?.own, crew: () => S.crew?.on, magic: () => S.mg?.ap?.bath, golem: () => S.go?.hall };
 const noKiln = () => !S.own?.ekiln; const noCold = () => !S.up?.gcold; // and the grinding room later still
 const noColour = () => (S.gl?.q || 0) < 5 && !S.gl?.co; // colours come a little later
 const noGuard = () => !S.go?.gd; // the golems that go with you (guards.js)
-const noShed = () => !S.own.shed, noWood = () => !S.own.wood, noStill = () => !S.po?.own, noForest = () => !S.fo?.hi;
+const noLid = () => !(S.nt?.lv > 0); /* only of use down in the Nethershaft */ const noShed = () => !S.own.shed, noWood = () => !S.own.wood, noStill = () => !S.po?.own, noForest = () => !S.fo?.hi;
 const noInn = () => !S.inn?.own, noPen = () => !['hen', 'sty', 'fold', 'byre', 'stable', 'bees'].some(k => S.fm?.up?.[k]); // the inn, and the animals on the farm
 const noClock = () => !S.own.clocks; // for skills that are of no use before you have a place at the clock workshop
 const PIT = { mine: 1, roam: 1 }; export const shown = () => ORDER.filter(b => !HAS[b] || HAS[b]() || !PIT[b] && spent(b) > 0); // whoever grew up among miners knows something about it, but the branch only opens with the mine
@@ -250,13 +250,13 @@ export const SKILL = {
   known: { b: 'folk', c: 5, r: 2, k: 3, cap: 1, p: ['court', 'common', 'thanks'], i: 'crown', n: 'A household name', d: () => 'Once a week, somebody important sends for you. Their order pays 60% more than it would from anybody else.' },
   // ---------- under the iron lid (fight.js, beasts.js) ----------
   hardy: { b: 'beast', c: 0, r: 1, m: 3, i: 'heart', n: 'Hard to kill', d: r => `You can take ${6 * r}% more before you go down.` },
-  strike: { b: 'beast', c: 0, r: 2, m: 3, i: 'pick', n: 'Put your back into it', d: r => `Your blows do ${5 * r}% more to beasts.` },
+  strike: { b: 'beast', c: 0, r: 2, m: 3, i: 'pick', n: 'Put your back into it', d: r => `Your blows do ${5 * r}% more.` },
   nimble: { b: 'beast', c: 1, r: 0, m: 2, p: ['hardy'], i: 'wind', n: 'Light on your feet', d: r => `You step aside ${5 * r}% further, and are ready to do it again ${8 * r}% sooner.` },
   tough: { b: 'beast', c: 1, r: 1, m: 3, p: ['hardy'], i: 'shield', n: 'Thick skin', d: r => `Whatever hits you hurts ${4 * r}% less.` },
-  finish: { b: 'beast', c: 1, r: 2, m: 3, p: ['strike'], i: 'hammer', n: 'While it is down', d: r => `Blows on a dazed beast do ${6 * r}% more.` },
+  finish: { b: 'beast', c: 1, r: 2, m: 3, p: ['strike'], i: 'hammer', n: 'While it is down', d: r => `Blows on anybody who is dazed do ${6 * r}% more.` },
   pouch: { b: 'beast', c: 2, r: 0, m: 2, p: ['nimble', 'tough'], i: 'purse', n: 'A bigger belt', d: r => `You can carry ${2 * r} more salves.` },
   eyes: { b: 'beast', c: 2, r: 1, m: 3, p: ['tough', 'nimble'], i: 'eye', n: 'Seen it coming', d: r => `The mark before a blow stays ${6 * r}% longer.` },
-  prise: { b: 'beast', c: 2, r: 2, m: 2, p: ['finish'], i: 'gem', n: 'Like opening an oyster', d: r => `Your chisel has a stone off a crab\u2019s back ${25 * r}% faster.` },
+  prise: { b: 'beast', c: 2, r: 2, m: 2, p: ['finish'], hid: noLid, i: 'gem', n: 'Like opening an oyster', d: r => `Your chisel has a stone off a crab\u2019s back ${25 * r}% faster.` },
   bboth: { b: 'beast', c: 0, r: 3, m: 3, i: 'hammer', n: 'With both hands', d: r => `Your heavy blows do ${8 * r}% more.` },
   bread: { b: 'beast', c: 1, r: 3, m: 1, p: ['bboth', 'strike'], i: 'scroll', n: 'I know that look', d: () => 'When something is about to use a blow that\u2019s in your notes, you see its name in time.' },
   bmeet: { b: 'beast', c: 3, r: 3, m: 2, p: ['spoor', 'prise'], i: 'bolt', n: 'Half way', d: r => `The moment in which you can catch a blow on your shield is ${15 * r}% longer.` },
@@ -270,16 +270,16 @@ export const SKILL = {
   bthrow: { b: 'beast', c: 4, r: 4, m: 2, p: ['dashcut'], i: 'target', n: 'A good arm', d: r => `You can carry ${2 * r} more of everything that you throw.` },
   bswap: { b: 'beast', c: 5, r: 3, m: 1, p: ['spoils'], i: 'axe', n: 'The other one', d: () => 'After you have changed over to your other weapon, your next blow does two fifths more.' },
   bfoot: { b: 'beast', c: 5, r: 1, k: 2, p: ['bopen', 'grit'], i: 'boot', n: 'On the right foot', d: () => 'Whenever you do the right thing against a blow, you can step aside again at once, and you feel a little better.' },
-  spoor: { b: 'beast', c: 2, r: 3, m: 2, p: ['finish'], i: 'target', n: 'Knowing where to look', d: r => `You come across ${10 * r}% more beasts.` },
+  spoor: { b: 'beast', c: 2, r: 3, m: 2, p: ['finish'], i: 'target', n: 'Knowing where to look', d: r => `You come across ${10 * r}% more of whatever is down there.` },
   physic: { b: 'beast', c: 3, r: 0, m: 2, p: ['pouch'], i: 'drop', n: 'Rub it in properly', d: r => `Every salve and every sip from your flask heals ${10 * r}% more.` },
   breath: { b: 'beast', c: 3, r: 1, m: 2, p: ['eyes'], i: 'pulse', n: 'Catch your breath', d: r => `When nothing is after you, you get better by yourself ${25 * r}% faster, and up to ${50 + 10 * r}% of your full strength.` },
-  ringing: { b: 'beast', c: 3, r: 2, m: 2, p: ['eyes', 'prise'], i: 'spark', n: 'Ringing in its ears', d: r => `A dazed beast stays dazed ${10 * r}% longer.` },
+  ringing: { b: 'beast', c: 3, r: 2, m: 2, p: ['eyes', 'prise'], i: 'spark', n: 'Ringing in its ears', d: r => `Whatever you have dazed stays dazed ${10 * r}% longer.` },
   grit: { b: 'beast', c: 4, r: 1, k: 2, or: 'ghost', p: ['breath', 'physic'], i: 'flame', n: 'Not yet', d: () => 'Once on every trip, there is an even chance that the blow which should have knocked you down does not.' },
   ghost: { b: 'beast', c: 4, r: 2, k: 2, or: 'grit', p: ['ringing', 'breath'], i: 'glow', n: 'Hard to catch', d: () => 'One blow in eight goes straight past you, all by itself.' },
-  spoils: { b: 'beast', c: 4, r: 3, m: 3, p: ['spoor', 'ringing'], i: 'chest', n: 'Waste not', d: r => `Beasts leave ${6 * r}% more behind them.` },
-  warden: { b: 'beast', c: 5, r: 2, k: 3, cap: 1, p: ['grit', 'ghost', 'spoils'], i: 'claw', n: 'The warden', d: () => 'One of the crabs has become tame. On every trip under the lid it waits by the cage, and it brings you a stone.' },
+  spoils: { b: 'beast', c: 4, r: 3, m: 3, p: ['spoor', 'ringing'], i: 'chest', n: 'Waste not', d: r => `Whatever you beat leaves ${6 * r}% more behind it.` },
+  warden: { b: 'beast', c: 5, r: 2, k: 3, cap: 1, hid: noLid, p: ['grit', 'ghost', 'spoils'], i: 'claw', n: 'The warden', d: () => 'One of the crabs has become tame. On every trip under the lid it waits by the cage, and it brings you a stone.' },
   both12: { b: 'roam', with: 'beast', k: 2, i: 'lamp', n: 'Quiet boots', d: () => 'Beasts notice you from a quarter less far away.' },
-  both13: { b: 'beast', with: 'cut', k: 2, i: 'lens', n: 'Straight off the shell', d: () => 'Stones that you take from a crab are a little clearer, and a tenth heavier.' },
+  both13: { b: 'beast', with: 'cut', k: 2, hid: noLid, i: 'lens', n: 'Straight off the shell', d: () => 'Stones that you take from a crab are a little clearer, and a tenth heavier.' },
   // ---------- the dungeons (halls.js, husks.js) ----------
   champ: { b: 'hall', c: 0, r: 0, m: 3, i: 'crown', n: 'I will take that one', d: r => `On ${10 * r} floors more in a hundred there is a champion, one with a name and with something good on it.` },
   hsense: { b: 'hall', c: 1, r: 3, m: 1, p: ['hcoin'], i: 'wind', n: 'A draught from somewhere', d: () => 'You can tell when a wall in the dungeons is hollow, without having to stand in front of it for a while.' },
@@ -348,7 +348,7 @@ export const SKILL = {
   court2: { b: 'arms', c: 4, r: 2, k: 2, or: 'watch', p: ['muster', 'sock'], i: 'crown', n: 'For people who want it', d: () => 'Arms made mostly of metals that are harder than steel are worth 8% more.' },
   poise: { b: 'arms', c: 4, r: 3, m: 2, p: ['airy', 'muster'], i: 'bolt', n: 'In good balance', d: r => `You swing whatever you fight with ${4 * r}% faster.` },
   twice: { b: 'arms', c: 5, r: 2, k: 3, cap: 1, p: ['watch', 'court2', 'poise'], i: 'hammer', n: 'Twice forged', d: () => 'The first piece you forge each day goes through the fire twice. It hits or protects 12% better, and is worth 10% more.' },
-  both14: { b: 'beast', with: 'arms', k: 2, i: 'claw', n: 'Know where to hit', d: () => 'It takes a sixth less to daze a beast.' },
+  both14: { b: 'beast', with: 'arms', k: 2, i: 'claw', n: 'Know where to hit', d: () => 'It takes a sixth less to daze whatever you hit.' },
   both15: { b: 'arms', with: 'cut', k: 2, i: 'pair', n: 'Set in steel', d: () => 'Arms with stones in them are worth 5% more.' },
   // ---------- the machines (engine.js) ----------
   gfeed: { b: 'gear', c: 0, r: 1, m: 3, i: 'flame', n: 'Little and often', d: r => `Your boiler burns ${12 * r}% less coal.` },
@@ -400,7 +400,7 @@ export const SKILL = {
   both22: { b: 'gear', with: 'tick', k: 2, i: 'steam', n: 'A belt through the wall', d: () => 'As long as there is coal in the boiler, cutting wheels and turning arbors is 15% easier.' },
   both23: { b: 'tick', with: 'sell', k: 2, i: 'shop', n: 'Something that moves', d: () => 'With at least one clock on display, your stall and your shop sell an eighth more while you are away.' },
   both24: { b: 'bench', with: 'tick', k: 2, i: 'gem', n: 'Jewels that tick', d: () => 'Clocks and watches with stones in them are worth 5% more.' },
-  both25: { b: 'beast', with: 'tick', k: 2, i: 'claw', n: 'Not afraid of anything', d: () => 'Your clockwork animals hit a fifth harder under the lid, and get up again twice as fast.' },
+  both25: { b: 'beast', with: 'tick', k: 2, hid: noLid, i: 'claw', n: 'Not afraid of anything', d: () => 'Your clockwork animals hit a fifth harder under the lid, and get up again twice as fast.' },
   both26: { b: 'roam', with: 'tick', k: 2, i: 'compass', n: 'Off you go', d: () => 'Your clockwork animals notice things through the rock from a quarter further away.' },
   // ---------- gardening ----------
   thumb: { b: 'green', c: 0, r: 1, m: 3, i: 'leaf', n: 'Green fingers', d: r => `Everything in your garden grows ${6 * r}% faster, and turns out ${3 * r} points better.` },
