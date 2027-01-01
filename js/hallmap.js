@@ -1,4 +1,4 @@
-// The old halls: a floor of rooms and passages cut out of the hill by people who took trouble over it. Every visit finds them in another order.
+// The dungeons: a floor of rooms and passages cut out of the hill by people who took trouble over it. Every visit finds them in another order.
 // The walking, digging, fighting and carrying is all the mine's (mine.js); here is only where the walls are, what they look like, and what stands between them.
 import { THREE, V3, PI, TAU, clamp, lerp, smooth, noise3, pick, resetLook, look, input, uTime, GLSL_NOISE } from './core.js';
 import { light } from './tex.js';

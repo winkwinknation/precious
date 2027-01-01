@@ -136,3 +136,4 @@ let CN = null; export function cinderling() {
 }
 export const cinderShot = () => { cinderling(); const m = new THREE.Mesh(CN.s, M.hot); return m; };
 void smooth;
+export { loft as loft9, coat as coat9, fur as fur9, spike as spike9, hairy as hairy9, skin as pelt9, awayFrom as away9 }; // the rats in the old cellars have the same coat (cellarfolk.js)

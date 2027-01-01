@@ -1,4 +1,4 @@
-// What the newer creatures in the old halls are built from, and the head that all of them share. Each one is a line in FOES: what it looks like (body), what it can do (mv), and how it behaves in company (role).
+// What the newer creatures in the dungeons are built from, and the head that all of them share. Each one is a line in FOES: what it looks like (body), what it can do (mv), and how it behaves in company (role).
 // The bodies are in foes1.js and so on, the large ones in lords1.js and so on. The blows themselves run through moves.js like everybody else's.
 import { kit9 } from './tins.js';
 import { THREE, V3, PI, TAU, clamp, lerp, smooth, damp, uTime } from './core.js';

@@ -385,6 +385,8 @@ export const CUTS = {
   turning: { name: 'Turning cut', mult: 1.78, tiers: turning, cost: 0, dun: 1, gems: ['ashdiamond', 'ammolite', 'starsapphire', 'glimmer'], like: ['big', 'flaw'], blurb: 'Every row of facets is turned a little further than the one before. If you tilt it, the light runs round in a spiral.' },
   firstcut: { name: 'The First Cut', mult: 2.43, tiers: firstcut, cost: 0, hall: 'forge', gems: ['painite', 'heartstone', 'worldseed', 'blackdiamond', 'musgravite'], like: ['flaw', 'big'], blurb: 'Seven rays, and all of them lean a little to the same side.' },
 };
+// Old names for three of them, which stand on many heirlooms and in saved games. Not listed anywhere, but they can be looked up.
+for (const [o, n] of [['round', 'brilliant'], ['cabochon', 'sugarloaf'], ['emerald', 'step']]) Object.defineProperty(CUTS, o, { value: CUTS[n] });
 const cutCache = {};
 export function cutPlanes(cut) { return cutCache[cut] ||= CUTS[cut].tiers().flatMap(t => t.f.map(f => ({ ...planeOf(f), f: 0 }))); }
 export function cutFaces(cut) { return cutCache[cut + '_f'] ||= polyhedron(cutPlanes(cut)); }

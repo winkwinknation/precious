@@ -20,6 +20,7 @@ function where(mode, at) {
   // Your own rooms, wherever they are. A bench in them is just a bench, and only the goldsmith's stands in Tinker's Lane
   if (/^[hb]_/.test(at || '')) return at.endsWith('_manor') ? ['b_manor', 'Your rooms', 'Hollin House', 'home'] : [at, Dw.short(), up(Dw.lives()), 'home'];
   if (mode === 'craft' && !at && Dw.home() && !S.th9) return [(Dw.big() ? 'b_' : 'h_') + Dw.home(), 'At work', '', 'home'];
+  if (at?.hall === 'cellar9') return ['hallcellar9' + (at.f < 3 ? 'a' : at.f < 5 ? 'b' : 'c'), at.n, `Floor ${at.f}`, 'cellar9'];
   if (at?.hall) return ['hall' + at.hall, at.n, at.hall === 'other' ? [, 'The market', 'Lantern Street', 'Guild Row', 'The chapel', 'The harbour'][at.f] : at.hall === 'ferry' ? `Deck ${at.f}` : `Floor ${at.f}`, at.hall === 'grey' || at.hall === 'other' ? at.hall : 'hall'];
   if (at?.level !== undefined) { const L = LEVELS[at.level]; return ['mine' + at.level, at.floor ? at.floor : L.name, at.floor ? L.name : L.sub, L.under ? 'under' : 'mine']; }
   if (ROOMS[at]?.manor) return [at + (S.mn?.done?.[at] ? '2' : ''), ROOMS[at].n, at === 'mhall' ? 'Hollin End' : 'Hollin House', 'manor']; if (ROOMS[at]) return [at === 'guildrolls' ? 'guildhall' : at === 'gallery' && Object.values(S.dm?.bk?.p || {}).flatMap(q => Object.values(q)).filter(q => q.s).length < 12 ? 'gallery0' : at === 'round' && !S.mg?.fix?.lab || at === 'round2' && !S.mg?.up ? 'round0' : at === 'glassworks' && !S.gl?.lit ? 'glasscold' : at === 'golems' && !S.go?.L?.length ? S.go?.hall ? 'golems1' : 'golems0' : at, ROOMS[at].n, lies(at), at];
@@ -48,6 +49,13 @@ const HINT = {
     'The great forge is hotter than any furnace in the city, and hardly any metal is lost in it.',
     'Ragna Toll doesn\u2019t take crowns. She has new things to swap every second day.',
     'You can sleep in your house on the Gate Square, and send up what is in your bag.',
+  ],
+  cellar9: [
+    'Somebody lives in the old cellars. They keep everything that has ever been lost in Caldmere, and they don’t like it when it’s lying about.',
+    'If you find something that has been lost, take it to one of the shelves. The small people notice that kind of thing.',
+    'Rats can smell a cheese three rooms away.',
+    'Before you turn the tap on a very big cask, knock on it and listen.',
+    'If somebody takes coins out of your purse, don’t let them get away. You’ll get it all back, and a bit more.',
   ],
   dunbook: [
     'The books on wire and on cutting stay open for you. You can read them as often as you like.',

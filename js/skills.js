@@ -1,13 +1,13 @@
 // Levels, skill points and the skill tree: what every skill is called, what it needs and what it does. What they do is looked up with sk('name') all over the game; how it looks is in tree.js.
 // Experience is paid for time spent at the work and not for money earned, so there is no best way to grind it, and trying new things pays most.
-import { rankAny, S, DESIGNS, changed, pay } from './state.js'; import { HARD } from './arms.js';
+import { rankAny, S, DESIGNS, changed, pay } from './state.js'; import { HARD } from './arms.js'; import { pit9 } from './trades.js';
 
 // ---------- the branches, in the order they stand round the wheel. Neighbours share a skill ----------
 export const BRANCH = {
   mine: { n: 'Mining', s: 'More ore, and more and better gems', c: '#e0915a', i: 'pick' },
   roam: { n: 'Exploring', s: 'What is lying about down there', c: '#ecc25c', i: 'lamp' },
   beast: { n: 'Under the lid', s: 'For when the rocks have legs', c: '#d8705c', i: 'claw' },
-  hall: { n: 'The old halls', s: 'Doors, keys and empty suits of armour', c: '#b79a6a', i: 'key' },
+  hall: { n: 'Dungeons', s: 'Fights, keys and locked doors', c: '#b79a6a', i: 'key' },
   delve: { n: 'Treasure hunting', s: 'What you bring up, and what it is worth', c: '#cfd45a', i: 'chest' },
   read: { n: 'Reading', s: 'Your books, and what you take out of them', c: '#c98a6a', i: 'book' },
   arms: { n: 'Forging', s: 'Weapons, armour, and how you fight', c: '#a9bccb', i: 'sword' },
@@ -35,15 +35,15 @@ export const BRANCH = {
 export const ORDER = Object.keys(BRANCH), GATE = [0, 3, 7, 12, 17, 22, 27], LINK = 8; // points that a branch needs before each column opens, and what a shared skill needs from both sides
 const one = ['', 'One', 'Two', 'Three'];
 // A branch shows once you have begun with that kind of work, and stays for good once there are points in it.
-const HAS = { fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, delve: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, read: () => S.bk && Object.keys(S.bk.own || {}).length || S.tw?.lib?.read?.length, arms: () => S.own.smithy, gear: () => S.own.engine, cellar: () => S.own.cellar, tick: () => S.own.clocks, wild: () => S.fo?.hi, wood: () => S.own.wood, glass: () => S.own.glass, food: () => S.own.stove || S.inn?.own || S.mn?.done?.mkitchen, farm: () => S.fm?.own, brew: () => S.bw?.own, crew: () => S.crew?.on, magic: () => S.mg?.ap?.bath, golem: () => S.go?.hall };
+const HAS = { mine: () => pit9(S), roam: () => pit9(S), fire: () => S.own.furnace, bench: () => S.own.bench, cut: () => S.own.lap, sell: () => S.own.stall || S.own.shop, sale: () => S.seen.sale || S.auc || S.cons?.length, green: () => S.gd?.own, ench: () => S.own.table, beast: () => S.nt?.lv > 0, hall: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, delve: () => Object.keys(S.hl?.op || {}).length || S.hl?.runs, read: () => S.bk && Object.keys(S.bk.own || {}).length || S.tw?.lib?.read?.length, arms: () => S.own.smithy, gear: () => S.own.engine, cellar: () => S.own.cellar, tick: () => S.own.clocks, wild: () => S.fo?.hi, wood: () => S.own.wood, glass: () => S.own.glass, food: () => S.own.stove || S.inn?.own || S.mn?.done?.mkitchen, farm: () => S.fm?.own, brew: () => S.bw?.own, crew: () => S.crew?.on, magic: () => S.mg?.ap?.bath, golem: () => S.go?.hall };
 const noKiln = () => !S.own?.ekiln; const noCold = () => !S.up?.gcold; // and the grinding room later still
 const noColour = () => (S.gl?.q || 0) < 5 && !S.gl?.co; // colours come a little later
 const noGuard = () => !S.go?.gd; // the golems that go with you (guards.js)
 const noShed = () => !S.own.shed, noWood = () => !S.own.wood, noStill = () => !S.po?.own, noForest = () => !S.fo?.hi;
 const noInn = () => !S.inn?.own, noPen = () => !['hen', 'sty', 'fold', 'byre', 'stable', 'bees'].some(k => S.fm?.up?.[k]); // the inn, and the animals on the farm
 const noClock = () => !S.own.clocks; // for skills that are of no use before you have a place at the clock workshop
-export const shown = () => ORDER.filter(b => !HAS[b] || HAS[b]() || spent(b) > 0);
-export function opened() { const L = shown(), had = S.skd.br; if (!had) { S.skd.br = L; return []; } const n = L.filter(b => !had.includes(b)); if (n.length) S.skd.br = [...had, ...n]; return n; } // the branches that have come up since the last time
+const PIT = { mine: 1, roam: 1 }; export const shown = () => ORDER.filter(b => !HAS[b] || HAS[b]() || !PIT[b] && spent(b) > 0); // whoever grew up among miners knows something about it, but the branch only opens with the mine
+export function opened() { const L = shown(); if (S.skd.br && !pit9(S)) S.skd.br = S.skd.br.filter(b => !PIT[b]); const had = S.skd.br; if (!had) { S.skd.br = L; return []; } const n = L.filter(b => !had.includes(b)); if (n.length) S.skd.br = [...had, ...n]; return n; } // the branches that have come up since the last time
 
 // b: branch. c, r: where it stands (column, row). m: how often it can be learned. k: points each time. p: any one of these comes first. d: what it does at rank r.
 // act: something you set off yourself. or: you can only have one of the two. cap: the end of the branch. with: shared with the next branch. hid: not shown as long as this is so.
@@ -72,7 +72,7 @@ export const SKILL = {
   mbreath: { b: 'magic', c: 0, r: 0, m: 3, i: 'wind', n: 'Deeper breath', d: r => `You can hold ${12 * r} more mana.` },
   msteady: { b: 'magic', c: 0, r: 1, m: 3, i: 'hand', n: 'Steady hand', d: r => `You have ${12 * r}% more room for error at the bath, the still, the star frame, the wheel and the scales.` },
   mnotes: { b: 'magic', c: 0, r: 2, m: 2, i: 'scroll', n: 'Good notes', d: r => `You can have ${3 + r} questions open at the same time instead of three.` },
-  mres: { b: 'magic', c: 1, r: 0, k: 1, p: ['mbreath'], i: 'sun', n: 'Something kept back', d: () => 'Twenty mana come back to you whenever you go into the mine, the halls or the forest.' },
+  mres: { b: 'magic', c: 1, r: 0, k: 1, p: ['mbreath'], i: 'sun', n: 'Something kept back', d: () => 'Twenty mana come back to you whenever you go into the mine, the dungeons or the forest.' },
   mtry: { b: 'magic', c: 1, r: 1, m: 2, p: ['msteady', 'mnotes'], i: 'drop', n: 'Not a drop wasted', d: r => `Every experiment takes ${12 * r}% less mana out of the well.` },
   mstone: { b: 'magic', c: 1, r: 2, m: 2, p: ['mnotes'], i: 'gem', n: 'Reader of stones', d: r => `Stones that you drop into the well give ${10 * r}% more mana.` },
   mquick: { b: 'magic', c: 1, r: 3, k: 1, p: ['mnotes'], i: 'bolt', n: 'Quick fingers', d: () => 'After a spell, you can cast the next one a third sooner.' },
@@ -279,44 +279,44 @@ export const SKILL = {
   warden: { b: 'beast', c: 5, r: 2, k: 3, cap: 1, p: ['grit', 'ghost', 'spoils'], i: 'claw', n: 'The warden', d: () => 'One of the crabs has become tame. On every trip under the lid it waits by the cage, and it brings you a stone.' },
   both12: { b: 'roam', with: 'beast', k: 2, i: 'lamp', n: 'Quiet boots', d: () => 'Beasts notice you from a quarter less far away.' },
   both13: { b: 'beast', with: 'cut', k: 2, i: 'lens', n: 'Straight off the shell', d: () => 'Stones that you take from a crab are a little clearer, and a tenth heavier.' },
-  // ---------- the old halls (halls.js, husks.js) ----------
+  // ---------- the dungeons (halls.js, husks.js) ----------
   champ: { b: 'hall', c: 0, r: 0, m: 3, i: 'crown', n: 'I will take that one', d: r => `On ${10 * r} floors more in a hundred there is a champion, one with a name and with something good on it.` },
-  hsense: { b: 'hall', c: 1, r: 3, m: 1, p: ['hcoin'], i: 'wind', n: 'A draught from somewhere', d: () => 'You can tell when a wall in the old halls is hollow, without having to stand in front of it for a while.' },
+  hsense: { b: 'hall', c: 1, r: 3, m: 1, p: ['hcoin'], i: 'wind', n: 'A draught from somewhere', d: () => 'You can tell when a wall in the dungeons is hollow, without having to stand in front of it for a while.' },
   hcoll: { b: 'hall', c: 2, r: 3, m: 2, p: ['hsense'], i: 'bag', n: 'One of each', d: r => `You find ${25 * r}% more of the things that belong to a collection.` },
   hlord: { b: 'hall', c: 3, r: 3, m: 1, p: ['hcoll'], i: 'flask', n: 'Down to the last drop', d: () => 'Whoever is in charge of a dungeon leaves one more of what you can only get there.' },
   hkey: { b: 'hall', c: 0, r: 1, m: 2, i: 'key', n: 'Somebody was careless', d: r => `On ${12 * r} floors in a hundred, there is a key to the treasury hanging by the stair.` },
-  hcoin: { b: 'hall', c: 0, r: 2, m: 3, i: 'coins', n: 'Down the back of things', d: r => `You find ${8 * r}% more coins in the old halls.` },
+  hcoin: { b: 'hall', c: 0, r: 2, m: 3, i: 'coins', n: 'Down the back of things', d: r => `You find ${8 * r}% more coins in the dungeons.` },
   hread: { b: 'hall', c: 1, r: 0, m: 2, p: ['hkey'], i: 'scroll', n: 'An old hand', d: r => `What is written on the walls teaches you ${50 * r}% more${r > 1 ? ', and the way down is on your map from the start' : ''}.` },
   hsolve: { b: 'hall', c: 1, r: 1, m: 2, p: ['hkey'], i: 'who', n: 'I have seen this before', d: r => `The puzzles are ${one[r].toLowerCase()} ${r > 1 ? 'steps' : 'step'} shorter, and the great scales tell you by how much they are out.` },
   hrest: { b: 'hall', c: 1, r: 2, m: 2, p: ['hcoin'], i: 'stairs', n: 'Sit down on the stair', d: r => `Each time that you go a floor deeper, you get ${10 * r}% of your life back.` },
   hcount: { b: 'hall', c: 2, r: 0, m: 3, p: ['hread', 'hsolve'], i: 'spark', n: 'An answer', d: r => `When you hit a guard at the right moment, it hurts them ${15 * r}% more.` },
   hbreak: { b: 'hall', c: 2, r: 1, m: 2, p: ['hsolve'], i: 'shield', n: 'Round the edge of it', d: r => `The guards\u2019 shields let through ${30 * r}% more of your blows.` },
-  hgrip: { b: 'hall', c: 2, r: 2, m: 2, p: ['hrest'], i: 'hand', n: 'You will have to pull', d: r => `If you are carried up from the halls, you lose ${20 * r}% less.` },
+  hgrip: { b: 'hall', c: 2, r: 2, m: 2, p: ['hrest'], i: 'hand', n: 'You will have to pull', d: r => `If you are carried up from a dungeon, you lose ${20 * r}% less.` },
   hgem: { b: 'hall', c: 3, r: 0, m: 2, p: ['hcount'], i: 'gem', n: 'Kept somewhere dry', d: r => `Stones that you get from guards and treasuries are ${8 * r}% heavier.` },
   hmore: { b: 'hall', c: 3, r: 1, m: 2, p: ['hbreak', 'hcount'], i: 'hammer', n: 'The bigger they are', d: r => `The ones on the bottom floors stay dazed ${15 * r}% longer.` },
   hnose: { b: 'hall', c: 3, r: 2, m: 3, p: ['hgrip', 'hbreak'], i: 'chest', n: 'A feeling about this one', d: r => `${6 * r} more treasuries in a hundred have an heirloom in them, as long as there are any left.` },
   hold1: { b: 'hall', c: 4, r: 1, k: 2, or: 'hold2', p: ['hgem', 'hmore'], i: 'crown', n: 'It suits you', d: () => 'What the metals and stones in your heirlooms do is 14% stronger.' },
-  hold2: { b: 'hall', c: 4, r: 2, k: 2, or: 'hold1', p: ['hmore', 'hnose'], i: 'drop', n: 'One for the stair', d: () => 'The first salve that you use on every floor of the halls costs you nothing.' },
+  hold2: { b: 'hall', c: 4, r: 2, k: 2, or: 'hold1', p: ['hmore', 'hnose'], i: 'drop', n: 'One for the stair', d: () => 'The first salve that you use on every floor of a dungeon costs you nothing.' },
   hcap: { b: 'hall', c: 5, r: 2, k: 3, cap: 1, p: ['hold1', 'hold2'], i: 'key', n: 'Let that one through', d: () => 'Each guard takes half as long again over its first blow, and none of them strikes twice in a row.' },
   both16: { b: 'beast', with: 'hall', k: 2, i: 'purse', n: 'Ready for the stairs', d: () => 'You can carry two more salves.' },
-  dfind: { b: 'delve', c: 0, r: 0, m: 3, i: 'coins', n: 'Both pockets', d: r => `There are ${10 * r}% more coins in everything that you open or beat in the old halls.` },
+  dfind: { b: 'delve', c: 0, r: 0, m: 3, i: 'coins', n: 'Both pockets', d: r => `There are ${10 * r}% more coins in everything that you open or beat in the dungeons.` },
   dlining: { b: 'delve', c: 0, r: 1, m: 3, i: 'chest', n: 'Under the lining', d: r => `${7 * r} chests in a hundred have a second bottom, with something else under it.` },
   dmark: { b: 'delve', c: 0, r: 2, m: 3, i: 'star', n: 'An eye for old silver', d: r => `You find old marks ${15 * r}% more often.` },
   ddeep: { b: 'delve', c: 1, r: 0, m: 3, p: ['dfind'], i: 'stairs', n: 'One more floor', d: r => `Every floor that you go down without a break makes everything worth ${10 + 3 * r}% more, instead of 10%.` },
   dclean: { b: 'delve', c: 1, r: 1, m: 2, p: ['dfind', 'dlining'], i: 'shield', n: 'Not a scratch', d: r => `Every room that you clear without being hit makes everything on that trip worth ${2 + r}% more, instead of 2%. Up to ${20 + 10 * r}% in all.` },
   dmend: { b: 'delve', c: 1, r: 2, m: 3, p: ['dmark'], i: 'hammer', n: 'As good as old', d: r => `Old pieces that you mend are worth ${8 * r}% more on top.` },
   dchamp: { b: 'delve', c: 2, r: 0, m: 2, p: ['ddeep', 'dclean'], i: 'crown', n: 'Turn out your pockets', d: r => `Champions have ${50 * r}% more coins on them, and they are twice as likely to have an old mark or a broken old piece.` },
-  djobs: { b: 'delve', c: 2, r: 1, m: 2, p: ['dclean', 'ddeep'], i: 'scroll', n: 'Word gets round', d: r => `There are four paid jobs in the old halls instead of three, and they pay ${25 * r}% more.` },
+  djobs: { b: 'delve', c: 2, r: 1, m: 2, p: ['dclean', 'ddeep'], i: 'scroll', n: 'Word gets round', d: r => `There are four paid jobs in the dungeons instead of three, and they pay ${25 * r}% more.` },
   dtale: { b: 'delve', c: 2, r: 2, m: 3, p: ['dmend', 'dclean'], i: 'who', n: 'And where is it from?', d: r => `An old mark on the back adds ${3 * r}% more to what the piece is worth. This counts for the marks that you set in from now on.` },
   dvault: { b: 'delve', c: 3, r: 0, m: 1, k: 2, p: ['dchamp', 'djobs'], i: 'key', n: 'The top shelf', d: () => 'There is an old mark in every treasury, and broken old pieces are twice as likely there.' },
   dpick: { b: 'delve', c: 3, r: 1, m: 1, k: 2, p: ['djobs', 'dchamp', 'dtale'], i: 'hand', n: 'Only one of them', d: () => 'There are four more boxes in every treasury, and you can take one of them with you. You choose which.' },
   dhand: { b: 'delve', c: 3, r: 2, m: 2, p: ['dtale'], i: 'hammer', n: 'Old solder', d: r => `Whatever you mend is judged ${3 * r} better.` },
-  dgold: { b: 'delve', c: 4, r: 0, k: 2, or: 'dstory', p: ['dvault', 'dpick'], i: 'coins', n: 'For the money', d: () => 'There are 30% more coins in the old halls.' },
+  dgold: { b: 'delve', c: 4, r: 0, k: 2, or: 'dstory', p: ['dvault', 'dpick'], i: 'coins', n: 'For the money', d: () => 'There are 30% more coins in the dungeons.' },
   dstory: { b: 'delve', c: 4, r: 2, k: 2, or: 'dgold', p: ['dhand', 'dpick'], i: 'gem', n: 'For the workshop', d: () => 'You find old marks and broken old pieces 35% more often.' },
   dcap: { b: 'delve', c: 5, r: 1, k: 3, cap: 1, p: ['dgold', 'dstory'], i: 'crown', n: 'All of it', d: () => 'When you beat whoever is in charge of a dungeon, you get a quarter more on top of everything in your purse.' },
   both43: { b: 'hall', with: 'delve', k: 2, i: 'chest', n: 'Behind the wall', d: () => 'There are twice as many coins in the chests in hidden rooms.' },
   bquick: { b: 'read', c: 0, r: 0, m: 2, i: 'clock', n: 'A quick reader', d: r => r > 1 ? 'Reading a book of your own takes no time at all.' : 'You read a book of your own in a quarter of an hour instead of half an hour.' },
-  bnose: { b: 'read', c: 0, r: 1, m: 3, i: 'chest', n: 'It smells of paper', d: r => `You find books ${35 * r}% more often, in the mines, in the forest and in the old halls.` },
+  bnose: { b: 'read', c: 0, r: 1, m: 3, i: 'chest', n: 'It smells of paper', d: r => `You find books ${35 * r}% more often, in the mines, in the forest and in the dungeons.` },
   bbarg: { b: 'read', c: 0, r: 2, m: 3, i: 'purse', n: 'Second hand', d: r => `Books cost ${12 * r}% less, wherever you buy them.` },
   bmargin: { b: 'read', c: 1, r: 0, m: 5, p: ['bquick', 'bnose'], i: 'pen', n: 'Notes in the margin', d: r => `Everything that you have learned from books counts for ${10 * r}% more. This is true for the books that you have already read as well.` },
   bglue: { b: 'read', c: 1, r: 1, m: 1, p: ['bnose'], i: 'mix', n: 'Paste and patience', hid: () => !S.mn?.own && !sk('bglue'), d: () => 'When a page is torn, you only have to put six pieces together instead of nine or twelve.' },
@@ -324,7 +324,7 @@ export const SKILL = {
   bcards: { b: 'read', c: 2, r: 1, m: 1, p: ['bglue', 'bunder'], i: 'card', n: 'Card index', d: () => 'Next to your shelf there is a list of the places where you can still find books, and how many.' },
   bheart: { b: 'read', c: 2, r: 0, m: 1, k: 2, p: ['bmargin'], i: 'heart', n: 'By heart', d: () => 'For every ten books that you have read, customers pay 1% more, and you hit 1% harder.' },
   bfull: { b: 'read', c: 3, r: 0, k: 3, p: ['bheart', 'bcards'], i: 'layers', n: 'It all belongs together', d: () => 'What you get for a whole set of books counts twice.' },
-  both45: { b: 'read', with: 'delve', k: 2, i: 'book', n: 'What the librarian saw', d: () => 'In the old halls you find books half as often again, and each one that you find down there brings you a few coins as well.' },
+  both45: { b: 'read', with: 'delve', k: 2, i: 'book', n: 'What the librarian saw', d: () => 'In the dungeons you find books half as often again, and each one that you find down there brings you a few coins as well.' },
   both46: { b: 'cut', with: 'glass', k: 2, hid: noCold, i: 'gem', n: 'It is all stone to the wheel', d: () => 'Glass with a pattern cut into it is worth 10% more.' },
   both47: { b: 'bench', with: 'glass', k: 2, hid: noKiln, i: 'star', n: 'Something shines through', d: () => 'Pieces that you decorate with enamel are worth 8% more, and if you do it by heart, it turns out a little better.' },
   both44: { b: 'delve', with: 'bench', k: 2, i: 'star', n: 'Front and back', d: () => 'There is room for two old marks on every piece.' },
@@ -645,7 +645,7 @@ const upTo = l => (l - 1) * (95 + 18 * l); // and from the start to level l
 export const levelOf = x => Math.max(1, Math.floor((-77 + Math.sqrt(77 * 77 + 72 * (95 + (x || 0)))) / 36 + 1e-9)); // upTo(l) <= x, solved for l
 export const level = () => levelOf(S.xp), into = () => { const l = level(); return { l, x: Math.round(S.xp - upTo(l)), n: need(l), f: (S.xp - upTo(l)) / need(l) }; };
 export const pointsAt = (l, rank = 0) => l - 1 + Math.floor(l / 5) + rank; // one for each level, one more for every fifth, and one for each rank in the Guild
-export const points = () => Math.max(0, pointsAt(level(), rankAny()) + (S.tw?.sp || 0) + (S.mg?.pt || 0) + (S.fo?.pt || 0) + (S.me?.pt || 0) + (S.js9?.pt || 0) - spent()); // sp: earned in the rooms of the city (townlife.js)
+export const points = () => Math.max(0, pointsAt(level(), rankAny()) + (S.tw?.sp || 0) + (S.mg?.pt || 0) + (S.fo?.pt || 0) + (S.me?.pt || 0) + (S.js9?.pt || 0) + (S.pt9?.pt || 0) - spent()); // sp: earned in the rooms of the city (townlife.js)
 // Why something cannot be learned yet, in words, or '' if it can.
 export function lockOf(id) {
   const s = SKILL[id], r = sk(id); if (r >= s.m) return 'You know all of it'; if (s.hid?.()) return 'You have no use for this yet';

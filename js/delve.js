@@ -12,6 +12,7 @@ const rnd = Math.random, one = L => L[Math.floor(rnd() * L.length)], pct = v => 
 
 // ---------- old marks. v: how much more a piece is worth with one on the back of it ----------
 export const MARKS = {
+  cellar9: { n: 'A soup token', v: .11, s: 'A small round piece of tin with a spoon on it. Whoever had one could sit down at the table.' },
   count: { n: 'A Counting House seal', v: .12, s: 'A flat silver seal with a pair of scales on it.' },
   baths: { n: 'A bath penny', v: .13, s: 'A copper penny with a toad on it. It was good for one bath and one towel.' },
   ferry: { n: 'A ferry token', v: .16, s: 'A brass token with a hole in it. One side says THERE, and the other side says BACK.' },
@@ -35,15 +36,15 @@ export function setMark(it, id) { const M = dv().mk; if (!(M[id] > 0) || (it.ok?
 
 // ---------- broken old pieces: which patterns they are, what they are made of, and how much more they are worth once they are whole again ----------
 const T1 = ['trilogy', 'crownring', 'drops', 'starfall', 'brooch', 'medallion', 'compass', 'cluster', 'locketring', 'bangle', 'charm', 'buckle', 'signet', 'sunburst'], T2 = ['cocktail', 'clasp', 'scarab', 'cuff', 'tiara', 'circlet', 'chandelier', 'mirror', 'peacock', 'fivestone', 'serpent'], T3 = ['laurel', 'fantiara', 'asp', 'casket', 'dagger', 'peacock', 'tiara', 'radiant'], T4 = ['crown', 'radiant', 'imperial', 'sceptre', 'casket', 'dagger', 'fantiara', 'asp'];
-const OLD = { count: [T1, { au: .75, cu: .25 }, .5], mill: [T1, { au: .9, ag: .1 }, .5], choir: [T2, { ms: .5, ag: .5 }, .55], baths: [T1, { cu: .3, au: .7 }, .52], ferry: [T2, { ag: .6, bs: .4 }, .56], tower9: [T3, { au: .7, bs: .3 }, .6], salt9: [T3, { ro: .6, au: .4 }, .64], lodge: [T2, { bs: .5, ag: .5 }, .55], oak: [T2, { mg: .4, au: .6 }, .55], roots: [T3, { mg: .5, au: .5 }, .6], forge: [T3, { he: .15, au: .85 }, .6], road: [T3, { eg: .3, au: .7 }, .62], grey: [T4, { pt: .6, ms: .4 }, .65], other: [T4, { ms: .6, pt: .4 }, .65], stacks9: [T4, { au: .6, dk: .4 }, .72], lowhall: [T4, { ls: .2, au: .8 }, .7], below: [T4, { dk: .3, pt: .7 }, .7] };
-export const fromOf = id => X?.HALL[id]?.n || 'the old halls', mendV = o => (o.v + .08 * sk('dmend')) * (1 + sk('w:mendk')) * (X?.heir?.('sack9') ? 1.25 : 1);
+const OLD = { cellar9: [T1, { cu: .5, ag: .5 }, .48], count: [T1, { au: .75, cu: .25 }, .5], mill: [T1, { au: .9, ag: .1 }, .5], choir: [T2, { ms: .5, ag: .5 }, .55], baths: [T1, { cu: .3, au: .7 }, .52], ferry: [T2, { ag: .6, bs: .4 }, .56], tower9: [T3, { au: .7, bs: .3 }, .6], salt9: [T3, { ro: .6, au: .4 }, .64], lodge: [T2, { bs: .5, ag: .5 }, .55], oak: [T2, { mg: .4, au: .6 }, .55], roots: [T3, { mg: .5, au: .5 }, .6], forge: [T3, { he: .15, au: .85 }, .6], road: [T3, { eg: .3, au: .7 }, .62], grey: [T4, { pt: .6, ms: .4 }, .65], other: [T4, { ms: .6, pt: .4 }, .65], stacks9: [T4, { au: .6, dk: .4 }, .72], lowhall: [T4, { ls: .2, au: .8 }, .7], below: [T4, { dk: .3, pt: .7 }, .7] };
+export const fromOf = id => X?.HALL[id]?.n || 'the dungeons', mendV = o => (o.v + .08 * sk('dmend')) * (1 + sk('w:mendk')) * (X?.heir?.('sack9') ? 1.25 : 1);
 export function newOld(id) { const [L, c, v] = OLD[id] || OLD.count, d = one(L.filter(k => DESIGNS[k] && mainSlots(k) > 0 && mainSlots(k) <= 6)); return { i: S.id++, d, c: { ...c }, v, from: id, day: S.day, pt: 1 + Math.floor(rnd() * 6) }; }
 export const luck = { more: () => 1 }; // set in cellars.js
 export function mendDone(it, o) { it.old = { v: Math.round(mendV(o) * 100) / 100, from: o.from }; const h = .03 * sk('dhand'); if (h) it.q = Math.min(1, Math.round((it.q + h) * 1000) / 1000); }
 export function mended(o) { const d = dv(); d.old = d.old.filter(q => q !== o); d.done = (d.done || 0) + 1; }
 
 // ---------- how far you have got ----------
-const RANK = [[0, 'Newcomer'], [5, 'Stair walker'], [15, 'Treasure hunter'], [30, 'Pathfinder'], [50, 'Vault breaker'], [80, 'Deep walker'], [120, 'Night walker'], [170, 'Keybearer'], [230, 'Keeper of the old halls'], [300, 'Master of the old halls']], rankAt = n => { let r = 0; while (r < RANK.length - 1 && n >= RANK[r + 1][0]) r++; return r; };
+const RANK = [[0, 'Newcomer'], [5, 'Stair walker'], [15, 'Treasure hunter'], [30, 'Pathfinder'], [50, 'Vault breaker'], [80, 'Deep walker'], [120, 'Night walker'], [170, 'Keybearer'], [230, 'Keeper of the deep places'], [300, 'Master of the deep places']], rankAt = n => { let r = 0; while (r < RANK.length - 1 && n >= RANK[r + 1][0]) r++; return r; };
 export const dv = () => S.dv ||= { n: Object.values(S.hl?.deep || {}).reduce((a, v) => a + Math.min(12, v), 0), mk: {}, old: [], done: 0 }, rank = () => rankAt(dv().n), rankName = () => RANK[rank()][1];
 export const nerve = () => !R ? 0 : Math.min(R.fl, R.id === 'below' ? 10 : 4) * (.10 + .03 * sk('ddeep')) + Math.min(R.clean * (.02 + .01 * sk('dclean')), .2 + .1 * sk('dclean'));
 // What every coin down there is multiplied by. All of it adds up, so that none of it runs away
@@ -52,7 +53,7 @@ export const k = () => 1.35 * (1 + .04 * rank() + nerve() + .1 * sk('dfind') + (
 // ---------- one trip ----------
 export function enter(id, f, on) { if (!on || !R) { R = { id, fl: 0, clean: 0, marks: [], olds: [], did: {}, n: 0 }; jobs(); } else { R.fl++; job('deep', id, R.fl + 1, 1); } R.id = id; R.f = f; R.hp = null; R.m = null; }
 // The end of a floor: counts once, whichever way you go on from there
-export function floor() { if (!R || R.did[R.f]) return; R.did[R.f] = 1; R.n++; const a = rank(); dv().n++; const b = rank(); if (b > a) X.later(() => { sfx('quest'); S.rep.renown += 2 * b; gain(XP.rank * .3); const pt = b % 3 === 0; if (pt) { S.tw ||= {}; S.tw.sp = (S.tw.sp || 0) + 1; } toast(`${RANK[b][1]}. Everything that you find in the old halls is worth ${4 * b}% more from now on.${pt ? ' You have one more skill point.' : ''}`, 'good', 9000); }, 1500, 1); }
+export function floor() { if (!R || R.did[R.f]) return; R.did[R.f] = 1; R.n++; const a = rank(); dv().n++; const b = rank(); if (b > a) X.later(() => { sfx('quest'); S.rep.renown += 2 * b; gain(XP.rank * .3); const pt = b % 3 === 0; if (pt) { S.tw ||= {}; S.tw.sp = (S.tw.sp || 0) + 1; } toast(`${RANK[b][1]}. Everything that you find in the dungeons is worth ${4 * b}% more from now on.${pt ? ' You have one more skill point.' : ''}`, 'good', 9000); }, 1500, 1); }
 let tt = 0; const ASLEEP = ['stand', 'roam', 'hide', 'sit', 'dead', 'chest', 'tame'];
 export function tick(m, dt) {
   tt += dt; if (tt < .2 || !R || !m.rooms) return; tt = 0; const B = m.beasts, F = B.F, L = B.L; if (R.m !== m) { R.m = m; R.hp = F.hp; for (const q of m.rooms) q.foes9 = L.filter(b => b.R === q && !b.gone && b.hp > 0).length; }
@@ -98,7 +99,7 @@ function job(q, id, v, set) { for (const j of dv().jobs?.L || []) { if (j.k !== 
 // For the window at the door
 export function board(id) {
   const P = X.P, n = dv().n, r = rank(), nx = RANK[r + 1], M = marks(), L = jobs(), o = dv().old.length; return [L.length ? P.h4('Paid work down there') : null, L.length ? P.rows(...L.map(j => P.row(say(j), `${X.HALL[j.h].n}. ${j.by} pays for it.${j.n > 1 && j.have ? ` ${NUM[j.have][0].toUpperCase()}${NUM[j.have].slice(1)} of ${NUM[j.n]} so far.` : ''}`, payFor(j)))) : null, L.length ? el('p', 'note', 'You don\u2019t have to ask anybody. Do it, come back up, and you get the money. There are new jobs every three days.') : null,
-    P.h4(RANK[r][1]), el('p', 'note', `You have been through ${n} ${n === 1 ? 'floor' : 'floors'} of the old halls.${r ? ` Everything that you find down there is worth ${4 * r}% more.` : ''}${nx ? ` After ${nx[0] - n} more you are a ${nx[1].toLowerCase()}.` : ''}${M.length ? ` You have ${M.reduce((a, q) => a + dv().mk[q], 0)} old marks at home that you haven\u2019t used yet.` : ''}${o ? ` ${o === 1 ? 'One old piece is' : `${o} old pieces are`} waiting to be mended at your workbench.` : ''}`)].filter(Boolean);
+    P.h4(RANK[r][1]), el('p', 'note', `You have been through ${n} ${n === 1 ? 'floor' : 'floors'} of the dungeons.${r ? ` Everything that you find down there is worth ${4 * r}% more.` : ''}${nx ? ` After ${nx[0] - n} more you are a ${nx[1].toLowerCase()}.` : ''}${M.length ? ` You have ${M.reduce((a, q) => a + dv().mk[q], 0)} old marks at home that you haven\u2019t used yet.` : ''}${o ? ` ${o === 1 ? 'One old piece is' : `${o} old pieces are`} waiting to be mended at your workbench.` : ''}`)].filter(Boolean);
 }
 // You are up again. v: the coins, name: where you were
 export function back(v, name, plain) {

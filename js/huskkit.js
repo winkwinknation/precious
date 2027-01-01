@@ -1,4 +1,4 @@
-// What walks about in the old halls: suits of armour with nobody in them, lanterns that have come off their hooks, and a chest that is not one. Only what they look like and how they are posed.
+// What walks about in the dungeons: suits of armour with nobody in them, lanterns that have come off their hooks, and a chest that is not one. Only what they look like and how they are posed.
 import { THREE, V3, PI, TAU, clamp, lerp, smooth, uTime } from './core.js';
 import { light } from './tex.js';
 import { Builder, MATS, defMat } from './world.js';
@@ -13,6 +13,7 @@ const own = (g, f) => { const b = new Builder(); f(b); b.build(g); g.traverse(o 
 // a: the plates. t: their edges. in: what is under them. eye: the light inside
 export const MAKE = {
   count: { a: 'bronze', ca: [1.05, .92, .7], t: 'bronze', ct: [1.5, 1.3, .86], cl: [.42, .07, .05], eye: [6.5, 3.4, .9], css: 0xffb050 },
+  cellar9: { a: 'iron', ca: [.50, .44, .38], t: 'bronze', ct: [1.0, .86, .6], cl: [.24, .17, .09], eye: [5.6, 3.6, 1.0], css: 0xffc070 },
   choir: { a: 'verdi', ca: [.78, 1.05, 1.0], t: 'bronze', ct: [.95, .9, .8], cl: [.06, .2, .3], eye: [.7, 4.2, 5], css: 0x6fe8ff },
   baths: { a: 'bronze', ca: [1.1, .78, .62], t: 'verdi', ct: [.8, 1.0, .92], cl: [.13, .13, .12], eye: [1.2, 4.6, 4.2], css: 0x8ff0e4 }, // copper suits, so that the attendants could stand the steam
   ferry: { a: 'iron', ca: [.42, .5, .62], t: 'bronze', ct: [1.05, .92, .7], cl: [.05, .09, .16], eye: [1.2, 5.4, 2.6], css: 0x7dffb0 },

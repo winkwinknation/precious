@@ -1,4 +1,4 @@
-// What is behind the walls: places in the mine and in the old halls where the rock sounds hollow, and the small rooms without a door that you get into with "Through the wall".
+// What is behind the walls: places in the mine and in the dungeons where the rock sounds hollow, and the small rooms without a door that you get into with "Through the wall".
 // S.mg.sl: how many splinters of light you have. S.mg.hw: how many of these rooms you have been in.
 import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, noise3 } from './core.js';
 import { S, changed } from './state.js';

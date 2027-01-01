@@ -20,7 +20,7 @@ export const THROW = {
   frost: { n: 'Frost bottle', ns: 'frost bottles', v: 75, c: [1.4, 4, 7], d: 'Whatever is standing there moves at half its speed for eight seconds.' },
   lure: { n: 'Rattling mouse', ns: 'rattling mice', v: 50, c: [5, 5, 4], d: 'It runs about and rattles, and for seven seconds they go after it instead of you.' },
 };
-const TK = Object.keys(THROW), SV = 'salve', MAXB = 4, MOST = () => 5 + 2 * sk('bthrow');
+const TK = Object.keys(THROW), SV = 'salve', MAXB = 4, MOST = () => 5 + 2 * sk('bthrow') + (worn().belt?.it?.heir === 'drawer9' ? 2 : 0);
 const PB = k => k?.startsWith('p:') ? k.slice(2) : '', { kit9 } = Tins; /* one of your own potions (pofx.js) */ const GB = k => k?.startsWith('g:') ? k.slice(2) : ''; /* a bottle of your own (bottles.js) */
 export const owned = k => k === SV ? S.nt?.salve || 0 : PB(k) ? kit9.n(PB(k)) : GB(k) ? Bt.count(GB(k)) : TIN(k) ? S.nt?.fs?.[TIN(k)] || 0 : kit().th[k] || 0, TIN = k => k?.startsWith('t:') ? k.slice(2) : '', nameOf = k => k === SV ? 'Salve' : PB(k) ? kit9.name(PB(k)) : GB(k) ? Bt.nameOf(GB(k)) : TIN(k) ? Tins.TIN[TIN(k)].n : THROW[k].n;
 // Hangs something new on the belt, if there is a place left. What has been used up does not take one

@@ -305,7 +305,7 @@ const $spells2 = (() => {
 const SP2 = {
   // Root
   skin: { n: 'Stone skin', el: 'root', cost: 14, cd: 1.2, k: 'F', b: 'For half a minute your skin is as hard as stone. The next two blows hardly hurt you.', w: 'In a fight. If the sign is very good, it holds for a third blow.' },
-  rock: { n: 'Listen to the rock', el: 'root', cost: 12, cd: 1.2, k: 'M', b: 'For twenty seconds you can see through the rock. Veins, stones and hollow places near you begin to glow.', w: 'In the mine, and in the halls below it.' },
+  rock: { n: 'Listen to the rock', el: 'root', cost: 12, cd: 1.2, k: 'M', b: 'For twenty seconds you can see through the rock. Veins, stones and hollow places near you begin to glow.', w: 'In the mine, and in the dungeons.' },
   thumb: { n: 'Green thumb', el: 'root', cost: 18, k: 'H', b: 'Whatever is planted in one of your garden beds grows a whole day in one moment.', w: 'In your garden. Each bed can only take it once a day.' },
   // Dawn
   eye: { n: 'Clear eye', el: 'dawn', cost: 5, k: 'C', b: 'You see every flaw in a rough stone, and you know how to cut round them. The finished stone will be clearer.', w: 'With your rough stones. It stays with the stone, so you only need it once for each of them.' },
@@ -315,7 +315,7 @@ const SP2 = {
   rinse: { n: 'Rinse', el: 'tide', cost: 12, k: 'C', b: 'Cold, clear water washes the dross out of molten metal, and small scratches off a finished surface.', w: 'At the furnace before you pour, and at the bench before you polish.' },
   soothe: { n: 'Soothe', el: 'tide', cost: 10, k: 'P', b: 'Somebody who has lost patience with you calms down and listens again.', w: 'When a customer is about to leave because of the price. Once for each customer.' },
   // Moon
-  quiet: { n: 'Quiet step', el: 'moon', cost: 14, cd: 1.2, k: 'M', b: 'For half a minute your steps make no sound, and hardly anything notices you.', w: 'In the mine, in the halls and in the forest. A blow with your weapon ends it.' },
+  quiet: { n: 'Quiet step', el: 'moon', cost: 14, cd: 1.2, k: 'M', b: 'For half a minute your steps make no sound, and hardly anything notices you.', w: 'In the mine, in the dungeons and in the forest. A blow with your weapon ends it.' },
   dream: { n: 'Dream book', el: 'moon', cost: 30, k: 'C', b: 'You make one piece again and again in your sleep, and in the morning you know it better.', w: 'When you go to bed in the evening. You choose the piece.' },
   hush: { n: 'Hush', el: 'moon', cost: 22, k: 'P', b: 'For a moment it becomes so quiet in the saleroom that the other bidders keep their hands in their laps.', w: 'At Gaunt & Daughters, once in every sale, while you hold the bid. Gaunt has to be happy with the price first.' },
   // Storm
@@ -420,7 +420,7 @@ const $spells6 = (() => {
 const SP6 = {
   sun: { n: 'Sun in a bottle', el: 'ember', cost: 45, cd: 2, k: 'F', big: 1, b: 'A small bottle flies to where you’re looking and stays in the air there. There’s a sun in it. It gets brighter and hotter for nine seconds, and then the bottle can’t hold it any longer.', w: 'In a fight, in a large room. Everything within seven metres of it burns. You don’t.' },
   noon: { n: 'Noon', el: 'dawn', cost: 35, cd: 2, k: 'F', big: 1, b: 'For ten seconds the light comes from everywhere at once, and nothing has a shadow any more. Whatever lives in the dark stands still and covers its eyes, and even the largest of them are slow, hit you less hard, and get burnt by the light.', w: 'In a fight, when you can’t see where they’re coming from. Nothing can hide from it, and everything feels your blows more.' },
-  door: { n: 'Through the wall', el: 'root', cost: 50, cd: 2, k: 'M', big: 1, b: 'You walk through a wall as if it were a curtain. There are rooms in the mountain that have never had a door.', w: 'In the mine and in the old halls, at a place where the wall sounds hollow. You can hear it when you’re standing next to it.' },
+  door: { n: 'Through the wall', el: 'root', cost: 50, cd: 2, k: 'M', big: 1, b: 'You walk through a wall as if it were a curtain. There are rooms in the mountain that have never had a door.', w: 'In the mine and in the dungeons, at a place where the wall sounds hollow. You can hear it when you’re standing next to it.' },
   tidal: { n: 'Tidal wave', el: 'tide', cost: 35, cd: 2, k: 'F', big: 1, b: 'A wave as high as a door rises in front of you and runs through the room. It takes everything along that stands in its way, and then it comes back.', w: 'In a fight, down a long room or a street. They’re all wet afterwards.' },
   eclips: { n: 'Eclipse', el: 'moon', cost: 40, cd: 2, k: 'F', big: 1, b: 'A black disc moves in front of the light. For twelve seconds they can’t find you, they move as if they were asleep, and their blows are weaker. A part of what you take from them comes back to you as strength.', w: 'In a fight, when you’re hurt. The larger they are, the better.' },
   tstorm: { n: 'Thunderstorm', el: 'storm', cost: 45, cd: 2, k: 'F', big: 1, b: 'Clouds gather under the ceiling, and then it begins. Lightning strikes one of them after the other for twelve seconds. The last one is meant for the largest.', w: 'In a fight against many of them, and even better after they’ve got wet.' },
@@ -475,7 +475,7 @@ const { SP6, QU6, ORDER6B, FIELD6 } = $spells6;
 export const EL = { ember: { n: 'Ember', c: [1, .42, .10] }, dawn: { n: 'Dawn', c: [1, .90, .62] }, root: { n: 'Root', c: [.36, .92, .24] }, tide: { n: 'Tide', c: [.18, .62, 1] }, moon: { n: 'Moon', c: [.58, .46, 1] }, storm: { n: 'Storm', c: [.30, .94, .96] } };
 export const SP = {
   kindle: { n: 'Kindle', el: 'ember', k: 'M', cost: 3, cd: .5, b: 'Lights lamps, candles and fires from a distance. Look at one of them and cast it.', w: 'In the mine and in the round house. It also lights your own lamp again when something has put it out, and gets the furnace hot at once.' },
-  glimmer: { n: 'Glimmer', el: 'dawn', k: 'M', cost: 8, cd: .6, b: 'A small light that floats beside you for four minutes. Cast it again, and it flies ahead to where you are looking.', w: 'In the mine, in the halls below it and in the forest.' },
+  glimmer: { n: 'Glimmer', el: 'dawn', k: 'M', cost: 8, cd: .6, b: 'A small light that floats beside you for four minutes. Cast it again, and it flies ahead to where you are looking.', w: 'In the mine, in the dungeons and in the forest.' },
   bolt: { n: 'Ember bolt', el: 'ember', k: 'F', cost: 9, cd: .75, b: 'A ball of embers that flies to where you are looking. Whatever it hits goes on burning for a few seconds.', w: 'In a fight. It is as strong as a good blow with your weapon, and it reaches much further. If it brings something down, you get five mana back.' },
   ...SP2, ...SP3, ...SP5, ...SP6, ...SP7, ...Object.fromEntries(ORDER4.map(k => [k, { n: X4[k].n, el: X4[k].e, k: 'X', cost: 0, cd: 0, b: X4[k].d, w: 'For the fourth circle of the enchanting table.' }])), // X: not a spell but an enchantment that was found in the same way
 };

@@ -21,7 +21,7 @@ const WORD = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', '
 export const KEEPS = { oona: 'Oona Merrit\u2019s glove shop', aske: 'The town archive', hesper: 'The Assay House', corwin: 'Corwin Ashe\u2019s tools', tamsin: 'The Commons Hall', ysolde: 'The Guild Hall', gaunt: 'The auction house', florian: 'Florian Ash\u2019s shop', nettie: 'Nettie Marsh\u2019s barrow', leonie: 'Leonie Pagett\u2019s book barrow', bettany: 'Bettany Reeve\u2019s flower cart', dorcas: 'The bakery', bram: 'The mine office', soraya: 'The Heron' };
 
 export const hoursOf = k => OUT[k] || DAY;
-export const outNow = (k, at = S.hour) => { if (k === 'josse' && S.q.id === 'arrive') return true; const [a, b] = hoursOf(k), h = at % 24; return a < b ? h >= a && h < b : h >= a || h < b; };
+export const outNow = (k, at = S.hour) => { if (k === 'josse' && S.q.id === 'arrive') return true; if (k === 'dilys' && S.pt9?.st === 2) return false; /* she is down there, and can't get out (tally.js) */ const [a, b] = hoursOf(k), h = at % 24; return a < b ? h >= a && h < b : h >= a || h < b; };
 export const opens = k => `${WORD[hoursOf(k)[0] % 12]} in the ${hoursOf(k)[0] < 12 ? 'morning' : 'evening'}`;
 export const opensAt = k => WORD[hoursOf(k)[0] % 12];
 export const untilOpen = k => (hoursOf(k)[0] - S.hour % 24 + 24) % 24;

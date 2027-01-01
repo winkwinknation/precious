@@ -82,3 +82,5 @@ export const LATER = { cloth: { n: 'Clothmaker', one: 'a clothmaker', at: [95, -
 export const KEYS = Object.keys(TRADE);
 // The trade that somebody came to Caldmere with. Everybody who began before there was a choice was a miner
 export const cameAs = S => TRADE[S?.me?.tr] ? S.me.tr : 'mine';
+// May you go down into the mine, and do the skills for it show? Miners always may. Everybody else once their name is in Bram's book (tally.js)
+export const pit9 = S => cameAs(S) === 'mine' || S?.pt9?.st === 4;

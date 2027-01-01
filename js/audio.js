@@ -33,6 +33,10 @@ const S = {
   slither(v = 1) { noise(520, 1.4, .10 * v, .34, { to: 260, att: .12, wet: .4 }); noise(1900, 5, .035 * v, .20, { at: .08, to: 900, att: .06, wet: .4 }); },
   gurgle(v = 1) { const n = 6 + Math.floor(rnd() * 4); for (let i = 0; i < n; i++) { const f = 70 + rnd() * 90; tone(f, .20 * v, .09 + rnd() * .05, { at: i * .075 + rnd() * .03, to: f * 1.9, wet: .5 }); noise(300 + rnd() * 500, 3, .10 * v, .07, { at: i * .075, wet: .5 }); } tone(52, .22 * v, .9, { to: 40, type: 'sawtooth', att: .15, wet: .6 }); },
   gnash(v = 1) { for (let i = 0; i < 5; i++) { noise(2600 + rnd() * 1600, 4, .20 * v, .035, { at: i * .055 + rnd() * .02, wet: .4 }); tone(900 + rnd() * 500, .05 * v, .04, { at: i * .055, to: 500, wet: .4 }); } noise(260, 1.4, .30 * v, .14, { at: .02, to: 120 }); },
+  // who lives in the old cellars
+  squeak9(v = 1) { tone(1750, .045 * v, .06, { to: 2450, type: 'triangle', wet: .3 }); tone(2300, .050 * v, .10, { at: .08, to: 1650, type: 'triangle', wet: .3 }); noise(3200, 6, .03 * v, .10, { at: .05 }); },
+  gob9(v = 1) { const f = 190 + Math.random() * 70; for (let i = 0; i < 3; i++) { tone(f - i * 16, .085 * v, .075, { at: i * .115, to: f * .72, type: 'sawtooth', wet: .25 }); noise(980 - i * 90, 5, .09 * v, .065, { at: i * .115 }); } },
+  gob9x(v = 1) { const f = 230 + Math.random() * 60; tone(f, .10 * v, .15, { to: f * 1.7, type: 'sawtooth', wet: .3 }); tone(f * 1.7, .09 * v, .32, { at: .16, to: f * .62, type: 'sawtooth', wet: .3 }); noise(1200, 4, .07 * v, .30, { at: .10 }); },
   shriek(v = 1) { tone(410, .16 * v, 1.3, { to: 150, type: 'sawtooth', att: .05, wet: .85 }); tone(437, .14 * v, 1.2, { to: 171, type: 'sawtooth', att: .08, wet: .85 }); noise(1700, 2.2, .34 * v, 1.1, { to: 600, att: .06, wet: .8 }); tone(74, .30 * v, 1.4, { to: 41, type: 'sawtooth', att: .1, wet: .6 }); },
   heart(v = 1) { tone(60, .5 * v, .16, { to: 40 }); tone(54, .36 * v, .2, { at: .24, to: 36 }); }, whisper(v = 1) { const n = 6 + Math.floor(rnd() * 5); for (let i = 0; i < n; i++) noise(1500 + rnd() * 2900, 5, .09 * v, .10 + rnd() * .14, { at: i * .13 + rnd() * .06, att: .04, wet: .9 }); }, groan(v = 1) { tone(48, .3 * v, 2.8, { to: 38, type: 'sawtooth', att: .7, wet: .8 }); noise(180, 1.5, .26 * v, 2.6, { to: 85, att: .6, wet: .7 }); }, tap9(v = 1) { for (let i = 0; i < 9; i++) noise(1500, 3, .16 * v * (.5 + i / 16), .04, { at: i * .42, wet: .9 }); }, lid(v = 1) { noise(900, 1.5, .18 * v, .09, { to: 300, wet: .4 }); tone(160, .1 * v, .08, { to: 90 }); }, snuff(v = 1) { noise(700, .9, .24 * v, .35, { to: 200, wet: .5 }); tone(210, .07 * v, .4, { to: 120, wet: .6 }); },
   crack() { noise(5200, 2, .5, .05, { wet: .6 }); tone(3900, .16, .12, { to: 2100, wet: .6 }); },
@@ -83,7 +87,7 @@ export function bowlsOff() { const B = bw; bw = []; for (const q of B) if (q) { 
 // ---------- recorded music ----------
 // What is played where, and how loud, is in tunes.js. A fight has music of its own (setFight), which comes in at once and gives way again to the music of the place.
 export { TRACKS };
-const BOSS = ['semi9', 'tome9', 'steward', 'toad9', 'angler9', 'mantis9', 'button9', 'cantor', 'smith', 'miller', 'warden', 'foreman', 'lodger', 'quarter', 'collection', 'tide', 'halvard', 'mother', 'oldeel', 'lighter', 'therose', 'bellwether', 'themaw'], CAVE = ['mine', 'deep', 'under', 'count', 'choir', 'baths', 'ferry', 'tower9', 'salt9', 'stacks9', 'forge', 'below', 'mill', 'oak', 'roots', 'lodge', 'road', 'grey', 'other', 'lowhall', 'dun', 'dundark', 'dunfree'];
+const BOSS = ['lostk9', 'semi9', 'tome9', 'steward', 'toad9', 'angler9', 'mantis9', 'button9', 'cantor', 'smith', 'miller', 'warden', 'foreman', 'lodger', 'quarter', 'collection', 'tide', 'halvard', 'mother', 'oldeel', 'lighter', 'therose', 'bellwether', 'themaw'], CAVE = ['cellar9', 'mine', 'deep', 'under', 'count', 'choir', 'baths', 'ferry', 'tower9', 'salt9', 'stacks9', 'forge', 'below', 'mill', 'oak', 'roots', 'lodge', 'road', 'grey', 'other', 'lowhall', 'dun', 'dundark', 'dunfree'];
 let cur = null, rest = .6, lastT = 0, fight = null; const turn = {}, shelf = []; export const nowPlaying = () => cur && !cur.a.paused ? TRACKS[cur.k] : null;
 const ok = k => !TRACKS[k].bad, hot = () => !!fight && (PLAY[fight] || []).some(ok), heard = () => (PLAY[hot() ? fight : mood || area] || []).filter(ok);
 // Only a few recordings are kept at hand. The one that has waited longest is let go
@@ -101,7 +105,7 @@ function recTick() {
   const k = !H && L.find(begun) || L[(turn[key] = (turn[key] ?? Math.floor(rnd() * L.length) - 1) + 1) % L.length], T = track(k), a = T.a; clearTimeout(T.off); if (H && BOSS.includes(key) && begun(k)) a.currentTime = 0; cur = { k, a }; T.rg = null; T.b.gain.cancelScheduledValues(ctx.currentTime); if (!(a.currentTime > 1)) T.b.gain.setValueAtTime(T.g, ctx.currentTime); T.b.gain.setTargetAtTime(T.g, ctx.currentTime, H ? .15 : .8);
   a.play().catch(e => { if (cur?.k !== k) return; cur = null; rest = 4; if (e?.name === 'NotSupportedError') T.bad = 1; });
 }
-// k: 'fight' in the mines, 'brawl' in the old halls, the name of whoever is in charge down there, or null when it is over
+// k: 'fight' in the mines, 'brawl' in the dungeons, the name of whoever is in charge down there, or null when it is over
 export function setFight(k = null) { const was = fight; fight = k; if (was && !k && !BOSS.includes(was)) ready(was); }
 // Gets the next piece of fight music ready, so that it is there the moment something sees you
 export function ready(k) { if (!ctx || vol.music * vol.master <= 0) return; const L = (PLAY[k] || []).filter(ok); if (!L.length) return; turn[k] ??= Math.floor(rnd() * L.length) - 1; track(L[(turn[k] + 1) % L.length]); }
