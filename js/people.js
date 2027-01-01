@@ -2,6 +2,7 @@
 import { THREE, PI, TAU, V3, clamp, lerp, smooth, damp, noise3, view, quality } from './core.js';
 import { kitOf, hasKit, materials, bones, SKIN, loadFolk, pending } from './figure.js';
 import { mouth } from './voice.js';
+import { stride } from './tailor.js';
 import { clear } from './armroom.js';
 export { SKIN, loadFolk, pending };
 const SEAT = { sit: 1, seat: 1, craft: 1, eat: 1, call: 1, menu: 1 }; // seat: sitting down and working with both hands. tend: the same, standing. craft and work: with real tools (smith.js, worker.js)
@@ -13,8 +14,10 @@ export class Person {
   constructor(s, parent) {
     const K = this.K = kitOf(s); this.s = s; this.root = new THREE.Group(); this.root.userData.live = 1; parent.add(this.root); const B = bones(K); this.b = {}; for (const b of B.L) this.b[b.name] = b; this.hy = B.hy; this.G = B.G; this.G2 = B.G2; this.root.add(B.L[0]); this.root.updateMatrixWorld(true); this.root.scale.setScalar(s.h ?? (s.f ? .95 : 1.02));
     const M = materials(s), sk = new THREE.Skeleton(B.L); this.u = M.uni; this.lod = 1; this.root.updateMatrixWorld(true); sk.boneInverses.length = 0; sk.calculateInverses(); this.parts = [[K.cloth, M.cloth], [K.skin, M.skin], [K.hair, M.hair]].map(([g, m], i) => { const q = new THREE.SkinnedMesh(g[1], m); q.castShadow = true; q.receiveShadow = true; q.boundingSphere = new THREE.Sphere(V3(0, .9, 0), 1.35); this.root.add(q); q.updateMatrixWorld(true); q.bind(sk, q.matrixWorld); void i; return q; }); [this.mesh, this.skin, this.hair] = this.parts; this.head = this.skin; this.own = [M.skin, M.hair];
-    this.t = Math.random() * 50; this.ph = Math.random() * TAU; this.sp = 0; this.talk = 0; this.look = null; this.ly = 0; this.lp = 0; this.blink = 2; this.act = s.act || 'idle'; this.yaw = 0; this.hold = 0; this.grip = this.grip2 = 0; this.update(0);
+    this.t = Math.random() * 50; this.ph = Math.random() * TAU; this.sp = 0; this.talk = 0; this.look = null; this.ly = 0; this.lp = 0; this.blink = 2; this.act = s.act || 'idle'; this.yaw = 0; this.hold = 0; this.grip = this.grip2 = 0; this.wr9 = s.wear; this.update(0);
   }
+  // Somebody has made them something, and now they have it on (clothorders.js). The body under it stays the same
+  redress() { const K = this.K = kitOf(this.s), l = this.lod; this.wr9 = this.s.wear; this.wide9 = undefined; this.mesh.geometry = K.cloth[l]; this.skin.geometry = K.skin[l]; this.hair.geometry = K.hair[l]; }
   place(x, y, z, yaw = 0) { this.root.position.set(x, y, z); this.yaw = this.root.rotation.y = yaw; return this; }
   // Spectacles: two rings of thin wire, right in front of the eyes. They go with the head.
   wearSpecs() {
@@ -34,7 +37,7 @@ export class Person {
   detail(l) { if (l === this.lod) return; this.lod = l; this.mesh.geometry = this.K.cloth[l]; this.skin.geometry = this.K.skin[l]; this.hair.geometry = this.K.hair[l]; }
   // speed in m/s drives the walk; look is a world point
   update(dt) {
-    if (this.s.specs && !this.sp9 && this.s.specs()) this.wearSpecs(); const t = this.t += dt, b = this.b, v = this.sp, wk = clamp(v / 1.3), wide = this.s.out === 'dress' || this.s.out === 'robe' ? .62 : 1; this.ph += v * dt * 4.3; const p = this.ph, s = Math.sin(p), c = Math.cos(p); this.talk = mouth.shut ? 0 : Math.max(0, this.talk - dt); const tk = this.tk = damp(this.tk || 0, this.talk > 0 ? 1 : 0, 5, dt), br = Math.sin(t * 1.5 + this.t0 | 0), breath = Math.sin(t * 1.55), sway = Math.sin(t * .42) * (1 - wk); void br;
+    if (this.s.wear !== this.wr9) this.redress(); if (this.s.specs && !this.sp9 && this.s.specs()) this.wearSpecs(); const t = this.t += dt, b = this.b, v = this.sp, wk = clamp(v / 1.3), wide = this.wide9 ??= this.s.wear?.length ? stride(this.s) : this.s.out === 'dress' || this.s.out === 'robe' ? .62 : 1; this.ph += v * dt * 4.3; const p = this.ph, s = Math.sin(p), c = Math.cos(p); this.talk = mouth.shut ? 0 : Math.max(0, this.talk - dt); const tk = this.tk = damp(this.tk || 0, this.talk > 0 ? 1 : 0, 5, dt), br = Math.sin(t * 1.5 + this.t0 | 0), breath = Math.sin(t * 1.55), sway = Math.sin(t * .42) * (1 - wk); void br;
     b.hips.position.y = this.hy - .012 * wk + Math.abs(c) * .026 * wk - .003 * sway * sway; b.hips.position.x = sway * .016 + s * .014 * wk; b.hips.rotation.set(.02 * wk, s * .09 * wk, -sway * .022); b.spine.rotation.set(.03 * wk + breath * .006, -s * .08 * wk, sway * .03); b.chest.rotation.set(breath * .012, -s * .09 * wk, sway * .014);
     const leg = (th, sh, ft, q, si) => { const a = Math.sin(q), up = Math.max(0, Math.cos(q)); th.rotation.set(-a * .5 * wk * wide, 0, si * (.01 - sway * si * .02)); sh.rotation.x = (up * .85 + .06) * wk * wide; ft.rotation.x = (a * .22 - up * .1) * wk; }; leg(b.thL, b.shL, b.ftL, p, 1); leg(b.thR, b.shR, b.ftR, p + PI, -1); b.skL.rotation.x = b.thL.rotation.x * .95 + b.shL.rotation.x * .22; b.skR.rotation.x = b.thR.rotation.x * .95 + b.shR.rotation.x * .22;
     if (SEAT[this.act]) { const S = 1, up = this.rise, lo = up * 2.4; /* the knees drop by as much, so that the feet still reach the floor */ b.hips.position.y = this.hy - .43 + up; b.hips.position.x = 0; b.hips.rotation.set(-.06, 0, 0); b.spine.rotation.x += .1; for (const [th, sh, ft, sk, q] of [[b.thL, b.shL, b.ftL, b.skL, 1], [b.thR, b.shR, b.ftR, b.skR, -1]]) { th.rotation.set(-1.44 * S + lo, 0, q * .1); sh.rotation.x = 1.42 * S - lo; ft.rotation.x = .06; if (sk) sk.rotation.x = th.rotation.x * .95 + sh.rotation.x * .22; } }

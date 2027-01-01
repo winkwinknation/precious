@@ -1,0 +1,74 @@
+// Clothes without anybody in them: on a dress form (for pictures, shop windows and the sewing table), or folded up in a pile. And flat cloth, as it comes off the bolt.
+// How a garment is sewn together is in tailor.js, how the cloth looks in figure.js. People who wear them are built by people.js as usual.
+import { THREE, V3, PI, clamp, lerp } from './core.js';
+import { Person } from './people.js';
+import { kitOf, forget, clothMat } from './figure.js';
+import { kindOf } from './tailor.js';
+import { mat } from './tex.js';
+import { rbox } from './props.js';
+import { MESH, CUT } from './cloth.js';
+
+const st = v => Math.round(255 * Math.sqrt(clamp(v))), col = h => { const c = new THREE.Color(h); return [st(c.r), st(c.g), st(c.b)]; };
+export { clothMat };
+// Gives any shape the look of a cloth. uv(i) gives the place on the cloth in millimetres: [across it, along it]. o.ao(i): how much light reaches that place, 0 to 1
+export function weave(geo, m, o = {}) {
+  const P = geo.attributes.position, n = P.count, A = new Uint8Array(n * 4), X = new Uint8Array(n * 4), B = new Uint8Array(n * 4), U = new Int16Array(n * 2), k = o.mm || 50, c = col(m.c), d = [...col(m.d ?? 0xf0e8d8), m.p ? m.p * 8 + (m.s ?? 3) : 0], f = kindOf(m.f);
+  for (let i = 0; i < n; i++) { A.set(c, i * 4); A[i * 4 + 3] = Math.round(255 * (o.ao ? o.ao(i) : 1)); X[i * 4] = f; B.set(d, i * 4); const q = o.uv ? o.uv(i) : [P.getZ(i) * k, P.getX(i) * k]; U[i * 2] = clamp(q[0], -32000, 32000); U[i * 2 + 1] = clamp(q[1], -32000, 32000); }
+  geo.setAttribute('aC', new THREE.BufferAttribute(A, 4, true)); geo.setAttribute('aX', new THREE.BufferAttribute(X, 4, true)); geo.setAttribute('aP', new THREE.BufferAttribute(B, 4, true)); geo.setAttribute('uv', new THREE.BufferAttribute(U, 2)); return geo;
+}
+
+// Many pieces of cloth in one shape, so that a whole wall of it is drawn in one go
+export function bundle(L) {
+  const K = [['position', Float32Array, 3, 0], ['normal', Float32Array, 3, 0], ['aC', Uint8Array, 4, 1], ['aX', Uint8Array, 4, 1], ['aP', Uint8Array, 4, 1], ['uv', Int16Array, 2, 0]], n = L.reduce((a, g) => a + g.attributes.position.count, 0), m = L.reduce((a, g) => a + (g.index ? g.index.count : g.attributes.position.count), 0), o = new THREE.BufferGeometry(), I = new Uint32Array(m);
+  for (const [k, T, z, nz] of K) { const A = new T(n * z); let p = 0; for (const g of L) { const a = g.attributes[k]; if (a.array.length === a.count * z) A.set(a.array, p); p += a.count * z; } o.setAttribute(k, new THREE.BufferAttribute(A, z, !!nz)); } let q = 0, v = 0; for (const g of L) { const c = g.attributes.position.count; if (g.index) for (let i = 0; i < g.index.count; i++) I[q++] = g.index.getX(i) + v; else for (let i = 0; i < c; i++) I[q++] = i + v; v += c; g.dispose(); } o.setIndex(new THREE.BufferAttribute(I, 1)); o.computeBoundingSphere(); return o;
+}
+
+// ---------- somebody's clothes as one still shape ----------
+// Takes what the bones do to every place and writes it down. Only the triangles that are really drawn come along
+export function still(p, lod = 1) {
+  p.detail(lod); p.root.updateMatrixWorld(true); const q = p.mesh, g = q.geometry, sk = q.skeleton; sk.update(); const M = sk.boneMatrices, P = g.attributes.position, N = g.attributes.normal, I = g.index.array, W = g.attributes.skinWeight, J = g.attributes.skinIndex, { start, count } = g.drawRange, to = new Map(), ix = new Uint32Array(count), L = []; for (let i = 0; i < count; i++) { const v = I[start + i]; let k = to.get(v); if (k === undefined) { k = L.length; to.set(v, k); L.push(v); } ix[i] = k; }
+  const n = L.length, a = new Float32Array(n * 3), b = new Float32Array(n * 3), e = new Float32Array(16), v = V3(), w = V3(); L.forEach((s, i) => { e.fill(0); for (let t = 0; t < 4; t++) { const k = W.getComponent(s, t), o = J.getComponent(s, t) * 16; if (k) for (let r = 0; r < 16; r++) e[r] += M[o + r] * k; } v.fromBufferAttribute(P, s).applyMatrix4(q.bindMatrix); w.set(N.getX(s), N.getY(s), N.getZ(s)); a[i * 3] = e[0] * v.x + e[4] * v.y + e[8] * v.z + e[12]; a[i * 3 + 1] = e[1] * v.x + e[5] * v.y + e[9] * v.z + e[13]; a[i * 3 + 2] = e[2] * v.x + e[6] * v.y + e[10] * v.z + e[14]; const x = e[0] * w.x + e[4] * w.y + e[8] * w.z, y = e[1] * w.x + e[5] * w.y + e[9] * w.z, z = e[2] * w.x + e[6] * w.y + e[10] * w.z, l = Math.hypot(x, y, z) || 1; b[i * 3] = x / l; b[i * 3 + 1] = y / l; b[i * 3 + 2] = z / l; });
+  const o = new THREE.BufferGeometry(); o.setIndex(new THREE.BufferAttribute(ix, 1)); o.setAttribute('position', new THREE.BufferAttribute(a, 3)); o.setAttribute('normal', new THREE.BufferAttribute(b, 3)); for (const k of ['aC', 'aX', 'aP', 'uv']) { const s = g.attributes[k], z = s.itemSize, A = new s.array.constructor(n * z); L.forEach((q, i) => { for (let t = 0; t < z; t++) A[i * z + t] = s.array[q * z + t]; }); o.setAttribute(k, new THREE.BufferAttribute(A, z, s.normalized)); } o.computeBoundingSphere(); o.computeBoundingBox(); return o;
+}
+// Where the arms would be, a dress form is closed with a smooth plate. Without it there would be a dark hollow under the shoulder. tailor.js marks these places: the middle of them, and everything round it, which only belongs to the plate when no garment has an armhole there
+const MARK = (A, i) => { const a = A.array[i * 4 + 3]; return Math.abs(A.array[i * 4] - 161) > 2 ? 0 : a > 122 && a < 133 ? 1 : a > 112 && a < 122 ? 2 : 0; };
+function plates(g, bare) {
+  const P = g.attributes.position, N = g.attributes.normal, A = g.attributes.aC, I = g.index.array, on = new Map(), E = new Map(), own = i => Math.abs(A.array[i * 4] - 161) < 3; for (let i = 0; i < P.count; i++) { const k = MARK(A, i); if (k === 1 || k && bare) on.set(i, new Set()); else if (k) A.array[i * 4 + 3] = 255; }
+  for (let t = 0; t < I.length; t += 3) { if (!own(I[t])) continue; for (let e = 0; e < 3; e++) { const a = I[t + e], b = I[t + (e + 1) % 3]; on.get(a)?.add(b); on.get(b)?.add(a); const k = Math.min(a, b) * 1e6 + Math.max(a, b); E.set(k, (E.get(k) || 0) + 1); } }
+  const edge = new Map(), link = (a, b) => edge.get(a)?.push(b) || edge.set(a, [b]); for (const [k, n] of E) if (n < 2) { const a = Math.floor(k / 1e6), b = k % 1e6; link(a, b); link(b, a); }
+  const L = [...on].filter(([i]) => !edge.has(i)).map(([i, s]) => [i, [...s]]); for (let n = 0; n < 200; n++) for (const [i, s] of L) { let x = 0, y = 0, z = 0; for (const k of s) { x += P.getX(k); y += P.getY(k); z += P.getZ(k); } P.setXYZ(i, x / s.length, y / s.length, z / s.length); }
+  const a = V3(), b = V3(), c = V3(), S = new Map([...on.keys()].map(i => [i, V3()])); if (S.size) for (let t = 0; t < I.length; t += 3) { if (!on.has(I[t]) && !on.has(I[t + 1]) && !on.has(I[t + 2])) continue; a.fromBufferAttribute(P, I[t]); b.fromBufferAttribute(P, I[t + 1]).sub(a); c.fromBufferAttribute(P, I[t + 2]).sub(a); b.cross(c); for (let e = 0; e < 3; e++) S.get(I[t + e])?.add(b); }
+  for (const [i, v] of S) { if (v.lengthSq() > 0) { v.normalize(); v.y = Math.max(v.y, -.06); v.normalize(); N.setXYZ(i, v.x, v.y, v.z); } A.array[i * 4 + 3] = 255; }
+  // the rim of the neck, so that the wooden cap fits into it
+  const mx = g.boundingBox.max.y, top = [...edge.keys()].filter(i => P.getY(i) > mx - .12 && Math.hypot(P.getX(i), P.getZ(i)) < .12); if (top.length > 9) { const cx = top.reduce((s, i) => s + P.getX(i), 0) / top.length, cz = top.reduce((s, i) => s + P.getZ(i), 0) / top.length, M = 40, H = []; for (const i of top) { const t = Math.atan2(P.getX(i) - cx, P.getZ(i) - cz), k = Math.floor((t / (2 * PI) + .5) * M) % M; if (!H[k] || P.getY(i) > H[k][1]) H[k] = [P.getX(i), P.getY(i), P.getZ(i), t]; } const R = H.filter(Boolean).sort((p, q) => p[3] - q[3]).filter((p, i, A) => p[1] > (A.at(i - 1)[1] + A[(i + 1) % A.length][1]) / 2 - .006); /* without the seam at the back, which goes on downwards */ let gap = 0; R.forEach((p, i) => { const q = R[(i + 1) % R.length]; gap = Math.max(gap, q[3] - p[3] + (i === R.length - 1 ? 2 * PI : 0)); }); if (gap < .8) g.userData.ring = R; } return g;
+}
+// The cap on the neck: it follows the rim, and is a little higher in the middle
+function cap(R) { const n = R.length, C = [0, 1, 2].map(k => R.reduce((a, p) => a + p[k], 0) / n), V = [], U = [], X = [], F = [[.95, -.008], [1.006, .001], [.985, .006], [.90, .010], [.5, .013]]; for (const [s, h] of F) for (const p of R) { const x = C[0] + (p[0] - C[0]) * s, z = C[2] + (p[2] - C[2]) * s; V.push(x, lerp(C[1], p[1], s) + h, z); U.push(x * 4, z * 4); } V.push(C[0], C[1] + .014, C[2]); U.push(C[0] * 4, C[2] * 4); const up = (() => { let a = 0; for (let i = 0; i < n; i++) { const p = R[i], q = R[(i + 1) % n]; a += (p[2] - C[2]) * (q[0] - C[0]) - (p[0] - C[0]) * (q[2] - C[2]); } return a > 0; })(), T = (a, b, c) => up ? X.push(a, b, c) : X.push(a, c, b); for (let r = 0; r < 4; r++) for (let i = 0; i < n; i++) { const j = (i + 1) % n, a = r * n; T(a + i, a + j, a + n + i); T(a + j, a + n + j, a + n + i); } for (let i = 0; i < n; i++) T(4 * n + i, 4 * n + (i + 1) % n, 5 * n); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(X); g.computeVertexNormals(); g.userData.c = [C[0], C[1] + .013, C[2]]; return g; }
+// A garment on a dress form. man: a broader one. Kept, because pictures, shelves and windows ask for the same ones again and again
+const KEPT = new Map(), MAX = 36;
+const LIKE = { f: 1, skin: 0, hair: 0x3a2a1c, hs: '', age: .22, w: .96, seed: 5, clean: 1, form: 1, act: 'idle' }, MAN = { ...LIKE, f: 0, w: 1, seed: 9 };
+export const manly = g => g.man ?? ['trousers', 'vest', 'jacket', 'coat'].includes(g.t);
+export function onForm(wear, o = {}) {
+  const L = [].concat(wear), man = o.man ?? L.every(manly), lod = o.lod ?? 1, key = JSON.stringify([L, man, lod]); if (KEPT.has(key)) { const k = KEPT.get(key); KEPT.delete(key); KEPT.set(key, k); return k; }
+  const s = { ...(man ? MAN : LIKE), wear: L }, g = new THREE.Group(), p = new Person(s, g); p.place(0, 0, 0, 0); p.ph = 0; for (let i = 0; i < 4; i++) p.update(.05); const r = { geo: plates(still(p, lod), !L.some(g => ['shirt', 'vest', 'dress', 'jacket', 'coat'].includes(g.t))), neck: [0, p.K.J.neck[1] * p.root.scale.y, p.K.J.neck[2]], man }; r.geo.userData.keep = 1; p.dispose(); forget(s); KEPT.set(key, r); if (KEPT.size > MAX) { const k = KEPT.keys().next().value; KEPT.get(k).geo.dispose(); KEPT.delete(k); } return r;
+}
+// The whole stand: garment, wooden cap on the neck, post and foot. As tall as a person, in metres
+const woodK = {}, wood = c => woodK[c] ||= mat('oak', { vc: false, rep: [1, 1], color: c });
+export function dressForm(wear, o = {}) {
+  const r = onForm(wear, o), g = new THREE.Group(), m = new THREE.Mesh(r.geo, clothMat()), put = (geo, x, y, z, c = 0x8a5f3c) => { const e = new THREE.Mesh(geo, wood(c)); e.position.set(x, y, z); e.castShadow = e.receiveShadow = true; g.add(e); return e; }; m.castShadow = m.receiveShadow = true; m.userData.keep = 1; g.add(m); const [, y, z] = r.neck;
+  const R = r.geo.userData.ring; if (R) { const c = cap(R), k = c.userData.c; put(c, 0, 0, 0); put(new THREE.SphereGeometry(.024, 20, 14), k[0], k[1] + .018, k[2]); } else { put(new THREE.CylinderGeometry(.052, .056, .016, 28), 0, y + .010, z + .014); put(new THREE.SphereGeometry(.026, 20, 14), 0, y + .036, z + .014); } if (o.post !== 0) { put(new THREE.CylinderGeometry(.017, .019, y - .50, 14), 0, (y - .50) / 2 + .02, z); put(new THREE.CylinderGeometry(.15, .17, .026, 32), 0, .013, z); } g.userData = { cloth: m, neck: r.neck, top: y + .06 }; return g;
+}
+
+// ---------- folded ----------
+// A folded garment, as it lies in a shop: three layers of cloth with round edges, and a collar or a ribbon on top. In metres
+export function folded(it) {
+  const w = it.wear || CUT[it.design].g, g = new THREE.Group(), big = ['coat', 'cloak', 'dress', 'jacket'].includes(w.t), W = big ? .30 : .26, D = big ? .24 : .21, h = ({ silk: .008, lace: .007, linen: .010, cotton: .010, wool: .016, felt: .019, velvet: .016, damask: .014 }[w.m.f] || .012) * (big ? 1.25 : 1), cm = clothMat(), put = (geo, m, x, y, z, ao) => { weave(geo, m, { uv: i => [geo.attributes.position.getX(i) * 1000, geo.attributes.position.getZ(i) * 1000 + (Math.abs(geo.attributes.normal.getY(i)) < .5 ? geo.attributes.position.getY(i) * 1000 : 0)], ao }); const e = new THREE.Mesh(geo, cm); e.position.set(x, y, z); e.castShadow = e.receiveShadow = true; g.add(e); return e; };
+  let y = 0; const n = big ? 4 : 3; for (let i = 0; i < n; i++) { const q = rbox(W - i * .004, h, D - i * .006, h * .48, 3), P = q.attributes.position; for (let k = 0; k < P.count; k++) { const u = P.getX(k) / W * 2, v = P.getZ(k) / D * 2; P.setY(k, P.getY(k) + h * .22 * (1 - u * u) * (1 - v * v) * (i + 1) / n + .0012 * Math.sin(P.getX(k) * 41 + i * 2) * Math.cos(P.getZ(k) * 37 + i)); } q.computeVertexNormals(); put(q, i === 1 && w.m2 ? w.m2 : w.m, (i % 2 ? .002 : -.002), y + h / 2, i * .0015, i < n - 1 ? () => .86 : undefined); y += h * .96; }
+  const top = y + h * .16, m3 = w.m3 || w.m; if (['shirt', 'jacket', 'coat', 'vest'].includes(w.t)) { const z = -D / 2 + .022; for (const s of [-1, 1]) { const S = new THREE.Shape([[0, 0], [s * .058, -.004], [s * .066, .030], [s * .012, .052]].map(a => new THREE.Vector2(...a))), q = new THREE.ExtrudeGeometry(S, { depth: .0035, bevelEnabled: true, bevelSize: .0012, bevelThickness: .0012, bevelSegments: 2 }); q.rotateX(PI / 2); q.translate(0, 0, 0); put(q, m3, 0, top + .006, z); } const a = rbox(.100, .010, .018, .004, 2); put(a, m3, 0, top + .002, z - .004); if (w.b && w.b !== 'none') { const bm = new THREE.MeshStandardMaterial({ color: w.bc ?? 0xb08a44, roughness: .35, metalness: .5 }); for (let i = 0; i < 4; i++) for (const x of w.b === 'double' ? [-.022, .022] : [0]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(.0052, .0056, .003, 14), bm); b.position.set(x, top + .001 - i * .0004, z + .062 + i * .030); b.castShadow = true; g.add(b); } } }
+  else { const rc = w.sam || m3 === w.m ? w.sam || { f: 'silk', c: w.m.d ?? 0xd9cfb6 } : m3, R = (x, z, a, b) => put(rbox(a, .002, b, .0008, 2), rc, x, top, z); R(0, 0, W * .992, .013); R(0, 0, .013, D * .985); for (const s of [-1, 1]) { const q = new THREE.TorusGeometry(.016, .0042, 8, 22); q.scale(1.25, .8, .5); q.rotateX(-PI / 2); q.rotateY(s * .5); put(q, rc, s * .020, top + .006, 0); } put(new THREE.SphereGeometry(.0075, 14, 10), rc, 0, top + .007, 0); }
+  g.userData.tall = top + .012; g.userData.w = W; return g;
+}
+
+// What a garment looks like wherever a finished piece is shown: on its form, about four units high and with its middle at 0
+MESH.make = it => { const g = dressForm(it.wear || CUT[it.design].g, { lod: 1 }), o = new THREE.Group(), b = new THREE.Box3().setFromObject(g), h = b.max.y - b.min.y; g.scale.setScalar(4 / h); g.position.y = -(b.min.y + h / 2) * 4 / h; o.add(g); o.rotation.y = -.35; return o; };
+void kitOf; void lerp;

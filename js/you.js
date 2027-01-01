@@ -11,10 +11,10 @@ import { cheval, GLASS } from './dressing.js';
 import * as Me from './me.js';
 import { suit, finish, wornSet, sleeves } from './harness.js';
 
-export const spec = () => { const s = structuredClone(Me.look()); if (!s.hat) delete s.hat; s.me = 1; return s; };
+export const spec = () => { const s = structuredClone(Me.look()); if (!s.hat) delete s.hat; s.me = 1; const W = S.cl9?.w; if (W?.length) { s.wear = W.map(i => structuredClone(i.wear)); if (W.some(i => ['jacket', 'coat', 'cloak'].includes(i.wear.t))) { delete s.cape; delete s.shawl; } } return s; };
 export const key = () => kitKey(spec()) + (Me.look().fr || 0) + (Me.look().scar || 0) + (Me.look().eye || 0) + (Me.look().h || 1);
 // Your sleeves, when you hold a tool: a shirt under a waistcoat, or whatever else you wear
-hands.steel = sleeves; hands.sleeve = () => { if (sleeves()) return 0xb0a084; if (!Me.made()) return null; const L = Me.look(); return L.out === 'waist' ? null : L.out === 'apron' ? L.c3 : L.c1; };
+hands.steel = sleeves; hands.sleeve = () => { if (sleeves()) return 0xb0a084; { const g = ['jacket', 'coat', 'dress', 'shirt'].map(t => S.cl9?.w?.find(i => i.wear.t === t)?.wear).find(g => g && g.s !== 'none' && g.s !== 'cap' && (g.sl ?? 1.95) > 1.3); if (g) return (g.sm ? g.m2 || g.m : g.m).c; } if (!Me.made()) return null; const L = Me.look(); return L.out === 'waist' ? null : L.out === 'apron' ? L.c3 : L.c1; };
 
 // ---------- mirrors in rooms ----------
 // scene.mirrors9 = [{ p, ry, w, h, tilt, round }], with the glass in the middle at p. You are only drawn in the glass

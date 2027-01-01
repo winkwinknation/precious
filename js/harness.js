@@ -10,7 +10,7 @@ export const wornSet = () => { const L = {}; for (const k of [...KEYS, 'head']) 
 const colour = it => tone(alloy(it.comp)).c, rim = it => it.trim ? tone(alloy(it.trim)).c : colour(it).map(v => v * .78);
 // s: how somebody looks. Returns the same person in armour
 export function suit(s, set) {
-  if (![...KEYS, 'head'].some(k => set[k])) return s; const q = { ...s, arms: { c: {}, t: {} } }; delete q.cape; delete q.shawl; for (const k of KEYS) if (set[k]) { q.arms[k] = set[k].design; q.arms.c[k] = colour(set[k]); q.arms.t[k] = rim(set[k]); }
+  if (![...KEYS, 'head'].some(k => set[k])) return s; const q = { ...s, arms: { c: {}, t: {} } }; delete q.cape; delete q.shawl; if (KEYS.some(k => set[k])) delete q.wear; /* plates go over something plain */ for (const k of KEYS) if (set[k]) { q.arms[k] = set[k].design; q.arms.c[k] = colour(set[k]); q.arms.t[k] = rim(set[k]); }
   if (set.head) { delete q.hat; q.arms.shut = set.head.design === 'kettle' ? 1 : 2; q.arms.helm = set.head.design; } return q;
 }
 // Where the eyes are inside each helmet, how wide it is, and how much room it needs above the head

@@ -7,7 +7,7 @@ import { mat } from './tex.js'; import { isArms, armsSlot } from './arms.js';
 // The big heap lies behind a door at z -4 in every home. Fifty thousand coins aren't drawn while that door is out of sight, or while you look down through it from a floor above and only see the ground behind it
 const DOORB = new THREE.Box3(new THREE.Vector3(2.5, 0, -4.7), new THREE.Vector3(4.7, 2.8, -3.6)), FRU = new THREE.Frustum(), FM = new THREE.Matrix4();
 export function veil(H, cam) { if (!H) return; const c = cam.position, d = c.z + 4, front = 4.7 - (H.h.R || 4.2) - .3; let on = true; if (d > .3) { if (c.y > 2.8 && 2.8 - Math.max(0, front) * (c.y - 2.8) / d < 0) on = false; else { FM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); FRU.setFromProjectionMatrix(FM); on = FRU.intersectsBox(DOORB); } } H.h.I.visible = on; }
-import { thrift } from './clocks.js'; import { wparts } from './joins.js';
+import { thrift } from './clocks.js'; import { wparts } from './joins.js'; import { folded } from './clothmesh.js';
 import { sfx } from './audio.js';
 
 const O = new THREE.Object3D(), C = new THREE.Color();
@@ -109,6 +109,7 @@ const TALL = { thimble: .07, bell: .13, queen: .14, bowl: .075, candlestick: .15
 const boxOf = (id, p) => BOX[id] ||= (() => { p.updateMatrixWorld(true); return new THREE.Box3().setFromObject(p); })();
 // a finished piece on a small stand
 export function standFor(it, o = {}) {
+  if (DESIGNS[it.design].cloth) { const q = folded(it); q.scale.setScalar(Math.min(o.k || 1, 1.1)); return q; } // clothes lie there folded
   const D = DESIGNS[it.design], g = new THREE.Group(), p = itemGroup(it, { noChain: true }), B = boxOf(it.design, p), H = B.max.y - B.min.y, k = (TALL[it.design] ? TALL[it.design] / H : PSC[D.kind] || /* ironware and parts, close to life size */ Math.min(1 / 8, .17 / Math.max(.01, H), .20 / Math.max(.01, B.max.x - B.min.x))) * (o.k || 1), v = velvet(o.c), up = D.axis === 'y'; p.scale.setScalar(k);
   const add = (geo, m, x, y, z, rx = 0) => { const e = new THREE.Mesh(geo, m); e.position.set(x, y, z); e.rotation.x = rx; e.castShadow = e.receiveShadow = true; g.add(e); return e; };
   if (D.glass) { // glass stands on the cloth just as it is. A bead lies in a little ring of velvet, or nobody would see it

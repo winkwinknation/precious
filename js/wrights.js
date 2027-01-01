@@ -50,7 +50,7 @@ const inDays = n => n <= 0 ? 'this morning' : n === 1 ? 'tomorrow morning' : n =
 export const ordered = k => st().del.find(d => d.k === k);
 
 // ---------- a piece in exchange ----------
-const kindOf = it => isClock(it.design) ? 'clock' : isArms(it.design) ? 'arms' : isWood(it.design) ? 'wood' : isGlass(it.design) ? 'glass' : 'jewel', GOODQ = .595, wallMax = 6;
+const kindOf = it => isClock(it.design) ? 'clock' : isArms(it.design) ? 'arms' : isWood(it.design) ? 'wood' : isGlass(it.design) ? 'glass' : it.wear ? 'cloth' : 'jewel', GOODQ = .595, wallMax = 6;
 const swaps = () => (S.items || []).filter(i => (i.q || 0) >= GOODQ && !i.keep).sort((a, b) => itemValue(a) - itemValue(b));
 
 // ---------- the rows on the tool pages ----------
