@@ -27,6 +27,7 @@ import { itemGroup } from './designs.js';
 
 export const ores9 = () => MK.filter(k => !UNDER.includes(k) && !DEEP.includes(k) || S.seen['m_' + k] || S.ore[k] > 0);
 export const rid9 = k => (HOMES9[k]?.alone ? 'h9_' : 'sm_') + k; // the farmer has a store on the square (sm_farm) and a house of their own
+export const BIG9 = {}; // the rooms behind the big workshops (h_big.js), in the same way as HOMES9
 export const HOMES9 = {}; // k: { build(b, I), floor, keep(p, I), store, at, from, sun, lamps, steps, ... }
 const W9 = Workshop.prototype, rb = (x, y, z) => Props.rbox(x, y, z, Math.min(.007, x * .3, y * .3, z * .3), 1);
 const OAKM = () => mat('oak', { vc: false, rep: [1.1, 1.1], color: 0xd6d8d4 }), DARKM = () => mat('oak', { vc: false, rep: [1.1, 1.1], color: 0x8a8c88 }), SKID = () => mat('wood', { vc: false, rep: [.56, .56], color: 0xeeeae2 });
@@ -34,8 +35,8 @@ const turnY = (x, z, a) => [x * Math.cos(a) + z * Math.sin(a), -x * Math.sin(a) 
 
 export class Abode extends Indoors {
   constructor(k, use, more = {}) {
-    matsInit(); const H = HOMES9[k];
-    let me = null; super({ ...(H.alone ? {} : ROOMS['sm_' + k]), ...H, id: rid9(k), build: (b, I) => { I.H = H; I.k = k; I.more = more; I.bx = 0; I.nx = 0; I.mirrors9 = []; I.walls = []; I.stS = []; I.vault = S.st.coin >= VAULT && !!S.hqv?.['h_' + k]; I.deep = I.vault && S.st.coin >= DEEPV; I.Z1 = I.deep ? -21 : -12.8; H.build(b, I); if (H.guest && !H.guest.out) { /* whoever waits for you on your first day */ const [x, y, z, a = .3] = H.guest.wait || H.guest.stand; I.who(TRADE[k].who, x, z, a, 'idle', { y, r: 2.8, when: () => I.mt9 ??= !!hooks.meet?.(k) }); } if (H.board) board(b, ...H.board); if (I.vault) { W9.buildVault.call(I, b); const top = (x, z) => 2.4 + Math.sqrt(Math.max(0, 1 - ((x - 4.75) / 4) ** 2)) * 1.7; for (const [x, y, z, k] of [[1.3, 2.36, -9, 7], [8.2, 2.36, -9, 7], [4.75, 3.3, -8, 12], ...(I.deep ? [[4.75, 3.56, -13.4, 15], [4.75, 3.56, -18.6, 14]] : [])]) I.lantern(b, x, y, z, top(x), k, { day: 1, r: 10 }); } } }, { id: rid9(k), use: id => id.startsWith('dive') ? me.sea?.dive() : use(id), k: 'h_' + k, home: 1, has: ['ore', 'ingot', 'gem', 'piece'], talking: () => null, ...more }); me = this;
+    matsInit(); const bg = big() && BIG9[k], H = bg || HOMES9[k], id9 = bg ? 'b9_' + k : rid9(k);
+    let me = null; super({ ...(H.alone ? {} : ROOMS['sm_' + k]), ...H, id: id9, build: (b, I) => { I.H = H; I.k = k; I.more = more; I.bx = 0; I.nx = 0; I.mirrors9 = []; I.walls = []; I.stS = []; I.vault = S.st.coin >= VAULT && !!S.hqv?.['h_' + k]; I.deep = I.vault && S.st.coin >= DEEPV; I.Z1 = I.deep ? -21 : -12.8; H.build(b, I); if (H.guest && !H.guest.out && !bg) { /* whoever waits for you on your first day */ const [x, y, z, a = .3] = H.guest.wait || H.guest.stand; I.who(TRADE[k].who, x, z, a, 'idle', { y, r: 2.8, when: () => I.mt9 ??= !!hooks.meet?.(k) }); } if (H.board) board(b, ...H.board); if (I.vault) { W9.buildVault.call(I, b); const top = (x, z) => 2.4 + Math.sqrt(Math.max(0, 1 - ((x - 4.75) / 4) ** 2)) * 1.7; for (const [x, y, z, k] of [[1.3, 2.36, -9, 7], [8.2, 2.36, -9, 7], [4.75, 3.3, -8, 12], ...(I.deep ? [[4.75, 3.56, -13.4, 15], [4.75, 3.56, -18.6, 14]] : [])]) I.lantern(b, x, y, z, top(x), k, { day: 1, r: 10 }); } } }, { id: id9, use: id => id.startsWith('dive') ? me.sea?.dive() : use(id), k: 'h_' + k, home: 1, has: ['ore', 'ingot', 'gem', 'piece'], talking: () => null, ...more }); me = this;
     const s = this.scene; if (H.mid) { const q = new THREE.Group(); q.position.set(...H.mid); s.remove(this.sun, this.sun.target); q.add(this.sun, this.sun.target); s.add(q); } this.rain = new CoinRain(s); this.notes = new THREE.Group(); s.add(this.notes); if (H.board) { /* the notes are written for the board in the workshop, at .55, 1.625, 3.94, which looks north */ const [x, y, z, a] = H.board, r = a - PI, [u, v] = turnY(.55, 3.94, r); this.notes.position.set(x - u, y - 1.625, z - v); this.notes.rotation.y = r; this.spot('orders', x + Math.sin(a) * .05, y, z + Math.cos(a) * .05, 2.1, 'Read the order board'); } this.shown = S.seen.coin ?? 0; this.pourT = 0; this.stations(); this.refresh(true); this.shine(-1); this.bake();
   }
   // Both ways of saying it: (id, x, y, z, label, r) as in every room, and (id, x, y, z, r, label) as in the workshop
@@ -162,5 +163,5 @@ const push9 = (p, x, z, r) => { const dx = p.x - x, dz = p.z - z, d = Math.hypot
 export function board(b, x, y, z, ry) { inside(b, x, y, z, ry, () => { W2(b, 'oak', .8, .95, .03, 0, 0, .018, { c: [1.5, 1.55, 1.45] }); for (const q of [-1, 1]) { W2(b, 'oak', .05, 1.03, .05, q * .42, 0, .025, { c: [.62, .64, .62] }); W2(b, 'oak', .92, .05, .055, 0, q * .49, .025, { c: [.62, .64, .62] }); } }); }
 // Do you live in a house of this kind, and which work room is it at the same time?
 export const here9 = k => !!HOMES9[k] && home() === k && !big();
-export const make = (k, use, more) => HOMES9[k] && !big() ? new Abode(k, use, more) : null;
+export const make = (k, use, more) => (big() ? BIG9[k] : HOMES9[k]) ? new Abode(k, use, more) : null;
 void noise3; void input; void hud; void MATS; void used; void PI;

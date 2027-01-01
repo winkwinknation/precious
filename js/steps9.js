@@ -75,7 +75,7 @@ function draw(I, i) {
 }
 // Called whenever the changing things of a home are drawn (abode.js)
 export function put(I) {
-  for (const J of I.jobs9 || []) if (J.g) I.scene.remove(J.g); I.jobs9 = []; I.hot = I.hot.filter(h => !h.id.startsWith('s9:')); const k = I.k, q = next(k); if (!q || home() !== k) return; const on = doing(k);
+  for (const J of I.jobs9 || []) if (J.g) I.scene.remove(J.g); I.jobs9 = []; I.hot = I.hot.filter(h => !h.id.startsWith('s9:')); const k = I.k, q = next(k); if (!q || home() !== k || I.H?.big9) return; const on = doing(k);
   if (on && on.id !== q.id) { S.hs[k].on = null; return put(I); }
   if (!on) { const [x, y, z] = q.at; I.spot('s9:plan', x, y, z, busy(k) ? 'See how far they are' : q.look, q.r || 2.4); return; }
   I.jobs9 = q.jobs.map(j => ({ j })); q.jobs.forEach((j, i) => { draw(I, i); if ((on.j[i] || 0) < j.n) I.spot('s9:' + i, j.at[0], j.at[1] + (j.up ?? .35), j.at[2], j.t, j.r || 2.2); });

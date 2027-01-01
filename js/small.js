@@ -234,7 +234,7 @@ void OF; void mul; void fireplace; void framedPic;
 // ---------- where the work goes home to ----------
 const HOME = ['bench', 'saw', 'lathe', 'rack', 'forge', 'brass', 'lamp', 'pot'];
 export const at = { k: null }; // the small place in which the work was started
-export function back(id, from) { const k = at.k; if (!k || DEF[k].big !== id) return null; if (!S?.sm?.[k] && !isHome(k) || !HOME.includes(from)) { at.k = null; return null; } return [RID(k), from]; }
+export function back(id, from) { const k = at.k; if (!k || DEF[k]?.big !== id) return null; if (!S?.sm?.[k] && !isHome(k) || !HOME.includes(from)) { at.k = null; return null; } return [RID(k), from]; }
 
 for (const k of small) {
   const q = DEF[k], id = RID(k), d2 = (q.d || D) / 2;
