@@ -19,15 +19,7 @@ import * as Eng from './engine.js';
 import * as Clk from './clockwork.js';
 import { sk, gain, XP } from './skills.js';
 import { clarityGrade } from './gems.js';
-import { heir, got as owns, mk } from './heirs.js';
-import { el, btn, toast, close, crowns, fmt, hud, panel, placeTitle } from './ui.js';
-import { input, clamp, PI } from './core.js';
-import { gemOut } from './wildlife.js';
-import * as P from './panels.js';   import { JOINS } from './joins.js';
-import * as Pets from './pets.js';
-import * as Kit from './treekit.js'; import * as Cuts from './cuts.js'; import * as Lay from './lay.js'; import * as Old from './landmarks.js';  import * as Grove from './grove.js'; import * as Skies from './skies.js'; import * as Vil from './village.js';
-import { sfx } from './audio.js';
-
+import { heir, got as owns9, isGiven, mk } from './heirs.js';
 import { FOS, FK } from './fossils.js';
 
 import { gemValue } from './gems.js';
@@ -296,6 +288,14 @@ function acts(F, reg, D) {
 return { acts };
 })();
 const Far = $farwood;
+ const owns = k => owns9(k) && !isGiven(k);
+import { el, btn, toast, close, crowns, fmt, hud, panel, placeTitle } from './ui.js';
+import { input, clamp, PI } from './core.js';
+import { gemOut } from './wildlife.js';
+import * as P from './panels.js';   import { JOINS } from './joins.js';
+import * as Pets from './pets.js';
+import * as Kit from './treekit.js'; import * as Cuts from './cuts.js'; import * as Lay from './lay.js'; import * as Old from './landmarks.js';  import * as Grove from './grove.js'; import * as Skies from './skies.js'; import * as Vil from './village.js';
+import { sfx } from './audio.js';
 
 let G = null; export const bind = g => { G = g; people(); Tale.bind(g); };
 export const fo = () => S.fo ||= {}, known = () => !!S?.fo?.st, opened = () => S.fo?.reg ?? -1; // reg: the furthest part that is open
