@@ -17,7 +17,7 @@ export function suit(s, set) {
 const FIT = { kettle: { e: -.30, top: 1.22, up: .042, w: .012 }, sallet: { e: .315, top: 1.2, up: .022, w: .016, z: .006 }, crest: { e: .37, top: 1.26, up: .022, w: .018, z: .009 }, barbute: { e: .31, top: 1.36, up: .022, w: .018, z: .009 } };
 for (const d in FIT) { let h = null; helms[d] = () => h ||= (() => { const v = [], I = []; for (const g of parts(d).parts) { const o = v.length / 3, A = g.attributes.position; for (let i = 0; i < A.count * 3; i++) v.push(A.array[i]); for (const i of g.index.array) I.push(i + o); } return { v: new Float32Array(v), I, F: FIT[d] }; })(); }
 const rest = K => K.rest9 ||= (() => { const B = bones(K); B.L[0].updateMatrixWorld(true); return B.L.map(b => [b.name, b.matrixWorld.clone().invert()]); })();
-function hangOn(p, i, g) { const [n, m] = rest(p.K)[i]; g.updateMatrix(); g.applyMatrix4(m); p.b[n].add(g); }
+export function hangOn(p, i, g) { const [n, m] = rest(p.K)[i]; g.updateMatrix(); g.applyMatrix4(m); p.b[n].add(g); }
 export function helmet(p, it) {
   const F = FIT[it.design]; if (!F) return; const g = itemGroup(it), m = helmAt(F, p.K.hb); g.scale.set(...m.s); g.position.set(...m.p); g.traverse(o => { if (o.userData.strap) o.visible = false; }); hangOn(p, 3, g); return g;
 }

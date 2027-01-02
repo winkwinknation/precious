@@ -9,7 +9,7 @@ import { kitKey } from './figure.js';
 import { own as hands } from './hands.js';
 import { cheval, GLASS } from './dressing.js';
 import * as Me from './me.js';
-import { suit, finish, wornSet, sleeves } from './harness.js';
+import { suit, finish, wornSet, sleeves, hangOn } from './harness.js';
 
 export const spec = () => { const s = structuredClone(Me.look()); if (!s.hat) delete s.hat; s.me = 1; const W = S.cl9?.w; if (W?.length) { s.wear = W.map(i => structuredClone(i.wear)); if (W.some(i => ['jacket', 'coat', 'cloak'].includes(i.wear.t))) { delete s.cape; delete s.shawl; } } return s; };
 export const key = () => kitKey(spec()) + (Me.look().fr || 0) + (Me.look().scar || 0) + (Me.look().eye || 0) + (Me.look().h || 1);
@@ -39,8 +39,10 @@ export function face(cls = 'youpic') { const h = (Me.look().h || 1) * 1.62, im =
 export const armed = (set, add) => whole((g, p) => { finish(p, set); add?.(g, p); }, suit(spec(), set));
 // A stand in the shape of your own body, for your armour. Nothing of you is on it: only what it carries, on a wooden post with a wooden head
 export function stand(G, set, oak) {
-  const s = suit(Me.made() ? spec() : { f: 0, skin: 1, hair: 0x2a1c12, c1: 0x5a4a38, c2: 0x3a3028, out: 'waist', w: 1, age: .25, seed: 77 }, set), p = new Person({ ...s, beard: 0, tash: 0, h: s.h ?? (s.f ? .95 : 1.02) }, G); p.place(0, 0, 0, 0); for (let i = 0; i < 6; i++) p.update(.05); p.skin.visible = p.hair.visible = false; const k = p.root.scale.y, e = p.K.J['l-eye'][1] * k, wood = (g, y, z = 0) => { const m = new THREE.Mesh(g, oak); m.position.set(0, y, z); m.castShadow = m.receiveShadow = true; G.add(m); return m; };
-  wood(new THREE.SphereGeometry(.078, 28, 22), e + .005, .012).scale.set(.98, 1.38, 1.12); wood(new THREE.CylinderGeometry(.040, .052, .30, 20), e - .20, -.012); finish(p, set); p.still = 1; return p;
+  const s = suit(Me.made() ? spec() : { f: 0, skin: 1, hair: 0x2a1c12, c1: 0x5a4a38, c2: 0x3a3028, out: 'waist', w: 1, age: .25, seed: 77 }, set), p = new Person({ ...s, beard: 0, tash: 0, h: s.h ?? (s.f ? .95 : 1.02) }, G); p.place(0, 0, 0, 0); for (let i = 0; i < 6; i++) p.update(.05); p.skin.visible = p.hair.visible = false; const H = p.K.hb, J = p.K.J, wood = (i, g) => { const m = new THREE.Mesh(g, oak); m.castShadow = m.receiveShadow = true; hangOn(p, i, m); }; /* the head hangs on the same bone as the helmet, and is as large as your own, so that every helmet sits on it the way it sits on you */
+  { const g = new THREE.SphereGeometry(1, 32, 24), P = g.attributes.position, y1 = H.top - .004, y0 = H.ey - .118, cy = (y0 + y1) / 2, ry = (y1 - y0) / 2, cz = (H.z0 + H.z1) / 2, rz = (H.z1 - H.z0) / 2 * .94, rx = H.x * .97; for (let i = 0; i < P.count; i++) { const v = P.getY(i), d = Math.max(0, -v), q = 1 - .30 * d * d; P.setXYZ(i, P.getX(i) * rx * q, cy + v * ry, cz + P.getZ(i) * rz * q + .016 * d); } g.computeVertexNormals(); wood(3, g);
+    const a = V3(0, y0 + .05, cz - .022), c = V3(0, J.neck[1] - .10, J.neck[2] - .012), l = a.distanceTo(c), n = new THREE.CylinderGeometry(.041, .052, l, 22); n.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), a.clone().sub(c).normalize())); n.translate(...a.add(c).multiplyScalar(.5).toArray()); wood(3, n); }
+  finish(p, set); p.still = 1; return p;
 }
 export function whole(add, s = spec()) { const g = new THREE.Group(), p = new Person(s, g); p.place(0, 0, 0, .12); for (let i = 0; i < 20; i++) { p.look = V3(.3, 1.6, 4); p.update(.05); } add?.(g, p); g.updateMatrixWorld(true); return g; }
 // The page in the ledger
