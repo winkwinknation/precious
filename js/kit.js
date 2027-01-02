@@ -5,7 +5,7 @@ import { el, btn, toast } from './ui.js';
 import * as P from './panels.js';
 import { sfx } from './audio.js';
 export const dm = () => { const d = S.dm ||= {}; d.kit ||= {}; d.pack ||= []; return d; };
-const FULL = 24, TIME = 300; // the most you can own of one kind, and how long the oil and the pasty last, in seconds
+export const TIME = 300; const FULL = 24; // the most you can own of one kind, and how long the oil and the pasty last, in seconds
 export const KIND = {
   wedges: { n: 'Iron wedges', stack: 1, cost: 140, one: 'a set of wedges', many: q => `${q} sets of wedges`, d: 'Five wedges. With these you can open a big block along its vein, or a cracked wall with a hollow behind it. You get them back if you do it well.', own: { t: 'Forge a set, 100 g iron', ok: () => S.own.smithy, can: () => S.ore.fe >= 100, pay: () => { S.ore.fe -= 100; } } },
   powder: { n: 'Blasting powder', stack: 3, cost: 90, one: 'one charge of powder', many: q => `${q} charges of powder`, d: 'Blows a big hole in the rock. A pocket holds three charges.', own: { t: 'Mix one, 12 coal', ok: () => S.own.engine, can: () => (S.eng?.heap || 0) >= 12, pay: () => { S.eng.heap -= 12; } } },
@@ -33,6 +33,6 @@ export const row = back => open() ? P.row('Your kit bag', line(), null, btn('Ope
 export function bagRows(m, draw) {
   const K = m?.o?.kit; if (!K?.L) return []; const L = Object.keys(KIND).filter(k => K.n(k)); if (!L.length) return []; return [P.h4('In your kit bag'), P.rows(...L.map(k => P.row(KIND[k].n, k === 'wedges' ? 'Set them in a big block with a vein running through it, or in a wall that is cracked from top to bottom.' : k === 'powder' ? m.hall ? 'Not in here.' : 'Look at the rock from close by, and light the fuse.' : left(m, k) ? `Lasts for another ${mins(left(m, k))}.` : KIND[k].d.split('.')[0] + '.', String(K.n(k)), KIND[k].use ? btn(KIND[k].use, () => { eat(m, k); draw(); }) : null)))];
 }
-const T = { oil: 'oilT', food: 'fedT' }, left = (m, k) => Math.max(0, (m[T[k]] || 0) - m.t), mins = s => s > 90 ? `${Math.round(s / 60)} minutes` : s > 50 ? 'minute' : `${Math.ceil(s)} seconds`;
+const T = { oil: 'oilT', food: 'fedT' }; export const left = (m, k) => Math.max(0, (m[T[k]] || 0) - m.t); const mins = s => s > 90 ? `${Math.round(s / 60)} minutes` : s > 50 ? 'minute' : `${Math.ceil(s)} seconds`;
 export function eat(m, k) { if (!m.o.kit.use(k)) return; m[T[k]] = Math.max(m.t, m[T[k]] || 0) + TIME; sfx(k === 'oil' ? 'ignite' : 'leaf'); toast(k === 'oil' ? 'The flame turns white, and suddenly you can see to the end of the gallery.' : 'Beef, turnip and a lot of pepper. You could dig all day.', 'good', 4200); }
 

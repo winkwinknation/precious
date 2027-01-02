@@ -10,9 +10,73 @@ import { lathe, hollow } from './designs.js';
 import { flames, rod, W2, inside, mul } from './indoors.js';
 import { wall, townMats } from './town.js';
 import { Fit } from './hallfit.js';
-import * as Den from './den.js'; import * as Sty from './storeys.js';
+import * as Den from './den.js'; import * as Sty from './storeys.js'; 
 import { hud } from './ui.js';
 import { loop, setArea, ready } from './audio.js';
+
+import { el } from './ui.js';
+import { sk } from './skills.js';
+import { heir } from './heirs.js';
+// ---- minimap.js
+const $minimap = (() => {
+// A small map in the corner while you are in a dungeon. It fills in as you walk, with the same colours as the big one (halls.js map), and north is always up.
+// The floor is drawn once and kept, and again only when something on it has changed. On every frame there are just you, the gold star, the stairs, and whoever is after you.
+
+
+
+
+
+
+const CHESTS = ['iron', 'box', 'coffer', 'vault', 'safe9'], PLACES = ['rest9', 'lift9', 'wheel9', 'folk9', 'idol9', 'purse9', 'fount', 'tablet', 'altar'], CALM = ['dead', 'sit', 'chest', 'tame', 'under', 'flee', 'hide', 'stand', 'roam'];
+const box = el('div', 'mm9'), cv = el('canvas'), cx = cv.getContext('2d'); box.append(cv, el('kbd', '', 'M')); box.addEventListener('pointerdown', e => { if (!input.touch) return; e.preventDefault(); e.stopPropagation(); input.hit.KeyM = true; });
+let on = false, low = null, sig = '', T = 0, T4 = 0, aims = [], size = 0;
+
+const INK = '#140d0a', shape = (x, f, col, w = 2.4) => { x.beginPath(); f(); x.lineJoin = 'round'; x.strokeStyle = INK; x.lineWidth = w; x.stroke(); x.fillStyle = col; x.fill(); };
+// What stands for what. s: about half as large as the sign, in pixels
+const SIGN = {
+  chest(x, s) { shape(x, () => x.rect(-s, -s * .7, 2 * s, 1.5 * s), '#f0bf55'); x.fillStyle = INK; x.fillRect(-s, -s * .18, 2 * s, s * .2); x.fillRect(-s * .18, -s * .3, s * .36, s * .5); },
+  rest9(x, s) { shape(x, () => { x.moveTo(0, -s * 1.25); x.bezierCurveTo(s * .3, -s * .5, s, -s * .2, s * .8, s * .5); x.bezierCurveTo(s * .6, s * 1.15, -s * .6, s * 1.15, -s * .8, s * .5); x.bezierCurveTo(-s, -s * .1, -s * .35, -s * .3, 0, -s * 1.25); }, '#ff9a4a'); },
+  fount(x, s) { shape(x, () => { x.moveTo(0, -s * 1.2); x.bezierCurveTo(s * .4, -s * .4, s * .85, 0, s * .8, s * .4); x.arc(0, s * .35, s * .8, 0, PI); x.bezierCurveTo(-s * .85, 0, -s * .4, -s * .4, 0, -s * 1.2); }, '#6fe0e0'); },
+  folk9(x, s) { shape(x, () => { x.arc(0, s * 1.05, s * .95, PI, 0); x.closePath(); }, '#a8e0b0'); shape(x, () => x.arc(0, -s * .45, s * .55, 0, 7), '#a8e0b0'); },
+  purse9(x, s) { shape(x, () => x.arc(0, 0, s, 0, 7), '#ffd35a'); x.strokeStyle = '#8a5a10'; x.lineWidth = 1.3; x.beginPath(); x.arc(0, 0, s * .55, 0, 7); x.stroke(); },
+  up(x, s) { shape(x, () => { x.moveTo(0, -s * 1.1); x.lineTo(s, s * .1); x.lineTo(s * .4, s * .1); x.lineTo(s * .4, s); x.lineTo(-s * .4, s); x.lineTo(-s * .4, s * .1); x.lineTo(-s, s * .1); x.closePath(); }, '#8fc4ff'); },
+  down(x, s) { x.rotate(PI); shape(x, () => { x.moveTo(0, -s * 1.1); x.lineTo(s, s * .1); x.lineTo(s * .4, s * .1); x.lineTo(s * .4, s); x.lineTo(-s * .4, s); x.lineTo(-s * .4, s * .1); x.lineTo(-s, s * .1); x.closePath(); }, '#efe6d8'); },
+  star(x, s) { shape(x, () => { for (let i = 0; i < 10; i++) { const q = i * PI / 5 - PI / 2, d = i % 2 ? s * .55 : s * 1.3; x.lineTo(Math.cos(q) * d, Math.sin(q) * d); } x.closePath(); }, '#ffd35a', 3); },
+  other(x, s) { shape(x, () => { x.moveTo(0, -s); x.lineTo(s * .9, 0); x.lineTo(0, s); x.lineTo(-s * .9, 0); x.closePath(); }, '#f0bf55'); },
+};
+const sign = (x, k, X, Y, s) => { x.save(); x.translate(X, Y); (SIGN[k] || SIGN.other)(x, s); x.restore(); };
+
+// ---------- the floor ----------
+const pass = l => { const a = Math.min(l.p0, l.p1) - .1, b = Math.max(l.p0, l.p1) + .1; return l.z ? [l.c - 1.1, a, l.c + 1.1, b] : [a, l.c - 1.1, b, l.c + 1.1]; };
+function look(m) { // what is on your map by now, the same as on the big one
+  const all = sk('hread') > 1, whole = heir('compass9'), bt = heir('button'), rooms = m.rooms.filter(q => q.seen || all && q === m.end || whole && q.kind !== 'secret'), links = m.links.filter(l => (l.a.seen || l.b.seen || whole && l.a.kind !== 'secret' && l.b.kind !== 'secret') && (!l.hide || l.bar?.open));
+  const finds = m.finds.L.filter(f => { const c = CHESTS.includes(f.k); if (!c && !PLACES.includes(f.k) || f.gone || f.done && f.k === 'lift9') return false; if (bt && c) return true; return !!m.roomAt(f.p)?.seen && (f.seen || f.k === 'fount' || f.k.endsWith('9') && !c); }); return { rooms, links, finds };
+}
+const mark = V => V.rooms.map(q => q.i + (q.been ? 'b' : '')).join() + '/' + V.links.map(l => (l.lock && !l.bar?.open ? 'x' : 'o') + (l.a.been ? 1 : 0) + (l.b.been ? 1 : 0)).join('') + '/' + V.finds.map(f => f.k[0] + (f.done ? 1 : 0) + Math.round(f.p.x)).join();
+function floor(m, V, k) {
+  const E = [...m.rooms.map(q => [q.x - q.hx, q.z - q.hz, q.x + q.hx, q.z + q.hz]), ...m.links.map(pass)], x0 = Math.min(...E.map(e => e[0])) - 2, z0 = Math.min(...E.map(e => e[1])) - 2, x1 = Math.max(...E.map(e => e[2])) + 2, z1 = Math.max(...E.map(e => e[3])) + 2; low ||= document.createElement('canvas'); const c = low, x = c.getContext('2d'); c.width = Math.ceil((x1 - x0) * k); c.height = Math.ceil((z1 - z0) * k); Object.assign(low, { x0, z0, k });
+  const X = v => (v - x0) * k, Z = v => (v - z0) * k, fill = ([a, b, c2, d], g, col) => { x.fillStyle = col; x.fillRect(X(a) - g, Z(b) - g, (c2 - a) * k + 2 * g, (d - b) * k + 2 * g); }, room = q => [q.x - q.hx, q.z - q.hz, q.x + q.hx, q.z + q.hz], e = Math.max(2, k * .28);
+  for (const q of V.rooms) fill(room(q), e, '#0d0907'); for (const l of V.links) fill(pass(l), e, '#0d0907'); for (const q of V.rooms) fill(room(q), 0, q.been ? '#b39a78' : '#41372c'); for (const l of V.links) fill(pass(l), 0, l.a.been && l.b.been ? '#a48c6c' : l.a.been || l.b.been ? '#7f6a52' : '#54483a');
+  x.textAlign = 'center'; x.textBaseline = 'middle'; for (const q of V.rooms) if (!q.been) { x.save(); x.setLineDash([k * .55, k * .42]); x.lineWidth = Math.max(1.2, k * .16); x.strokeStyle = '#e8cf9c'; x.strokeRect(X(q.x - q.hx) + 1, Z(q.z - q.hz) + 1, 2 * q.hx * k - 2, 2 * q.hz * k - 2); x.restore(); if (q !== m.end) { x.font = `700 ${Math.round(k * 2.6)}px "Alegreya Sans", sans-serif`; x.fillStyle = '#e8cf9c'; x.fillText('?', X(q.x), Z(q.z) + k * .1); } }
+  for (const l of V.links) if (l.lock && !l.bar?.open) { const q = pass(l), a = X((q[0] + q[2]) / 2), b = Z((q[1] + q[3]) / 2), w = k * 1.15, h = k * .42; x.fillStyle = INK; x.fillRect(a - (l.z ? w : h) - 1, b - (l.z ? h : w) - 1, 2 * (l.z ? w : h) + 2, 2 * (l.z ? h : w) + 2); x.fillStyle = '#e2643c'; x.fillRect(a - (l.z ? w : h), b - (l.z ? h : w), 2 * (l.z ? w : h), 2 * (l.z ? h : w)); }
+  for (const f of V.finds) { const a = X(f.p.x), b = Z(f.p.z); if (f.done) { x.fillStyle = '#6d6152'; x.strokeStyle = INK; x.lineWidth = 1.5; x.beginPath(); x.arc(a, b, k * .3, 0, 7); x.stroke(); x.fill(); } else if (f.k !== 'purse9') sign(x, CHESTS.includes(f.k) ? 'chest' : f.k, a, b, k * .86); }
+}
+
+// ---------- every frame ----------
+function tick(m, dt) {
+  if (input.mini === 0) { off(); return; } if (!on) { on = true; sig = ''; T4 = T = 0; hud.add(box); document.body.classList.add('mini9'); m.mini9 = off; }
+  if ((T -= dt) > 0) return; T = input.touch ? .05 : .025; if ((T4 -= input.touch ? .05 : .025) <= 0) { T4 = .25; const r = box.clientWidth || 150, px = Math.round(r * Math.min(2, devicePixelRatio || 1)); if (px !== size) { size = px; cv.width = cv.height = px; sig = ''; } aims = Den.aim(m); const V = look(m), s = mark(V); if (s !== sig) { sig = s; floor(m, V, size / (input.touch ? 25 : 31)); } m.vis9 = V; }
+  const w = m.w, k = low.k, h = size / 2, x = cx, W = p => [h + (p.x - w.pos.x) * k, h + (p.z - w.pos.z) * k], rim = h - k * 1.5, s = k * 1.02; x.clearRect(0, 0, size, size); x.drawImage(low, h - (w.pos.x - low.x0) * k, h - (w.pos.z - low.z0) * k);
+  const at = (p, n, far) => { let [X, Y] = W(p); const dx = X - h, dy = Y - h, q = Math.max(Math.abs(dx), Math.abs(dy)) / rim; if (q > 1) { if (!far) return; X = h + dx / q; Y = h + dy / q; } sign(x, n, X, Y, q > 1 ? s * .85 : s); }, V = m.vis9, near = q => aims.some(a => Math.hypot(a.p.x - q.x, a.p.z - q.z) < 2);
+  if (!near(m.exit)) at(m.exit, 'up', 1); const d = Den.down9(m); if (d && V.rooms.includes(m.end) && !near(d)) at(d, 'down', 1); for (const f of V.finds) if (f.k === 'purse9' && !f.done) at(f.p, 'purse9', 1);
+  const dot = (p, col, r) => { const [X, Y] = W(p); if (X < 0 || Y < 0 || X > size || Y > size) return; x.fillStyle = col; x.strokeStyle = INK; x.lineWidth = 2; x.beginPath(); x.arc(X, Y, r, 0, 7); x.stroke(); x.fill(); }, tall = heir('nwatch'), key = heir('candle');
+  for (const b of m.beasts?.L || []) if (!b.gone && b.st !== 'dead' && !b.hid) { if (!CALM.includes(b.st)) dot(b.p, '#f2553a', k * (b.big || b.boss ? .9 : .6)); else if (b.tall && tall || b.key && key) dot(b.p, b.key && key ? '#ff8a5a' : '#d8623c', k * .45); }
+  for (const a of aims) at(a.p, 'star', 1); x.save(); x.translate(h, h); x.rotate(-w.yaw); const q = k * 1.22; x.beginPath(); x.moveTo(0, -q * 1.25); x.lineTo(q * .85, q * .95); x.lineTo(0, q * .45); x.lineTo(-q * .85, q * .95); x.closePath(); x.lineJoin = 'round'; x.strokeStyle = INK; x.lineWidth = Math.max(2.5, k * .3); x.stroke(); x.fillStyle = '#7ff0d4'; x.fill(); x.restore();
+}
+function off() { if (!on) return; on = false; box.remove(); document.body.classList.remove('mini9'); }
+return { tick, off };
+})();
+const Mm = $minimap;
 
 export const PITCH = 17, CW = 1.15, CS = 2.05, CR = .95, HEAD = CS + CR; // how far apart the rooms are; half the width of a passage, where its vault begins, and how much the vault rises
 export const SIDE = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] }, BACK = { n: 's', s: 'n', e: 'w', w: 'e' }, RY = { n: 0, s: PI, e: -PI / 2, w: PI / 2 };
@@ -204,7 +268,7 @@ export class Halls extends Mine {
   update(dt) {
     super.update(dt); if (this.stir) this.stir(dt); const t = this.t, c = this.camera.position; for (const f of this.fires) { if (!f.g.visible || f.out9) continue; f.g.rotation.y = Math.atan2(c.x - f.x, c.z - f.z); const k = 1 + .12 * Math.sin(t * 9 + f.a) + .07 * Math.sin(t * 23 + f.a * 3); f.g.children[0].scale.y = f.s * 1.15 * k; f.g.children[1].scale.y = f.s * .85 * (2 - k); f.g.children[1].position.x = .03 * Math.sin(t * 7 + f.a); if (Math.random() < dt * 1.4) this.sparks.add(f.x + (Math.random() - .5) * f.s * .4, f.y + f.s * .3, f.z + (Math.random() - .5) * f.s * .4, (Math.random() - .5) * .2, .7 + Math.random() * .6, (Math.random() - .5) * .2, { life: .9, size: .012, c: this.T.fire.map(v => v * 1.6) }); }
     const p = this.w.pos, F = this.beasts?.F; if (this.hot && F && this.w.ground) for (const q of this.hot) if (p.x > q[0] && p.x < q[2] && p.z > q[1] && p.z < q[3] && t > (this.burnT || 0)) { this.burnT = t + .8; F.hurt(6 * this.hall.hit, null); }
-    { const q = this.roomAt(p); if (q) q.seen = q.been = 1; } /* seen: it's on your map (a plan of the floor shows all of them). been: you've stood in it */ this.finds.tick(dt); Den.tick(this, dt);
+    { const q = this.roomAt(p); if (q) q.seen = q.been = 1; } /* seen: it's on your map (a plan of the floor shows all of them). been: you've stood in it */ this.finds.tick(dt); Den.tick(this, dt); Mm.tick(this, dt);
   }
   // On the compass: what somebody has sent you down here for, the way up, and the way down as soon as you know it
   hallMarks(put) { const A = Den.aim(this), c = this.camera.position, d = Den.down9(this), near = q => A.some(a => Math.hypot(a.p.x - q.x, a.p.z - q.z) < 2); for (const a of A) put(a.p, `${a.t}, ${Math.round(Math.hypot(a.p.x - c.x, a.p.z - c.z))} m`, 1); if (!near(this.exit)) put(this.exit, 'Way up'); if (d && this.end.seen && !near(d)) put(d, 'Way down'); }

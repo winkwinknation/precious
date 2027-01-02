@@ -17,7 +17,7 @@ import { warm } from './folk.js';
 import { short } from './people.js';
 import { sfx } from './audio.js';
 import { sk } from './skills.js';
-import { ROOMS } from './rooms.js';
+import { ROOMS } from './rooms.js'; import { kit9 } from './tins.js';
 import { allBoards, useBoards, boards, WK } from './timber.js';
 
 import { V3, RNG, PI, TAU, clamp, lerp, damp, smooth, noise3, input } from './core.js';
@@ -168,7 +168,7 @@ let G = null; const K = P.kit, cap = t => t[0].toUpperCase() + t.slice(1), low =
 
 // ---------- pictures ----------
 export const pic = (k, q) => thumb(`potion:${k}:${q?.sh || 'round'}:${q?.co || 'clear'}`, () => objOf({ k, sh: q?.sh || 'round', co: q?.co || 'clear' }), { y: .35, k: 1.15, dim: .42, free: () => { } });
-const glassPic = k => { const [sh, co] = k.split(':'); return thumb('phial:' + k, () => objOf({ k: null, sh, co }), { y: .35, k: 1.15, dim: .42, free: () => { } }); };
+kit9.pic = k => pic(k, kit9.best?.(k)); const glassPic = k => { const [sh, co] = k.split(':'); return thumb('phial:' + k, () => objOf({ k: null, sh, co }), { y: .35, k: 1.15, dim: .42, free: () => { } }); };
 // a small dish with some of it
 export const inPic = i => IN[i].from === 'f' ? F.pic(i) : thumb('pinch:' + i, () => { const g = new THREE.Group(), [geo, s] = W.PIECE[IN[i].s] || W.PIECE.lump, d = lathe([[0, 0], [.035, 0], [.055, .008], [.066, .030], [.063, .031], [.050, .012], [0, .008]], mt().clay, 32), flat = IN[i].s === 'leaf' || IN[i].s === 'cap', n = IN[i].s === 'dust' || IN[i].s === 'grain' ? 150 : IN[i].s === 'hair' ? 60 : 46, m = new THREE.InstancedMesh(geo(), new THREE.MeshStandardMaterial({ color: new THREE.Color(...IN[i].c.map(v => v * .85)), roughness: IN[i].hard ? .45 : .85, side: THREE.DoubleSide }), n), O = new THREE.Object3D(); for (let j = 0; j < n; j++) { const a = j * 2.39996, r = Math.sqrt((j + .5) / n), h = .012 + .030 * (1 - r * r) * (.6 + .4 * ((j * 37 % 11) / 11)); O.position.set(Math.cos(a) * r * .046, h, Math.sin(a) * r * .046); O.rotation.set(j * 1.7, j * 2.3, j * .9); if (flat) { O.position.x *= .8; O.position.z *= .8; O.position.y += .006; O.rotation.set(Math.sin(j) * .28, j * 2.3, Math.cos(j * 1.7) * .28); } O.scale.setScalar(s * (.8 + .5 * ((j * 7 % 9) / 9))); O.updateMatrix(); m.setMatrixAt(j, O.matrix); } const u = new THREE.Mesh(new THREE.SphereGeometry(.052, 28, 10, 0, 6.2832, 0, 1.5708).scale(1, .62, 1), new THREE.MeshStandardMaterial({ color: new THREE.Color(...IN[i].c.map(v => v * .5)), roughness: 1 })); u.position.y = .006; g.add(d, m, u); return g; }, { y: .9, k: 1.2, dim: .55, free: g => g.traverse(o => { o.geometry?.dispose(); o.dispose?.(); }) });
 const chip = p => { const e = el('span', 'prop9', PROP[p].n); e.style.setProperty('--c', `rgb(${PROP[p].c.map(v => Math.round(255 * Math.pow(v, .5))).join(',')})`); return e; }, chips = (L, more) => el('span', 'props9', ...L.map(chip), more ? el('span', 'prop9 q', '?') : null), known = i => { const L = R.knownP(i); return chips(L, L.length < Object.keys(IN[i].p).length); };

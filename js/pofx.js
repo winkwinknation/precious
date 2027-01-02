@@ -67,7 +67,7 @@ kit9.soft = F => F.po?.stone > F.m.t ? 1 - F.po.sk : 1; kit9.blow = F => F.po?.o
 kit9.kinds = () => R.belt(); kit9.n = k => R.left(k); kit9.name = k => POT[k].n;
 kit9.ball = k => { const D = POT[k], b = R.of(k)[0], g = new THREE.Group(), c = GLASS[b?.co || 'clear'].c, m = new THREE.Mesh(new THREE.SphereGeometry(.075, 18, 14), new THREE.MeshStandardMaterial({ color: new THREE.Color(...(b?.co && b.co !== 'clear' ? c : D.c)), roughness: .12, transparent: true, opacity: .8 })), i = new THREE.Mesh(new THREE.SphereGeometry(.05, 12, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(...D.c.map(v => v * (D.sh === 2 ? 3 : 1.4) + .02)) })), n = new THREE.Mesh(new THREE.CylinderGeometry(.016, .022, .06, 12), m.material); n.position.y = .095; g.add(m, i, n); return g; };
 kit9.use = (F, k) => { const D = POT[k]; if ((k === 'heal' || k === 'heart') && F.hp > F.max - 4) { toast('You do not need it yet.', '', 1800); return null; } const c = R.sip(k); if (!c) return null; const p = R.power(c); if (D.u !== 'throw') { sfx('drink'); inFight(F, k, p); return 0; } return { p, far: c.sh === 'ball' ? 1.35 : 1, wide: (c.sh === 'ball' ? 1.2 : 1) * (1 + .15 * sk('pwide')) }; };
-kit9.col = k => POT[k].c.map(v => v * 6 + .4);
+kit9.about = k => POT[k].d; kit9.best = k => R.of(k)[0]; /* the bottle that comes next */ kit9.col = k => POT[k].c.map(v => v * 6 + .4);
 kit9.burst = (F, q, p, y, near) => {
   const m = F.m, be = m.beasts, k = q.k.slice(2), w = q.w?.wide || 1, pw = q.w?.p || 1, t = m.t, wake = b => { if (b.st === 'stand' || b.st === 'roam') be.wake(b); }, big = b => b.big || b.boss || b.k === 'king';
   if (k === 'fire9') { sfx('ignite'); sfx('burst'); (m.blaze ||= []).push({ p: V3(p.x, y, p.z), t: 0, k: 1.45 * pw * w }); }
