@@ -28,7 +28,7 @@ export const power = it => { const A = ARMS[it?.design]; if (!A) return 0; retur
 const best = s => Math.max(0, ...[worn()[s]?.it, ...S.items.filter(i => ARMS[i.design] && armsSlot(i.design) === s)].filter(Boolean).map(power));
 function make(p, s) {
   const T = TIER.find(t => p < t[0]), d = one(SHAPE[s][T[4]].split(' ')), q = T[2] + rnd() * (T[3] - T[2]), n = `${metalName(T[1])} ${ARMS[d].name}`.toLowerCase();
-  return { id: S.id++, design: d, comp: { ...T[1] }, q: Math.round(q * 100) / 100, wt: ARMS[d].mass, gems: [], skip: [], by: 'an unknown maker', nm: `${one(WAS)} ${n}`, wn9: 1, day: S.day };
+  return { id: S.id++, design: d, comp: { ...T[1] }, q: Math.round(Math.min(.95, q + .04 * (S.sk?.p_gear || 0)) * 100) / 100, wt: ARMS[d].mass, gems: [], skip: [], by: 'an unknown maker', nm: `${one(WAS)} ${n}`, wn9: 1, day: S.day };
 }
 // A shield is no use to somebody who needs both hands for a weapon, unless there's another one on their back
 const both = () => { const a = worn().weapon?.it, b = worn().weapon2?.it; return !!a && two(a.design) && !(b && !two(b.design)); };

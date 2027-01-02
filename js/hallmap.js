@@ -10,7 +10,7 @@ import { lathe, hollow } from './designs.js';
 import { flames, rod, W2, inside, mul } from './indoors.js';
 import { wall, townMats } from './town.js';
 import { Fit } from './hallfit.js';
-import * as Den from './den.js'; import * as Sty from './storeys.js'; 
+import * as Den from './den.js'; import * as Sty from './storeys.js';  import * as Kn from './foekin.js';
 import { hud } from './ui.js';
 import { loop, setArea, ready } from './audio.js';
 
@@ -268,7 +268,7 @@ export class Halls extends Mine {
   update(dt) {
     super.update(dt); if (this.stir) this.stir(dt); const t = this.t, c = this.camera.position; for (const f of this.fires) { if (!f.g.visible || f.out9) continue; f.g.rotation.y = Math.atan2(c.x - f.x, c.z - f.z); const k = 1 + .12 * Math.sin(t * 9 + f.a) + .07 * Math.sin(t * 23 + f.a * 3); f.g.children[0].scale.y = f.s * 1.15 * k; f.g.children[1].scale.y = f.s * .85 * (2 - k); f.g.children[1].position.x = .03 * Math.sin(t * 7 + f.a); if (Math.random() < dt * 1.4) this.sparks.add(f.x + (Math.random() - .5) * f.s * .4, f.y + f.s * .3, f.z + (Math.random() - .5) * f.s * .4, (Math.random() - .5) * .2, .7 + Math.random() * .6, (Math.random() - .5) * .2, { life: .9, size: .012, c: this.T.fire.map(v => v * 1.6) }); }
     const p = this.w.pos, F = this.beasts?.F; if (this.hot && F && this.w.ground) for (const q of this.hot) if (p.x > q[0] && p.x < q[2] && p.z > q[1] && p.z < q[3] && t > (this.burnT || 0)) { this.burnT = t + .8; F.hurt(6 * this.hall.hit, null); }
-    { const q = this.roomAt(p); if (q) q.seen = q.been = 1; } /* seen: it's on your map (a plan of the floor shows all of them). been: you've stood in it */ this.finds.tick(dt); Den.tick(this, dt); Mm.tick(this, dt);
+    { const q = this.roomAt(p); if (q) { q.seen = q.been = 1; Kn.next(this, q); } } /* seen: it's on your map (a plan of the floor shows all of them). been: you've stood in it */ this.finds.tick(dt); Den.tick(this, dt); Mm.tick(this, dt);
   }
   // On the compass: what somebody has sent you down here for, the way up, and the way down as soon as you know it
   hallMarks(put) { const A = Den.aim(this), c = this.camera.position, d = Den.down9(this), near = q => A.some(a => Math.hypot(a.p.x - q.x, a.p.z - q.z) < 2); for (const a of A) put(a.p, `${a.t}, ${Math.round(Math.hypot(a.p.x - c.x, a.p.z - c.z))} m`, 1); if (!near(this.exit)) put(this.exit, 'Way up'); if (d && this.end.seen && !near(d)) put(d, 'Way down'); }

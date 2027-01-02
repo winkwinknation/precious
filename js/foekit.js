@@ -128,7 +128,7 @@ export const Brain = {
   around9(b, dt, c, rate) {
     const m = this.m, D0 = b.D, { D, T, sees, q, P } = c, big = b.big, seen = sees && this.see(b, P, 16); if (D0.mind?.(this, b, dt, c, rate, seen)) return; this.turn(b, T, D0.tk || (big ? 3.2 : 4.8), dt); const shoot = D0.role === 'shoot' || D0.role === 'help', R = Cl.spread(this, b, shoot ? D0.far || 6 : D0.keep), sp = D0.sp * rate * (1 + .09 * (b.phase - 1)) * (b.spT > this.m.t ? b.spK : 1), u = q.clone().normalize(); let ok = true;
     if (!sees || !seen || D > R + 1.6) ok = this.chase(b, dt, T, D, sp * (big ? 1.45 : 1.3)); else { const e = (D - R) * 1.4, f = clamp(e, shoot ? -1.7 : -1.1, 1.6); ok = this.go(b, u.x * f + u.z * b.side * .75, u.z * f - u.x * b.side * .75, sp, dt); }
-    if (!ok) { b.side *= -1; b.sdT = m.t + 1.1; b.amt = damp(b.amt, 0, 8, dt); } if (rnd() < dt * .35) b.side *= -1; b.ck = (b.ck || 0) + dt * b.amt * 2.2; if (b.ck > 1 && D0.foot) { b.ck = 0; sfx(D0.foot, big ? .5 : .16); if (big) m.kick = Math.max(m.kick || 0, clamp(.5 - D * .06, 0, .4)); }
+    if (!ok) { b.side *= -1; b.sdT = m.t + 1.1; b.amt = damp(b.amt, 0, 8, dt); } if (rnd() < dt * .35) b.side *= -1; b.ftc9 = (b.ftc9 || 0) + dt * b.amt * 2.2; if (b.ftc9 > 1 && D0.foot) { b.ftc9 = 0; sfx(D0.foot, big ? .5 : .16); if (big) m.kick = Math.max(m.kick || 0, clamp(.5 - D * .06, 0, .4)); }
     if (b.t > b.wait && seen && Cl.may(this, b)) { const id = this.think(b, D, T); if (id) this.strikeOut(b, id, Cl.quick9(b)); else if (b.t > b.wait + 1.4 && !shoot) b.wait = b.t + .3; }
   },
   // a third gone, and another third
