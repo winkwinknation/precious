@@ -1,7 +1,7 @@
 // The harbours that the Magpie sails to. Every time she comes from one of them, with its goods, its prices and its news, and when she leaves she goes to another one, where people are short of something.
 // S.voy: { c { port: how often she has come from there }, k { port: how well they know you }, got { port: 1 } (for the story of the seven pieces), ord [orders], nw (the visit whose news you know), m { who: { i, v } } (the crew, mates.js), gf { port: 1 } (parcels) }
 // S.ship.port: where she has come from, S.ship.to: where she goes next, S.ship.need: what they're short of there
-import { S, GEMS, METALS, DESIGNS, below, known, deepGems, itemValue, gemValue, roughValue } from './state.js';
+import { S, GEMS, METALS, DESIGNS, below, known, deepGems, itemValue, gemValue, roughValue } from './state.js'; import { CLKINDN } from './cloth.js';
 import { RNG } from './core.js'; import { WOOD, woodN } from './timber.js';
 import { PLANT, herbs } from './herbs.js';
 
@@ -11,7 +11,7 @@ export const voy = () => { const v = S.voy ||= {}; v.c ||= {}; v.k ||= {}; v.got
 // need: what they are always short of. from: what Philomena Drake says about the journey. news: a story in four parts, one each time (fad: what Caldmere wants because of it). more: afterwards
 export const PORT = {
   sarn: { n: 'Sarn', d: 'A big, hot city in the south, with a governor, a hospital by the harbour, and an observatory on the hill.', g: ['garnet', 'ruby', 'fireopal', 'spinel'], m: ['au', 'ro', 'eg'], e: 'ember', pk: 'Necklace',
-    need: [['kind', 'Tableware'], ['herb', 'tide'], ['ore', ['ag', 'pt']], ['clock'], ['wood', ['oak', 'cedar', 'king', 'still']]],
+    need: [['kind', 'Shirt'], ['kind', 'Skirt'], ['kind', 'Tableware'], ['herb', 'tide'], ['ore', ['ag', 'pt']], ['clock'], ['wood', ['oak', 'cedar', 'king', 'still']]],
     from: ['From Sarn. It was so hot that the tar was dripping from the ropes, and we loaded everything at night.', 'From Sarn. We lay next to a ship full of oranges for four days, and I never want to smell an orange again.'],
     news: [
       ['The governor of Sarn has a new law. Nobody is allowed to wear red in the street except for him. So now everybody is selling their rubies and garnets, and I’ve bought as many as I could carry.', { t: 'gem', k: 'garnet' }],
@@ -20,7 +20,7 @@ export const PORT = {
       ['They’ve counted the votes again, and now she has twelve more. She moved in on Monday, and the first thing she did was to open the windows. They say that the palace smells of soap.', { t: 'gem', k: 'ruby' }]],
     more: ['It’s quiet in Sarn, for once. The new governor sits in the harbour on Fridays, and anybody who wants something can go and tell her.', 'They’re building a wash house in Sarn, with a clock tower on top of it. It’s going to be bigger than the palace.'] },
   tamar: { n: 'Tamar', d: 'A trading town at the mouth of a wide, brown river. They make carpets here, and they can tell you the price of anything.', g: ['amber', 'topaz', 'sapphire', 'sunstone'], m: ['pt', 'ho', 'au'], e: 'dawn', pk: 'Ring',
-    need: [['ore', ['cu', 'sn']], ['arms'], ['kind', 'Keepsake'], ['herb', 'root']],
+    need: [['ore', ['cu', 'sn']], ['arms'], ['kind', 'Keepsake'], ['herb', 'root'], ['kind', 'Dress']],
     from: ['From Tamar. I bargained for two days for eight carpets, and in the end the man gave me the ninth one so that I’d go away.', 'From Tamar. The river was so high that we could have sailed right up to the market.'],
     news: [
       ['Two families in Tamar are weaving a carpet each, for the same wall in the same town hall. They live opposite each other, and they’ve put up curtains so that nobody can look in.', { t: 'kind', k: 'Ring' }],
@@ -29,7 +29,7 @@ export const PORT = {
       ['I was at a wedding in Tamar! It was on the bridge, of course. They’ve sewn the two carpets together, and there was enough room on them for four hundred people to dance.', { t: 'kind', k: 'Ring' }]],
     more: ['The river has taken a piece of the old market in Tamar with it. They’ve moved the stalls back by ten yards. They do that every few years.', 'There’s a new bridge in Tamar, and you have to pay to cross it. So everybody still takes the old one.'] },
   varno: { n: 'Varno', d: 'A small harbour under a steep hill, with a monastery on top. The best glass comes from here.', g: ['citrine', 'diamond', 'moonstone', 'benitoite'], m: ['ag', 'ls', 'sy'], e: 'moon', pk: 'Keepsake',
-    need: [['ore', ['fe', 'cu']], ['kind', 'Brooch'], ['herb', 'dawn'], ['kind', 'Tableware']],
+    need: [['ore', ['fe', 'cu']], ['kind', 'Brooch'], ['herb', 'dawn'], ['kind', 'Tableware'], ['kind', 'Coat']],
     from: ['From Varno. You can see the monastery from thirty miles away, because there are always lights in the windows at night.', 'From Varno. I had to climb up to the monastery myself, all six hundred steps, because the abbot doesn’t do business with people who aren’t out of breath.'],
     news: [
       ['The brothers in Varno want to make a mirror as big as a cartwheel, for looking at the stars. The first one cracked while it was cooling down, and they heard it in the harbour.', { t: 'gem', k: 'moonstone' }],
@@ -38,7 +38,7 @@ export const PORT = {
       ['The mirror in Varno has come out of the ash without a single crack! I’ve looked through it. There are mountains on the moon, did you know that? I couldn’t sleep for two nights.', { t: 'gem', k: 'diamond' }]],
     more: ['The brothers in Varno let anybody look at the moon now, on Sundays after the service. There’s a queue all the way down the hill.', 'They’ve found a star in Varno that wasn’t on any of the maps. They can’t agree on a name for it.'] },
   aldemar: { n: 'Aldemar', d: 'The last harbour before the spice islands. Every ship that goes there stops here for water, and for the last letters home.', g: ['aquamarine', 'emerald', 'tourmaline', 'greendiamond'], m: ['cu', 'co', 'pk'], e: 'root', pk: 'Bracelet',
-    need: [['arms'], ['clock'], ['ore', ['ag', 'au']], ['herb', 'moon'], ['wood', ['ash', 'yew', 'iron']]],
+    need: [['kind', 'Shirt'], ['arms'], ['clock'], ['ore', ['ag', 'au']], ['herb', 'moon'], ['wood', ['ash', 'yew', 'iron']]],
     from: ['From Aldemar, with pepper in every crack. If you have to sneeze, please do it over there.', 'From Aldemar. We waited for the wind for eleven days, and Wilmot cooked beans on every one of them.'],
     news: [
       ['One of the spice islands has begun to smoke. The people there have been taking their goats down to the beach, and every ship in Aldemar is getting ready to fetch them if they have to leave.', { t: 'gem', k: 'emerald' }],
@@ -47,7 +47,7 @@ export const PORT = {
       ['The mountain has gone out, and the first families have gone back. There’s black sand everywhere, and they say that you only have to drop a seed on it. By the time you’ve turned round it’s as high as your knee.', { t: 'gem', k: 'emerald' }]],
     more: ['The island has got a new harbour. The lava built it for them, and it’s better than the old one.', 'Every ship that was there that night gets its pepper for nothing in Aldemar now. The captain always pays anyway.'] },
   halm: { n: 'Halm', d: 'An island in the north with more sheep than people. The wind blows all year round, and the wool is the best there is.', g: ['aquamarine', 'smoky', 'stormstone', 'labradorite'], m: ['fe', 'sn', 'bs'], e: 'storm', pk: 'Hair',
-    need: [['kind', 'Hair'], ['ore', ['cu', 'fe']], ['herb', 'ember'], ['kind', 'Tableware'], ['wood', ['oak', 'seapine', 'iron']], ['wood', ['ash', 'cedar', 'frost']]],
+    need: [['kind', 'Dress'], ['kind', 'Hair'], ['ore', ['cu', 'fe']], ['herb', 'ember'], ['kind', 'Tableware'], ['wood', ['oak', 'seapine', 'iron']], ['wood', ['ash', 'cedar', 'frost']]],
     from: ['From Halm. The wind took my hat on the first day and brought it back on the third.', 'From Halm, with forty sacks of wool. It’s the best cargo there is, because you can sleep on it.'],
     news: [
       ['A whale has stranded on the north beach of Halm, a young one. The whole island is standing in the water with buckets to keep it wet until the tide comes back.', { t: 'kind', k: 'Hair' }],
@@ -56,7 +56,7 @@ export const PORT = {
       ['There are two whales in the bay of Halm now, and one of them is very small. The weavers are arguing about whether it needs a scarf.', { t: 'kind', k: 'Hair' }]],
     more: ['There’s a whale on every blanket that comes from Halm now. People in Belmare are paying double for them.', 'It has been stormy in Halm, but it’s always stormy in Halm.'] },
   karelin: { n: 'Karelin', d: 'A city of books and snow. The harbour is frozen for five months, and people read until it melts.', g: ['amethyst', 'garnet', 'tanzanite', 'rimefire'], m: ['ag', 'ri', 'ms'], e: 'tide', pk: 'Tiara',
-    need: [['herb', 'ember'], ['ore', ['au', 'cu']], ['clock'], ['kind', 'Ring']],
+    need: [['herb', 'ember'], ['ore', ['au', 'cu']], ['clock'], ['kind', 'Ring'], ['kind', 'Coat'], ['kind', 'Skirt']],
     from: ['From Karelin. We had to break the ice off the ropes every morning. Juno made a rabbit out of it.', 'From Karelin. There’s a bookshop there that has eleven floors. We sailed a day late because of me.'],
     news: [
       ['The library in Karelin is closed. The roof has come down under the snow, and there are ninety thousand books under it. People are carrying them home, as many as each of them has room for.', { t: 'metal', k: 'ag' }],
@@ -65,7 +65,7 @@ export const PORT = {
       ['They’ve found out about the forty-one books in Karelin. People had written them themselves in the winter, about their neighbours, and put them in with the rest. There’s a shelf for them now, next to the door.', { t: 'gem', k: 'tanzanite' }]],
     more: ['There’s a queue for the shelf next to the door in Karelin. I’ve read the one about the baker, and I cried.', 'The harbour in Karelin was frozen again, so we unloaded with sledges.'] },
   belmare: { n: 'Belmare', d: 'A city on canals, with more theatres than bakeries. Everything here is a little crooked, because it’s sinking.', g: ['spinel', 'alexandrite', 'sapphire', 'whalefire'], m: ['au', 'pt', 'pk'], e: 'moon', pk: 'Earrings',
-    need: [['kind', 'Tiara'], ['kind', 'Earrings'], ['ore', ['cu', 'ag']], ['herb', 'storm'], ['wood', ['cherry', 'walnut', 'king', 'rime', 'opalw']]],
+    need: [['kind', 'Dress'], ['kind', 'Coat'], ['kind', 'Tiara'], ['kind', 'Earrings'], ['ore', ['cu', 'ag']], ['herb', 'storm'], ['wood', ['cherry', 'walnut', 'king', 'rime', 'opalw']]],
     from: ['From Belmare. I went to the theatre three times, and I fell asleep once, and that was the best evening.', 'From Belmare. A gondola ran into us, and he shouted at us as if we’d been the ones who were moving.'],
     news: [
       ['The oldest theatre in Belmare is sinking. The first row had wet feet at the end of the second act. They went on with the play, and people have been buying tickets for the first row ever since.', { t: 'kind', k: 'Earrings' }],
@@ -74,7 +74,7 @@ export const PORT = {
       ['They’ve lifted the theatre in Belmare! The leading lady stood on the roof and counted, and four hundred people turned their screws. It’s as dry as a bone now, and everybody says that they miss the boats.', { t: 'gem', k: 'sapphire' }]],
     more: ['Once a year they let the water back into the theatre in Belmare, for one evening. You can’t get a ticket for it.', 'There’s a new play in Belmare about a ship’s purser. I’ve seen it. She isn’t like me at all.'] },
   maren: { n: 'Santa Maren', d: 'A little harbour at the foot of a mountain that has a face. The villages are up on the slopes, among the sheep and the snow.', g: ['peridot', 'emerald', 'rosequartz', 'benitoite'], m: ['cu', 'mg', 'be'], e: 'storm', pk: 'Brooch',
-    need: [['kind', 'Brooch'], ['herb', 'dawn'], ['ore', ['fe', 'ag']], ['kind', 'Bracelet']],
+    need: [['kind', 'Brooch'], ['herb', 'dawn'], ['ore', ['fe', 'ag']], ['kind', 'Bracelet'], ['kind', 'Coat']],
     from: ['From Santa Maren. The road down from the villages was closed, so they sent the cheese down on a sledge, and it didn’t stop at the harbour.', 'From Santa Maren. Everybody there says good morning to the mountain. After two days I did it as well.'],
     news: [
       ['The mountain in Santa Maren has lost its nose. You know that it looks like a face, don’t you? It came down in the night, and nobody was hurt. But the whole valley is very upset about it.', { t: 'gem', k: 'peridot' }],
@@ -97,11 +97,11 @@ export const offOf = k => [1, .92, .92, .85][levelOf(k)];
 
 // ---------- what they are short of in the next harbour ----------
 const SPENT = [240, 900, 3000, 8000, 18000, 40000, 80000], NUM = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-export const KINDN = { Ring: 'rings', Necklace: 'necklaces', Earrings: 'earrings', Brooch: 'brooches', Bracelet: 'bracelets', Tiara: 'tiaras', Hair: 'combs and hairpins', Keepsake: 'small things to keep', Tableware: 'things for the table' }, ELN = { ember: 'ember', dawn: 'dawn', root: 'root', tide: 'tide', moon: 'moon', storm: 'storm' };
+export const KINDN = { Ring: 'rings', Necklace: 'necklaces', Earrings: 'earrings', Brooch: 'brooches', Bracelet: 'bracelets', Tiara: 'tiaras', Hair: 'combs and hairpins', Keepsake: 'small things to keep', Tableware: 'things for the table', ...Object.fromEntries(Object.entries(CLKINDN).map(([k, n]) => [k, n.toLowerCase()])) }, ELN = { ember: 'ember', dawn: 'dawn', root: 'root', tide: 'tide', moon: 'moon', storm: 'storm' };
 export const isClockN = { of: () => false, arms: () => false }; // bound in mates.js
 const grows = L => S.own?.wood ? L.filter(k => WOOD[k].reg <= (S.fo?.reg ?? -1)) : []; // the woods in this list that you can get
 export function needs(to, n, p, carried = []) {
-  const r = RNG(n * 91 + 7), L = PORT[to].need.map(q => [r(), q]).sort((a, b) => a[0] - b[0]).map(q => q[1]).filter(([t, k]) => t === 'ore' ? k.some(m => known(m) && !carried.includes(m)) : t === 'kind' ? S.designs.some(d => DESIGNS[d]?.kind === k) : t === 'wood' ? grows(k).length > 0 : t === 'clock' ? !!S.own?.clocks || (S.clocks || []).length > 0 : t === 'arms' ? !!S.own?.smithy || S.designs.some(isClockN.arms) : !!S.gd?.own);
+  const r = RNG(n * 91 + 7), sews = k => !!CLKINDN[k] && !!S.cl9?.hi && (S.cloths || []).some(d => DESIGNS[d]?.kind === k), L = PORT[to].need.map(q => [r() * (S.hm === 'cloth' && sews(q[1]) ? .5 : 1), q]).sort((a, b) => a[0] - b[0]).map(q => q[1]).filter(([t, k]) => t === 'ore' ? k.some(m => known(m) && !carried.includes(m)) : t === 'kind' ? CLKINDN[k] ? sews(k) : S.designs.some(d => DESIGNS[d]?.kind === k) : t === 'wood' ? grows(k).length > 0 : t === 'clock' ? !!S.own?.clocks || (S.clocks || []).length > 0 : t === 'arms' ? !!S.own?.smithy || S.designs.some(isClockN.arms) : !!S.gd?.own);
   const O = L.slice(0, 2).map(([t, k]) => { if (t === 'ore') { const m = k.filter(q => known(q) && !carried.includes(q)), a = m[Math.floor(r() * m.length)], g = Math.max(100, Math.min(4000, Math.round(SPENT[p] / METALS[a].price / 50) * 50)); return { t, k: a, left: g, all: g }; } if (t === 'wood') { const w = grows(k).slice(-2), a = w[Math.floor(r() * w.length)], g = 8 + 2 * Math.floor(r() * 4); return { t, k: a, left: g, all: g }; } const c = t === 'herb' ? 8 : t === 'kind' ? 3 : 2; return { t, k: k || '', left: c, all: c }; });
   return O;
 }

@@ -2,7 +2,7 @@
 // How they look and hang is in tailor.js, the work with the hands in craft_sew.js, the trade in tailoring.js. Like arms and glass they live next to the jewellery
 // patterns in DESIGNS, but hidden from everything that goes through all patterns. CUT is the list of them. it.wear is the design, in the words of tailor.js.
 import { clamp, lerp } from './core.js';
-import { DESIGNS } from './designs.js';
+import { DESIGNS } from './designs.js'; import { METALS } from './metal.js';
 import { ownpat$OWN as OWN, ownpat$LIB as LIB, ownpat$entry as entry, ownpat$lines as lines, ownpat$sizeT as sizeT } from './core.js'; import { sewn, worn } from './needle.js';
 
 // ---------- cloth ----------
@@ -80,7 +80,10 @@ export function need(g) {
   if (g.m4) add(g.m4, { jacket: 1.2, coat: 2.1, cloak: 2.4 }[g.t] || 0); if (can(g, 'collar') && g.c && g.c !== 'none') add(m3, { ruff: .7, frill: .45, sailor: .35, hood: .6 }[g.c] || .2); if (g.cf) add(m3, .1 * g.cf); if (g.fr) add(m3, .3); if (g.hm && g.hm !== 'none') add(m3, { band: .25, rows: .35, frill: .7, frills: 1.9 }[g.hm] || 0); if (g.sa && g.sa !== 'none') add(g.sam || m3, g.sa === 'belt' ? .15 : .35); if (g.p && g.t !== 'apron') add(m3, .08 * g.p);
   for (const q of L) q.n = Math.max(.1, Math.round(q.n * 10) / 10); return L.sort((a, b) => b.n - a.n);
 }
-export const metres = g => need(g).reduce((a, q) => a + q.n, 0), threadCost = g => { const s = sewn(g); return s.a * .05 + s.au * 1.2 + s.ag * .3; }, clothCost = g => need(g).reduce((a, q) => a + q.n * metreCost(q.m), 0) + threadCost(g);
+// Buttons of real metal. g.bm: which one. A cloak has one large clasp instead
+const NB = { buttons: 6, small: 14, double: 10 }; export const buttons = g => g.t === 'cloak' ? 1 : can(g, 'close') && NB[g.b] || 0, btnG = g => { const n = g.bm && METALS[g.bm] ? buttons(g) : 0; return !n ? 0 : g.t === 'cloak' ? 26 : Math.round(n * (g.b === 'small' ? 1.5 : 3.2) + (g.cf ? 6 : 0)); }, btnCost = g => { const n = btnG(g); return n ? n * METALS[g.bm].price : 0; };
+export const btnV = g => btnG(g) ? 1 + .9 * (1 - Math.exp(-.16 * Math.sqrt(METALS[g.bm].price / 4.2))) : 1, metalHex = k => METALS[k].c.reduce((a, v) => a * 256 + Math.round(255 * Math.pow(Math.min(1, v), 1 / 2.2)), 0);
+export const metres = g => need(g).reduce((a, q) => a + q.n, 0), threadCost = g => { const s = sewn(g); return s.a * .05 + s.au * 1.2 + s.ag * .3; }, clothCost = g => need(g).reduce((a, q) => a + q.n * metreCost(q.m), 0) + threadCost(g) + btnCost(g);
 // What there is to do on it beyond the plainest way of making it
 export function fancy(g) {
   let k = 1; if (can(g, 'sleeve')) k += { none: -.10, cap: .0, close: .05, straight: 0, loose: .02, bell: .07, puff: .10, bishop: .12, mutton: .16 }[g.s || 'straight'] || 0; if (can(g, 'collar')) k += { stand: .03, turn: .05, flat: .06, sailor: .10, ruff: .24, frill: .13, bow: .10, lapel: .08, shawl: .08, hood: .10 }[g.c] || 0;
@@ -93,13 +96,13 @@ export const rare = (g, qOf, yOf) => { let a = 0, b = 0; for (const q of need(g)
 // What embroidery adds to the work: the more of it there is the better, but the second flower never counts as much as the first. q: how well it was done. it.oe keeps it
 // What embroidery adds to the work in a piece. lv: the better the hoop, the finer the thread, and the more a large piece of it is worth
 export const stitchV = (g, q, lv = 1) => { const s = sewn(g); if (!s.a) return 1; const top = [.45, .45, 1, 1.6][lv] || 1.6, x = .055 * s.a ** .45 * (1 + (.6 * s.au + .3 * s.ag) / s.a); return Math.round((1 + top * (1 - Math.exp(-x / top)) * (.4 + .75 * clamp(q ?? .7))) * 1000) / 1000; };
-export const workOf = it => { const g = it.wear || CUT[it.design].g; return CUT[it.design].base * fancy(g) * noble(g) * (it.ow || 1) * (it.oe || 1); };
+export const workOf = it => { const g = it.wear || CUT[it.design].g; return CUT[it.design].base * fancy(g) * noble(g) * (it.ow || 1) * (it.oe || 1) * btnV(g); };
 
 // ---------- names ----------
 const GN = { apron: 'apron', shirt: 'shirt', trousers: 'trousers', skirt: 'skirt', dress: 'dress', vest: 'waistcoat', jacket: 'jacket', coat: 'coat', cloak: 'cloak' };
 export const baseName = g => { const m = g.m, P = patOf(m), big = s => s[0].toUpperCase() + s.slice(1); return big([worn(g).length ? 'embroidered' : '', P[0], tone9(m), FAB[m.f].n.toLowerCase(), GN[g.t], P[1]].filter(Boolean).join(' ')); };
 export const clothName = it => it.wear ? it.wear.nm || baseName(it.wear) : CUT[it.design].name;
-export const madeOf = g => need(g).map(q => matName(q.m)).slice(0, 3).join(', ');
+export const madeOf = g => [...need(g).map(q => matName(q.m)).slice(0, 3), ...(btnG(g) ? [`${g.t === 'cloak' ? 'a clasp' : 'buttons'} of ${METALS[g.bm].name.toLowerCase()}`] : [])].join(', ');
 
 // ---------- how it is judged ----------
 // sc: cut, seam, press, fit, trim, and meet if the cloth has lines that ought to meet. Never what it looks like: the game judges the work and not the taste

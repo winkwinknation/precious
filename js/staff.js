@@ -11,7 +11,7 @@ import { isClock, brassFor } from './clocks.js';
 import { isWood, JOINS } from './joins.js';
 import { WOOD, WK, WT, FIGURED, PERLOG, logs, logQ, takeLogs, addLogs, addBoards, boards, useBoards, peek, woodN } from './timber.js';
 import { nameOf, BRASS } from './engine.js';
-import * as Sw from './spellwork.js'; import { sk, gain, XP } from './skills.js'; import * as Grove from './grove.js'; import * as Cuts from './cuts.js';
+import * as Ww from './workwear.js'; import * as Sw from './spellwork.js'; import { sk, gain, XP } from './skills.js'; import * as Grove from './grove.js'; import * as Cuts from './cuts.js';
 
 const r3 = q => Math.round(clamp(q) * 1000) / 1000, low = t => t[0].toLowerCase() + t.slice(1);
 export const metalOf = b => nameOf(b.comp);
@@ -33,7 +33,7 @@ export const POSTS = Object.keys(POST), open = () => POSTS.filter(k => POST[k].o
 export const room4 = () => 2 + Math.max(0, rankAny() - 2) * 2 + sk('cmore') + 2 * sk('ccap'); // how many people you can have at once
 
 // ---------- how good they are ----------
-const PAYOF = { smithy: .65, stand: .75, armoury: .75, clocks: .6, joinery: .55, forest: .55, show: .6, blow: .75, cutg: .75, gshow: .8, sew: .6 }; // people are paid by what their trade brings (PAY9 in state.js)
+const PAYOF = { smithy: .65, stand: .75, armoury: .75, clocks: .6, joinery: .55, forest: .55, show: .6, blow: .75, cutg: .75, gshow: .8, sew: .6, weave: .5 }; // people are paid by what their trade brings (PAY9 in state.js)
 export const WAGE = [0, 120, 200, 330, 550, 900, 1500, 2600, 4500, 8000, 14000], MAXL = 10;
 const abs = () => S.day * 24 + S.hour; export const near = k => { (crew().near ||= {})[k] = abs(); };
 const main = p => POST[p.k].g === 'sell' ? (p.trade * 2 + p.pace) / 3 : (p.hand * 2 + p.pace) / 3;
@@ -82,6 +82,10 @@ export function choose(p, k) { if (!dueP(p)?.includes(k)) return false; p.pk.pus
 // ---------- who is looking for work ----------
 // k: what they are best at. l: how they look. b: about them. h: what they say when you meet them. t: what they talk about once they work for you. a, z: the levels they can come with
 export const WHO = {
+  hanna: { n: 'Hanna Lowe', f: 1, k: 'weave', a: 2, z: 6, l: { hs: 'braidbun', skin: 1, hair: 0x6a3f26, style: 'bun', age: .42, w: 1.0, out: 'waist', c1: 0x4a5c6a, c2: 0x33302c, c3: 0xe0d8c4, apron: 0x8a7f6a, fx: { 'head-oval': .4, 'cheek-volume-incr': .3, 'nose-point-up': .2 } }, b: 'She worked at a big mill in the capital for eleven years, at the loom next to the window.', h: 'There were sixty looms in one room, and nobody could hear a word. I can still read lips from across the street. I’d like to work somewhere with three looms and a door that’s open.',
+    t: ['It’s so quiet in here that I can hear when a thread breaks. At the mill I only ever saw it an hour later.', 'I like your patterns. At the mill we made the same grey cloth for two years, and I still dream about it.', 'Could I leave the window open? They used to nail them shut, because the thread gets dry. I’ll just put a bowl of water under the loom.'] },
+  jabez: { n: 'Jabez Boon', k: 'weave', a: 1, z: 4, l: { hs: 'crop', skin: 0, hair: 0xb8b0a2, style: 'short', beard: 1, age: .72, w: .98, out: 'waist', c1: 0x5a4a3a, c2: 0x302e2c, c3: 0xd8ceb8, fx: { 'head-oval': .5, 'ear-wing-incr': .3, 'nose-scale-vert-incr': .3 } }, b: 'He wove blankets at home, like his father did, until his loom fell through the floor.', h: 'It went through the floor and into the kitchen. Nobody was hurt, but the soup was ruined. I can’t afford a new loom, so I’d like to work at yours.',
+    t: ['I count out loud while I weave. I’m sorry about that. My wife can say the numbers in her sleep by now.', 'This floor is good. I jumped on it before I sat down, just to be sure.', 'I’ve made a blanket for every one of my grandchildren. There are fourteen of them, so I’m quick at blankets.'] },
   edda: { n: 'Edda Marlow', f: 1, k: 'stall', also: 'cart9', g: ['I drove the fish cart to the inland villages every Tuesday, so I know how to talk to a horse that doesn’t want to.', 'The man at the market weighs with his thumb on the scale. I’ve told him that I can see it.', 'It’s nice up on the cart, early, when nobody else is on the road yet. I’d forgotten that.'], a: 1, z: 2, l: { hs: 'braidbun', skin: 1, hair: 0x5a2f1c, style: 'bun', age: .35, w: 1.04, out: 'dress', c1: 0x6d4a63, c2: 0x3a2c34, c3: 0xd8c9a4, fx: { 'head-round': .6, 'cheek-volume-incr': .5, 'mouth-scale-horiz-incr': .5 } }, b: 'She sold eels on the quay for six years, and would like to work somewhere dry.', h: 'I\u2019ve had a fish stall for six years, so I\u2019m not shy with customers. Jewellery would be new for me, but I learn fast.',
     t: ['My old pitch on the quay has gone to my cousin. She sends me an eel every Friday, whether I want one or not.', 'A man came by this morning and looked at everything twice. I think he\u2019ll be back with his wife.', 'It\u2019s nice to go home at night and not smell of fish. My daughter says so too.'] },
   tomas: { n: 'Tomas Reed', k: 'bench', a: 1, z: 2, l: { hs: 'crop', skin: 1, hair: 0x6a4a2a, style: 'short', age: .15, w: .96, out: 'apron', c1: 0x40584e, c2: 0x33302a, c3: 0xcfc4a8, apC: 0x5a4028, fx: { 'head-oval': .6, 'ear-wing-incr': .5, 'chin-width-decr': .3 } }, b: 'He finished his apprenticeship in Sarn last month, and then his master closed the shop.', h: 'I\u2019ve got my papers, and my own files. I\u2019m still slow, and I\u2019d rather tell you that now than have you find out.',
@@ -156,7 +160,7 @@ export function refresh(force) {
 }
 export const fee = p => sk('both39') ? 0 : wage(p) * 3; // a card on the board costs three days' wages
 export function hire(p, post) { const C = crew(), c = fee(p), k0 = at(p.k); if (staffN() >= room4() || S.money < c) return false; S.money -= c; C.pool = C.pool.filter(q => q !== p); p.day = S.day; C.L.push(p); send(p, post && !at(post) ? post : k0 && !k0.kid ? null : p.k); changed('money'); changed('crew'); return true; }
-export function fire(p) { const C = crew(); if (p.leads) GM.of?.free(p); C.L = C.L.filter(q => q !== p); (C.gone ||= {})[p.id] = S.day + 12; changed('crew'); }
+export function fire(p) { Ww.back(p); const C = crew(); if (p.leads) GM.of?.free(p); C.L = C.L.filter(q => q !== p); (C.gone ||= {})[p.id] = S.day + 12; changed('crew'); }
 // Somebody has to make room. Pip goes to the other counter by himself if nobody is there
 export function aside(q, from) { q.post = null; if (q.kid) q.post = pipFree().find(k => k !== from) || null; }
 export function send(p, post) { if (p.kid && post && !KIDAT.includes(post)) return; if (post && p.leads) GM.of?.free(p); if (post && at(post) && at(post) !== p) { const q = at(post); p.post = null; aside(q, post); } p.post = post || null; p.p = 0; p.why = ''; if (post) p.task = p.kid ? {} : { ...first(post), ...(p.old?.[post] || {}) }; changed('crew'); }
@@ -259,6 +263,6 @@ export function teach(p) { if (!canTeach(p)) return false; p.taught = S.day; lea
 export const canCourse = (p, a) => here(p) && p[a] < 10 && p[a] < p.lv + 3 && S.money >= COURSE(p);
 export function course(p, a) { if (!canCourse(p, a)) return false; S.money -= COURSE(p); p.away = S.day + 2; p.course = a; p.p = 0; changed('money'); changed('crew'); return true; }
 Object.defineProperty(WHO, 'wick', { enumerable: false, configurable: true, value: { n: 'Pip Wick', k: 'stall', kid: 1, a: 99, z: 99, l: {}, b: 'He runs errands and holds horses on Market Square. He sells what you have put out, and that is all he does.', h: '', t: [] } }); // enumerable: false keeps him off the board
-export const lookSpec = id => { const W = WHO[id]; return { h: W.f ? .98 : 1.03, eye: 0x4a5a5a, smile: .16, pitch: W.f ? 1.08 : .86, act: 'idle', neckC: { silas: 0x4a4a58, maren: 0xb89a58, lise: 0x6a5a7a, jory: 0x2c5a4a, nell: 0x4a4f5e, petra: 0x4a6a5a }[id] ?? 0x8a3a2a, ...W.l, ...(W.f ? { f: 1 } : {}), n: W.n, role: POST[W.k].j }; };
+export const lookSpec = id => { const W = WHO[id]; return Ww.dressed({ h: W.f ? .98 : 1.03, eye: 0x4a5a5a, smile: .16, pitch: W.f ? 1.08 : .86, act: 'idle', neckC: { silas: 0x4a4a58, maren: 0xb89a58, lise: 0x6a5a7a, jory: 0x2c5a4a, nell: 0x4a4f5e, petra: 0x4a6a5a }[id] ?? 0x8a3a2a, ...W.l, ...(W.f ? { f: 1 } : {}), n: W.n, role: POST[W.k].j }, S?.crew?.L.find(p => p.id === id)); };
 export const rail = RAIL; // busy(post): true while you are standing at that place yourself, so that nobody works through you (game.js)
 void forArms;

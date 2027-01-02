@@ -8,7 +8,7 @@ import { DISH, DK } from './foodstuff.js';
 import * as F from './food.js';
 import { sk, gain, XP } from './skills.js';
 import { DESIGNS } from './designs.js';
-import { short } from './people.js';
+import { short } from './people.js'; import * as Ww from './workwear.js';
 
 let G = null; export const bind = g => { G = g; };
 export const NAMES = ['The Golden Goose', 'The Long Table', 'The Copper Moon', 'The Quiet Cat', 'The Three Lanterns', 'The Blue Door', 'The Open Hand', 'The Last Slice'];
@@ -122,10 +122,10 @@ export const lvl = k => { const x = inn().people[k]?.x || 0; let l = 1; while (l
 export const wage = k => Math.round(JOB[HANDS[k].j][2] * (1 + .12 * (lvl(k) - 1)) * K() / 14);
 export const need9 = j => j === 'rooms' ? ROOMS() > 0 : j === 'music' ? lv('stage') > 0 : true;
 export function hire(k) { const q = inn(), j = HANDS[k].j, W = HK.filter(k => q.people[k]?.on && HANDS[k].j === j); if (W.length >= most(j)) q.people[W[W.length - 1]].on = 0; (q.people[k] ||= { x: 0, d: S.day }).on = 1; changed('own'); }
-export const dismiss = k => { inn().people[k].on = 0; changed('own'); };
+export const dismiss = k => { Ww.back(inn().people[k]); inn().people[k].on = 0; changed('own'); };
 export const grow = (k, n) => { const a = lvl(k), p = inn().people[k]; if (!p) return 0; p.x += n * (1 + sk('w:learn') + .2 * sk('icrew')); return lvl(k) > a ? lvl(k) : 0; };
 export const speed = k => .75 + .05 * HANDS[k].a + .045 * lvl(k), skill = k => clamp(.62 + .05 * HANDS[k].z + .022 * lvl(k), 0, .98);
-export const lookSpec = k => { const W = HANDS[k]; return { h: W.f ? .98 : 1.03, eye: 0x4a5a5a, smile: .2, pitch: W.f ? 1.07 : .87, act: 'idle', neckC: { constance: 0x5c2a2a, jonas: 0x2f4250, tilda: 0x3f5a48, rafe: 0x2a2430, winnie: 0x6a5a34, lars: 0x34485c, harriet: 0x5a3a52, ned: 0x6a3226, sorrel: 0x7a6226, matteo: 0x4a1f28 }[k] ?? 0x3a3a40, ...W.l, ...(W.f ? { f: 1 } : {}), n: W.n, role: JOB[W.j][1] }; };
+export const lookSpec = k => { const W = HANDS[k]; return Ww.dressed({ h: W.f ? .98 : 1.03, eye: 0x4a5a5a, smile: .2, pitch: W.f ? 1.07 : .87, act: 'idle', neckC: { constance: 0x5c2a2a, jonas: 0x2f4250, tilda: 0x3f5a48, rafe: 0x2a2430, winnie: 0x6a5a34, lars: 0x34485c, harriet: 0x5a3a52, ned: 0x6a3226, sorrel: 0x7a6226, matteo: 0x4a1f28 }[k] ?? 0x3a3a40, ...W.l, ...(W.f ? { f: 1 } : {}), n: W.n, role: JOB[W.j][1] }, S?.inn?.people?.[k]); };
 
 // ---------- special evenings ----------
 // want(q): what they ask you to have ready. flow: how many more people. g: which people come

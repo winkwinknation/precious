@@ -17,7 +17,7 @@ const has = { // whether a piece has it. Of the colours only the one that you se
 };
 const NEED = { c: 6, p: 4, o: 4, k: 4, hm: 4, sa: 4 }, DAYS = 9, BACK = 14;
 // What is seen on people: the pieces that have been sold lately, and what those wear whom you know by name
-const worn9 = () => { const q = S?.cl9; return q ? [...(q.on || []).filter(e => e.d > S.day - BACK), ...Object.values(q.np || {}).flatMap(L => L?.length ? [L.at(-1)] : [])].map(e => e.g) : []; };
+const worn9 = () => { const q = S?.cl9; return q ? [...(q.on || []).filter(e => e.d > S.day - BACK), ...Object.values(q.np || {}).flatMap(L => L?.length ? [L.at(-1)] : []), ...[...(S.crew?.L || []), ...Object.values(S.inn?.people || {}).filter(p => p?.on)].flatMap(p => (p.wr || []).map(i => ({ g: i.wear })))].map(e => e.g) : []; };
 const key = f => f.k + ':' + f.v, been = f => (S.cl9.fp || []).some(([k, d]) => k === key(f) && d > S.day - 25);
 export function count() { const L = worn9(), out = [], add = (k, v) => { const n = L.filter(g => has[k](g, v)).length; if (n > 1) out.push({ k, v, n, need: NEED[k] }); }; for (const v of COL) add('c', v); for (const v of PTS) add('p', v); for (const v of Object.keys(KR)) add('k', v); add('hm', 1); add('sa', 1); for (const v of new Set(L.flatMap(g => main(g).filter(m => m.p === OWN && nameOf(m.d)).map(m => m.d)))) add('o', v); return out.filter(f => !been(f)).sort((a, b) => b.n / b.need - a.n / a.need || (b.k === 'o') - (a.k === 'o')); }
 
@@ -50,6 +50,11 @@ export function morning(L) {
   if (q.fw > S.day) return; const b = count()[0]; if (!b || b.n < b.need) return;
   q.fa = { k: b.k, v: b.v, from: S.day, end: S.day + DAYS - 1, cp: [] }; q.fa.cp.push(copy(q.fa, r)); q.fn = (q.fn || 0) + 1; S.rep.renown += 4; S.stat.fash9 = (S.stat.fash9 || 0) + 1; (S.log ||= []).push(`Day ${S.day}. Half the town wanted ${thing(q.fa)}, and it started with you.`);
   L?.push(`Everybody in town wants ${thing(q.fa)} now, and it started with your work. Until day ${q.fa.end} they pay more for it.`);
+}
+// What the lead wears on the stage is what everybody wants the next morning (stage.js). Only one fashion at a time
+export function start(g) {
+  const q = S.cl9; if (!q || now() || !g) return null; const ow = main(g).find(m => m.p === OWN && nameOf(m.d)), p = PTS.find(v => has.p(g, v)), k = Object.keys(KR).find(v => has.k(g, v)), c = COL.find(v => has.c(g, v)), f = ow ? { k: 'o', v: ow.d } : p ? { k: 'p', v: p } : k ? { k: 'k', v: k } : c ? { k: 'c', v: c } : null; if (!f) return null;
+  q.fa = { ...f, from: S.day, end: S.day + DAYS, cp: [] }; q.fa.cp.push(copy(q.fa, rng(911 + S.day * 13))); q.fn = (q.fn || 0) + 1; delete q.fw; S.stat.fash9 = (S.stat.fash9 || 0) + 1; return thing(q.fa);
 }
 // A line for the order book and for the cutting table
 export function line() {

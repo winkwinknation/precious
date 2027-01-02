@@ -9,18 +9,23 @@ import { ASKERS, say, chain, bye } from './story.js';
 import { CAST } from './people.js';
 import { gain, XP, sk } from './skills.js';
 import { sfx } from './audio.js';
-import * as Rp from './repute.js';  import * as Fa from './fashion.js'; import { HUE, PT9, KR, main } from './fashion.js';
+import * as Dw from './dwell.js';  import * as Rp from './repute.js';  import * as Fa from './fashion.js'; import { HUE, PT9, KR, main } from './fashion.js';
 
 import { TONE, baseName, matName, ofKey } from './cloth.js';
 
 
-import { THREE, V3, RNG, PI, TAU, clamp, lerp, smooth, damp, input, look, noise3 } from './core.js';
+import { THREE, V3, PI, clamp, lerp, smooth, damp, input, look } from './core.js';
 import { Macro, add } from './craft_smelt.js';
 import { std, leave } from './craft_lab.js';
-import { rbox } from './props.js';
+import { lathe } from './designs.js';
 import { craft as ui } from './ui.js';
 import { stopLoops } from './audio.js';
-import { light, mat } from './tex.js';
+import { mat } from './tex.js';
+import { Person } from './people.js';
+
+import { RNG, TAU, noise3 } from './core.js';
+import { rbox } from './props.js';
+import { light } from './tex.js';
 import { weave, clothMat } from './clothmesh.js';
 // ---- craft_mend.js
 const $craft_mend = (() => {
@@ -178,6 +183,126 @@ class Mend extends Macro {
 return { SHAPE, Mend };
 })();
 const { Mend, SHAPE } = $craft_mend;
+// ---- craft_tape.js
+const $craft_tape = (() => {
+// Taking somebody's measurements: across the shoulders, round the waist, and down to where the piece ends.
+// They stand there themselves, in whatever they have on. You pull the tape and let go when it's right. The tape lies on the real surface of what they're wearing, so the number is the real one.
+
+
+
+
+
+
+
+
+
+const { sin, cos, abs, hypot, round, min, max } = Math, K = 6, TW = .019 * K, say = (t, m) => input.touch ? t : m, low = () => innerHeight < 520; // K: how many units a metre is, TW: how wide the tape is
+// Where the length begins and ends for each cut. w: waist, s: shoulder
+const DOWN = { clapron: ['w', 'knee'], clshirt: ['s', 'hip'], clskirt: ['w', 'ankle'], cltrousers: ['w', 'ankle'], clvest: ['s', 'waist'], cldress: ['s', 'ankle'], cljacket: ['s', 'hip'], clcloak: ['s', 'ankle'], clcoat: ['s', 'knee'] };
+
+let TX = null; function tapeTex() { // two metres, with a line for each of them and a number for every fifth
+  if (TX) return TX; const W = 4000, H = 40, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.fillStyle = '#f0d47c'; x.fillRect(0, 0, W, H); x.fillStyle = '#2a2016'; for (let i = 0; i <= 200; i++) { const h = i % 10 === 0 ? 40 : i % 5 === 0 ? 20 : 11; x.fillRect(i * 20 - 1, 0, i % 10 === 0 ? 3 : 2, h === 40 ? 12 : h); x.fillRect(i * 20 - 1, H - (h === 40 ? 12 : h), i % 10 === 0 ? 3 : 2, h); }
+  x.font = '700 25px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; for (let i = 5; i < 200; i += 5) { x.fillStyle = '#f0d47c'; x.fillRect(i * 20 - 17, 5, 34, 30); x.fillStyle = i % 10 ? '#2a2016' : '#8f2d22'; x.fillText(i, i * 20, 21); } TX = new THREE.CanvasTexture(c); TX.colorSpace = THREE.SRGBColorSpace; TX.anisotropy = 8; return TX;
+}
+// The outermost points of a cloud of [a, b]: closed all the way round, or only the upper side
+const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), side = P => { const H = []; for (const p of P) { while (H.length > 1 && cr(H.at(-2), H.at(-1), p) <= 0) H.pop(); H.push(p); } return H; };
+function hull(P) { P = [...P].sort((a, b) => a[0] - b[0] || a[1] - b[1]); const a = side(P), b = side(P.reverse()); a.pop(); b.pop(); return a.concat(b); }
+const around = H => H.reduce((s, p, i) => { const q = H[(i + 1) % H.length]; return s + hypot(q[0] - p[0], q[1] - p[1]); }, 0);
+
+// o: { s: who it is (CAST), d: the cut, title, sub, steady, describe(res), onDone(res), onCancel }
+class Tape extends Macro {
+  constructor(o) {
+    super({ fov: 30 }); this.o = o; this.ease = 3.4; this.dofA = 1.2; this.st = clamp(o.steady || 0); this.S = {}; this.cm = {}; this.q = 0; this.i = -1; this.mw = {};
+    this.key.position.set(-8, 21, 17); this.key.intensity = 3.3; this.key.distance = 90; this.key.angle = .62; this.key.target.position.set(0, 6.5, 0); this.key.shadow.camera.far = 60; this.rim.intensity = 1.1; const f = new THREE.DirectionalLight(0xe6ebf2, .85); f.position.set(9, 12, 14); this.scene.add(f); this.scene.background = new THREE.Color(.020, .014, .013);
+    const G = this.G = new THREE.Group(); G.scale.setScalar(K); this.scene.add(G); const p = this.p = new Person(o.s, G); p.act = 'idle'; p.place(0, .18, 0, 0); p.detail(0); for (const m of p.parts) { m.userData.keep = 1; m.frustumCulled = false; } p.t = 3.1; this.t0 = p.t; p.look = V3(0, 1.66, 4); for (let i = 0; i < 30; i++) this.hold(.04);
+    this.tape(); const [a, b] = DOWN[o.d] || DOWN.clshirt; this.to9 = b; this.fr9 = a; this.STEP = [['sh', 'The shoulders'], ['wa', 'The waist'], ['le', 'The length']]; ui.show(o.title, o.sub, this.STEP.map(q => q[1])); this.next(1);
+  }
+  // They hold still while you measure: the clock that makes them breathe and sway stands still, and only the head and the eyes go on moving
+  hold(dt) { this.p.update(dt); this.p.t = this.t0; }
+  backdrop() {
+    const s = this.scene, T = this.table = new THREE.Group(); this.candles = []; s.add(T); const w = mat('oak', { vc: false, rep: [.12, .12], color: 0x6e5a42 }); const fl = add(T, new THREE.PlaneGeometry(60, 40, 1, 1), w, 0, 0, -2, -PI / 2); fl.receiveShadow = true; const uv = fl.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 60, uv.getY(i) * 40);
+    add(T, lathe([[0, 1.08], [3.50, 1.08], [3.60, 1.05], [3.62, .98], [3.62, .84], [3.52, .78], [3.46, .76], [3.46, .16], [3.56, .10], [3.60, 0], [0, 0]].reverse(), 64), mat('oak', { vc: false, rep: [.14, .14], color: 0x8a6c48 })); const r = add(T, new THREE.CylinderGeometry(3.18, 3.18, .05, 64), std(0x5a2230, .96), 0, 1.09, 0); r.receiveShadow = true;
+    const N = 260, C = new THREE.PlaneGeometry(58, 26, N, 1), P = C.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i); P.setZ(i, .62 * sin(x * 1.55 + .8 * sin(x * .31)) + .22 * sin(x * 3.7 + 1)); } C.computeVertexNormals(); const c = add(T, C, std(0x5f4a4e, .93, 0, { side: THREE.DoubleSide }), 0, 12.9, -9.5); c.receiveShadow = true;
+  }
+  enter() { super.enter(); look.exposure = 1.0; look.bloom = .03; }
+  tape() {
+    const N = this.N = 110, g = this.tg = new THREE.BufferGeometry(), I = []; for (let i = 0; i < N; i++) I.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3); g.setIndex(I); for (const [k, n] of [['position', 3], ['normal', 3], ['uv', 2]]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array((N + 1) * 2 * n), n));
+    const m = this.tm = add(this.scene, g, new THREE.MeshStandardMaterial({ map: tapeTex(), emissive: 0xffffff, emissiveMap: tapeTex(), emissiveIntensity: .10, roughness: .62, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.frustumCulled = false; m.castShadow = true; m.visible = false; const b = std(0xc79a4a, .3, .92); this.tip = [0, 1].map(() => { const t = add(this.scene, new THREE.BoxGeometry(.09, TW * 1.12, .035), b); t.visible = false; return t; });
+    const ring = (c, r) => { const q = new THREE.Mesh(new THREE.TorusGeometry(r, r * .11, 8, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(...c), transparent: true, opacity: .9, depthTest: false, depthWrite: false })); q.renderOrder = 9; q.visible = false; this.scene.add(q); return q; }; this.aim = ring([2.4, 2.1, 1.4], .17);
+  }
+  // Draws the tape along P (world places). up: which way its width goes, v: how wide it is there, for the end that you hold
+  lay(P, up) {
+    const g = this.tg, A = g.attributes.position, B = g.attributes.normal, U = g.attributes.uv, n = this.N; let l = 0; const d = V3(), m = V3(); for (let i = 0; i <= n; i++) { const p = P[i], a = P[max(0, i - 1)], b = P[min(n, i + 1)]; if (i) l += p.distanceTo(P[i - 1]); d.subVectors(b, a).normalize(); m.crossVectors(d, up).normalize(); if (m.z < 0 && this.face) m.negate(); for (const s of [0, 1]) { const k = i * 2 + s, h = (s - .5) * TW; A.setXYZ(k, p.x + up.x * h, p.y + up.y * h, p.z + up.z * h); B.setXYZ(k, m.x, m.y, m.z); U.setXY(k, l / K / 2, s); } }
+    A.needsUpdate = B.needsUpdate = U.needsUpdate = true; const ends = [[P[0], P[2]], [P[n], P[n - 2]]]; this.tip.forEach((t, i) => { const [p, q] = ends[i]; t.position.copy(p); t.rotation.set(0, 0, up.x ? Math.atan2(p.y - q.y, p.x - q.x) : 0); t.visible = this.tm.visible && !(this.k === 'wa' && !i); }); return l / K * 100;
+  }
+  // ---------- what they look like from outside ----------
+  body() { const L = [], v = V3(); this.G.updateMatrixWorld(true); for (const m of this.p.parts) { const n = m.geometry.attributes.position?.count || 0; for (let i = 0; i < n; i++) { m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld); L.push(v.x, v.y, v.z); } } return this.V = new Float32Array(L); }
+  at(b) { return this.p.b[b].getWorldPosition(V3()); }
+  // The nearest surface along a straight line that you see from the front, and the tape stretched over it
+  over(a, b) {
+    const V = this.V, n = 46, D = V3().subVectors(b, a).setZ(0), L = D.length(); D.divideScalar(L); const Z = Array(n + 1).fill(-99), w = .014 * K; for (let i = 0; i < V.length; i += 3) { const x = V[i] - a.x, y = V[i + 1] - a.y, s = x * D.x + y * D.y, t = abs(x * D.y - y * D.x); if (t > w || s < -w || s > L + w || V[i + 2] < -1.6 * K) continue; const k = clamp(round(s / L * n), 0, n); Z[k] = max(Z[k], V[i + 2]); }
+    const P = Z.map((z, i) => [i / n * L, z]).filter(q => q[1] > -90), H = side([...P].reverse()).reverse(), f = s => { let i = 0; while (i < H.length - 2 && H[i + 1][0] < s) i++; const p = H[i], q = H[min(i + 1, H.length - 1)]; return q[0] - p[0] < 1e-6 ? p[1] : lerp(p[1], q[1], clamp((s - p[0]) / (q[0] - p[0]))); }; return { a, D, L, z: s => f(clamp(s, 0, L)) + .007 * K, len: this.len(s => f(s), L) };
+  }
+  len(f, L) { let s = 0, p = f(0); for (let i = 1; i <= 60; i++) { const z = f(i / 60 * L); s += hypot(L / 60, z - p); p = z; } return s; }
+  waist() {
+    const V = this.V, lo = this.at('hips').y + .01 * K, hi = this.at('chest').y - .01 * K; let b = null; for (let y = lo; y <= hi; y += .012 * K) { const P = []; for (let i = 0; i < V.length; i += 3) if (abs(V[i + 1] - y) < .017 * K && hypot(V[i], V[i + 2]) < .5 * K) P.push([V[i], V[i + 2]]); if (P.length < 12) continue; const H = hull(P), l = around(H); if (!b || l < b.l) b = { l, H, y }; }
+    b ||= { H: Array.from({ length: 40 }, (_, i) => [cos(i / 40 * 2 * PI) * .15 * K, sin(i / 40 * 2 * PI) * .11 * K]), y: (lo + hi) / 2, l: .82 * K }; const H = b.H, m = H.reduce((a, p) => [a[0] + p[0] / H.length, a[1] + p[1] / H.length], [0, 0]); b.c = [(min(...H.map(p => p[0])) + max(...H.map(p => p[0]))) / 2, (min(...H.map(p => p[1])) + max(...H.map(p => p[1]))) / 2]; void m; b.back = min(...H.map(p => p[1]));
+    // evenly spaced, beginning in the middle of the front and running round by the right
+    const N = 90, E = []; let j = 0, d = 0; const seg = H.map((p, i) => { const q = H[(i + 1) % H.length]; return hypot(q[0] - p[0], q[1] - p[1]); }); for (let i = 0; i < N; i++) { const s = i / N * b.l; while (d + seg[j] < s && j < H.length - 1) d += seg[j++]; const p = H[j], q = H[(j + 1) % H.length], t = clamp((s - d) / (seg[j] || 1)); E.push([lerp(p[0], q[0], t), lerp(p[1], q[1], t)]); }
+    let k0 = 0, z0 = -99; E.forEach((p, i) => { const v = p[1] - abs(p[0] - b.c[0]) * .9; if (v > z0) { z0 = v; k0 = i; } }); b.P = E.map((_, i) => E[(k0 + i) % N]); if (b.P[8][0] < b.P[0][0]) b.P = [b.P[0], ...b.P.slice(1).reverse()]; b.P.push(b.P[0]); this.w9 = b; return b;
+  }
+  // ---------- one after the other ----------
+  next(snap) {
+    this.i++; const k = this.k = this.STEP[this.i]?.[0]; this.ph = k ? 'turn' : 'end'; this.q = 0; this.h = null; if (!k) return this.end9(); ui.step(this.i); this.p.yaw = k === 'sh' ? PI : 0; if (snap) this.p.root.rotation.y = this.p.yaw; this.tm.visible = false; this.tip.forEach(t => t.visible = false); this.aim.visible = false; this.view(snap); this.btns();
+    ui.hint({ sh: `${say('Pull', 'Drag')} the tape across to the other shoulder, and let go at the mark.`, wa: `Now once round the waist. ${say('Pull', 'Drag')} it to the right until it’s snug, and let go. They have to be able to breathe.`, le: `And now the length, from the ${this.fr9 === 's' ? 'shoulder' : 'waist'} down to the ${this.to9}. Let go at the mark.` }[k]);
+  }
+  view(snap) {
+    const k = this.k, L = low(), S = this.p.root.scale.y, y = v => (.18 + v * S) * K, d = h => max(h * K / .536, h * K * .62 / (.536 * min(1.6, this.camera.aspect || 1.7))); if (k === 'sh') { const q = d(L ? .80 : .92); this.cam([.4, y(1.40) + 1.1, q], [0, y(1.36), 0], snap); } else if (k === 'wa') { const q = d(L ? .84 : 1.0); this.cam([1.4, y(1.02) + q * .30, q * .95], [.15, y(1.03), 0], snap); } else if (k === 'le') { const a = this.fr9 === 's' ? 1.46 : 1.10, b = { ankle: .08, knee: .46, hip: .84, waist: 1.0 }[this.to9], h = (a - b) * S + (L ? .42 : .55), q = d(h); this.cam([-1.5, y((a + b) / 2) + q * .10, q], [0, y((a + b) / 2) + (L ? .10 : .0) * K, 0], snap); } else { const q = d(L ? 2.15 : 2.5); this.cam([L ? -5.4 : 1.5, y(.95) + 1.2, q], [L ? -5.0 : 0, y(L ? .92 : .70), 0], snap); }
+  }
+  btns() { leave(this.o, this.i > 0 ? [{ label: 'Guess the rest', fn: () => this.skip() }] : []); }
+  start() {
+    this.body(); const k = this.k, sx = s => s * .030 * K; this.tm.visible = true; this.face = k !== 'wa';
+    if (k === 'sh') { const A = this.at('uaL'), B = this.at('uaR'), [l, r] = A.x < B.x ? [A, B] : [B, A], y = (l.y + r.y) / 2 + .030 * K; this.R = this.over(V3(l.x - sx(.8), y, 0), V3(r.x + sx(.8), y, 0)); }
+    if (k === 'wa') { this.waist(); this.R = { len: this.w9.l, L: this.w9.l }; }
+    if (k === 'le') { const s = this.at('uaL'), x = -(this.fr9 === 's' ? .105 : .085) * K * this.p.root.scale.y, y1 = this.fr9 === 's' ? s.y + .045 * K : this.w9?.y ?? this.at('spine').y, y0 = { ankle: () => this.at('ftL').y + .02 * K, knee: () => this.at('shL').y, hip: () => this.at('thL').y - .07 * K, waist: () => this.w9?.y ?? this.at('spine').y }[this.to9](); this.R = this.over(V3(x, y1, 0), V3(x, y0, 0)); }
+    this.v = k === 'wa' ? .34 : .07; this.ph = 'pull'; this.free = !input.down; this.q = 0; this.draw(); sfx('leaf');
+  }
+  // v: how far along the line (1: exactly there), or how loose the loop is (0: exactly round)
+  draw() {
+    const n = this.N, P = [], v = this.v, R = this.R, up = this.lift = damp(this.lift || 0, this.h ? 1 : 0, 9, this.dt || .016); if (this.k === 'wa') {
+      const W = this.w9, s = max(v, -.045), m = 92, T = (.16 + (.34 - v) * .55) * K, f = W.P[0]; for (let i = 0; i <= m; i++) { const p = W.P[min(90, round(i / m * 90))], k = 1 + s + .012 * K / hypot(p[0] - W.c[0], p[1] - W.c[1]), x = W.c[0] + (p[0] - W.c[0]) * k, z0 = W.c[1] + (p[1] - W.c[1]) * k, z = z0 + max(0, s) * (W.c[1] - W.back) * 1.0, fr = smooth(W.back, f[1], p[1]); P.push(V3(x, W.y - max(0, s) * .30 * K * fr, z)); } const e = P[m]; /* and from there to your hand */ for (let i = 1; i <= n - m; i++) { const k = i / (n - m); P.push(V3(e.x + T * k, e.y - .05 * K * sin(k * PI) * (1 - .6 * up) - .035 * K * k, e.z + .02 * K + .07 * K * k)); }
+      this.num = (1 + v) * W.l / K * 100; this.lay(P, V3(0, 1, 0)); return;
+    }
+    const L = R.L * max(.02, v), wide = R.D.y ? V3(1, 0, 0) : V3(0, 1, 0); for (let i = 0; i <= n; i++) { const s = i / n * L, e = clamp((s - L + .16 * K) / (.16 * K)); P.push(V3(R.a.x + R.D.x * s, R.a.y + R.D.y * s, R.z(s) + up * .035 * K * e * e)); } this.lay(P, wide); this.num = R.len / K * 100 * max(.02, v); const t = R.L, z = R.z(t); this.aim.position.set(R.a.x + R.D.x * t, R.a.y + R.D.y * t, z + .02 * K);
+  }
+  // How far your finger has gone, in the direction in which the tape runs
+  far() { const c = this.camera, asp = c.aspect || 1.7; if (this.k === 'wa') return (input.x - this.h.x) * asp * .5; const a = V3(this.R.a.x, this.R.a.y, this.R.z(0)).project(c), b = V3(this.R.a.x + this.R.D.x * this.R.L, this.R.a.y + this.R.D.y * this.R.L, this.R.z(this.R.L)).project(c), dx = (b.x - a.x) * asp, dy = b.y - a.y; return ((input.x - this.h.x) * asp * dx + (input.y - this.h.y) * dy) / (dx * dx + dy * dy); }
+  update(dt) { dt = min(dt, .05); this.dt = dt; if (!this.dead) this.run(dt); this.base(dt); }
+  run(dt) {
+    this.q += dt; const k = this.k, p = this.p; p.str = damp(p.str || 0, k === 'wa' && this.ph !== 'end' ? 1 : 0, 5, dt); p.look = k === 'sh' ? null : V3(.25 * sin(this.t * .5), 1.5, 4); this.hold(dt); this.aim.quaternion.copy(this.camera.quaternion); this.aim.scale.setScalar(1 + .10 * sin(this.t * 4)); this.aim.visible = this.ph === 'pull' && k !== 'wa';
+    if (this.ph === 'turn') { if (this.q > (this.i ? 1.15 : .5)) this.start(); return; }
+    if (this.ph === 'rest') { this.draw(); if (this.q > 1.15) this.next(); return; } if (this.ph !== 'pull') return;
+    if (!input.down) this.free = true; if (input.down && this.free && !this.h) { this.h = { x: input.px ?? input.x, y: input.py ?? input.y }; this.v0 = this.v; this.nn = round(this.num); sfx('tick'); }
+    if (this.h) { const f = this.far(), v = k === 'wa' ? clamp(this.v0 - f * .62, -.16, .5) : clamp(this.v0 + f, .03, 1.28); this.v = damp(this.v, v, 26, dt); const n = round(this.num); if (abs(n - this.nn) >= 4) { this.nn = n; sfx('tick'); } if (k === 'wa' && this.v < -.055 && !this.oh) { this.oh = 1; sfx('creak'); ui.flash('Not so tight', 'bad'); } if (this.v > -.03) this.oh = 0; if (!input.down) this.drop(v); } else if (k !== 'wa' && this.q > 2) this.v = .07 + .035 * max(0, sin(this.t * 2.2)); else if (k === 'wa' && this.q > 2) this.v = .34 - .03 * max(0, sin(this.t * 2.2));
+    this.draw(); ui.gauge('a', { label: this.STEP[this.i][1], v: k === 'wa' ? clamp((.34 - this.v) / .46) : clamp(this.v / 1.28), zone: k === 'wa' ? [.71, .77] : [.76, .802], text: `${round(this.num)} cm` });
+  }
+  drop(v) {
+    const k = this.k; this.h = null; this.free = false; if (k === 'wa' ? v > .22 : v < .45) { this.q = 1.9; sfx('leaf'); ui.flash(k === 'wa' ? 'It’s still hanging loose' : 'Further than that', 'bad'); return; } this.v = v; this.draw(); this.score(k, v);
+  }
+  score(k, v) {
+    const cm = this.R.len / K * 100, e = k === 'wa' ? v * cm : (v - 1) * cm, free = (k === 'le' ? 1.8 : 1.1) * (1 + .8 * this.st) * (input.touch ? 1.25 : 1), s = clamp(1 - max(0, abs(e) - free) * (k === 'le' ? .045 : .075), .1, 1); this.S[k] = s; this.cm[k] = round(this.num); this.ph = 'rest'; this.q = 0; ui.clear(); ui.hint(''); const g = s >= .97; sfx(g ? 'good' : s > .6 ? 'set' : 'dull'); ui.flash(g ? `${this.cm[k]} cm, exactly` : k === 'wa' ? e > 0 ? 'A little loose' : 'A little tight' : e > 0 ? 'A little too far' : 'Not quite there', s > .6 ? 'good' : 'bad');
+  }
+  skip() { if (this.ph === 'end') return; for (const [k] of this.STEP) if (this.S[k] === undefined) { this.S[k] = .45; this.cm[k] ??= { sh: 42, wa: 84, le: 96 }[k]; } this.i = this.STEP.length - 1; this.next(); }
+  auto() { for (const [k] of this.STEP) { this.S[k] ??= .97; this.cm[k] ??= { sh: 42, wa: 84, le: 96 }[k]; } this.i = this.STEP.length - 1; this.next(); }
+  end9() {
+    this.ph = 'end'; this.k = null; stopLoops(); ui.clear(); ui.hint(''); ui.buttons([]); this.tm.visible = this.aim.visible = false; this.tip.forEach(t => t.visible = false); this.p.yaw = 0; this.view(); const S = this.S; this.res = { q: clamp((S.sh + S.wa + S.le) / 3), bars: this.STEP.map(([k, n]) => [n.replace(/^The (.)/, (_, c) => c.toUpperCase()), S[k]]), cm: { ...this.cm } };
+    this.wait = setTimeout(() => { if (this.dead) return; const r = this.o.describe?.(this.res) || { name: this.o.title, grade: String(round(this.res.q * 100)), bars: this.res.bars }; sfx('done'); ui.reveal({ ...r, buttons: [{ label: 'Write it down', pri: 1, key: 'E', code: 'KeyE', fn: () => this.o.onDone(this.res) }] }); }, 1200);
+  }
+  dispose() { this.dead = 1; clearTimeout(this.wait); this.p.dispose(); super.dispose(); }
+}
+return { Tape };
+})();
+const { Tape } = $craft_tape;
 // ---- clothmend.js
 const $clothmend = (() => {
 // Mending: people bring you clothes that are torn. It's the first money that you can earn at the table, and now and then it's something that you have made yourself.
@@ -263,28 +388,28 @@ const WISH = {
 const TINT = { white: 0xf1ece0, yellow: 0xc79a3a, red: 0x8f2d22, pink: 0xc26a70, purple: 0x5e3a62, blue: 0x38639a, 'dark blue': 0x27365c, green: 0x24483c, brown: 0x7a5233, grey: 0x6c6a68, black: 0x17161a, 'a dark colour': 0x35343a };
 export const wishes = o => Object.entries(o.w || {}).map(([k, v]) => ({ t: WISH[k].t(v), ok: g => WISH[k].ok(g, v) })), meets = (o, g) => wishes(o).every(w => w.ok(g)), wishText = o => cap(and([...wishes(o).map(w => w.t), `judged ${Math.round(o.q * 100)} or better`]));
 // How it could look: the plainest way of making it, with everything that they have asked for
-export function want(o) { const g = plain(o.d); for (const [k, v] of Object.entries(o.w || {})) { if (k === 'c') { g.m.c = TINT[v]; if (g.m2) g.m2.c = TINT[v]; } else if (k === 'nc') { if (HUE[v].includes(toneOf(g.m.c))) g.m.c = TINT.red; } else WISH[k].set?.(g, v); } return g; }
+export function want(o) { const g = plain(o.d); for (const [k, v] of Object.entries(o.w || {})) { if (k === 'c') { g.m.c = TINT[v]; if (g.m2) g.m2.c = TINT[v]; } else if (k === 'nc') { if (HUE[v].includes(toneOf(g.m.c))) g.m.c = TINT.red; } else WISH[k].set?.(g, v); } for (const m of [g.m, g.m2]) if (m?.p && toneOf(m.d ?? 0) === toneOf(m.c)) m.d = TINT['dark blue']; return g; }
 const mock = (g, q) => ({ design: cutOf(g), comp: CLAY, gems: [], skip: [], q, sc: {}, done: 1, wear: g });
 
 // ---------- who asks ----------
 // n: how many pieces you must have made. ask: what they tell you. yes: when they have it on. no: when it is not quite what they asked for
 export const FOR9 = {
-  dorcas: { d: 'clapron', n: 2, w: { pk: 1, f: ['linen', 'cotton'] }, ask: 'I’ve burnt a hole into my apron, on the oven door. So I’d like a new one, please, with two pockets. One for my cloth, and one for my glasses. I’m always looking for my glasses.', yes: 'Oh, that’s lovely! And the cloth fits into the pocket, look! I’m going to keep it on.', no: 'Thank you, dear. It isn’t quite what I asked for, but it’s well made, and I’m going to wear it.' },
-  corwin: { d: 'clshirt', n: 3, w: { ss: 1 }, ask: 'I’d like a shirt with short sleeves. I work with sparks all day, and the long ones always end up with holes in them.', yes: 'That’s exactly right. I don’t often get something that was made just for me. Thank you.', no: 'It’s a good shirt. I’ll have to roll up the sleeves, but that’s all right. Thank you.' },
-  tamsin: { d: 'clskirt', n: 4, w: { c: 'dark blue', long: 1 }, ask: 'I have to speak to the council next week. They always look at your clothes first, and then they decide whether they’re going to listen. So a long skirt, please, in dark blue.', yes: 'That’s perfect. Now they’ll have to find another reason not to listen to me.', no: 'It isn’t quite what I asked for. But it’s good work, and they won’t know the difference. Thank you.' },
-  josse: { d: 'cltrousers', n: 5, w: { slim: 1, f: ['wool', 'felt'] }, ask: 'I need trousers that don’t get caught on my ladder. So narrow legs, please. And something warm, in wool. It’s cold up there in the evenings.', yes: 'They’re warm, and they don’t flap about. I think I’ll take the high ladder tonight. Thank you!', no: 'Thank you! They’re not exactly how I imagined them, but they’re a lot better than the old ones.' },
-  leonie: { d: 'clvest', n: 6, w: { pk: 2 }, ask: 'I’m forever putting my pencil down somewhere, and then I can’t find it. I’d like a waistcoat with three pockets, please.', yes: 'Three pockets! One for the pencil, one for my glasses, and one for the letter that I should have answered weeks ago.', no: 'It’s very pretty, thank you. I’ll just have to go on putting my pencil behind my ear.' },
-  bram: { d: 'cltrousers', n: 7, w: { c: 'a dark colour' }, ask: 'The dust gets into everything up here. I’d like trousers in a dark colour, so that I can go straight from work to the tavern.', yes: 'Dark. Good. And there’s room at the knees. I’ve been kneeling in the wrong trousers for thirty years.', no: 'Thanks. They’re a bit light for the mine, so I’ll keep them for Sundays.' },
-  odile: { d: 'clshirt', n: 8, w: { b: 'no' }, ask: 'My fingers don’t like buttons any more. I’d like a blouse that I can close without any. Laces would be all right.', yes: 'I got it on all by myself. You don’t know what that means to me. Thank you.', no: 'It’s very neatly made. Somebody will have to help me with the buttons, but I’ll manage. Thank you.' },
-  bettany: { d: 'cldress', n: 9, w: { p: 'flowers' }, ask: 'I’d like a dress with flowers on it. I know, everybody expects that from me! But I like flowers. That’s why I sell them.', yes: 'Oh, look at it! I’m going to stand right in the middle of the cart, and nobody will find me!', no: 'It’s a lovely dress, thank you. I’ll put a real flower on it, and then it’s just right.' },
-  gaunt: { d: 'clvest', n: 10, w: { p: 'a pattern' }, ask: 'When I sell something, three hundred people are supposed to look at me. I’d like a waistcoat with a pattern on it. You don’t have to be careful.', yes: 'Excellent. People are going to see that from the back row.', no: 'It’s very sober. Well, then I’ll have to speak a little louder. Thank you.' },
-  dilys: { d: 'cljacket', n: 12, w: { pk: 2 }, ask: 'I need a jacket with three pockets. One for the compass, one for the chalk, and one for my lunch. At the moment it’s all in the same one.', yes: 'Three! Now my bread isn’t going to taste of chalk any more. Thank you!', no: 'It’s great, thank you! I’ll go on eating bread with chalk on it. I’m used to it.' },
-  nettie: { d: 'clcloak', n: 13, w: { k: 'hood' }, ask: 'I stand out on the square all day, love, and the wind comes straight up from the harbour. I’d like a cloak with a hood.', yes: 'Ooh, feel how warm that is! And I can pull the hood right down over my ears. Thank you, love!', no: 'That’s kind of you, love. It hasn’t got a hood, but it’s lovely and warm. I’ll put a scarf on.' },
-  ysolde: { d: 'cldress', n: 15, w: { f: ['velvet'], nc: 'green' }, ask: 'There’s a dinner at the guild hall soon, and I’ve worn the same green dress to it for six years. I’d like velvet this time. Any colour will do, as long as it isn’t green.', yes: 'I knew that you were good, but I didn’t expect this. I think I’m going to arrive a little late, so that everybody sees it.', no: 'It’s well sewn, I’ll give you that. But it isn’t what we agreed on. I’ll wear it, and I’ll pay you for the work.' },
-  hesper: { d: 'cljacket', n: 16, w: { f: ['wool', 'felt'], k: 'stand' }, ask: 'I sit in a cold room with my scales, because warm air makes them move. I’d like a jacket that I can wear indoors. In wool, with a standing collar.', yes: 'It’s warm, and I can still move my arms. You’d be surprised how rarely anybody thinks of that.', no: 'It’s well made. It isn’t what I asked for, and I think you know that. But I’ll wear it. Thank you.' },
-  tobit: { d: 'clcoat', n: 18, w: { f: ['wool', 'felt'], long: 1 }, ask: 'It’s draughty in the lighthouse. There are two hundred steps, and the wind comes up all of them. I’d like a long coat, in wool, if that’s possible.', yes: 'Now that’s a coat. My father had one like this, with the same heavy feel to it. I hadn’t thought about it for years. Thank you.', no: 'It’s a good coat, thank you. I’ll put something warm on underneath, and then I won’t even feel the wind.' },
-  perpetua: { d: 'clcloak', n: 20, w: { li: 'silk' }, ask: 'I need a cloak for the theatre, my dear. It should be lined with silk. Nobody sees the lining, of course, but I know that it’s there.', yes: 'Oh, how it moves! And the lining feels wonderful. I’m going to leave it open, so that people can see it after all.', no: 'It’s very handsome, my dear. There’s no silk in it, but I won’t tell anybody if you don’t.' },
-  soraya: { d: 'clcoat', n: 22, w: { b: 'double', c: 'blue' }, ask: 'My old coat has been to sea for eleven years, and it looks like it. I’d like a new one in blue, with two rows of buttons.', yes: 'Two rows, as it should be. Now my crew can tell from a mile away who’s coming.', no: 'It’s a fine coat. It isn’t what a captain wears, but I’m going to wear it anyway. Thank you.' },
+  dorcas: { d: 'clapron', n: 2, w: { pk: 1, f: ['linen', 'cotton'] }, ask: 'I’ve burnt a hole into my apron, on the oven door. So I’d like a new one, please, with two pockets. One for my cloth, and one for my glasses. I’m always looking for my glasses.', yes: 'Oh, that’s lovely! And the cloth fits into the pocket, look! I’m going to keep it on.', no: 'Thank you, dear. It isn’t quite what I asked for, but it’s well made, and I’m going to wear it.', m: 'There, that’s done. And you don’t have to tell anybody the numbers, dear.' },
+  corwin: { d: 'clshirt', n: 3, w: { ss: 1 }, ask: 'I’d like a shirt with short sleeves. I work with sparks all day, and the long ones always end up with holes in them.', yes: 'That’s exactly right. I don’t often get something that was made just for me. Thank you.', no: 'It’s a good shirt. I’ll have to roll up the sleeves, but that’s all right. Thank you.', m: 'My shoulders have got wider. That’s the hammer. I didn’t know that it was that much.' },
+  tamsin: { d: 'clskirt', n: 4, w: { c: 'dark blue', long: 1 }, ask: 'I have to speak to the council next week. They always look at your clothes first, and then they decide whether they’re going to listen. So a long skirt, please, in dark blue.', yes: 'That’s perfect. Now they’ll have to find another reason not to listen to me.', no: 'It isn’t quite what I asked for. But it’s good work, and they won’t know the difference. Thank you.', m: 'That was quick. Good. I have to be somewhere else in ten minutes.' },
+  josse: { d: 'cltrousers', n: 5, w: { slim: 1, f: ['wool', 'felt'] }, ask: 'I need trousers that don’t get caught on my ladder. So narrow legs, please. And something warm, in wool. It’s cold up there in the evenings.', yes: 'They’re warm, and they don’t flap about. I think I’ll take the high ladder tonight. Thank you!', no: 'Thank you! They’re not exactly how I imagined them, but they’re a lot better than the old ones.', m: 'I’ve never been measured before. I always bought the ones that were nearly right.' },
+  leonie: { d: 'clvest', n: 6, w: { pk: 2 }, ask: 'I’m forever putting my pencil down somewhere, and then I can’t find it. I’d like a waistcoat with three pockets, please.', yes: 'Three pockets! One for the pencil, one for my glasses, and one for the letter that I should have answered weeks ago.', no: 'It’s very pretty, thank you. I’ll just have to go on putting my pencil behind my ear.', m: 'I tried to stand still. It’s harder than it looks, isn’t it?' },
+  bram: { d: 'cltrousers', n: 7, w: { c: 'a dark colour' }, ask: 'The dust gets into everything up here. I’d like trousers in a dark colour, so that I can go straight from work to the tavern.', yes: 'Dark. Good. And there’s room at the knees. I’ve been kneeling in the wrong trousers for thirty years.', no: 'Thanks. They’re a bit light for the mine, so I’ll keep them for Sundays.', m: 'Is that all? It took longer to try on my last pair.' },
+  odile: { d: 'clshirt', n: 8, w: { b: 'no' }, ask: 'My fingers don’t like buttons any more. I’d like a blouse that I can close without any. Laces would be all right.', yes: 'I got it on all by myself. You don’t know what that means to me. Thank you.', no: 'It’s very neatly made. Somebody will have to help me with the buttons, but I’ll manage. Thank you.', m: 'Thank you for being so careful. I think I’ve got a little smaller again.' },
+  bettany: { d: 'cldress', n: 9, w: { p: 'flowers' }, ask: 'I’d like a dress with flowers on it. I know, everybody expects that from me! But I like flowers. That’s why I sell them.', yes: 'Oh, look at it! I’m going to stand right in the middle of the cart, and nobody will find me!', no: 'It’s a lovely dress, thank you. I’ll put a real flower on it, and then it’s just right.', m: 'That tickled! But now it’s going to fit, so it was worth it.' },
+  gaunt: { d: 'clvest', n: 10, w: { p: 'a pattern' }, ask: 'When I sell something, three hundred people are supposed to look at me. I’d like a waistcoat with a pattern on it. You don’t have to be careful.', yes: 'Excellent. People are going to see that from the back row.', no: 'It’s very sober. Well, then I’ll have to speak a little louder. Thank you.', m: 'Write down what the tape says, and not what you’d like to tell me. I had a very good lunch.' },
+  dilys: { d: 'cljacket', n: 12, w: { pk: 2 }, ask: 'I need a jacket with three pockets. One for the compass, one for the chalk, and one for my lunch. At the moment it’s all in the same one.', yes: 'Three! Now my bread isn’t going to taste of chalk any more. Thank you!', no: 'It’s great, thank you! I’ll go on eating bread with chalk on it. I’m used to it.', m: 'That’s a nice tape. Mine is fifty metres long, and it’s always full of mud.' },
+  nettie: { d: 'clcloak', n: 13, w: { k: 'hood' }, ask: 'I stand out on the square all day, love, and the wind comes straight up from the harbour. I’d like a cloak with a hood.', yes: 'Ooh, feel how warm that is! And I can pull the hood right down over my ears. Thank you, love!', no: 'That’s kind of you, love. It hasn’t got a hood, but it’s lovely and warm. I’ll put a scarf on.', m: 'There we are, love. Leave me a little room in it. I wear two cardigans in the winter.' },
+  ysolde: { d: 'cldress', n: 15, w: { f: ['velvet'], nc: 'green' }, ask: 'There’s a dinner at the guild hall soon, and I’ve worn the same green dress to it for six years. I’d like velvet this time. Any colour will do, as long as it isn’t green.', yes: 'I knew that you were good, but I didn’t expect this. I think I’m going to arrive a little late, so that everybody sees it.', no: 'It’s well sewn, I’ll give you that. But it isn’t what we agreed on. I’ll wear it, and I’ll pay you for the work.', m: 'Good. Most people only look at me and guess, and then they’re surprised when it doesn’t fit.' },
+  hesper: { d: 'cljacket', n: 16, w: { f: ['wool', 'felt'], k: 'stand' }, ask: 'I sit in a cold room with my scales, because warm air makes them move. I’d like a jacket that I can wear indoors. In wool, with a standing collar.', yes: 'It’s warm, and I can still move my arms. You’d be surprised how rarely anybody thinks of that.', no: 'It’s well made. It isn’t what I asked for, and I think you know that. But I’ll wear it. Thank you.', m: 'I would have written it down to the millimetre. But it’s your trade, and not mine.' },
+  tobit: { d: 'clcoat', n: 18, w: { f: ['wool', 'felt'], long: 1 }, ask: 'It’s draughty in the lighthouse. There are two hundred steps, and the wind comes up all of them. I’d like a long coat, in wool, if that’s possible.', yes: 'Now that’s a coat. My father had one like this, with the same heavy feel to it. I hadn’t thought about it for years. Thank you.', no: 'It’s a good coat, thank you. I’ll put something warm on underneath, and then I won’t even feel the wind.', m: 'I haven’t stood up this straight for a long time. That felt good, actually.' },
+  perpetua: { d: 'clcloak', n: 20, w: { li: 'silk' }, ask: 'I need a cloak for the theatre, my dear. It should be lined with silk. Nobody sees the lining, of course, but I know that it’s there.', yes: 'Oh, how it moves! And the lining feels wonderful. I’m going to leave it open, so that people can see it after all.', no: 'It’s very handsome, my dear. There’s no silk in it, but I won’t tell anybody if you don’t.', m: 'I used to be two sizes smaller, my dear. But I was never as comfortable as I am now.' },
+  soraya: { d: 'clcoat', n: 22, w: { b: 'double', c: 'blue' }, ask: 'My old coat has been to sea for eleven years, and it looks like it. I’d like a new one in blue, with two rows of buttons.', yes: 'Two rows, as it should be. Now my crew can tell from a mile away who’s coming.', no: 'It’s a fine coat. It isn’t what a captain wears, but I’m going to wear it anyway. Thank you.', m: 'On a ship they just hold it up against you and say that it fits. I like this better.' },
 };
 const WHO = [['Mrs Lund', 'The boys have grown again. Nothing they own fits them any more.', 'cltrousers clshirt'], ['The cook at the town hall', 'I need a new one every half year. It’s the gravy.', 'clapron'], ['The Three Barrels', 'It’s for the new girl behind the bar. She starts on Friday.', 'clapron clskirt'], ['A carter from the hills', 'I sat down on a nail. That’s all there is to say about it.', 'cltrousers'], ['Farmer Ode', 'The goat has eaten my good one. I’d like another one before my wife notices.', 'clshirt'], ['The school in Lantern Street', 'It’s for the new teacher. His case fell off the coach on the way here.', 'clshirt cltrousers clvest'],
   ['Old Pettibone', 'My wife says that I’ve worn mine for long enough. I bought it the year we got married.', 'clvest clcoat cljacket'], ['Captain Venn’s mate', 'I’m going home for the first time in two years, and I’d like to look all right.', 'clshirt clvest cltrousers'], ['Tilda Marsh', 'Nothing fits me since the baby came, and I’m tired of holding everything together with pins.', 'clskirt cldress'], ['Wilhelmina Ross', 'My sister is getting married, and I’ve promised her that I won’t come in my old one.', 'cldress clskirt'], ['A teacher of dancing', 'It has to move when I move. That’s all I ask.', 'clskirt cldress'],
@@ -296,7 +421,7 @@ const COLS = ['blue', 'green', 'red', 'white', 'brown', 'grey', 'yellow', 'pink'
 const homeStep = id => S.hm === 'cloth' && !!S.hs?.cloth?.st?.[id], top9 = o => Math.round(o.max * (homeStep('mirror') ? 1.1 : 1)); // what you have built at home (h_cloth.js): one more order, and a tenth more for each
 export const ordMax = () => 2 + (T.made() >= 10 ? 1 : 0) + (T.made() >= 25 ? 1 : 0) + (homeStep('loft') ? 1 : 0) + sk('clorder'), open9 = () => q9().hi && q9().q >= 3, name = o => o.k ? CAST[o.k].n : o.who, whoT = o => o.k ? CAST[o.k].n : low(o.who.replace(/^(?!(A|An|The) )/, '\u0001')).replace('\u0001', ''), him = k => CAST[k].f ? 'her' : 'him', he = k => CAST[k].f ? 'she' : 'he';
 function price(o) { const v = itemValue(mock(want(o), .8)) * (o.w.e ? 1.3 : 1); o.max = Math.max(30, Math.round(v * 1.35 * 1.5 / 5) * 5); return o; }
-export const payFor = (o, it) => Math.max(5, Math.round(Math.min(itemValue(it) * 1.35, o.max) * (homeStep('mirror') ? 1.1 : 1) * guildFour('cloth') * (1 + .06 * sk('clpay')) * (meets(o, it.wear) ? 1 : .75)));
+export const payFor = (o, it) => Math.max(5, Math.round(Math.min(itemValue(it) * 1.35, o.max) * (homeStep('mirror') ? 1.1 : 1) * guildFour('cloth') * (1 + .06 * sk('clpay')) * (1 + .08 * (size(o)?.q || 0)) * (meets(o, it.wear) ? 1 : .75)));
 function wishFor(d, r, fix) {
   const w = { ...(fix || {}) }, L = MAY[d].filter(k => !(k in w) && !(k === 'c' && 'nc' in w)), n = Math.max(0, (T.made() > 8 && r() < .55 ? 2 : 1) - Object.keys(w).length), F = T.fabs(); for (let i = 0; i < n && L.length; i++) {
     const k = L.splice(Math.floor(r() * L.length), 1)[0], one = A => A[Math.floor(r() * A.length)]; if (k === 'long' && 'short' in w || k === 'short' && 'long' in w) continue; w[k] = k === 'c' ? one(COLS) : k === 'p' ? one(['stripes', 'checks', 'dots', 'flowers', 'stars']) : k === 'f' ? [one(d === 'clapron' ? ['linen', 'cotton'] : d === 'cldress' ? F.filter(f => f !== 'felt') : ['clcoat', 'cljacket'].includes(d) ? F.filter(f => ['wool', 'felt', 'velvet', 'damask'].includes(f)) : ['wool', 'felt', 'linen'])] : k === 'pk' ? (d === 'clapron' || r() < .6 ? 1 : 2) : k === 'k' ? { clcloak: 'hood', cljacket: 'stand', clshirt: one(['stand', 'frill']) }[d] : k === 'b' ? { clcoat: 'double', clshirt: one(['no', 'small']) }[d] : 1;
@@ -320,7 +445,19 @@ export function refill(L) {
 export const morning = L => { Fa.morning(L); refill(L); Mn.refill(L); };
 
 // ---------- handing it over ----------
+export const hook = { play: null }; // the costumes that Ottoline Vane needs (stage.js): { n: which play, L: [{ n: which part, d: what it can be, w: what would suit it }] }
+export const any9 = L => or(L.map(d => low(CUT[d].name))), wish9 = o => wishes(o).map(w => w.t).join(' and ');
+function stage9(back) {
+  const c = open9() && hook.play?.(); if (!c?.L.length) return null; return P.rows(...c.L.map(o => { const L = clothIn(S.items).filter(i => o.d.includes(i.design)), it = L.find(i => meets(o, i.wear)) || L[0], d = o.d.find(T.known); return P.row(o.n, `${cap(any9(o.d))}, ${wish9(o)}. ${it ? meets(o, it.wear) ? 'You have it ready. Take it to the playhouse.' : 'You have one that isn’t quite right for the part, but they’d take it.' : ''}`, el('i', 'rpic cl9', T.look(d || o.d[0], want({ d: d || o.d[0], w: o.w }))), d ? btn('Draw it', () => { close(true); T.draw(T.cl().lg[d] || plain(d), () => book(back), { d, w: o.w, q: .5 }); }, { pri: it ? 0 : 1 }) : el('span', 'note', 'You don’t have this pattern yet')); }));
+}
 const fits = o => clothIn(S.items).filter(i => i.design === o.d && i.q >= o.q - .004).sort((a, b) => meets(o, b.wear) - meets(o, a.wear) || b.q - a.q);
+// The measurements of somebody by name, as you've taken them with the tape: S.cl9.sz[k] = { q: how well, d: the day, cm }. They keep for good. Whoever has been measured needs fewer pins, and pays a little more for a piece that fits
+export const size = o => o.k ? S.cl9?.sz?.[o.k] : null, sized = d => Math.max(0, ...openFor(d).map(o => size(o)?.q || 0));
+function measure(k, o) {
+  const s = CAST[k], n = Math.floor(T.made() / 4), back = () => G.back9(); G.aside(() => new Tape({ s, d: o.d, title: s.n, sub: `For ${o.d === 'cltrousers' ? 'the trousers' : `the ${low(CUT[o.d].name)}`}`, steady: Math.min(.6, .08 * n), onCancel: back,
+    describe: r => ({ name: `${s.n.split(' ')[0]}’s measurements`, grade: String(Math.round(r.q * 100)), bars: r.bars, text: `${r.cm.sh} across the shoulders, ${r.cm.wa} round the waist, ${r.cm.le} long. You’ll need fewer pins now.` }),
+    onDone: async r => { (q9().sz ||= {})[k] = { q: Math.round(r.q * 100) / 100, d: S.day, cm: r.cm }; gain(Math.round(XP.order * .3)); await back(); G.save(); toast('Written down in the order book.', 'good', 3600); say(k, FOR9[k].m, [bye()]); } }), Dw.home() === 'cloth' ? undefined : T.has() ? 'sm_cloth' : 'tailor');
+}
 export const openFor = d => S.cl9?.o?.filter(o => o.d === d) || [], ready9 = o => fits(o).some(i => meets(o, i.wear));
 function done(o, it) {
   const q = q9(), p = payFor(o, it), all = meets(o, it.wear); G.take(it); q.o = q.o.filter(x => x !== o); q.od = (q.od || 0) + 1; earn(p); sfx('coins', 7); gain(XP.order + XP.sold(p)); S.stat.sold++; Rp.did('prompt', 1.2); S.rep.commons += 1; S.rep.renown += (.5 + it.q) * (1 + .5 * sk('clname')); (S.today ||= []).push([itemName(it), p, `You made it for ${whoT(o)}`]); if (o.k) { q.nd[o.k] = S.day; warm(o.k, all ? 10 : 5); (S.log ||= []).push(`Day ${S.day}. You made ${/^(a|e|i|o)/i.test(CUT[o.d].name) ? 'an' : 'a'} ${low(CUT[o.d].name)} for ${CAST[o.k].n}.`.replace('a trousers', 'trousers')); wears(o.k, it); T.one(); } else { warm('florian', 1); T.sold(it); } changed('stock'); return { p, all };
@@ -334,17 +471,17 @@ async function change(o, it) { // they go behind a door for a moment, and come b
   const k = o.k, F = FOR9[k]; close(true); if (G.busy) return; G.busy = true; let a; try { await fade(true); sfx('leaf'); a = done(o, it); await new Promise(r => setTimeout(r, 420)); await fade(false); } finally { G.busy = false; } toast(`${CAST[k].n} paid ${crowns(a.p)}.`, 'good', 5000); G.save(); say(k, a.all ? F.yes : F.no, [bye()]);
 }
 function asks(k) {
-  const o = S?.cl9?.o?.find(x => x.k === k); if (!o || !FOR9[k] || !G) return []; const back = () => G.talkTo(k), L = fits(o), n = low(CUT[o.d].name), F = FOR9[k], A = { t: `Ask what ${he(k)} would like to wear`, note: L.length || o.a ? '' : 'New', fn: () => chain(k, [F.ask], () => { o.a = 1; G.save(); back(); }, 1) }; if (!L.length) return [A];
+  const o = S?.cl9?.o?.find(x => x.k === k); if (!o || !FOR9[k] || !G) return []; const back = () => G.talkTo(k), L = fits(o), n = low(CUT[o.d].name), F = FOR9[k], A = { t: `Ask what ${he(k)} would like to wear`, note: L.length || o.a ? '' : 'New', fn: () => chain(k, [F.ask], () => { o.a = 1; G.save(); back(); }, 1) }; if (!L.length) return o.a && !size(o) && G.aside ? [{ t: `Take ${he(k) === 'she' ? 'her' : 'his'} measurements`, note: 'New', fn: () => measure(k, o) }, A] : [A];
   return [{ t: `Give ${him(k)} the ${n}`, note: 'New', fn: () => pickOne(o, L, it => change(o, it), back) }, A];
 }
 // So that you can be led to somebody whose piece is ready
 export const active = () => (S.cl9?.o || []).filter(o => o.k && ready9(o)).slice(0, 2).map(o => ({ t: `For ${CAST[o.k].n}`, s: `The ${low(CUT[o.d].name)} ${o.d === 'cltrousers' ? 'are' : 'is'} ready. Take ${o.d === 'cltrousers' ? 'them' : 'it'} to ${him(o.k)}.`, at: o.k }));
 // A line for each wish: whether a design has it already. Stands below the drawing, and at the table
-export const ticks = (o, g) => wishes(o).map(w => { const on = w.ok(g); return el('span', on ? 'wyes' : 'wno', `${on ? '✓' : '○'} ${w.t}`); });
+export const ticks = (o, g) => wishes(o).map(w => { const on = w.ok(g); return el('span', on ? 'wyes' : 'wopn', `${on ? '✓' : '○'} ${w.t}`); });
 export const his = () => P.note('The order book', ['It’s full of names and numbers. Neck, chest, waist, arm, and how long it should be.', 'Next to some of the names it says “breathe in” or “ticklish”.']);
 export function book(back, mend) { // mend: you've come from the basket with the torn things, so they are at the top
   if (!open9() && !Mn.open()) return his(); refill(); Mn.refill();
-  P.sheet('The order book', () => !q9().o.length && !Mn.waiting().length ? 'Nothing new today' : T.has() ? 'What people have asked you for, with their measurements' : 'Florian has measured them all. He gives these to you', draw => { const q = q9(), M = Mn.rows(() => book(back, mend)), A = q.o.length ? P.rows(...q.o.map(o => {
-    const L = fits(o), best = L[0], full = best && meets(o, best.wear), t = o.k ? FOR9[o.k].ask : o.say, can = T.known(o.d); return P.row(`${CUT[o.d].name} for ${whoT(o)}`, `“${t}” ${wishText(o)}. ${o.k ? `There’s no hurry.` : `Wanted by day ${o.due}.`} ${best ? `${full ? 'You have it ready.' : 'You have one that isn’t quite what was asked for.'} That would bring you ${crowns(payFor(o, best))}.${o.k ? ` You can take it to ${him(o.k)} yourself, or leave it here.` : ''}` : `${o.k ? cap(he(o.k)) : 'They'} can spend up to ${crowns(top9(o))}.`}`, el('i', 'rpic cl9', T.look(o.d, want(o))),
-      best ? btn(o.k ? 'Leave it here' : 'Hand it over', () => pickOne(o, L, it => { const a = done(o, it); toast(`${name(o)} paid ${crowns(a.p)}.`, 'good', 5000); refill(); G.save(); book(back, mend); }, () => book(back, mend)), { pri: 1 }) : can ? btn('Draw it', () => { close(true); T.draw(T.cl().lg[o.d] || plain(o.d), () => book(back), o); }, { pri: 1 }) : el('span', 'note', 'You don’t have this pattern yet')); })) : open9() || !Mn.waiting().length ? P.empty('Somebody is going to need something sooner or later. Look again tomorrow.') : null; const fa = Fa.line(); return [...(mend ? M : []), fa ? el('p', 'note', fa) : null, M.length && A ? P.h4('To sew') : null, A, ...(mend ? [] : M), q.od ? el('p', 'note', `You have finished ${q.od} ${q.od === 1 ? 'order' : 'orders'} so far.`) : null, el('div', 'acts', back ? btn('Back', () => { close(true); back(); }) : null, btn('Go to the cutting table', () => { close(true); T.plan(); }))]; }, { size: 'mid' });
+  P.sheet('The order book', () => !q9().o.length && !Mn.waiting().length ? 'Nothing new today' : T.has() ? 'What people have asked you for' : 'Florian gives these to you', draw => { const q = q9(), M = Mn.rows(() => book(back, mend)), A = q.o.length ? P.rows(...q.o.map(o => {
+    const L = fits(o), best = L[0], full = best && meets(o, best.wear), t = o.k ? FOR9[o.k].ask : o.say, can = T.known(o.d); return P.row(`${CUT[o.d].name} for ${whoT(o)}`, `“${t}” ${wishText(o)}. ${o.k ? `There’s no hurry.` : `Wanted by day ${o.due}.`} ${best ? `${full ? 'You have it ready.' : 'You have one that isn’t quite what was asked for.'} That would bring you ${crowns(payFor(o, best))}.${o.k ? ` You can take it to ${him(o.k)} yourself, or leave it here.` : ''}` : `${o.k ? cap(he(o.k)) : 'They'} can spend up to ${crowns(top9(o))}.${o.k && can ? size(o) ? ` You have ${CAST[o.k].f ? 'her' : 'his'} measurements.` : ` If you go and take ${CAST[o.k].f ? 'her' : 'his'} measurements first, you’ll need fewer pins.` : ''}`}`, el('i', 'rpic cl9', T.look(o.d, want(o))),
+      best ? btn(o.k ? 'Leave it here' : 'Hand it over', () => pickOne(o, L, it => { const a = done(o, it); toast(`${name(o)} paid ${crowns(a.p)}.`, 'good', 5000); refill(); G.save(); book(back, mend); }, () => book(back, mend)), { pri: 1 }) : can ? btn('Draw it', () => { close(true); T.draw(T.cl().lg[o.d] || plain(o.d), () => book(back), o); }, { pri: 1 }) : el('span', 'note', 'You don’t have this pattern yet')); })) : open9() || !Mn.waiting().length ? P.empty('Somebody is going to need something sooner or later. Look again tomorrow.') : null; const fa = Fa.line(), st = stage9(back); return [...(mend ? M : []), fa ? el('p', 'note', fa) : null, (M.length || st) && A ? P.h4('To sew') : null, A, st ? P.h4(`Costumes for “${hook.play().n}”`) : null, st, ...(mend ? [] : M), q.od ? el('p', 'note', `You have finished ${q.od} ${q.od === 1 ? 'order' : 'orders'} so far.`) : null, el('div', 'acts', back ? btn('Back', () => { close(true); back(); }) : null, btn('Go to the cutting table', () => { close(true); T.plan(); }))]; }, { size: 'mid' });
 }

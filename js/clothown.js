@@ -585,7 +585,7 @@ export const MACH = {
   s: { up: 'cwheel', at: 'wheel', n: 'The spinning wheel', sub: 'The finer the thread, the better the cloth', where: 'You need a spinning wheel for that. Jasper Sedge builds them.' },
 };
 export const lv9 = k => S.up?.[MACH[k].up] || 0, kindOf = m => m.p === OWN ? entry(m.d)?.k || 'w' : 'd', any9 = () => ['w', 'p', 'd'].some(k => lv9(k) > 0);
-const LEN = k => lv9(k) > 1 ? [4, 8, 12, 20] : [4, 8, 12], BASE = 0xf1ece0; // plain white cloth goes into the vat
+const LEN = k => [4, 8, 12, ...(lv9(k) > 1 ? [20] : []), ...(T.room() === 'whall' ? [30] : [])], BASE = 0xf1ece0; /* the looms, the vats and the table in the weaving hall take longer pieces */ // plain white cloth goes into the vat
 
 // ---------- the book ----------
 export const list = k => k === 'd' ? cl().dy.filter(q => !q.off).map(q => ({ k: 'd', id: q.c, ...q })) : Object.values(cl().pw).filter(e => e.k === k && !e.off).sort((a, b) => (b.z || 0) - (a.z || 0) || b.id - a.id); // z: when it was used last
@@ -621,6 +621,10 @@ function costs(k, e, A) { const p = FAB[A.f].p, n = A.n; if (k === 'w') { const 
 const HEART = 4, knows = k => (cl().mk9[k] || 0) >= HEART && (cl().hq9[k] || 0) >= .7, heartQ = k => Math.min(cl().hq9[k] || 0, .76 + .03 * lv9(k));
 function bring(k, e, A, q, m = matOf(k, e, A)) { // onto the shelf
   const z = cl(), key = matKey(m), had = z.st[key] || 0, o = z.cq[key] ?? q; z.cq[key] = Math.round((o * had + q * A.n) / (had + A.n) * 1000) / 1000; z.st[key] = r1(had + A.n); z.mk9[k] = (z.mk9[k] || 0) + 1; z.hq9[k] = Math.max(z.hq9[k] || 0, q); if (k === 'w') { const y = (had * (z.cy[key] || 0) + A.n * yarn9(A)) / (had + A.n); if (y > .004) z.cy[key] = Math.round(y * 1000) / 1000; else delete z.cy[key]; } const K = Object.keys(z.cq); if (K.length > 90) for (const x of K) if (!z.st[x]) { delete z.cq[x]; delete z.cy[x]; } if (k !== 'd') e.z = z.tk = (z.tk || 0) + 1; if (k === 'w') z.lo = key; else if (k === 'd') z.va = e.c; else z.pr = e.L.find(o => o[1] >= 0)?.[1] ?? z.pr; /* what stands on the loom, in the vat and in the tray (loomkit.js) */ gain(16 + 26 * q); G.workTime(.35 + .02 * A.n); changed('stock'); G.save(); return m;
+}
+// What somebody else weaves for you (weavecrew.js). e: the pattern, or nothing for plain cloth in the colour c. You don't learn anything from it
+export function loomed(e, f, n, c) {
+  const m = e ? matOf('w', e, { f, n }) : { f, c }, key = matKey(m), cost = Math.round(T.less(n * FAB[f].p * .6)); return { e, m, key, have: cl().st[key] || 0, cost, make(q) { const z = cl(), had = z.st[key] || 0; S.money -= cost; if (e) { const o = z.cq[key] ?? q; z.cq[key] = Math.round((o * had + q * n) / (had + n) * 1000) / 1000; if (z.cy[key]) z.cy[key] = Math.round(z.cy[key] * had / (had + n) * 1000) / 1000; } z.st[key] = r1(had + n); changed('stock'); } };
 }
 // What your own thread adds to the cloth. y9: how much of it was your own, and how good
 const yarn9 = A => A.y9 ? A.y9[0] * (.10 + .20 * A.y9[1]) : 0;

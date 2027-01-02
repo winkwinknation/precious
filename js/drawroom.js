@@ -6,7 +6,7 @@ import { Create, row, chips, dots } from './create.js';
 import { Person } from './people.js';
 import { forget } from './figure.js';
 import { sfx } from './audio.js';
-import { FAB, FK, TONES, PAT, CUT, CK, cutOf, can, plain, baseName, metreCost, homemade, nearTone } from './cloth.js';
+import { FAB, FK, TONES, PAT, CUT, CK, cutOf, can, plain, baseName, metreCost, homemade, nearTone, buttons, metalHex } from './cloth.js';
 import { ownpat$OWN as OWN, ownpat$TRY as TRY, ownpat$LIB as LIB, ownpat$entry as entry, ownpat$lines as lines, ownpat$sizeT as sizeT, ownpat$put as putTex } from './core.js'; import { SUBS, GOOD9, small9, mainC, mix, READY } from './patroom.js'; import { PLACES, placesOf, worn, seeOf, line9 } from './needle.js';
 
 const pick = L => L[Math.floor(Math.random() * L.length)], rnd = (a, b) => a + Math.random() * (b - a), h4 = t => el('h4', '', t);
@@ -25,7 +25,7 @@ const WORDS = { s: SLV, n: NCK, c: COL, b: CLO, hm: HEM, sa: BEL }, BUT = [0xb08
 export const parts = g => [['m', { dress: 'Bodice', cloak: 'Cloak' }[g.t] || 'The whole piece'], ...(g.t === 'dress' ? [['m2', 'Skirt']] : can(g, 'sleeve') && g.s !== 'none' ? [['m2', 'Sleeves']] : []), ...(can(g, 'trim') && (g.c && g.c !== 'none' && !['lapel', 'shawl'].includes(g.c) || g.cf || g.fr || g.p || g.hm && g.hm !== 'none' || g.t === 'vest') || ['lapel', 'shawl'].includes(g.c) ? [['m3', { vest: 'Edges', skirt: 'Hem', jacket: 'Collar', coat: 'Collar' }[g.t] || 'Collar and trim']] : []), ...(can(g, 'lining') ? [['m4', 'Lining']] : []), ...(g.sa && g.sa !== 'none' ? [['sam', g.sa === 'belt' ? 'Belt' : 'Sash']] : [])];
 // Some things don't go together: a long coat without any width would catch on the legs
 export function tidy(g) {
-  for (const k in OPT) if (OPT[k][g.t] && g[k] !== undefined && !OPT[k][g.t].includes(g[k])) g[k] = OPT[k][g.t][0]; if (g.t === 'coat' && (g.l ?? .5) > .6) g.f = Math.max(g.f ?? .4, .3 + (g.l - .6) * .5); if (['cap', 'none'].includes(g.s)) delete g.cf; if (['jacket', 'coat'].includes(g.t)) { if (g.m2) g.sm = 1; else delete g.sm; } for (const k of ['m2', 'm3', 'm4', 'sam']) if (g[k] && !g[k].f) delete g[k]; return g;
+  for (const k in OPT) if (OPT[k][g.t] && g[k] !== undefined && !OPT[k][g.t].includes(g[k])) g[k] = OPT[k][g.t][0]; if (g.t === 'coat' && (g.l ?? .5) > .6) g.f = Math.max(g.f ?? .4, .3 + (g.l - .6) * .5); if (['cap', 'none'].includes(g.s)) delete g.cf; if (g.bm && !buttons(g)) delete g.bm; if (['jacket', 'coat'].includes(g.t)) { if (g.m2) g.sm = 1; else delete g.sm; } for (const k of ['m2', 'm3', 'm4', 'sam']) if (g[k] && !g[k].f) delete g[k]; return g;
 }
 // Something nobody has asked for
 export function chance(d, fabs) {
@@ -85,7 +85,7 @@ const PAGE = {
     ...(['skirt', 'dress'].includes(g.t) ? yes(c, 'pl', 'Pleats') : []), ...(g.t === 'trousers' ? yes(c, 'cr', 'A crease down the front') : []), ...(g.t === 'shirt' ? yes(c, 'out', 'How it is worn', 'Tucked in', 'Over the trousers') : []), ...(g.t === 'vest' ? yes(c, 'pt', 'Two points at the front') : []), ...(g.t === 'apron' ? [h4('Bib'), chips([[0, 'No'], [1, 'Yes']], g.bib === 0 ? 0 : 1, v => c.set('bib', v))] : []),
   ]; } },
   parts: { n: 'Details', f: c => { const g = c.g; return [
-    ...choose(c, 'n', 'Neckline'), OPT.n[g.t] && !['shoulder', 'high'].includes(g.n) ? sl(c, 'nd', 'Depth', 'small', 'deep', .5, .1, .9) : null, ...choose(c, 'c', 'Collar'), ['lapel', 'shawl'].includes(g.c) ? sl(c, 'cw', 'Lapels', 'narrow', 'wide', .5) : null, ...choose(c, 'b', 'How it closes'), ...(OPT.b[g.t] && g.b && !['none', 'laces'].includes(g.b) ? [h4('Buttons'), dots(BUT, g.bc ?? BUT[0], v => c.set('bc', v), 'Buttons')] : []),
+    ...choose(c, 'n', 'Neckline'), OPT.n[g.t] && !['shoulder', 'high'].includes(g.n) ? sl(c, 'nd', 'Depth', 'small', 'deep', .5, .1, .9) : null, ...choose(c, 'c', 'Collar'), ['lapel', 'shawl'].includes(g.c) ? sl(c, 'cw', 'Lapels', 'narrow', 'wide', .5) : null, ...choose(c, 'b', 'How it closes'), ...(g.t === 'cloak' || OPT.b[g.t] && g.b && !['none', 'laces'].includes(g.b) ? [h4(g.t === 'cloak' ? 'The clasp' : 'Buttons'), dots(BUT, g.bm ? null : g.bc ?? BUT[0], v => { delete g.bm; c.set('bc', v); }, 'Buttons'), ...(c.o.metals?.length ? [h4(g.t === 'cloak' ? 'A clasp of real metal' : 'Buttons of real metal'), dots(c.o.metals.map(metalHex), g.bm ? metalHex(g.bm) : null, v => { g.bm = c.o.metals.find(k => metalHex(k) === v); c.set('bc', v); }, 'Metal'), el('p', 'cp', c.o.metal(g))] : [])] : []),
     ...(can(g, 'pocket') ? [h4('Pockets'), chips(g.t === 'apron' ? [[0, 'None'], [1, 'Two']] : [[0, 'None'], [1, 'Two'], [2, 'Three']], g.p || 0, v => c.set('p', v))] : []), ...choose(c, 'sa', 'Round the waist'), ...choose(c, 'hm', 'The hem'), ...(g.t === 'shirt' ? yes(c, 'fr', 'A frill down the front') : []), ...(g.t === 'dress' ? yes(c, 'ne', 'A border round the neck') : []), c.o.own?.hoop?.() ? el('p', 'cp dim', c.o.own.hoop()) : null,
   ].filter(Boolean); } },
   cloth: { n: 'Cloth', f: c => {
