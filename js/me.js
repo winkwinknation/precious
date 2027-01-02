@@ -55,7 +55,7 @@ export const GIFTS = {
 // ---------- a flaw, which gives you a third gift ----------
 // g: hundredths that are taken away. start: only for somebody who is just beginning
 export const FLAWS = {
-  debt: { n: 'Bad with money', d: 'You owe more than you admit.', e: 'Your debt is 100 crowns higher at the start.', start: 1 },
+  debt: { n: 'Bad with money', d: 'You owe more than you admit.', e: 'Your debt is half as high again at the start.', start: 1 },
   sweet: { n: 'A sweet tooth', d: 'Every morning you spend a little at the baker\u2019s. You never remember doing it.', e: 'Costs about 1 crown in 500 every morning, and never more than 400.' },
   grump: { n: 'No use before breakfast', d: 'Your hands are not awake until ten in the morning.', e: 'Until ten, your work is 5% slower and mistakes count 5% more.', g: [['steady', 5], ['swift', 5]], when: () => S.hour % 24 < 10 },
   soft: { n: 'A soft heart', d: 'You let things go for less than they are worth when somebody has a sad story, and somebody always has.', e: 'Customers pay 2% less.', g: [['price', 2]] },
@@ -86,7 +86,7 @@ export const FIRSTS = () => Object.keys(SKILL).filter(id => SKILL[id].c === 0 &&
 // Everything that only happens once: skills, somebody who knows you, a bigger debt. fresh: this is the beginning of a game
 export function settle(m, fresh) {
   const was = S.me || {}; const L = [UPS[m.up]?.sk, m.gifts?.includes('knew') ? m.pick : null].filter(id => id && SKILL[id]), had = was.sk || [];
-  if (!was.up) { let pt = was.pt || 0; const got = []; for (const id of L) { const q = SKILL[id]; pt += q.k; /* the skill costs its points as always, and you are given just as many */ if (sk(id) < q.m) { S.sk[id] = sk(id) + 1; got.push(id); } } m.sk = [...had, ...got]; m.pt = pt; const w = UPS[m.up]?.who; if (w && lvOf(w) < 1) { const f = fk(w); f.p = Math.max(f.p, 15); f.met = 1; } if (fresh && m.flaw === 'debt') { S.debt += 100; } m.d = S.day; } else Object.assign(m, { sk: was.sk, pt: was.pt, d: was.d });
+  if (!was.up) { let pt = was.pt || 0; const got = []; for (const id of L) { const q = SKILL[id]; pt += q.k; /* the skill costs its points as always, and you are given just as many */ if (sk(id) < q.m) { S.sk[id] = sk(id) + 1; got.push(id); } } m.sk = [...had, ...got]; m.pt = pt; const w = UPS[m.up]?.who; if (w && lvOf(w) < 1) { const f = fk(w); f.p = Math.max(f.p, 15); f.met = 1; } /* the bigger debt: owes9 in state.js */ void fresh; m.d = S.day; } else Object.assign(m, { sk: was.sk, pt: was.pt, d: was.d });
   S.me = m; changed('skill'); changed('me');
 }
 // Once a day. L: the lines that you read in the morning

@@ -6,7 +6,7 @@ import { THREE, V3, PI, clamp, lerp, noise3, input, upClose, envFromScene } from
 import { Indoors, inside, W2, flames } from './indoors.js';
 import * as Hearth from './hearth.js';
 import { put as put9 } from './steps9.js';
-import { Workshop, matsInit } from './workshop.js';
+import { Workshop, matsInit } from './workshop.js'; import { shelf as bookShelf, AT9 } from './libwing.js';
 import { S, STORE, VAULT, DEEPV, BULLION, MINT, MK, METALS, DEEP, used } from './state.js';
 import { CoinSea, HEAP, stage } from './coinsea.js';
 import { home, big } from './dwell.js';
@@ -96,7 +96,7 @@ export class Abode extends Indoors {
   }
   // the stand with your armour or your clothes
   form() { const p = this.H.form, was = this.formK; if (!p) return; W9.form.call(this); if (was === this.formK) return; const g = this.formG; g.position.set(p[0], p[1], p[2]); g.rotation.y = p[3]; this.spot('dress', p[0], p[1] + 1.25, p[2], 2.2, 'Choose what to wear'); /* you walk round it and its little table, not through them */ for (const s of this.fmS || []) s.off = 1; const tx = this.formTx ?? .4 * (p[4] || 1), [u, v] = turnY(tx, .08, p[3]); this.fmS = [[p[0], p[2], .17], [p[0] + u, p[2] + v, .15]].map(([x, z, h]) => ({ x, z, hx: h, hz: h, a: p[3], y0: p[1] - .1, y1: p[1] + 1.75 })); for (const s of this.fmS) this.solids.add(s); }
-  fillGoods() { this.form(); this.H.fill?.(this); this.own9(); }
+  fillGoods() { this.form(); const b9 = this.H.books || AT9[this.def.id] || (/^b9_/.test(this.def.id) ? null : AT9[this.k]); if (b9) this.part('the books', () => bookShelf(this, b9)); this.H.fill?.(this); this.own9(); }
   // What you have made in your own trade (glass, clocks, weapons), where everybody can see it. H.mine: [[x, y, z, the way it faces, length, how many, how high, 1: it hangs from there, how deep, how far from the wall]]
   own9() {
     const R = typeof this.H.mine === 'function' ? this.H.mine(this) : this.H.mine; if (!R) return; const L = (hooks.mine[this.k]?.() || []).filter(this.H.mineIf || (() => true)).slice(-R.reduce((n, q) => n + q[5], 0)), key = R.length + '|' + L.map(i => i.id).join(); if (this.ow9k === key) return; this.ow9k = key; if (this.ow9) { this.scene.remove(this.ow9); this.ow9.traverse(o => o.geometry?.dispose?.()); }

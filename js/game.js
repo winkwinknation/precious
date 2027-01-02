@@ -1,7 +1,7 @@
 import { GAME, LINE } from './core.js';
 // Glue: modes, the clock, customers, crafting sessions, the auction, saving and the title screen.
 import * as Rp from './repute.js'; import * as Gu from './guilds.js'; import * as Contest from './contest.js';  import * as Lamp9 from './lantern.js'; import * as Tale9 from './glasstale.js';  import * as Big9 from './bigtable.js';    import * as Po9 from './polinks.js'; import * as FG9 from './foodguild.js';     import * as Mach9 from './foodmach.js'; import * as Tl9 from './longtable.js'; import * as Tool9 from './foodtools.js'; import * as Cel9 from './winecellar.js'; import * as Din9 from './dinner.js';   import * as Pf9 from './petfood.js'; import { away, arrive } from './loadscreen.js'; import { V3, PI, RNG, clamp, lerp, damp, smooth, view, input, endInput, releaseLock, keepLock, atEdge, full, quality, QUALITY, setQuality, resize, warm, brew, fit, speed, look as LK } from './core.js'; import { touch } from './touch.js';
-import * as Kit from './kit.js'; import * as Mv9 from './moves.js'; import * as Camp from './camp.js'; import * as Still from './still.js'; import * as Beside from './beside.js';   import { rankAny, repOf, knownFor, fire, fmax, opened } from './state.js'; import { gearSig, leftIn, UP, alsoIn, metalsOf, znBag, znHome, znRoom, zincAt, S, start, save as store, load, erase, changed, onChange, earn, cap, used, held, room, upv, bagUsed, armsBag, armsOver, unload, itemValue, priceParts, itemName, buyerFor, lure, commission, fits, GEMS, METALS, MK, DESIGNS, alloy, upk, lvOf, shutAt, houseCut, CUTS, tre, reach, fitOf, asked, DEEPV, feeK, feeText, autoCrush, crush, dustFor, dig, asks, GOOD, extra, hardOf, TRIM, PLACES2, forArms, permitCost } from './state.js';
+import * as Kit from './kit.js'; import * as Mv9 from './moves.js'; import * as Camp from './camp.js'; import * as Still from './still.js'; import * as Beside from './beside.js';   import { rankAny, repOf, knownFor, fire, fmax, opened } from './state.js'; import { gearSig, leftIn, UP, alsoIn, metalsOf, znBag, znHome, znRoom, zincAt, S, start, save as store, load, erase, changed, onChange, earn, cap, used, held, room, upv, bagUsed, armsBag, armsOver, booksOut, unload, itemValue, priceParts, itemName, buyerFor, lure, commission, fits, GEMS, METALS, MK, DESIGNS, alloy, upk, lvOf, shutAt, houseCut, CUTS, tre, reach, fitOf, asked, DEEPV, feeK, feeText, autoCrush, crush, dustFor, dig, asks, GOOD, extra, hardOf, TRIM, PLACES2, forArms, permitCost } from './state.js';
 import * as Guild from './guild.js';
 import * as Ship from './ship.js';
 import { place } from './works.js';
@@ -13,10 +13,10 @@ import { City, PLACES, ground, mv } from './city.js';
 import { outNow, opens, untilOpen, shopsShut, KEEPS, salesLeft, nextSale, inDays, saleDay, grandDay } from './hours.js'; import * as Bd from './bidders.js'; import * as SaleUi from './saleui.js';
 import { Workshop } from './workshop.js';
 import { Mine, LEVELS, under } from './mine.js'; import * as Nether from './nether.js'; 
-import * as Old from './halls.js'; import * as Hw9 from './heirwing.js'; import * as Dv from './delve.js'; import * as Bk from './books.js'; import * as Read9 from './reading.js'; import { heir, mend as mendHeirs } from './heirs.js';
+import * as Old from './halls.js'; import * as Hw9 from './heirwing.js'; import * as Dv from './delve.js'; import * as Bk from './books.js'; import { inRoom as inRoom9 } from './libwing.js'; import * as Read9 from './reading.js'; import { heir, mend as mendHeirs } from './heirs.js';
 import { stock, open as openFind, leave as leftMine, rel, relicsOf } from './relics.js';
 import { Smelt } from './craft_smelt.js';
-import { Bench } from './craft_bench.js'; import { Forge } from './craft_forge.js'; import * as Smith from './smithing.js'; import * as Lane from './nextlane.js'; import * as Dn from './dun.js';   import * as Gk from './glasslinks.js'; import * as Ta from './tailoring.js'; import * as Stl from './steelbench.js'; import * as Eng from './engine.js'; import * as Works from './works2.js'; import { isArms } from './arms.js'; import * as Clk from './clockwork.js'; import * as Joiner from './joiner.js'; import * as Manor from './manor.js'; import * as Home from './homecoming.js'; import * as Court from './court.js';  import * as Rooms3 from './townrooms.js'; import * as Look from './lookat.js'; import * as Tales from './tales.js'; import * as Cases from './cases.js'; import * as Book2 from './secondbook.js'; import * as Magic from './magic.js'; import * as Abroad from './abroad.js'; import * as Mates from './mates.js'; import * as Grey from './grey.js'; import * as Ward from './warden.js'; import * as Golem from './golemui.js'; import * as Cast from './cast.js'; import * as Sw from './spellwork.js'; import * as Mixes from './mixes.js'; import * as Wedding from './wedding.js'; import * as Family from './family.js'; import * as Pets from './pets.js'; import * as Guards from './guards.js';  import { Clockwork, place as clockAt } from './craft_clock.js';  import { towerSet, going } from './towerroom.js'; import { isClock } from './clocks.js';
+import { Bench } from './craft_bench.js'; import { Forge } from './craft_forge.js'; import * as Smith from './smithing.js'; import * as Lane from './nextlane.js'; import * as Dn from './dun.js';    import * as Ta from './tailoring.js'; import * as Stl from './steelbench.js'; import * as Eng from './engine.js'; import * as Works from './works2.js'; import { isArms } from './arms.js'; import * as Clk from './clockwork.js'; import * as Joiner from './joiner.js'; import * as Manor from './manor.js';  import * as Court from './court.js';  import * as Rooms3 from './townrooms.js'; import * as Look from './lookat.js'; import * as Tales from './tales.js'; import * as Cases from './cases.js'; import * as Book2 from './secondbook.js'; import * as Magic from './magic.js'; import * as Abroad from './abroad.js'; import * as Mates from './mates.js'; import * as Grey from './grey.js'; import * as Ward from './warden.js'; import * as Golem from './golemui.js'; import * as Cast from './cast.js'; import * as Sw from './spellwork.js'; import * as Mixes from './mixes.js';  import * as Family from './family.js'; import * as Pets from './pets.js'; import * as Guards from './guards.js';  import { Clockwork, place as clockAt } from './craft_clock.js';  import { towerSet, going } from './towerroom.js'; import { isClock } from './clocks.js';
 
 import { Auction, makeLots, lotName } from './auction.js';
 import { Person, CAST, CROWD, GUESTS, lookOf, prepare, ready, short } from './people.js';
@@ -36,7 +36,7 @@ import { sfx, vol, setVol, stopLoops, setArea, areaNow } from './audio.js'; impo
 import * as F$farmlinks from './farm.js';
 import * as Book from './farmbook.js';
 import * as House from './farmhouse.js';
-import * as Herd from './herd.js';
+
 
 import * as FW from './farmwork.js';
 
@@ -102,6 +102,15 @@ import { SPOTS, LEAD } from './staffui.js';
 import { WORKS, SEATED, kit9 } from './worker.js';
 import { weave, clothMat } from './clothmesh.js';
 
+import { first9, part9 } from './state.js';
+import { trades$TRADE as TRADE, trades$cameAs as cameAs } from './core.js';
+import { QUEST, start9 } from './story.js';
+
+import { bw } from './brew.js';
+import { po } from './potion.js';
+import { inn } from './tavern.js';
+import { fm } from './farm.js';
+
 import { TALK2 } from './folk.js';
 import { say, bye } from './story.js';
 import { Beast } from './herdkit.js';
@@ -125,7 +134,7 @@ import { shades$patch as patch } from './core.js';
 import * as Gc from './glasscolour.js';
 
 import { trades$pit9 as pit9 } from './core.js';
-import { QUEST, start9, check } from './story.js';
+import { check } from './story.js';
 import { warm as warm$tally } from './folk.js';
 import { gain as gain$tally, XP as XP$tally } from './skills.js';
 
@@ -137,25 +146,6 @@ import { matKey, toneOf, fancy } from './cloth.js';
 import { cl } from './tailoring.js';
 import { rod } from './room.js';
 import { canvas, tex } from './props.js';
-
-import { trades$TRADE as TRADE, trades$cameAs as cameAs } from './core.js';
-import { PAGES, LETTER, manners, go } from './story.js';
-import { OW, JO, TH, FIRE, NODEBT, HI, JOINM, MOVED, MOVED9, SAY9, GOLD9 } from './openwords.js';
-import { thingOf } from './dwelling.js';
-
-
-import { hooks } from './small.js';
-import { here9 } from './abode.js';
-import { warm as warm$opening } from './folk.js';
-
-import { PW, MORE9 } from './plotwords.js';
-import { more } from './asyou.js';
-
-import { tintOf } from './glass.js';
-import { warm as warm$plot } from './folk.js';
-
-import { extra as extra$plot } from './farmbook.js';
-import * as Co from './clothorders.js';
 
 import { TAU, noise3, fbm3, look as look$craft_brass } from './core.js';
 import { mat } from './tex.js';
@@ -171,19 +161,9 @@ import { thumb } from './ui.js';
 import * as F$herdbook from './farm.js';
 import * as FD from './food.js';
 
-import { cheeses, racks } from './herd.js';
+
 import { nameOf, CROP } from './farmstuff.js';
 import { ING } from './foodstuff.js';
-
-
-import { isCrown } from './story.js';
-
-import { warm as warm$starts } from './folk.js';
-import * as Tv from './tavern.js';
-import * as Wa from './wares.js';
-import * as Bw7 from './brew.js';
-import * as Pot from './potion.js';
-import { thirdOpts } from './guilds2.js';
 
 import { going as going$foodlinks } from './asyou.js';
 import * as THREE$foodlinks from 'three';
@@ -207,6 +187,17 @@ import { food9 } from './inn.js';
 import { camp9 } from './camp.js';
 import { speak } from './voice.js';
 
+import { DESIGNS as DESIGNS$glasslinks, over } from './designs.js';
+import { glass as inGarden$glasslinks } from './garden.js';
+import { PLANT, gd, plot, plots, bell } from './herbs.js';
+import { hooks as wearHooks } from './wear.js';
+import { light } from './tex.js';
+import { covers } from './city.js';
+import { glassEyes } from './petrig.js';
+import * as Bt from './bottles.js';
+import * as Sp from './spells.js';
+import * as Wr from './windowroom.js';
+
 import { prem9 } from './state.js';
 import * as GO from './golem.js';
 import { use } from './staffui.js';
@@ -221,16 +212,6 @@ import { crate, sack } from './hearth.js';
 import { put as prop } from './props.js';
 import { W2, roomMats } from './room.js';
 
-import { light as LO } from './tex.js';
-import { MATS, Builder } from './world.js';
-import { inside as inside$streetlife } from './room.js';
-import * as To from './town.js';
-import * as Sr from './street.js';
-import * as Gr from './green.js';
-import { extras } from './city.js';
-import { today } from './events.js';
-import { cx, WY, POND } from './millplan.js';
-
 import { Cold, velvet9 } from './craft_cold.js';
 import { std } from './craft_lab.js';
 import { itemGroup } from './designs.js';
@@ -241,6 +222,7 @@ import { GEMS as GEMS$craft_facet, CUTS as CUTS$craft_facet, roughName, colourOf
 import { Macro, box } from './craft_smelt.js';
 import { wheelSize } from './setting.js';
 
+import { Builder } from './world.js';
 import { canvas as canvas$picnic, tex as tex$picnic } from './indoors.js';
 import { grid as grid$picnic } from './props.js';
 import { log as log$picnic } from './room.js';
@@ -253,9 +235,22 @@ import * as F$picnic from './food.js';
 import * as BB from './brewbook.js';
 
 import { has9 } from './state.js';
+import { manners } from './story.js';
 import { warm as warm$firsts } from './folk.js';
 import { gain as gain$firsts, need as step9, level } from './skills.js';
 import { SHOPS as WSHOP, suits as suits$firsts } from './wrights.js';
+
+import { canvas as canvas$wedding, renderFrame, Particles } from './core.js';
+import { more, warm as warm$wedding } from './folk.js';
+import { SKIN } from './people.js';
+import { gain as gain$wedding, XP as XP$wedding } from './skills.js';
+import { onYou } from './wear.js';
+import { CHAPEL, PEWS } from './rooms4.js';
+import { hooks as inside$wedding } from './manorrooms.js';
+
+import { bunchGeo, floraMat } from './flora.js';
+import { love, by, partner, fill } from './court.js';
+import { VOWS, TOAST } from './wedlines.js';
 
 import { grade } from './craft_bench.js';
 
@@ -263,7 +258,6 @@ import { glassIn, tw as cityTw } from './state.js';
 import { warm as warm$glasstales } from './folk.js';
 import { mood, homeOf } from './repute.js';
 import { gain as gain$glasstales, XP as XP$glasstales } from './skills.js';
-import * as Wr from './windowroom.js';
 import { WORKS as WORKS$glasstales, land, isLow } from './shore.js';
 
 import { warm as warm$quarrels } from './folk.js';
@@ -278,17 +272,15 @@ import { kit as K } from './panels.js';
 import * as F$foodfolk from './food.js';
 
 import { look as look$craft_enchant, pad } from './core.js';
-import { light as light$craft_enchant } from './tex.js';
 import { DESIGNS as DESIGNS$craft_enchant } from './designs.js';
 import { FLAME } from './props.js';
 import { slabMesh, bowlGeo, bronze, RG } from './table.js';
 import { ENCH, EL, elOf, dustOf, takeDust, burn, useReag, signOf, qName, weave as weave$craft_enchant, plain as plain$craft_enchant, WAKE } from './enchant.js';
 import { smoothPath } from './yard.js';
-import { bunchGeo, plotGeo, floraMat } from './flora.js';
+import { plotGeo } from './flora.js';
 import { hum } from './audio.js';
 
 import { VAULT } from './state.js';
-import { light as light$h_wood } from './tex.js';
 import { HOMES9 } from './abode.js';
 import { did, LOOKS } from './steps9.js';
 import { plane, slab, gable, seal } from './walls9.js';
@@ -301,9 +293,9 @@ import { WOOD, WK, woodN, boards, useBoards } from './timber.js';
 import { timberZ } from './town.js';
 import { small as mirror } from './you.js';
 import { square } from './outlook9.js';
-import { THING } from './dwelling.js';
+import { THING, thingOf } from './dwelling.js';
 
-import { light as light$h_cloth } from './tex.js';
+import { hooks as hooks$h_cloth } from './small.js';
 import { W2 as W2$h_cloth, rod as rod$h_cloth, lathe as lathe$h_cloth, grid as grid$h_cloth } from './indoors.js';
 import { stool } from './rooms1.js';
 import { bundle, dressForm, onRail } from './clothmesh.js';
@@ -311,72 +303,70 @@ import { ofKey } from './cloth.js';
 import { cuttable, shelfwall, shelfcloth, tallframe, board, STOCK } from './tailorroom.js';
 import { gear } from './loomkit.js';
 
-import { light as light$h_brew } from './tex.js';
 import { W2 as W2$h_brew, rod as rod$h_brew, lathe as lathe$h_brew } from './indoors.js';
 import * as Hearth from './hearth.js';
 import * as Br from './brewroom.js';
 
 
-import { light as light$h_clock } from './tex.js';
+import { MATS } from './world.js';
 import { well, spiral } from './walls9.js';
 import { W2 as W2$h_clock, rod as rod$h_clock, lathe as lathe$h_clock } from './indoors.js';
 import * as Ck from './clockroom.js';
 import { CLOCKS } from './clocks.js';
 
-import { light as light$h_smith } from './tex.js';
 import { W2 as W2$h_smith, rod as rod$h_smith, lathe as lathe$h_smith } from './indoors.js';
 import * as Sy from './smithy.js';
 import { IRON, count } from './ironware.js';
 import { armsSlot } from './arms.js';
 
-import { light as light$h_mine } from './tex.js';
 import { ores9 } from './abode.js';
 import { W2 as W2$h_mine, rod as rod$h_mine, lathe as lathe$h_mine } from './indoors.js';
 import * as Pit from './pit.js';
+import * as Gr from './green.js';
 import { minyard } from './outlook9.js';
+import { rails, bend } from './minehut.js';
+import { hooks as hooks$h_mine } from './small.js';
 
-
-import { inside as inside$plotprops, lantern } from './room.js';
-import { shine } from './craft_field.js';
-import { flames, grid as grid$plotprops } from './indoors.js';
-import { hump } from './millplan.js';
+import { SIDE } from './errands.js';
+import { warm as warm$homecoming, met } from './folk.js';
+import { finds } from './woodland.js';
+import { hooks as inside$homecoming } from './manorrooms.js';
+import { addBoards } from './timber.js';
+import { addReag } from './herbs.js';
+import { gain as gain$homecoming, XP as XP$homecoming } from './skills.js';
+import { W2 as W2$homecoming, lathe as lathe$homecoming, grid as grid$homecoming, DARK } from './indoors.js';
 
 import { armsMax } from './state.js';
-import { light as light$h_delve } from './tex.js';
 import { W2 as W2$h_delve, rod as rod$h_delve, lathe as lathe$h_delve } from './indoors.js';
 import { bladeGeo } from './small.js';
 
 import * as Ah from './armhall.js';
 
-import { light as light$h_glass } from './tex.js';
 import { round9, R9 } from './walls9.js';
 import { W2 as W2$h_glass, rod as rod$h_glass, lathe as lathe$h_glass } from './indoors.js';
 import * as Sh from './shore.js';
 import * as Gla from './glassworks.js';
 
 import { below, stow } from './state.js';
-import { SIDE } from './errands.js';
 import { open as open$waysin } from './beside.js';
 import { wanted as wanted$waysin } from './salt.js';
 import { late } from './townlife.js';
 
-import { light as light$h_farm } from './tex.js';
 import { W2 as W2$h_farm, rod as rod$h_farm, lathe as lathe$h_farm, chair, framedPic } from './indoors.js';
 import * as F$h_farm from './farm.js';
 import { TREES, priceOf } from './farmstuff.js';
 import { bread9 } from './farmprops.js';
 
 import { under as under$h_farm, heap, strew, thatchMat } from './thatch.js';
+import { hooks as hooks$h_farm } from './small.js';
 import * as FB from './farmbook.js';
 
-import { PLANT } from './herbs.js';
-import { light as light$h_herb } from './tex.js';
 import { SND } from './steps9.js';
 import { W2 as W2$h_herb, rod as rod$h_herb, lathe as lathe$h_herb } from './indoors.js';
 import * as Po$h_herb from './poroom.js';
 import * as R from './potion.js';
+import { hooks as hooks$h_herb } from './small.js';
 
-import { light as light$wrightrooms } from './tex.js';
 import { defMat } from './world.js';
 import { shell, slabs, boards as boards$wrightrooms, beams, fireplace, W2 as W2$wrightrooms, rod as rod$wrightrooms, lathe as lathe$wrightrooms, canvas as canvas$wrightrooms, tex as tex$wrightrooms } from './indoors.js';
 import { stove } from './hearth.js';
@@ -388,19 +378,21 @@ import { MDOOR } from './millstream.js';
 import { doorName, WHOSE, annex } from './townlife.js';
 import * as Wr$wrightrooms from './wrights.js';
 
-import { light as light$h_big } from './tex.js';
 import { BIG9 } from './abode.js';
 import { tile } from './walls9.js';
 import { W2 as W2$h_big, rod as rod$h_big, lathe as lathe$h_big, dado, boards as boards$h_big, bookcase } from './indoors.js';
 import { LOOK as LOOK$h_big } from './dwelling.js';
 
 
-import { light as light$leaks } from './tex.js';
 import { Water } from './mirror.js';
 
-import { inside as inside$minehut, logs } from './room.js';
-import { put } from './props.js';
-import { isHome } from './dwell.js';
+import { PAGES, LETTER, go } from './story.js';
+import { OW, JO, TH, FIRE, NODEBT, HI, JOINM, MOVED, MOVED9, SAY9, GOLD9 } from './openwords.js';
+
+import { RID9 } from './learn.js';
+import { hooks as hooks$opening } from './small.js';
+import { here9 } from './abode.js';
+import { warm as warm$opening } from './folk.js';
 
 import { BREW as BREW$foodcrew, STUFF, BOTTLES } from './brewstuff.js';
 import * as P$foodcrew from './potion.js';
@@ -409,59 +401,941 @@ import * as F$foodcrew from './farm.js';
 import { CK as CK$foodcrew, LOT } from './farmstuff.js';
 import { damp as damp$foodcrew } from './skills.js';
 
-import * as H$growth from './herbs.js';
-import * as Wr$growth from './wrights.js';
-import { RID } from './small.js';
-import { hook9, door9 } from './store.js';
-import { extra9 } from './indoors.js';
-import * as Steps from './steps9.js';
-
-import { guest9, clocksIn, woodsIn, armsIn } from './state.js';
-import { trades$KEYS as KEYS } from './core.js';
-import { WORDS } from './learnwords.js';
-import { warm as warm$learn } from './folk.js';
-import { gain as gain$learn, XP as XP$learn } from './skills.js';
-import { fit9, fitD } from './small.js';
-import * as Joi from './joiner.js';
-import * as Smi from './smithing.js';
-import { folded as folded$learn } from './clothmesh.js';
-import * as Ij from './ironjobs.js';
-import { JOINS } from './joins.js';
-import { addBoards } from './timber.js';
-import { isIron } from './ironware.js';
-import * as Pb from './pobook.js';
-import { POT as POT$learn } from './postuff.js';
-import { objOf } from './poroom.js';
-import * as Bw from './brew.js';
-import * as Bk$learn from './brewbook.js';
-import { BREW as BREW$learn } from './brewstuff.js';
-import { cask, hooks as Hall, place9 } from './brewroom.js';
-import * as Ib from './tavernbook.js';
-import { place9 as seats9 } from './tavernroom.js';
-import * as Fo from './food.js';
-import * as Ce from './cellars.js';
-import * as Wr$learn from './wrights.js';
-import * as Wb from './waresbook.js';
-
-import { light as light$grand } from './tex.js';
-import { canGo, oreValue } from './state.js';
-import { boards as boards$grand, W2 as W2$grand, rod as rod$grand } from './indoors.js';
+import { armsIn, canGo, oreValue } from './state.js';
+import { boards as boards$grand, W2 as W2$grand, rod as rod$grand, extra9 } from './indoors.js';
 import * as Tr from './tavernroom.js';
-import { late as late$grand } from './city.js';
+import { late as late$grand, extras } from './city.js';
+import { door9 } from './store.js';
+import { fit9 } from './small.js';
 import { shown as shown$grand } from './armoury.js';
 import { goods } from './loadwork.js';
+import * as Wa from './wares.js';
+import * as Wb from './waresbook.js';
+import * as Ce from './cellars.js';
+import * as Pot from './potion.js';
+import * as Pb from './pobook.js';
 import * as Wr$grand from './wrights.js';
 import { dressAtLid } from './dress.js';
 
-import { light as light$h_inn } from './tex.js';
 import { W2 as W2$h_inn, rod as rod$h_inn, lathe as lathe$h_inn } from './indoors.js';
 import * as T from './tavern.js';
+import { hooks as hooks$h_inn } from './small.js';
 
-import { light as light$herdwork } from './tex.js';
 import { gain as gain$herdwork } from './skills.js';
 import * as F$herdwork from './farm.js';
-import { clr9, SPOT as SPOT$herdwork, hiveAt } from './herd.js';
+
 import { stalks } from './farmprops.js';
+
+import * as H$growth from './herbs.js';
+import * as Wr$growth from './wrights.js';
+import { hooks, RID } from './small.js';
+import { hook9 } from './store.js';
+import * as Steps from './steps9.js';
+
+import * as To from './town.js';
+import { inside as inside$herd, lantern, basket } from './room.js';
+import * as F$herd from './farm.js';
+import { KINDS as KINDS$herd } from './herdkit.js';
+
+import { owes9 } from './state.js';
+import { isCrown } from './story.js';
+import { given, fits9, hand9 } from './learn.js';
+import { warm as warm$starts } from './folk.js';
+import * as Tv from './tavern.js';
+import * as Bw7 from './brew.js';
+import * as Co from './clothorders.js';
+import { thirdOpts } from './guilds2.js';
+
+import { PW, MORE9 } from './plotwords.js';
+import { more as more$plot } from './asyou.js';
+import { tintOf } from './glass.js';
+import { warm as warm$plot } from './folk.js';
+import { extra as extra$plot } from './farmbook.js';
+import { inside as inside$plot } from './room.js';
+import { shine } from './craft_field.js';
+import { flames, grid as grid$plot } from './indoors.js';
+import { hump } from './millplan.js';
+// ---- plot.js
+const $plot = (() => {
+// The story of the trade you came with, in five chapters. The words are in plotwords.js, what is left of it in town is in plotprops.js. The goldsmith's story is Osric Thale's (story.js).
+// S.pl = { c: chapters done, st: 0 nothing / 1 somebody wants to see you / 2 you have been asked for something / 3 something lies on your desk, d: day of the last step, b: how often you had been down when you were asked, pre: an older game has got the thing over the desk, gc: the colour of the last pane }
+// The chapters go along with your home: the third one needs a bedroom and a storeroom (that's where it was hidden), the fourth one a yard or a workroom.
+
+
+
+
+  
+
+
+
+
+
+
+
+
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// ---- plotprops.js
+const $plotprops = (() => {
+// What the story of your trade (plot.js) leaves behind in the town. Only the things of your own trade are ever built, and only once the chapter they belong to is over.
+
+
+
+
+
+
+ const { canvas, tex, put } = Props;
+
+
+
+
+
+
+  
+
+const IR = [.40, .40, .43], OAK = [.72, .52, .34], NEW = [1.05, .80, .52], WALL = 4.0; // WALL: how far the front of a house is from its middle
+const HOUSE = { smith: [97, -76.4, -PI / 2], glass: [95.5, -104.5, -PI / 2], herb: [57, -10.7, 0], trade: [41.6, 13, PI], inn: [62.8, 13, PI], brew: [66.5, -73.2, PI / 2], delve: [66.5, -89.1, PI / 2] };
+const BENCH = [55.42, -6.38, 0]; // where Cecily sits
+const done = () => S?.pl?.c || 0, dark = () => S.hour >= 18 || S.hour < 7;
+let wicks = [], burn = [], hands = [], aura = [], sways = [];
+
+// ---------- small helpers: in front of a house x goes to the right, y up and z out into the street ----------
+const ico = (b, m, x, y, z, r, c, o = {}) => b.geo(m, new THREE.IcosahedronGeometry(r, 1), x, y, z, { s: o.s || [1.15, .8, 1], ry: o.ry || 0, c });
+// a painted board or a sheet with writing on it
+function sheet(g, w, h, x, y, z, draw, o = {}) {
+  const W = o.px || 512, [c, q] = canvas(W, Math.round(W * h / w)); draw(q, c.width, c.height); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex(c, 1), roughness: .85 })); m.position.set(x, y, z); if (o.ry) m.rotation.y = o.ry; if (o.rx) m.rotation.x = o.rx; g.add(m); return m;
+}
+const write = (q, t, x, y, s, c = '#2c211a', f = 'Georgia, serif', st = '') => { q.fillStyle = c; q.font = `${st} ${s}px ${f}`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(t, x, y); };
+const fill = (q, w, h, c, e) => { q.fillStyle = c; q.fillRect(0, 0, w, h); if (e) { q.strokeStyle = e; q.lineWidth = w * .022; q.strokeRect(w * .03, w * .03, w - w * .06, h - w * .06); } };
+// the flame of a lamp. It only glows when it's dark, unless it is one that never goes out
+function wick(g, x, y, z, o = {}) { const m = new THREE.Mesh(new THREE.SphereGeometry(.016 * (o.s || 1), 10, 8), new THREE.MeshBasicMaterial({ color: 0x6b4a2a })); m.scale.y = 1.9; m.position.set(x, y, z); m.userData.lit = 1; g.add(m); const h = shine([1.5, .82, .34], .62 * (o.s || 1) * (o.h || 1)); h.position.set(x, y, z + .02); g.add(h); wicks.push({ m, h, on: o.on || 0 }); }
+const wood9 = (b, w, h, d, x, y, z, o = {}) => W2(b, o.m || 'oak', w, h, d, x, y, z, { r: .008, c: OAK, ...o });
+
+// ---------- the miner ----------
+function post1(b) { wood9(b, .21, 1.36, .20, 0, .58, 0, { c: [.62, .47, .33], rz: .025, r: .014 }); wood9(b, .215, .24, .205, -.012, 1.0, 0, { c: [.98, .72, .46], rz: .025, r: .02 }); W2(b, 'dark', .018, .13, .004, .004, .37, .101, { c: [.05, .04, .03], r: .001 }); W2(b, 'dark', .018, .05, .004, -.013, .418, .101, { c: [.05, .04, .03], r: .001, rz: -.8 }); const r = RNG(3); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + r() * .4, d = .20 + r() * .08; ico(b, 'rubble', Math.cos(a) * d, .02, Math.sin(a) * d, .075 + r() * .045, [.80, .76, .70], { ry: r() * 6 }); } }
+function dig(b, g) {
+  b.geo('black', new THREE.CircleGeometry(.66, 26), 0, .035, 0, { rx: -PI / 2 }); const r = RNG(8); for (let i = 0; i < 26; i++) { const a = i / 26 * TAU, d = .64 + r() * .10; ico(b, 'rubble', Math.cos(a) * d, .02, Math.sin(a) * d, .07 + r() * .06, [.70 + r() * .12, .64 + r() * .1, .56 + r() * .08], { ry: r() * 6 }); }
+  for (const x of [-.92, .92]) for (const z of [-.92, .92]) wood9(b, .09, 1.0, .09, x, .40, z, { c: [.66, .50, .35] }); for (const [y, k] of [[.42, 0], [.76, 1]]) for (const s of [-1, 1]) { wood9(b, 1.98, .15, .03, 0, y, s * .98, { m: 'wood', c: k ? NEW : [.78, .60, .42], rz: s * .012 }); wood9(b, .03, .15, 1.98, s * .98, y, 0, { m: 'wood', c: k ? [.92, .70, .47] : [.80, .62, .43], rx: s * .010 }); }
+  for (const s of [-1, 1]) rod(b, 'wood', [[s * .17, -.3, -.32], [s * .17, 1.25, -.66]], .024, { c: [.80, .62, .42] }); for (let i = 0; i < 4; i++) rod(b, 'wood', [[-.17, .16 + i * .30, -.42 - i * .066], [.17, .16 + i * .30, -.42 - i * .066]], .016, { c: [.86, .66, .45] });
+  for (let i = 0; i < 22; i++) { const a = r() * TAU, d = Math.sqrt(r()) * .55, h = .52 * (1 - d / .62); ico(b, 'rubble', 1.75 + Math.cos(a) * d, h * r() + .04, -.1 + Math.sin(a) * d, .10 + r() * .07, [.70 + r() * .14, .65 + r() * .1, .57 + r() * .1], { ry: r() * 6 }); }
+  rod(b, 'iron', [[-.92, .90, .92], [-.92, 1.36, .92], [-.80, 1.42, 1.02], [-.76, 1.36, 1.10]], .009, { c: IR }); lantern(b, -.76, 1.14, 1.10, 1.34); wick(g, -.76, 1.14, 1.10, {});
+}
+function way(b, g) { // cut into the rock: two walls of rough stone, a lintel with the number, and a door without a lock
+  const r = RNG(5); for (const s of [-1, 1]) { b.box('rubble', s * .92, -.4, -.55, .52, 2.62, 1.9, { c: [.84, .80, .74] }); b.box('stone', s * .92, -.3, .42, .56, .42, .14, { c: [.76, .72, .66] }); wood9(b, .20, 2.05, .20, s * .60, 1.02, .38, { c: [.70, .52, .36], r: .012 }); }
+  b.box('rubble', 0, 2.10, -.55, 2.36, .50, 1.9, { c: [.84, .80, .74] }); wood9(b, 1.70, .27, .24, 0, 2.16, .40, { c: [.72, .54, .38], r: .014 }); for (let i = 0; i < 13; i++) ico(b, 'rubble', -1.15 + i * .19 + r() * .05, 2.66 + r() * .10, -.15 + r() * .35, .15 + r() * .07, [.78 + r() * .12, .74 + r() * .1, .67 + r() * .1], { ry: r() * 6 });
+  sheet(g, .42, .20, 0, 2.17, .5235, (q, w, h) => { fill(q, w, h, '#7d5b3c'); q.fillStyle = 'rgba(40,24,12,.10)'; for (let i = 0; i < 30; i++) q.fillRect(0, (i * 37 % h), w, 1 + i % 3); write(q, '115', w / 2, h * .54, h * .74, '#20140b', 'Georgia, serif', 'bold'); });
+  for (let i = 0; i < 5; i++) wood9(b, .196, 1.92, .055, -.40 + i * .20, .98, .335, { m: 'wood', c: [.60 + (i * 7 % 3) * .05, .44 + (i * 7 % 3) * .035, .30], r: .006 }); for (const y of [.42, 1.56]) { W2(b, 'iron', .80, .07, .010, -.10, y, .368, { c: IR, r: .003 }); for (const x of [-.42, -.16, .10]) b.geo('iron', new THREE.SphereGeometry(.012, 8, 6), x, y, .374, { c: IR }); } b.geo('iron', new THREE.TorusGeometry(.062, .010, 8, 22), .34, .98, .378, { c: IR });
+  W2(b, 'stone', 1.35, .14, .60, 0, .02, .74, { c: [.72, .69, .63], r: .02 }); rod(b, 'iron', [[.92, 1.98, .40], [.92, 2.06, .60], [.92, 2.00, .74]], .011, { c: IR }); lantern(b, .92, 1.80, .74, 2.0); wick(g, .92, 1.80, .74, { on: 1, s: 1.2 });
+}
+
+// ---------- the clockmaker ----------
+const TRIM = [[.34, .10, .08], [.10, .22, .34], [.12, .28, .18], [.52, .38, .12], [.30, .14, .30], [.20, .20, .22]];
+function face(b, g, x, y, z, r, o = {}) { // a dial, twelve marks and two hands that show what time it is
+  b.geo('painted', new THREE.CylinderGeometry(r, r, .010, 36), x, y, z, { rx: PI / 2, c: [.92, .88, .76] }); b.geo(o.rim ? 'painted' : 'brass', new THREE.TorusGeometry(r * 1.03, r * .075, 10, 40), x, y, z + .004, { c: o.rim || [.88, .68, .38] }); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, l = i % 3 ? .10 : .17; W2(b, 'painted', r * (i % 3 ? .030 : .050), r * l, .002, x + Math.sin(a) * r * .83, y + Math.cos(a) * r * .83, z + .0062, { rz: -a, c: [.10, .09, .08], r: .0005 }); }
+  const mk = (l, w, dz) => { const s = new THREE.Shape(); s.moveTo(-w * .5, -l * .16); s.lineTo(w * .5, -l * .16); s.lineTo(w * .62, l * .55); s.lineTo(0, l); s.lineTo(-w * .62, l * .55); s.closePath(); const m = new THREE.Mesh(new THREE.ShapeGeometry(s), HM ||= new THREE.MeshStandardMaterial({ color: 0x0c0b0d, roughness: .5 })); m.position.set(x, y, z + dz); g.add(m); return m; }; hands.push([mk(r * .56, r * .085, .009), mk(r * .82, r * .055, .012), o.off || 0]); b.geo('brass', new THREE.SphereGeometry(r * .055, 12, 8), x, y, z + .011, { c: [.9, .7, .4] });
+}
+let HM = null;
+function market(b, g) { // the same clock that hung over the desk, with a small roof against the rain
+  W2(b, 'oak', .52, .92, .18, 0, 0, .095, { c: [.56, .38, .25], r: .014 }); W2(b, 'oak', .62, .06, .24, 0, .48, .115, { c: [.48, .32, .21], r: .012 }); W2(b, 'oak', .57, .05, .21, 0, -.48, .105, { c: [.48, .32, .21], r: .012 }); for (const s of [-1, 1]) W2(b, 'painted', .335, .024, .40, s * .155, .528, .20, { c: [.17, .24, .26], rz: -s * .20, r: .004 });
+  face(b, g, 0, .17, .19, .195); W2(b, 'dark', .25, .30, .004, 0, -.265, .187, { c: [.05, .045, .04], r: .002 }); const p = new THREE.Group(); p.position.set(0, -.13, .196); g.add(p); const q = new Builder(); W2(q, 'brass', .008, .20, .004, 0, -.10, 0, { c: [.8, .62, .34], r: .001 }); q.geo('brass', new THREE.CylinderGeometry(.044, .044, .008, 28), 0, -.21, .002, { rx: PI / 2, c: [.94, .74, .42] }); q.build(p, {}); hands.push([p]);
+}
+// over nine front doors, on the wall above the lintel
+const DOORS = [[-47.22, 40.55, 0], [70.25, -63.27, PI / 2], [70.25, -78.2, PI / 2], [89.95, -62.15, 0], [-15.2, 47.45, PI], [-49.66, 6.45, PI], [26.25, -23.6, -PI / 2], [6.58, 24.25, PI], [-39.62, -6.45, 0]];
+const kitchen = i => (b, g) => { const r = .135 + (i % 3) * .012, c = TRIM[i % 6]; b.geo('painted', new THREE.CylinderGeometry(r * 1.10, r * 1.16, .07, 32), 0, 0, .036, { rx: PI / 2, c }); if (i % 2) W2(b, 'painted', r * 1.5, .05, .06, 0, -r * 1.14, .032, { c, r: .01 }); face(b, g, 0, 0, .072, r, { rim: c }); };
+
+// ---------- the glassblower ----------
+// sixty-two windows all over the town: x, sill, z, where it looks, width, height. A pane that you can walk up to fills one field of the window, the ones upstairs fill all of it
+const PANES = [[70.37, 1, -70.8, 1.57, .95, 1.28], [70.37, 1, -89.1, 1.57, .95, 1.28], [60.27, 1, 9.13, 3.14, .95, 1.28], [-58.67, 4.03, 47.34, 3.14, .86, 1.18], [-26.14, 4.03, -23.51, 1.57, .86, 1.18], [-21.72, 4.03, 24.14, 3.14, .86, 1.18], [-58.85, 6.68, 5.64, 3.14, .86, 1.18], [40.63, 4, -25.02, 3.14, .8, 1.1], [38.37, 7, -98.48, 0, .8, 1.1], [48.85, 7.05, -56.03, 0, .8, 1.1], [91.64, 4.03, -107.17, -1.57, .86, 1.18], [-13.13, 7, -45.5, 1.57, .95, 1.28], [-31.73, 4.03, 47.34, 3.14, .86, 1.18], [6.58, 4.03, 23.76, 3.14, .86, 1.18], [92.76, 4.03, -79.07, -1.57, .86, 1.18], [-36.78, 4.03, 6.34, 3.14, .86, 1.18], [53.53, 7.05, -83.13, 0, .8, 1.1], [43.6, 6.65, 17.98, 3.14, .8, 1.1], [84.95, 6.68, -61.34, 0, .86, 1.18], [-29.48, 7, -50.75, 1.57, .8, 1.1], [-26.14, 6.68, -7.81, 1.57, .86, 1.18], [-4.96, 4.03, 34.8, 1.57, .86, 1.18], [60.67, 1.05, -12.7, 1.57, .8, 1.1], [64.34, 1.05, -108.47, 3.14, .8, 1.1], [26.13, 1, -15.89, -1.57, .95, 1.28], [55.33, 1, 26.52, 0, .8, 1.1], [-49.98, 1, -6.33, 0, .95, 1.28], [26.87, 1.05, 52.19, 1.57, .8, 1.1], [19.52, 1, 35, 1.57, .8, 1.1], [-55.52, 1, -24.67, -1.57, .8, 1.1], [-44.11, 1, 40.67, 0, .95, 1.28], [-20, 1, 40.02, 0, .8, 1.1], [26.53, 1, 13.75, -1.57, .95, 1.28], [-55.75, 1, 15.98, 3.14, .8, 1.1], [-40.12, 1, -27.02, 3.14, .8, 1.1], [38.33, 1.05, -8.7, -1.57, .8, 1.1], [41.2, 1, 26.02, 0, .8, 1.1], [-58.02, 1, 32.67, -1.57, .8, 1.1], [11.04, 1.05, 53.87, 0, .8, 1.1], [-36.98, 1, 18.63, 1.57, .8, 1.1], [7.09, 1.05, 40.67, 0, .8, 1.1], [91.07, 1.05, -64.15, 1.57, .8, 1.1], [-32.69, 1.05, -6.73, 0, .8, 1.1], [-16.87, 1.05, 52.49, -1.57, .8, 1.1], [-26.13, 1, 9.86, 1.57, .95, 1.28], [48.52, 1, -16.25, 1.57, .8, 1.1], [34.6, 1.1, 3.63, 3.14, .86, 1.15], [81.28, 4.05, -68.76, -1.57, .78, 1.1], [81.28, 6.70, -63.96, -1.57, .78, 1.1], [82.45, 4.03, -61.66, 0, .86, 1.18], [87.45, 4.03, -61.66, 0, .86, 1.18], [89.95, 6.68, -61.34, 0, .86, 1.18], [66.5, 6.00, -61.99, 0, .75, 1.05], [91.64, 4.03, -104.5, -1.57, .86, 1.18], [93.34, 4.05, -100.63, 0, .78, 1.1], [53.53, 7.05, -56.03, 0, .8, 1.1], [51.17, 10.05, -50.08, 1.57, .78, 1.1], [39.35, 7.00, -43.73, 0, .95, 1.28], [34.35, 10.03, -43.74, 0, .86, 1.18], [45.67, 10.03, -43.74, 0, .86, 1.18], [-13.14, 10.03, -47.7, 1.57, .86, 1.18], [65.33, 4.03, 8.76, 3.14, .86, 1.18]];
+const LAST = [91.63, 1, -101.83, -1.57, .95, 1.28]; // the window next to your own door
+const TINTS = { sea: [[.05, .16, .55], [.06, .30, .50]], canal: [[.05, .34, .14], [.16, .40, .10], [.04, .34, .26], [.30, .42, .08]], square: [[.80, .42, .05], [.88, .30, .05]], rest: [[.50, .05, .05], [.30, .08, .42], [.70, .26, .06], [.06, .20, .46]] };
+const tintAt = (x, z, i) => { const L = z > 34 ? TINTS.sea : x > 48 && z < -44 ? TINTS.canal : Math.hypot(x, z) < 42 || Math.hypot(x - 53, z - 1) < 22 ? TINTS.square : TINTS.rest; return L[i % L.length]; }; // blue by the water, green along the canal, gold round the squares
+// old glass: it is never quite even, there are small bubbles in it, and at night the lamp stands low behind it
+function rippled() { const [c, x] = canvas(256, 256), r = RNG(8), im = x.createImageData(256, 256); for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) { const u = i / 255 - .5, v = j / 255 - .62, l = .34 + .62 * Math.exp(-(u * u * 5 + v * v * 4.2)), w = 1 + .10 * Math.sin(j * .11 + 3.1 * Math.sin(i * .021)) + .05 * Math.sin(i * .19 + j * .05) + (r() - .5) * .03, e = Math.min(i, j, 255 - i, 255 - j) < 5 ? .12 : 1, k = Math.max(0, Math.min(255, 255 * l * w * e)); im.data.set([k, k, k, 255], (j * 256 + i) * 4); } x.putImageData(im, 0, 0); for (let i = 0; i < 26; i++) { x.fillStyle = `rgba(255,255,255,${.14 + r() * .2})`; x.beginPath(); x.ellipse(r() * 256, r() * 256, 1 + r() * 2, 1.4 + r() * 3, 0, 0, TAU); x.fill(); } return tex(c, 1); }
+let PM = null; const paneM = () => PM ||= (() => { const m = new THREE.MeshStandardMaterial({ map: rippled(), color: 0xffffff, roughness: .16, transparent: true, opacity: .84, depthWrite: false }); m.userData.k = { value: 0 }; m.onBeforeCompile = s => { s.uniforms.uK9 = m.userData.k; s.fragmentShader = 'uniform float uK9;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uK9;'); }; m.customProgramCacheKey = () => 'pane9'; return m; })();
+function putPanes(g, L, col) {
+  const q = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), paneM(), L.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = V3(0, 1, 0), c = new THREE.Color();
+  L.forEach(([x, y, z, a, w, h], i) => { const low = y < 3, k = i % 2 ? 1 : -1, W = low ? w / 2 - .055 : w - .08, H = low ? h * .68 - .06 : h - .08, X = low ? k * w / 4 : 0, Yc = low ? y + .035 + H / 2 : y + h / 2, C = Math.cos(a), Si = Math.sin(a), d = .012; Q.setFromAxisAngle(Y, a); M.compose(V3(x + X * C + d * Si, Yc, z - X * Si + d * C), Q, V3(W, H, 1)); q.setMatrixAt(i, M); q.setColorAt(i, c.setRGB(...col(x, z, i))); }); q.computeBoundingSphere(); q.renderOrder = 3; g.add(q); /* the light of the lamps behind them */ const P = [], K = []; L.forEach(([x, y, z, a, , h], i) => { P.push(x + Math.sin(a) * .22, y + h * (y < 3 ? .36 : .5), z + Math.cos(a) * .22); K.push(...col(x, z, i)); }); const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); pg.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); const pm = new THREE.PointsMaterial({ map: shine([1, 1, 1], 1).material.map, size: 2.6, vertexColors: true, transparent: true, opacity: .3, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }), pp = new THREE.Points(pg, pm); pp.renderOrder = 4; pp.visible = false; g.add(pp); aura.push(pp);
+}
+
+// ---------- the blacksmith ----------
+function rail(b) { // under the window: the pots that people carried embers home in
+  for (const s of [-1, 1]) W2(b, 'iron', .05, .10, .012, s * .78, .82, WALL + .075, { c: IR, r: .003 }); rod(b, 'iron', [[-.84, .83, WALL + .13], [.84, .83, WALL + .13]], .013, { c: IR }); for (const s of [-1, 1]) rod(b, 'iron', [[s * .78, .83, WALL + .07], [s * .78, .83, WALL + .13]], .011, { c: IR });
+  const K = [[-.62, 1, 0], [-.31, .86, 1], [.02, 1.08, 0], [.34, .90, 2], [.64, .98, 1]]; for (const [x, s, k] of K) { rod(b, 'iron', [[x, .845, WALL + .13], [x, .835, WALL + .16], [x, .78, WALL + .165], [x, .765, WALL + .15]], .006, { c: IR }); const R = .085 * s, y = .54, z = WALL + .16, c = [[.62, .62, .66], [.78, .46, .32], [.60, .66, .62]][k]; b.geo('cast', new THREE.LatheGeometry([[0, 0], [R * .72, .002], [R * .96, R * .45], [R, R * 1.05], [R * .86, R * 1.62], [R * .95, R * 1.72], [R * .84, R * 1.70], [R * .76, R * 1.55], [0, R * 1.2]].map(p => new THREE.Vector2(...p)), 22), x, y, z, { c }); b.geo('iron', new THREE.TorusGeometry(R * .92, .0045, 6, 26, PI), x, y + R * 1.66, z, { c: IR, s: [1, (.775 - y - R * 1.66) / (R * .92), 1] }); }
+}
+const FIRE = [3.72, 5.02]; // where the basket hangs: x along the front, z out into the street
+function basket(b, g) {
+  const [X, Z] = FIRE, y = 2.42; W2(b, 'iron', .11, .52, .016, X, y - .10, WALL + .105, { c: IR, r: .004 }); for (const v of [.10, -.30]) b.geo('iron', new THREE.SphereGeometry(.013, 8, 6), X, y + v, WALL + .116, { c: IR });
+  const n = 108, z0 = WALL + .11, L = Z + .06 - z0; for (let i = 0; i < n; i++) W2(b, 'iron', .036, .036, L / n + .002, X, y, z0 + (i + .5) * L / n, { rz: i / n * PI * 9, c: i < n / 2 ? [.40, .40, .43] : [.50, .50, .53], r: .003 }); b.geo('iron', new THREE.SphereGeometry(.036, 14, 10), X, y, z0 + L + .02, { c: IR }); rod(b, 'iron', [[X, y - .32, WALL + .11], [X, y - .28, WALL + .34], [X, y - .10, WALL + .52], [X, y - .015, WALL + .62]], .013, { c: IR });
+  for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + .3; rod(b, 'iron', [[X, y - .02, Z], [X + Math.sin(a) * .27, 1.52, Z + Math.cos(a) * .27]], .0065, { c: IR }); } b.geo('iron', new THREE.TorusGeometry(.036, .007, 8, 18), X, y - .045, Z, { c: IR });
+  for (const [R, h] of [[.27, 1.50], [.255, 1.30], [.205, 1.12]]) b.geo('iron', new THREE.TorusGeometry(R, .013, 8, 34), X, h, Z, { rx: PI / 2, c: IR }); b.geo('iron', new THREE.CylinderGeometry(.15, .13, .014, 24), X, 1.03, Z, { c: IR }); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, s = Math.sin(a), c = Math.cos(a); rod(b, 'iron', [[X + s * .275, 1.55, Z + c * .275], [X + s * .262, 1.32, Z + c * .262], [X + s * .205, 1.12, Z + c * .205], [X + s * .135, 1.03, Z + c * .135]], .0075, { c: IR }); }
+  b.geo('iron', new THREE.CylinderGeometry(.285, .285, .010, 30), X, 1.80, Z - .255, { rx: PI / 2 - .18, c: [.34, .34, .37] }); for (const s of [-1, 1]) W2(b, 'iron', .030, .10, .012, X + s * .12, 1.535, Z - .272, { c: IR, r: .003 }); /* the lid, open */ const r = RNG(6); for (let i = 0; i < 24; i++) { const a = r() * TAU, d = Math.sqrt(r()) * .20; ico(b, 'coal', X + Math.cos(a) * d, 1.10 + r() * .24 - d * .2, Z + Math.sin(a) * d, .045 + r() * .025, [.5, .5, .5], { ry: r() * 6 }); }
+  const cm = new THREE.MeshBasicMaterial({ color: 0x401004 }), F = flames(), fl = []; for (let i = 0; i < 11; i++) { const a = i * 2.4, d = .035 + i * .013, m = new THREE.Mesh(new THREE.IcosahedronGeometry(.042, 1), cm); m.position.set(X + Math.cos(a) * d, 1.31 - d * .15, Z + Math.sin(a) * d); m.userData.lit = 1; g.add(m); } for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(F.g, F.m); m.position.set(X + (i - 2) * .075, 1.26, Z + (i % 2 ? .05 : -.05)); m.renderOrder = 4; m.userData.lit = 1; g.add(m); fl.push(m); }
+  const h1 = shine([1.9, .86, .28], 2.1), h2 = shine([.62, .26, .08], 5.2); h1.position.set(X, 1.46, Z); h2.position.set(X, 1.4, Z - .2); g.add(h1, h2); burn.push({ cm, fl, h: [h1, h2] });
+  sheet(g, .60, .50, X + .66, 1.42, Z - .02, (q, w, h) => { fill(q, w, h, '#d9cba6', '#4a2f1c'); write(q, 'There is a fire here', w / 2, h * .20, h * .115); write(q, 'every night.', w / 2, h * .35, h * .115); write(q, 'Take what you need.', w / 2, h * .54, h * .098, '#7a2415', 'Georgia, serif', 'bold'); write(q, 'By order of the Commons', w / 2, h * .78, h * .082, '#4a3a2c', 'Georgia, serif', 'italic'); }); W2(b, 'oak', .66, .56, .03, X + .66, 1.42, Z - .04, { c: [.50, .35, .24], r: .006 }); W2(b, 'oak', .08, 1.74, .07, X + .66, .85, Z - .09, { c: [.46, .33, .23], r: .008 });
+  inside$plot(b, X - .42, 0, WALL + .20, 0, () => { rod(b, 'wood', [[0, .02, .10], [0, .86, 0]], .012, { c: [.72, .52, .34] }); W2(b, 'iron', .15, .20, .008, 0, .11, .10, { c: IR, rx: -.12, r: .004 }); }); // the shovel
+}
+
+// ---------- the carpenter: a new railing on both sides of the footbridge ----------
+const BRIDGE = [78.759, -76.5];
+const initials = () => { const n = `${S.me?.n || ''} ${S.me?.s || S.me?.l || ''}`.trim().split(/\s+/), a = n[0]?.[0] || 'Y', c = n.length > 1 ? n[n.length - 1][0] : ''; return `${a.toUpperCase()}.${c ? ` ${c.toUpperCase()}.` : ''}`; };
+function railing(b, g) {
+  const [X0, Z0] = BRIDGE, N = 18, y = u => (hump(X0 + u, Z0) || 0) + .02; for (const s of [-1, 1]) { const Z = Z0 + s * 1.125;
+    for (let i = 0; i < N; i++) { const a = -4.12 + i * 8.24 / N, c = a + 8.24 / N, ya = y(a) + 1.10, yc = y(c) + 1.10, rz = Math.atan2(yc - ya, c - a); W2(b, 'oak', Math.hypot(c - a, yc - ya) + .012, .085, .19, X0 + (a + c) / 2, (ya + yc) / 2, Z, { rz, c: [1.0 + (i % 3) * .04, .76 + (i % 3) * .03, .50], r: .014 }); for (const t of [.25, .75]) { const u = lerp(a, c, t); b.geo('wood', new THREE.CylinderGeometry(.013, .013, .012, 10), X0 + u, y(u) + 1.147, Z, { rz: -PI / 2 * 0 + rz, c: [.42, .28, .17] }); } }
+    for (const u of [-4.12, -2.06, 0, 2.06, 4.12]) { const h = 1.02, Y = y(Math.max(-4.1, Math.min(4.1, u))); W2(b, 'oak', .135, h, .06, X0 + u, Y + h / 2 + .04, Z - s * .095, { c: NEW, r: .010 }); for (const q of [.22, .46, .70, .94]) for (const e of [-1, 1]) b.geo('wood', new THREE.CylinderGeometry(.012, .012, .010, 10), X0 + u + e * .034, Y + q, Z - s * .128, { rx: PI / 2, c: [.42, .28, .17] }); } }
+  const Y = y(0) + 1.1; W2(b, 'oak', 1.10, .24, .045, X0, Y - .17, Z0 - 1.125 + .13, { c: NEW, r: .010 }); const burnt = (q, w, h) => { fill(q, w, h, '#c79a62'); q.fillStyle = 'rgba(90,52,20,.13)'; for (let i = 0; i < 46; i++) q.fillRect(0, (i * 53) % h, w, 1 + i % 3); write(q, 'K. R.', w * .27, h * .54, h * .62, '#2a160a', 'Georgia, serif', 'bold'); write(q, initials(), w * .72, h * .54, h * .62, '#2a160a', 'Georgia, serif', 'bold'); }; sheet(g, 1.04, .19, X0, Y - .17, Z0 - 1.125 + .154, burnt, { px: 1024 });
+  sheet(g, .40, .085, X0 - 1.45, y(-1.45) + 1.1, Z0 - 1.125 + .0965, (q, w, h) => { fill(q, w, h, '#b98a56'); write(q, 'Left side checked.', w / 2, h * .54, h * .56, '#f3eee2', '"Segoe Print", cursive'); });
+}
+
+// ---------- the herbalist ----------
+function flowers(b, x, y, z, n, sd, s = .34) { const r = RNG(sd); for (let i = 0; i < n; i++) { const X = x + (i / Math.max(1, n - 1) - .5) * (n > 3 ? .92 : .5) + (r() - .5) * .05, Z = z + (r() - .5) * .10, h = s * (.55 + r() * .5); for (let k = 0; k < 4; k++) { const a = r() * TAU, l = .10 + r() * .06; b.geo('leaf9', LEAF ||= leaf9(), X, y, Z, { ry: a, s: [l, l, l], c: [.24 + r() * .08, .44 + r() * .10, .18] }); } rod(b, 'soft', [[X, y, Z], [X + (r() - .5) * .03, y + h * .6, Z + .01], [X + (r() - .5) * .07, y + h, Z + (r() - .5) * .06]], .0028, { c: [.30, .48, .22], n: 4, k: 5 }); for (let k = 0; k < 6; k++) { const a = r() * TAU, d = .012 + r() * .024; b.geo('petal9', STAR ||= star9(), X + Math.cos(a) * d, y + h + (r() - .35) * .045, Z + Math.sin(a) * d, { rx: -PI / 2 + (r() - .5) * 1.1, rz: r() * 6, s: [.022, .022, .022], c: [.98, .98, .95] }); } } }
+let LEAF = null, STAR = null;
+const leaf9 = () => { const P = [], N = [], U = [], I = []; for (let i = 0; i <= 5; i++) { const t = i / 5, w = Math.sin(t * PI * .92 + .12) * .34, y = Math.sin(t * 1.9) * .55, z = t * 1.05; for (const s of [-1, 0, 1]) { P.push(s * w, y + Math.abs(s) * .07, z); N.push(0, .8, -.3); U.push(s * .5 + .5, t); } if (i < 5) { const a = i * 3; I.push(a, a + 3, a + 1, a + 1, a + 3, a + 4, a + 1, a + 4, a + 2, a + 2, a + 4, a + 5); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g; };
+const star9 = () => { const s = new THREE.Shape(), n = 5; for (let i = 0; i <= n * 8; i++) { const a = i / (n * 8) * TAU, r = .62 + .38 * Math.cos(a * n); i ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(r, 0); } return new THREE.ShapeGeometry(s); };
+function herbs(b, g) {
+  // the tub to the right of the door, one on the sill, and the bench between the barrels and the step
+  const T = 1.62, z = WALL + .36; W2(b, 'wood', 1.02, .30, .34, T, .15, z, { c: [.50, .60, .42], r: .012 }); W2(b, 'wood', 1.08, .035, .40, T, .31, z, { c: [.44, .54, .37], r: .008 }); W2(b, 'soil', .96, .03, .30, T, .322, z, { c: [.55, .45, .36], r: .004 }); flowers(b, T, .33, z, 9, 4); flowers(b, T, .33, z - .06, 7, 9, .42); flowers(b, T, .33, z + .07, 6, 13, .24);
+  put(b, 'bench', BENCH[0] - HOUSE.herb[0], 0, BENCH[1] - HOUSE.herb[1], { s: [.80, 1, 1], c: [.92, .84, .74], alt: () => b.box('wood', BENCH[0] - HOUSE.herb[0], .42, BENCH[1] - HOUSE.herb[1], 1, .05, .4) });
+  W2(b, 'wood', .018, .34, .008, T + .30, .46, z + .13, { c: [.86, .70, .50], r: .002 }); sheet(g, .30, .17, T + .30, .62, z + .142, (q, w, h) => { fill(q, w, h, '#efe6cd'); write(q, 'Do not water.', w / 2, h * .32, h * .23, '#2a211a', 'Georgia, serif', 'bold'); write(q, 'This means you, Bettany.', w / 2, h * .70, h * .125); }); W2(b, 'wood', .31, .18, .006, T + .30, .62, z + .137, { c: [.86, .70, .50], r: .002 });
+}
+
+// ---------- the merchant ----------
+function ames(b, g) {
+  sheet(g, 1.46, .34, 0, 2.94, WALL + .152, (q, w, h) => { fill(q, w, h, '#3a1512', '#caa15a'); write(q, 'W. Ames', w / 2, h * .54, h * .62, '#e3bd74', 'Georgia, serif', 'bold'); }, { px: 1024 }); W2(b, 'painted', 1.54, .42, .05, 0, 2.94, WALL + .123, { c: [.12, .05, .04], r: .008 });
+  // a light for each of the thirty-one crates, in small jars on the sill
+  const r = RNG(31); for (let i = 0; i < 31; i++) { const w = i < 16 ? 0 : 1, k = w ? i - 16 : i, n = w ? 15 : 16, x = (w ? 1.50 : -2.98) + (k + .5) * 1.48 / n + (r() - .5) * .03, z = WALL + .12 + (k % 2) * .075, h = .05 + r() * .045; b.geo('glass', new THREE.CylinderGeometry(.030, .026, .085, 12, 1, true), x, .884, z, { c: [.92, .96, 1] }); b.geo('wax', new THREE.CylinderGeometry(.015, .016, h, 10), x, .842 + h / 2, z, { c: [.95, .90, .78] }); wick(g, x, .857 + h, z, { s: .52, h: 1.15 }); }
+  inside$plot(b, -1.13, 0, WALL + .16, 0, () => { // the sledge, leaning on the wall
+    const RD = [.62, .06, .045]; for (const s of [-1, 1]) { rod(b, 'painted', [[s * .16, .02, .20], [s * .16, .55, .10], [s * .16, .92, .035], [s * .16, 1.04, .075], [s * .16, 1.07, .15]], .017, { c: RD }); for (const y of [.22, .52, .82]) W2(b, 'painted', .026, .024, .10, s * .16, y, .20 - y * .19 + .055, { c: RD, r: .004 }); } for (let i = 0; i < 4; i++) W2(b, 'painted', .082, .74, .016, -.135 + i * .09, .50, .222, { rx: -.185, c: [.68, .08, .06], r: .004 }); for (const y of [.22, .82]) W2(b, 'painted', .40, .05, .02, 0, y, .20 - y * .19 + .095, { rx: -.185, c: RD, r: .004 }); rod(b, 'soft', [[-.16, 1.05, .13], [-.08, .92, .20], [.08, .92, .20], [.16, 1.05, .13]], .006, { c: [.80, .72, .54] }); });
+  sheet(g, .15, .10, -1.07, .80, WALL + .395, (q, w, h) => { fill(q, w, h, '#eadfc2'); write(q, 'Take me with you.', w / 2, h * .33, h * .17); write(q, 'Bring me back.', w / 2, h * .68, h * .17); }, { rx: -.2, px: 384 });
+}
+
+// ---------- the brewer: two long tables made of staves, down by the water ----------
+const TABLE = [[74.28, -70.35], [74.28, -73.25]];
+function staves(b, L, o = {}) { // along z
+  const r = RNG(o.seed || 5); for (let i = 0; i < 5; i++) W2(b, 'oak', .148, .040, L, -.30 + i * .15, .74, (r() - .5) * .04, { c: [.72 + r() * .22, .52 + r() * .14, .34 + r() * .08], r: .012 }); for (const z of [-L * .36, L * .36]) { W2(b, 'iron', .76, .010, .045, 0, .764, z, { c: IR, r: .002 }); for (const s of [-1, 1]) W2(b, 'oak', .06, .78, .09, s * .20, .37, z, { c: [.60, .44, .30], rz: s * .34, r: .008 }); W2(b, 'oak', .60, .07, .07, 0, .68, z, { c: [.60, .44, .30], r: .008 }); }
+  for (const s of [-1, 1]) { for (let i = 0; i < 2; i++) W2(b, 'oak', .135, .036, L * .96, s * .60 + (i - .5) * .14, .44, 0, { c: [.68 + r() * .2, .50 + r() * .12, .33], r: .010 }); for (const z of [-L * .36, L * .36]) for (const e of [-1, 1]) W2(b, 'oak', .05, .44, .06, s * .60 + e * .09, .21, z, { c: [.58, .42, .29], rz: e * .16, r: .006 }); }
+}
+function tables(b, g) {
+  TABLE.forEach(([x, z], i) => { inside$plot(b, x, 0, z, 0, () => staves(b, 2.3, { seed: 5 + i })); for (const [dx, dz, k] of i ? [[-.14, -.6, 0], [.12, .3, 1]] : [[.10, -.2, 1], [-.12, .7, 0]]) b.geo(k ? 'clay' : 'tin', new THREE.LatheGeometry([[0, .002], [.040, .002], [.043, .012], [.038, .08], [.041, .135], [.036, .135], [.033, .08], [0, .014]].map(p => new THREE.Vector2(...p)), 20), x + dx, .762, z + dz, { c: k ? [.66, .52, .38] : [.86, .86, .84] }); lantern(b, x + .02, .925, z + .02, .925); wick(g, x + .02, .92, z + .02, {}); });
+  const X = 74.62, Z = -71.8; W2(b, 'oak', .09, 1.92, .09, X, .94, Z, { c: [.62, .46, .31], r: .01 }); for (const s of [-1, 1]) sheet(g, .92, .52, X + (s > 0 ? .052 : -.052), 1.60, Z, (q, w, h) => { fill(q, w, h, '#2b3a2a', '#d3b06a'); write(q, 'Edda and Duncan’s', w / 2, h * .36, h * .155, '#ecd9a8', 'Georgia, serif', 'italic bold'); q.strokeStyle = '#d3b06a'; q.lineWidth = 2; for (let i = 0; i < 5; i++) { q.beginPath(); q.moveTo(w * .14, h * (.60 + i * .05)); q.lineTo(w * .86, h * (.60 + i * .05)); q.stroke(); } q.fillStyle = '#ecd9a8'; [[.22, .78], [.31, .73], [.40, .68], [.50, .63], [.60, .70], [.70, .68], [.79, .78]].forEach(([u, v]) => { q.beginPath(); q.ellipse(w * u, h * v, 9, 6.5, -.4, 0, TAU); q.fill(); q.fillRect(w * u + 7, h * v - 42, 2.6, 42); }); }, { ry: s * PI / 2 }); W2(b, 'oak', .07, .60, 1.0, X, 1.60, Z, { c: [.52, .37, .25], r: .008 });
+}
+
+// ---------- the innkeeper ----------
+function reserved(b, g) {
+  const X = -2.42, Z = WALL + .98; b.geo('oak', new THREE.CylinderGeometry(.36, .36, .034, 36), X, .74, Z, { c: [.80, .56, .36] }); b.geo('oak', new THREE.LatheGeometry([[.0, .72], [.05, .72], [.034, .60], [.055, .42], [.036, .22], [.06, .12], [.05, .08], [0, .08]].map(p => new THREE.Vector2(...p)).reverse(), 20), X, 0, Z, { c: [.62, .42, .28] }); for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + .5; rod(b, 'oak', [[X, .16, Z], [X + Math.sin(a) * .16, .11, Z + Math.cos(a) * .16], [X + Math.sin(a) * .29, .018, Z + Math.cos(a) * .29]], .021, { c: [.62, .42, .28] }); }
+  b.geo('cloth', new THREE.CircleGeometry(.30, 40), X, .7585, Z, { rx: -PI / 2, c: [.92, .90, .84] }); b.geo('cloth', new THREE.RingGeometry(.262, .278, 48), X, .7592, Z, { rx: -PI / 2, c: [.52, .16, .13] });
+  for (const s of [-1, 1]) inside$plot(b, X + s * .60, 0, Z, -s * PI / 2, () => { W2(b, 'oak', .40, .034, .38, 0, .45, 0, { c: [.72, .50, .32], r: .012 }); for (const x of [-.16, .16]) { rod(b, 'oak', [[x * 1.15, .01, .17], [x, .45, .15]], .016, { c: [.62, .42, .28] }); rod(b, 'oak', [[x * 1.15, .01, -.19], [x, .45, -.16], [x * 1.05, .92, -.235]], .016, { c: [.62, .42, .28] }); } for (const y of [.64, .76, .89]) W2(b, 'oak', .36, .055, .014, 0, y, -.16 - (y - .45) * .155, { c: [.72, .50, .32], rx: .16, r: .004 }); });
+  lantern(b, X - .08, .915, Z - .06, .915); wick(g, X - .08, .91, Z - .06, { s: 1.1 }); for (const s of [-1, 1]) sheet(g, .20, .115, X + .09, .815, Z + .12 + (s > 0 ? .019 : -.019), (q, w, h) => { fill(q, w, h, '#f0e6ca', '#8a6a3a'); write(q, 'Reserved', w / 2, h * .40, h * .32, '#33241a', 'Georgia, serif', 'italic'); write(q, 'for whoever is cold', w / 2, h * .74, h * .14, '#33241a', 'Georgia, serif', 'italic'); }, { ry: s > 0 ? 0 : PI, rx: 0, px: 384 }).rotation.x = s > 0 ? -.30 : .30; b.geo('brass', new THREE.SphereGeometry(.006, 8, 6), X + .09, .872, Z + .12, { c: [.9, .7, .4] });
+}
+
+// ---------- the delver ----------
+function stones(b, g) { // three rows along the wall, a lamp between them, and one that is newer than the others
+  const r = RNG(42); for (let i = 0; i < 43; i++) { const row = i < 42 ? i % 3 : 1, k = i < 42 ? Math.floor(i / 3) : 14.15, x = -.95 + k * .305 + (row - 1) * .04, z = WALL + .24 + row * .25, n = i === 42, v = r() * .12, c = n ? [.70, .69, .64] : [.30 + v, .29 + v, .265 + v]; W2(b, n ? 'stone' : 'flag', n ? .27 : .22 + r() * .03, .055, n ? .20 : .165 + r() * .02, x, .035, z, { c, ry: (r() - .5) * .16, rx: .10, r: .014 }); for (let q = 0; q < 2; q++) W2(b, 'dark', .10 - q * .03, .001, .009, x, .0655, z - .025 + q * .045, { c: [.15, .14, .12], ry: 0, rx: .10, r: .0004 }); }
+  for (let i = 0; i < 9; i++) { const x = -.80 + i * .53, z = WALL + .24 + (i % 2) * .25 + .125; b.geo('clay', new THREE.LatheGeometry([[0, .001], [.022, .001], [.040, .012], [.036, .028], [.016, .032], [0, .030]].map(p => new THREE.Vector2(...p)), 16), x, .012, z, { c: [.62, .40, .26] }); wick(g, x + .012, .056, z, { s: .5, h: 1.2 }); }
+  const w = 4.72; for (const [z, d] of [[WALL + .985, .06]]) W2(b, 'stone', w, .07, d, 1.24, .03, z, { c: [.70, .68, .62], r: .014 });
+}
+function lamps(b, g) { // on a rail over the door, one next to the other
+  const y = 3.02; rod(b, 'iron', [[-4.02, y, WALL + .20], [-2.32, y, WALL + .20]], .014, { c: IR }); for (const x of [-3.95, -3.17, -2.39]) { W2(b, 'iron', .04, .14, .012, x, y, WALL + .008, { c: IR, r: .003 }); rod(b, 'iron', [[x, y - .05, WALL + .01], [x, y, WALL + .20]], .010, { c: IR }); } for (let i = 0; i < 9; i++) { const x = -3.94 + i * .193, d = .10 * (i % 2); lantern(b, x, y - .28 - d, WALL + .20, y - .01); wick(g, x, y - .28 - d, WALL + .20, { h: .9 }); W2(b, 'brass', .055, .018, .002, x, y - .455 - d, WALL + .258, { c: [.92, .72, .4], r: .001 }); }
+}
+
+// ---------- the clothmaker ----------
+// A post by the bridge with a little roof, and a cloak on a hook for whoever has to cross at night. It's the one that you have made
+function peg(b, g) {
+  wood9(b, .13, 2.3, .13, 0, .95, 0, { c: [.60, .45, .32], r: .012 }); for (const s of [-1, 1]) wood9(b, .44, .032, .52, s * .18, 2.10, .08, { c: [.50, .38, .28], rz: -s * .50 }); wood9(b, .30, .07, .07, 0, 1.90, .06, { c: [.60, .45, .32] }); rod(b, 'iron', [[0, 1.74, .06], [0, 1.745, .17], [0, 1.79, .185]], .009, { c: IR });
+  { const m = onRail([S.pl?.g9 || CUT.clcloak.g], .4, { a: PI, loop: 1 }); if (m) { m.position.set(0, 1.86, .165); g.add(m); } } // the real one, hung up by its loop: you see its back
+  for (const y of [1.22, 1.46]) rod(b, 'iron', [[.06, y, 0], [.24, y, 0]], .008, { c: IR }); wood9(b, .56, .36, .028, .50, 1.34, 0, { c: [.52, .40, .29], r: .006 }); sheet(g, .52, .32, .50, 1.34, .0155, (q, w, h) => { fill(q, w, h, '#d8c9a2', '#7a5a38'); ['Take it if you’re cold.', 'Bring it back', 'when you aren’t.'].forEach((t, i) => write(q, t, w / 2, h * (.27 + i * .24), h * .155, '#1d120a', '"Segoe Print", Georgia, cursive', 'bold')); });
+}
+// The signs of the forty-one: lines in a square, each of them sewn with short stitches
+const ring9 = (x, y, r, n = 18, a = 0, e = TAU) => [...Array(n + 1)].map((_, i) => [x + Math.cos(a + e * i / n) * r, y + Math.sin(a + e * i / n) * r]), DRAWN = [
+  [[[.14, .55], [.30, .42], [.50, .46], [.68, .36], [.86, .42], [.74, .50], [.62, .68], [.40, .74], [.14, .55]], [[.46, .46], [.30, .18], [.62, .42]]], [[[.14, .66], [.86, .66], [.72, .84], [.28, .84], [.14, .66]], [[.50, .66], [.50, .14], [.80, .56], [.50, .56]], [[.44, .24], [.22, .56], [.44, .56]]], [[[.10, .80], [.84, .80], [.90, .62], [.84, .44]], [[.90, .62], [.95, .46]], [...Array(26)].map((_, i) => [.46 + Math.cos(i * .5) * (.28 - i * .0102), .54 + Math.sin(i * .5) * (.28 - i * .0102)])], [ring9(.30, .50, .15), [[.45, .50], [.88, .50]], [[.74, .50], [.74, .66]], [[.86, .50], [.86, .64]]],
+  [[[.28, .86], [.28, .42], [.50, .68], [.72, .42], [.72, .86]], [[.34, .32], [.31, .14], [.42, .23], [.50, .09], [.58, .23], [.69, .14], [.66, .32], [.34, .32]]], [[0, 1, 2, 3, 4, 5].map(i => [.5 + Math.cos(-PI / 2 + i * TAU * .4) * .38, .52 + Math.sin(-PI / 2 + i * TAU * .4) * .38])], [[...ring9(.50, .50, .34, 16, .7, 4.9), ...ring9(.62, .44, .25, 12, 5.1, -4.0), [.76, .72]]], [[[.12, .50], [.30, .34], [.56, .36], [.72, .50], [.90, .34], [.88, .66], [.72, .50], [.56, .64], [.30, .66], [.12, .50]], ring9(.28, .47, .025, 6)],
+  [[[.20, .48], [.50, .18], [.80, .48]], [[.26, .44], [.26, .82], [.74, .82], [.74, .44]], [[.44, .82], [.44, .60], [.56, .60], [.56, .82]]], [[[.50, .84], [.18, .50], [.20, .28], [.36, .22], [.50, .36], [.64, .22], [.80, .28], [.82, .50], [.50, .84]]], [ring9(.50, .50, .19), ...[...Array(8)].map((_, i) => [[.5 + Math.cos(i * PI / 4) * .27, .5 + Math.sin(i * PI / 4) * .27], [.5 + Math.cos(i * PI / 4) * .40, .5 + Math.sin(i * PI / 4) * .40]])], [ring9(.50, .22, .08, 12), [[.50, .30], [.50, .84]], [[.34, .42], [.66, .42]], [[.20, .62], [.28, .78], [.50, .84], [.72, .78], [.80, .62]]],
+  [[[.24, .30], [.24, .66], [.34, .80], [.58, .80], [.68, .66], [.68, .30], [.24, .30]], ring9(.72, .50, .12, 12, -1.4, 2.8)], [[[.24, .84], [.24, .34], [.30, .14], [.42, .30], [.58, .30], [.70, .14], [.76, .34], [.76, .84], [.24, .84]], ring9(.40, .48, .03, 6), ring9(.60, .48, .03, 6), [[.46, .62], [.54, .62]]], [[[.50, .88], [.50, .50]], [[.50, .70], [.30, .60]], ...[0, 1, 2, 3, 4, 5].map(i => ring9(.5 + Math.cos(i * TAU / 6) * .15, .32 + Math.sin(i * TAU / 6) * .15, .07, 9))], [[[.50, .90], [.50, .62]], [[.50, .10], [.24, .42], [.38, .42], [.18, .66], [.82, .66], [.62, .42], [.76, .42], [.50, .10]]],
+  [[[.16, .84], [.50, .16], [.84, .84]], [[.30, .58], [.70, .58]], [[.50, .16], [.50, .30]]], [[[.28, .20], [.66, .70]], [[.72, .20], [.34, .70]], ring9(.28, .78, .09, 12), ring9(.72, .78, .09, 12)], [ring9(.50, .50, .32, 22), ring9(.42, .42, .035, 7), ring9(.58, .42, .035, 7), ring9(.42, .58, .035, 7), ring9(.58, .58, .035, 7)], [[[.36, .86], [.36, .44], [.62, .44], [.62, .86], [.36, .86]], [[.49, .44], [.49, .34]], [[.49, .34], [.41, .24], [.49, .08], [.57, .24], [.49, .34]]]], PAIR = 'AK LB T. JM R. HV EW N. OS CP G. IF B. MD Y. SR V. TA EL PH J. W.'.split(' ');
+function banner(b, g) { // five across and eight down, and one more in the middle below them. Yours is in the middle
+  const s = .58, W = s * 5, z = 5.5 + 1.60, top = 14.25, P = 190, c = document.createElement('canvas'); c.width = P * 5; c.height = P * 9; const q = c.getContext('2d'), r = RNG(41), n = [S.me?.n, S.me?.s].filter(Boolean).join(' ').split(/\s+/), two = ((n[0] || 'A')[0] + (n.length > 1 ? n.at(-1)[0] : (n[0] || 'AB')[1] || 'B')).toUpperCase(); let d = 0, p = 0;
+  for (let i = 0; i < 41; i++) { const col = i < 40 ? i % 5 : 2, row = i < 40 ? Math.floor(i / 5) : 8, x = col * P, y = row * P, v = 128 + r() * 30, w = r() * 8 - 4, mine = i === 17, pic = !mine && (i * 7 % 41 < 20 && d < DRAWN.length || p >= PAIR.length); q.fillStyle = `rgb(${v + w | 0},${v | 0},${v - w | 0})`; q.fillRect(x, y, P, P); for (let e = 2; e < P; e += 4) { q.fillStyle = `rgba(20,20,24,${.05 + r() * .06})`; q.fillRect(x + e, y, 1.5, P); q.fillRect(x, y + e, P, 1.5); } q.setLineDash([12, 7]); q.lineCap = 'round'; q.strokeStyle = 'rgba(40,40,44,.65)'; q.lineWidth = 3; q.strokeRect(x + 7, y + 7, P - 14, P - 14);
+    for (const [o, col9] of [[2.5, 'rgba(30,30,34,.55)'], [0, mine ? '#f4f2ea' : '#dddbd4']]) { q.strokeStyle = q.fillStyle = col9; q.lineWidth = 6; q.setLineDash([13, 8]); if (pic) for (const L of DRAWN[d]) { q.beginPath(); L.forEach(([u, t], k) => q[k ? 'lineTo' : 'moveTo'](x + P * (.14 + u * .72), y + P * (.14 + t * .72) + o)); q.stroke(); } else { q.font = `600 ${P * .46}px Georgia, serif`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(mine ? two : PAIR[p], x + P / 2, y + P * .53 + o); } } if (!mine) pic ? d++ : p++; }
+  q.setLineDash([]); const grid9 = (w, h, x0, y0, u0, v0, du, dv) => { const e = new THREE.PlaneGeometry(w, h, Math.round(w / .145), Math.round(h / .145)), A = e.attributes.position, U = e.attributes.uv; for (let i = 0; i < A.count; i++) { const x = A.getX(i) + x0, y = A.getY(i) + y0; A.setXYZ(i, x, y, .07 * Math.sin(y * 1.5 + x * .8) * Math.min(1, -y) + .035 * Math.sin(x * 4.2 + y * .5)); U.setXY(i, u0 + U.getX(i) * du, v0 + U.getY(i) * dv); } e.computeVertexNormals(); return e; };
+  const M = new THREE.MeshStandardMaterial({ map: tex(c, 1), roughness: .95, side: THREE.DoubleSide }), G = new THREE.Group(); G.position.set(0, top, z); G.add(new THREE.Mesh(grid9(W, s * 8, 0, -s * 4, 0, 1 / 9, 1, 8 / 9), M), new THREE.Mesh(grid9(s, s, 0, -s * 8.5, .4, 0, .2, 1 / 9), M)); g.add(G); sways.push(G); rod(b, 'wood', [[-W / 2 - .16, top + .02, z], [W / 2 + .16, top + .02, z]], .032, { c: [.72, .56, .38] }); for (const e of [-1, 1]) rod(b, 'soft', [[e * W * .46, top + .03, z], [0, top + .55, z]], .014, { c: [.8, .68, .48] });
+}
+
+// ---------- the farmer: the table on the land ----------
+function harvest(b, g) {
+  const L = 3.5; for (let i = 0; i < 5; i++) W2(b, 'oak', L, .045, .176, 0, .76, -.36 + i * .18, { c: [.80 + (i * 3 % 4) * .05, .60 + (i * 3 % 4) * .035, .40], r: .008 }); for (const x of [-1.35, 1.35]) { for (const s of [-1, 1]) W2(b, 'oak', .09, .80, .09, x, .38, s * .30, { rx: -s * .22, c: [.66, .50, .35], r: .01 }); W2(b, 'oak', .08, .08, .72, x, .70, 0, { c: [.66, .50, .35], r: .01 }); } W2(b, 'oak', 2.7, .08, .06, 0, .32, 0, { c: [.66, .50, .35], r: .01 });
+  for (const s of [-1, 1]) { W2(b, 'oak', L * .94, .042, .27, 0, .45, s * .74, { c: [.86, .65, .44], r: .008 }); for (const x of [-1.3, 0, 1.3]) W2(b, 'oak', .07, .44, .22, x, .22, s * .74, { c: [.64, .48, .33], r: .008 }); }
+  sheet(g, 1.9, .17, -.25, .7835, 0, (q, w, h) => { fill(q, w, h, '#a87c50'); q.fillStyle = 'rgba(70,40,16,.12)'; for (let i = 0; i < 30; i++) q.fillRect(0, (i * 31) % h, w, 1 + i % 2); ['Jonas', 'Elsbeth', 'Till', 'Bean'].forEach((n, i) => write(q, n, w * (.13 + i * .20), h * .54, h * .52, '#2b180b', '"Segoe Print", cursive')); write(q, '★', w * .815, h * .50, h * .34, '#2b180b'); }, { rx: -PI / 2, px: 1024 });
+  b.geo('clay', new THREE.LatheGeometry([[0, .002], [.05, .002], [.075, .05], [.07, .12], [.035, .17], [.045, .20], [.036, .20], [.028, .17], [0, .12]].map(p => new THREE.Vector2(...p)), 22), 1.15, .783, .12, { c: [.62, .46, .32] }); const r = RNG(3); for (let i = 0; i < 9; i++) { const a = r() * TAU, l = .03 + r() * .05; rod(b, 'soft', [[1.15, .96, .12], [1.15 + Math.cos(a) * l, 1.10, .12 + Math.sin(a) * l], [1.15 + Math.cos(a) * l * 1.7, 1.18 + r() * .05, .12 + Math.sin(a) * l * 1.7]], .003, { c: [.80, .66, .34], n: 3, k: 4 }); }
+}
+
+// ---------- where and when: at: after which chapter it is there. till: gone after that one. p: [x, z, yaw]. s: [x, z, half width, half depth] of what you can't walk through, r: how near you have to be. sp: where you look at it
+const front = k => HOUSE[k], PART = {
+  mine: [{ id: 'a', at: 2, p: [-106.9, -4.6, .15], y: 1, f: post1, s: [[0, 0, .14, .14]], sp: [0, .8, 0] }, { id: 'b', at: 4, till: 5, p: [-105.5, -7.7, 0], y: 1, f: dig, s: [[0, 0, 1.02, 1.02], [1.75, -.1, .5, .5]], sp: [0, .7, .9] }, { id: 'c', at: 5, p: [-105.35, -16.3, 0], y: 1, f: way, s: [[-.92, -.5, .3, 1], [.92, -.5, .3, 1], [0, -.4, .7, .74]], sp: [0, 1.3, .4], r: 2.4 }],
+  clock: [...DOORS.map(([x, z, a], i) => ({ id: 'a', n: i, at: 4, p: [x + Math.sin(a) * .254, z + Math.cos(a) * .254, a], h: 2.97, f: kitchen(i), sp: [0, -1.0, .4], r: 2.0 })), { id: 'c', at: 5, p: [-10.02, 24.0, PI], h: 3.54, k: .85, f: market, sp: [0, -1.7, 1.3], r: 3.0 }],
+  glass: [{ id: 'a', at: 3, p: [0, 0, 0], g: g => putPanes(g, PANES, tintAt), spots: PANES.map((q, i) => [q, i]).filter(([q]) => q[1] < 3).slice(0, 27).map(([q, i]) => [q[0] + Math.sin(q[3]) * .3, 1.5, q[2] + Math.cos(q[3]) * .3, i]), r: 1.7 }, { id: 'c', at: 5, p: [0, 0, 0], g: g => putPanes(g, [LAST], () => S.pl.gc || [.10, .42, .20]), spots: [[LAST[0] - .3, 1.5, LAST[2], 0]], r: 1.8 }],
+  smith: [{ id: 'a', at: 2, p: front('smith'), f: rail, s: [[0, WALL + .1, .84, .14]], sp: [0, .8, WALL + .2], r: 1.9 }, { id: 'c', at: 5, p: front('smith'), f: basket, s: [[FIRE[0], FIRE[1], .30, .30], [FIRE[0] + .66, FIRE[1] - .06, .30, .08]], sp: [FIRE[0] + .2, 1.5, FIRE[1]], r: 2.2 }],
+  wood: [{ id: 'c', at: 5, p: [0, 0, 0], f: railing, sp: [BRIDGE[0], 1.6, BRIDGE[1] - 1.0], r: 2.0 }],
+  herb: [{ id: 'c', at: 5, p: front('herb'), f: herbs, s: [[1.62, WALL + .36, .54, .22], [BENCH[0] - 57, BENCH[1] + 10.7, .54, .26]], sp: [1.62, .6, WALL + .36], r: 1.9 }],
+  cloth: [{ id: 'a', at: 2, p: [88.45, -96.7, .55], y: 1, f: peg, s: [[0, 0, .14, .14]], sp: [0, 1.3, .3], r: 1.9 }, { id: 'c', at: 5, p: [97.5, -89, -PI / 2], f: banner, sp: [-3.4, 1.6, 5.9], r: 2.4 }],
+  trade: [{ id: 'c', at: 5, p: front('trade'), f: ames, s: [[-1.13, WALL + .26, .22, .16]], sp: [-1.1, 1.0, WALL + .3], r: 2.2 }],
+  brew: [{ id: 'c', at: 5, p: [0, 0, 0], f: tables, s: TABLE.map(([x, z]) => [x, z, .74, 1.18]).concat([[74.62, -71.8, .07, .5]]), sp: [74.4, 1.4, -71.8], r: 2.4 }],
+  inn: [{ id: 'c', at: 5, p: front('inn'), f: reserved, s: [[-2.42, WALL + .98, .84, .38]], sp: [-2.42, .9, WALL + .98], r: 2.1 }],
+  delve: [{ id: 'c', at: 5, p: front('delve'), f: stones, s: [[1.24, WALL + .52, 2.4, .48]], sp: [1.2, .5, WALL + .7], r: 2.6 }, { id: 'd', at: 5, p: front('delve'), f: lamps, sp: [-3.0, 2.3, WALL + .2], r: 2.3 }],
+};
+// ---------- into the town with them ----------
+let C = null, K = '', L9 = [], n9 = -1, fig = null, moved = null; const there = q => done() >= q.at && !(q.till && done() >= q.till);
+function make(q) {
+  const [x, z, a] = q.p, g = new THREE.Group(), y = q.y ? ground(x, z) : 0; roomMats(); const from = [wicks.length, burn.length, hands.length]; if (q.g) q.g(g); else { const b = new Builder(); q.f(b, g); b.build(g, { noCast: ['petal9'] }); } g.position.set(x, y + (q.h || 0), z); g.rotation.y = a; g.scale.setScalar(q.k || 1); g.updateMatrixWorld(true); C.scene.add(g); g.traverse(o => { if (o.isMesh && !o.userData.lit && !o.isInstancedMesh) o.castShadow = o.receiveShadow = true; }); void from;
+  const c = Math.cos(a), s = Math.sin(a), at = (u, v) => [x + u * c + v * s, z - u * s + v * c]; q.G = g; q.S = (q.s || []).map(([u, v, hx, hz]) => { const [X, Z] = at(u, v); return C.solids.add({ x: X, z: Z, hx, hz, a, y0: -99, y1: 99 }); }); q.P = (q.spots || (q.sp ? [[q.sp[0], q.sp[1], q.sp[2], q.n || 0]] : [])).map(([u, v, w, n]) => { if (q.spots) return [`pl9:${q.id}:${n}`, V3(u, v, w)]; const [X, Z] = at(u, w); return [`pl9:${q.id}:${n}`, V3(X, y + (q.h || 0) + v, Z)]; });
+}
+function fit(c) { // called before you go out, so that nothing has to be built while you're already there
+  if (!c?.scene || !S?.q) return; const k = cameAs(S); if (c !== C || k !== K) { for (const q of L9) drop(q); C = c; K = k; wicks = []; burn = []; hands = []; aura = []; sways = []; L9 = (PART[k] || []).map(q => ({ ...q })); n9 = -1; } if (n9 === done()) return; n9 = done(); w9 = -1; let any = 0;
+  for (const q of L9) { const on = there(q); if (on && !q.G) make(q); if (!q.G || q.on === on) continue; q.on = on; any = 1; q.G.visible = on; for (const s of q.S) s.off = !on; for (const [id, p] of q.P) if (on) C.spot(id, p, q.r || 2, PW[k].look[q.id][0]); else C.unspot(id); } if (any) C.sunmap?.redraw?.();
+}
+const parts9 = () => L9.filter(q => q.G && q.on);
+function drop(q) { if (!q.G || !C) return; q.G.removeFromParent(); q.G.traverse(o => { if (o.isMesh && !o.userData.keep && o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); }); for (const s of q.S) s.off = true; for (const [id] of q.P) C.unspot(id); }
+let t9 = 0, w9 = -1;
+function tick(c, dt) {
+  if (!S?.q) return; if (c !== C || K !== cameAs(S) || n9 !== done()) fit(c); t9 += dt; const d = dark(), P = c.w?.pos; if (w9 !== +d || t9 % 2 < dt) { w9 = +d; for (const w of wicks) { const on = d || w.on; w.m.material.color.setHex(on ? 0xffd08a : 0x4a3524); w.h.visible = on; } const eve = d && S.pl?.c > 4 && S.pl.d === S.day; PM && (PM.userData.k.value = d ? eve ? 2.6 : 1.5 : .03); for (const p of aura) { p.visible = d; p.material.opacity = eve ? .85 : .3; } }
+  sways.forEach(m => { m.rotation.x = .022 * Math.sin(t9 * .9) + .010 * Math.sin(t9 * 2.3); m.rotation.y = .03 * Math.sin(t9 * .55); });
+  for (const [h, m] of hands) if (m) { h.rotation.z = -(S.hour % 12) / 12 * TAU; m.rotation.z = -(S.hour % 1) * TAU; } else h.rotation.z = Math.sin(t9 * 3.4) * .10;
+  for (const f of burn) { const on = S.hour >= 17 || S.hour < 8; f.cm.color.setRGB(...(on ? [2.6 + .5 * Math.sin(t9 * 2.1), .72, .10] : [.10, .035, .02])); for (const h of f.h) { h.visible = on; h.material.opacity = .82 + .10 * Math.sin(t9 * 9) + .08 * Math.sin(t9 * 5.3); } f.fl.forEach((m, i) => { m.visible = on; if (!on) return; const v = .75 + .25 * Math.sin(t9 * (6 + i) + i * 2.1) * Math.sin(t9 * 3.1 + i); m.scale.set(.17, .34 * v * (i === 2 ? 1.35 : 1), .17); const p = m.getWorldPosition(TMP); m.rotation.y = Math.atan2(c.camera.position.x - p.x, c.camera.position.z - p.z) + PI / 2 * 0 - (m.parent?.rotation.y || 0); }); }
+  folk(c, dt); void P;
+}
+const TMP = V3();
+extras.push({ make(c) { this.C = c; }, tick });
+
+// ---------- people ----------
+// Cecily, on her bench in front of the herb shop by day
+let cec = null;
+function folk(c, dt) {
+  const w = K === 'herb' && (done() >= 5 || S.pl?.c === 4 && S.pl.st > 0), P = c.w.pos; if (cec && cec.c !== c) cec = null; if (w || cec) { const d = Math.hypot(P.x - BENCH[0], P.z - BENCH[1]), on = w && d < 70 && S.hour >= 8 && S.hour < 19.5; if (!cec && on) { const p = new Person(CAST.cecily, c.scene); p.place(BENCH[0], done() >= 5 ? 0 : ground(BENCH[0], BENCH[1]), BENCH[1] + .02, BENCH[2]); p.act = 'sit'; p.perch = SEAT; cec = { c, p, on: 0 }; if (done() < 5) bench(c); } if (cec) { if (cec.on !== on) { cec.on = on; cec.p.root.visible = on; if (on) { const p = cec.p; c.spot('npc:cecily', () => p.headPos(), 2.7, 'Talk to Cecily Marsh', 1); c.hot.at(-1).who = p; } else c.unspot('npc:cecily'); } if (on && d < 45) cec.p.update(dt); } }
+  if (moved) { const m = moved, d = Math.hypot(P.x - m.at[0], P.z - m.at[1]); if (d < 12) m.near = 1; if (m.c !== c || m.near && d > 38) release(); else if (!m.hold) { m.p.look = d < 6 ? c.camera.position : null; m.p.update(dt); } }
+}
+const SEAT = -.05; let bn = null;
+function bench(c) { if (bn?.c === c) return; const g = new THREE.Group(), b = new Builder(); put(b, 'bench', BENCH[0], 0, BENCH[1], { s: [.80, 1, 1], c: [.92, .84, .74], alt: () => b.box('wood', BENCH[0], .42, BENCH[1], 1, .05, .4) }); b.build(g, {}); c.scene.add(g); bn = { c, g }; } // she sits there before the flowers are planted
+// Somebody who comes along to look at it with you: they stand there until you walk away
+function release() { if (!moved) return; if (moved.hold) moved.c.hold9 = null; else { moved.c.unspot(moved.id); moved.p.root.removeFromParent(); } moved = null; }
+function guest(c, k, [x, z], v) {
+  release(); const at = [x, z, Math.atan2(v[0] - x, v[1] - z)]; /* they look at you */ if (c.npc?.[k]) { c.hold9 = { k, at }; moved = { c, at, hold: 1 }; return; } if (!CAST[k]) return;
+  const p = new Person(CAST[k], c.scene), id = 'npc:' + k; p.place(x, ground(x, z), z, at[2]); p.act = CAST[k].act || 'idle'; c.spot(id, () => p.headPos(), 2.7, 'Talk to ' + CAST[k].n, 1); c.hot.at(-1).who = p; moved = { c, p, id, at };
+}// Where you stand when the story is over, at what time it is, and where the other one stands
+const VIEW = {
+  mine: { p: [-105.6, -9.8, 0], who: [-104.75, -13.5] }, clock: { p: [-9.4, 18.6, PI], h: [8, 18], who: [-7.7, 20.8] }, glass: { p: [58.9, -35.6, -.52], h: [20.3, 23], late: 1, who: [59.9, -38.2] }, smith: { p: [90.2, -75.5, -PI / 2], h: [19.2, 23], late: 1, who: [91.9, -74.3] },
+  wood: { p: [74.4, -76.3, -PI / 2], h: [8, 18.5], who: [77.0, -76.0] }, trade: { p: [42.4, 4.4, PI], h: [18.3, 23], late: 1, who: [42.7, 7.0] }, brew: { p: [71.9, -66.8, -.42], h: [18.4, 23], late: 1, who: [72.6, -69.4] }, inn: { p: [64.9, 4.2, PI], h: [18.6, 23], late: 1, who: [66.6, 7.7] }, delve: { p: [74.4, -89.6, PI / 2], h: [7.4, 18], who: [72.2, -88.4] }, herb: { p: [56.6, -3.0, .1], h: [8, 18.5] }, cloth: { p: [75.1, -87.9, -1.5], h: [17.1, 18.2], who: [77.1, -87.0], up: .24, stay: 3400 }, farm: { farm: [1.5, -.6, 0], h: [9, 18] },
+};
+
+// ---------- the farm is a place of its own ----------
+const FARMT = [1.2, -5.4, .10], fest = { on: 0 }; // on: Gudrun has come along to the table
+folk9.push(I => { if (!S?.q || cameAs(S) !== 'farm' || done() < 5) return; const [x, z, a] = FARMT, y = I.floor(x, z), g = new THREE.Group(), b = new Builder(); roomMats(); harvest(b, g); b.build(g, {}); g.position.set(x, y, z); g.rotation.y = a; I.scene.add(g); g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); I.solids.add({ x, z, hx: 1.72, hz: .86, a, y0: -99, y1: 99 }); if (fest.on) { fest.on = 0; if (I.ppl?.gudrun) delete I.ppl.gudrun; I.who('gudrun', 3.5, -3.7, -.62, 'hips', { r: 3.2 }); } I.spot('pl9:c:0', x, y + .9, z, 2.8, PW.farm.look.c[0]); });
+void Gr;
+return { BENCH, BRIDGE, fit, parts9, guest, VIEW, FARMT, fest };
+})();
+const Pp = $plotprops;
+
+let G = null; const pick = (...L) => L[Math.floor(Math.random() * L.length)];
+const k9 = () => cameAs(S), W = () => PW[k9()], pl = () => S.pl ||= { c: 0, st: 0, d: S.day }, live = () => !!(G && S?.q && PW[k9()]), ch = () => W().c[pl().c], e9 = () => S.stat?.earned || 0;
+const rank = () => S.gu?.[TRADE[k9()].g]?.r || 0, down = () => (S.dv?.n || 0) + (S.dl9?.fl || 0), H = () => Object.values(S.hs || {}), wait = ms => new Promise(r => setTimeout(r, ms));
+const grand = () => Dw.big() || Dw.isHome('manor') || !!S.mn?.own && !Dw.home(), roomy = () => grand() || H().some(h => h.r) || !Dw.home() && e9() >= 5000;
+const GATE = [() => part9() && (!Dw.newWay() || S.q.done.includes('debt')), () => rank() > 0 || e9() >= 1200, roomy, () => grand() || H().some(h => h.y || h.w?.length) || e9() >= 9000, () => rank() > 1 || e9() >= 18000];
+const ready = () => { const o = pl(); return o.c < 5 && !o.st && S.day >= o.d + (o.c ? 2 : 1) && GATE[o.c](); };
+
+// ---------- what they ask you for ----------
+function have(q = ch()?.need) { // everything of it that you have, or null as long as it isn't enough
+  if (!q) return null; if (q.go) return [q];
+  if (q.d) { const L = fits9(k9(), q.d, .35).filter(i => !i.wear || (!q.f || q.f.includes(i.wear.m.f)) && (!q.pk || (i.wear.p || 0) >= q.pk) && (!q.hue || !/grey/.test(toneOf(i.wear.m.c)))), n = q.n || 1; return L.length >= n ? L.slice(0, n) : null; }
+  if (q.glass) { const L = S.items.filter(i => i.gc && !i.l9 && !i.rent); return L.length ? L : null; }
+  if (q.ore) return (S.ore[q.ore] || 0) + (S.bag?.ore?.[q.ore] || 0) >= q.n ? [q] : null;
+  if (q.w) return (S.mw?.st?.[q.w]?.n || 0) >= q.n ? [q] : null;
+  if (q.crop) return (S.fm?.st?.[q.crop]?.n || 0) >= q.n ? [q] : null;
+  if (q.ale) { const c = (S.bw?.c || []).find(c => c.k === 'ale' && c.n >= q.ale); return c ? [c] : null; }
+  if (q.soup) return (S.inn?.c || []).filter(c => c.r === 'vegsoup' && !c.nm).reduce((a, c) => a + c.n, 0) >= q.soup ? [q] : null;
+  if (q.trip) return (pl().see || 0) > pl().c || down() > (pl().b ?? down()) + 3 ? [q] : null; // you have to have seen it (cellarrooms.js). Whoever has been down four times without finding it may talk about it all the same
+  return null;
+}
+function hand(q, L) {
+  if (q.d || q.glass) for (const it of L) { hand9(k9(), it); if (it.wear && q.f) pl().g9 = structuredClone(it.wear); /* the cloak on the peg (plotprops.js) */ if (it.wear && pl().c === 4) Co.wear9(ch().by, it); }
+  else if (q.ore) { let n = q.n; const a = Math.min(n, S.ore[q.ore] || 0); S.ore[q.ore] -= a; n -= a; if (n > 0) S.bag.ore[q.ore] -= n; } else if (q.w) S.mw.st[q.w].n -= q.n; else if (q.crop) Fm.take(q.crop, q.n);
+  else if (q.ale) { L[0].n -= q.ale; if (L[0].n <= 0) S.bw.c = S.bw.c.filter(c => c !== L[0]); } else if (q.soup) { let n = q.soup; for (const c of S.inn.c.filter(c => c.r === 'vegsoup' && !c.nm)) { const m = Math.min(n, c.n); c.n -= m; n -= m; } S.inn.c = S.inn.c.filter(c => c.n > 0); }
+  changed('stock');
+}
+const where = q => q.ore ? 'mine' : q.crop ? 'farm9' : S.sm?.[k9()] ? RID9(k9()) : 'home'; // where you would go for it
+
+// ---------- in the morning, and on your desk ----------
+function morning(L) {
+  if (!live() || !ready()) return; const o = pl(); o.d = S.day;
+  if (!o.c && !Dw.newWay() && !o.pre) { o.st = 3; L.push(Dw.home() ? 'There’s something new on your desk.' : 'Somebody has left something for you. It’s lying under the order board.'); return; }
+  o.st = ch().find ? 3 : 1; L.push(ch().call);
+}
+const old = p => Dw.home() ? p : p.replace('It’s hanging on the wall over your desk now.', 'You’ve wrapped it in a cloth and put it away in your chest.'); // the house in Tinker's Lane has no desk
+function onDesk(then) { // true: something was lying there, and you're reading it
+  if (!live() || pl().st !== 3) return false; const o = pl(), pre = !o.c && !o.pre, n = pre ? W().pre : ch().find; sfx('page');
+  P.note(n[0], pre ? n[1].map(old) : n[1], () => { if (pre) o.pre = 1; o.st = 1; changed('own'); G.dirty = true; G.save(); if (then) then(); else toast(pre ? ch().call : `${CAST[ch().by].n} should see this.`, '', 6000); }); return true;
+}
+// Whatever you have found stays in the drawer
+const deskRows = () => !live() ? [] : W().c.filter((c, i) => c.find && (i < pl().c || i === pl().c && (pl().st === 1 || pl().st === 2))).map(c => P.row(c.find[0], 'In the drawer', null, btn('Read', () => P.note(c.find[0], c.find[1]))));
+// The goal in the corner of the screen and in the ledger
+const active = () => {
+  if (!live()) return []; const o = pl(), c = ch(), t = W().t; if (!c) return [];
+  if (o.st === 3) return [{ t, s: Dw.home() ? 'There’s something new on your desk at home. Have a look at it.' : 'Something for you is lying under the order board in your workshop.', at: 'home' }];
+  if (o.st === 1) return [{ t, s: c.by === 'cecily' && (S.hour < 8 || S.hour > 19.4) ? 'Cecily Marsh will be back on the bench in front of the herb shop at eight in the morning.' : `Talk to ${CAST[c.by].n}.`, at: c.by }]; if (o.st === 2) return [{ t, s: c.seen && have() ? c.seen : c.task, got: !have() || c.seen || c.need?.go ? 0 : c.need?.d ? have() : 'all', at: have() ? c.to || c.by : where(c.need) }];
+  return o.c === 2 && S.day >= o.d + 2 && !roomy() ? [{ t, s: MORE9, at: 'gideon' }] : [];
+};
+
+// ---------- the people ----------
+async function pass(h, then) { // some time goes by
+  close(true); G.busy = true; await fade(true); if (h > 0) G.clock(h); G.cur?.light?.(true); await wait(420); G.busy = false; then(); await fade(false);
+}
+async function out(v, who, then) { // both of you go out to look at it
+  close(true); const [a, b] = v.h || [0, 30]; if (S.hour < a) G.clock(a - S.hour); else if (S.hour > b) G.clock(a + 24 - S.hour); Pp.fit(G.city); if (v.who && who) Pp.guest(G.city, who, v.who, v.p); if (v.farm) { Pp.fest.on = 1; await G.toFarm(v.farm); } else await G.toCity([v.p[0], v.p[1], v.p[2] + Math.PI]); /* the town counts it from the other side */ const m = v.farm ? 'farm' : 'city'; for (let i = 0; i < 60 && (G.busy || G.mode !== m); i++) await wait(150); if (v.up && G.city) G.city.w.pitch = v.up; /* something is hanging up there: have a look at it first */ await wait(v.stay || 1400); then();
+}
+function finish() {
+  const o = pl(), c = ch(), i = o.c, w = c.thanks && Object.keys(c.thanks)[0] || c.by, v = i === 4 ? Pp.VIEW[k9()] : null, got = []; o.c++; o.st = 0; o.d = S.day; delete o.b;
+  if (c.pay) { earn(c.pay); got.push(crowns(c.pay)); } warm$plot(w, 10); S.rep.commons += 3 + i; S.rep.renown += i * 2; if (i === 2 || i === 4) { (S.tw ||= {}).sp = (S.tw.sp || 0) + 1; got.push('a skill point'); } changed('own'); G.dirty = true; G.save();
+  const end = () => { sfx('quest'); if (got.length) toast(`You’ve earned ${got.join(' and ')}.`, 'good', 6000); if (i === 4) toast(`That was the last chapter of “${W().t}”.`, 'good', 8000); }, talk = () => c.thanks ? chain(w, c.thanks[w], end) : end(), next = () => v ? out(v, w, talk) : talk();
+  if (c.scene) pass(v ? 0 : Math.max(0, Math.min(2, 19 - S.hour)), () => P.note(c.scene[0], c.scene[1], next)); else next();
+}
+manners.push(k => { // they begin with it themselves
+  if (!live()) return false; const o = pl(), c = ch(); if (!c || o.st !== 1 && o.st !== 3 || !c.say[k]) return false;
+  const go = () => chain(k, c.say[k], () => { if (!c.need) return finish(); if (c.know && Ta.learn(c.know)) toast('Florian Ash has given you the pattern for it.', 'good', 6000); o.st = 2; o.d = S.day; o.b = down(); sfx('quest'); changed('own'); G.save(); }); if (o.st === 3) onDesk(go); else go(); return true;
+});
+manners.push(k => { if (!G || !S?.q || S.debt > 0) return false; const t = more$plot(k); if (!t) return false; warm$plot(k, 3); chain(k, [t], () => {}); return true; }); // what they say once you have learned several trades
+ASKERS.push(k => {
+  if (!live() || pl().st !== 2) return []; const c = ch(), q = c.need; if (k !== (c.to || c.by)) return []; const L = have(); if (!L) return []; const give = (t, l) => ({ t, note: 'New', fn: () => { if (q.glass) { const a = tintOf(l[0]).abs; pl().gc = a.map(x => +(.02 + .9 * Math.exp(-x * 2.1)).toFixed(3)); } hand(q, l); sfx('done'); finish(); } });
+  return q.glass ? L.slice(-5).reverse().map(it => give(`Give her this for the last pane: ${itemName(it).toLowerCase()}, ${tintOf(it).n.toLowerCase()}`, [it])) : [give(c.give, L)];
+});
+
+// Cecily, who sits on her bench in front of the herb shop by day
+PLACES.cecily ||= [Pp.BENCH[0], Pp.BENCH[1] + 1.2, Math.PI];
+TALK2.cecily = () => { const back = TALK2.cecily; say('cecily', pick('Good morning. Sit down for a moment, if you like. The sun’s just come round the corner.', 'Is that you? I can’t see much any more, but I know how you walk.', 'I can smell the flowers from here. They’re doing well.'), [
+  topic('cecily', 'Ask how she is', 'I’ve slept on straw since the autumn, so I’m not going to complain about a bench. I can see light and dark. That’s enough to find the door.', back),
+  topic('cecily', 'Ask how she knows the herbs', 'I smell them, and I rub a leaf between my fingers. Sage is like a cat’s tongue, and mint is cold. I learned all the names when I could still read them. As it turns out, I never needed the labels.', back),
+  topic('cecily', 'Ask about Liv', 'She’s quick, and she’s careful, and she argues with me. I’ve only ever had two pupils who did all three. She writes every week, and Bettany reads it out to me.', back),
+  topic('cecily', 'Ask about Bettany', 'She’s the best friend I’ve got, and she drowns everything that has roots. I’ve told her that sage likes it dry. She said that it looked thirsty.', back), bye()]); };
+
+// ---------- in town ----------
+function use(id) { if (!/^pl9:/.test(id)) return false; const n = PW[k9()]?.look?.[id.split(':')[1]]; if (n) P.note(n[0], n[1]); return true; }
+extra$plot.use['pl9:c:0'] = () => use('pl9:c:0'); // the table on the farm
+const fit = () => Pp.fit(G?.city);
+function bind(g) { G = g; }
+return { have, morning, onDesk, deskRows, active, use, fit, bind };
+})();
+const { onDesk, deskRows } = $plot;
+const Pl9 = $plot;
+// ---- starts.js
+const $starts = (() => {
+// How a new game begins, depending on the trade that you choose in the character creator. The words are in startwords.js, the trades themselves in trades.js.
+// Everybody gets Josse's letter and the house in Tinker's Lane with its debt. The miner's way is the one that the game has always had (story.js). The goldsmith brings a bench.
+// All the others get the key to a small workshop (small.js, learn.js), and do their first work there: key9 > own9 > first9 > sale9 > ask9 > fav9, and then the debt like everybody else.
+// Flags in S.q.f: key9 Josse has given you the key, own9 you have been in, e0 what you had earned before that, ask9 / fav9 Josse's favour, hi9 you have met whoever gave you the key, e1 what you had earned when the debt was paid.
+// S.cm9 = { d, r }: a piece of jewellery that somebody at the Guild makes for you, and the day when it is ready
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+   
+
+
+// ---- startwords.js
+const $startwords = (() => {
+// What people say on your first days, depending on the trade that you came to Caldmere with. The rules are in starts.js, the letter is in trades.js.
+// key: Josse, when you have seen the house and he gives you the key to a place where you can work. note: what lies on the table there (on paper, nobody reads it out). hi: the person who gave you the key, when you meet.
+// ask, thanks: the favour that Josse asks of you. q: the goals on the screen, [title, what to do]. mark: how you make yourself known if you have nothing for a stall.
+// What Ysolde Marchetti says to people who don't come as goldsmiths. hi: before you are in any guild. join: about the guild of your own trade. hall: why it only says "Guild Hall" over the door
+const YS = {
+  hi: {
+    clock: 'You live in Thale’s house, don’t you? And you repair clocks. Henrike Tack told me about you. She doesn’t talk much, but she talked about you for quite a while.',
+    glass: 'You live in Thale’s house, don’t you? And you work with glass. Astrid Dorrit told me about you. She doesn’t often praise anybody, so I was curious.',
+    cloth: 'You live in Thale’s house, don’t you? And you make clothes. Florian Ash told me about you. He talked for an hour, and I only wanted a button sewn on.',
+    smith: 'You live in Thale’s house, don’t you? And you’re the new blacksmith on the Millstream. Sunniva Garrow says that you know how to hold a hammer. From her, that’s a lot.',
+    wood: 'You live in Thale’s house, don’t you? And you have the woodworking shop in Linden Square. Anselm Birk told me. He’s very happy that somebody’s working in there again.',
+    herb: 'You live in Thale’s house, don’t you? And you have the herb shop in Linden Square. Half of my apprentices were coughing last winter. I wish you’d been here then.',
+    trade: 'You live in Thale’s house, don’t you? And you buy and sell goods. Lucian Gaunt told me about you. He thinks that you have a good eye for a price.',
+    brew: 'You live in Thale’s house, don’t you? And you have the small brewhouse on the Millstream. When the wind is right, I can smell the malt up here. I like it.',
+    inn: 'You live in Thale’s house, don’t you? And you have the cookshop in Linden Square. Two of my apprentices had their supper there yesterday. They told everybody about it.',
+    farm: 'You live in Thale’s house, don’t you? And you have a field outside the gate. Gudrun Thwaite told me about you. We don’t see many farmers in here, and I think that’s a pity.',
+    delve: 'You live in Thale’s house, don’t you? And you go down into the old cellars. Philippa Orme told me about you. Please be careful down there. I knew people who weren’t.',
+  },
+  hall: 'This was the hall of the goldsmiths once, and every other guild had a hall of its own. They sold them in the Hunger Winter, to buy grain. We were the only ones who kept ours. So I’ve had our name taken down from over the door. If one of the others ever comes back, it’ll need a place to meet, and this one is big enough for everybody.',
+  join: {
+    clock: 'You want to be in a guild for clockmakers? There isn’t one at the moment. Henrike Tack would have to start it again, and she hasn’t decided yet. But if you go on like this, I think that she’ll come to you herself.',
+    glass: 'You want to be in a guild for glassmakers? There isn’t one at the moment. Astrid Dorrit would have to start it again, and she thinks that nobody would join. Make a few more things, and show her that she’s wrong.',
+    cloth: 'You want to be in a guild for clothmakers? There isn’t one. There has never been one. Florian’s grandmother asked for it three times, and three times somebody in this chair told her that sewing isn’t a trade. I’ve read the letters, and I was ashamed. Make a few more pieces, and then talk to Florian.',
+    smith: 'You want to be in a guild for blacksmiths? There isn’t one at the moment. Sunniva Garrow would have to start it again, and until now she had nobody to start it with. Make a few more things at your forge, and see what she says.',
+    wood: 'You want to be in a guild for joiners? There isn’t one at the moment. Anselm Birk would have to start it again, and he’s waiting for somebody he can start it with. Make a few more things at your bench, and he’ll ask you. I know him.',
+    herb: 'You want to be in a guild for apothecaries? There isn’t one at the moment. They shared one with the brewers, and Matthias Kroll was the last head of it. He’s old now, and he doesn’t go out much. But he always hears when somebody is good at it.',
+    trade: 'You want to be in a guild for merchants? There isn’t one at the moment. Lucian Gaunt would have to start it again. He’ll want to see that you can sell things, and that you’re still here next month. After that, I think that he’ll ask you.',
+    brew: 'You want to be in a guild for brewers? There isn’t one at the moment. Matthias Kroll was the last head of it. He’s old now, and he doesn’t go out much. But brew a few more barrels, and he’ll smell it. He always does.',
+    inn: 'You want to be in a guild for cooks and innkeepers? There isn’t one at the moment. Roz Tarry would have to start it again, and she says that she has no time. Cook a little longer, and then ask her. I think that she’d like to.',
+    farm: 'You want to be in a guild for farmers? There isn’t one at the moment. Gudrun Thwaite would have to start it again. Bring in a few more harvests. She wants to know that somebody means it before she does anything.',
+    delve: 'You want to be in a guild for people who go down into the dungeons? There isn’t one at the moment. Philippa Orme would have to start it again, at the museum. Go down a few more times, and come back up again. That’s what she wants to see.',
+  },
+  debt: 'I’m afraid that no guild may take you in while there’s a debt on the house. It’s an old rule, and it’s the same for everybody. Settle it with Miss Quill at the Assay House, and then come and see me.',
+  after: 'Good morning. I walked past your banner just now, and I stopped for a moment. It’s good to see another one on that wall.',
+};
+const HOUSE = 'So, that’s the house. There’s a bed in it, and the roof doesn’t leak. It’ll be warmer once somebody lives in it.';
+const LATER = 'Come and see me when you’ve settled in. I’m always here in the lane.';
+const SW = {
+  gold: {
+    key: ['Your things came with the carter yesterday. I let him in, I hope that’s all right. He’s put the furnace by the chimney, and your bench is under the window, where Osric’s used to be.', 'It’s good to see a bench in there again. I stood in the door for a while, after he’d gone.'],
+  },
+  clock: {
+    key: ['Henrike Tack looks after the big clock in the tower. She has a little shop in Linden Square, the house with the clock over the door, and she’s got no time for it.', 'I told her that you once sat up all night with somebody else’s watch, and didn’t want any money for it. She said that was foolish of you. And then she went and got the key.'],
+    note: ['“The lamp by the bench smokes if you turn it up too far. There’s some brass on the shelf, that will do for the beginning.”', '“Build something small first, so that you get to know the tools. And wipe your feet. Dust is worse than rust. Henrike Tack”'],
+    hi: ['So it’s you. Josse told me about that watch. Did it run afterwards? Yes? Good. That’s the only thing I wanted to know.', 'The shop’s yours, I won’t come and look over your shoulder. But if a wheel sticks and you can’t find out why, come up here. It’s nearly always the third one.'],
+    ask: ['I walked past your shop last night, and it was ticking. I stood there for a bit. It’s nice when something else is awake.', 'We used to have a clock in the kitchen, Annis and I. When it said a quarter to six, she handed me my coat. In the Hunger Winter we sold it for flour, and since then I’ve been looking out of the window to see how dark it is.', 'Would you make me one? A small one will do. I only need to know when it’s a quarter to six.'],
+    thanks: ['Listen to that! I’d forgotten that you can hear them from the next room.', 'A quarter to six. I’ll have to get my coat myself, but I’ll be on time. Here, this is for you. I’ve been saving up for it.'],
+    q: { first: ['The first clock', 'Build a small clock at the bench in your shop. There’s brass underneath it.'], sale: ['Clocks from other people', 'Look at the clocks in your window that want mending, and take one of them on.'], fav: ['A clock for Josse', 'Build a small clock for Josse’s kitchen, and take it to him.'] },
+  },
+  glass: {
+    key: ['Astrid Dorrit has a house on the Millstream, with a glass over the door. There’s a small furnace in it, but she works out on the shore, because she needs the space.', 'I told her about the lamp glass that you carried into the mine. She only asked whether it was still warm. And then she gave me the key.'],
+    note: ['“The furnace draws well when the wind comes from the west. When it doesn’t, open the door at the back.”', '“Rods are in the box, and the lamp’s full. Make a bead. If the first one falls off, that’s normal. Astrid Dorrit”'],
+    hi: ['You’re the one with the lamp glass. I wanted to see your hands. Yes, I thought so. You’ve got the same scars there as I have.', 'Coal costs more than sand, that’s all you need to know about this trade. Never let the fire burn for nothing. And come out here when you want to try something bigger.'],
+    ask: ['There’s been a blue light in your window for a few evenings now. I noticed it straight away. I always notice lights.', 'My Annis had a string of glass beads. In the Hunger Winter she gave them away, one after the other, for milk. It was for the children next door. At the end she only had the string.', 'I’d like to put a bead on it again. Would you make me one? The colour doesn’t matter.'],
+    thanks: ['Look, you can see the whole lane in it, upside down.', 'I’ll put it on the string, and then I’ll take it to her. She’s in the yard at St Orrin’s. Here, please, take this. I’ve been saving up for it.'],
+    q: { first: ['The first bead', 'Make a glass bead at the lamp in your workshop.'], sale: ['What people would like', 'Somebody has written on your slate what they’d like to have. Make it, and hand it over.'], fav: ['A bead for Josse', 'Make a glass bead for Josse, and take it to him.'] },
+  },
+  smith: {
+    key: ['Sunniva Garrow has the smithy next door. She’s also got a small forge on the Millstream, the house with the anvil over the door. Her uncle worked there, and it’s been cold since he died.', 'I told her how you came running up the hill with a hot iron bar. She didn’t say much. She went inside, and then she came back with the key.'],
+    note: ['“There’s coal in the bin and some iron under the bench. The bellows squeak. They’ve always done that, so leave them.”', '“Start with a hook. Everybody can use a hook. Sunniva Garrow”'],
+    hi: ['You’re the one with the iron bar. Did you burn yourself? Of course you did. Show me. ... That’s healed well.', 'My uncle’s forge is small, but the anvil’s better than mine. Don’t tell anybody. If you need iron, buy it before you run out, and not after.'],
+    ask: ['I saw sparks coming out of your chimney last night, and I nearly rang the fire bell. And then I heard the hammer.', 'When Annis was alive, there was always a lantern hanging next to our door, so that I’d see it from far away when I came home. Then the hook broke off, and I never had it mended. There was nobody there any more to light the lantern.', 'But I’d like to have it there again. Would you make me a hook?'],
+    thanks: ['That’s a good hook. That would hold the lantern, and the door as well.', 'I’ll put it up now, before my round. Then there’s a light on when I come home. Here, this is for you, I’ve put it aside.'],
+    q: { first: ['The first hook', 'Forge a hook at the anvil. There’s some iron in your store.'], sale: ['What people need', 'Somebody has written on your slate what they need. Make it, and hand it over.'], fav: ['A hook for Josse', 'Forge a hook for the lantern next to Josse’s door, and take it to him.'] }, mark: 'There’s always something on the slate by your door.',
+  },
+  cloth: {
+    ask: ['There’s a light in the big house again. You can see the windows from the bridge, all of them at once. I’ve stopped there twice already, just to look.', 'My Annis used to make my shirts. This is the last one. I’ve turned the collar twice, and now there’s no side left that I could turn it to.', 'I’ve never bought a shirt. I wouldn’t know how you do that. Would you make me one? You can choose the colour. She always chose it, too.'],
+    thanks: ['It fits. And I never told you my size.', 'I’ll keep the old one. She sewed a little J into the collar, so that it wouldn’t get mixed up with my brother’s. You have to know where it is, or you don’t find it.', 'I’m going to put this on for my round tonight. Here, please, take it. I’ve been saving up for it.'],
+    q: { first: ['The first piece that isn’t grey', 'Make an apron at the cutting table in your workshop. Or make something else. It can be any colour, as long as it isn’t grey.'], sale: ['What people would like', 'The order book is lying on the small desk next to the door. Make what somebody has asked for, and take it to them.'], fav: ['A shirt for Josse', 'Make a shirt for Josse, and take it to him.'] }, mark: 'There’s always something in the order book, and what you make sells at your stall as well.',
+  },
+  wood: {
+    key: ['But you can’t saw planks in there. You’d be through the window with the first one. So I’ve asked around. Anselm Birk has a workshop in Linden Square, the house with the plane over the door, and he doesn’t use it any more.', 'He says that somebody who builds a sledge for a stranger can have the key. Here it is. And he’s left some wood there for you.'],
+    note: ['“The bench is level, I checked it yesterday. The saw pulls to the left a little. There are boards in the rack, birch and pine, and they’re yours.”', '“Make a spoon first. Everybody needs one. Anselm Birk”'],
+    hi: ['So you’re the one with the sledge! Josse told me. Two boards and a cord, in the dark, in the snow. And it held all the way down?', 'I built that workshop when I was twenty. I’m glad that somebody’s in it again. If you need wood, go to Gerda Holt. She’ll show you which trees you can have.'],
+    ask: ['I went past your workshop last night. There was still a light on, and there were shavings all the way to the door.', 'My Annis had a wooden spoon from her mother. In the Hunger Winter we burned it, and the chairs too. It didn’t even make the kettle warm.', 'I’ve been eating with a tin one since then, and I don’t like it. Would you make me a wooden one?'],
+    thanks: ['Oh, that’s smooth. And it’s so light! Hers was a bit flat on one side, because she always stirred the same way round.', 'I’ll have soup tonight. Here, take this. I’ve put it aside for you.'],
+    q: { first: ['The first spoon', 'Make a wooden spoon at the bench in your workshop. The boards in the rack are yours.'], sale: ['Names on the slate', 'Somebody has written on your slate what they’d like to have. Make it, and hand it over.'], fav: ['A spoon for Josse', 'Make a wooden spoon for Josse, and take it to him.'] },
+  },
+  herb: {
+    key: ['Bettany Reeve has a shop in Linden Square, the house with the mortar over the door. But she’d rather be outside with her flower cart, so it’s nearly always shut.', 'I told her that you sat with a stranger for three nights, and changed his bandages. She had to sit down for a moment. And then she gave me the key.'],
+    note: ['“There’s thyme in the third drawer from the left, and honey on the shelf. Everything else has a label, and most of the labels are right.”', '“Half the town’s got a cough at the moment, so that’s where I’d start. Bettany Reeve”'],
+    hi: ['It’s you! Josse told me about the three nights. Did you sleep at all? No, you didn’t, I can imagine.', 'I know a lot about plants, but not much about people. You’re better at that. So if you need something that grows, come to me. And I’ll send you everybody who’s got a sore throat.'],
+    ask: ['You can always hear me coming, can’t you? It’s this cough. I’ve been breathing lamp smoke for fifty years.', 'Annis used to make me a syrup for it. There was thyme in it, and honey, and one more thing that she wouldn’t tell me. She thought it was funny that I couldn’t guess it.', 'Would you make me two bottles of something? It doesn’t have to be hers. I’d just like to sleep through the night again.'],
+    thanks: ['Thyme. And honey. And what’s that, at the end? No, don’t tell me. She never did either.', 'Thank you. I think I’ll go to bed early tonight. Here, this is for you.'],
+    q: { first: ['Something for a cough', 'Make two bottles of cough syrup at the bench in your shop.'], sale: ['The first bottles', 'Sell something that you’ve made. The slate in your shop says who needs what.'], fav: ['Syrup for Josse', 'Make two bottles of cough syrup for Josse, and take them to him.'] }, mark: 'The slate in your shop says who needs what.',
+  },
+  trade: {
+    key: ['Lucian Gaunt from the auction house has a storehouse in Linden Square, the house with the scales over the door. There’s a cart in it, and a carter who hasn’t got enough to do.', 'I told him that you threw half your goods in the ditch, because somebody needed the space. He went quite pale. And then he said that he’d like to see what you do with the other half. Here’s the key.'],
+    note: ['“You’ll find four sacks of salt and three boxes of candles. They belonged to somebody who couldn’t pay his rent, and now they belong to you.”', '“Read the prices before you sell anything, and then sell to somebody who needs it. Lucian Gaunt”'],
+    hi: ['Ah, the pedlar with the empty cart! I’ve told that story at three dinners, and nobody believes me.', 'I’ll be honest with you. I don’t give keys away because I’m kind. I think that somebody who’ll be trusted by strangers can get rich in this town. Prove me right, would you?'],
+    ask: ['I’ve heard that you’ve got a cart and a carter now! I’ve got a ladder.', 'That’s what I wanted to talk to you about. Annis spliced the rope on it for me, the year before she died. It’s thirty feet long, and about six feet of it are still any good. I should have changed it a long time ago, I know.', 'Would you get me a new one? A whole coil. I never know what things like that should cost.'],
+    thanks: ['That’s proper rope. It smells of ships!', 'I’ll keep the good end of the old one, for the handle. Six feet are enough to hold on to. Here, this is for you.'],
+    q: { first: ['The first deal', 'Look at the prices of the day in your storehouse, and sell the salt or the candles to somebody who needs them.'], sale: ['Buying and selling', 'Buy something that’s cheap here today, and sell it for more.'], fav: ['A rope for Josse', 'Buy a coil of rope for Josse’s ladder, and take it to him.'] }, mark: 'Buy what’s cheap here, and sell it where they’re short of it.',
+  },
+  brew: {
+    key: ['Hamish Staveley makes barrels on the Millstream. He’s got a little brewhouse there as well, the one with the tankard over the door. But he says that he’s better at drinking it than at making it.', 'I told him how you put a malt sack round a stranger’s shoulders, so that he wouldn’t freeze. He laughed, and then he was quiet for a bit, and then he gave me the key.'],
+    note: ['“The copper’s clean, I scrubbed it. There’s malt for one brew, and some hops. The tap on the left drips.”', '“Small ale’s the easiest, and everybody drinks it. You have to wait for it, though, that’s the hard part. Hamish Staveley”'],
+    hi: ['It’s the one with the malt sack! Come here, let me look at you. I’d have thought you’d be bigger.', 'I make barrels, and you fill them. That suits me very well. And if you ever have one that’s turned out wrong, don’t pour it away. Bring it here, and we’ll decide together how wrong it is.'],
+    ask: ['It smells of warm bread all along the Millstream when you’ve got the kettle on. I’ve changed my round, so that I come past there twice.', 'The lamplighters have a supper together, once a year. There used to be eleven of us, and now there are four. Annis always got us the barrel. Since she died we’ve been drinking water, and telling each other how healthy it is.', 'Would you brew us some small ale? Nothing strong. We all have to go up ladders afterwards.'],
+    thanks: ['Can I try it? Only a mouthful. ... Oh, yes. That’s what it used to taste like.', 'I’ll roll it over there this evening. Come along, if you don’t mind four old men and their stories. Here, we’ve all put something in.'],
+    q: { first: ['The first barrel', 'Brew a small ale, give it time to work, and fill it into barrels.'], sale: ['Somebody who’s thirsty', 'Sell a barrel. The book in your brewhouse says who would like one.'], fav: ['A barrel for Josse', 'Brew a barrel of small ale for the lamplighters’ supper, and tell Josse when it’s ready.'] }, mark: 'The book in your brewhouse says who would like a barrel.',
+  },
+  inn: {
+    key: ['Roz Tarry has the Drowned Lantern, down at the harbour. And she’s got a little cookshop in Linden Square, the house with the bed over the door. Two tables and a range. But she can’t be in two places.', 'I told her that you took somebody in who couldn’t pay, and left his page in the book empty. She said that’s how you lose an inn. And then she wiped her eyes and gave me the key.'],
+    note: ['“There’s a sack of vegetables in the cupboard, and the casks are full. The left ring gets hotter than the right one.”', '“Cook soup. Then open the door, so that they can smell it. They’ll come in by themselves, from eleven in the morning until eleven at night. Roz”'],
+    hi: ['So you’re the one with the empty page! Come here, love. No, closer, I can’t hug you from there.', 'Two things, and then I’ll leave you alone. Be friendly to the ones who complain, they’re the ones who come back. And eat something yourself before you open, or you’ll be horrible by three o’clock.'],
+    ask: ['I looked in at your window yesterday. There were people sitting in there, eating. I didn’t want to disturb you, so I just stood there and smelled it.', 'On Fridays, Annis made soup for everybody in the lane who was on their own. A big pot, and the door was open. After she died I tried it myself once. Nobody said anything. But nobody came the next week either.', 'Would you make it for us? Three bowls are enough. There aren’t so many of us left.'],
+    thanks: ['It’s still hot! Wait, I’ll put a cloth round it. The two ladies from number nine have been sitting there with their spoons since four.', 'I’ll leave the door open, like she did. Here, take this, please. I know what vegetables cost.'],
+    q: { first: ['The first pot of soup', 'Cook some vegetable soup in your cookshop. What you need is in the cupboard.'], sale: ['The first guests', 'People come in between eleven in the morning and eleven at night. Ask them what they’d like, and bring it to them.'], fav: ['Soup for Josse', 'Cook three bowls of vegetable soup for Josse and his neighbours, and tell him when it’s ready.'] }, mark: 'Your guests come between eleven in the morning and eleven at night.',
+  },
+  farm: {
+    key: ['Gudrun Thwaite has got land behind the gate of the old Larkin farm, more than she can manage. She’s giving you four strips of it. Her store’s in Linden Square, the house with the wheat over the door, and the cart at the back takes you out there.', 'One of the strips is ripe, she says. I told her about the night in your barn, and she said that somebody who’s good to strangers will be good to her potatoes too. Here’s the key.'],
+    note: ['“The potatoes have to come out of the ground this week. The other three strips are ploughed. Seeds are in the chest, pay me when you can.”', '“The mare knows the way. Don’t let her tell you that she’s hungry. Gudrun Thwaite”'],
+    hi: ['Ah, the warm barn. Josse told me. Did he snore? They always snore when they’ve been cold.', 'You know what you’re doing, so I won’t tell you how to hold a hoe. But the soil here’s heavier than where you come from. Give it time to dry after the rain. That’s all.'],
+    ask: ['You’ve got soil on your boots. No, leave it, I like that! It’s a long time since anybody brought a bit of field into this lane.', 'Every autumn Annis put potatoes in the ashes, down at the harbour, under the last lamp. And the children came running from everywhere. I’ve still got the pan that she used. I just never had any potatoes that were good enough.', 'Could I have a dozen of yours? The ones in the shops taste of cellar.'],
+    thanks: ['Look at them, they’ve still got the field on them! You just rub it off with your thumb.', 'I’ll light the fire tonight, under the last lamp. If you hear children shouting, that’s us. Here, this is for you.'],
+    q: { first: ['The first harvest', 'One of your four strips is ripe. The cart at the back of your store takes you there.'], sale: ['Off to market', 'Sell some of what you’ve brought in.'], fav: ['A dozen potatoes', 'Take Josse twelve of your potatoes.'] }, mark: 'Plant all four strips, and sell what you bring in.',
+  },
+  delve: {
+    key: ['Philippa Orme from the museum has a house on the Millstream, with a lantern over the door. It’s got a hole in the floor. She says that’s the best thing about it.', 'I told her that you came through a wall with a rope, because somebody was knocking. She wants to meet you as soon as possible. And she’s sent you the key.'],
+    note: ['“The shaft goes down to the old cellars. The first floor is mostly rats, and the second one mostly isn’t.”', '“There’s a sword on the rack, it’s from the museum, so please bring it back in one piece. Yourself as well. Come up while you still can. That’s the whole secret. Philippa Orme”'],
+    hi: ['You’re the one who came through the wall! I’ve got a hundred questions. What was it made of? Was there any plaster on it? Did you keep a piece?', 'No? Next time, please. Everything that you find down there tells us something. I’ll pay you for whatever’s old, and even more if you can tell me where it was lying.'],
+    ask: ['They tell me that you go down into the cellars on purpose. I’ve never understood that. I put lights up, and you go where there aren’t any.', 'But there used to be some. When I was a boy, my father looked after the lamps down there. He told me that there’s a bracket on the second floor, next to the stairs, with his letters scratched into it. I’ve never dared to go and look.', 'When you’re on the second floor one day, would you see whether it’s still there? You don’t have to bring it up. I’d just like to know.'],
+    thanks: ['It’s still there? And the letters as well? He always said that he’d scratched them in for both of us.', 'Sixty years, and you could still hang a lamp on it. Here, take this. No, take it, I’ve wanted to ask somebody that since I was nine.'],
+    q: { first: ['Down the shaft', 'Climb down the shaft in your house, look around on the first floor, and come back up on your own feet with something in your purse.'], sale: ['What it’s worth', 'Bring up something that somebody will pay for. The table with the maps says who’s looking for what.'], fav: ['Where the lamp used to hang', 'Find the iron arm on the second floor of the old cellars, next to the stairs down, and look at the letters on it. Your compass and your map show you where it is.'] }, mark: 'Whatever you bring up from the cellars counts, and so do the jobs on the table with the maps.',
+  },
+};
+return { YS, HOUSE, LATER, SW };
+})();
+const { SW, HOUSE, LATER, YS } = $startwords;
+
+let G = null;
+SW.mine = { ask: OW.mine.ask, thanks: OW.mine.thanks, mark: OW.mine.mark, q: { fav: OW.mine.fav } }; /* only for games that began with a hut by the mine (opening.js) */ const ask = () => W()?.ask;
+const f = () => S.q.f, tr = () => cameAs(S), W = () => SW[tr()], own = () => (tr() !== 'mine' || !!S.nb9) && tr() !== 'gold', earned = () => (S.stat.earned || 0) - (f().e0 || 0);
+// Whoever makes things for a stall goes to the market after the debt. The others have customers of their own, and make themselves known that way
+const STALL = ['gold', 'mine', 'clock', 'glass', 'wood', 'cloth'], MARK = 400, FIRST = { wood: 'wdspoon', clock: 'drum', smith: 'iwhook', glass: 'glbead', herb: 'cough', brew: 'ale', inn: 'vegsoup', farm: 'potato', delve: 'first', cloth: 'clapron' }, FAV = { ...FIRST, delve: 'deep', cloth: 'clshirt' }, PAY = 45;
+const MONEY = { gold: 60, mine: 24, clock: 40, glass: 50, smith: 40, wood: 24, herb: 30, trade: 60, brew: 40, inn: 60, farm: 30, delve: 24, cloth: 40 };
+
+// ---------- the first morning ----------
+const KIT = {
+  // what people bring on the first day is small. The gold clock and the striped beads come later
+  clock() { const c = S.clk || S.clocks9 || {}, L = c.jobs || []; for (const j of L) { Object.assign(j.it, { comp: { cu: .7, sn: .3 }, trim: { cu: .7, sn: .3 } }); delete j.it.ar; j.pay = Math.min(j.pay, 46); } for (const b of S.ingots) b.mass = 230; },
+  herb() { Pot.kit('cough'); },
+  glass() { const L = S.gl?.ord || []; for (const o of L) if (o.d !== 'glbead') Object.assign(o, { d: 'glbead', q: Math.min(o.q, .5), pay: 24, who: 'Nettie Marsh', say: 'One for my necklace. A child pulled it apart, and I never found the last one.' }); },
+  trade() { S.mw.st.salt.n = 3; S.mw.st.candle.n = 2; },
+  gold() { S.own.furnace = S.own.bench = true; S.ore.ag += 40; },
+  inn() { S.inn.c = []; Tv.kit('vegsoup'); S.inn.c = []; },
+  farm() { const q = Fm.fm(); Object.assign(q.f[0], { s: 3, k: 'potato', g: 1, w: .5, x: .05, wa: .82, xa: .1, sq: .72, pq: .72, dq: .72, n: .74 }); },
+  cloth() { Ta.kit9(); },
+};
+function begin(k) { // called once, when the character is finished
+  if (!TRADE[k]) k = 'mine'; S.me.tr = k; S.money = MONEY[k] ?? 24; owes9(k); S.nb9 = 1; if (k !== 'gold') { S.hm = k; S.hq = 'h_' + k; S.own.stove = true; S.up.stove ||= 1; S.q.id = 'meet9'; } if (k !== 'mine' && k !== 'gold') { S.ore = Object.fromEntries(Object.keys(S.ore).map(q => [q, 0])); S.rough = []; given(k); } KIT[k]?.(); changed('money'); changed('own'); changed('stock');
+}
+
+// ---------- the goals ----------
+const silver = b => { const c = b.comp || {}, t = Object.values(c).reduce((a, x) => a + x, 0) || 1; return b.mass >= 15 && (c.ag || 0) / t > .97; };
+const have = k => k === 'mine' ? S.ingots.filter(silver).sort((a, b) => a.mass - b.mass) : k === 'trade' ? (S.mw?.st?.rope?.n || 0) > 0 ? [{ k: 'rope' }] : [] : k === 'inn' ? (S.inn?.c || []).filter(c => c.r === 'vegsoup' && !c.nm).reduce((a, c) => a + c.n, 0) >= 3 ? [{ r: 1 }] : [] : k === 'farm' ? (S.fm?.st?.potato?.n || 0) >= 12 ? [{ k: 'potato' }] : [] : k === 'brew' ? (S.bw?.c || []).filter(c => c.k === 'ale' && c.n > 0) : k === 'delve' ? S.q.f.brk9 ? [{ k: 'brk9' }] : [] : fits9(k, FAV[k], .2);
+const take = (k, it) => { if (k === 'mine') { if (it.mass > 24) it.mass -= 15; /* he only needs the end of a big bar */ else S.ingots = S.ingots.filter(b => b !== it); } else if (k === 'trade') S.mw.st.rope.n--; else if (k === 'farm') S.fm.st.potato.n -= 12; else if (k === 'brew') { it.n--; if (it.n <= 0) S.bw.c = S.bw.c.filter(c => c !== it); } else if (k === 'inn') { let n = 3; for (const c of S.inn.c.filter(c => c.r === 'vegsoup' && !c.nm)) { const m = Math.min(n, c.n); c.n -= m; n -= m; } S.inn.c = S.inn.c.filter(c => c.n > 0); } else if (k !== 'delve') { hand9(k, it); if (k === 'cloth') Co.wear9('josse', it); } changed('stock'); };
+const did = k => earned() > 0 || (k === 'trade' ? (S.mw?.sold9 || 0) > 0 : k === 'farm' ? Object.values(S.fm?.st || {}).some(q => q.n > 0) : k === 'delve' ? fits9(k, 'first').length > 0 : k === 'cloth' ? Ta.colour9() : have(k).length > 0);
+const T = (k, i) => () => W()?.q?.[k]?.[i] || '';
+Object.assign(QUEST, {
+  key9: { t: 'A place to work', s: 'You have seen the house. Now talk to Josse again.', at: 'josse', when: () => f().key9, next: () => own() ? 'own9' : 'furnace' },
+  own9: { t: 'Your own door', s: () => `${TRADE[tr()].n === 'Delver' ? 'The house' : 'The place'} that Josse gave you the key for is ${/^(smith|glass|brew|delve|cloth)$/.test(tr()) ? 'on the Millstream' : 'in Linden Square'}. Look for the sign over the door.`, at: () => RID9(tr()), when: () => f().own9, next: 'first9' },
+  first9: { t: T('first', 0), s: () => tr() === 'brew' && Bw7.next9() || T('first', 1)(), at: () => RID9(tr()), when: () => did(tr()), next: 'sale9' },
+  sale9: { t: T('sale', 0), s: T('sale', 1), at: () => RID9(tr()), when: () => earned() >= 12, next: 'ask9' },
+  ask9: { t: 'Josse needs a favour', s: 'Josse wants to ask you for something. Go and talk to him.', at: 'josse', when: () => f().ask9, next: 'fav9' },
+  fav9: { t: T('fav', 0), s: () => tr() !== 'delve' && tr() !== 'brew' && have(tr()).length ? `You’ve got it. Go to Josse and ${TELL[tr()][0].toLowerCase() + TELL[tr()].slice(1)}.` : tr() === 'delve' && have('delve').length ? 'You’ve found the iron arm, and the letters are still on it. Go and tell Josse.' : tr() !== 'brew' ? T('fav', 1)() : have('brew').length ? 'A barrel of small ale is lying on your rack. Tell Josse that it’s ready.' : Bw7.next9('ale') || T('fav', 1)(), at: () => have(tr()).length ? 'josse' : tr() === 'mine' ? 'home' : RID9(tr()), when: () => f().fav9, next: 'debt' },
+  mark9: { ch: 'A Place in the Town', t: 'Making yourself known', s: () => `Earn ${MARK} crowns with your work, so that people get to know you. ${W()?.mark || ''} You have earned ${Math.max(0, Math.min(MARK, Math.round((S.stat.earned || 0) - (f().e1 || 0))))} of ${MARK}.`, at: () => RID9(tr()), when: () => (S.stat.earned || 0) - (f().e1 || 0) >= MARK || S.stat.sold - (f().sold0 || 0) >= 3 && S.own.stall, next: 'askpendant' },
+});
+QUEST.inside.next = () => tr() === 'mine' ? 'dig' : 'key9'; QUEST.debt.next = () => { if (STALL.includes(tr())) return 'stall'; f().e1 = S.stat.earned || 0; return 'mark9'; };
+QUEST.band.next = () => { if (tr() === 'gold' && !f().ord9) { f().ord9 = 1; S.orders.push({ id: S.id++, who: 'Lettice Crowe', design: 'band', metal: 'silver', gem: null, q: .45, pay: 58, due: S.day + 8, sent: 1 }); toast('Lettice Crowe has seen the ring that you made for Josse, and she would like one like it. The order is on your board.', 'good', 9000); } return 'debt'; }; // the one order that the card promises
+QUEST.furnace.skip = QUEST.bench.skip = 1; // a goldsmith has brought both, so nobody hears about them
+{ // what a goldsmith makes, and the others have made
+  const p = QUEST.pendant, h = QUEST.cutheart, c = QUEST.crown, a = QUEST.appr, ps = p.s, pa = p.at, hs = h.s, ha = h.at, cs = c.s, ca = c.at, as = a.s, aa = a.at, can = () => S.own.bench, W1 = 'Ysolde Marchetti at the Guild Hall';
+  const cm = (d, txt) => S.cm9?.d === d ? S.day >= S.cm9.r ? `It’s finished. You can get it from ${W1}.` : `The Guild’s workshop is working on it. It will be finished tomorrow.` : txt, v = q => typeof q === 'function' ? q() : q;
+  p.s = () => can() ? v(ps) : S.items.some(i => i.design === 'teardrop') ? 'Take the pendant to Dame Perpetua, in the pale house on Guild Row.' : cm('teardrop', `Dame Perpetua would like a teardrop pendant in yellow gold with an amethyst. ${W1} can have it made for you. If you’d rather learn to do it yourself, Corwin Ashe sells a furnace and a goldsmith’s bench, and there’s room for both in Thale’s workshop.`); p.at = () => can() || S.items.some(i => i.design === 'teardrop') ? v(pa) : 'ysolde';
+  h.s = () => can() ? v(hs) : cm('heart', `Somebody has to cut the Heart, and there is only one. ${W1} knows who can do it.`); h.at = () => can() ? v(ha) : 'ysolde'; c.s = () => can() ? v(cs) : cm('crown', `A crown has to be made, with the Heart in it. ${W1} can have it made in the Guild’s workshop.`); c.at = () => can() ? v(ca) : 'ysolde';
+  const smiths = () => tr() === 'gold' || tr() === 'mine' && !S.nb9; a.s = () => smiths() ? v(as) : `Join a guild. It doesn’t matter which one. ${GUILD[tr()] ? `The one for your own trade is the ${GUILD[tr()]}. ` : ''}The rolls in the Guild Hall say what each of them would like to see.`; a.at = () => smiths() ? v(aa) : 'guildhall';
+}
+const GUILD = { mine: 'Guild of Miners', clock: 'Guild of Clockmakers', smith: 'Guild of Smiths', glass: 'Guild of Glassmakers', wood: 'Guild of Joiners', herb: 'Guild of Brewers and Apothecaries', brew: 'Guild of Brewers and Apothecaries', inn: 'Guild of Cooks and Innkeepers', farm: 'Guild of Farmers', trade: 'Guild of Merchants', delve: 'Guild of Delvers', cloth: 'Guild of Clothmakers' };
+// In the Guild Hall. Whoever came as something else isn't spoken to as a goldsmith, until they are one
+void HI; const other9 = () => YS.hi[tr()] && !(S.rank > 0); start9.hall = () => !other9() ? '' : S.debt > 0 ? YS.debt : rankAny() > 0 ? YS.after : YS.hi[tr()];
+start9.guilds = back => !YS.hi[tr()] ? [] : [{ t: 'Ask why it only says “Guild Hall” over the door', fn: () => say('ysolde', YS.hall, [{ t: 'Something else', fn: back }, bye()]) }, ...(rankAny() > 0 ? [] : [{ t: 'Ask about a guild for your own trade', fn: () => say('ysolde', YS.join[tr()], [{ t: 'Something else', fn: back }, bye()]) }])];
+
+// Whoever joins the brewers and apothecaries first gets to Dame Perpetua before the main story does
+start9.dame = () => { const st = S.gu?.brew?.st || 0, o = st === 4 ? thirdOpts('perpetua') : []; return o.length ? ['Is that the one with the old book? Come in, my dear. Matthias said that you’d come.', [...o, bye()]] : st > 4 ? ['Is that my colleague? Come in, my dear, and sit down. As you can hear, I’ve bought a hat. It has a bell on it.', [bye()]] : null; };
+
+// ---------- Josse, and whoever gave you the key ----------
+const TELL = { mine: 'Give him the bar', inn: 'Tell him that the soup is ready', brew: 'Tell him that his barrel is ready', delve: 'Tell him what you found on the second floor', trade: 'Give him the coil of rope', farm: 'Give him a dozen potatoes', herb: 'Give him two bottles of syrup', wood: 'Give him the spoon', clock: 'Give him the clock', smith: 'Give him the hook', glass: 'Give him the bead', cloth: 'Give him the shirt' };
+const give = (k, it) => { take(k, it); f().fav9 = 1; earn(PAY); S.rep.commons += 8; S.rep.renown += 3; warm$starts('josse', 10); sfx('coins'); chain('josse', W().thanks, () => { check(); G.save(); }); };
+const wants = k => { const q = S.q.id; return k === 'josse' && (q === 'key9' || q === 'ask9' || q === 'fav9' && have(tr()).length > 0); };
+start9.scene = wants; start9.miner = () => tr() === 'mine'; start9.find = () => TRADE[tr()].letter.find; start9.favour = () => !!f().fav9;
+const LASTPAGE = PAGES[4][1]; { const last = LASTPAGE; Object.defineProperty(PAGES[4], 1, { configurable: true, get: () => !S || tr() === 'mine' ? last : last.replace(/On my way up the roof fell in\.[^]*$/, TRADE[tr()].letter.page) }); } // what Thale wrote about you
+manners.push(k => {
+  if (!S?.me?.tr || tr() === 'mine' && !S.nb9) return false; const q = S.q.id, w = W();
+  if (k === 'josse' && q === 'key9') { chain('josse', [...(own() ? [HOUSE] : []), ...w.key, ...(own() ? [LATER] : [])], () => { f().key9 = 1; f().e0 = S.stat.earned || 0; if (own()) toast('You have the key to a workshop of your own.', 'good', 6000); check(); G.save(); }); return true; }
+  if (!own()) return false;
+  if (k === 'josse' && q === 'ask9') { chain('josse', w.ask, () => { f().ask9 = 1; check(); G.save(); }); return true; }
+  if (k === 'josse' && q === 'fav9') { const L = have(tr()); if (L.length) { say('josse', 'Hello! Is that for me?', [{ t: TELL[tr()], fn: () => tr() === 'clock' || tr() === 'smith' || tr() === 'glass' || tr() === 'wood' || tr() === 'cloth' ? G.choose('Which one?', L, it => give(tr(), it)) : give(tr(), L[0]) }, bye('Not yet')]); return true; } }
+  if (k === TRADE[tr()].who && f().key9 && !f().hi9 && w.hi) { f().hi9 = 1; warm$starts(k, 8); chain(k, w.hi, () => G.save()); return true; }
+  return false;
+});
+function entered(id) { if (!S?.me?.tr || !own() || S.nb9 || f().own9 || id !== RID9(tr()) || !f().key9) return; f().own9 = 1; setTimeout(() => { P.note('A piece of paper on the table', W().note, () => { check(); G.save(); }, 'Put it away'); }, 900); }
+
+// ---------- jewellery that the Guild makes for you ----------
+// The main story needs three pieces that only a goldsmith can make. Whoever has no bench can have them made: it costs money, and it takes a day
+const gold = { au: .75, ag: .125, cu: .125 }, gem = (g, ct, cut, i) => ({ gem: g, cut, ct, clarity: .88, col: 0, quality: .74, seed: 40 + i }), piece = (design, gems, q) => { const x = { id: S.id++, design, comp: { ...gold }, pat: 0, gems, melee: null, skip: [], sc: { forge: q, shape: q, solder: q, file: q, engrave: q, set: q, polish: q, ingot: q }, by: 'the Guild’s workshop' }; x.q = judge(x).q; return x; };
+const MAKE = {
+  teardrop: { on: () => S.q.id === 'pendant' && !S.items.some(i => i.design === 'teardrop'), t: 'Ask who could make a pendant for Dame Perpetua', cost: 220, n: 'the pendant', say: 'For Dame Perpetua? In yellow gold, with an amethyst? We can do that. The apprentices will be glad to have something that isn’t a practice piece.', got: () => S.items.push(piece('teardrop', [gem('amethyst', 1.6, 'oval', 1)], .7)) },
+  heart: { on: () => S.q.id === 'cutheart' && (S.rough || []).some(r => r.heart), t: 'Ask who could cut the Heart', cost: 6000, n: 'the Heart', say: 'Put it on the table, please. No, wait, let me lock the door first. ... There’s one person in the Guild who can cut this, and it’s me. I haven’t slept badly for years, but I will tonight.', got: () => { const r = S.rough.find(r => r.heart); S.rough = S.rough.filter(q => q !== r); S.stones.push({ id: S.id++, gem: r.gem, cut: 'oval', ct: Math.round(r.ct * .48 * 100) / 100, clarity: r.clarity, seed: r.seed, col: r.col, quality: .86, heart: 1 }); } },
+  crown: { on: () => S.q.id === 'crown' && S.stones.some(x => x.heart) && !S.items.some(isCrown), t: 'Ask who could make the crown', cost: 24000, n: 'the crown', say: 'Our last crown nearly finished the Guild. So this one will be weighed, tested and written down, by three people, every evening. It’ll be the most honest crown in the world.', got: () => { const h = S.stones.find(x => x.heart); S.stones = S.stones.filter(x => x !== h); S.items.push(piece('crown', [h, ...[0, 1, 2, 3].map(i => gem('sapphire', 1.4, 'oval', i))], .84)); } },
+};
+const makes = () => Object.keys(MAKE);
+ASKERS.push(k => {
+  if (k !== 'ysolde' || !S || S.own.bench && !S.cm9) return []; const c = S.cm9; if (c) return [S.day >= c.r ? { t: `Fetch ${MAKE[c.d].n}`, fn: () => { S.cm9 = null; MAKE[c.d].got(); changed('stock'); sfx('done'); chain('ysolde', ['Here it is. I’ve looked at it myself, twice. Everybody will want to know who made it, and you can tell them.'], () => { check(); G.save(); }); } } : { t: `Ask about ${MAKE[c.d].n}`, fn: () => say('ysolde', 'It’s on the bench at the back. It’ll be finished tomorrow morning.', [bye()]) }];
+  const d = Object.keys(MAKE).find(q => MAKE[q].on()); if (!d) return []; const m = MAKE[d]; return [{ t: m.t, fn: () => say('ysolde', m.say, [{ t: `Have it made for ${crowns(m.cost)}`, off: S.money < m.cost, fn: () => { if (!pay(m.cost)) return toast('You don’t have enough money for that.'); S.cm9 = { d, r: S.day + 1 }; close(true); sfx('coins'); toast('It will be finished tomorrow. You can get it at the Guild Hall.', 'good', 7000); G.hud?.(); G.save(); } }, bye('Not now')]) }];
+});
+
+// ---------- the letter ----------
+const letterFor = (L, name) => { const q = TRADE[tr()].letter, to = q.to.replace(/,$/, ''), who = to.split(' who ')[1]; return L.map((p, i) => i === 0 ? name ? `To ${name}, ${who ? 'who ' + who : to.slice(3)},` : q.to : i === 1 ? q.did : p); };
+function bind(g) { G = g; }
+return { ask, begin, wants, LASTPAGE, entered, makes, letterFor, bind };
+})();
+const Starts = $starts;
+// ---- herd.js
+const $herd = (() => {
+// The animals on the pasture, and the houses they live in: how they graze, wander, lie down, come to the rack and go home at night. And the beehives, the dairy, the smokehouse and the silo.
+// The rules are in livestock.js, the bodies in herdkit.js, what you do with your hands in herdwork.js.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const OAK = [.66, .62, .58], OLD = [.56, .58, .58], mul = (c, k) => c.map(v => v * k), STRAW = [.74, .56, .24], POND = [-46, 23, 7.5];
+const SPOT = { hen: [-26, 11.5], sty: [-25.2, 17.6], byre: [-39, -6.9], fold: [-52.4, -6.9], stable: [-26.4, -6.9], dairy: [13.4, -15.9], smoke: [-3.4, -17.2], silo: [-20.7, -12.6], bees: [39.4, -7.6] }, PEN = [-34, 15.2, -22.2, 24.4];
+const clr9 = { x: 0, z: 0, r: 0 }; // where the grass has been trodden down for a while, so that you can see what you're doing
+const hiveAt = i => [SPOT.bees[0] - 2.4 + (i % 4) * 1.75, SPOT.bees[1] - 1.1 + Math.floor(i / 4) * 2.3];
+
+// ---------- the houses ----------
+const planks = (b, r, x0, x1, z, y0, y1, c, o = {}) => { const n = Math.max(1, Math.round((x1 - x0) / .24)), w = (x1 - x0) / n; for (let i = 0; i < n; i++) { const X = x0 + (i + .5) * w, t = typeof y1 === 'function' ? y1(X) : y1; if (t - y0 > .05) W2(b, 'wood', w - .01, t - y0, .035, X, (y0 + t) / 2, z, { c: mul(c, .82 + r() * .34), r: .003, ...o }); } };
+const sides = (b, r, X, z0, z1, y0, y1, c) => { for (const s of [-1, 1]) inside$herd(b, s * X, 0, (z0 + z1) / 2, PI / 2, () => planks(b, r, -(z1 - z0) / 2, (z1 - z0) / 2, 0, y0, y1, c)); };
+const bed9 = (I, b, W, D, n, seed) => { const g = stalks(light() ? Math.round(n * .4) : n, STRAW, q => { const p = b.world((q() - .5) * W, .035 + q() * .05, (q() - .5) * D); return [p.x, p.y, p.z, (q() - .5) * .3, q() * TAU, PI / 2 + (q() - .5) * .35]; }, .34, .0055); void seed; g.receiveShadow = true; g.frustumCulled = false; I.dyn.add(g); };
+// one long open shed with its back to the north: posts, a boarded back, racks for hay, and partitions between the boxes
+function shed(b, I, r, k, W, D, n, o = {}) {
+  const [x, z] = SPOT[k], y = I.H(x, z), h = o.h || 2.5, rh = o.rh || 1.35, X = W / 2, Z = D / 2, c = o.c || [.62, .47, .35], K = To.kit(RNG(5), { style: 'tim', tim: OAK }); b.at(x, y, z, 0); b.box('soil', 0, -.10, 0, W, .13, D, { c: [1.0, .86, .58] }); bed9(I, b, W - .4, D - .4, 420 * W / 4, 3);
+  for (let i = 0; i <= n; i++) { const px = -X + .1 + i * (W - .2) / n; for (const s of [-1, 1]) { W2(b, 'beam', .17, h, .17, px, h / 2, s * (Z - .1), { c: OAK, r: .015 }); if (s > 0) b.solid(px, Z - .1, .2, .2); } W2(b, 'beam', .13, .15, D - .1, px, h - .1, 0, { c: OAK, r: .012 }); for (const s of [-1, 1]) if (i > 0 && s < 0 || i < n && s > 0) rod(b, 'oak', [[px, h - .62, Z - .1], [px + s * .5, h - .14, Z - .1]], .045, { n: 1, k: 5, c: OAK }); if (i > 0 && i < n) { inside$herd(b, px, 0, -Z * .30, PI / 2, () => { for (let j = 0; j < 4; j++) W2(b, 'wood', D * .62, .24, .04, 0, .22 + j * .26, 0, { c: mul(c, .85 + r() * .3), r: .004 }); }); b.solid(px, -Z * .3, .1, D * .62, { y1: 1.2 }); } }
+  planks(b, r, -X, X, -Z, 0, h, c); sides(b, r, X, -Z, Z, 0, h, c); b.solid(0, -Z, W, .16); for (const s of [-1, 1]) b.solid(s * X, 0, .16, D); W2(b, 'beam', W, .18, .18, 0, h - .05, Z - .1, { c: OAK, r: .015 }); W2(b, 'beam', W, .18, .18, 0, h - .05, -Z + .1, { c: OAK, r: .015 }); To.roofs(b, K, -X, X, h + .02, 0, Z, rh, { ov: .5, so: .25, m: o.roof, c: o.rc });
+  for (const s of [-1, 1]) inside$herd(b, s * (X - .01), h, 0, PI / 2, () => planks(b, r, -Z, Z, 0, 0, q => rh * (1 - Math.abs(q) / Z) - .03, c)); // the gables
+  I.racks ||= []; for (let i = 0; i < n; i++) { const a = -X + .1 + (i + .5) * (W - .2) / n, w = (W - .2) / n - .5; for (const Y of [.85, 1.5]) rod(b, 'oak', [[a - w / 2, Y, -Z + .14 + (Y - .85) * .62], [a + w / 2, Y, -Z + .14 + (Y - .85) * .62]], .03, { n: 1, k: 6, c: OAK }); for (let j = 0; j <= Math.round(w / .19); j++) { const q = a - w / 2 + j * w / Math.round(w / .19); rod(b, 'oak', [[q, .85, -Z + .14], [q, 1.5, -Z + .54]], .014, { n: 1, k: 5, c: OAK }); } W2(b, 'oak', w, .05, .34, a, .52, -Z + .26, { c: OAK }); W2(b, 'oak', w, .22, .04, a, .60, -Z + .43, { c: OAK }); I.racks.push({ p: b.world(a, 1.18, -Z + .22), w, k }); }
+  lantern(b, X - .5, h - .75, Z + .02, h - .1); const p = b.world(0, 1.4, Z - .3); I.spot(k, p.x, p.y, p.z, 3.4, o.label); b.at(0, 0, 0, 0); return { x, z, W, D };
+}
+function henhouse(b, I, r) {
+  const l = F$herd.lv('hen'), [x, z] = SPOT.hen, y = I.H(x, z), W = l > 1 ? 4.6 : 2.9, D = 1.9, X = W / 2, Z = D / 2, f = .55, h = 1.45, c = [.62, .30, .20], n = l > 1 ? 5 : 3, K = To.kit(RNG(8), { style: 'tim', tim: [.9, .86, .78] }); b.at(x, y, z, PI / 2); for (const sx of [-1, 1]) for (const s of [-1, 1]) { b.geo('field', new THREE.CylinderGeometry(.13, .17, f + .1, 10), sx * (X - .2), f / 2 - .05, s * (Z - .2), {}); } W2(b, 'oak', W + .06, .10, D + .06, 0, f, 0, { c: OAK }); planks(b, r, -X, X, -Z, f, f + h, c); planks(b, r, -X, X, Z, f, f + h, c); sides(b, r, X, -Z, Z, f, f + h, c); for (const sx of [-1, 1]) for (const s of [-1, 1]) W2(b, 'oak', .09, h + .06, .09, sx * X, f + h / 2, s * Z, { c: [.95, .90, .82] }); for (const sx of [-1, 1]) inside$herd(b, sx * (X - .005), f + h, 0, PI / 2, () => planks(b, r, -Z, Z, 0, 0, q => .72 * (1 - Math.abs(q) / Z) - .02, c)); To.roofs(b, K, -X, X, f + h, 0, Z, .75, { ov: .25, so: .18, flat: 1 });
+  b.solid(0, 0, W + .1, D + .1); W2(b, 'black', .36, .46, .02, -X + .5, f + .30, -Z - .022); inside$herd(b, -X + .5, 0, -Z - .02, 0, () => { W2(b, 'wood', .42, .03, 1.35, 0, f * .5 + .02, -.62, { c: OLD, rx: -.42 }); for (let i = 0; i < 6; i++) W2(b, 'oak', .4, .025, .03, 0, .10 + i * .085, -1.12 + i * .19, { c: OAK, rx: -.42 }); }); // the hatch and its ladder
+  for (const s of [-1, 1]) W2(b, 'cast', .02, .02, .5, s * X * .45, f + h - .18, Z + .02, { c: [.05, .05, .055] }); W2(b, 'oak', .5, .34, .03, 0, f + h - .22, Z + .02, { c: [.95, .90, .82] }); W2(b, 'black', .4, .24, .03, 0, f + h - .22, Z + .03);
+  // the nests: a long box on the outside with a lid
+  const nw = .62, NW = n * nw, y0 = f + .22; W2(b, 'oak', NW + .06, .04, .50, 0, y0, Z + .25, { c: [.9, .8, .66] }); W2(b, 'wood', NW + .06, .24, .035, 0, y0 + .12, Z + .49, { c: mul(c, 1.05) }); for (let i = 0; i <= n; i++) W2(b, 'wood', .03, i === 0 || i === n ? .42 : .30, .46, -NW / 2 + i * nw, y0 + (i === 0 || i === n ? .2 : .15), Z + .25, { c: mul(c, i === 0 || i === n ? 1 : 1.3) }); const N = []; for (let i = 0; i < n; i++) N.push(b.world(-NW / 2 + (i + .5) * nw, y0 + .03, Z + .25)); for (const p of N) { const g = stalks(light() ? 90 : 230, STRAW, q => { const a = q() * TAU, d = .07 + .15 * Math.sqrt(q()); return [p.x + Math.cos(a) * d * .9, p.y + .01 + d * d * 2.2 + q() * .02, p.z + Math.sin(a) * d * 1.1, (q() - .5) * .5, -a + PI / 2 + (q() - .5) * 1.1, PI / 2 + (q() - .5) * .5]; }, .17, .0032); g.frustumCulled = false; I.dyn.add(g); }
+  const lid = new THREE.Group(), hp = b.world(0, y0 + .46, Z + .02); lid.position.copy(hp); lid.rotation.order = 'YXZ'; lid.rotation.y = PI / 2; const q = new THREE.Mesh(new THREE.BoxGeometry(NW + .16, .035, .60), new THREE.MeshStandardMaterial({ color: 0x6d5a45, roughness: .85 })); q.position.set(0, 0, .29); q.castShadow = q.receiveShadow = true; lid.add(q); lid.rotation.x = .36; I.dyn.add(lid); I.nest = { N, lid, n, at: b.world(0, y0 + .1, Z + .2), eye: b.world(0, y0 + .92, Z + 1.15), nw }; const p = b.world(0, y0 + .3, Z + .3); I.spot('hen', p.x, p.y, p.z, 2.6, () => { const n = L.list().filter(a => L.KIND[a.k].y === 'egg' && L.ready(a)).length; return n ? 'Collect the eggs' : 'The henhouse'; });
+  b.geo('cast', new THREE.CylinderGeometry(.26, .20, .10, 22, 1, true), X + .75, .08, .3, { ds: 1, c: [.35, .38, .38] }); b.geo('oak', new THREE.CylinderGeometry(.2, .2, .01, 20), X + .75, .05, .3, { c: [1.2, 1, .5] }); basket(b, -X - .4, 0, Z + .35, .2, .2); b.at(0, 0, 0, 0);
+}
+const wall = (b, x0, z0, x1, z1, y, h = .85) => { const l = Math.hypot(x1 - x0, z1 - z0); b.at((x0 + x1) / 2, y, (z0 + z1) / 2, -Math.atan2(z1 - z0, x1 - x0)); b.box('field', 0, -.4, 0, l + .3, h + .4, .36, { c: [1, .97, .9] }); for (let i = 0; i < l / .42; i++) W2(b, 'field', .40, .10, .44, -l / 2 + (i + .5) * .42, h + .04, 0, { c: mul([1, .97, .9], .85 + ((i * 37) % 10) / 30), r: .03 }); b.solid(0, 0, l + .3, .42, { y1: h + .1 }); };
+function sty(b, I, r) {
+  const l = F$herd.lv('sty'), [ax, az, bx, bz] = PEN, y = I.H(-27, 19); wall(b, ax, az, bx, az, y); wall(b, ax, bz, bx, bz, y); wall(b, ax, az, ax, bz, y); wall(b, bx, az, bx, 19.2, y); wall(b, bx, 20.9, bx, bz, y); b.at(bx, y, 20.05, PI / 2); for (const Y of [.2, .45, .7, .95]) W2(b, 'oak', 1.5, .1, .04, 0, Y, 0, { c: OLD, r: .006 }); for (const s of [-1, 1]) W2(b, 'oak', .09, 1.15, .06, s * .68, .55, 0, { c: OLD }); b.solid(0, 0, 1.7, .2, { y1: 1.1 });
+  const W = l > 1 ? 5.4 : 3.0, D = 2.3, h = 1.5, X = W / 2, Z = D / 2, K = To.kit(RNG(2), { style: 'tim' }), n = l > 1 ? 2 : 1; b.at(ax + .3 + Z + .1, y, az + .4 + X, PI / 2); b.box('field', 0, -.3, -Z, W, h + .3, .3); for (const s of [-1, 1]) b.box('field', s * (X - .15), -.3, 0, .3, h + .3, D); for (let i = 0; i < n; i++) { const c = -X + (i + .5) * W / n, w = W / n, g = .55; for (const s of [-1, 1]) b.box('field', c + s * (g + (w / 2 - g) / 2), -.3, Z, w / 2 - g, h + .3, .3); W2(b, 'oak', 1.4, .16, .34, c, h - .12, Z, { c: OAK }); } b.box('black', 0, .02, -.1, W - .5, .02, D - .5); bed9(I, b, W - .6, D - .4, 260, 4); for (const s of [-1, 1]) inside$herd(b, s * (X - .15), h, 0, PI / 2, () => { const T = new THREE.Shape(); T.moveTo(-Z - .1, 0); T.lineTo(Z + .1, 0); T.lineTo(0, .78); T.lineTo(-Z - .1, 0); b.geo('field', new THREE.ExtrudeGeometry(T, { depth: .3, bevelEnabled: false }), 0, 0, -.15, {}); }); To.roofs(b, K, -X, X, h, 0, Z, .8, { ov: .3, so: .2, flat: 1 }); b.solid(0, 0, W, D);
+  b.at(-26.4, y, 23.4, 0); W2(b, 'oak', 3.0, .30, .46, 0, .17, 0, { c: OLD, r: .02 }); b.box('soil', 0, .27, 0, 2.8, .05, .30, { c: [1.3, 1.1, .7] }); b.solid(0, 0, 3, .5, { y1: .4 }); b.at(-27.6, y, 19.6, 0); { const mud = new THREE.SphereGeometry(1, 40, 10, 0, TAU, 0, PI / 2), P = mud.attributes.position, U = mud.attributes.uv; for (let i = 0; i < P.count; i++) { const a = Math.atan2(P.getZ(i), P.getX(i)), k = 1 + .09 * Math.sin(a * 3 + 1) + .05 * Math.sin(a * 5); P.setX(i, P.getX(i) * k); P.setZ(i, P.getZ(i) * k); U.setXY(i, P.getX(i) * 1.6, P.getZ(i) * 1.1); } b.geo('soil', mud, 0, -.02, 0, { s: [2.5, .06, 1.7], c: [.42, .33, .27] }); } I.racks ||= []; const p = V3(-23.0, y + 1, 21.8); void p; I.spot('sty', bx + .1, y + .95, 18.2, 2.8, 'The pigsty'); b.at(0, 0, 0, 0); void r;
+}
+function hives(b, I) { const n = L.hives(), C = [[.92, .90, .82], [.72, .84, .86], [.95, .82, .52], [.80, .88, .74]]; I.hive9 = []; for (let i = 0; i < n; i++) { const [x, z] = hiveAt(i), y = I.H(x, z), c = C[i % 4]; b.at(x, y, z, .06 * (i % 3 - 1)); for (const sx of [-1, 1]) for (const s of [-1, 1]) W2(b, 'oak', .06, .32, .06, sx * .22, .15, s * .2, { c: OLD, rz: sx * .12 }); W2(b, 'oak', .66, .04, .62, 0, .32, .04, { c: OAK }); let Y = .34; for (const [w, h] of [[.54, .24], [.52, .20], [.50, .16]]) { W2(b, 'oak', w, h - .008, w * .94, 0, Y + h / 2, 0, { c, r: .006 }); W2(b, 'oak', w + .035, .02, w * .94 + .035, 0, Y + h - .01, 0, { c: mul(c, .9) }); Y += h; } W2(b, 'black', .24, .025, .02, 0, .365, .26); for (const s of [-1, 1]) W2(b, 'oak', .34, .025, .62, s * .145, Y + .06, 0, { c: [.30, .34, .36], rz: -s * .42 }); W2(b, 'oak', .44, .10, .44, 0, Y + .02, 0, { c }); b.solid(0, 0, .6, .6, { y1: 1.2 }); I.hive9.push(b.world(0, .37, .34)); const p = b.world(0, .8, .2); I.spot('hive', p.x, p.y, p.z, 1.8, () => S.fm.hv?.[i] >= .5 ? 'Take the honey' : 'A beehive', i); } b.at(0, 0, 0, 0); }
+function silo(b, I) { const [x, z] = SPOT.silo, y = I.H(x, z), R = 1.45, h = 6.2; b.at(x, y, z, .4); b.geo('field', new THREE.CylinderGeometry(R + .12, R + .2, .9, 30, 1, true), 0, .15, 0, { uvs: [6, .8] }); for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; inside$herd(b, Math.sin(a) * R, 0, Math.cos(a) * R, a, () => W2(b, 'wood', TAU * R / 26 - .006, h - .5, .05, 0, h / 2 + .3, 0, { c: mul([.62, .47, .35], .82 + ((i * 7) % 11) / 30), r: .004 })); } for (const Y of [1.0, 2.3, 3.6, 4.9, 6.0]) b.geo('cast', new THREE.TorusGeometry(R + .045, .022, 6, 40), 0, Y, 0, { rx: PI / 2, c: [.10, .10, .105] }); b.geo('roof', new THREE.ConeGeometry(R + .38, 1.7, 30, 1, true), 0, h + 1.05, 0, { uvs: [8, 2.4] }); b.geo('black', new THREE.CircleGeometry(R + .36, 30), 0, h + .22, 0, { rx: PI / 2 }); b.geo('brass', new THREE.SphereGeometry(.07, 12, 10), 0, h + 1.94, 0); W2(b, 'oak', .7, .9, .06, 0, 1.2, R + .04, { c: [.24, .42, .32] }); for (const s of [-1, 1]) rod(b, 'cast', [[1.0 + s * .16, .3, R + .10 - .55], [1.0 + s * .16, h, R - .45]], .018, { n: 1, c: [.12, .12, .125] }); for (let i = 0; i < 17; i++) rod(b, 'cast', [[.84, .5 + i * .34, R - .45], [1.16, .5 + i * .34, R - .45]], .012, { n: 1, c: [.12, .12, .125] }); b.solid(0, 0, 2.6, 2.6); const p = b.world(0, 1.3, R + .1); I.spot('silo', p.x, p.y, p.z, 2.4, 'The silo'); b.at(0, 0, 0, 0); }
+function smokehouse(b, I, r) { const [x, z] = SPOT.smoke, y = I.H(x, z), W = 2.0, h = 2.3, c = [.30, .24, .20], K = To.kit(RNG(6), { style: 'tim' }); b.at(x, y, z, .25); b.box('field', 0, -.2, 0, W + .2, .45, W + .2); planks(b, r, -W / 2, W / 2, -W / 2, .2, h, c); planks(b, r, -W / 2, -.42, W / 2, .2, h, c); planks(b, r, .42, W / 2, W / 2, .2, h, c); planks(b, r, -.40, .40, W / 2 - .03, .26, h - .25, [.42, .33, .26]); for (const Y of [.6, 1.7]) { W2(b, 'cast', .7, .05, .02, 0, Y, W / 2 + .0, { c: [.05, .05, .055] }); } b.geo('cast', new THREE.TorusGeometry(.05, .01, 6, 14), .28, 1.2, W / 2 + .01, { c: [.05, .05, .055] }); W2(b, 'wood', .84, .26, .035, 0, h - .13, W / 2, { c }); sides(b, r, W / 2, -W / 2, W / 2, .2, h, c); for (const s of [-1, 1]) inside$herd(b, s * (W / 2 - .01), h, 0, PI / 2, () => planks(b, r, -W / 2, W / 2, 0, 0, q => .9 * (1 - Math.abs(q) / (W / 2)) - .02, c)); To.roofs(b, K, -W / 2, W / 2, h, 0, W / 2, .95, { ov: .25, so: .15, flat: 1 }); W2(b, 'wood', .5, .35, .34, 0, h + .98, 0, { c }); W2(b, 'wood', .7, .05, .54, 0, h + 1.2, 0, { c: mul(c, 1.2) }); b.solid(0, 0, W + .1, W + .1); for (let i = 0; i < 9; i++) rod(b, 'bark', [[W / 2 + .25 + (i % 3) * .17, .1 + Math.floor(i / 3) * .15, -.6], [W / 2 + .25 + (i % 3) * .17, .1 + Math.floor(i / 3) * .15, .1]], .075, { n: 1, k: 8 }); I.smk = b.world(0, h + 1.28, 0); const p = b.world(0, 1.3, W / 2 + .1); I.spot('smoke', p.x, p.y, p.z, 2.4, () => S.fm.sm?.some(L.smoked) ? 'Take down what’s in the smoke' : 'The smokehouse'); b.at(0, 0, 0, 0); }
+// the dairy: white walls, open towards the yard, so that you can work in the light
+function dairy(b, I, r) {
+  const [x, z] = SPOT.dairy, y = I.H(x, z) + .06, W = 4.8, D = 3.4, X = W / 2, Z = D / 2, h = 2.5, wc = [1.0, .97, .90], K = To.kit(RNG(31), { style: 'plain' }); b.at(x, y, z, 0); b.box('flag', 0, -.16, 0, W, .16, D + .8, { c: [.92, .88, .80] }); b.box('plaster', 0, 0, -Z, W, h, .22, { c: wc }); for (const s of [-1, 1]) { b.box('plaster', s * X, 0, 0, .22, h, D + .2, { c: wc }); b.box('plaster', s * (X - .32), 0, Z, .64, h, .22, { c: wc }); b.solid(s * X, 0, .26, D + .2); b.solid(s * (X - .32), Z, .64, .26); b.box('field', s * (X + .02), -.1, 0, .24, .5, D + .26); } b.box('field', 0, -.1, -Z - .02, W + .2, .5, .24); b.solid(0, -Z, W, .26); W2(b, 'beam', W, .26, .26, 0, h - .13, Z, { c: OAK, r: .02 }); for (const s of [-1, 1]) inside$herd(b, s * X, h, 0, PI / 2, () => planks(b, r, -Z, Z, 0, 0, q => 1.5 * (1 - Math.abs(q) / Z) - .02, [.62, .47, .35])); To.roofs(b, K, -X, X, h, 0, Z, 1.55, { ov: .45, so: .25 });
+  for (let i = 0; i < 12; i++) W2(b, 'wood', W / 12 - .01, .04, D - .1, -X + (i + .5) * W / 12, h + .02, 0, { c: mul([.7, .55, .42], .85 + r() * .3) }); Gr.pot(b, -X + .3, 0, Z + .45, 2, .9, r);
+  // shelves with cheese along the back, the table, the churn, the vat, the press
+  I.dr = { shelf: [] }; for (const Y of [1.25, 1.65, 2.05]) { W2(b, 'oak', W - .7, .04, .34, 0, Y, -Z + .30, { c: OAK }); for (let i = 0; i < 8; i++) I.dr.shelf.push(b.world(-X + .75 + i * .47, Y + .02, -Z + .30)); } for (const s of [-1, 0, 1]) W2(b, 'oak', .05, 1.15, .32, s * (X - .36), 1.62, -Z + .30, { c: OAK }); W2(b, 'oak', 2.0, .07, .72, -1.0, .82, -Z + .55, { c: [.85, .74, .60] }); for (const sx of [-1.9, -.1]) for (const s of [.28, .84]) W2(b, 'oak', .08, .8, .08, sx, .4, -Z + s, { c: OAK }); b.solid(-1, -Z + .55, 2, .75, { y1: .9 });
+  b.geo('copper', new THREE.LatheGeometry([[.02, .30], [.36, .30], [.44, .42], [.46, .80], [.49, .82], [.47, .83], [.44, .80], [.42, .45], [.34, .34], [.02, .34]].map(p => new THREE.Vector2(...p)), 36), 1.25, 0, .15, { uvs: [4, 1] }); for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + .4; rod(b, 'cast', [[1.25 + Math.sin(a) * .34, 0, .15 + Math.cos(a) * .34], [1.25 + Math.sin(a) * .36, .42, .15 + Math.cos(a) * .36]], .02, { n: 1, c: [.06, .06, .065] }); } b.solid(1.25, .15, .95, .95, { y1: .85 }); I.dr.vat = b.world(1.25, .70, .15);
+  const st = [[.02, 0], [.205, 0], [.21, .02], [.175, .74], [.18, .76], [.155, .76], [.02, .70]].map(p => new THREE.Vector2(...p)); b.geo('oak', new THREE.LatheGeometry(st, 26), -.75, 0, .55, { c: [.88, .74, .58], uvs: [6, 1] }); for (const [Y, R] of [[.10, .208], [.36, .195], [.64, .183]]) b.geo('cast', new THREE.CylinderGeometry(R, R + .003, .035, 26, 1, true), -.75, Y, .55, { c: [.07, .07, .075] }); b.solid(-.75, .55, .45, .45, { y1: .8 }); I.dr.churn = b.world(-.75, .76, .55);
+  for (const s of [-1, 1]) W2(b, 'oak', .10, 1.15, .12, 1.75 + s * .30, .575, -Z + .85, { c: OAK }); W2(b, 'oak', .78, .12, .16, 1.75, 1.12, -Z + .85, { c: OAK }); W2(b, 'oak', .7, .09, .44, 1.75, .42, -Z + .85, { c: OAK }); rod(b, 'cast', [[1.75, .74, -Z + .85], [1.75, 1.42, -Z + .85]], .028, { n: 1, c: [.10, .10, .105] }); rod(b, 'cast', [[1.45, 1.40, -Z + .85], [2.05, 1.40, -Z + .85]], .018, { n: 1, c: [.10, .10, .105] }); b.geo('oak', new THREE.CylinderGeometry(.16, .16, .05, 24), 1.75, .72, -Z + .85, { c: [.9, .78, .62] }); b.geo('oak', new THREE.CylinderGeometry(.17, .17, .16, 24, 1, true), 1.75, .55, -Z + .85, { ds: 1, c: [.9, .78, .62] }); b.solid(1.75, -Z + .85, .75, .5, { y1: 1.3 }); for (const [X9, s] of [[-1.75, 1], [-1.45, .85]]) { b.geo('steel', new THREE.LatheGeometry([[.02, 0], [.13, 0], [.135, .30], [.07, .40], [.08, .46], [.065, .46], [.02, .44]].map(p => new THREE.Vector2(...p)), 24), X9, 0, .75, { s }); } crate(b, 'egg', -1.55, .86, -Z + .55, 0, { w: .5, d: .36, h: .1 }); lantern(b, 0, h - .55, .1, h); const p = b.world(0, 1.2, Z - .5); I.spot('dairy', p.x, p.y, p.z, 2.8, () => S.fm.ch9?.some(L.ripe9) ? 'Take the ripe cheese' : 'The dairy'); b.at(0, 0, 0, 0); I.dr.y = y; }
+// what is ripening, on the shelves
+function cheeses(I) { if (!I.dr) return; for (const m of I.ch9 || []) { I.dyn.remove(m); m.geometry.dispose(); } I.ch9 = []; let i = 0; for (const c of S.fm.ch9 || []) { const n = Math.min(3, Math.ceil(c.n / 26)), t = clamp((F$herd.now() - c.t) / 24 / 5), col = c.k === 'bluecheese' ? [.52, .54, .48] : c.k === 'goatcheese' ? [.86, .82, .72] : [lerp(.86, .72, t), lerp(.74, .46, t), lerp(.46, .14, t)]; for (let j = 0; j < n; j++, i++) { const p = I.dr.shelf[(i * 3) % 24 + Math.floor((i * 3) / 24) % 3]; if (!p) break; const R = c.k === 'goatcheese' ? .08 : .15, H = c.k === 'goatcheese' ? .05 : .10, m = new THREE.Mesh(new THREE.LatheGeometry([[.001, 0], [R - .015, 0], [R, .02], [R, H - .02], [R - .015, H], [.001, H]].map(q => new THREE.Vector2(...q)), 26), new THREE.MeshStandardMaterial({ color: new THREE.Color(...col), roughness: .65 })); m.position.copy(p); m.castShadow = m.receiveShadow = true; I.dyn.add(m); I.ch9.push(m); } } }
+// hay in the racks: as much as there is
+function racks(I) { for (const m of I.hay9 || []) { I.dyn.remove(m); m.geometry.dispose(); m.dispose(); } I.hay9 = []; const k = clamp((S.fm.fd || 0) / Math.max(1, L.need() * 1.5)); if (k > .03) for (const q of I.racks || []) { const n = Math.round((light() ? 60 : 150) * q.w * k) + 12, m = stalks(n, [.50, .50, .20], r => { const t = r() * k; return [q.p.x + (r() - .5) * q.w, q.p.y - .30 + t * .62, q.p.z + .02 + t * .34 * r(), (r() - .5) * 1.4, r() * TAU, 1.57 + (r() - .5) * 1.4]; }, .34, .0045); m.frustumCulled = false; m.castShadow = true; I.dyn.add(m); I.hay9.push(m); } }
+
+// ---------- where everybody goes ----------
+const dp = (x, z) => Math.hypot(x - POND[0], (z - POND[1]) * 1.15), inPen = (x, z, m = 0) => x > PEN[0] - m && x < PEN[2] + m && z > PEN[1] - m && z < PEN[3] + m, HUT = () => F$herd.lv('sty') > 1 ? 6.2 : 3.8;
+function ok(k, x, z) {
+  if (k === 'pig') return x > PEN[0] + .7 && x < PEN[2] - .7 && z > PEN[1] + .7 && z < PEN[3] - 1.7 && !(x < PEN[0] + 3.5 && z < PEN[1] + HUT() + .9);
+  if (x < -57.3 || x > -22.3 || z < -2.4 || z > 38.6 || F$herd.lv('sty') && inPen(x, z, .8) || Math.hypot(x + 30, z - 25) < 1.3) return false; if (k === 'duck') return dp(x, z) < 11 || z < 14 && x > -40; if (dp(x, z) < POND[2] + 1.4) return false; if (F$herd.lv('hen') && x > -28.4 && z > 8.2 && z < 14.8) return false;
+  return k === 'hen' ? x > -38 && z < 14.6 : k === 'sheep' || k === 'goat' ? x < -33 || z < 8 : true;
+}
+const clear = (k, x, z, X, Z) => { for (let i = 1; i <= 10; i++) if (!ok(k, lerp(x, X, i / 10), lerp(z, Z, i / 10))) return false; return true; };
+const HOME = { cow: 'byre', horse: 'stable', sheep: 'fold', goat: 'fold' }, WET = -.42;
+const TALK = { cow: 'moo', horse: 'neigh', sheep: 'bleat', goat: 'bleat', pig: 'oink', hen: 'cluck', duck: 'quack' };
+class Herd {
+  constructor(I) { this.I = I; this.L = []; this.t = 0; this.H = {}; const max = light() ? 16 : 44, A = L.list(), by = {}; for (const a of A) (by[a.k] ||= []).push(a); const pick = []; for (let i = 0; pick.length < Math.min(max, A.length); i++) for (const k in by) if (by[k][i] && pick.length < max) pick.push(by[k][i]); for (const a of pick) this.add(a); }
+  slot(a) { const u = HOME[a.k], q = this.I.sheds?.[u]; if (!q) return null; const N = L.list().filter(o => HOME[o.k] === u), i = N.indexOf(a), per = a.k === 'cow' || a.k === 'horse' ? 1.72 : 1.25, cols = Math.max(1, Math.floor((q.W - .6) / per)), c = i % cols, row = Math.floor(i / cols); return [q.x - q.W / 2 + .3 + per * (c + .5) + (row % 2) * .2, q.z + (a.k === 'cow' || a.k === 'horse' ? -.35 + row * 1.5 : -1.0 + row * 1.15), q.z + q.D / 2 + 1.1]; }
+  add(a, x, z) {
+    const K = KINDS$herd[a.k], q = { a, k: a.k, K, B: new Beast(a.k, a.b, { v: a.v, size: L.size(a), young: L.adult(a) ? 0 : 1, shorn: a.k === 'sheep' && a.g < .3 ? 1 : 0 }), yaw: Math.random() * TAU, st: 'stand', T: Math.random() * 6, w: {}, q: [] }; if (!L.adult(a) && (a.k === 'hen' || a.k === 'duck') && a.a < 2) { q.B.dispose(); q.B = new Beast('chick', a.k, { v: a.v, size: 1 + a.a * .5 }); q.K = KINDS$herd.chick; q.chick = 1; } q.sz = q.B.scale;
+    const night = this.dark(), s = this.slot(a); if (night && s) { q.x = s[0]; q.z = s[1]; q.yaw = 0; q.st = 'sleep'; q.B.lie = a.k === 'horse' ? 0 : 1; } else if (x !== undefined) { q.x = x; q.z = z; } else { for (let i = 0; i < 80; i++) { q.x = -57 + Math.random() * 35; q.z = -2 + Math.random() * 40; if (a.k === 'duck' && dp(q.x, q.z) > 9) continue; if (a.k === 'hen' && Math.hypot(q.x + 27, q.z - 7) > 8) continue; if (ok(a.k, q.x, q.z) && !this.L.some(o => Math.hypot(o.x - q.x, o.z - q.z) < (o.r + .6))) break; } if (!ok(a.k, q.x, q.z)) { q.x = a.k === 'pig' ? -28 : -31; q.z = a.k === 'pig' ? 20.5 : 4; } }
+    q.r = K.h * .24 * q.sz; q.B.o.rotation.order = 'YXZ'; this.I.scene.add(q.B.o); this.L.push(q); this.place(q, 1); this.I.hot.push({ id: 'an', i: a.id, p: () => q.p9 ||= V3(), r: a.k === 'pig' ? 3.3 : 2.5 + K.h * .3, label: () => this.label(q) }); return q;
+  }
+  drop(a) { const i = this.L.findIndex(q => q.a === a); if (i < 0) return; const q = this.L[i]; q.B.dispose(); this.L.splice(i, 1); this.I.hot = this.I.hot.filter(h => h.id !== 'an' || h.i !== a.id); }
+  of(a) { return this.L.find(q => q.a === a); }
+  label(q) { const a = q.a; if (q.in || q.away) return ''; const y = L.KIND[a.k].y; return L.ready(a) && y !== 'egg' ? `${y === 'wool' ? 'Shear' : 'Milk'} ${a.n}` : a.pt !== S.day ? `${['hen', 'duck', 'pig'].includes(a.k) || q.chick ? 'Say hello to' : 'Brush'} ${a.n}` : a.n; }
+  inside(q) { const s = this.I.sheds?.[HOME[q.k]]; return !!s && Math.abs(q.x - s.x) < s.W / 2 + .4 && q.z < s.z + s.D / 2 + .8; }
+  shoo(q, x, z, R) { for (let i = 0; i < 24; i++) { const a = Math.atan2(q.x - x, q.z - z) + (i % 2 ? 1 : -1) * i * .27, X = x + Math.sin(a) * R, Z = z + Math.cos(a) * R; if (ok(q.k, X, Z)) { q.x = X; q.z = Z; q.q = []; q.st = 'graze'; q.T = 12; this.place(q, 1); return; } } }
+  dark() { return S.hour > 20.6 || S.hour < 6.2 || S.hour > 24; }
+  floor(q, x = q.x, z = q.z) { const y = this.I.H(x, z); if (q.k === 'duck' && dp(x, z) < POND[2]) return Math.max(y, WET - .055 * q.sz); const s = this.I.sheds?.[HOME[q.k]]; return s && Math.abs(x - s.x) < s.W / 2 && z < s.z + s.D / 2 ? this.I.H(s.x, s.z) + .05 : y; }
+  place(q, now) { const o = q.B.o, y = this.floor(q); q.y = now ? y : damp(q.y, y, 9, this.dt || .016); o.position.set(q.x, q.y, q.z); o.rotation.y = q.yaw; if (!q.K.bird) { const l = q.K.h * .35, a = this.floor(q, q.x + Math.sin(q.yaw) * l, q.z + Math.cos(q.yaw) * l), b = this.floor(q, q.x - Math.sin(q.yaw) * l, q.z - Math.cos(q.yaw) * l); o.rotation.x = damp(o.rotation.x, -Math.atan2(clamp(a - b, -.5, .5), 2 * l), 5, now ? 9 : this.dt); } (q.p9 ||= V3()).set(q.x + Math.sin(q.yaw) * q.K.h * .2 * q.sz, q.y + q.K.h * .62 * q.sz, q.z + Math.cos(q.yaw) * q.K.h * .2 * q.sz); }
+  go(q, R) { for (let i = 0; i < 14; i++) { const a = Math.random() * TAU, d = R * (.25 + .75 * Math.random()), x = q.x + Math.sin(a) * d, z = q.z + Math.cos(a) * d; if (ok(q.k, x, z) && !(clr9.r && !q.hold && Math.hypot(x - clr9.x, z - clr9.z) < clr9.r + 1.2) && clear(q.k, q.x, q.z, x, z)) { q.q = [[x, z]]; q.st = 'walk'; q.T = 30; return true; } } return false; }
+  // what it does next
+  next(q) {
+    const r = Math.random(), b = q.K.bird, a = q.a; if (this.dark()) { if (b || q.k === 'pig') { q.st = 'home'; q.q = q.k === 'pig' ? [[PEN[0] + 4.1, PEN[1] + 2.0]] : [[-29.8, clamp(q.z, 6, 7.6)], [-28.8, 10.6]]; q.T = 40; return; } const s = this.slot(a); if (s) { q.st = 'home'; q.q = [[s[0], s[2]], [s[0], s[1]]]; q.T = 60; return; } q.st = 'lie'; q.T = 60; return; }
+    if (this.call && this.t - this.call < 25 && !b && q.k !== 'pig') { const s = this.slot(a); if (s && !q.ate) { q.ate = 1; q.st = 'home'; q.eat = 1; q.q = [[s[0], s[2]], [s[0], s[1]]]; q.T = 40; return; } }
+    if (q.k === 'duck' && dp(q.x, q.z) < POND[2] - 1) { q.st = r < .7 ? 'float' : 'dab'; q.T = 3 + Math.random() * 6; if (r > .35) this.go(q, 6); return; } if (r < (b ? .42 : .30) && this.go(q, b ? 4.5 : 9)) return; if (r < (b ? .85 : .80)) { q.st = 'graze'; q.T = (b ? 2 : 8) + Math.random() * (b ? 4 : 14); } else if (r < .90 || b || q.k === 'horse') { q.st = 'stand'; q.T = 3 + Math.random() * 6; q.hy = (Math.random() - .5) * 1.4; } else { q.st = 'lie'; q.T = 20 + Math.random() * 30; }
+  }
+  update(dt) {
+    this.dt = dt; this.t += dt; const I = this.I, p = I.w.pos, c = I.camera, fr = this.fr ||= new THREE.Frustum(), M = this.M ||= new THREE.Matrix4(), S9 = this.S9 ||= new THREE.Sphere(); fr.setFromProjectionMatrix(M.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); if (this.wake !== this.dark()) { this.wake = this.dark(); if (this.t > 1) for (const q of this.L) q.T = Math.random() * 5; }
+    for (const q of this.L) {
+      const { K, B, a } = q, b = K.bird, d = Math.hypot(p.x - q.x, p.z - q.z); if (q.hold) { this.place(q); B.update(dt, q.w); B.o.visible = true; continue; } q.T -= dt; let w = { sp: 0 }, turn = null;
+      if (q.st === 'walk' || q.st === 'home') { const g = q.q[0]; if (!g) { if (q.st === 'home') { if (b || q.k === 'pig') { q.in = 1; q.st = 'sleep'; } else { q.st = q.eat && !this.dark() ? 'rack' : 'sleep'; q.T = q.eat ? 14 + Math.random() * 10 : 60; q.eat = 0; } } else { q.T = 0; } } else { const dx = g[0] - q.x, dz = g[1] - q.z, e = Math.hypot(dx, dz); if (e < (q.q.length > 1 ? .5 : .25)) q.q.shift(); else { turn = Math.atan2(dx, dz); let df = Math.atan2(Math.sin(turn - q.yaw), Math.cos(turn - q.yaw)); const v = K.spd * q.sz * (q.eat ? 1.5 : 1) * clamp(1.25 - Math.abs(df) * 1.1, 0, 1); w.sp = v; const nx = q.x + Math.sin(q.yaw) * v * dt, nz = q.z + Math.cos(q.yaw) * v * dt; let hit = 0; for (const o of this.L) if (o !== q && !o.in) { const r = (q.r + o.r) * 1.25, e9 = Math.hypot(o.x - nx, o.z - nz); if (e9 < r && e9 < Math.hypot(o.x - q.x, o.z - q.z)) hit = 1; } if (hit && q.st === 'walk') { q.stuck = (q.stuck || 0) + dt; w.sp = 0; if (q.stuck > .8) { q.stuck = 0; q.T = 0; } } else { q.x = nx; q.z = nz; } } } }
+      else if (q.st === 'graze') { w.dn = 1; w.chew = 1; if (b) { w.dn = Math.sin(this.t * 1.9 + a.v * 40) > -.2 ? 1 : 0; } else if (Math.sin(this.t * .45 + a.v * 50) > .75) { const v = K.spd * .28 * q.sz, nx = q.x + Math.sin(q.yaw) * v * dt, nz = q.z + Math.cos(q.yaw) * v * dt; if (ok(q.k, nx, nz) && !this.L.some(o => o !== q && !o.in && Math.hypot(o.x - nx, o.z - nz) < q.r + o.r + .25)) { q.x = nx; q.z = nz; w.sp = v; } } }
+      else if (q.st === 'rack') { w.chew = 1; w.hp = -.1; turn = PI; } else if (q.st === 'lie' || q.st === 'sleep') { w.lie = q.k === 'horse' && q.st === 'sleep' ? 0 : 1; w.chew = q.k !== 'pig' && !b && Math.sin(this.t * .2 + a.v * 20) > 0 ? .8 : 0; if (q.st === 'sleep') { w.hp = .12; q.T = Math.max(q.T, this.dark() ? 2 : 0); if (!this.dark() && q.T <= 0) q.in = 0; } } else if (q.st === 'float' || q.st === 'dab') { w.dn = q.st === 'dab' && Math.sin(this.t * 1.4 + a.v * 9) > 0 ? 1 : 0; } else w.hy = q.hy;
+      if (q.T <= 0) { if (q.in && !this.dark()) q.in = 0; if (!q.in) { if (HOME[q.k] && q.z < -4 && !this.dark()) { const s = this.slot(a); q.st = 'walk'; q.q = s ? [[q.x, s[2] + 1.6]] : []; q.T = 12; if (!s) this.next(q); } else this.next(q); } }
+      // whoever knows you looks up when you come close
+      if (d < 4.2 && !['sleep', 'walk', 'home'].includes(q.st) && a.m > .45) { const f = Math.atan2(p.x - q.x, p.z - q.z), e = Math.atan2(Math.sin(f - q.yaw), Math.cos(f - q.yaw)); if (q.st !== 'lie' && q.st !== 'rack' && Math.abs(e) < 2.4) { if (d < 2.8) { w.dn = 0; w.sp = 0; w.chew = 0; } if (!w.dn) w.hy = clamp(e, -1, 1); if (d < 2.6 && Math.abs(e) > 1.0 && q.st !== 'float') turn = f; } if (d < 3 && !(q.said > this.t)) { q.said = this.t + 14 + Math.random() * 30; if (Math.random() < .7) sfx(TALK[q.k], q.chick || !L.adult(a) ? 1.6 : 1); } }
+      if (turn !== null) { const e = Math.atan2(Math.sin(turn - q.yaw), Math.cos(turn - q.yaw)); q.yaw += clamp(e, -1, 1) * dt * (b ? 4.5 : 1.9); if (!w.sp && Math.abs(e) > .3) w.sp = K.spd * .4 * q.sz; }
+      // you can't walk through a cow
+      if (!q.in && !I.view) for (const s of b ? [0] : [-.30, .30]) { const X = q.x + Math.sin(q.yaw) * K.h * s * q.sz, Z = q.z + Math.cos(q.yaw) * K.h * s * q.sz, dx = p.x - X, dz = p.z - Z, e = Math.hypot(dx, dz), R = q.r + (b ? .12 : .26); if (e < R && e > .001) { p.x += dx / e * (R - e); p.z += dz / e * (R - e); if (b && q.st !== 'walk') { q.T = 0; w.flap = 1; } } }
+      const D = Math.hypot(c.position.x - q.x, c.position.z - q.z); S9.center.copy(q.p9); S9.radius = K.h * 1.5 * q.sz + (D < 14 ? 1.5 : 0); const see = !q.in && !q.away && D < 95 && fr.intersectsSphere(S9); B.o.visible = see; q.n = (q.n || 0) + 1; q.dt = (q.dt || 0) + dt; this.place(q); if (see && (D < 16 || q.n % (D < 34 ? 2 : 3) === 0)) { B.lod(D); B.update(q.dt, w); q.dt = 0; } else if (!see) { q.dt = Math.min(.2, q.dt); }
+    }
+    if ((this.sT = (this.sT || 6) - dt) < 0) { this.sT = 7 + Math.random() * 14; const near = this.L.filter(q => !q.in && q.st !== 'sleep' && Math.hypot(p.x - q.x, p.z - q.z) < 26); const q = near[Math.floor(Math.random() * near.length)]; if (q) sfx(q.a.b === 'cock' && Math.random() < .7 ? 'crow' : TALK[q.k], L.adult(q.a) ? 1 : 1.6, .45); }
+    if (this.t > (this.sz9 || 20)) { this.sz9 = this.t + 20; for (const q of this.L) { const s = L.size(q.a); if (!q.chick && Math.abs(s - q.B.scale) > .01) { q.B.size(s); q.sz = s; } if (q.k === 'sheep' && !q.hold && q.B.shorn && q.a.g > .34) q.B.coat(q.k, q.a.b, q.a.v, 0); } }
+  }
+  feed() { this.call = this.t; for (const q of this.L) { q.ate = 0; if (!q.K.bird && q.k !== 'pig' && q.st !== 'sleep') q.T = Math.random() * 3; } racks(this.I); }
+  dispose() { for (const q of this.L) q.B.dispose(); this.L = []; }
+}
+
+// ---------- hung into the farm ----------
+yard9.build.push((b, I, _, H) => { I.H ||= H; const r = RNG(77), l = k => F$herd.big() ? F$herd.lv(k) : 0; I.racks = []; I.sheds = {}; if (l('hen')) henhouse(b, I, r); if (l('sty')) sty(b, I, r); if (l('byre')) I.sheds.byre = shed(b, I, r, 'byre', l('byre') > 1 ? 13.4 : 6.2, 4.8, l('byre') > 1 ? 7 : 3, { label: 'The byre' }); if (l('fold')) I.sheds.fold = shed(b, I, r, 'fold', l('fold') > 1 ? 10.4 : 6.2, 4.4, l('fold') > 1 ? 4 : 2, { label: 'The sheepfold', h: 2.2, rh: 1.1, c: [.55, .48, .40] }); if (l('stable')) I.sheds.stable = shed(b, I, r, 'stable', l('stable') > 1 ? 7.0 : 3.8, 4.8, l('stable') > 1 ? 2 : 1, { label: 'The stable', h: 2.9, rh: 1.4, c: [.40, .30, .24] }); if (l('bees')) hives(b, I); if (l('silo')) silo(b, I); if (l('smoke')) smokehouse(b, I, r); if (l('dairy')) dairy(b, I, r); void sack; void food; });
+yard9.enter.push(I => { if (!F$herd.big()) return; L.fs(); L.syncHives(); I.herd ||= new Herd(I); racks(I); cheeses(I); });
+yard9.bare.push((x, z) => { if (!F$herd.big()) return false; const l = F$herd.lv, C = clr9.r && Math.hypot(x - clr9.x, z - clr9.z) < clr9.r; if (C) return true; if (z < -3.4 && z > -10) { for (const [k, w] of [['byre', [0, 3.6, 7.2]], ['fold', [0, 3.6, 5.7]], ['stable', [0, 2.4, 4]]]) if (l(k) && Math.abs(x - SPOT[k][0]) < w[l(k)]) return true; } return l('hen') && x > -29.6 && x < -22 && Math.abs(z - 11.5) < (l('hen') > 1 ? 3 : 2.2) || l('sty') && inPen(x, z, .3) || l('dairy') && Math.abs(x - 13.4) < 3 && Math.abs(z + 15.5) < 2.7 || l('smoke') && Math.hypot(x + 3.4, z + 17.2) < 1.9 || l('silo') && Math.hypot(x + 20.7, z + 12.6) < 2 || l('bees') && Math.abs(x - 39.4) < 3 && Math.abs(z + 7.4) < (l('bees') > 1 ? 2 : 1.4) || false; });
+yard9.live.push((I, dt) => { I.herd?.update(dt); if (I.hive9 && I.nightK < .5) for (const p of I.hive9) if (Math.random() < dt * 5 && Math.hypot(p.x - I.w.pos.x, p.z - I.w.pos.z) < 16) { const o = Math.random() < .5 ? 1 : -1, a = (Math.random() - .5) * 2; I.dust.add(p.x + (o < 0 ? Math.sin(a) * 1.6 : 0), p.y + (o < 0 ? .8 : 0), p.z + (o < 0 ? Math.cos(a) * 1.6 : 0), o * Math.sin(a) * 1.4, o * .7, o * Math.cos(a) * 1.4, { life: 1.15, size: .022, c: [.16, .09, .02], a: 1 }); } if (I.smk && S.fm.sm?.some(c => !L.smoked(c)) && Math.random() < dt * 6) I.dust.add(I.smk.x, I.smk.y, I.smk.z, .3, .5, .1, { life: 5, size: .2, size1: 1.3, c: [.55, .55, .57], a: .2, drag: .1, fadeIn: .15 }); });
+yard9.dispose.push(I => I.herd?.dispose()); void smooth;
+return { PEN, SPOT, clr9, hiveAt, cheeses, racks, Herd };
+})();
+const Herd = $herd;
+const { cheeses, racks } = $herd;
+const { clr9, SPOT: SPOT$herdwork, hiveAt } = $herd;
+// ---- growth.js
+const $growth = (() => {
+// How your home at a big workshop grows (h_big.js). Gideon Plumb makes a storeroom out of the room at the end, clears the yard behind it, and adds workrooms for your other trades. The other homes grow in six steps (steps9.js).
+// S.hs[k] = { r: the room at the end, y: the yard, w: [the trades whose workroom is built on] }, each with the day it was finished. S.hso = [{ k, id, day }]: what they are building at the moment.
+// The rooms themselves are in wing9.js, the yard is the walled garden (garden.js).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const { PI } = Math;
+const PRICE = { r: 520, y: 460, y2: 180, w: 380 }, ROOMN = { wood: 'woodworking room', clock: 'clock room', smith: 'forge', glass: 'glass room', herb: 'herb room', brew: 'brewing room' }, BACK = { wood: 200, clock: 450, smith: 600, glass: 750, herb: 300, brew: 400 }; // BACK: what you get back for the rent of the small place in town
+const BIGT = {}; // what is special about the rooms at each big workshop, in one sentence (h_big.js)
+let G = null; const here = () => Dw.home(), rec = k => (S.hs ||= {})[k] ||= {};
+const has = (k, w) => !!S?.hs?.[k]?.[w], rooms = k => S?.hs?.[k]?.w || [], due = (k, id) => (S?.hso || []).find(o => o.k === k && (!id || o.id === id));
+const built = k => { const h = here(); return !!h && rooms(h).includes(k); }, name = k => ROOMN[k];
+// what the room itself has to know (dwelling.js)
+const wing = k => has(k, 'r') ? { yard: has(k, 'y'), rooms: k === 'manor' ? ['*'] : rooms(k), name: q => q === '*' ? 'workrooms' : name(q) } : null;
+const site = k => (S?.hso || []).filter(o => o.k === k).map(o => o.id);
+const NIGHTS = { r: 2, y: 1, w: 1 }, kind = id => id[0], cost = id => kind(id) === 's' ? Steps.price(here(), id.slice(2)) : id === 'y' && H$growth.gd().own ? PRICE.y2 : PRICE[kind(id)], TXT = {
+  r: ['The room at the end', () => 'They take the boards down at the end of your room. What’s behind them becomes a storeroom, with shelves up to the ceiling and a window that you can see through again, and a fifth more of everything fits into your stores.'],
+  y: ['The yard behind the house', () => H$growth.gd().own ? 'They put a door into the storeroom and clear the brambles behind it. Your plants and everything in the glasshouse come over from the old garden.' : 'They put a door into the storeroom and clear the brambles behind it. There’s room for four beds out there, and an old glasshouse that still has most of its panes.'],
+};
+const nightsOf = id => kind(id) === 's' ? Steps.nights(here(), id.slice(2)) : NIGHTS[kind(id)];
+const text = id => kind(id) === 's' ? (q => [q.n, q.d])(Steps.step(here(), id.slice(2))) : kind(id) === 'w' && here9(here()) ? [`A ${name(id.slice(2))} of your own`, `The whole ${name(id.slice(2))} from town moves into your house, with everything that’s in it. Gideon lets the old house to somebody else then, and you get ${BACK[id.slice(2)]} crowns of the rent back.`] : kind(id) === 'w' ? [`A ${name(id.slice(2))} of your own`, `The whole ${name(id.slice(2))} from town moves in next to your storeroom, with everything that’s in it. Gideon lets the house to somebody else then, and you get ${BACK[id.slice(2)]} crowns of the rent back.`] : [TXT[id][0], TXT[id][1]()];
+const keys = () => { const h = here(); if (!h) return []; if (here9(h)) return grow9(h); if (!has(h, 'r')) return ['r']; const L = has(h, 'y') ? [] : ['y']; if (rooms(h).length + (S.hso || []).filter(o => o.k === h && kind(o.id) === 'w').length < 2) for (const k in ROOMN) if (k !== h && S.sm?.[k] && has9(k) && !rooms(h).includes(k)) L.push('w:' + k); for (const o of S.hso || []) if (o.k === h && !L.includes(o.id)) L.push(o.id); return L; };
+// A house of its own shape grows in six steps (steps9.js), one after the other. The workrooms come on top
+function grow9(h) { const L = (S.hso || []).filter(o => o.k === h).map(o => o.id), q = Steps.next(h); if (q && !L.some(id => kind(id) === 's')) L.unshift('s:' + q.id); if (has(h, 'r') && rooms(h).length + L.filter(id => kind(id) === 'w').length < 2) for (const k in ROOMN) if (k !== h && S.sm?.[k] && has9(k) && !rooms(h).includes(k) && !L.includes('w:' + k)) L.push('w:' + k); return L; }
+const when = d => d <= 1 ? 'tomorrow morning' : 'the morning after next';
+Wr$growth.HOMES.home9 = { n: 'your home', a: 'a home', own: () => !!here(), keys, by: () => 'build', row: (id, draw) => {
+  const h = here(), [t, d] = text(id), o = due(h, id), c = cost(id); if (o) return P.row(t, d, null, Object.assign(document.createElement('span'), { className: 'has', textContent: `They’re building. Ready ${when(o.day - S.day)}` }));
+  if (kind(id) === 's' && Steps.doing(h)) return P.row(t, d, null, Object.assign(document.createElement('span'), { className: 'has', textContent: 'You’ve begun it yourself' }));
+  return P.row(t, d + Wr$growth.viaNote('build'), null, Wr$growth.via('build', () => P.buy(Wr$growth.cut('build', c), () => { S.money += Wr$growth.cut('build', c); /* the button has taken it already, and the deal takes it again */ if (!Wr$growth.deal('build', c, () => pay(c))) return toast(`For that you need ${fmt(c)} crowns.`, 'bad'); (S.hso ||= []).push({ k: h, id, day: S.day + nightsOf(id) }); sfx('coins', 8); G.remake(); toast(`Agreed. Gideon’s people begin straight away, and they’ll be finished ${when(nightsOf(id))}.`, 'good', 7000); G.save(); draw?.(); })));
+} };
+function finish(o) {
+  const q = rec(o.k), i = kind(o.id); if (i === 's') return Steps.finish(o.k, o.id.slice(2)); if (i === 'r') q.r = S.day; if (i === 'y') { q.y = S.day; const g = H$growth.gd(); if (!g.own) { g.own = 1; g.t = H$growth.abs(); g.wt = H$growth.canSize(); H$growth.addSeed('marigold', 2); H$growth.addSeed('lavender', 1); H$growth.addSeed('mint', 1); S.seen.garden = 1; } }
+  if (i === 'w') { const k = o.id.slice(2); (q.w ||= []).push(k); S.money += BACK[k]; }
+}
+// Until the end of 2026 the button and the deal both took the money: everybody who had something built by then gets it back, once
+function refund() { if (S.rf9) return; S.rf9 = 1; let n = 0; for (const k in S.hs || {}) { const q = S.hs[k]; if (q.st) continue; n += (q.r ? PRICE.r : 0) + (q.y ? S.hm ? PRICE.y : PRICE.y2 : 0) + (q.w?.length || 0) * PRICE.w; } if (!n) return; S.money += n; setTimeout(() => toast(`Gideon Plumb’s office charged you twice for building on your home. You’ve got ${n} crowns back.`, 'good', 12000), 4000); }
+function morning(L) {
+  hooks.dawn?.(L);
+  rents(L); const now = (S.hso || []).filter(o => o.day <= S.day); if (!now.length) return; S.hso = S.hso.filter(o => o.day > S.day);
+  for (const o of now) { finish(o); L.push(kind(o.id) === 's' ? ['Gideon’s people are finished.', ...[].concat(Steps.step(o.k, o.id.slice(2)).done)].join(' ') : kind(o.id) === 'w' && here9(o.k) ? `Gideon’s people are finished. Your ${name(o.id.slice(2))} is in your house now, and you got ${BACK[o.id.slice(2)]} crowns of the rent back.` : { r: 'Gideon’s people are finished. The boards at the end of your room are gone, and there’s a storeroom behind them now.', y: 'Gideon’s people are finished. There’s a door in your storeroom that leads out to the yard.', w: `Gideon’s people are finished. Your ${name(o.id.slice(2))} is behind your storeroom now, and you got ${BACK[o.id.slice(2)]} crowns of the rent back.` }[kind(o.id)]); }
+  changed('own'); changed('stock'); G?.remake?.();
+}
+// ---------- moving house ----------
+// Behind every big workshop there are rooms as well, on the other side of its storeroom (store.js). Whoever lives there has S.hb. The old rooms are let: S.let[k] = { d: since when, v: crowns a day, p: paid up to which day }
+const MOVE = { manor: 9000, big: 900, small: 320, r: 280, y: 160 }, BIG = { clock: () => prem9('clock'), smith: () => prem9('smith'), wood: () => prem9('wood'), glass: () => prem9('glass'), inn: () => prem9('inn'), brew: () => prem9('brew'), herb: () => prem9('herb'), trade: () => S.gr9?.trade, mine: () => S.gr9?.mine, delve: () => S.gr9?.delve, manor: () => S.mn?.own }, SMALLN = { clock: 'your clock shop', glass: 'your glass house', smith: 'your forge', wood: 'your woodworking shop', herb: 'your herb shop', trade: 'your lock-up', brew: 'your small brewhouse', inn: 'your cookshop', delve: 'your lantern house', cloth: 'your workshop' };
+const TENANT = { clock: 'a schoolmaster and two canaries', glass: 'a sailmaker with a very loud laugh', smith: 'two sisters who mend nets', wood: 'a young couple with a cradle', herb: 'a retired customs clerk', trade: 'a ropemaker and his mother', brew: 'three bargemen who take turns with the beds', inn: 'a violin teacher', delve: 'a map-maker', cloth: 'a piano teacher', mine: 'one of the new miners' };
+const canMove = (k, big) => big ? !(k === 'herb' && here() === 'herb' && !Dw.big() && S.gr9?.herb) /* the potion room is over the house you live in */ && !!BIG[k]?.() && !(Dw.big() && here() === k) : !!SMALLN[k] && !!S.sm?.[k] && here() !== k && !built(k);
+function moveCost(k, big) { if (k === 'manor') return MOVE.manor; const a = S.hs?.[here()], b = S.hs?.[k]; return (big ? MOVE.big : MOVE.small) + (here() === k ? 0 : (a?.r && !b?.r ? MOVE.r : 0) + (a?.y && !b?.y ? MOVE.y : 0)); }
+const rentOf = (k, whole) => 6 + (whole ? 5 : 0) + (has(k, 'r') ? 5 : 0) + (has(k, 'y') ? 3 : 0);
+function moveTo(k, big) {
+  const old = here(), was = Dw.big(), a = S.hs?.[old]; if (old !== k && a) { const b = rec(k); b.r ||= a.r; b.y ||= a.y; b.w = [...new Set([...(b.w || []), ...(a.w || [])])].filter(q => q !== k && q !== '*').slice(0, 2); if (old !== 'manor') a.w = []; } if (k === 'manor') { const b = rec(k); b.r ||= S.day; b.w = ['*', ...(b.w || []).filter(q => q !== '*')]; }
+  if (S.hq === Dw.ROOM9(old) && old) { S.hq = Dw.ROOM9(k); if (S.hqv?.[Dw.ROOM9(old)]) (S.hqv ||= {})[S.hq] = 1; }
+  S.let ||= {}; if (old && old !== 'farm' && old !== 'manor' && !was) S.let[old] = { d: S.day, p: S.day, v: rentOf(old, old === k) }; if (!(big && k in S.let && old === k)) delete S.let[k];
+  if (!old) S.th9 = 1; S.hm = k; S.hb = big ? 1 : 0; S.own.stove ||= 1; S.up.stove ||= 1; changed('own'); changed('stock'); G.remk = 1; G.save();
+}
+const tenants = k => !!S?.let?.[k] && !(Dw.isHome(k) && !Dw.big());
+const tenantNote = k => P.note('Somebody lives here now', [`Gideon has let these rooms to ${TENANT[k] || 'a family from the coast'}. They pay ${S.let[k].v} crowns a day, and he brings it to you every five days.`]);
+function offer(k, big) {
+  const c = moveCost(k, big), nm = k === 'manor' ? 'The workshop wing at Hollin House' : big ? `The rooms ${Dw.OVER(k)} ${Dw.bigName(k)}` : `The rooms behind ${SMALLN[k]}`, old = here(), left = !old ? 'The house in Tinker’s Lane stays yours, with everything that’s in it. You only sleep somewhere else.' : old === 'farm' ? 'The farm stays yours, of course, and so does the farmhouse.' : old === 'manor' ? 'Hollin House stays yours, of course.' : Dw.big() ? 'The rooms that you have now will be shut up until you want them again.' : `Your old rooms will be let, and you get the rent: ${rentOf(old, old === k)} crowns a day.`;
+  P.sheet(nm, k === 'manor' ? 'Rooms for you, and a workroom for every trade that you have learned' : big ? BIGT[k] || 'One big room with a hearth and a stove' : 'Your trade in front, your bed behind', () => [el('p', 'note', `Gideon’s people clean them, whitewash the walls and ${old ? 'bring everything over with the cart: your furniture, your treasure and your stores' : 'furnish them: a bed, a wardrobe, a stove, and shelves for your stores. Your treasure stays in the lane until you have it carried over'}.${old !== k && (has(old, 'r') || rooms(old).length) ? ' What you have had built comes with you as well, down to the last shelf.' : ''}`), el('p', 'note', left), el('div', 'acts', btn(`Move in, ${fmt(c)}`, () => go(k, big, c), { pri: 1, off: S.money < c }), btn('Not now', () => close()))], { size: 'small' });
+}
+async function go(k, big, c) {
+  if ((S.hso || []).length) return toast('Gideon’s people are still working at your home. Let them finish that first.', 'bad', 5000); if (!pay(c)) return toast(`For that you need ${fmt(c)} crowns.`, 'bad');
+  close(true); sfx('coins', 8); moveTo(k, big); await G.toShop('door'); P.note('Your new rooms', ['The cart went back and forth all afternoon. Now your bed is made, the stove is lit, and somebody has put your boots next to the door.', k === 'manor' ? 'Behind the storeroom there’s a passage with a workroom for each of your trades. When you learn another one, Gideon furnishes the next.' : big ? 'The door leads straight into the workshop. You can go to work in your slippers from now on.' : 'The door leads straight into the shop in front.']); G.save();
+}
+Wr$growth.lets.push(() => { const L = []; for (const k in BIG) if (canMove(k, 1)) L.push([k, 1]); for (const k in SMALLN) if (canMove(k, 0)) L.push([k, 0]); return L.map(([k, b]) => P.row(k === 'manor' ? 'The workshop wing at Hollin House' : b ? `Rooms ${Dw.OVER(k)} ${Dw.bigName(k)}` : `Rooms behind ${SMALLN[k]}`, k === 'manor' ? 'The old wash house behind the kitchen. There’s space for your own rooms, your stores, and a workroom for each of your trades.' : b ? here() ? `Live at the big workshop. ${BIGT[k] || ''}. Your home moves over, with everything that’s in it.` : `Live at the big workshop. ${BIGT[k] || ''}. The house in Tinker’s Lane stays yours as well.` : 'Move your home over here. It’s smaller, but it’s next to your work.', crowns(moveCost(k, b)), btn('Look at it', () => offer(k, b)))); });
+function rents(L) { let sum = 0; for (const k in S.let || {}) { const t = S.let[k], n = S.day - t.p; if (n >= 5) { sum += n * t.v; t.p = S.day; } } if (sum) { S.money += sum; S.stat.rent9 = (S.stat.rent9 || 0) + sum; L.push(`Gideon has brought you the rent from your tenants: ${fmt(sum)} crowns.`); } }
+// The door in the storeroom of a big workshop
+const TR = Object.fromEntries(Object.entries(Dw.BIGROOM).map(([k, r]) => [r, k]));
+const roomsDoor = room => { const k = TR[room]; return !k || k === 'manor' ? null : Dw.big() && Dw.isHome(k) ? 'Go to your rooms' : BIG[k]?.() ? 'Look at the rooms behind here' : null; };
+function rooms9(room) { const k = TR[room]; if (Dw.big() && Dw.isHome(k)) return G.toShop('door'); P.note(Dw.OVER(k) === 'over' ? 'The rooms over here' : 'The rooms behind here', [`There are dust sheets over everything. ${BIGT[k] ? BIGT[k] + '. ' : ''}The chimney draws, the floor is dry, and the windows only need washing.`, `You could live here. Gideon Plumb makes it ready for ${fmt(moveCost(k, 1))} crowns and brings your things over with his cart. You’ll find his office on the Overlook.`]); }
+const leave = () => { if (!Dw.big()) return false; G.toRoom(Dw.BIGROOM[here()], 'store'); return true; };
+
+// The manor: a door in the kitchen, and one door for all the workrooms
+extra9.mkitchen = (b, I) => { if (!BIG.manor()) return; const x = 3.5, z = 2.02; I.def.from = { ...I.def.from, store: [x - .9, z, PI / 2] }; door9(b, x, z, -PI / 2, [.60, .46, .34]); I.spot('wing9', x - .12, 1.2, z, () => Dw.isHome('manor') ? 'Go to your rooms' : 'Look at the old wash house', 1.7); };
+function wingDoor() { if (Dw.isHome('manor')) return G.toShop('door'); P.note('The old wash house', ['Behind the kitchen there’s a whole wing that nobody has used since the last countess: a wash house, a dairy and four store rooms, all with good light.', `Gideon Plumb could turn it into rooms for you, with a workroom for each of your trades, for ${fmt(MOVE.manor)} crowns. You’ll find his office on the Overlook.`]); }
+let via = null; const LINE = { wood: 'Bench, lathe and saw', clock: 'Bench, movement and cases', smith: 'Forge and anvil', glass: 'Furnace and bench', herb: 'Mortar, flask and still', brew: 'Kettle, mash tun and tuns' };
+// In a house of its own shape there is one door for both of them
+function rooms9here() { const L = rooms(here()), go = k => { close(true); G.toRoom(RID(k)); }; if (!L.length) return P.note('Two empty rooms', ['They’re dry, and they have good light. As soon as you rent a workshop for a second trade, Gideon Plumb can move the whole of it in here.']); if (L.length === 1) return go(L[0]); P.sheet('The workrooms', 'One for each of your other trades', () => [P.rows(...L.map(k => P.row(`Your ${name(k)}`, LINE[k], null, btn('Go in', () => go(k)))))], { size: 'small' }); }
+function workrooms() { const L = Object.keys(ROOMN).filter(k => has9(k)); if (!L.length) return P.note('The workrooms', ['Six empty rooms with good light. As soon as you have learned a trade that needs a workshop, Gideon furnishes one of them for you.']); P.sheet('The workrooms', 'One for every trade that you have learned', () => [P.rows(...L.map(k => P.row(`Your ${name(k)}`, LINE[k], null, btn('Go in', () => { close(true); via = RID(k); G.toRoom(RID(k)); }))))], { size: 'small' }); }
+
+// ---------- the doors ----------
+function use(id) { if (id === 'rooms9') { rooms9(G.cur.o.k); return true; } if (id === 'yard9') { G.toGarden('home9'); return true; } if (id === 'wr:*') { here9(here()) || Dw.big() && here() !== 'manor' ? rooms9here() : workrooms(); return true; } if (id.startsWith('wr:')) { G.toRoom(RID(id.slice(3))); return true; } return false; }
+const out = room => { if (via && via === room?.def?.id) { via = null; G.toShop('wr:*'); return true; } via = null; const k = Object.keys(ROOMN).find(q => RID(q) === room?.def?.id); if (!k || !built(k)) return false; G.toShop('wr:' + k); return true; };
+const outName = k => built(k) && here9(here()) ? 'Back into your house' : built(k) || via === RID(k) ? 'Back into your storeroom' : null;
+const yard = () => { const h = here(); return !!h && has(h, 'y'); };
+// One line on the desk (opening.js), so that nobody has to find out by accident
+function deskRow() { const h = here(); if (here9(h)) return [Steps.deskRow(h)]; const o = S.hso?.find(q => q.k === h), L = keys().filter(id => !due(h, id)); return o ? [P.row('Your home', `Gideon’s people are building. They’ll be finished ${when(o.day - S.day)}.`)] : L.length ? [P.row('Your home', `It can grow. Gideon Plumb would build ${L.map(id => ({ r: 'a storeroom at the end of your room', y: 'a door to the yard', w: `a ${name(id.slice(2))}` })[kind(id)]).join(' or ')} for you.`, null, btn('Show me the way', () => Wr$growth.lead('build')))] : []; }
+// For the map (panels.js). y: what belongs to you, with the name that stands on the door. o: the small houses of other people where you can look in or work, like Philippa's lantern house
+const dot9 = (id, n) => { const p = PLACES[id]; return [id, n, p[0] - Math.sin(p[2]) * 4.5, p[1] - Math.cos(p[2]) * 4.5, [...p]]; };
+P.makers.mine = () => {
+  const y = [], o = [], k = Dw.home(), d = Dw.door(), big = (id, ok, n) => ok && PLACES[id] && y.push(dot9(id, n));
+  for (const id in PLACES) if (id.startsWith('sm_')) { const t = doorName(id), a = /^Go into your (.+)$/.exec(t), b = /^Go into (.+)$/.exec(t) || /^(.+)\. Look in at the window$/.exec(t); if (a) y.push(dot9(id, `Your ${a[1]}`)); else if (d === 'room:' + id) y.push(dot9(id, `Your ${{ delve: 'lantern house', herb: 'herb shop' }[k] || 'workshop'}`)); else if (b) o.push(dot9(id, b[1])); }
+  big('hut9', k === 'mine' && d === 'hut9', 'Your hut'); big('smithy', prem9('smith'), 'Your smithy'); big('whouse', S.gr9?.trade, 'Your warehouse'); big('cohouse', S.gr9?.mine, 'Your company house'); if (prem9('wood')) y.push(['joinery', 'Your joinery', -66, -21]);
+  return { y, o };
+};
+function bind(g) {
+  hook9.rooms = roomsDoor; G = g; g.lead9 = () => Wr$growth.lead('build'); Steps.bind(g, (k, id) => finish({ k, id })); const d = hooks.door, n = hooks.name, h9 = hooks.home; hooks.outName = outName;
+  hooks.door = k => { if (tenants(k) && !S.sm?.[k] || Dw.big() && Dw.isHome(k) && !S.sm?.[k]) { S.let?.[k] ? tenantNote(k) : P.note('An empty shop', ['The shutters are closed. You live behind the big workshop now.']); return true; } if (!built(k)) return d?.(k); P.note('Somebody has moved in', ['There are curtains in the window, and it smells of soup. Gideon has let the house to somebody else.', `Everything that was in here is in your ${name(k)} at home now.`]); return true; };
+  hooks.name = k => built(k) || Dw.big() && Dw.isHome(k) && !S.sm?.[k] || tenants(k) && !S.sm?.[k] ? 'Look in at the window' : n?.(k); hooks.home = k => built(k) ? G.toShop('wr:' + k) : tenants(k) ? tenantNote(k) : h9?.(k);
+}
+return { BACK, PRICE, ROOMN, BIGT, due, has, rooms, wing, site, refund, morning, canMove, moveCost, moveTo, tenants, tenantNote, offer, roomsDoor, rooms9, leave, wingDoor, use, out, outName, yard, deskRow, bind };
+})();
+const { BIGT } = $growth;
+const Gro = $growth;
 // ---- herdwork.js
 const $herdwork = (() => {
 // Work with the animals, with your own hands: eggs out of the nests, milking, shearing, honey, brushing, feeding, mucking out. And what comes after it: the churn, the cheese, the millstones.
@@ -548,11 +1422,11 @@ class Milk extends Job {
 }
 
 // ---------- shearing ----------
-let TU = null; const tuft = () => { if (TU) return TU; const g = new THREE.SphereGeometry(1, light$herdwork() ? 12 : 20, light$herdwork() ? 9 : 15), p = g.attributes.position, v = V3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const a = Math.sin(v.x * 6 + v.y * 3) * Math.sin(v.y * 7 + v.z * 4) * Math.sin(v.z * 6 + 2), b = Math.sin(v.x * 13 + v.z * 5) * Math.sin(v.y * 14) * Math.sin(v.z * 12 + v.x * 4), k = 1 + .26 * a + .13 * b; p.setXYZ(i, v.x * k, v.y * k, v.z * k); } g.computeVertexNormals(); g.userData.keep = 1; return TU = g; };
+let TU = null; const tuft = () => { if (TU) return TU; const g = new THREE.SphereGeometry(1, light() ? 12 : 20, light() ? 9 : 15), p = g.attributes.position, v = V3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const a = Math.sin(v.x * 6 + v.y * 3) * Math.sin(v.y * 7 + v.z * 4) * Math.sin(v.z * 6 + 2), b = Math.sin(v.x * 13 + v.z * 5) * Math.sin(v.y * 14) * Math.sin(v.z * 12 + v.x * 4), k = 1 + .26 * a + .13 * b; p.setXYZ(i, v.x * k, v.y * k, v.z * k); } g.computeVertexNormals(); g.userData.keep = 1; return TU = g; };
 const puffGeo = k => k === 'beeswax' ? (() => { const g = new THREE.BoxGeometry(1.5, .8, 1, 2, 2, 2); g.computeVertexNormals(); return g; })() : tuft().clone();
 class Shear extends Job {
   start() {
-    const q = this.tame(this.o.a), a = q.a, c = { white: [.80, .75, .64], blackface: [.76, .71, .60], grey: [.34, .33, .33] }[a.b]; q.B.coat(q.k, a.b, a.v, 1); this.P = this.skin(light$herdwork() ? 200 : 360, light$herdwork() ? .060 : .043, p => p.y > .30 && Math.abs(p.z) < .52); const n = this.P.length; this.m = new THREE.InstancedMesh(tuft(), new THREE.MeshStandardMaterial({ roughness: 1 }), n); this.m.castShadow = this.m.receiveShadow = true; this.m.frustumCulled = false; const r = RNG(9); this.P.forEach((o, i) => { o.w = this.at(o.p.x, o.p.y, o.p.z); o.N = o.n.clone().transformDirection(q.B.o.matrixWorld); o.i = i; o.s = (light$herdwork() ? .062 : .046) * q.sz * (.85 + .4 * r()); o.r = r() * 6; o.w.addScaledVector(o.N, o.s * .30); this.put(o, o.w, o.s); const lt = .84 + .28 * r(); this.m.setColorAt(i, C.setRGB(c[0] * lt, c[1] * lt, c[2] * lt)); }); this.g.add(this.m); this.sg = 0; this.cam(); const B = this.bl = new THREE.Group(); for (const s of [-1, 1]) { const w = new THREE.Shape(); w.moveTo(0, 0); w.lineTo(.018, .015); w.lineTo(.013, .13); w.lineTo(0, .17); w.lineTo(0, 0); const e = M3(new THREE.ExtrudeGeometry(w, { depth: .003, bevelEnabled: false }), mt().iron); e.scale.x = s; const h = new THREE.Group(); h.add(e, tube([[s * .010, .005, 0], [s * .030, -.06, 0], [s * .026, -.13, 0], [0, -.165, 0]], .0055, mt().iron)); B.add(h); } this.g.add(B); ui.hint(`${HOLD()} and move along the sheep in long, steady strokes. The wool comes off in one piece if you leave nothing out.`); this.all = n;
+    const q = this.tame(this.o.a), a = q.a, c = { white: [.80, .75, .64], blackface: [.76, .71, .60], grey: [.34, .33, .33] }[a.b]; q.B.coat(q.k, a.b, a.v, 1); this.P = this.skin(light() ? 200 : 360, light() ? .060 : .043, p => p.y > .30 && Math.abs(p.z) < .52); const n = this.P.length; this.m = new THREE.InstancedMesh(tuft(), new THREE.MeshStandardMaterial({ roughness: 1 }), n); this.m.castShadow = this.m.receiveShadow = true; this.m.frustumCulled = false; const r = RNG(9); this.P.forEach((o, i) => { o.w = this.at(o.p.x, o.p.y, o.p.z); o.N = o.n.clone().transformDirection(q.B.o.matrixWorld); o.i = i; o.s = (light() ? .062 : .046) * q.sz * (.85 + .4 * r()); o.r = r() * 6; o.w.addScaledVector(o.N, o.s * .30); this.put(o, o.w, o.s); const lt = .84 + .28 * r(); this.m.setColorAt(i, C.setRGB(c[0] * lt, c[1] * lt, c[2] * lt)); }); this.g.add(this.m); this.sg = 0; this.cam(); const B = this.bl = new THREE.Group(); for (const s of [-1, 1]) { const w = new THREE.Shape(); w.moveTo(0, 0); w.lineTo(.018, .015); w.lineTo(.013, .13); w.lineTo(0, .17); w.lineTo(0, 0); const e = M3(new THREE.ExtrudeGeometry(w, { depth: .003, bevelEnabled: false }), mt().iron); e.scale.x = s; const h = new THREE.Group(); h.add(e, tube([[s * .010, .005, 0], [s * .030, -.06, 0], [s * .026, -.13, 0], [0, -.165, 0]], .0055, mt().iron)); B.add(h); } this.g.add(B); ui.hint(`${HOLD()} and move along the sheep in long, steady strokes. The wool comes off in one piece if you leave nothing out.`); this.all = n;
   }
   put(o, p, s) { O.position.copy(p); O.rotation.set(o.r, o.r * 1.7, o.r * .6); O.scale.set(s, s, s); O.updateMatrix(); this.m.setMatrixAt(o.i, O.matrix); this.m.instanceMatrix.needsUpdate = true; }
   cam() { const s = this.sg ? -this.s : this.s, z = this.q.sz; void z; this.S = s; this.view(this.at(s * 1.42, 1.15, .10), this.at(0, .46, .0), 46); const V = this.at(s, 0, 0).sub(this.at(0, 0, 0)).normalize(); this.F = this.P.filter(o => !o.off && (this.sg || o.N.dot(V) > -.12)); this.f0 = Math.max(1, this.F.length); this.wait = this.T + .9; }
@@ -579,7 +1453,7 @@ class Brush extends Job {
 
 // ---------- feeding ----------
 class Fork extends Job {
-  start() { const p = this.I.w.pos, R = [...this.I.racks].sort((a, b) => Math.hypot(a.p.x - p.x, a.p.z - p.z) - Math.hypot(b.p.x - p.x, b.p.z - p.z))[0]; this.R = R; const x = R.p.x, z = R.p.z, y = this.I.H(SPOT$herdwork[R.k][0], SPOT$herdwork[R.k][1]); this.y = y; this.view(V3(x + .1, y + 1.68, z + 3.0), V3(x, y + .82, z + .3), 54); const hay = this.hay = stalks(light$herdwork() ? 500 : 1300, [.52, .52, .20], r => { const a = r() * TAU, d = Math.sqrt(r()); return [x + Math.cos(a) * d * .75, y + .05 + (1 - d) * .42 * (.4 + r() * .6), z + 1.75 + Math.sin(a) * d * .40, (r() - .5) * 1.2, r() * TAU, 1.57 + (r() - .5)]; }, .34, .0048); hay.frustumCulled = false; hay.castShadow = true; this.g.add(hay); this.n0 = hay.count; const k = this.fk = new THREE.Group(); for (let i = 0; i < 3; i++) k.add(tube([[-.08 + i * .08, 0, -.30], [-.07 + i * .07, -.03, -.12], [-.03 + i * .03, .01, .02]], .007, mt().iron, 6)); k.add(tube([[0, .01, 0], [0, .16, .75], [0, .40, 1.5]], .017, mt().wood)); this.g.add(k); this.home = V3(x, y + .42, z + 1.75); k.position.copy(this.home); this.N = 5; this.in9 = 0; this.tr = 0; ui.hint(say('Hold the button on the hay, then push it up towards the rack and let go. Not too weak, not too hard.', 'Put your finger on the hay, push it up towards the rack and let go. Not too weak, not too hard.')); }
+  start() { const p = this.I.w.pos, R = [...this.I.racks].sort((a, b) => Math.hypot(a.p.x - p.x, a.p.z - p.z) - Math.hypot(b.p.x - p.x, b.p.z - p.z))[0]; this.R = R; const x = R.p.x, z = R.p.z, y = this.I.H(SPOT$herdwork[R.k][0], SPOT$herdwork[R.k][1]); this.y = y; this.view(V3(x + .1, y + 1.68, z + 3.0), V3(x, y + .82, z + .3), 54); const hay = this.hay = stalks(light() ? 500 : 1300, [.52, .52, .20], r => { const a = r() * TAU, d = Math.sqrt(r()); return [x + Math.cos(a) * d * .75, y + .05 + (1 - d) * .42 * (.4 + r() * .6), z + 1.75 + Math.sin(a) * d * .40, (r() - .5) * 1.2, r() * TAU, 1.57 + (r() - .5)]; }, .34, .0048); hay.frustumCulled = false; hay.castShadow = true; this.g.add(hay); this.n0 = hay.count; const k = this.fk = new THREE.Group(); for (let i = 0; i < 3; i++) k.add(tube([[-.08 + i * .08, 0, -.30], [-.07 + i * .07, -.03, -.12], [-.03 + i * .03, .01, .02]], .007, mt().iron, 6)); k.add(tube([[0, .01, 0], [0, .16, .75], [0, .40, 1.5]], .017, mt().wood)); this.g.add(k); this.home = V3(x, y + .42, z + 1.75); k.position.copy(this.home); this.N = 5; this.in9 = 0; this.tr = 0; ui.hint(say('Hold the button on the hay, then push it up towards the rack and let go. Not too weak, not too hard.', 'Put your finger on the hay, push it up towards the rack and let go. Not too weak, not too hard.')); }
   bunch() { const g = stalks(90, [.52, .52, .20], r => { const a = r() * TAU, d = Math.sqrt(r()) * .17; return [Math.cos(a) * d, (r() - .5) * .16, Math.sin(a) * d, (r() - .5) * 2, r() * TAU, 1.57 + (r() - .5) * 1.4]; }, .32, .0048); g.frustumCulled = false; g.castShadow = true; return g; }
   step(dt) {
     this.base(dt); if (this.over) return; const on = input.down && this.T > .5, H = innerHeight; if (input.press && this.T > .5 && !this.b && this.in9 < this.N) { this.b = this.bunch(); this.g.add(this.b); this.up = 0; this.vm = 0; sfx('leaf', .5); this.hay.count = Math.max(0, Math.round(this.n0 * (1 - (this.in9 + 1) / (this.N + 1)))); } if (this.b && !this.fl9) { if (on) { this.up = clamp(this.up - input.dy / H * 2.2, -.1, 1.2); this.vm = Math.max(this.vm * Math.exp(-dt * 7), -input.dy / H / Math.max(dt, .004)); this.fx9 = clamp(input.x * .5, -.5, .5); } else this.toss(); }
@@ -749,13 +1623,13 @@ function kitchen(b, I) {
     for (let j = 0; j < 2; j++) { const y = 1.34 + j * .42; Room.shelf(b, -2.71, y, .01, 1.8, .24, 0, { c: OK }); for (let i = 0; i < 8; i++) { const x = -3.5 + i * .222; if (j) Room.bottle(b, x, y, .11, .036 + r() * .008, .24 + r() * .08, [[.10, .22, .10], [.28, .14, .05], [.12, .16, .24], [.42, .30, .10]][Math.floor(r() * 4)]); else Props.mug(b, x, y, .12, [[.62, .52, .40], [.42, .50, .52], [.70, .62, .50]][i % 3], {}); } } }); so(dx - 2.71, ZB + .38, 1.72, .8, { y0: -1, y1: 2 }); I.lamp(dx - 2.7, 1.62, -2.0 + dz, 2.0, { f: 0, r: 3.0, day: .9 });
   wet9(b, I, r, so, Tr.SINK.x, 2.95 + dx, ZB); range9(b, so, XQ - .43, -.02 + dz, XQ, HG); Room.table(b, 1.1 + dx, -.95 + dz, .95, .62, .9, { c: [.72, .54, .37] }); so(1.1 + dx, -.95 + dz, .95, .62, { y0: -1, y1: 2 }); W2$h_inn(b, 'oak', .40, .03, .28, 1.22 + dx, .92, -.95 + dz, { c: [.80, .62, .44], r: .01 }); I.spot('cook', 1.15 + dx, 1.0, -.95 + dz, 'Cook something', 1.9);
   // hams, onions and pans hang over the range and the table
-  { const y = 2.28, z = -1.75; rod$h_inn(b, 'iron', [[-1.55, y, z], [1.15, y, z]], .013, { c: IR, n: 1, k: 8 }); for (const x of [-1.35, .95]) rod$h_inn(b, 'iron', [[x, y, z], [x, HG - .16, z]], .008, { c: IR, n: 1, k: 6 }); for (let i = 0; i < 4; i++) { const x = -1.12 + i * .30, R = .12 - (i % 3) * .018; rod$h_inn(b, 'iron', [[x, y + .02, z], [x + .01, y - .04, z + .01], [x, y - .07, z]], .005, { c: IR, n: 4, k: 5 }); rod$h_inn(b, 'iron', [[x, y - .07, z], [x, y - .27, z]], .009, { c: IR, n: 1, k: 6 }); b.geo('copper', lathe$h_inn([[0, 0], [R * .9, 0], [R, .012], [R, .05], [R * .94, .05], [R * .9, .012], [0, .010]], light$h_inn() ? 14 : 24), x, y - .27 - R, z, { rx: PI / 2, ry: 0, c: [.95, .60, .42] }); } Room.onions(b, .30, y, z, 8); Room.onions(b, .52, y, z + .02, 6); ham(b, .82, y, z); }
+  { const y = 2.28, z = -1.75; rod$h_inn(b, 'iron', [[-1.55, y, z], [1.15, y, z]], .013, { c: IR, n: 1, k: 8 }); for (const x of [-1.35, .95]) rod$h_inn(b, 'iron', [[x, y, z], [x, HG - .16, z]], .008, { c: IR, n: 1, k: 6 }); for (let i = 0; i < 4; i++) { const x = -1.12 + i * .30, R = .12 - (i % 3) * .018; rod$h_inn(b, 'iron', [[x, y + .02, z], [x + .01, y - .04, z + .01], [x, y - .07, z]], .005, { c: IR, n: 4, k: 5 }); rod$h_inn(b, 'iron', [[x, y - .07, z], [x, y - .27, z]], .009, { c: IR, n: 1, k: 6 }); b.geo('copper', lathe$h_inn([[0, 0], [R * .9, 0], [R, .012], [R, .05], [R * .94, .05], [R * .9, .012], [0, .010]], light() ? 14 : 24), x, y - .27 - R, z, { rx: PI / 2, ry: 0, c: [.95, .60, .42] }); } Room.onions(b, .30, y, z, 8); Room.onions(b, .52, y, z + .02, 6); ham(b, .82, y, z); }
   board9(b, I, -.45, Z1, PI); I.spot('board', -.45, 1.65, Z1 - .1, 'Look at the menu', 2.0); I.lantern(b, -.55, 1.98, -.75, HG - .02, 9, { day: .8 }); I.lantern(b, -3.9, 2.0, -1.75, HG - .02, 7, { day: .8 }); I.fire?.(new THREE.Vector3(XQ - .77, .36, -.70), new THREE.Vector3(XQ - 1.0, .5, -.70), 2.2, .5); for (const [x, s] of [[-1.55, .7], [1.4, .8]]) sack ? 0 : [x, s];
 }
-function ham(b, x, y, z, s = 1) { rod$h_inn(b, 'rope', [[x, y, z], [x, y - .12 * s, z]], .005, { n: 1, k: 5 }); b.geo('leather', lathe$h_inn([[0, -.40], [.05, -.39], [.105, -.31], [.112, -.24], [.085, -.14], [.038, -.07], [.024, 0], [.030, .02], [0, .03]].map(q => q.map(v => v * s)), light$h_inn() ? 10 : 18), x, y - .13 * s, z, { c: [.62, .28, .18], s: [1, 1, .74], uvs: [2, 1] }); }
+function ham(b, x, y, z, s = 1) { rod$h_inn(b, 'rope', [[x, y, z], [x, y - .12 * s, z]], .005, { n: 1, k: 5 }); b.geo('leather', lathe$h_inn([[0, -.40], [.05, -.39], [.105, -.31], [.112, -.24], [.085, -.14], [.038, -.07], [.024, 0], [.030, .02], [0, .03]].map(q => q.map(v => v * s)), light() ? 10 : 18), x, y - .13 * s, z, { c: [.62, .28, .18], s: [1, 1, .74], uvs: [2, 1] }); }
 // ---------- the pantry: shelves up to the ceiling ----------
 const CW = .42, CH = .50, CELL = [0, 1, 2, 3].flatMap(k => [0, 1, 2, 3, 4, 5].map(c => [c, k]));
-function crock(b, x, y, z, i, s = 1) { const k = i % 4, lo = light$h_inn(); if (k === 0) b.geo('gloss', lathe$h_inn([[0, 0], [.085, 0], [.098, .02], [.10, .17], [.085, .20], [.09, .215], [.08, .22], [0, .215]].map(q => q.map(v => v * s)), lo ? 15 : 22), x, y, z, { c: [[.70, .60, .48], [.50, .56, .58], [.82, .74, .60]][i % 3] }); else if (k === 1) { b.geo('glass', lathe$h_inn([[0, .002], [.060, .002], [.066, .012], [.066, .15], [.050, .17], [.052, .185]].map(q => q.map(v => v * s)), lo ? 9 : 14), x, y, z, { c: [.9, .95, .92] }); b.geo('gloss', new THREE.CylinderGeometry(.059 * s, .058 * s, .13 * s, lo ? 9 : 14), x, y + .072 * s, z, { c: [[.62, .10, .08], [.72, .46, .08], [.34, .42, .12], [.30, .08, .18]][(i * 3) % 4] }); b.geo('cloth', new THREE.CylinderGeometry(.055 * s, .070 * s, .03 * s, 12), x, y + .19 * s, z, { c: [[.86, .82, .72], [.62, .16, .12]][i % 2] }); } else if (k === 2) b.geo('page', new THREE.CylinderGeometry(.115 * s, .115 * s, .085 * s, lo ? 14 : 24), x, y + .043 * s, z, { c: [.96, .74, .36] }); else b.geo('gloss', lathe$h_inn([[0, 0], [.055, 0], [.066, .02], [.075, .10], [.045, .19], [.030, .24], [.036, .25], [0, .25]].map(q => q.map(v => v * s)), lo ? 14 : 20), x, y, z, { c: [.52, .36, .22] }); }
+function crock(b, x, y, z, i, s = 1) { const k = i % 4, lo = light(); if (k === 0) b.geo('gloss', lathe$h_inn([[0, 0], [.085, 0], [.098, .02], [.10, .17], [.085, .20], [.09, .215], [.08, .22], [0, .215]].map(q => q.map(v => v * s)), lo ? 15 : 22), x, y, z, { c: [[.70, .60, .48], [.50, .56, .58], [.82, .74, .60]][i % 3] }); else if (k === 1) { b.geo('glass', lathe$h_inn([[0, .002], [.060, .002], [.066, .012], [.066, .15], [.050, .17], [.052, .185]].map(q => q.map(v => v * s)), lo ? 9 : 14), x, y, z, { c: [.9, .95, .92] }); b.geo('gloss', new THREE.CylinderGeometry(.059 * s, .058 * s, .13 * s, lo ? 9 : 14), x, y + .072 * s, z, { c: [[.62, .10, .08], [.72, .46, .08], [.34, .42, .12], [.30, .08, .18]][(i * 3) % 4] }); b.geo('cloth', new THREE.CylinderGeometry(.055 * s, .070 * s, .03 * s, 12), x, y + .19 * s, z, { c: [[.86, .82, .72], [.62, .16, .12]][i % 2] }); } else if (k === 2) b.geo('page', new THREE.CylinderGeometry(.115 * s, .115 * s, .085 * s, lo ? 14 : 24), x, y + .043 * s, z, { c: [.96, .74, .36] }); else b.geo('gloss', lathe$h_inn([[0, 0], [.055, 0], [.066, .02], [.075, .10], [.045, .19], [.030, .24], [.036, .25], [0, .25]].map(q => q.map(v => v * s)), lo ? 14 : 20), x, y, z, { c: [.52, .36, .22] }); }
 function pantry(b, I, sv) {
   inside(b, X1 - .01, 0, -1.55, -PI / 2, () => { for (const y of [1.98, 2.36]) { Room.shelf(b, 0, y, 0, 4.2, .30, 0, { c: OK }); for (let i = 0; i < 15; i++) crock(b, -1.95 + i * .28, y, .15, i * 5 + (y > 2 ? 2 : 0), .95); } }); for (let i = 0; i < 5; i++) ham(b, 3.45 + (i % 2) * .3, 2.52, -3.2 + i * .72, .92); rod$h_inn(b, 'iron', [[3.45, 2.53, -3.5], [3.45, 2.53, .2]], .012, { c: IR, n: 1, k: 7 }); rod$h_inn(b, 'iron', [[3.75, 2.53, -3.5], [3.75, 2.53, .2]], .012, { c: IR, n: 1, k: 7 });
   // the wine lies on both sides of the door at the end
@@ -798,7 +1672,7 @@ function token(b, i) {
   const k = i % 6, c = [[.24, .30, .36], [.50, .34, .20], [.56, .16, .12], [.20, .30, .22]][i % 4]; b.geo('iron', new THREE.CylinderGeometry(.006, .006, .05, 8), 0, .09, .025, { rx: PI / 2, c: IR });
   if (k === 0) { b.geo('cloth', lathe$h_inn([[0, .10], [.07, .095], [.085, .03], [.088, 0], [.16, -.006], [.165, .002], [.09, .012], [.08, .03]], 22), 0, 0, .10, { rx: PI / 2 - .25, c }); } else if (k === 1) b.geo('iron', new THREE.TorusGeometry(.07, .012, 8, 22, PI * 1.5), 0, .02, .02, { rz: -PI * .25 + PI, c: [.6, .6, .62] }); else if (k === 2) b.geo('gloss', lathe$h_inn([[0, 0], [.055, 0], [.105, .016], [.108, .021], [.055, .008], [0, .006]], 26), 0, .02, .012, { rx: PI / 2, c: [[.86, .88, .90], [.90, .84, .70]][i % 2] }); else if (k === 3) { W2$h_inn(b, 'page', .19, .13, .003, 0, .02, .008, { rz: .06, c: [.96, .90, .76], r: .001 }); W2$h_inn(b, 'page', .17, .055, .003, 0, .045, .011, { rz: .06, c: [.50, .66, .76], r: .001 }); W2$h_inn(b, 'page', .17, .035, .003, 0, .0, .011, { rz: .06, c: [.44, .54, .34], r: .001 }); } else if (k === 4) { b.geo('brass', new THREE.TorusGeometry(.028, .006, 8, 18), 0, .05, .016, { c: BR }); rod$h_inn(b, 'brass', [[0, .022, .016], [0, -.09, .016]], .006, { c: BR, n: 1, k: 7 }); W2$h_inn(b, 'brass', .032, .022, .006, .018, -.075, .016, { c: BR, r: .001 }); } else { rod$h_inn(b, 'cloth', [[-.05, .09, .03], [-.055, -.02, .035], [-.045, -.18, .03]], .030, { c, n: 6, k: 7 }); rod$h_inn(b, 'cloth', [[.0, .09, .03], [.03, -.02, .038], [.028, -.14, .03]], .028, { c, n: 6, k: 7 }); }
 }
-function bedOf(b, c, w1, w2, post = 1) { return { frame: () => { W2$h_inn(b, 'oak', 1.06, .20, 2.02, 0, .26, 0, { c, r: .012 }); W2$h_inn(b, 'oak', 1.06, .72, .05, 0, .62, .99, { c, r: .02 }); W2$h_inn(b, 'oak', 1.06, .34, .05, 0, .40, -.99, { c, r: .02 }); for (const s of [-1, 1]) for (const q of [-.99, .99]) b.geo('oak', lathe$h_inn([[.030, 0], [.040, .04], [.030, .30], [.042, .36], [.030, .46], [.030, q > 0 ? .98 : .58], [.044, q > 0 ? 1.03 : .63], [0, q > 0 ? 1.08 : .68]], light$h_inn() ? 9 : 14), s * .52, 0, q, { c: mul(c, post) }); }, quilt: [1.0, .86, .70], wool: [w1, w2], tim: c }; }
+function bedOf(b, c, w1, w2, post = 1) { return { frame: () => { W2$h_inn(b, 'oak', 1.06, .20, 2.02, 0, .26, 0, { c, r: .012 }); W2$h_inn(b, 'oak', 1.06, .72, .05, 0, .62, .99, { c, r: .02 }); W2$h_inn(b, 'oak', 1.06, .34, .05, 0, .40, -.99, { c, r: .02 }); for (const s of [-1, 1]) for (const q of [-.99, .99]) b.geo('oak', lathe$h_inn([[.030, 0], [.040, .04], [.030, .30], [.042, .36], [.030, .46], [.030, q > 0 ? .98 : .58], [.044, q > 0 ? 1.03 : .63], [0, q > 0 ? 1.08 : .68]], light() ? 9 : 14), s * .52, 0, q, { c: mul(c, post) }); }, quilt: [1.0, .86, .70], wool: [w1, w2], tim: c }; }
 function own(b, I) {
   const y = F1; plane(b, 'plaster', [X1, C0 - .1], [XO, C0 - .1], y, y + roofAt(C0 - .1) + .02, [[X1 - 2.2, X1 - 1.4, y, y + 2.02]], { c: WH }); ends(b, XO, ZB, C0 - .1, 'E', y, WH); plane(b, 'plaster', [XO, ZB], [X1, ZB], y, y + RN + .02, [], { c: WH });
   inside(b, X1 - 1.10, y, -3.26, PI / 2, () => Props.bed(b, bedOf(b, CL.wood, [.58, .16, .11], [.88, .80, .62]))); b.solid(X1 - 1.10, -3.26, 2.14, 1.10, { y0: y - .1, y1: y + 1 }); I.spot('bed', X1 - 1.4, y + .7, -3.1, 'Sleep until morning', 2.2); inside(b, X1 - .02, y, -.86, -PI / 2, () => Fu.wash(b, CL, { towel: [.82, .70, .50] })); looking(b, I, [X1 - .02, y, -.86, -PI / 2]); Room.rug(b, 2.75, -2.0, 1.8, 1.0, { look: 'amber', y }); I.lantern(b, 2.7, y + 1.95, -1.55, y + roofAt(-1.55) - .06, 7, { day: .7 });
@@ -820,7 +1694,7 @@ function terrace(b, I, yd) {
   plane(b, 'brick', [TX, Z1], [TX, TZ], 0, h, [[Z1 - 2.18, Z1 - 1.32, 0, 1.88]], { c: GC }); plane(b, 'brick', [TX, TZ], [X0 - .2, TZ], 0, h, [], { c: GC }); plane(b, 'brick', [X0 - .2, Z1], [TX, Z1], 0, h, [], { c: GC }); for (const [x, z, w, d] of [[TX - .08, (TZ + Z1) / 2, .36, Z1 - TZ + .5], [xm - .1, TZ - .08, X0 - TX, .36], [xm - .1, Z1 + .08, X0 - TX, .36]]) W2$h_inn(b, 'dress', w, .10, d, x, h + .04, z, { c: [.84, .78, .66], r: .02 }); inside(b, TX, 0, 1.75, PI / 2, () => doorIn(b, 0, .84, 1.86, { c: [.26, .34, .24] })); I.spot('yard9', TX + .1, 1.2, 1.75, 'Go out to the beds', 1.9);
   // a roof of vines on four posts, with lanterns in it
   for (const x of [TX + .35, X0 - .55]) for (const z of [TZ + .35, Z1 - .35]) { W2$h_inn(b, 'beam', .12, 2.42, .12, x, 1.21, z, { c: TIM, r: .012 }); b.solid(x, z, .16, .16, { y0: -1, y1: 2 }); } for (const z of [TZ + .35, Z1 - .35]) W2$h_inn(b, 'beam', X0 - TX - .3, .14, .10, xm, 2.44, z, { c: TIM, r: .012 }); for (let i = 0; i < 6; i++) W2$h_inn(b, 'beam', .08, .11, Z1 - TZ - .2, TX + .45 + i * (X0 - TX - 1.1) / 5, 2.55, (TZ + Z1) / 2, { c: TIM, r: .01 });
-  for (let i = 0; i < (light$h_inn() ? 26 : 60); i++) Gr.card(b, r() < .5 ? 'ivy1' : 'ivy2', TX + .3 + r() * (X0 - TX - .9), 2.60 + r() * .14, TZ + .3 + r() * (Z1 - TZ - .6), { rx: -PI / 2 + (r() - .5) * .5, ry: r() * TAU, mid: 1, s: .62 + r() * .4, c: gc(1.7), lo: .9, n: [0, -.6, .2] }); for (let i = 0; i < (light$h_inn() ? 9 : 18); i++) Gr.card(b, 'hang', TX + .5 + r() * (X0 - TX - 1.2), 1.92 + r() * .15, TZ + .4 + r() * (Z1 - TZ - .8), { s: .5 + r() * .2, ry: r() * PI, c: gc(1.7), n: [0, .2, .8] }); for (let i = 0; i < 7; i++) { const x = TX + .8 + r() * 2.2, z = TZ + .7 + r() * 2.4; for (let j = 0; j < 16; j++) b.geo('gloss', new THREE.SphereGeometry(.016, 8, 6), x + (r() - .5) * .07 * (1 - j / 20), 2.42 - j * .012, z + (r() - .5) * .07 * (1 - j / 20), { c: [.24, .08, .22] }); }
+  for (let i = 0; i < (light() ? 26 : 60); i++) Gr.card(b, r() < .5 ? 'ivy1' : 'ivy2', TX + .3 + r() * (X0 - TX - .9), 2.60 + r() * .14, TZ + .3 + r() * (Z1 - TZ - .6), { rx: -PI / 2 + (r() - .5) * .5, ry: r() * TAU, mid: 1, s: .62 + r() * .4, c: gc(1.7), lo: .9, n: [0, -.6, .2] }); for (let i = 0; i < (light() ? 9 : 18); i++) Gr.card(b, 'hang', TX + .5 + r() * (X0 - TX - 1.2), 1.92 + r() * .15, TZ + .4 + r() * (Z1 - TZ - .8), { s: .5 + r() * .2, ry: r() * PI, c: gc(1.7), n: [0, .2, .8] }); for (let i = 0; i < 7; i++) { const x = TX + .8 + r() * 2.2, z = TZ + .7 + r() * 2.4; for (let j = 0; j < 16; j++) b.geo('gloss', new THREE.SphereGeometry(.016, 8, 6), x + (r() - .5) * .07 * (1 - j / 20), 2.42 - j * .012, z + (r() - .5) * .07 * (1 - j / 20), { c: [.24, .08, .22] }); }
   const { table9 } = Tr.kit9; table9(b, { at: [-7.55, 3.05], q: 'round', s: [[-.72, 0, PI / 2], [.5, .5, -2.4], [.1, -.72, 0]] }, 1, 2); I.lantern(b, -7.55, 2.02, 2.6, 2.5, 8, { day: 0, r: 7 }); I.lantern(b, -6.35, 2.05, 4.0, 2.5, 6, { day: 0, r: 6 }); Gr.ivy(b, 0, 0, 0, 0, 0, { seed: 1 }); inside(b, xm, 0, Z1 - .02, PI, () => Gr.ivy(b, -1.5, 1.2, 0, 2.0, 0, { seed: 213, rose: 1, k: 1.7 })); { const e = RNG(215); for (const [x, z, k] of [[TX + .4, 2.75, 2], [TX + .4, 4.1, 1], [X0 - .55, TZ + .75, 3]]) Gr.pot(b, x, 0, z, k, 1.0, e); }
   Props.put(b, 'barrel', -7.25, 0, 1.24, { s: .8, alt: () => { } }); b.solid(-7.25, 1.24, .5, .5, { y0: -1, y1: 1.2 });
 }
@@ -874,8 +1748,8 @@ HOMES9[K] = {
   },
 };
 // In the morning: the money for the rooms, and now and then something for the wall
-const old = hooks.dawn;
-hooks.dawn = L => { old?.(L); const q = S.hs?.[K]; if (S.hm !== K || S.hb || !q) return; const n = (has('let') ? 1 : 0) + (has('let2') ? 1 : 0); if (!n) return; earn(30 * n); L.push(n > 1 ? 'Both rooms were taken last night. There are 60 crowns on the bedside tables.' : 'The room was taken last night. There are 30 crowns on the bedside table.'); if (S.day % 3 === 0 && (q.gst || 0) < 12) { const G = ['a hat', 'a horseshoe', 'a painted plate', 'a postcard', 'a key that doesn’t fit anything', 'a scarf']; q.gst = (q.gst || 0) + 1; L.push(`Somebody has left ${G[(q.gst - 1) % 6]} for the wall in the corridor.`); } };
+const old = hooks$h_inn.dawn;
+hooks$h_inn.dawn = L => { old?.(L); const q = S.hs?.[K]; if (S.hm !== K || S.hb || !q) return; const n = (has('let') ? 1 : 0) + (has('let2') ? 1 : 0); if (!n) return; earn(30 * n); L.push(n > 1 ? 'Both rooms were taken last night. There are 60 crowns on the bedside tables.' : 'The room was taken last night. There are 30 crowns on the bedside table.'); if (S.day % 3 === 0 && (q.gst || 0) < 12) { const G = ['a hat', 'a horseshoe', 'a painted plate', 'a postcard', 'a key that doesn’t fit anything', 'a scarf']; q.gst = (q.gst || 0) + 1; L.push(`Somebody has left ${G[(q.gst - 1) % 6]} for the wall in the corridor.`); } };
 void LOOKS; void SND;
 return { ham, crock };
 })();
@@ -898,7 +1772,7 @@ const $grand = (() => {
     
   
 
-let G = null; const { put } = Props, OK = [.62, .47, .34], DARK = [.40, .30, .21], PALE = [.92, .84, .66], IRON = [.42, .42, .45], BLACK = [.23, .23, .25], SM = () => light$grand() ? .5 : 1, seg = n => Math.max(8, Math.round(n * SM()));
+let G = null; const { put } = Props, OK = [.62, .47, .34], DARK = [.40, .30, .21], PALE = [.92, .84, .66], IRON = [.42, .42, .45], BLACK = [.23, .23, .25], SM = () => light() ? .5 : 1, seg = n => Math.max(8, Math.round(n * SM()));
 const st = () => S.gr9 ||= {}, own = k => !!S?.gr9?.[k];
 const ROOMK = { trade: 'whouse', mine: 'cohouse', delve: 'lhall' }, KOF = { whouse: 'trade', cohouse: 'mine', lhall: 'delve' };
 
@@ -1106,331 +1980,6 @@ return { own, st, KOF, ROOMK, BIG9, buy, lot, HANDS, dayOf, wage9, morning, wash
 })();
 const { bathe } = $grand;
 const Gd9 = $grand;
-// ---- learn.js
-const $learn = (() => {
-// How you learn a trade that isn't yours: somebody notices what you already do, or you ask them yourself. Then a day in their workshop, three small jobs for people in the town, and a small place of your own (small.js).
-// S.lr[k] = { st, by, from, d, j, in }. st 1: they would like to see you. 2: the day in the workshop. 3: three small jobs, j is the one you are on. 4: you may rent the small place. 5: you have it. in: you may use their bench
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-let G = null; const lr = k => (S.lr ||= {})[k], st = k => lr(k)?.st || 0, who = k => TRADE[k].who, name = k => CAST[who(k)]?.n || '', first = k => name(k).split(' ')[0], put = (L, k) => { if (!L.includes(k)) L.push(k); };
-const bar = (comp, m) => { if (!S.ingots.some(b => !b.ps && b.mass >= m - .05 && Object.keys(comp).every(c => (b.comp[c] || 0) > .3))) S.ingots.push({ comp: { ...comp }, mass: m, q: .7 }); }, plank = (w, n) => { if (WK.reduce((a, k) => a + boards(k), 0) < n) addBoards(w, n, .6, 0); };
-
-// ---------- the people who teach, and what they have you make ----------
-const T = {
-  wood: { him: 'him', big: 'joinery', spot: 'bench', at: 'the joinery in Hollin End', bench: ['bench', 'lathe'], price: 400, trial: ['wdspoon', 'A wooden spoon'], jobs: [['wdcrate', 'An apple crate for Dorcas Finch'], ['wdboard', 'A bread board for Roz Tarry'], ['wdstool', 'A stool for the lighthouse']],
-    met: () => !!Joi.wd().hi, say: () => Joi.TASK[0].say, plan: d => Joi.plan(d), know: d => Joi.learn(d), mat: d => plank(d === 'wdspoon' ? 'birch' : 'pine', Math.max(2, JOINS[d].boards || 1)), offer: () => Joi.offer(), mine: () => woodsIn(S.items),
-    own() { S.own.wood = true; for (const d of ['wdspoon', 'wdboard', 'wdcrate', 'wdstool', 'wdmallet']) Joi.learn(d); const w = Joi.wd(); w.q = Math.max(1, w.q || 0); w.jd = 0; addBoards('birch', 4, .6, 0); addBoards('pine', 6, .55, 0); },
-    about: 'A bench with a vice, a lathe that you work with your foot, two trestles for sawing logs, a rack for boards, a stove, and a strongbox under the shelf.', n: 'The house with the plane over the door', where: 'in Linden Square' },
-  clock: { him: 'her', big: 'clocks', spot: 'bench', at: 'her workshop on Guild Row, next to the clock tower', bench: ['bench'], price: 1200, trial: ['drum', 'Your first clock'], jobs: [['openwatch', 'A watch for Tobit Marl'], ['openwatch', 'A watch for Sister Agathe'], ['drum', 'A clock for the reading room']],
-    met: () => !!Clk.clk().hi, say: () => Clk.TASK[0].say, plan: d => Clk.plan(d), know: d => Clk.learn(d), mat: d => { if (Clk.clk().br.n < 2) Clk.addBrass(2 - Clk.clk().br.n, .62); bar({ cu: .65, zn: .35 }, Math.ceil(DESIGNS[d].mass * 1.15)); }, offer: () => Clk.offer(), mine: () => clocksIn(S.items),
-    own() { S.own.clocks = true; for (const d of ['drum', 'openwatch']) Clk.learn(d); const c = Clk.clk(); c.q = Math.max(1, c.q || 0); c.zn += 60; Clk.addBrass(5, .62); c.jd = 0; bar({ cu: .65, zn: .35 }, 110); },
-    about: 'A bench at the window with a lamp, a small lathe and a cutting engine, rolls for brass, a wall for the clocks that people bring you, a stove, and a strongbox.', n: 'The shop with the clock over the door', where: 'in Linden Square' },
-  smith: { him: 'her', big: 'smithy', spot: 'forge', get at() { return !S || cameAs(S) === 'gold' ? 'the smithy next to your workshop' : 'the smithy in Tinker’s Lane'; }, bench: ['forge', 'forge2'], price: 900, trial: ['iwhook', 'A hook for an apron'], jobs: [['iwshoe', 'A shoe for Gudrun’s mare'], ['iwhinge', 'A hinge for the churchyard gate'], ['iwnails', 'A handful of nails for Anselm Birk']], take: 1,
-    met: () => !!(Smi.smi().hi0 || Smi.smi().met), say: () => WORDS.smith.say, plan: d => Smi.plan(d), know: d => put(S.iw ||= [], d), mat: d => bar({ fe: 1 }, Math.ceil(DESIGNS[d].mass * 1.15)), offer: () => Smi.offer(), mine: () => S.items.filter(i => isIron(i.design)).concat(armsIn(S.items)),
-    own() { S.own.smithy = true; for (const d of ['iwhook', 'iwshoe', 'iwhinge', 'iwnails']) put(S.iw ||= [], d); Smi.smi().q ||= 0; bar({ fe: 1 }, 260); G.dirty = true; },
-    about: 'A brick forge with bellows, an anvil on an oak block, a water tub, a grindstone, racks for what you have made, and a strongbox by the wall.', n: 'The house with the anvil over the door', where: 'on the Millstream' },
-  glass: { him: 'her', big: 'glassworks', spot: 'lamp', at: 'the shore, near the old glassworks', bench: ['lamp'], price: 1500, trial: ['glbead', 'A glass bead'], jobs: [['glbead', 'A green bead for Nettie'], ['glstripe', 'A striped bead for the Heron'], ['glowl', 'Two eyes for an owl']], take: 1,
-    met: () => !!Gla.gl().hi, say: () => Gla.TASK[0].say.slice(0, 2), plan: d => Gla.plan(d), know: d => Gla.learn(d), mat: () => { }, offer: () => Gla.offer(), mine: () => glassIn(S.items),
-    own() { S.own.glass = true; for (const d of ['glbead', 'glstripe', 'glowl']) Gla.learn(d); const g = Gla.gl(); g.q = Math.max(1, g.q || 0); g.jd = S.day; },
-    about: 'A small furnace with one pot, a bench for the pipe, a table with a flame for beads, a cooling oven, shelves, and a strongbox.', n: 'The house with the glass over the door', where: 'on the Millstream' },
-};
-// Florian Ash teaches in his own way (tailoring.js): he doesn't need the three jobs in here. self: only the small place, and how you hear about it
-T.cloth = { self: 1, him: 'him', big: 'tailor', spot: 'table', at: 'his shop on Guild Row', bench: [], price: 1400, what: 'A workshop for clothes', trial: ['clapron', 'An apron'], jobs: [['clapron', ''], ['clapron', ''], ['clapron', '']],
-  met: () => true, say: () => [], plan: () => { }, know: d => Ta.learn(d), mat: () => { }, offer: null, mine: () => clothIn(S.items), own() { S.own.cloth = true; Ta.own9(); }, about: 'A long cutting table, a shelf for your cloth, a tall mirror, an order book, and a strongbox.', n: 'The room behind the tall windows', where: 'on the Millstream' };
-// Three of them have no workshop where you could sit down next to them. They teach you in the small place itself, which belongs to them until you take it over (hers)
-T.herb = { him: 'her', big: 'sm_herb', hers: 'Bettany’s herb shop', spot: 'mortar', at: 'her flower cart on Market Square', bench: ['mortar', 'flask', 'phial'], price: 600, trial: ['cough', 'Two bottles of cough syrup'], jobs: [['steady', 'Two bottles of steady hands for the playhouse'], ['heal', 'Two bottles of red draught for the infirmary'], ['cough', 'Two bottles of cough syrup for the choir']],
-  met: () => true, say: () => WORDS.herb.say, go: () => { if (Pot.po().cur) return false; Pb.book('make', piece('herb')); return true; }, know: d => Pot.learn(d, 1), mat: d => { if (!Pot.po().cur) Pot.kit(d); }, offer: () => Pb.dusty(false),
-  thing: d => `two bottles of ${POT$learn[d].n.toLowerCase()}`, fits: (d, q) => Pot.of(d).filter(b => b.q >= q && b.n > 1), hand: b => Pot.draw(b, 2), worth: b => 2 * Pot.worth(b),
-  mine: () => (S.po?.b || []).flatMap(b => Array.from({ length: Math.min(6, b.n) }, (_, i) => ({ id: `b${b.id}.${i}`, g9: () => objOf(b) }))),
-  own() { Pot.begin(); Pot.kit('cough'); }, about: 'A long bench with a mortar and a flask, a chest with twenty-four small drawers, a shelf for your bottles, a stove, and a strongbox.', n: 'The house with the mortar over the door', where: 'in Linden Square' };
-const barrel = c => { const b = new Builder(), g = new THREE.Group(); cask(b, 0, 0, 0, .29, .74, c); b.build(g, {}); return g; };
-T.brew = { him: 'him', big: 'sm_brew', hers: 'Hamish’s brewhouse', what: 'A small brewhouse', spot: 'kettle', at: 'his cooperage on the Millstream', bench: ['kettle', 'mash', 'mix', 'tun:0', 'book'], price: 800, trial: ['ale', 'Your first barrel of small ale'], jobs: [['lemon', 'A barrel of lemonade for the harbour children'], ['ale', 'A barrel of small ale for the old mill'], ['palea', 'A barrel of pale ale for the boatyard']],
-  met: () => !!S.wr?.cooper, say: () => WORDS.brew.say, go: id => { const b = Bw.bw(); if (b.cur || b.t.length || id === 'book') return false; Bk$learn.book('brew', piece('brew')); return true; }, know: d => Bw.learn(d, 1), mat: d => Bw.kit(d), offer: () => Bk$learn.forSale(),
-  thing: d => `a barrel of ${BREW$learn[d].n.toLowerCase()}`, fits: (d, q) => (S.bw?.c || []).filter(c => c.k === d && c.q >= q && c.n > 0), hand: () => { S.bw.c = []; S.bw.t = []; }, /* he keeps the rest of the brew, the malt was his */ worth: c => Bw.MUGS * Bw.worth(c.k, c.q, c.r),
-  wait: d => { const t = (S.bw?.t || []).find(t => t.k === d); return t ? Bw.ready(t) ? `${BREW$learn[d].n} is ready in Hamish’s tun. Fill it into barrels.` : `${BREW$learn[d].n} is working in Hamish’s tun. It needs about ${Math.max(1, Math.round(Bw.leftH(t)))} more hours.` : ''; },
-  mine: () => (S.bw?.c || []).flatMap(c => Array.from({ length: c.n }, (_, i) => ({ id: `c${c.id}.${i}`, g9: () => barrel([.55 - .04 * (i % 3), .37, .23]) }))), keep: () => Bk$learn.book('cellar'),
-  own() { Bw.begin(); }, about: 'A copper, a mash tun, one tun to let it work in, a tub for lemonade, a rack for six barrels, and a strongbox.', n: 'The house with the tankard over the door', where: 'on the Millstream' };
-const BOWLS = { vegsoup: 'three bowls of vegetable soup', pancake: 'three plates of pancakes', guests5: 'five guests', guests10: 'ten guests' };
-T.inn = { him: 'her', big: 'sm_inn', hers: 'Roz’s cookshop', what: 'A small cookshop', spot: 'cook', at: 'the Drowned Lantern', bench: ['cook', 'board', 'hobs', 'tap', 'coldbox', 'sink', 'hatch', 'bin', 'tab'], price: 900, trial: ['vegsoup', 'Your first pot of soup'], jobs: [['guests5', 'Five guests at Roz’s two tables'], ['pancake', 'Pancakes for the crew of the night boat'], ['guests10', 'Ten guests without any help']],
-  met: () => true, say: () => WORDS.inn.say, go: id => { Ib.use(id); return true; }, know: () => { }, mat: d => Tv.kit(d), offer: () => Ib.forSale(), thing: d => BOWLS[d],
-  fits: (d, q) => { if (Tv.party(d)) return Tv.served() >= Tv.party(d) ? [{ g: 1 }] : []; const L = (S.inn?.c || []).filter(c => c.r === d && c.q >= q && !c.nm); return L.reduce((a, c) => a + c.n, 0) >= 3 ? [{ r: d }] : []; }, hand: it => { const q = Tv.inn(); if (it.g) q.gj = 0; else q.c = q.c.filter(c => c.r !== it.r); }, worth: it => it.g ? 3 * Tv.priceOf('vegsoup') : 3 * Tv.priceOf(it.r),
-  tell: (d, ok) => !Tv.party(d) ? null : ok ? 'Tell Roz how it went.' : `Look after ${BOWLS[d]} in Roz’s cookshop. ${Tv.served() || 'None'} so far. People come in between eleven in the morning and eleven at night.`,
-  mine: () => [], own() { Tv.begin(); }, about: 'Two tables, two stools at the counter, a range with two rings, two casks, a sink and a strongbox.', n: 'The house with the bed over the door', where: 'in Linden Square' };
-const LAND = { potato: 'a strip of potatoes', lettuce: 'a strip of lettuce', carrot: 'a strip of carrots', wheat: 'two strips of wheat' }, MANY = { potato: 'potatoes', lettuce: 'lettuce', carrot: 'carrots', wheat: 'wheat' };
-T.farm = { him: 'her', big: 'sm_farm', hers: 'Gudrun’s store', what: 'Four strips of land, and a store', spot: 'cart', at: 'Grice and Thwaite, on Market Square', bench: ['cart'], price: 500, trial: ['potato', 'A strip of potatoes'], jobs: [['lettuce', 'Lettuce for the Drowned Lantern'], ['carrot', 'Carrots for the infirmary'], ['wheat', 'Two strips of wheat before the rain']],
-  met: () => true, say: () => WORDS.farm.say, start: () => G.toFarm('cart'), go: () => { G.toFarm('cart'); return true; }, know: () => { }, mat: d => { Fm.kit(d); if (G.mode === 'farm') for (const e of G.cur.beds || []) G.cur.show(e); }, offer: () => P.note('The last farm', ['The board at the gate says what the whole farm costs. The barn, the house and the other fields go with it, and your four strips stay yours.']), thing: d => LAND[d],
-  fits: (d, q) => { const L = (S.fm?.in9 || []).filter(h => h.k === d && h.q >= q); return L.length >= (d === 'wheat' ? 2 : 1) ? [L[0]] : []; }, hand: it => { const f = Fm.fm(); f.st = {}; f.in9 = []; if (st('farm') === 2) Fo.add(Fo.home(), 'potato', 12, .75); }, worth: it => it.n * Fm.worth(it.k, it.q) * .4,
-  tell: (d, ok) => { if (ok) return `Tell Gudrun Thwaite that ${LAND[d]} ${d === 'wheat' ? 'are' : 'is'} in.`; const q = S.fm?.f?.[{ potato: 0, lettuce: 0, carrot: 1 }[d] ?? (S.fm?.f?.[2]?.k === 'wheat' ? 2 : 3)], t = q && Fm.task(q); return `${{ clear: 'Cut down the brambles', plough: 'Plough the empty strip', sow: `Sow the ${MANY[d]}`, water: `Water the ${MANY[d]}`, weed: `Weed the ${MANY[d]}`, reap: `Bring in ${LAND[d]}` }[t] || `Bring in ${LAND[d]}`}. Gudrun’s land is behind the gate of the old Larkin farm. The cart at the back of her store in Linden Square takes you there.`; },
-  wait: d => { const q = (S.fm?.f || []).find(q => q?.k === d); return q && q.g < 1 && !Fm.task(q) ? `The ${MANY[d]} ${d === 'carrot' || d === 'potato' ? 'are' : 'is'} growing. It takes about ${Math.max(1, Math.round(Fm.left(q)))} more hours.` : ''; },
-  mine: () => [], own() { Fm.begin(); }, about: 'Four strips just behind the gate of the Larkin farm, a cart that goes there and back, a store with a rack for crates, a chest of seeds, and a strongbox.', n: 'The house with the wheat over the door', where: 'in Linden Square' };
-const DOWN = { first: 'what you’ve found', piece: 'the old piece', deep: 'the second floor', door: 'the third floor' };
-T.delve = { him: 'her', big: 'sm_delve', hers: 'Philippa’s lantern house', what: 'A house with a shaft in the floor', spot: 'hatch', at: 'the museum', bench: ['hatch', 'arms', 'maps'], price: 700, trial: ['first', 'The first cellar'], jobs: [['piece', 'Something old and broken'], ['deep', 'The second floor'], ['door', 'The third floor']],
-  met: () => true, say: () => WORDS.delve.say, go: id => { Ce.use(id); return true; }, know: () => { }, mat: d => Ce.kit(d), offer: null, thing: d => DOWN[d],
-  fits: d => Ce.did(d) ? [{ d }] : [], hand: it => { S.dl9.pay = it.d === 'piece' ? Ce.give() : 0; }, worth: it => it.d === 'piece' ? 60 + (S.dl9.pay || Ce.quote()) : { deep: 110, door: 200 }[it.d] || 0,
-  tell: (d, ok) => ok ? d === 'piece' ? 'Bring Philippa the old piece that you’ve found.' : 'Tell Philippa how it went.' : { first: 'Climb down the shaft in Philippa’s lantern house, look around on the first floor, and come back up on your own feet with something in your purse.', piece: 'Find something old and broken in the cellars. It lies in chests and in cupboards.', deep: 'Go down to the second floor of the old cellars, and come back up on your own feet.', door: 'Go down to the third floor of the old cellars, and come back up on your own feet.' }[d],
-  mine: () => [], own() { Ce.begin(); }, about: 'A shaft with a winch, a rack for what you take with you, a table for maps and old things, a bed, and a strongbox.', n: 'The house with the lantern over the door', where: 'on the Millstream' };
-const DEALS = { load: 'a cart for Sarn', salt: 'eight sacks of salt', trip: 'a cart to another harbour', gain: 'forty crowns' };
-T.trade = { him: 'him', big: 'sm_trade', hers: 'Gaunt’s lock-up', what: 'A lock-up with a cart', spot: 'cart', at: 'the auction house', bench: ['cart', 'prices', 'goods', 'wish'], price: 1000, trial: ['load', 'A cart for Sarn'], jobs: [['salt', 'Eight sacks of salt'], ['trip', 'A cart to another harbour'], ['gain', 'Forty crowns out of two hundred']],
-  met: () => true, say: () => WORDS.trade.say, go: id => { Wb.use(id); return true; }, know: () => { }, mat: d => Wa.kit(d), offer: null, thing: d => DEALS[d],
-  fits: d => { const m = S.mw || {}; return ({ load: (m.tr || 0) > .44, salt: (m.sold9 || 0) >= 8 || Wa.gained() > 24, trip: !!m.last && m.les === 'trip', gain: Wa.gained() >= 40 })[d] ? [{ d }] : []; }, hand: it => { const m = Wa.mw(); if (it.d === 'gain') { S.money = Math.max(0, S.money - Math.min(200, S.money)); m.ln = 0; } m.tr = 0; }, worth: it => ({ salt: 40, trip: 60, gain: 120 })[it.d] || 0,
-  tell: (d, ok) => ok ? 'Tell Lucian Gaunt how it went.' : { load: 'Load the cart that stands in Gaunt’s lock-up in Linden Square, so that nothing breaks and it doesn’t lean over.', salt: `Sell the eight sacks of salt from Gaunt’s lock-up in Linden Square to people who need some. ${S.mw?.sold9 || 'None'} so far.`, trip: S.mw?.go?.length ? `The cart is on its way to ${Wa.kin(S.mw.go[0].to)}. It will be back in about ${Math.max(1, Math.round(S.mw.go[0].t - Wa.now()))} hours.` : `Send what’s in Gaunt’s lock-up to a harbour where they’re short of it, ${Wa.kin(Wa.HARB[1])} for example.`, gain: `Buy cheap and sell dear with Gaunt’s two hundred crowns, until you’ve made forty. So far it’s ${Math.max(0, Wa.gained())}.` }[d],
-  mine: () => [], own() { Wa.begin(); }, about: 'A rack for twenty-four pieces, a book with the prices of the day, a pair of scales, a cart with a carter, and a strongbox.', n: 'The house with the scales over the door', where: 'in Linden Square' };
-const LIST = Object.keys(T), BY = Object.fromEntries(LIST.map(k => [who(k), k])), BIG = Object.fromEntries(LIST.map(k => [T[k].big, k]));
-const step = k => st(k) === 2 ? T[k].trial : st(k) === 3 ? T[k].jobs[Math.min(2, lr(k).j || 0)] : null, piece = k => step(k)?.[0], bareq = k => st(k) === 2 ? .445 : .395, fits = k => T[k].fits ? piece(k) ? T[k].fits(piece(k), bareq(k)) : [] : S.items.filter(i => i.design === piece(k) && i.q >= bareq(k) && !i.l9).sort((x, y) => priceParts(x).total - priceParts(y).total), thing = (d, k) => T[k].thing ? T[k].thing(d) : DESIGNS[d].name.toLowerCase(), hand = (k, it) => T[k].hand ? T[k].hand(it) : G.take(it), worth = (k, it) => (T[k].worth ? T[k].worth(it) : priceParts(it).total) || 0;
-
-// ---------- how it begins ----------
-const HAVE = { gold: () => !!S.own.bench && S.stat.made > 3, mine: () => cameAs(S) === 'mine', delve: () => !!S.gu?.delve?.st || cameAs(S) === 'delve', trade: () => cameAs(S) === 'trade' || (S.gu?.trade?.r || 0) > 1 }, have = k => HAVE[k] ? HAVE[k]() : has9(k) || cameAs(S) === k;
-// What they have noticed about you: the trade that you came with, and then the others in turn, so that two teachers don't both talk about the same thing
-const seen = k => { if (T[k].self) return cameAs(S); const n = q => Object.values(S.lr || {}).filter(l => l.from === q).length; return [...new Set([cameAs(S), ...KEYS])].filter(q => q !== k && WORDS[k].see[q] && have(q)).sort((a, b) => n(a) - n(b))[0] || null; };
-const ORDER = {
-  gold: 'clock cloth glass trade smith wood delve inn herb brew farm', mine: 'smith delve wood glass trade clock inn cloth herb brew farm', clock: 'smith glass cloth trade wood herb inn brew delve farm', smith: 'wood delve clock glass trade cloth inn brew herb farm', wood: 'smith farm clock cloth glass trade inn brew herb delve', glass: 'clock herb cloth brew trade smith wood inn delve farm',
-  herb: 'glass farm cloth brew inn trade wood smith clock delve', trade: 'cloth wood glass inn clock smith brew farm herb delve', brew: 'inn farm wood herb cloth glass trade smith clock delve', inn: 'farm brew herb cloth trade wood glass smith clock delve', farm: 'inn brew herb cloth wood smith trade glass clock delve', delve: 'smith trade herb glass clock wood cloth inn brew farm', cloth: 'trade clock glass farm inn wood herb smith brew delve',
-};
-const fresh = q => S.day - q.d <= 5;
-function morning(L) {
-  Wa.morning(L); const A = Object.values(S.lr ||= {}); if (S.day < 3 || A.some(q => q.st === 2 || q.st === 3 || q.st === 1 && fresh(q)) || S.day - (S.lrd || 0) < 3 || (S.stat.made || 0) < 4 + 9 * A.length && S.day - (S.lrd || 0) < 6) return;
-  const k = [...new Set([...ORDER[cameAs(S)].split(' '), ...LIST])].find(q => T[q] && !has9(q) && !st(q)), f = k && seen(k); if (!f) return; S.lrd = S.day; S.lr[k] = { st: 1, by: 'seen', from: f, d: S.day }; L.push(`There was a note under your door. “${WORDS[k].note}”`); changed('own');
-}
-// Whoever keeps buying what a trade makes is sooner or later asked why
-const need = k => { if (!T[k]?.met() || !WORDS[k]?.need || has9(k) || st(k)) return; const N = S.lrn ||= {}; if (N[k + 'd'] === S.day) return; N[k + 'd'] = S.day; N[k] = (N[k] || 0) + 1; if (N[k] >= 3) { S.lr[k] = { st: 1, by: 'need', d: S.day }; changed('own'); } };
-
-function invite(k) {
-  const W = WORDS[k], l = lr(k), p = who(k), L = l?.by === 'seen' && l.from ? [W.see[l.from], ...W.ask.slice(1)] : l?.by === 'need' ? [W.need, ...W.ask.slice(1)] : [...W.ask]; if (l) l.told = 1; const last = L.pop(), ask = () => say(p, last, [{ t: 'Start right away', fn: () => begin(k) }, { t: 'Say that you will come back another day', fn: () => { G.close(); (S.lr[k] ||= { st: 1, by: 'asked', d: S.day }).told = 1; G.save(); } }]);
-  L.length ? chain(p, L, ask, 1) : ask();
-}
-const give = k => { const d = piece(k); T[k].know(d); T[k].mat(d); changed('stock'); };
-function begin(k) {
-  const l = S.lr[k] = { ...(lr(k) || { by: 'asked' }), st: 2, d: S.day, in: 1, told: 1 }; give(k); sfx('quest'); changed('own'); (S.log ||= []).push(`Day ${S.day}. ${name(k)} let you use ${T[k].him === 'him' ? 'his' : 'her'} ${useOf(k)} for the first time.`); void l;
-  chain(who(k), WORDS[k].go, () => { G.save(); if (T[k].start) T[k].start(); else if (G.cur?.def?.id !== T[k].big) G.toRoom(T[k].big, T[k].spot); });
-}
-// ---------- showing what you have made ----------
-function shown(k, it) {
-  const l = lr(k), W = WORDS[k], p = who(k); if (l.st === 2) return chain(p, T[k].say(), () => {
-    if (T[k].take || T[k].hand) hand(k, it); else it.l9 = 1; /* the first one is yours to keep */ l.st = 3; l.j = 0; warm$learn(p, 8); gain$learn(XP$learn.favour); sfx('quest'); if (W.got) toast(W.got, 'good', 8000); if (k === 'wood') { Joi.learn('wdstool'); Joi.learn('wdmallet'); Joi.wd().q = Math.max(1, Joi.wd().q || 0); } if (k === 'clock') { Clk.learn('openwatch'); Clk.clk().q = Math.max(1, Clk.clk().q || 0); } if (k === 'glass') Gla.gl().q = Math.max(1, Gla.gl().q || 0); changed('own'); G.save(); job(k); }, 1);
-  const pay = Math.max(20 + 5 * l.j, Math.round(worth(k, it) * .9)); chain(p, [W.jobs[l.j].b], () => {
-    hand(k, it); earn(pay); toast(`${first(k)} gives you ${crowns(pay)}.`, 'good', 6000); warm$learn(p, 6); gain$learn(XP$learn.favour); sfx('coin'); l.j++; if (l.j < 3) { changed('own'); G.save(); return job(k); }
-    l.st = 4; changed('own'); G.save(); chain(p, W.own, () => { sfx('quest'); toast(`${T[k].n} ${T[k].where} is to let. You can go on using ${first(k)}’s ${useOf(k)} until then.`, 'good', 9000); G.save(); }); }, 1);
-}
-// What they let you use, and what they give you for a job. Not everybody has a bench
-const USE = { trade: 'lock-up', delve: 'lantern house', inn: 'kitchen', farm: 'land', brew: 'copper', smith: 'forge' }, useOf = k => USE[k] || 'bench';
-const GIVE = { trade: 'You have the cart and some goods to begin with.', delve: 'There are two salves on the shelf for you.', farm: 'You have the seed and everything you need for it.' };
-const job = k => { give(k); chain(who(k), WORDS[k].jobs[lr(k).j].a, () => { toast(`${step(k)[1]}. ${GIVE[k] || `You have ${T[k].fits ? 'the recipe' : 'the pattern'} and everything you need for it.`}`, 'good', 7000); G.save(); }); };
-const show = k => { const L = fits(k); L.length > 1 && !T[k].fits ? G.choose('Which one?', L, it => shown(k, it)) : shown(k, L[0]); };
-function options(k) {
-  if (prem9(k) || T[k].self && st(k) < 4) return []; const s = st(k), W = WORDS[k], him = T[k].him, p = who(k); if (S.sm?.[k]) return !T[k].offer ? [] : [{ t: 'Ask about the big workshop', note: `What it would cost to work here with ${him}`, fn: () => { G.close(); T[k].offer(); } }]; if (has9(k)) return [];
-  if (s < 2) return [{ t: W.q, note: 'A day in the workshop. It costs nothing', fn: () => invite(k) }];
-  if (s === 4 && T[k].hers) return [{ t: 'Say that you would like to take it over', note: `${crowns(T[k].price)} for the key`, fn: () => { G.close(); rent(k); } }];
-  if (s === 4) return [{ t: 'Ask about the small house again', note: `${crowns(T[k].price)} for the key`, fn: () => chain(p, [W.own[1]], () => G.story.talkTo(p)) }];
-  const L = fits(k), d = piece(k); return [L.length ? { t: T[k].tell?.(d, 1) ? `Tell ${him} how it went` : `${T[k].fits ? 'Give' : 'Show'} ${him} the ${thing(d, k).replace(/^an? /, '')}`, note: step(k)[1], fn: () => show(k) } : { t: s === 2 ? 'Ask how it’s done again' : 'Ask about the job again', note: step(k)[1], fn: () => { give(k); chain(p, s === 2 ? [W.how] : W.jobs[lr(k).j].a, () => { }); } }];
-}
-const active = () => LIST.flatMap(k => {
-  const l = lr(k), s = l?.st || 0, B = T[k], p = who(k), n = name(k); if (!s || s === 5 || has9(k)) return []; if (B.self && s < 4 && S.cl9?.hi) return []; if (s === 1) return l.by === 'asked' || !fresh(l) ? [] : [{ t: l.by === 'need' ? 'Something about your shopping' : 'A note under the door', s: `${n} would like to talk to you. You will find ${B.him} at ${B.at}.`, at: p }];
-  if (s === 4) return [{ t: 'A small place of your own', s: B.hers ? `You can take over ${B.hers} for ${crowns(B.price)}.` : `${B.n} ${B.where} is to let for ${crowns(B.price)}.`, at: B.hers ? p : RID(k) }]; const where = B.hers ? `in ${B.hers}` : `at ${first(k)}’s bench`; const d = piece(k), ok = fits(k).length, wait = !ok && B.wait?.(d); return [wait ? { t: s === 2 ? `A day with ${n}` : `Three small jobs, ${l.j + 1} of 3`, s: wait, at: RID(k) } : { t: s === 2 ? `A day with ${n}` : `Three small jobs, ${l.j + 1} of 3`, s: B.tell?.(d, !!ok) || (ok ? `${B.fits ? 'Give' : 'Show'} ${n} the ${thing(d, k).replace(/^an? /, '')}.` : s === 2 ? `Make this ${where}: ${thing(d, k)}, judged 45 or better. Then show it to ${B.him}.` : `${step(k)[1]}. Make this ${where}: ${thing(d, k)}, judged 40 or better.`), at: B.hers && !ok ? RID(k) : p }];
-});
-const wantsYou = p => { const k = BY[p]; return !!k && !has9(k) && (st(k) === 1 && fresh(lr(k)) && lr(k).by !== 'asked' && !lr(k).told || st(k) > 1 && st(k) < 4 && fits(k).length > 0); };
-
-// ---------- in the workshop of the person who teaches you: the bench is yours for now, the rest isn't ----------
-let through = 0; const THEIRS = ['tools', 'gtools', 'patterns', 'jobs', 'slate', 'rack', 'saw', 'shelf', 'brass', 'pot', 'oven', 'mix', 'colour', 'stand', 'stand1', 'stand2', 'engine', 'box', 'keep', 'jars', 'notes', 'crates', 'seeds'];
-function room(id, I, go) {
-  const k = BIG[I?.def?.id]; if (through || !k || !guest9(k) || prem9(k) || id === 'out' || id === 'city' || id.startsWith('npc:')) return false; if (T[k].go && T[k].bench.includes(id.startsWith('tab:') ? 'tab' : id) && piece(k)) return T[k].go(id); if (T[k].bench.includes(id) && piece(k)) { if (!T[k].fits && !DESIGNS[piece(k)]) return false; T[k].plan(piece(k)); return true; } if (T[k].bench.includes(id)) return false;
-  if (THEIRS.includes(id)) { toast(['tools', 'gtools', 'patterns'].includes(id) ? `That belongs to ${name(k)}. You can buy tools and patterns when you have a place of your own.` : `That belongs to ${name(k)}. The ${{ forge: 'forge', lamp: 'small flame', kettle: 'copper', hatch: 'kitchen', cart: 'cart' }[T[k].spot] || 'bench'} is free for you.`, '', 4500); return true; }
-  if (T[k].hers) return false; const l = lr(k); through = 1; l.in = 0; try { go(); } finally { l.in = 1; through = 0; } return true;
-}
-
-// ---------- the small place ----------
-const cost = k => T[k].price;
-function rent(k) { const B = T[k]; P.sheet(B.hers || 'To let', `${B.n} ${B.where}`, () => [el('p', 'note', B.hers ? WORDS[k].key : 'There’s a slip of paper behind the glass, in square handwriting: “Dry, warm, and the roof is new. Put the money in the box and take the key from the hook. No subletting and no goats. G. Plumb.”'), P.rows(P.row(B.what || 'A small workshop', B.about, null, P.buy(cost(k), () => take(k), { t: `Take the key, ${cost(k).toLocaleString('en-US')}` }))), el('p', 'note', 'You pay once. Your money and everything in your stores is there for you as well, wherever you work.')], { size: 'mid' }); }
-// The first people come on the very day that you open
-const OPEN = { wood: () => Joi.refill(), clock: () => Clk.refill(), smith: () => Ij.refill(), glass: () => Gla.refill(), herb: () => Pot.first9(), brew: () => Bw.first9(), farm: () => Fm.first9() };
-function take(k) { (S.sm ||= {})[k] = 1; T[k].own(); OPEN[k]?.(); const l = S.lr[k]; l.st = 5; l.in = 0; l.d = S.day; gain$learn(XP$learn.rank); sfx('done'); changed('own'); changed('stock'); close(true); (S.log ||= []).push(`Day ${S.day}. You rented ${B9(k)}.`); toast('The key is a bit stiff, but it turns.', 'good', 5000); G.city?.refresh?.(); G.save(); if (G.cur?.def?.id !== RID(k)) G.toRoom(RID(k)); }
-// Whoever came to Caldmere with this trade has the small place from the first day on (starts.js)
-function given(k) { (S.sm ||= {})[k] = 1; T[k].own(); OPEN[k]?.(); (S.lr ||= {})[k] = { st: 5, by: 'self', d: S.day, j: 3, in: 0 }; }
-const RID9 = RID, fits9 = (k, d, q = .3) => T[k].fits ? T[k].fits(d, q) : S.items.filter(i => i.design === d && i.q >= q && !i.l9), hand9 = (k, it) => T[k].hand ? T[k].hand(it) : G.take(it);
-const B9 = k => T[k].n[0].toLowerCase() + T[k].n.slice(1) + ' ' + T[k].where;
-hooks.name = k => S.sm?.[k] || isHome(k) ? `Go into your ${isHome(k) && { clock: 'narrow house', glass: 'round house', brew: 'vaults', wood: 'ship', trade: 'storehouse', cloth: 'house' }[k] || { wood: 'woodworking shop', clock: 'clock shop', smith: 'forge', glass: 'glass house', herb: 'herb shop', brew: 'small brewhouse', inn: 'cookshop', farm: 'farm store', trade: 'lock-up', delve: 'lantern house', cloth: 'workshop for clothes' }[k] || 'workshop'}` : T[k].hers && !prem9(k) ? guest9(k) ? `Go into ${T[k].hers}` : `${T[k].hers}. Look in at the window` : st(k) === 4 ? 'To let. Have a look at it' : 'Look in at the window';
-hooks.taught = k => guest9(k) && !has9(k);
-hooks.door = k => { if (S.sm?.[k] || isHome(k) || T[k].hers && guest9(k) && !has9(k)) return false; if (T[k].hers && !prem9(k)) { P.note(T[k].hers, WORDS[k].window); return true; } if (st(k) === 4) { rent(k); return true; } prem9(k) ? P.note(T[k].n, ['Somebody else works in here now. You can see a jacket on the hook and half a sandwich on the bench.', 'They wave at you through the window.']) : P.note(T[k].n, ['The room behind the window is empty. It has been swept, and there’s a key on a hook next to the door.', `There’s a card in the window. “To let, but only to somebody who has learned the trade. G. Plumb.” Somebody has written underneath it: “Then learn it! Ask ${name(k)}, at ${T[k].at.replace(/^her /, 'the ')}.”`]); return true; };
-const small = { wood: s => Joi.use(s), clock: s => Clk.use(s), smith: s => Smi.use(s), glass: s => Gla.use(s), herb: s => Pb.use(s, G.cur), brew: s => Bk$learn.use(s, G.cur), inn: s => Ib.use(s), farm: s => Fb.store9(s), trade: s => Wb.use(s), delve: s => Ce.use(s), cloth: s => Ta.use9(s) };
-for (const k of LIST) { hooks.mine[k] = k === 'cloth' ? () => clothIn(S.items).map(i => ({ id: i.id, g9: () => folded$learn(i) })) : () => T[k].mine(); hooks.use[k] = s => s === 'slate' && k === 'smith' ? Ij.slate() : s === 'slate' && k === 'herb' ? Pb.book('orders') : s === 'box' ? strongbox(k) : s === 'keep' ? T[k].keep ? T[k].keep() : keep(k) : small[k](s); }
-hooks.enter.farm = hooks.tick.farm = I => Fb.stock9(I); hooks.enter.delve = hooks.tick.delve = I => { fitD(I); if (I.sw9) I.sw9.visible = !S.q.f.sw9; }; hooks.enter.trade = I => { Wa.tick(); fit9(I); Wb.stock9(I); }; hooks.tick.trade = I => { fit9(I); Wb.stock9(I); };
-hooks.enter.inn = I => { seats9(I.H ? 2 : 1); Lf.start(I); }; hooks.tick.inn = (I, dt) => I.life?.tick(dt); hooks.leave.inn = I => { I.life?.leave(); I.life = null; };
-hooks.enter.brew = (I, f) => { place9(1); Hall.enter?.(I, f); }; hooks.tick.brew = (I, dt) => Hall.tick?.(I, dt); hooks.leave.brew = I => Hall.leave?.(I);
-T.herb.keep = () => Pb.book('bottles'); hooks.enter.herb = I => Pb.enter(I); hooks.leave.herb = I => Pb.leave(I);
-function keep(k) { P.sheet('What you have made here', () => { const n = T[k].mine().length; return n ? `${n} ${n === 1 ? 'piece' : 'pieces'} on the shelves` : 'The shelves are still empty'; }, () => { const L = T[k].mine(); return [L.length ? P.grid(...L.map(i => P.itemCell(i, () => P.item(i, () => keep(k))))) : P.empty('Whatever you make here stands on these shelves until you sell it or put it out at your stall.')]; }, { size: 'mid' }); }
-function strongbox(k) { const M = S.ingots.reduce((a, b) => a + b.mass, 0), ore = Object.values(S.ore).reduce((a, b) => a + (+b || 0), 0), bd = WK.reduce((a, w) => a + boards(w), 0); P.sheet('The strongbox', `${crowns(Math.floor(S.money))}`, () => [P.rows(P.row('Metal', `${S.ingots.length} ${S.ingots.length === 1 ? 'bar' : 'bars'}, ${Math.round(M)} grams. ${Math.round(ore)} grams of ore`), P.row('Stones', `${S.stones.length} cut, ${S.rough.length} rough`), bd ? P.row('Wood', `${bd} ${bd === 1 ? 'board' : 'boards'}`) : null, P.row('Finished pieces', `${S.items.length}`)), el('p', 'note', 'A runner from the Counting House carries it back and forth, so you always have the same money and the same stores in each of your workshops.'), el('div', 'acts', btn('Look at what you have made', () => { close(true); keep(k); }), btn('Close', () => close()))], { size: 'small' }); }
-
-function bind(g) {
-  G = g; Ij.bind(g); Ce.bind(g); Wb.bind(g); setInterval(() => { if (S?.mw?.go?.length && !g.cur?.play) Wa.tick(); }, 4000); ASKERS.push(p => BY[p] ? options(BY[p]) : []); manners.push(p => { if (p === 'philippa') need('delve'); if (p === 'henrike') need('clock'); const k = BY[p], l = k && lr(k); if (!l || l.st !== 1 || l.told || l.by === 'asked' || has9(k) || !T[k].met()) return false; if (T[k].self) { l.told = 1; return false; } invite(k); return true; });
-  Wr$learn.lets.push(() => LIST.filter(k => st(k) === 4 && !T[k].hers && !S.sm?.[k]).map(k => P.row(T[k].n, `${T[k].where[0].toUpperCase() + T[k].where.slice(1)}. ${T[k].about}`, crowns(cost(k)), btn('Look at the contract', () => { close(true); rent(k); }, { pri: 1 }))));
-  g.lessons = cards; g.needs = need; Bw.hooks.need = need; Pot.hooks.need = need; Fo.hooks.need = need;
-}
-// The board in the Commons Hall: whoever would like to teach somebody
-function cards() { G.saw9?.('board'); const L = LIST.filter(k => !has9(k) && st(k) < 2); P.sheet('Somebody to learn from', 'Cards from people who would like to show you what they do', () => [L.length ? P.rows(...L.map(k => P.row(TRADE[k].n, `“${WORDS[k].card}”`, null, btn('Take the card', () => { close(true); S.lr[k] = { ...(lr(k) || {}), st: 1, by: 'board', d: S.day }; sfx('page'); changed('own'); toast(`${name(k)} is waiting for somebody at ${T[k].at}.`, 'good', 7000); G.save(); }, { pri: 1 })))) : P.empty('There are no cards on this side of the board at the moment.'), el('div', 'acts', btn('Close', () => close()))], { size: 'mid' }); }
-void alloy; void lvOf;
-return { BIG, BY, LIST, morning, need, active, wantsYou, room, given, RID9, fits9, hand9, bind, cards };
-})();
-const { RID9 } = $learn;
-const { fits9, hand9 } = $learn;
-const { given } = $learn;
-const Learn9 = $learn;
-// ---- growth.js
-const $growth = (() => {
-// How your home at a big workshop grows (h_big.js). Gideon Plumb makes a storeroom out of the room at the end, clears the yard behind it, and adds workrooms for your other trades. The other homes grow in six steps (steps9.js).
-// S.hs[k] = { r: the room at the end, y: the yard, w: [the trades whose workroom is built on] }, each with the day it was finished. S.hso = [{ k, id, day }]: what they are building at the moment.
-// The rooms themselves are in wing9.js, the yard is the walled garden (garden.js).
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-const { PI } = Math;
-const PRICE = { r: 520, y: 460, y2: 180, w: 380 }, ROOMN = { wood: 'woodworking room', clock: 'clock room', smith: 'forge', glass: 'glass room', herb: 'herb room', brew: 'brewing room' }, BACK = { wood: 200, clock: 450, smith: 600, glass: 750, herb: 300, brew: 400 }; // BACK: what you get back for the rent of the small place in town
-const BIGT = {}; // what is special about the rooms at each big workshop, in one sentence (h_big.js)
-let G = null; const here = () => Dw.home(), rec = k => (S.hs ||= {})[k] ||= {};
-const has = (k, w) => !!S?.hs?.[k]?.[w], rooms = k => S?.hs?.[k]?.w || [], due = (k, id) => (S?.hso || []).find(o => o.k === k && (!id || o.id === id));
-const built = k => { const h = here(); return !!h && rooms(h).includes(k); }, name = k => ROOMN[k];
-// what the room itself has to know (dwelling.js)
-const wing = k => has(k, 'r') ? { yard: has(k, 'y'), rooms: k === 'manor' ? ['*'] : rooms(k), name: q => q === '*' ? 'workrooms' : name(q) } : null;
-const site = k => (S?.hso || []).filter(o => o.k === k).map(o => o.id);
-const NIGHTS = { r: 2, y: 1, w: 1 }, kind = id => id[0], cost = id => kind(id) === 's' ? Steps.price(here(), id.slice(2)) : id === 'y' && H$growth.gd().own ? PRICE.y2 : PRICE[kind(id)], TXT = {
-  r: ['The room at the end', () => 'They take the boards down at the end of your room. What’s behind them becomes a storeroom, with shelves up to the ceiling and a window that you can see through again, and a fifth more of everything fits into your stores.'],
-  y: ['The yard behind the house', () => H$growth.gd().own ? 'They put a door into the storeroom and clear the brambles behind it. Your plants and everything in the glasshouse come over from the old garden.' : 'They put a door into the storeroom and clear the brambles behind it. There’s room for four beds out there, and an old glasshouse that still has most of its panes.'],
-};
-const nightsOf = id => kind(id) === 's' ? Steps.nights(here(), id.slice(2)) : NIGHTS[kind(id)];
-const text = id => kind(id) === 's' ? (q => [q.n, q.d])(Steps.step(here(), id.slice(2))) : kind(id) === 'w' && here9(here()) ? [`A ${name(id.slice(2))} of your own`, `The whole ${name(id.slice(2))} from town moves into your house, with everything that’s in it. Gideon lets the old house to somebody else then, and you get ${BACK[id.slice(2)]} crowns of the rent back.`] : kind(id) === 'w' ? [`A ${name(id.slice(2))} of your own`, `The whole ${name(id.slice(2))} from town moves in next to your storeroom, with everything that’s in it. Gideon lets the house to somebody else then, and you get ${BACK[id.slice(2)]} crowns of the rent back.`] : [TXT[id][0], TXT[id][1]()];
-const keys = () => { const h = here(); if (!h) return []; if (here9(h)) return grow9(h); if (!has(h, 'r')) return ['r']; const L = has(h, 'y') ? [] : ['y']; if (rooms(h).length + (S.hso || []).filter(o => o.k === h && kind(o.id) === 'w').length < 2) for (const k in ROOMN) if (k !== h && S.sm?.[k] && has9(k) && !rooms(h).includes(k)) L.push('w:' + k); for (const o of S.hso || []) if (o.k === h && !L.includes(o.id)) L.push(o.id); return L; };
-// A house of its own shape grows in six steps (steps9.js), one after the other. The workrooms come on top
-function grow9(h) { const L = (S.hso || []).filter(o => o.k === h).map(o => o.id), q = Steps.next(h); if (q && !L.some(id => kind(id) === 's')) L.unshift('s:' + q.id); if (has(h, 'r') && rooms(h).length + L.filter(id => kind(id) === 'w').length < 2) for (const k in ROOMN) if (k !== h && S.sm?.[k] && has9(k) && !rooms(h).includes(k) && !L.includes('w:' + k)) L.push('w:' + k); return L; }
-const when = d => d <= 1 ? 'tomorrow morning' : 'the morning after next';
-Wr$growth.HOMES.home9 = { n: 'your home', a: 'a home', own: () => !!here(), keys, by: () => 'build', row: (id, draw) => {
-  const h = here(), [t, d] = text(id), o = due(h, id), c = cost(id); if (o) return P.row(t, d, null, Object.assign(document.createElement('span'), { className: 'has', textContent: `They’re building. Ready ${when(o.day - S.day)}` }));
-  if (kind(id) === 's' && Steps.doing(h)) return P.row(t, d, null, Object.assign(document.createElement('span'), { className: 'has', textContent: 'You’ve begun it yourself' }));
-  return P.row(t, d + Wr$growth.viaNote('build'), null, Wr$growth.via('build', () => P.buy(Wr$growth.cut('build', c), () => { S.money += Wr$growth.cut('build', c); /* the button has taken it already, and the deal takes it again */ if (!Wr$growth.deal('build', c, () => pay(c))) return toast(`For that you need ${fmt(c)} crowns.`, 'bad'); (S.hso ||= []).push({ k: h, id, day: S.day + nightsOf(id) }); sfx('coins', 8); G.remake(); toast(`Agreed. Gideon’s people begin straight away, and they’ll be finished ${when(nightsOf(id))}.`, 'good', 7000); G.save(); draw?.(); })));
-} };
-function finish(o) {
-  const q = rec(o.k), i = kind(o.id); if (i === 's') return Steps.finish(o.k, o.id.slice(2)); if (i === 'r') q.r = S.day; if (i === 'y') { q.y = S.day; const g = H$growth.gd(); if (!g.own) { g.own = 1; g.t = H$growth.abs(); g.wt = H$growth.canSize(); H$growth.addSeed('marigold', 2); H$growth.addSeed('lavender', 1); H$growth.addSeed('mint', 1); S.seen.garden = 1; } }
-  if (i === 'w') { const k = o.id.slice(2); (q.w ||= []).push(k); S.money += BACK[k]; }
-}
-// Until the end of 2026 the button and the deal both took the money: everybody who had something built by then gets it back, once
-function refund() { if (S.rf9) return; S.rf9 = 1; let n = 0; for (const k in S.hs || {}) { const q = S.hs[k]; if (q.st) continue; n += (q.r ? PRICE.r : 0) + (q.y ? S.hm ? PRICE.y : PRICE.y2 : 0) + (q.w?.length || 0) * PRICE.w; } if (!n) return; S.money += n; setTimeout(() => toast(`Gideon Plumb’s office charged you twice for building on your home. You’ve got ${n} crowns back.`, 'good', 12000), 4000); }
-function morning(L) {
-  hooks.dawn?.(L);
-  rents(L); const now = (S.hso || []).filter(o => o.day <= S.day); if (!now.length) return; S.hso = S.hso.filter(o => o.day > S.day);
-  for (const o of now) { finish(o); L.push(kind(o.id) === 's' ? ['Gideon’s people are finished.', ...[].concat(Steps.step(o.k, o.id.slice(2)).done)].join(' ') : kind(o.id) === 'w' && here9(o.k) ? `Gideon’s people are finished. Your ${name(o.id.slice(2))} is in your house now, and you got ${BACK[o.id.slice(2)]} crowns of the rent back.` : { r: 'Gideon’s people are finished. The boards at the end of your room are gone, and there’s a storeroom behind them now.', y: 'Gideon’s people are finished. There’s a door in your storeroom that leads out to the yard.', w: `Gideon’s people are finished. Your ${name(o.id.slice(2))} is behind your storeroom now, and you got ${BACK[o.id.slice(2)]} crowns of the rent back.` }[kind(o.id)]); }
-  changed('own'); changed('stock'); G?.remake?.();
-}
-// ---------- moving house ----------
-// Behind every big workshop there are rooms as well, on the other side of its storeroom (store.js). Whoever lives there has S.hb. The old rooms are let: S.let[k] = { d: since when, v: crowns a day, p: paid up to which day }
-const MOVE = { manor: 9000, big: 900, small: 320, r: 280, y: 160 }, BIG = { clock: () => prem9('clock'), smith: () => prem9('smith'), wood: () => prem9('wood'), glass: () => prem9('glass'), inn: () => prem9('inn'), brew: () => prem9('brew'), herb: () => prem9('herb'), trade: () => S.gr9?.trade, mine: () => S.gr9?.mine, delve: () => S.gr9?.delve, manor: () => S.mn?.own }, SMALLN = { clock: 'your clock shop', glass: 'your glass house', smith: 'your forge', wood: 'your woodworking shop', herb: 'your herb shop', trade: 'your lock-up', brew: 'your small brewhouse', inn: 'your cookshop', delve: 'your lantern house', cloth: 'your workshop' };
-const TENANT = { clock: 'a schoolmaster and two canaries', glass: 'a sailmaker with a very loud laugh', smith: 'two sisters who mend nets', wood: 'a young couple with a cradle', herb: 'a retired customs clerk', trade: 'a ropemaker and his mother', brew: 'three bargemen who take turns with the beds', inn: 'a violin teacher', delve: 'a map-maker', cloth: 'a piano teacher', mine: 'one of the new miners' };
-const canMove = (k, big) => big ? !(k === 'herb' && here() === 'herb' && !Dw.big() && S.gr9?.herb) /* the potion room is over the house you live in */ && !!BIG[k]?.() && !(Dw.big() && here() === k) : !!SMALLN[k] && !!S.sm?.[k] && here() !== k && !built(k);
-function moveCost(k, big) { if (k === 'manor') return MOVE.manor; const a = S.hs?.[here()], b = S.hs?.[k]; return (big ? MOVE.big : MOVE.small) + (here() === k ? 0 : (a?.r && !b?.r ? MOVE.r : 0) + (a?.y && !b?.y ? MOVE.y : 0)); }
-const rentOf = (k, whole) => 6 + (whole ? 5 : 0) + (has(k, 'r') ? 5 : 0) + (has(k, 'y') ? 3 : 0);
-function moveTo(k, big) {
-  const old = here(), was = Dw.big(), a = S.hs?.[old]; if (old !== k && a) { const b = rec(k); b.r ||= a.r; b.y ||= a.y; b.w = [...new Set([...(b.w || []), ...(a.w || [])])].filter(q => q !== k && q !== '*').slice(0, 2); if (old !== 'manor') a.w = []; } if (k === 'manor') { const b = rec(k); b.r ||= S.day; b.w = ['*', ...(b.w || []).filter(q => q !== '*')]; }
-  if (S.hq === Dw.ROOM9(old) && old) { S.hq = Dw.ROOM9(k); if (S.hqv?.[Dw.ROOM9(old)]) (S.hqv ||= {})[S.hq] = 1; }
-  S.let ||= {}; if (old && old !== 'farm' && old !== 'manor' && !was) S.let[old] = { d: S.day, p: S.day, v: rentOf(old, old === k) }; if (!(big && k in S.let && old === k)) delete S.let[k];
-  if (!old) S.th9 = 1; S.hm = k; S.hb = big ? 1 : 0; S.own.stove ||= 1; S.up.stove ||= 1; changed('own'); changed('stock'); G.remk = 1; G.save();
-}
-const tenants = k => !!S?.let?.[k] && !(Dw.isHome(k) && !Dw.big());
-const tenantNote = k => P.note('Somebody lives here now', [`Gideon has let these rooms to ${TENANT[k] || 'a family from the coast'}. They pay ${S.let[k].v} crowns a day, and he brings it to you every five days.`]);
-function offer(k, big) {
-  const c = moveCost(k, big), nm = k === 'manor' ? 'The workshop wing at Hollin House' : big ? `The rooms ${Dw.OVER(k)} ${Dw.bigName(k)}` : `The rooms behind ${SMALLN[k]}`, old = here(), left = !old ? 'The house in Tinker’s Lane stays yours, with everything that’s in it. You only sleep somewhere else.' : old === 'farm' ? 'The farm stays yours, of course, and so does the farmhouse.' : old === 'manor' ? 'Hollin House stays yours, of course.' : Dw.big() ? 'The rooms that you have now will be shut up until you want them again.' : `Your old rooms will be let, and you get the rent: ${rentOf(old, old === k)} crowns a day.`;
-  P.sheet(nm, k === 'manor' ? 'Rooms for you, and a workroom for every trade that you have learned' : big ? BIGT[k] || 'One big room with a hearth and a stove' : 'Your trade in front, your bed behind', () => [el('p', 'note', `Gideon’s people clean them, whitewash the walls and ${old ? 'bring everything over with the cart: your furniture, your treasure and your stores' : 'furnish them: a bed, a wardrobe, a stove, and shelves for your stores. Your treasure stays in the lane until you have it carried over'}.${old !== k && (has(old, 'r') || rooms(old).length) ? ' What you have had built comes with you as well, down to the last shelf.' : ''}`), el('p', 'note', left), el('div', 'acts', btn(`Move in, ${fmt(c)}`, () => go(k, big, c), { pri: 1, off: S.money < c }), btn('Not now', () => close()))], { size: 'small' });
-}
-async function go(k, big, c) {
-  if ((S.hso || []).length) return toast('Gideon’s people are still working at your home. Let them finish that first.', 'bad', 5000); if (!pay(c)) return toast(`For that you need ${fmt(c)} crowns.`, 'bad');
-  close(true); sfx('coins', 8); moveTo(k, big); await G.toShop('door'); P.note('Your new rooms', ['The cart went back and forth all afternoon. Now your bed is made, the stove is lit, and somebody has put your boots next to the door.', k === 'manor' ? 'Behind the storeroom there’s a passage with a workroom for each of your trades. When you learn another one, Gideon furnishes the next.' : big ? 'The door leads straight into the workshop. You can go to work in your slippers from now on.' : 'The door leads straight into the shop in front.']); G.save();
-}
-Wr$growth.lets.push(() => { const L = []; for (const k in BIG) if (canMove(k, 1)) L.push([k, 1]); for (const k in SMALLN) if (canMove(k, 0)) L.push([k, 0]); return L.map(([k, b]) => P.row(k === 'manor' ? 'The workshop wing at Hollin House' : b ? `Rooms ${Dw.OVER(k)} ${Dw.bigName(k)}` : `Rooms behind ${SMALLN[k]}`, k === 'manor' ? 'The old wash house behind the kitchen. There’s space for your own rooms, your stores, and a workroom for each of your trades.' : b ? here() ? `Live at the big workshop. ${BIGT[k] || ''}. Your home moves over, with everything that’s in it.` : `Live at the big workshop. ${BIGT[k] || ''}. The house in Tinker’s Lane stays yours as well.` : 'Move your home over here. It’s smaller, but it’s next to your work.', crowns(moveCost(k, b)), btn('Look at it', () => offer(k, b)))); });
-function rents(L) { let sum = 0; for (const k in S.let || {}) { const t = S.let[k], n = S.day - t.p; if (n >= 5) { sum += n * t.v; t.p = S.day; } } if (sum) { S.money += sum; S.stat.rent9 = (S.stat.rent9 || 0) + sum; L.push(`Gideon has brought you the rent from your tenants: ${fmt(sum)} crowns.`); } }
-// The door in the storeroom of a big workshop
-const TR = Object.fromEntries(Object.entries(Dw.BIGROOM).map(([k, r]) => [r, k]));
-const roomsDoor = room => { const k = TR[room]; return !k || k === 'manor' ? null : Dw.big() && Dw.isHome(k) ? 'Go to your rooms' : BIG[k]?.() ? 'Look at the rooms behind here' : null; };
-function rooms9(room) { const k = TR[room]; if (Dw.big() && Dw.isHome(k)) return G.toShop('door'); P.note(Dw.OVER(k) === 'over' ? 'The rooms over here' : 'The rooms behind here', [`There are dust sheets over everything. ${BIGT[k] ? BIGT[k] + '. ' : ''}The chimney draws, the floor is dry, and the windows only need washing.`, `You could live here. Gideon Plumb makes it ready for ${fmt(moveCost(k, 1))} crowns and brings your things over with his cart. You’ll find his office on the Overlook.`]); }
-const leave = () => { if (!Dw.big()) return false; G.toRoom(Dw.BIGROOM[here()], 'store'); return true; };
-
-// The manor: a door in the kitchen, and one door for all the workrooms
-extra9.mkitchen = (b, I) => { if (!BIG.manor()) return; const x = 3.5, z = 2.02; I.def.from = { ...I.def.from, store: [x - .9, z, PI / 2] }; door9(b, x, z, -PI / 2, [.60, .46, .34]); I.spot('wing9', x - .12, 1.2, z, () => Dw.isHome('manor') ? 'Go to your rooms' : 'Look at the old wash house', 1.7); };
-function wingDoor() { if (Dw.isHome('manor')) return G.toShop('door'); P.note('The old wash house', ['Behind the kitchen there’s a whole wing that nobody has used since the last countess: a wash house, a dairy and four store rooms, all with good light.', `Gideon Plumb could turn it into rooms for you, with a workroom for each of your trades, for ${fmt(MOVE.manor)} crowns. You’ll find his office on the Overlook.`]); }
-let via = null; const LINE = { wood: 'Bench, lathe and saw', clock: 'Bench, movement and cases', smith: 'Forge and anvil', glass: 'Furnace and bench', herb: 'Mortar, flask and still', brew: 'Kettle, mash tun and tuns' };
-// In a house of its own shape there is one door for both of them
-function rooms9here() { const L = rooms(here()), go = k => { close(true); G.toRoom(RID(k)); }; if (!L.length) return P.note('Two empty rooms', ['They’re dry, and they have good light. As soon as you rent a workshop for a second trade, Gideon Plumb can move the whole of it in here.']); if (L.length === 1) return go(L[0]); P.sheet('The workrooms', 'One for each of your other trades', () => [P.rows(...L.map(k => P.row(`Your ${name(k)}`, LINE[k], null, btn('Go in', () => go(k)))))], { size: 'small' }); }
-function workrooms() { const L = Object.keys(ROOMN).filter(k => has9(k)); if (!L.length) return P.note('The workrooms', ['Six empty rooms with good light. As soon as you have learned a trade that needs a workshop, Gideon furnishes one of them for you.']); P.sheet('The workrooms', 'One for every trade that you have learned', () => [P.rows(...L.map(k => P.row(`Your ${name(k)}`, LINE[k], null, btn('Go in', () => { close(true); via = RID(k); G.toRoom(RID(k)); }))))], { size: 'small' }); }
-
-// ---------- the doors ----------
-function use(id) { if (id === 'rooms9') { rooms9(G.cur.o.k); return true; } if (id === 'yard9') { G.toGarden('home9'); return true; } if (id === 'wr:*') { here9(here()) || Dw.big() && here() !== 'manor' ? rooms9here() : workrooms(); return true; } if (id.startsWith('wr:')) { G.toRoom(RID(id.slice(3))); return true; } return false; }
-const out = room => { if (via && via === room?.def?.id) { via = null; G.toShop('wr:*'); return true; } via = null; const k = Object.keys(ROOMN).find(q => RID(q) === room?.def?.id); if (!k || !built(k)) return false; G.toShop('wr:' + k); return true; };
-const outName = k => built(k) && here9(here()) ? 'Back into your house' : built(k) || via === RID(k) ? 'Back into your storeroom' : null;
-const yard = () => { const h = here(); return !!h && has(h, 'y'); };
-// One line on the desk (opening.js), so that nobody has to find out by accident
-function deskRow() { const h = here(); if (here9(h)) return [Steps.deskRow(h)]; const o = S.hso?.find(q => q.k === h), L = keys().filter(id => !due(h, id)); return o ? [P.row('Your home', `Gideon’s people are building. They’ll be finished ${when(o.day - S.day)}.`)] : L.length ? [P.row('Your home', `It can grow. Gideon Plumb would build ${L.map(id => ({ r: 'a storeroom at the end of your room', y: 'a door to the yard', w: `a ${name(id.slice(2))}` })[kind(id)]).join(' or ')} for you.`, null, btn('Show me the way', () => Wr$growth.lead('build')))] : []; }
-// For the map (panels.js). y: what belongs to you, with the name that stands on the door. o: the small houses of other people where you can look in or work, like Philippa's lantern house
-const dot9 = (id, n) => { const p = PLACES[id]; return [id, n, p[0] - Math.sin(p[2]) * 4.5, p[1] - Math.cos(p[2]) * 4.5, [...p]]; };
-P.makers.mine = () => {
-  const y = [], o = [], k = Dw.home(), d = Dw.door(), big = (id, ok, n) => ok && PLACES[id] && y.push(dot9(id, n));
-  for (const id in PLACES) if (id.startsWith('sm_')) { const t = doorName(id), a = /^Go into your (.+)$/.exec(t), b = /^Go into (.+)$/.exec(t) || /^(.+)\. Look in at the window$/.exec(t); if (a) y.push(dot9(id, `Your ${a[1]}`)); else if (d === 'room:' + id) y.push(dot9(id, `Your ${{ delve: 'lantern house', herb: 'herb shop' }[k] || 'workshop'}`)); else if (b) o.push(dot9(id, b[1])); }
-  big('hut9', k === 'mine' && d === 'hut9', 'Your hut'); big('smithy', prem9('smith'), 'Your smithy'); big('whouse', S.gr9?.trade, 'Your warehouse'); big('cohouse', S.gr9?.mine, 'Your company house'); if (prem9('wood')) y.push(['joinery', 'Your joinery', -66, -21]);
-  return { y, o };
-};
-function bind(g) {
-  hook9.rooms = roomsDoor; G = g; g.lead9 = () => Wr$growth.lead('build'); Steps.bind(g, (k, id) => finish({ k, id })); const d = hooks.door, n = hooks.name, h9 = hooks.home; hooks.outName = outName;
-  hooks.door = k => { if (tenants(k) && !S.sm?.[k] || Dw.big() && Dw.isHome(k) && !S.sm?.[k]) { S.let?.[k] ? tenantNote(k) : P.note('An empty shop', ['The shutters are closed. You live behind the big workshop now.']); return true; } if (!built(k)) return d?.(k); P.note('Somebody has moved in', ['There are curtains in the window, and it smells of soup. Gideon has let the house to somebody else.', `Everything that was in here is in your ${name(k)} at home now.`]); return true; };
-  hooks.name = k => built(k) || Dw.big() && Dw.isHome(k) && !S.sm?.[k] || tenants(k) && !S.sm?.[k] ? 'Look in at the window' : n?.(k); hooks.home = k => built(k) ? G.toShop('wr:' + k) : tenants(k) ? tenantNote(k) : h9?.(k);
-}
-return { BACK, PRICE, ROOMN, BIGT, due, has, rooms, wing, site, refund, morning, canMove, moveCost, moveTo, tenants, tenantNote, offer, roomsDoor, rooms9, leave, wingDoor, use, out, outName, yard, deskRow, bind };
-})();
-const { BIGT } = $growth;
-const Gro = $growth;
 // ---- foodcrew.js
 const $foodcrew = (() => {
 // The people and golems who work at the brewhouse, in the room under its roof, and on the farm. Like those of the glassworks (glasscrew.js) they add their places to staff.js.
@@ -1564,11 +2113,18 @@ void BREW$foodcrew; void BOTTLES; void pay;
 return { CROPS, DRINKS, POTIONS, MAKES, able, from, listFor, nameFor, scullion };
 })();
 const FC = $foodcrew;
-// ---- minehut.js
-const $minehut = (() => {
-// The hut in the yard of the Old Adit that goes with claim number 111. A miner lives in it (h_mine.js), for everybody else the door is locked.
-// Boards and tin, and its back is in the mountain. What a miner builds inside shows on the outside: a roof without holes, a roof over the ore, and rails from the yard.
+// ---- opening.js
+const $opening = (() => {
+// The first morning of everybody who isn't a goldsmith: your own letter, your own door, somebody who waits for you there, your own rooms, and a debt that is yours. The words are in openwords.js, where you live is in dwell.js.
+// The goldsmith still begins with Osric Thale's house (story.js). For everybody else that house stands empty in Tinker's Lane, until they buy it from Hesper, and Thale's own story begins with that.
+// meet9 > home9 > first9 > sale9 > ask9 > fav9 (starts.js; the miner: ore > sell > furnace > melt > ask9 > fav9) > debt > stall or mark9 > appr > journey > shop > standing > free
+// Flags in S.q.f: meet9 you have met whoever waits for you, home9 you have seen your rooms, jo9 you know Josse, th1 you have stood in front of Thale's house, th2 you have been in it. S.nb9: a game that begins like this
 
+
+
+ 
+
+  
 
 
 
@@ -1579,60 +2135,92 @@ const $minehut = (() => {
 
  
 
+let G = null; const PRICE = 900;
+const f = () => S.q.f, k9 = () => cameAs(S), nw = () => Dw.newWay(), W = () => OW[k9()], owe = () => nw() && S.debt > 0 && S.debt9 !== 'th' ? W().owe : null;
+const v = q => typeof q === 'function' ? q() : q, own = (q, key, mine) => { const was = q[key]; q[key] = () => nw() ? mine(() => v(was)) : v(was); };
 
-const HUT = { x: -110.45, z: -11.2, yaw: 0 }; // the middle of the front. The door looks at the road
-const L0 = -2.55, L1 = 2.55, S1 = 3.9, D = 7.4, HF = 2.42, HK = 3.75, DX = .46, OAK = [.62, .47, .34], IRON = [.42, .42, .45], DK = [.42, .33, .25], mul = (c, k) => c.map(v => v * k), roofAt = z => HF - z * (HK - HF) / D, show = [], has = id => S?.hm === 'mine' && !!S.hs?.mine?.st?.[id], mine = () => S?.hm === 'mine';
-let glow = null, M9 = null, cartS = null;
+// ---------- the goals ----------
+Object.assign(QUEST, {
+  meet9: { t: () => W()?.where[0], s: () => W()?.where[1], at: () => k9() === 'mine' ? 'bram' : Dw.door(), when: () => f().meet9, next: 'home9' },
+  home9: { t: () => k9() === 'mine' ? 'Your hut' : k9() === 'farm' ? 'Your house' : here9(k9()) ? 'Your new home' : 'Your rooms', s: () => k9() === 'mine' ? 'Your hut stands in the yard of the mine, not far from the gate. Go in and have a look around.' : k9() === 'farm' ? 'Go into your house and have a look around.' : here9(k9()) ? 'This is where you live and work from now on. Have a look around.' : 'You live behind your workshop. Go through the door at the back and have a look around.', at: 'home', when: () => f().home9, next: () => k9() === 'mine' ? 'ore' : 'first9' },
+});
+own(QUEST.first9, 's', was => k9() === 'farm' ? 'One of your four strips is ripe. They’re across the yard from the house. Dig up the potatoes.' : was()); own(QUEST.first9, 's', was => k9() === 'delve' && !f().sw9 ? 'Take the old sword from the rack in your shaft house, and put it on. Then climb down the shaft and look around on the first floor.' : was()); own(QUEST.first9, 'at', was => k9() === 'farm' ? 'farm9' : was());
+own(QUEST.sale9, 's', was => k9() === 'farm' ? 'Sell some of what you’ve brought in. You can do that in Gudrun’s store on Linden Square. It’s the house with the wheat over the door.' : was());
+own(QUEST.furnace, 's', () => 'Buy a clay furnace from Corwin Ashe in Tinker’s Lane. It costs 30 crowns, and there’s room for it on the hearth in your hut.');
+own(QUEST.melt, 's', () => 'Melt some ore into a bar on the hearth in your hut. Silver on its own is a good start.');
+{ const was = QUEST.melt.next; QUEST.melt.next = () => nw() ? 'ask9' : was; }
+own(QUEST.ask9, 't', was => f().jo9 ? was() : 'The lamplighter'); own(QUEST.ask9, 's', was => f().jo9 ? was() : 'An old man was at your door and asked for you. His name is Josse, and he lights the street lamps. You’ll find him in Tinker’s Lane.');
+own(QUEST.debt, 't', () => W().owe[0]); own(QUEST.debt, 's', () => `${W().owe[1]}. Pay ${crowns(S.debt)} to Hesper Quill at the Assay House, on the east side of the square.`);
+{ const was = QUEST.debt.next; QUEST.debt.next = () => nw() && k9() === 'mine' ? (f().e1 = S.stat.earned || 0, 'mark9') : was(); }
+own(QUEST.mark9, 'at', was => k9() === 'mine' ? 'mine' : was());
+// Without Thale's house there is no Thale either. His part of the story comes in as soon as the house is yours
+const thale = (id, then) => { const was = QUEST[id].next; QUEST[id].next = () => nw() && !(Dw.thale() && !f().pendant) ? then : v(was); };
+const later = () => !f().pendant && Dw.thale() ? 'askpendant' : f().page0 && f().page1 ? 'pages' : 'free';
+thale('sell3', 'appr'); thale('mark9', 'appr'); { const was = QUEST.standing.next; QUEST.standing.next = () => nw() ? later() : v(was); }
+{ const was = QUEST.grave.next; QUEST.grave.next = () => { if (!nw()) return v(was); for (const id of ['appr', 'journey', 'shop', 'standing']) if (!QUEST[id].when()) return id; return 'pages'; }; }
+own(QUEST.free, 't', was => S.q.f.end ? was() : `${TRADE[k9()].one[0].toUpperCase() + TRADE[k9()].one.slice(1)} in Caldmere`); // halls.js finds something to do afterwards
 
-// Two rails on sleepers. pts: [x, z], hf(x, z): how high the ground is there
-function rails(b, pts, hf = () => 0) {
-  const G = .33, L = []; for (let i = 0; i < pts.length - 1; i++) { const [x0, z0] = pts[i], [x1, z1] = pts[i + 1], l = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(x1 - x0, z1 - z0), y = hf((x0 + x1) / 2, (z0 + z1) / 2); for (const s of [-1, 1]) { const k = s * G, ox = Math.cos(a) * k, oz = -Math.sin(a) * k; W2(b, 'iron', .040, .045, l + .03, (x0 + x1) / 2 + ox, y + .046, (z0 + z1) / 2 + oz, { ry: a, c: [.60, .58, .56], r: .008 }); W2(b, 'iron', .075, .012, l + .03, (x0 + x1) / 2 + ox, y + .022, (z0 + z1) / 2 + oz, { ry: a, c: [.44, .36, .30], r: .004 }); } L.push([x0, z0, x1, z1, l, a]); }
-  let d = .25; const r = RNG(17); for (const [x0, z0, x1, z1, l, a] of L) { while (d < l) { const t = d / l, X = x0 + (x1 - x0) * t, Z = z0 + (z1 - z0) * t; W2(b, 'beam', .92 + r() * .1, .05, .17, X, hf(X, Z) - .006, Z, { ry: a + (r() - .5) * .05, c: mul(DK, .9 + r() * .4), r: .012 }); d += .55; } d -= l; }
+// ---------- the people ----------
+
+const meeting = k => nw() && k9() === k && !f().meet9; hooks$opening.meet = meeting; hooks$opening.meets = k => TRADE[k].who;
+manners.push(k => {
+  if (!G || !S?.q || !nw()) return false; const q = S.q.id, t = k9();
+  if (k === TRADE[t].who && !f().meet9) { chain(k, t === 'mine' ? [...W().meet, SAY9.dig] : W().meet, () => { f().meet9 = 1; if (t === 'mine') f().bram = 1; warm$opening(k, 8); sfx('key'); check(); G.save(); }); return true; }
+  if (k === 'josse' && !f().jo9) { f().jo9 = 1; const w = q === 'ask9' ? Starts.ask() : null; chain('josse', [JO, ...(w || [])], () => { if (w) { f().ask9 = 1; check(); } G.save(); }); return true; }
+  if (k === 'bram' && !f().bram && pit9(S)) { chain('bram', SAY9.bram, () => { f().bram = 1; check(); G.save(); }); return true; }
+  return false;
+});
+manners.unshift(manners.pop()); // before starts.js, because it would let Josse ask without telling you who he is
+folk9.push(I => { if (meeting('farm')) I.who('gudrun', 3.4, -4.6, 0, 'hips', { r: 3.4 }); });
+
+// What other files say differently to somebody who came like this
+Object.assign(start9, { nw: () => nw() && !Dw.thale(), here: () => !nw() || Dw.thale(), new: nw, owe, say: k => nw() ? SAY9[k] || '' : '', thale: () => !nw() || Dw.thale() || !!f().th1 });
+{ const was = start9.miner; start9.miner = () => !nw() && was(); }
+{ const was = start9.find; start9.find = () => nw() ? 'wrapped in an old glove, the kind that miners wear.' : was(); }
+{ const last = Object.getOwnPropertyDescriptor(PAGES[4], 1), plain = PAGES[4][1]; void plain; if (last?.get) Object.defineProperty(PAGES[4], 1, { configurable: true, get: () => nw() ? Starts.LASTPAGE : last.get() }); }
+{ const was = start9.hall, other = () => !(S.rank > 0); start9.hall = () => !nw() ? was() : !other() ? '' : S.debt > 0 ? NODEBT : rankAny() > 0 ? '' || was() : HI[k9()]; }
+{ const was = start9.guilds; start9.guilds = back => nw() && k9() === 'mine' ? rankAny() > 0 ? [] : [{ t: 'Ask about a guild for your own trade', fn: () => say('ysolde', JOINM, [{ t: 'Something else', fn: back }, bye()]) }] : was(back); }
+
+// ---------- the empty house in Tinker's Lane ----------
+function locked() { if (S.gd?.own && f().th1 && !S.hs?.[S.hm]?.y) return G.toGarden(); f().th1 = 1; G.save(); P.note('The house in Tinker’s Lane', TH.door); }
+const buy = () => { if (!pay(PRICE)) return toast('You don’t have enough money for that.', 'bad'); S.th9 = 1; sfx('coins', 8); changed('own'); chain('hesper', [TH.yes, GOLD9], () => { f().page0 = 1; G.city?.refresh?.(); G.page(0, () => { if (S.q.id === 'free') go('askpendant'); check(); G.save(); }); }); };
+ASKERS.push(k => {
+  if (k !== 'hesper' || !S || !nw() || Dw.thale() || !f().th1) return []; if (S.debt > 0) return [{ t: TH.ask, fn: () => say('hesper', TH.busy, [bye()]) }];
+  const end = () => say('hesper', TH.tell[2], [{ t: `Buy the house for ${crowns(PRICE)}`, off: S.money < PRICE, fn: buy }, bye('Not now')]), two = () => say('hesper', TH.tell[1], [{ t: 'Go on', fn: end }]); return [{ t: TH.ask, fn: () => say('hesper', TH.tell[0], [{ t: 'Go on', fn: two }]) }];
+});
+const active = () => {
+  if (!S?.q || !nw()) return []; const L = [];
+  if (!Dw.thale() && f().th1 && S.debt <= 0) L.push({ t: 'The empty house', s: `You could learn to be a goldsmith in the empty house in Tinker’s Lane. Hesper Quill sells it for ${crowns(PRICE)}.`, at: 'hesper' });
+  if (Dw.thale() && (!S.own.furnace && !S.own.bench || !S.own.bench)) L.push({ t: 'A goldsmith’s bench', s: 'Osric Thale’s workshop is yours, and it’s empty. Corwin Ashe, across the lane, sells a bench for 65 crowns.', at: 'corwin' });
+  return L;
+};
+
+// ---------- your own rooms ----------
+const seen = () => { f().inside = 1; };
+function firstIn(k) { // true: the rooms have said something themselves
+  if (!Dw.home()) return false; if (k && k9() !== 'mine' && k9() !== 'farm' && here9(k9()) && S.q.id === 'meet9') return true; /* you live and work in the same room here: first you talk to whoever is waiting for you */
+  if (!k) { if (!nw() || f().th2) return !!f().inside; f().th2 = 1; seen(); setTimeout(() => P.note('Thale’s workshop', TH.first, () => G.save()), 700); return true; }
+  if (f().home9 || !nw()) { const was = f().inside; seen(); return !!was || !nw(); } f().home9 = 1; seen(); setTimeout(() => P.note(k9() === 'mine' ? 'Your hut' : k9() === 'farm' ? 'Your house' : here9(k9()) ? 'Your new home' : 'Your rooms', W().rooms, () => { check(); G.save(); }), 900); return true;
 }
-const bend = (cx, cz, r, a0, a1, n = 8) => [...Array(n + 1)].map((_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + Math.cos(a) * r, cz + Math.sin(a) * r]; });
-
-function make(C) {
-  roomMats(); Pit.pitMats(); show.length = 0; const g = new THREE.Group(), b = new Builder(), r = RNG(111), lo = LO(), P = [[L0, 0], [S1, 0], [DX, 0], [L0, -3], [S1, -3]].map(([x, z]) => ground(HUT.x + x, HUT.z + z)), y = Math.max(...P) + .05, h9 = (x, z) => ground(HUT.x + x, HUT.z + z) - y, an = Math.atan2(HK - HF, D), LEN = Math.hypot(HK - HF, D);
-  const tone = () => mul([.74, .60, .46], .78 + r() * .42), grp = f => { const q = new THREE.Group(), e = new Builder(); f(e); e.build(q, {}); g.add(q); q.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); return q; };
-  b.box('rubble', (L0 + S1) / 2, -1, -D / 2, S1 - L0 + .10, 1.0, D + .10, { c: [.86, .84, .80] }); // evens out the slope
-  // the walls: boards, each one as long as it had to be
-  const WN = [[-2.06 + .06, .98, 1.0, .92], [1.87 - .05, .98, 1.0, .92]], bd = .19, wide = (x0, x1, f) => { const n = Math.round((x1 - x0) / bd), w = (x1 - x0) / n; for (let i = 0; i < n; i++) f(x0 + (i + .5) * w, w - .010, i); };
-  wide(L0, L1, (x, w) => { const c = tone(), W = WN.find(q => Math.abs(x - q[0]) < q[2] / 2 + .02), dr = Math.abs(x - DX) < .56; if (dr) { b.box('wood', x, 2.06, -.03, w, HF - 2.06, .05, { c }); return; } if (W) { b.box('wood', x, -.04 - r() * .06, -.03, w, W[1] + .06, .05, { c }); b.box('wood', x, W[1] + W[3], -.03, w, HF - W[1] - W[3], .05, { c }); } else b.box('wood', x, -.04 - r() * .06, -.03, w, HF + .05, .05, { c }); }); b.box('hole', (L0 + L1) / 2, 0, -.075, L1 - L0, HF, .02);
-  for (const [x, e] of [[L0, -1], [L1, 1], [S1, 1]]) { wide(-D, 0, (z, w) => b.box('wood', x + e * -.03, -.04, z, .05, roofAt(z) + .02, w, { c: tone() })); b.box('hole', x - e * .07, 0, -D / 2, .02, HF - .05, D); } for (const x of [L0 + .03, L1 - .03, S1 - .03]) b.box('beam', x, -.05, .015, .13, HF + .04, .13, { c: DK }); b.box('beam', (L0 + S1) / 2, HF - .10, .035, S1 - L0 + .10, .15, .12, { c: DK });
-  // two windows
-  for (const [x, Y, w, h] of WN) { b.box('hole', x, Y, -.012, w, h, .006); for (const s of [-1, 1]) To.pane(b, x + s * w / 4, Y + .04, .002, w / 2 - .06, h - .08, 1, 1, .4 + s * .12); for (const [X, q, W, H] of [[0, 0, .06, h], [-w / 2, -.02, .10, h + .04], [w / 2, -.02, .10, h + .04], [0, h - .03, w + .24, .11], [0, h * .5, w, .045]]) b.box('oak', x + X, Y + q, .018, W, H, .06, { c: mul(OAK, .82) }); b.box('oak', x, Y - .08, .08, w + .26, .07, .20, { c: OAK }); }
-  // the door, with the number of the claim over it
-  b.box('hole', DX, 0, -.09, 1.12, 2.1, .03); for (let i = 0; i < 6; i++) b.box('oak', DX - .455 + i * .182, .02, -.045, .176, 2.02, .05, { c: mul([.44, .33, .25], .82 + (i * 3 % 4) * .10) }); for (const Y of [.32, 1.66]) b.box('iron', DX, Y, -.012, 1.02, .075, .016, { c: IRON }); b.geo('iron', new THREE.TorusGeometry(.055, .011, 7, 22), DX + .38, 1.04, .006, { c: mul(IRON, 1.2) }); for (const s of [-1, 1]) b.box('beam', DX + s * .61, -.03, .022, .13, 2.16, .13, { c: DK }); b.box('beam', DX, 2.06, .03, 1.52, .14, .15, { c: DK });
-  W2(b, 'stone', 1.35, .16, .50, DX, -.07, .28, { c: [.70, .67, .62], r: .02 }); W2(b, 'oak', .52, .22, .035, DX, 2.32, .125, { c: [.80, .72, .56], r: .01 }); for (const s of [-1, 0, 1]) W2(b, 'iron', .026, .14, .01, DX + s * .10, 2.32, .148, { c: [.16, .14, .13], r: .003 }); for (const s of [-1, 1]) b.geo('iron', new THREE.SphereGeometry(.012, 10, 8), DX + s * .22, 2.32, .145, { c: IRON });
-  rod(b, 'iron', [[DX + .86, 2.12, .03], [DX + .86, 2.20, .20], [DX + .86, 2.14, .32]], .010, { c: IRON }); lantern(b, DX + .86, 1.94, .32, 2.13);
-  // the roof: sheets of tin that weren't all the same age when somebody nailed them on
-  const TIN = [[.62, .60, .58], [.60, .42, .30], [.52, .52, .53], [.68, .54, .42], [.56, .48, .42]], n = 8, sw = (L1 - L0 + .50) / n, sheet = (q, i, x0, c, o = {}) => { const m = lo ? 3 : 4; for (let k = 0; k < m; k++) { const t = (k + .5) / m, z = .42 - t * (D + .42), l = LEN * 1.06 / m + .06; W2(q, 'tin', sw + .02, .012, l, x0 + (i + .5) * sw, roofAt(z) + .105 + (m - k) * .004, z, { rx: an + .006, c: mul(c || TIN[(i * 3 + k * 2) % 5], .86 + ((i * 7 + k * 5) % 5) * .06), r: .003, ...o }); } }, seam = (q, x) => W2(q, 'tin', .035, .05, LEN * 1.06, x, roofAt(.42 - (D + .42) / 2) + .135, .42 - (D + .42) / 2, { rx: an, c: [.48, .42, .38], r: .006 }), X9 = L0 - .25, BAD = [1, 4, 6];
-  for (let i = 0; i < n; i++) if (!BAD.includes(i)) sheet(b, i, X9); for (let i = 0; i <= n; i++) seam(b, X9 + i * sw); b.quad('wood', [X9, roofAt(.42) + .055, .42], [X9, roofAt(-D) + .055, -D], [S1 + .22, roofAt(-D) + .055, -D], [S1 + .22, roofAt(.42) + .055, .42], { c: [.42, .34, .27] }); W2(b, 'wood', S1 + .25 - X9, .13, .03, (S1 + .25 + X9) / 2, roofAt(.42) + .06, .43, { c: DK, r: .006 }); for (const x of [X9 + .01, S1 + .21]) W2(b, 'wood', .03, .14, LEN * 1.05, x, roofAt(-D / 2 + .2) + .06, -D / 2 + .2, { rx: an, c: DK, r: .006 });
-  const good = grp(q => { for (const i of BAD) sheet(q, i, X9, [.66, .66, .67]); for (const i of [1, 6]) { const z = -1.7; W2(q, 'steel', .46, .02, .74, X9 + (i + .5) * sw, roofAt(z) + .135, z, { rx: an, c: [.30, .40, .50], r: .004 }); for (const s of [-1, 1]) { W2(q, 'oak', .045, .05, .80, X9 + (i + .5) * sw + s * .24, roofAt(z) + .135, z, { rx: an, c: OAK, r: .006 }); W2(q, 'oak', .52, .05, .045, X9 + (i + .5) * sw, roofAt(z + s * .39) + .135, z + s * .39, { rx: an, c: OAK, r: .006 }); } } });
-  const bad = grp(q => { for (const i of BAD) { const x = X9 + (i + .5) * sw; for (const z of [-.4, -2.5, -4.6, -6.2]) if ((i + Math.round(-z)) % 3) W2(q, 'tin', sw + .02, .012, 1.5, x + .03 * ((i % 2) * 2 - 1), roofAt(z) + .12, z, { rx: an + (i % 2 ? .03 : -.02), ry: (i % 2 ? 1 : -1) * .10, c: TIN[(i + 1) % 5], r: .003 }); W2(q, 'black', sw - .04, .006, LEN * .98, x, roofAt(-D / 2 + .2) + .066, -D / 2 + .2, { rx: an, r: .002 }); for (let k = 0; k < 7; k++) { const z = -.2 - k * 1.0; W2(q, 'beam', sw, .05, .09, x, roofAt(z) + .08, z, { rx: an, c: DK, r: .008 }); } } W2(q, 'cloth', .95, .02, 1.5, X9 + 4.6 * sw, roofAt(-1.5) + .15, -1.5, { rx: an, ry: .16, c: [.30, .29, .20], r: .008 }); for (const [u, v] of [[-.36, -.9], [.40, -2.1]]) b.geo('rock', Pit.lumps()[0], X9 + 4.6 * sw + u, roofAt(v) + .20, v, { s: [.10, .10, .10], c: [.7, .66, .6] }); });
-  show.push([good, () => !mine() || has('roof')], [bad, () => mine() && !has('roof')]);
-  // the chimney of the hearth and the pipe of the stove
-  { const x = 1.87, z = -5.0, Y = roofAt(z) - .3; b.box('brick', x, Y, z, .66, 1.62, .52, { c: [.80, .62, .52] }); b.box('dress', x, Y + 1.62, z, .80, .10, .66, { c: [.86, .8, .68] }); b.cyl('brick', x, Y + 1.72, z, .14, .12, .32, 14, { c: [.84, .56, .42] }); const v = new THREE.Vector3(HUT.x + x, y + Y + 2.1, HUT.z + z), top = v.y; C.chim?.push(v); show.push([new THREE.Group(), () => { v.y = mine() ? top : -60; return true; }]); rod(b, 'iron', [[-2.0, roofAt(-4.8), -4.8], [-2.0, roofAt(-4.8) + 1.05, -4.8]], .065, { c: mul(IRON, .8), n: 1, k: 12 }); b.geo('iron', new THREE.ConeGeometry(.14, .10, 14), -2.0, roofAt(-4.8) + 1.17, -4.8, { c: mul(IRON, .8) }); }
-  // the lean-to: rails in front, and what lies in it
-  for (const [Y, k] of [[.10, .9], [.42, 1.05], [.74, .95]]) W2(b, 'wood', S1 - L1, .21, .035, (S1 + L1) / 2, Y, .02, { c: mul([.74, .60, .46], k), r: .008 }); W2(b, 'oak', S1 - L1, .05, .13, (S1 + L1) / 2, .90, .03, { c: OAK, r: .01 }); b.box('soil', (S1 + L1) / 2, -.06, -D / 2, S1 - L1, .06, D, { c: [.6, .52, .42] });
-  const heap = grp(q => { const r = RNG(77); for (let i = 0; i < (lo ? 26 : 46); i++) { const u = r() * 2 - 1, v = r() * 2 - 1, s = .10 + r() * .12; q.geo('rock', Pit.lumps()[i % 4], (S1 + L1) / 2 + u * .52, .05 + (1 - u * u) * (1 - v * v) * 1.35 * r(), -.98 + v * .85, { s: [s, s, s], rx: r() * 6, ry: r() * 6, c: i % 5 ? [.62, .56, .50] : [.72, .46, .26] }); } }), box = grp(q => { put(q, 'crate', 3.05, 0, -.75, { ry: .1, alt: () => W2(q, 'oak', .5, .5, .45, 3.05, .25, -.75, { c: OAK }) }); put(q, 'barrel', 3.2, 0, -1.7, { alt: () => { } }); sack(q, 3.58, 0, -.62, [.30, .28, .26], { s: .85, bag: [.36, .30, .20] }); });
-  const tarp = grp(q => { const n = 8, m = 6, at = (u, v) => [L1 + .02 + u * (S1 - L1 + .14), roofAt(.5 - v * 3.6) + .10 - .16 * Math.sin(PI * u) * Math.sin(PI * v) + .02 * Math.sin(u * 15 + v * 9), .5 - v * 3.6]; for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) { const A = [[i / n, k / m], [(i + 1) / n, k / m], [(i + 1) / n, (k + 1) / m], [i / n, (k + 1) / m]]; q.smooth('cloth', A.map(e => at(...e)), A.map(([u, v]) => { const e = .16 * PI * Math.cos(PI * u) * Math.sin(PI * v) / 1.5, l = Math.hypot(e, 1); return [e / l, 1 / l, 0]; }), A.map(([u, v]) => [u * 3, v * 7]), { c: [.34, .33, .23] }); q.smooth('cloth', A.map(e => at(...e)).reverse(), Array(4).fill([0, -1, 0]), A.map(([u, v]) => [u * 3, v * 7]).reverse(), { c: [.26, .25, .18] }); } }), tin = grp(q => { for (let i = 0; i < 2; i++) sheet(q, i, L1 + .24, TIN[i * 2]); seam(q, L1 + .24 + 2 * sw - .02); });
-  show.push([heap, () => !has('rails')], [box, () => has('rails')], [tarp, () => mine() && !has('roof')], [tin, () => !mine() || has('roof')]);
-  // rails from the yard, right through the front door, and a cart that waits for the next shift
-  const cart = grp(q => { rails(q, [[DX, -.02], [DX, .95], ...bend(DX - 1.1, .95, 1.1, 0, PI / 2, 7).slice(1), [-1.4, 2.05], [-2.2, 2.05], [-3.0, 2.05]], h9); inside$minehut(q, -2.15, h9(-2.15, 2.05) + .066, 2.05, PI / 2, () => Pit.cart(q, { seed: 23 })); const r = RNG(5); for (let i = 0; i < 22; i++) { const s = .09 + r() * .07; q.geo('rock', Pit.lumps()[i % 4], -2.15 + (r() - .5) * .95, h9(-2.15, 2.05) + .80 + r() * .12, 2.05 + (r() - .5) * .55, { s: [s, s, s], rx: r() * 6, ry: r() * 6, c: i % 4 ? [.60, .54, .48] : [.74, .46, .26] }); } }); show.push([cart, () => has('rails')]);
-  // firewood under the window, and the tools of somebody who left them there
-  inside$minehut(b, 1.86, 0, .28, 0, () => logs(b, 0, 0, 1.15, .72, .42, { seed: 11 })); inside$minehut(b, -.80, 0, .04, 0, () => { for (const [x, t] of [[-.12, 0], [.14, 1]]) { rod(b, 'wood', [[x, .0, .26], [x + .02, 1.18, .05]], .017, { c: [.70, .55, .38] }); if (t === 0) b.geo('iron', new THREE.TorusGeometry(.24, .020, 7, 22, 1.7), x + .02, .97, .10, { rz: PI / 2 - .85, c: IRON }); else W2(b, 'iron', .21, .28, .014, x, .13, .25, { c: IRON, r: .006, rx: -.15 }); } }); Gr.weeds(b, L1 + .1, S1, -.12, .06, r, .9); Gr.weeds(b, L0, L0 + .5, -.04, .06, r, .9);
-  b.build(g, {}); const L = new THREE.Mesh(new THREE.SphereGeometry(.020, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffc070 })); L.scale.y = 1.9; L.position.set(DX + .86, 1.94, .32); g.add(L); glow = L;
-  { const P9 = []; M9 = new THREE.MeshBasicMaterial({ color: 0xffa04c, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }); for (const [X, Y, w, h] of WN) { const u = w / 2 - .05, Z = .028; P9.push(X - u, Y + .04, Z, X + u, Y + .04, Z, X + u, Y + h - .04, Z, X - u, Y + .04, Z, X + u, Y + h - .04, Z, X - u, Y + h - .04, Z); } const G9 = new THREE.BufferGeometry(); G9.setAttribute('position', new THREE.Float32BufferAttribute(P9, 3)); const q = new THREE.Mesh(G9, M9); q.renderOrder = 3; q.userData.glow = 1; g.add(q); }
-  g.position.set(HUT.x, y, HUT.z); g.updateMatrixWorld(true); C.scene.add(g); g.traverse(o => { if (o.isMesh && o !== L && !o.userData.glow) { o.castShadow = o.receiveShadow = true; o.matrixAutoUpdate = false; } });
-  const solid = (x, z, hx, hz, y1 = 99) => { const q = { x: HUT.x + x, z: HUT.z + z, hx, hz, a: 0, y0: -99, y1 }; C.solids.add(q); return q; }; solid((L0 + S1) / 2, -D / 2, (S1 - L0) / 2 + .06, D / 2 + .06); solid(1.86, .28, .60, .24); solid(-.80, .18, .24, .16); cartS = solid(-2.15, 2.05, .72, .46);
-  C.spot('hut9', V3(HUT.x + DX, y + 1.2, HUT.z + .1), 2.5, () => isHome('mine') ? 'Go into your hut' : 'The hut by the mine'); PLACES.hut9 = [HUT.x + DX, HUT.z + 1.6, 0]; return g;
+function leave() { if (Gro.leave()) return; if (here9('mine')) return G.toCity('hut9'); if (here9('farm')) return G.toFarm('house'); if (here9(Dw.home())) return G.toCity(ROOMS[RID9(Dw.home())]?.exit || 'room:' + RID9(Dw.home())); const k = Dw.tradeOf(G.cur.o.k); return k === 'mine' ? G.toCity('hut9') : k === 'farm' ? G.toFarm('house') : G.toRoom(RID9(k), 'home9'); }
+const fire = () => P.note('The hearth', FIRE);
+function hut() { return Dw.isHome('mine') ? G.toShop('door') : Gro.tenants('mine') ? Gro.tenantNote('mine') : P.note('The hut by the mine', ['The shutters are closed, and there’s a padlock on the door. Somebody has chalked a number on it: 111.']); }
+hooks$opening.home = k => Dw.isHome(k) ? G.toShop('door') : P.note('The door at the back', ['Somebody else lives behind here. You can hear plates, and a chair that needs oiling.']);
+function desk() {
+  const k = Dw.home(), th = thingOf(); if (!k) return P.orders(); if (onDesk()) return;
+  P.sheet('Your desk', 'Letters, orders, and the book with everything that you own', () => [P.rows(
+    P.row('Your orders', S.orders.length ? `${S.orders.length} ${S.orders.length === 1 ? 'order' : 'orders'} on the board` : 'Nothing on the board at the moment', null, btn('Read', () => { close(true); P.orders(); })),
+    ...Gro.deskRow(),
+    P.row('The ledger', 'Your quests, your money and your town', null, btn('Open', () => { close(true); P.ledger(); })),
+    th ? P.row(th.t, th.k === 'farm' ? 'Next to the desk' : 'Over the desk', null, btn('Look at it', () => P.note(th.t, th.p))) : null, ...deskRows(),
+    nw() ? P.row('The letter', 'It’s how you got here', null, btn('Read', () => P.note('A letter', letter(Me.full())))) : null), el('div', 'acts', btn('Close', () => close()))], { size: 'mid' });
 }
-extras.push({ make(C) { this.C = C; make(C); this.C.hut9 = this; look(); }, tick() { if (glow && S) { glow.material.color.setHex(S.hour >= 18 || S.hour < 7 ? 0xffd08a : 0x6b4a2a); if (M9) M9.opacity = mine() ? .5 * (this.C?.nightK || 0) : 0; look(); } } });
-function look() { for (const [q, f] of show) { const v = !!f(); if (q.visible !== v) q.visible = v; } if (cartS) cartS.off = !has('rails'); }
-return { HUT, rails, bend };
+const letter = full => { if (!nw()) return Starts.letterFor(LETTER, full); const L = W().letter; return full ? [`To ${full},`, ...L] : L; };
+function moved() { setTimeout(() => { P.note(here9(Dw.home()) ? 'A home of your own' : 'Rooms of your own', here9(Dw.home()) ? MOVED9 : MOVED); G.save(); }, 2600); }
+function bind(g) { G = g; }
+return { PRICE, meeting, locked, active, firstIn, leave, fire, hut, desk, letter, moved, bind };
 })();
-const { rails, bend } = $minehut;
+const Op = $opening;
 // ---- leaks.js
 const $leaks = (() => {
 // Places where it comes through the roof: a wet patch on the ceiling that follows the vault, a drop that grows, lets go and falls, rings where it lands, and puddles in which you can see the room.
@@ -1670,7 +2258,7 @@ class Leaks {
     this.I = I; this.o = o; this.D = []; this.t = 0; this.n = 0; const s = I.scene, G = this.g = new THREE.Group(); s.add(G); const { drop, lime } = mats(), dg = new THREE.SphereGeometry(1, 12, 9), sg = new THREE.CylinderGeometry(.006, .011, .07, 8);
     for (const [i, [x, z, y, top, R]] of (o.drops || []).entries()) { const c = o.up ? o.up(x, z) - .03 : top; if (o.up) { if (R) G.add(stain(x, z, R, o.up, i)); const q = new THREE.Mesh(sg, lime); q.position.set(x, c - .02, z); G.add(q); } const m = new THREE.Mesh(dg, drop); m.position.set(x, c - .06, z); m.scale.setScalar(.001); G.add(m); this.D.push({ x, z, y, c: c - (o.up ? .058 : 0), m, t: -Math.random() * 2, g: 1 + Math.random() * 2, v: 0, on: 0 }); }
     if (o.pools?.length) { const L = o.pools, e = .9, x0 = Math.min(...L.map(q => q[0] - q[2])) - e * .3, x1 = Math.max(...L.map(q => q[0] + q[2])) + e * .3, z0 = Math.min(...L.map(q => q[1] - q[2])) - e * .3, z1 = Math.max(...L.map(q => q[1] + q[2])) + e * .3; this.w = new Water(s, { p: V3((x0 + x1) / 2, o.y ?? .013, (z0 + z1) / 2), w: x1 - x0, h: z1 - z0, pools: L, far: 9 }); }
-    if (o.flood && !light$leaks()) { const f = o.flood; this.f = new Water(s, { p: V3((f.x0 + f.x1) / 2, f.y, (f.z0 + f.z1) / 2), w: f.x1 - f.x0, h: f.z1 - f.z0, far: 10, deep: [.010, .019, .017] }); }
+    if (o.flood && !light()) { const f = o.flood; this.f = new Water(s, { p: V3((f.x0 + f.x1) / 2, f.y, (f.z0 + f.z1) / 2), w: f.x1 - f.x0, h: f.z1 - f.z0, far: 10, deep: [.010, .019, .017] }); }
   }
   update(dt) {
     const I = this.I, C = I.camera, p = C.position; this.t += dt;
@@ -1810,7 +2398,7 @@ function strong(b, I, T) {
 // ---------- A: under the roof ----------
 const GWIN = { clock: { x: 0, y: 2.78, r: 1.56 }, wood: [[-2.3, 1.05], [2.3, 1.05], [2.3, 2.85], [0, 4.55], [-2.3, 2.85]], glass: [[-1.9, 1.05], [1.9, 1.05], [1.9, 2.75], [1.6, 3.35], [.9, 3.82], [0, 4.0], [-.9, 3.82], [-1.6, 3.35], [-1.9, 2.75]] };
 function shellA(b, I, T, k) {
-  const G = SHELL.A, { x0, x1, z1, h, top } = G, zm = (Z0 + z1) / 2, d = (z1 - Z0) / 2, sl = (top - h) / d, R = G.rm, r = rec(k).r, gl = T.roof === 'glass', lo = light$h_big(); I.size = { w: 30, d: 22, h: 9 }; floor9(b, T, x0, Z0, x1, z1);
+  const G = SHELL.A, { x0, x1, z1, h, top } = G, zm = (Z0 + z1) / 2, d = (z1 - Z0) / 2, sl = (top - h) / d, R = G.rm, r = rec(k).r, gl = T.roof === 'glass', lo = light(); I.size = { w: 30, d: 22, h: 9 }; floor9(b, T, x0, Z0, x1, z1);
   wall(b, T, [x0, Z0], [x1, Z0], h, [{ at: XM, w: 1.48, y0: 0, y1: 2.22 }]); wall(b, T, [x1, z1], [x0, z1], h, [{ at: XM, w: .96, y0: 0, y1: 2.08, k: 'door' }]);
   const e = d + .02, OUT = [[-e, 0], [e, 0], [e, h + .03], [0, top + .05], [-e, h + .03]]; gable(b, 'plaster', OUT, x0, 0, zm, PI / 2, [GWIN[k]], { c: T.wall }); { const a = R.gap[0] - zm, c = R.gap[1] - zm; gable(b, 'plaster', r ? [[-e, 0], [a, 0], [a, 2.3], [c, 2.3], [c, 0], ...OUT.slice(1)] : OUT, x1, 0, zm, -PI / 2, [], { c: T.wall }); if (T.dado) { inside(b, x0, 0, zm, PI / 2, () => dado(b, d * 2, Math.min(T.dado.h, 1.0), [], T.dado)); inside(b, x1, 0, zm, -PI / 2, () => dado(b, d * 2, T.dado.h, r ? [{ x: (a + c) / 2, w: c - a, y: 0 }] : [], T.dado)); } }
   // the roof: boards between the rafters, or panes of glass between ribs of iron
@@ -1897,7 +2485,7 @@ const TR = {
   wood: { sh: 'A', n: 'In the gable of the joinery', sub: 'Four trees hold up the roof, and there are more of them in front of the window', out: 'Down to the joinery', dado: wood9([1.12, .90, .64], 1.0, .38), tim: [.98, .76, .54], lid: [1.06, .86, .62], floor: [1.24, 1.02, .76], wall: [1.06, .98, .84], door: [.78, .58, .40], frame: 'rough',
     own(b, I) {
       const { x0, h, top } = SHELL.A, zm = .1, r = RNG(14); pane(b, GWIN.wood, x0, zm, 'oak', [.92, .70, .48], 6, 5); forest(b, x0);
-      const trunk = (x, z, y1, R) => { const n = light$h_big() ? 12 : 22, m = 14, G = Props.grid(n, m, (u, v) => { const a = u * TAU, y = v * y1, q = R * (1.0 + .55 * Math.exp(-y * 4.5) * (1 + .4 * Math.sin(a * 5 + x)) + .06 * noise3(Math.cos(a) * 1.4 + x, y * 1.3, Math.sin(a) * 1.4 + z)); return [Math.cos(a) * q, y, Math.sin(a) * q, u * 2, y / 1.1]; }, { loop: 1 }); b.geo('bark', G, x, 0, z, { c: [.86, .74, .62] }); b.solid(x, z, R * 2.3, R * 2.3); };
+      const trunk = (x, z, y1, R) => { const n = light() ? 12 : 22, m = 14, G = Props.grid(n, m, (u, v) => { const a = u * TAU, y = v * y1, q = R * (1.0 + .55 * Math.exp(-y * 4.5) * (1 + .4 * Math.sin(a * 5 + x)) + .06 * noise3(Math.cos(a) * 1.4 + x, y * 1.3, Math.sin(a) * 1.4 + z)); return [Math.cos(a) * q, y, Math.sin(a) * q, u * 2, y / 1.1]; }, { loop: 1 }); b.geo('bark', G, x, 0, z, { c: [.86, .74, .62] }); b.solid(x, z, R * 2.3, R * 2.3); };
       const limb = (A, B, r0, r1) => { const D = new THREE.Vector3(B[0] - A[0], B[1] - A[1], B[2] - A[2]), L = D.length(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), D.normalize()), g = Props.grid(9, 5, (u, v) => { const a = u * TAU, R = lerp(r0, r1, v) * (1 + .5 * Math.exp(-v * 9)); return [Math.cos(a) * R, v * L, Math.sin(a) * R, u, v * L / 1.1]; }, { loop: 1 }); g.applyQuaternion(q); b.geo('bark', g, ...A, { c: [.84, .72, .60] }); };
       for (const [x, z] of [[-2.1, 2.05], [5.5, 2.05], [5.5, -1.85], [-2.75, -1.6]]) { const X = x === -2.75 ? -2.1 : x, y1 = h + .06; if (x === -2.75) continue; trunk(X, z, y1, .13); for (const s of [-1, 1]) for (const q of [-1, 1]) { if (s < 0) limb([X, 1.70 + q * .07, z], [X, h + .04, z + q * .95], .062, .046); else limb([X, 2.02 + q * .05, z], [X + q * .85, h + .92, z + .1], .050, .034); } }
       void top; // a rocking chair by the window, and the bear that Joren Birk carved when he was nine
@@ -1914,13 +2502,13 @@ const TR = {
   // the brewhouse: you live over the kettles, and it's always warm
   brew: { sh: 'B', n: 'Over the kettles', sub: 'It’s always warm up here, and it always smells of bread', out: 'Down to the brewhouse', dado: { h: .95, c: [.62, .44, .30], m: 'oak' }, wall: [1.02, .92, .76], brick: [1.12, .92, .76], arch: .85, tim: [.60, .44, .32], lid: [.7, .6, .5], floor: [.94, .74, .54], frame: 'panel', wmm: 'oak', wmc: [.46, .34, .24], jamb: [.80, .74, .64], hallc: [.86, .66, .54],
     hall(b, I, r) {
-      const kettle = (x, z, R, H) => { const y = HY; b.geo('brick', new THREE.CylinderGeometry(R + .25, R + .3, 1.7, 40), x, y + .85, z, { c: [.8, .6, .48], uvs: [9, 1.3] }); b.geo('copper', lathe$h_big([[R, 0], [R + .03, .5], [R + .02, 1.1], [R * .97, 1.5], [R * .82, 1.92], [R * .55, 2.25], [R * .30, 2.5], [R * .22, 2.8], [R * .2, H]], light$h_big() ? 36 : 64), x, y + 1.7, z, { c: CU }); for (const h of [.06, 1.08]) b.geo('brass', new THREE.TorusGeometry(R + .03, .035, 8, 60), x, y + 1.7 + h, z, { rx: PI / 2, c: BR }); for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; b.geo('brass', new THREE.SphereGeometry(.024, 7, 5), x + Math.cos(a) * (R + .035), y + 2.05, z + Math.sin(a) * (R + .035), { c: BR }); } inside(b, x, y + 1.7 + 1.78, z, PI, () => { b.geo('brass', new THREE.CylinderGeometry(.34, .34, .05, 28), 0, 0, R * .84, { rx: PI / 2 - .75, c: BR }); rod$h_big(b, 'brass', [[-.16, .06, R * .84 + .06], [0, .14, R * .84 + .10], [.16, .06, R * .84 + .06]], .02, { c: BR, n: 8 }); }); };
+      const kettle = (x, z, R, H) => { const y = HY; b.geo('brick', new THREE.CylinderGeometry(R + .25, R + .3, 1.7, 40), x, y + .85, z, { c: [.8, .6, .48], uvs: [9, 1.3] }); b.geo('copper', lathe$h_big([[R, 0], [R + .03, .5], [R + .02, 1.1], [R * .97, 1.5], [R * .82, 1.92], [R * .55, 2.25], [R * .30, 2.5], [R * .22, 2.8], [R * .2, H]], light() ? 36 : 64), x, y + 1.7, z, { c: CU }); for (const h of [.06, 1.08]) b.geo('brass', new THREE.TorusGeometry(R + .03, .035, 8, 60), x, y + 1.7 + h, z, { rx: PI / 2, c: BR }); for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; b.geo('brass', new THREE.SphereGeometry(.024, 7, 5), x + Math.cos(a) * (R + .035), y + 2.05, z + Math.sin(a) * (R + .035), { c: BR }); } inside(b, x, y + 1.7 + 1.78, z, PI, () => { b.geo('brass', new THREE.CylinderGeometry(.34, .34, .05, 28), 0, 0, R * .84, { rx: PI / 2 - .75, c: BR }); rod$h_big(b, 'brass', [[-.16, .06, R * .84 + .06], [0, .14, R * .84 + .10], [.16, .06, R * .84 + .06]], .02, { c: BR, n: 8 }); }); };
       kettle(1.2, 5.9, 1.42, 4.6); kettle(5.4, 5.9, 1.42, 4.6); lamp9(I, 3.3, HY + 1.0, 4.6, 14, { c: [1, .52, .22], r: 8, fire: 1 }); lamp9(I, 3.3, 1.2, 7.6, 12); lamp9(I, 10.5, .4, 8, 12); lamp9(I, -4, .4, 8, 12); for (const x of [1.2, 5.4]) W2$h_big(b, 'ember', .7, .45, .1, x, HY + .5, 4.24, { c: [3, 1.1, .3], r: .02 });
       const tun = (x, z, R, H) => { b.geo('oak', lathe$h_big([[0, .04], [R * .96, .04], [R, 0], [R * 1.04, H], [R * .98, H], [R * .95, H - .2], [0, H - .2]], 44), x, HY, z, { c: [.72, .52, .36], uvs: [14, 1.6] }); for (const f of [.12, .5, .86]) b.geo('iron', new THREE.TorusGeometry(R * (1 + .045 * f), .03, 7, 60), x, HY + H * f, z, { rx: PI / 2, c: IR }); b.geo('gloss', new THREE.CircleGeometry(R * .95, 40), x, HY + H - .18, z, { rx: -PI / 2, c: [.42, .26, .10] }); }; tun(9.7, 6.4, 1.35, 2.1); tun(-2.9, 6.4, 1.35, 2.1); tun(9.7, 10.4, 1.35, 2.1); rod$h_big(b, 'copper', [[5.4, .9 + HY + 1.8 + 1.5, 7.2], [6.6, .9, 7.4], [8.2, .9, 7.0], [9.7, .1, 6.6], [9.7, -1.0, 6.5]], .06, { c: CU, n: 26, k: 10 }); rod$h_big(b, 'copper', [[1.2, .9, 7.2], [.2, 1.0, 7.4], [-1.6, .9, 7.0], [-2.9, .1, 6.6], [-2.9, -1.0, 6.5]], .06, { c: CU, n: 26, k: 10 });
       for (let i = 0; i < 9; i++) for (let j = 0; j < 2 - (i % 4 === 3 ? 1 : 0); j++) put(b, 'barrel', .2 + i * .86, HY + j * .92, 11.9, { s: 1.1, ry: r() * 6 }); for (let i = 0; i < 5; i++) b.geo('cloth', lathe$h_big([[0, 0], [.30, 0], [.36, .10], [.36, .55], [.24, .74], [.14, .80], [.18, .90], [0, .88]], 18), 12.4 + (i % 2) * .8, HY, 5.2 + i * .75, { c: [.66, .54, .36], uvs: [2, 1.4] });
     },
     own(b, I, r) { inside(b, ...PL.B.W(-3.35, .02), () => { }); // hops from the arches, and mugs on hooks over the larder
-      const q = RNG(6), hop = (x, z) => { const n = light$h_big() ? 46 : 120, cone = lathe$h_big([[0, -1], [.55, -.72], [.95, -.2], [1, .25], [.72, .72], [.2, 1], [0, 1]], 7); for (let i = 0; i < n; i++) { const t = (i + q()) / n, w = (.045 + .115 * Math.sin((t * .86 + .12) * PI)) * Math.sqrt(.25 + q() * .75), e = q() * TAU, k = .8 + q() * .5; b.geo('cloth', cone, x + Math.cos(e) * w, 2.98 - t * .74, z + Math.sin(e) * w, { s: [.019 * k, .030 * k, .019 * k], rx: (q() - .5) * .9, rz: (q() - .5) * .9, c: mul([.42, .50, .20], .65 + q() * .6) }); } for (let i = 0; i < (light$h_big() ? 4 : 9); i++) { const t = (i + .5) / 9, e = i * 2.4; Gr.card(b, i % 2 ? 'ivy1' : 'ivy2', x + Math.cos(e) * .05, 2.86 - t * .6, z + Math.sin(e) * .05, { s: .24 + q() * .08, ry: e, rx: (q() - .5) * .5, rz: (q() - .5) * 2, mid: 1, flip: i % 3 === 0, c: [1.6, 1.8, 1.1] }); } rod$h_big(b, 'wood', [[x, 3.7, z], [x, 2.9, z]], .005, { c: [.4, .3, .2], n: 1, k: 4 }); }; for (const [x, z] of [[-.05, -1.7], [-.05, -.5], [-.05, .7], [7.2, -1.9], [7.2, .9]]) hop(x, z); void r;
+      const q = RNG(6), hop = (x, z) => { const n = light() ? 46 : 120, cone = lathe$h_big([[0, -1], [.55, -.72], [.95, -.2], [1, .25], [.72, .72], [.2, 1], [0, 1]], 7); for (let i = 0; i < n; i++) { const t = (i + q()) / n, w = (.045 + .115 * Math.sin((t * .86 + .12) * PI)) * Math.sqrt(.25 + q() * .75), e = q() * TAU, k = .8 + q() * .5; b.geo('cloth', cone, x + Math.cos(e) * w, 2.98 - t * .74, z + Math.sin(e) * w, { s: [.019 * k, .030 * k, .019 * k], rx: (q() - .5) * .9, rz: (q() - .5) * .9, c: mul([.42, .50, .20], .65 + q() * .6) }); } for (let i = 0; i < (light() ? 4 : 9); i++) { const t = (i + .5) / 9, e = i * 2.4; Gr.card(b, i % 2 ? 'ivy1' : 'ivy2', x + Math.cos(e) * .05, 2.86 - t * .6, z + Math.sin(e) * .05, { s: .24 + q() * .08, ry: e, rx: (q() - .5) * .5, rz: (q() - .5) * 2, mid: 1, flip: i % 3 === 0, c: [1.6, 1.8, 1.1] }); } rod$h_big(b, 'wood', [[x, 3.7, z], [x, 2.9, z]], .005, { c: [.4, .3, .2], n: 1, k: 4 }); }; for (const [x, z] of [[-.05, -1.7], [-.05, -.5], [-.05, .7], [7.2, -1.9], [7.2, .9]]) hop(x, z); void r;
       put(b, 'barrel', 2.75, 0, 2.72, { s: .95 }); b.solid(2.75, 2.72, .62, .62, { y0: -.1, y1: .9 }); for (const [u, v] of [[-.12, .05], [.13, -.06]]) { b.geo('oak', lathe$h_big([[0, 0], [.050, 0], [.052, .13], [.042, .13], [.040, .02], [0, .02]], 16), 2.75 + u, .885, 2.72 + v, { c: OK }); b.geo('iron', new THREE.TorusGeometry(.052, .005, 6, 22), 2.75 + u, .925, 2.72 + v, { rx: PI / 2, c: IR }); } },
     live(I, dt) { if (Math.random() < dt * 5) { const x = Math.random() < .5 ? 1.2 : 5.4; I.dust.add(x + (Math.random() - .5) * .7, 1.3, 5.6 + Math.random() * .6, .02, .35, 0, { life: 3.4, size: .30, c: [.9, .88, .84], a: .10 }); } loop('boil', .05); } },
   // the smithy: the glow of the fires comes up through the window
@@ -1954,7 +2542,7 @@ const TR = {
   // the company house: the whole mountain on one table
   mine: { sh: 'C', n: 'The director’s rooms', sub: 'The whole mountain stands on your table, and somebody has painted every tunnel into it', out: 'Down to the company house', dado: wood9([.46, .33, .24], 1.05), wall: [.52, .62, .50], tim: [.46, .33, .24], lid: [.96, .92, .82], bc: [.50, .36, .26], floor: [.80, .58, .42], frame: 'panel', jamb: [.62, .60, .58], jm: 'rock', lat: 1, side: 1,
     own(b, I) {
-      const X = 6.35, Z = 1.35, w = 2.1, d = 1.4, y = .84, n = light$h_big() ? 34 : 62, H = (u, v) => { const e = Math.min(u, 1 - u, v, 1 - v), p = Math.exp(-((u - .42) ** 2 * 9 + (v - .46) ** 2 * 10)) * .52 + Math.exp(-((u - .74) ** 2 * 22 + (v - .35) ** 2 * 18)) * .26, q = (.5 - Math.abs(noise3(u * 6, v * 6, 3))) * .34 + noise3(u * 15, v * 15, 5) * .10; return Math.max(.004, (p + q * (p + .25)) * Math.min(1, e * 9)); };
+      const X = 6.35, Z = 1.35, w = 2.1, d = 1.4, y = .84, n = light() ? 34 : 62, H = (u, v) => { const e = Math.min(u, 1 - u, v, 1 - v), p = Math.exp(-((u - .42) ** 2 * 9 + (v - .46) ** 2 * 10)) * .52 + Math.exp(-((u - .74) ** 2 * 22 + (v - .35) ** 2 * 18)) * .26, q = (.5 - Math.abs(noise3(u * 6, v * 6, 3))) * .34 + noise3(u * 15, v * 15, 5) * .10; return Math.max(.004, (p + q * (p + .25)) * Math.min(1, e * 9)); };
       Room.table(b, X, Z, w + .12, d + .12, y, { turn: 1, leg: .10, c: [.62, .48, .38] }); for (const s of [-1, 1]) { W2$h_big(b, 'oak', w + .1, .08, .05, X, y + .04, Z + s * (d / 2 + .02), { c: DK, r: .008 }); W2$h_big(b, 'oak', .05, .08, d, X + s * (w / 2 + .02), y + .04, Z, { c: DK, r: .008 }); }
       b.geo('clay', Props.grid(n, Math.round(n * .7), (u, v) => { const h = H(u, v); return [(u - .5) * w, h, (v - .5) * d, u * 3, v * 2, h + noise3(u * 20, v * 20, 4) * .05 > .47 ? [.62, .64, .68] : h > .22 ? mul([.24, .22, .20], .8 + noise3(u * 30, v * 30, 1) * .7) : h > .05 ? mul([.085, .125, .055], .8 + noise3(u * 24, v * 24, 2) * .9) : [.17, .18, .085]]; }), X, y + .012, Z, {});
       for (const [u, v, c] of [[.42, .70, [.7, .12, .08]], [.56, .60, [.12, .28, .5]], [.30, .56, [.86, .66, .18]], [.70, .52, [.7, .12, .08]]]) { const p = [X + (u - .5) * w, y + H(u, v), Z + (v - .5) * d]; b.geo('black', new THREE.CircleGeometry(.030, 14), p[0], p[1] + .03, p[2] + .02, { rx: -.5, c: [.05, .05, .05] }); rod$h_big(b, 'brass', [p, [p[0], p[1] + .16, p[2]]], .0025, { c: BR, n: 1, k: 5 }); W2$h_big(b, 'cloth', .055, .034, .002, p[0] + .028, p[1] + .142, p[2], { c, r: .0005 }); } b.solid(X, Z, w + .2, d + .2, { y0: -.1, y1: 1.4 }); lamp9(I, X, 2.3, Z, 3, { r: 4, day: .5 });
@@ -1997,7 +2585,7 @@ function pane(b, W, x0, zm, m, c, nx, ny) {
 // trees in front of the joinery
 function forest(b, x0) {
   b.smooth('daysky', [[x0 - 11, -3, 20], [x0 - 11, -3, -20], [x0 - 11, 14, -20], [x0 - 11, 14, 20]], Array(4).fill([1, 0, 0]), [[0, .50], [1, .50], [1, .95], [0, .95]], { c: [1.05, 1.08, 1.05] }); b.quad('grass', [x0 - 11, -.2, 18], [x0 - .5, -1.6, 18], [x0 - .5, -1.6, -18], [x0 - 11, -.2, -18], { c: [.7, .8, .5] });
-  const r = RNG(44); for (const [x, z, s, sd] of [[-3.6, -3.4, 1.0, 3], [-5.4, 1.6, 1.15, 8], [-3.9, 5.0, .95, 5], [-7.4, -1.0, 1.3, 11], [-8.0, 5.8, 1.2, 14], [-7.8, -6.6, 1.25, 17]]) { const T = Gr.broadleaf(sd, { R: 2.0, n: light$h_big() ? 60 : 130, low: .4 }); if (T?.wood) b.geo('bark', T.wood, x0 + x, -1.4, z, { s: [s, s, s], ry: r() * 6, c: [1.4, 1.2, 1.0] }); if (T?.leaf) b.geo('leaf', T.leaf, x0 + x, -1.4, z, { s: [s, s, s], ry: r() * 6, c: [.62, .70, .46] }); }
+  const r = RNG(44); for (const [x, z, s, sd] of [[-3.6, -3.4, 1.0, 3], [-5.4, 1.6, 1.15, 8], [-3.9, 5.0, .95, 5], [-7.4, -1.0, 1.3, 11], [-8.0, 5.8, 1.2, 14], [-7.8, -6.6, 1.25, 17]]) { const T = Gr.broadleaf(sd, { R: 2.0, n: light() ? 60 : 130, low: .4 }); if (T?.wood) b.geo('bark', T.wood, x0 + x, -1.4, z, { s: [s, s, s], ry: r() * 6, c: [1.4, 1.2, 1.0] }); if (T?.leaf) b.geo('leaf', T.leaf, x0 + x, -1.4, z, { s: [s, s, s], ry: r() * 6, c: [.62, .70, .46] }); }
 }
 const portrait = (b, x, y, w, h, c, r, land) => { framedPic(b, 'painted', x, y, w, h, {}); b.geo('painted', new THREE.PlaneGeometry(w, h), x, y, .014, { c }); if (land) { b.geo('painted', new THREE.PlaneGeometry(w, h * .45), x, y + h * .27, .015, { c: [.62, .68, .70] }); b.geo('painted', new THREE.CircleGeometry(w * .22, 24, 0, PI), x - w * .12, y + h * .02, .016, { c: [.34, .42, .28] }); return; } b.geo('painted', new THREE.CircleGeometry(w * .34, 26, 0, PI), x, y - h / 2 + .002, .015, { s: [1, 1.05, 1], c: mul(c, .45) }); b.geo('painted', new THREE.CircleGeometry(w * .145, 26), x, y + h * .08, .016, { s: [1, 1.25, 1], c: [.74, .56, .44] }); b.geo('painted', new THREE.CircleGeometry(w * .150, 26, .1, PI - .2), x, y + h * .13, .0165, { s: [1, 1.05, 1], c: mul([.4, .36, .32], .5 + r()) }); b.geo('painted', new THREE.CircleGeometry(w * .10, 20, PI, PI), x, y + h * .035, .0168, { s: [1, 1.1, 1], c: mul([.5, .46, .42], .5 + r()) }); };
 // two armchairs in the bay, with a small table between them
@@ -2053,9 +2641,9 @@ const $wrightrooms = (() => {
 
 
 
-const { put, rbox } = Props, E = PI / 2, OK = [.46, .37, .28], PALE = [.92, .86, .68], GLOW = [.85, .26, .06], SM = () => light$wrightrooms() ? .5 : 1, seg = n => Math.max(8, Math.round(n * SM()));
+const { put, rbox } = Props, E = PI / 2, OK = [.46, .37, .28], PALE = [.92, .86, .68], GLOW = [.85, .26, .06], SM = () => light() ? .5 : 1, seg = n => Math.max(8, Math.round(n * SM()));
 const solid = (n, c, r = .7, m = 0) => MATS[n] || defMat(n, new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, vertexColors: true }));
-const ring = (b, m, R, r, x, y, z, o = {}) => b.geo(m, new THREE.TorusGeometry(R, r, light$wrightrooms() ? 5 : 8, seg(o.n || 28), o.arc || TAU), x, y, z, o);
+const ring = (b, m, R, r, x, y, z, o = {}) => b.geo(m, new THREE.TorusGeometry(R, r, light() ? 5 : 8, seg(o.n || 28), o.arc || TAU), x, y, z, o);
 const ball = (b, m, r, x, y, z, o = {}) => b.geo(m, new THREE.SphereGeometry(r, seg(18), seg(12)), x, y, z, o);
 const turn = (b, m, P, x, y, z, o = {}) => b.geo(m, lathe$wrightrooms(P, seg(o.n || 28)), x, y, z, o);
 // a counter: a thick top, panels in front, somewhere to stand behind it. front: +z
@@ -2070,7 +2658,7 @@ const frame = (b, x, y, w, h, c) => { for (const s of [-1, 1]) { W2$wrightrooms(
 function hang9(I, id, W9) {
   I.wall9 = () => {
     if (I.G9) { I.G9.traverse(o => { if (o.isMesh && !o.geometry?.userData.keep) o.geometry?.dispose?.(); }); I.scene.remove(I.G9); } const G = I.G9 = new THREE.Group(); I.scene.add(G); I.hot = I.hot.filter(h => h.id !== 'gift'); const L = Wr$wrightrooms.st().wall[id] || []; if (!L.length) { const p = W9[1]; I.spot('gift', p[0], p[1] + .15, p[2], 'An empty shelf with a card on it: \u201cMade by our customers\u201d', 1.7); return; }
-    L.slice(-W9.length).forEach((it, i) => { const [x, y, z, ry, k = .3] = W9[i], m = isGlass(it.design) ? glassMesh(it, 1, light$wrightrooms() ? 14 : 24) : itemGroup(it, {}), g = new THREE.Group(), bx = new THREE.Box3().setFromObject(m), q = bx.getSize(new THREE.Vector3()), e = Math.min(k / Math.max(q.x, .001), k * 1.15 / Math.max(q.y, .001), k / Math.max(q.z, .001)), c = bx.getCenter(new THREE.Vector3()); m.position.set(-c.x, -bx.min.y, -c.z); g.add(m); g.scale.setScalar(e); g.position.set(x, y + .002, z); g.rotation.y = ry; g.traverse(o => { if (o.isMesh) o.castShadow = false; }); G.add(g); });
+    L.slice(-W9.length).forEach((it, i) => { const [x, y, z, ry, k = .3] = W9[i], m = isGlass(it.design) ? glassMesh(it, 1, light() ? 14 : 24) : itemGroup(it, {}), g = new THREE.Group(), bx = new THREE.Box3().setFromObject(m), q = bx.getSize(new THREE.Vector3()), e = Math.min(k / Math.max(q.x, .001), k * 1.15 / Math.max(q.y, .001), k / Math.max(q.z, .001)), c = bx.getCenter(new THREE.Vector3()); m.position.set(-c.x, -bx.min.y, -c.z); g.add(m); g.scale.setScalar(e); g.position.set(x, y + .002, z); g.rotation.y = ry; g.traverse(o => { if (o.isMesh) o.castShadow = false; }); G.add(g); });
     const p = W9[Math.min(L.length, W9.length) - 1]; I.spot('gift', p[0], p[1] + .15, p[2], () => `Your ${itemName(L[L.length - 1]).replace(/^[A-Z]/, a => a.toLowerCase())}. It has a place of its own here`, 1.7);
   };
 }
@@ -2083,7 +2671,7 @@ const LOCK = {
     const { w, d, h } = LOCK, W = w / 2, D = d / 2, r = RNG(41), DK = [.34, .25, .19], G = [.10, .17, .17]; saleMats();
     shell(b, I, { w, d, h, wall: 'plaster', wc: [.50, .60, .60], dado: 1.0, dc: DK, holes: { s: [{ x: 1.9, y: 0, w: 1.05, h: 2.12, door: 1, c: G }, { x: -.9, y: .9, w: 2.3, h: 1.4, c: G }], n: [] } }); slabs(b, 'flag', -W, -D, W, D, 0, .5, [.62, .60, .56], [.36, .36, .38]); beams(b, w, d, h, { gap: 1.1, c: [.30, .21, .15] });
     // the wall of keys
-    inside(b, -.25, 0, -D, 0, () => { W2$wrightrooms(b, 'soft', 3.5, 1.36, .02, 0, 1.78, .012, { c: [.07, .13, .10], r: .003 }); frame(b, 0, 1.78, 3.5, 1.36, mul(DK, 1.3)); const nx = light$wrightrooms() ? 17 : 28; for (let j = 0; j < 6; j++) for (let i = 0; i < nx; i++) { if (r() < .07) continue; const x = -1.66 + (i + .5) * 3.32 / nx, y = 2.39 - j * .218, s = 1.15 + r() * .55 - (j > 3 ? .12 : 0), m = r() < .3 ? 'brass' : r() < .7 ? 'steel' : 'iron', c = m === 'iron' ? [.9, .86, .82] : [1.5, 1.45, 1.3], L = .072 * s, R = .017 * s, a = (r() - .5) * .16; b.geo('brass', new THREE.CylinderGeometry(.003, .003, .03, 6), x, y, .03, { rx: E }); inside(b, x, y, .034, 0, () => { ring(b, m, R, .0036 * s, Math.sin(a) * R, -R, 0, { n: 16, c }); rod$wrightrooms(b, m, [[Math.sin(a) * 2 * R, -2 * R, 0], [Math.sin(a) * (2 * R + L), -2 * R - L, 0]], .0034 * s, { n: 1, k: 6, c }); for (let t = 0; t < 2; t++) b.box(m, Math.sin(a) * (2 * R + L * .8) + .009 * s, -2 * R - L * (.72 + t * .2) - .006 * s, 0, .015 * s, .009 * s, .004, { c }); }); } });
+    inside(b, -.25, 0, -D, 0, () => { W2$wrightrooms(b, 'soft', 3.5, 1.36, .02, 0, 1.78, .012, { c: [.07, .13, .10], r: .003 }); frame(b, 0, 1.78, 3.5, 1.36, mul(DK, 1.3)); const nx = light() ? 17 : 28; for (let j = 0; j < 6; j++) for (let i = 0; i < nx; i++) { if (r() < .07) continue; const x = -1.66 + (i + .5) * 3.32 / nx, y = 2.39 - j * .218, s = 1.15 + r() * .55 - (j > 3 ? .12 : 0), m = r() < .3 ? 'brass' : r() < .7 ? 'steel' : 'iron', c = m === 'iron' ? [.9, .86, .82] : [1.5, 1.45, 1.3], L = .072 * s, R = .017 * s, a = (r() - .5) * .16; b.geo('brass', new THREE.CylinderGeometry(.003, .003, .03, 6), x, y, .03, { rx: E }); inside(b, x, y, .034, 0, () => { ring(b, m, R, .0036 * s, Math.sin(a) * R, -R, 0, { n: 16, c }); rod$wrightrooms(b, m, [[Math.sin(a) * 2 * R, -2 * R, 0], [Math.sin(a) * (2 * R + L), -2 * R - L, 0]], .0034 * s, { n: 1, k: 6, c }); for (let t = 0; t < 2; t++) b.box(m, Math.sin(a) * (2 * R + L * .8) + .009 * s, -2 * R - L * (.72 + t * .2) - .006 * s, 0, .015 * s, .009 * s, .004, { c }); }); } });
     // counter with a lock in pieces
     counter(b, -.35, -1.02, 2.9, .66, mul(DK, 1.25)); { const y = .99, z = -1.0; W2$wrightrooms(b, 'soft', .86, .006, .46, -.45, y, z, { c: [.10, .22, .17], r: .003 }); W2$wrightrooms(b, 'steel', .3, .012, .2, -.6, y + .012, z, { c: [.72, .74, .78], r: .004 }); for (const [x, q, R] of [[-.68, -.04, .034], [-.6, .03, .026], [-.53, -.03, .02]]) { b.geo('brass', new THREE.CylinderGeometry(R, R, .009, seg(22)), x, y + .024, z + q); ball(b, 'steel', .006, x, y + .031, z + q); } for (let i = 0; i < 5; i++) W2$wrightrooms(b, 'brass', .11, .005, .013, -.27, y + .008, z - .13 + i * .045, { ry: (r() - .5) * .3, r: .001 }); for (let i = 0; i < 6; i++) b.geo('steel', new THREE.CylinderGeometry(.004, .004, .01, 8), -.14 + r() * .08, y + .008, z - .1 + r() * .2); rod$wrightrooms(b, 'steel', [[-.12, y + .012, z + .16], [.1, y + .012, z + .12]], .003, { n: 1, k: 6 }); rod$wrightrooms(b, 'oak', [[.1, y + .012, z + .12], [.19, y + .012, z + .103]], .009, { n: 1, k: 8, c: PALE });
       turn(b, 'brass', [[0, 0], [.07, 0], [.072, .012], [.02, .024], [.008, .05]], -1.2, y, z + .05); rod$wrightrooms(b, 'brass', [[-1.2, y + .04, z + .05], [-1.2, y + .26, z + .05], [-1.12, y + .33, z + .05], [-.98, y + .3, z + .05]], .006, { n: 20, k: 8 }); ring(b, 'brass', .06, .007, -.93, y + .27, z + .05, { rx: E * .82, n: 30 }); b.geo('glass', new THREE.CylinderGeometry(.056, .056, .006, seg(28)), -.93, y + .27, z + .05, { rx: -.28 }); Room.openBook(b, .62, y, z + .02, .15, .21, -.12); Room.inkwell(b, .92, y, z - .12); }
@@ -2123,7 +2711,7 @@ const FIT = {
     // little drawers, one of every wood there is
     inside(b, 1.95, 0, -D, 0, () => { const nx = 8, ny = 6, L = 3.2; W2$wrightrooms(b, 'oak', L, 1.62, .36, 0, .83, .18, { c: mul(OK, .8), r: .01 }); W2$wrightrooms(b, 'oak', L + .08, .045, .42, 0, 1.66, .21, { c: OK, r: .012 }); for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const c = TINT[(i * 3 + j * 2 + (i * j) % 3) % 5][1]; Room.drawer(b, -L / 2 + .06 + (i + .5) * (L - .12) / nx, .15 + (j + .5) * .245, .36, (L - .12) / nx - .02, .225, 0, { c: mul(c, .9 + r() * .2) }); } b.solid(0, .2, 3.3, .5); put(b, 'clock', -1.2, 1.685, .2, { s: .8 }); Props.mug(b, .45, 1.685, .24, [.5, .62, .7]); for (let i = 0; i < 4; i++) Props.book(b, .9 + i * .012, 1.685 + i * .034, .2, .17, .23, .032, [[.36, .12, .1], [.12, .2, .3], [.3, .26, .12], [.14, .24, .16]][i], { ry: (r() - .5) * .3 }); });
     // the bench he stands at, with shavings
-    Room.table(b, -1.1, -.55, 2.5, .82, .9, { c: [1.0, .91, .73], leg: .11 }); b.solid(-1.1, -.55, 2.55, .86); { const y = .9, z = -.55; W2$wrightrooms(b, 'oak', 1.5, .032, .22, -1.2, y + .018, z + .08, { c: [1.0, .74, .5], ry: .03 }); inside(b, -.72, y + .035, z + .08, .05, () => { W2$wrightrooms(b, 'oak', .30, .06, .07, 0, .03, 0, { c: [.6, .38, .24], r: .008 }); W2$wrightrooms(b, 'steel', .006, .11, .05, -.02, .085, 0, { r: .001, rz: -.5 }); ball(b, 'oak', .021, .11, .078, 0, { c: [.5, .3, .2] }); rod$wrightrooms(b, 'oak', [[-.13, .05, 0], [-.145, .11, 0], [-.11, .135, 0]], .013, { n: 10, k: 8, c: [.5, .3, .2] }); }); for (let i = 0; i < (light$wrightrooms() ? 14 : 34); i++) { const R = .016 + r() * .018, on = i < 12, x = on ? -.5 + r() * .6 : -2.2 + r() * 2.4, q = on ? z - .25 + r() * .6 : -.02 + r() * .7; b.geo('oak', new THREE.CylinderGeometry(R, R, .03 + r() * .03, 12, 1, true, 0, 4.4), x, (on ? y : 0) + R * .9, q, { rx: E, rz: r() * 6, c: [1.25, 1.0, .72], ds: 1 }); } Room.calipers(b, -1.85, y + .004, z + .1, .6); put(b, 'pot', -2.12, y, z - .18, { s: .42 }); Props.mug(b, .02, y, z - .22, [.72, .4, .28]); rod$wrightrooms(b, 'oak', [[-2.2, y + .012, z + .3], [-1.0, y + .012, z + .31]], .011, { n: 1, k: 4, c: [1.1, .9, .5] }); }
+    Room.table(b, -1.1, -.55, 2.5, .82, .9, { c: [1.0, .91, .73], leg: .11 }); b.solid(-1.1, -.55, 2.55, .86); { const y = .9, z = -.55; W2$wrightrooms(b, 'oak', 1.5, .032, .22, -1.2, y + .018, z + .08, { c: [1.0, .74, .5], ry: .03 }); inside(b, -.72, y + .035, z + .08, .05, () => { W2$wrightrooms(b, 'oak', .30, .06, .07, 0, .03, 0, { c: [.6, .38, .24], r: .008 }); W2$wrightrooms(b, 'steel', .006, .11, .05, -.02, .085, 0, { r: .001, rz: -.5 }); ball(b, 'oak', .021, .11, .078, 0, { c: [.5, .3, .2] }); rod$wrightrooms(b, 'oak', [[-.13, .05, 0], [-.145, .11, 0], [-.11, .135, 0]], .013, { n: 10, k: 8, c: [.5, .3, .2] }); }); for (let i = 0; i < (light() ? 14 : 34); i++) { const R = .016 + r() * .018, on = i < 12, x = on ? -.5 + r() * .6 : -2.2 + r() * 2.4, q = on ? z - .25 + r() * .6 : -.02 + r() * .7; b.geo('oak', new THREE.CylinderGeometry(R, R, .03 + r() * .03, 12, 1, true, 0, 4.4), x, (on ? y : 0) + R * .9, q, { rx: E, rz: r() * 6, c: [1.25, 1.0, .72], ds: 1 }); } Room.calipers(b, -1.85, y + .004, z + .1, .6); put(b, 'pot', -2.12, y, z - .18, { s: .42 }); Props.mug(b, .02, y, z - .22, [.72, .4, .28]); rod$wrightrooms(b, 'oak', [[-2.2, y + .012, z + .3], [-1.0, y + .012, z + .31]], .011, { n: 1, k: 4, c: [1.1, .9, .5] }); }
     // a cabinet that has no front yet
     inside(b, 1.55, 0, -.7, -.35, () => { const c = [1.02, .88, .67]; for (const s of [-1, 1]) W2$wrightrooms(b, 'oak', .03, 1.62, .42, s * .5, .87, 0, { c, r: .004 }); W2$wrightrooms(b, 'oak', 1.0, 1.6, .014, 0, .87, -.2, { c: mul(c, .8), r: .003 }); for (const y of [.08, .55, 1.0, 1.4, 1.67]) W2$wrightrooms(b, 'oak', 1.0, .026, .41, 0, y, 0, { c: mul(c, y > 1.6 ? 1.1 : .95), r: .004 }); W2$wrightrooms(b, 'oak', .49, 1.5, .026, .9, .78, .12, { c: mul(c, 1.05), r: .005, rz: -.12, ry: .3 }); b.solid(.15, 0, 1.6, .62); });
     // her drawings
@@ -2151,7 +2739,7 @@ const STO = {
     inside(b, W, 0, -.75, -E, () => { const G = [.10, .30, .22]; b.box('dress', 0, 0, .46, 1.62, .28, .92, { c: [.66, .6, .52], no: 'b' }); b.box('brick', 0, .28, .42, 1.42, 1.62, .74, { c: [.7, .5, .42], no: 'b' }); const til = (x, y, z, ry, q) => { inside(b, x, y, z, ry, () => { W2$wrightrooms(b, 'enamel', .222, .222, .03, 0, 0, .01, { c: mul(G, .8 + r() * .45), r: .012 }); if (q) { ring(b, 'enamel', .05, .009, 0, 0, .026, { n: 18, c: mul(G, 1.7) }); ball(b, 'enamel', .02, 0, 0, .026, { s: [1, 1, .5], c: mul(G, 1.9) }); } }); }; for (let j = 0; j < 7; j++) { for (let i = 0; i < 6; i++) { if (j < 3 && (i === 2 || i === 3)) continue; til(-.58 + i * .232, .41 + j * .232, .795, 0, (i + j) % 2 === 0); } for (const s of [-1, 1]) for (let i = 0; i < 3; i++) til(s * .715, .41 + j * .232, .14 + i * .232, s * E, 0); } W2$wrightrooms(b, 'enamel', 1.6, .09, .92, 0, 1.96, .42, { c: mul(G, 1.4), r: .03 }); W2$wrightrooms(b, 'enamel', 1.44, .07, .8, 0, 2.04, .42, { c: mul(G, 1.1), r: .02 }); W2$wrightrooms(b, 'cast', .46, .66, .04, 0, .63, .81, { c: [.28, .27, .28], r: .02 }); b.box('black', 0, .5, .832, .3, .3, .004); for (let i = 0; i < 6; i++) b.box('embers', -.125 + i * .05, .5, .834, .018, .28, .003, { c: GLOW }); ball(b, 'brass', .02, .19, .66, .85); b.geo('cast', new THREE.CylinderGeometry(.09, .09, h - 2.05, seg(20)), 0, (h + 2.05) / 2, .3, { c: [.13, .13, .15] });
       for (const s of [-1, 1]) b.box('dress', s * .7, 0, 1.12, .12, .42, .42, { c: [.6, .54, .46], no: 'b' }); W2$wrightrooms(b, 'oak', 1.62, .05, .46, 0, .445, 1.13, { c: [.8, .6, .42], r: .012 }); b.solid(0, .62, 1.66, 1.5, { y1: 2 }); }); I.fire(V3(W - .8, .5, -.75), V3(W - 1.2, .75, -.75), 2.4, .01);
     // a small melting furnace, cut open in the drawing beside it, burning in earnest
-    { const x = 2.55, z = 2.15, pr = [[0, .46], [.7, .45], [1.0, .36], [1.16, .2], [1.18, .165], [1.36, .165]], Rat = y => { let k = 1; while (k < pr.length - 1 && pr[k][0] < y) k++; const [a, c] = [pr[k - 1], pr[k]]; return a[1] + (c[1] - a[1]) * Math.min(1, (y - a[0]) / (c[0] - a[0])); }; turn(b, 'dress', [[0, 0], [.435, 0], [.425, .7], [.335, 1.0], [.18, 1.16], [.14, 1.18], [.14, 1.36], [.1, 1.36], [.1, 1.2]], x, 0, z, { c: [.36, .32, .28], n: 34 }); for (let j = 0; j < 19; j++) { const y = .036 + j * .0715, R = Rat(y), m = Math.max(5, Math.round(TAU * R / (light$wrightrooms() ? .24 : .17))), w9 = TAU * R / m - .008, sl = (Rat(y + .03) - Rat(y - .03)) / .06; for (let i = 0; i < m; i++) { const q = (i + (j % 2) * .5) / m * TAU; inside(b, x + Math.sin(q) * (R - .025), y, z + Math.cos(q) * (R - .025), q, () => W2$wrightrooms(b, 'dress', w9, .063, .06, 0, 0, 0, { rx: Math.atan(sl) * .8, c: mul([.40, .16, .095], .6 + r() * .6), r: .006 })); } } for (const y of [.22, .66]) ring(b, 'iron', .472, .014, x, y, z, { rx: E, n: 40, c: [.4, .4, .42] }); inside(b, x, 0, z, PI + .55, () => { b.geo('black', new THREE.CylinderGeometry(.14, .14, .05, seg(24)), 0, .42, .45, { rx: E }); b.geo('embers', new THREE.CircleGeometry(.12, seg(24)), 0, .42, .48, { c: GLOW }); ring(b, 'iron', .15, .022, 0, .42, .46, { n: 30 }); }); b.solid(x, z, .95, .95); I.fire(V3(x, .42, z), V3(x - .5, .7, z - .75), 2.6, .01); }
+    { const x = 2.55, z = 2.15, pr = [[0, .46], [.7, .45], [1.0, .36], [1.16, .2], [1.18, .165], [1.36, .165]], Rat = y => { let k = 1; while (k < pr.length - 1 && pr[k][0] < y) k++; const [a, c] = [pr[k - 1], pr[k]]; return a[1] + (c[1] - a[1]) * Math.min(1, (y - a[0]) / (c[0] - a[0])); }; turn(b, 'dress', [[0, 0], [.435, 0], [.425, .7], [.335, 1.0], [.18, 1.16], [.14, 1.18], [.14, 1.36], [.1, 1.36], [.1, 1.2]], x, 0, z, { c: [.36, .32, .28], n: 34 }); for (let j = 0; j < 19; j++) { const y = .036 + j * .0715, R = Rat(y), m = Math.max(5, Math.round(TAU * R / (light() ? .24 : .17))), w9 = TAU * R / m - .008, sl = (Rat(y + .03) - Rat(y - .03)) / .06; for (let i = 0; i < m; i++) { const q = (i + (j % 2) * .5) / m * TAU; inside(b, x + Math.sin(q) * (R - .025), y, z + Math.cos(q) * (R - .025), q, () => W2$wrightrooms(b, 'dress', w9, .063, .06, 0, 0, 0, { rx: Math.atan(sl) * .8, c: mul([.40, .16, .095], .6 + r() * .6), r: .006 })); } } for (const y of [.22, .66]) ring(b, 'iron', .472, .014, x, y, z, { rx: E, n: 40, c: [.4, .4, .42] }); inside(b, x, 0, z, PI + .55, () => { b.geo('black', new THREE.CylinderGeometry(.14, .14, .05, seg(24)), 0, .42, .45, { rx: E }); b.geo('embers', new THREE.CircleGeometry(.12, seg(24)), 0, .42, .48, { c: GLOW }); ring(b, 'iron', .15, .022, 0, .42, .46, { n: 30 }); }); b.solid(x, z, .95, .95); I.fire(V3(x, .42, z), V3(x - .5, .7, z - .75), 2.6, .01); }
     // bricks, coal, pipes
     for (let i = 0; i < 6; i++) for (let j = 0; j < 7; j++) W2$wrightrooms(b, 'dress', .22, .066, .105, -W + .28 + (i % 2) * .235, .035 + j * .07, 1.55 + Math.floor(i / 2) * .115 + (j % 2) * .01, { c: mul([.42, .17, .10], .6 + r() * .6), ry: (r() - .5) * .05, r: .004 }); b.solid(-W + .4, 1.66, .55, .42); Room.coalHeap(b, 1.75, -2.72, .42, .34); b.solid(1.8, -2.75, .7, .6); inside(b, 2.75, 0, -D, 0, () => { for (let i = 0; i < 5; i++) b.geo('cast', new THREE.CylinderGeometry(.075, .075, 1.0 + (i % 3) * .3, seg(16), 1, true), -.5 + i * .2, .52 + (i % 3) * .15, .12 + (i % 2) * .1, { rz: (i - 2) * .025, c: [.15, .155, .17], ds: 1 }); for (const [x, y] of [[-.4, 1.9], [.1, 2.0], [.5, 1.86]]) { b.geo('cast', new THREE.TorusGeometry(.16, .07, 10, seg(18), E), x, y, .1, { c: [.16, .165, .18], ds: 1 }); } });
     for (const y of [1.5, 1.98]) shelf9(b, -2.32, y, -D, 1.36, .34, 0, [.4, .28, .2]);
@@ -2166,9 +2754,9 @@ const STO = {
 // ---------- 4. Staveley's cooperage ----------
 // a barrel of our own: staves and hoops. o.open: no lid, dark inside
 function cask(b, x, y, z, R, H, o = {}) {
-  const c = o.c || [.78, .56, .38], B = o.belly ?? 1.18, n = light$wrightrooms() ? 12 : o.n || 18, P = t => R * (1 + (B - 1) * (1 - (2 * t - 1) ** 2)); inside(b, x, y, z, o.ry || 0, () => { const K = () => { for (let i = 0; i < n; i++) { const a = i / n * TAU, e = (i + .97) / n * TAU, q = mul(c, .82 + ((i * 7) % 5) * .08), m = light$wrightrooms() ? 4 : 7; for (let j = 0; j < m; j++) { const t = j / m, u = (j + 1) / m, r0 = P(t), r1 = P(u), pt = (g, rr, yy) => [Math.cos(g) * rr, yy * H, Math.sin(g) * rr]; b.quad('oak', pt(e, r0, t), pt(a, r0, t), pt(a, r1, u), pt(e, r1, u), { c: q, uv: [i * .13, t] }); if (o.open) b.quad('oak', pt(a, r0 - .02, t), pt(e, r0 - .02, t), pt(e, r1 - .02, u), pt(a, r1 - .02, u), { c: mul(q, .5) }); } } for (const t of o.hoops || [.06, .26, .74, .94]) b.geo(o.hm || 'iron', new THREE.CylinderGeometry(P(t + .02) + .005, P(t - .02) + .005, H * .05, seg(34), 1, true), 0, t * H, 0, { c: [.46, .45, .46], ds: 1 }); if (o.open) ring(b, 'oak', R - .01, .011, 0, H, 0, { rx: E, n: 34, c: mul(c, 1.1) }); else for (const [yy, s] of [[H - .025, -E], [.02, E]]) b.geo('oak', new THREE.CircleGeometry(R - .004, seg(34)), 0, yy, 0, { rx: s, c: mul(c, .92) }); }; K(); });
+  const c = o.c || [.78, .56, .38], B = o.belly ?? 1.18, n = light() ? 12 : o.n || 18, P = t => R * (1 + (B - 1) * (1 - (2 * t - 1) ** 2)); inside(b, x, y, z, o.ry || 0, () => { const K = () => { for (let i = 0; i < n; i++) { const a = i / n * TAU, e = (i + .97) / n * TAU, q = mul(c, .82 + ((i * 7) % 5) * .08), m = light() ? 4 : 7; for (let j = 0; j < m; j++) { const t = j / m, u = (j + 1) / m, r0 = P(t), r1 = P(u), pt = (g, rr, yy) => [Math.cos(g) * rr, yy * H, Math.sin(g) * rr]; b.quad('oak', pt(e, r0, t), pt(a, r0, t), pt(a, r1, u), pt(e, r1, u), { c: q, uv: [i * .13, t] }); if (o.open) b.quad('oak', pt(a, r0 - .02, t), pt(e, r0 - .02, t), pt(e, r1 - .02, u), pt(a, r1 - .02, u), { c: mul(q, .5) }); } } for (const t of o.hoops || [.06, .26, .74, .94]) b.geo(o.hm || 'iron', new THREE.CylinderGeometry(P(t + .02) + .005, P(t - .02) + .005, H * .05, seg(34), 1, true), 0, t * H, 0, { c: [.46, .45, .46], ds: 1 }); if (o.open) ring(b, 'oak', R - .01, .011, 0, H, 0, { rx: E, n: 34, c: mul(c, 1.1) }); else for (const [yy, s] of [[H - .025, -E], [.02, E]]) b.geo('oak', new THREE.CircleGeometry(R - .004, seg(34)), 0, yy, 0, { rx: s, c: mul(c, .92) }); }; K(); });
 }
-const lying = (b, x, y, z, R, H, ry, o) => { const g = b.at; void g; inside(b, x, y, z, ry, () => { const n = light$wrightrooms() ? 12 : 18, c = o.c || [.74, .52, .35], P = t => R * (1 + .16 * (1 - (2 * t - 1) ** 2)); for (let i = 0; i < n; i++) { const a = i / n * TAU, e = (i + .97) / n * TAU, q = mul(c, .82 + ((i * 7) % 5) * .08), m = light$wrightrooms() ? 4 : 7, pt = (h, rr, t) => [Math.cos(h) * rr, Math.sin(h) * rr, (t - .5) * H]; for (let j = 0; j < m; j++) { const t = j / m, u = (j + 1) / m; b.quad('oak', pt(a, P(t), t), pt(e, P(t), t), pt(e, P(u), u), pt(a, P(u), u), { c: q, uv: [i * .13, t] }); } } for (const t of [.06, .27, .73, .94]) b.geo('iron', new THREE.CylinderGeometry(P(t) + .005, P(t) + .005, H * .05, seg(34), 1, true), 0, 0, (t - .5) * H, { rx: E, c: [.46, .45, .46], ds: 1 }); b.geo('oak', new THREE.CircleGeometry(R, seg(34)), 0, 0, H / 2 - .03, { c: mul(c, .95) }); b.geo('oak', new THREE.CylinderGeometry(.022, .018, .05, 12), 0, -R * .6, H / 2 - .01, { rx: E, c: PALE }); }); };
+const lying = (b, x, y, z, R, H, ry, o) => { const g = b.at; void g; inside(b, x, y, z, ry, () => { const n = light() ? 12 : 18, c = o.c || [.74, .52, .35], P = t => R * (1 + .16 * (1 - (2 * t - 1) ** 2)); for (let i = 0; i < n; i++) { const a = i / n * TAU, e = (i + .97) / n * TAU, q = mul(c, .82 + ((i * 7) % 5) * .08), m = light() ? 4 : 7, pt = (h, rr, t) => [Math.cos(h) * rr, Math.sin(h) * rr, (t - .5) * H]; for (let j = 0; j < m; j++) { const t = j / m, u = (j + 1) / m; b.quad('oak', pt(a, P(t), t), pt(e, P(t), t), pt(e, P(u), u), pt(a, P(u), u), { c: q, uv: [i * .13, t] }); } } for (const t of [.06, .27, .73, .94]) b.geo('iron', new THREE.CylinderGeometry(P(t) + .005, P(t) + .005, H * .05, seg(34), 1, true), 0, 0, (t - .5) * H, { rx: E, c: [.46, .45, .46], ds: 1 }); b.geo('oak', new THREE.CircleGeometry(R, seg(34)), 0, 0, H / 2 - .03, { c: mul(c, .95) }); b.geo('oak', new THREE.CylinderGeometry(.022, .018, .05, 12), 0, -R * .6, H / 2 - .01, { rx: E, c: PALE }); }); };
 const COO = {
   n: 'Staveley\u2019s cooperage', w: 7.8, d: 6.6, h: 3.1, door: 2.4, sun: [-2, 6, 8], hemi: 2.5, wall9: [[-1.05, 1.52, -3.1, 0], [-.65, 1.52, -3.1, 0], [-.25, 1.52, -3.1, 0], [-1.05, 1.98, -3.1, 0], [-.65, 1.98, -3.1, 0], [-.25, 1.98, -3.1, 0]],
   build(b, I) {
@@ -2177,7 +2765,7 @@ const COO = {
     // barrels lying in their cradle, two rows of them
     for (const [x, y, k] of [[1.05, .44, 0], [1.98, .44, 1], [2.91, .44, 2], [1.515, 1.2, 1], [2.445, 1.2, 0]]) lying(b, x, y, -D + .66, .37, 1.02, 0, { c: [[.74, .52, .35], [.60, .41, .28], [.86, .64, .44]][k] }); for (const z of [-D + .36, -D + .96]) W2$wrightrooms(b, 'beam', 3.0, .1, .12, 1.98, .05, z, { c: OK }); b.solid(1.98, -D + .62, 3.1, 1.2); for (const x of [.55, 3.42]) W2$wrightrooms(b, 'beam', .1, .34, .8, x, .17, -D + .66, { c: OK });
     // one that is only half done: the staves stand open at the foot, and a little fire inside makes them bend
-    { const x = .35, z = .55, n = light$wrightrooms() ? 14 : 22; for (let i = 0; i < n; i++) { if (i === 5) continue; const a = i / n * TAU, c = mul([1.0, .76, .52], .82 + r() * .3); inside(b, x + Math.cos(a) * .43, .5, z + Math.sin(a) * .43, E - a, () => b.geo('oak', rbox(TAU * .36 / n * .97, .92, .022, .004, 1), 0, 0, 0, { rx: -.13, c })); } for (const [y, m, R] of [[.9, 'iron', .392], [.7, 'iron', .418], [.14, 'oak', .505]]) ring(b, m, R, m === 'oak' ? .02 : .012, x, y, z, { rx: E, n: 44, c: m === 'oak' ? [.8, .6, .4] : [.5, .48, .48] }); turn(b, 'cast', [[0, 0], [.13, 0], [.15, .02], [.17, .2], [.16, .2], [.14, .04], [0, .03]], x, .02, z, { c: [.3, .3, .3], ds: 1 }); b.geo('embers', new THREE.CircleGeometry(.145, seg(20)), x, .2, z, { rx: -E, c: GLOW }); b.solid(x, z, .9, .9); I.fire(V3(x, .3, z), V3(x, .85, z), 2.6, .7); W2$wrightrooms(b, 'oak', .10, .95, .022, x + .72, .012, z + .34, { rx: E, ry: .4, c: [1.0, .76, .52], r: .004 }); }
+    { const x = .35, z = .55, n = light() ? 14 : 22; for (let i = 0; i < n; i++) { if (i === 5) continue; const a = i / n * TAU, c = mul([1.0, .76, .52], .82 + r() * .3); inside(b, x + Math.cos(a) * .43, .5, z + Math.sin(a) * .43, E - a, () => b.geo('oak', rbox(TAU * .36 / n * .97, .92, .022, .004, 1), 0, 0, 0, { rx: -.13, c })); } for (const [y, m, R] of [[.9, 'iron', .392], [.7, 'iron', .418], [.14, 'oak', .505]]) ring(b, m, R, m === 'oak' ? .02 : .012, x, y, z, { rx: E, n: 44, c: m === 'oak' ? [.8, .6, .4] : [.5, .48, .48] }); turn(b, 'cast', [[0, 0], [.13, 0], [.15, .02], [.17, .2], [.16, .2], [.14, .04], [0, .03]], x, .02, z, { c: [.3, .3, .3], ds: 1 }); b.geo('embers', new THREE.CircleGeometry(.145, seg(20)), x, .2, z, { rx: -E, c: GLOW }); b.solid(x, z, .9, .9); I.fire(V3(x, .3, z), V3(x, .85, z), 2.6, .7); W2$wrightrooms(b, 'oak', .10, .95, .022, x + .72, .012, z + .34, { rx: E, ry: .4, c: [1.0, .76, .52], r: .004 }); }
     // hoops on their pegs
     inside(b, -W, 0, -1.3, E, () => { for (const [x, y, R] of [[-1.2, 2.2, .40], [-.42, 2.3, .34], [.3, 2.25, .29], [.92, 2.2, .24], [1.42, 2.14, .19]]) { rod$wrightrooms(b, 'oak', [[x, y + R - .02, 0], [x, y + R, .16]], .016, { n: 1, k: 8, c: PALE }); for (let i = 0; i < 4; i++) b.geo('iron', new THREE.CylinderGeometry(R - i * .012, R - i * .012, .028, seg(40), 1, true), x + (i % 2) * .008, y - i * .012, .04 + i * .031, { rx: E, c: mul([.52, .48, .45], .85 + i * .1), ds: 1 }); } });
     // tubs, bins and buckets
@@ -2189,7 +2777,7 @@ const COO = {
     counter(b, -1.35, -1.35, 2.1, .68, [.50, .35, .24]); cask(b, -.72, .985, -1.35, .10, .25, { c: [.95, .7, .46], hm: 'brass' }); { const y = .99, z = -1.35; inside(b, -1.5, y, z + .05, .5, () => { rod$wrightrooms(b, 'oak', [[-.14, .018, 0], [.16, .018, 0]], .013, { n: 1, k: 8, c: PALE }); W2$wrightrooms(b, 'cast', .05, .045, .13, .15, .024, 0, { c: [.4, .4, .42], r: .006 }); }); Room.paper(b, -2.0, y, z, .13, .19, .3); Props.mug(b, -1.12, y, z - .14, [.42, .5, .36]); }
     // the letters from his boy, and both pairs of glasses
     for (const y of [1.52, 1.98]) shelf9(b, -.65, y, -D, 1.3, .3, 0, OK); inside(b, W, 0, 1.75, -E, () => { W2$wrightrooms(b, 'soft', 1.05, .74, .02, 0, 1.55, .012, { c: [.38, .26, .17], r: .004 }); frame(b, 0, 1.55, 1.05, .74, OK); for (let i = 0; i < 8; i++) { const x = -.39 + (i % 4) * .26, y = 1.72 - Math.floor(i / 4) * .34; W2$wrightrooms(b, 'page', .2, .27, .002, x + (r() - .5) * .03, y, .026 + i * .0008, { c: [.93, .87, .72], rz: (r() - .5) * .16, r: .0005 }); for (let k = 0; k < 11; k++) b.box('black', x, y + .1 - k * .019, .031 + i * .0008, .15 - (k * 7 % 4) * .012, .0024, .0005, { c: [.5, .4, .4] }); ball(b, 'copper', .007, x, y + .125, .034); } W2$wrightrooms(b, 'oak', .9, .035, .36, 0, .86, .19, { c: OK, r: .008 }); for (const s of [-1, 1]) W2$wrightrooms(b, 'oak', .045, .84, .3, s * .4, .42, .18, { c: OK, r: .008 }); put(b, 'spectacles', -.2, .88, .2, { ry: .3 }); put(b, 'spectacles', .02, .88, .24, { ry: -.4 }); Room.inkwell(b, .3, .88, .16); b.solid(0, .2, .95, .42); }); put(b, 'stool', W - .82, 0, 1.75, { s: 1.05 });
-    for (let i = 0; i < (light$wrightrooms() ? 8 : 22); i++) { const R = .018 + r() * .02; b.geo('oak', new THREE.CylinderGeometry(R, R, .04, 10, 1, true, 0, 4.2), -.6 + r() * 2.1, R * .9, .9 + r() * .8, { rx: E, rz: r() * 6, c: [1.2, .95, .68], ds: 1 }); } put(b, 'broom', -W + .16, 0, .6, { rz: .05 });
+    for (let i = 0; i < (light() ? 8 : 22); i++) { const R = .018 + r() * .02; b.geo('oak', new THREE.CylinderGeometry(R, R, .04, 10, 1, true, 0, 4.2), -.6 + r() * 2.1, R * .9, .9 + r() * .8, { rx: E, rz: r() * 6, c: [1.2, .95, .68], ds: 1 }); } put(b, 'broom', -W + .16, 0, .6, { rz: .05 });
     for (const [x, z] of [[-1.3, -.6], [1.5, -.2]]) { Room.lantern(b, x, 2.4, z, h - .1); I.lamp(x, 2.3, z, 4.6, { f: 0, r: 7.5, day: .42, c: 0xffd4a0 }); }
     I.spot('wares', -1.35, 1.1, -1.15, 'See what there is', 2.2); I.spot('knock', 2.0, .9, -D + 1.25, 'Knock on a barrel', 1.7); I.spot('letters', W - .1, 1.55, 1.75, 'Look at the letters', 1.5);
   },
@@ -2242,7 +2830,7 @@ const TOO = {
       for (let i = 0; i < 16; i++) { const x = -.84 + i * .078; ball(b, 'oak', .014, x, 2.02, z, { s: [1, 1.2, 1], c: [.9, .6, .38] }); rod$wrightrooms(b, 'steel', [[x, 2.0, z], [x, 1.905, z]], .0026, { n: 1, k: 5 }); } W2$wrightrooms(b, 'leather', 1.36, .035, .02, -.26, 1.985, .066, { c: [.5, .3, .2], r: .004 });
       for (let i = 0; i < 6; i++) { const x = .72 + i * .17, s = .7 + i * .1; rod$wrightrooms(b, 'oak', [[x, 1.94, z], [x, 2.36, z]], .0105, { n: 1, k: 8, c: [1.1, .82, .54] }); W2$wrightrooms(b, 'cast', .085 * s + .03, .045 * s, .045 * s, x, 2.37, z + .004, { c: [.5, .51, .54], r: .006 }); peg(x + .03, 2.31); }
       for (let i = 0; i < 4; i++) Room.tongs(b, .78 + i * .2, 1.2, z, 0, { len: .52 + (i % 2) * .08 }); for (let i = 0; i < 3; i++) { const x = 1.98 + i * .16; rod$wrightrooms(b, 'steel', [[x, .98, z], [x, 2.55, z]], .0125 + i * .001, { n: 1, k: 10, c: ST }); rod$wrightrooms(b, 'oak', [[x, 1.1, z], [x, 1.42, z]], .021, { n: 1, k: 10, c: [.6, .4, .27] }); turn(b, 'brass', [[.013, 0], [.02, .01], [.02, .03], [.013, .04]], x, .97, z, { n: 14 }); }
-      for (let i = 0; i < 7; i++) { const x = -.8 + i * .2, R = .035 + i * .007; b.geo('brass', new THREE.CylinderGeometry(R, R, .006, seg(30)), x, 1.62, z); b.geo('steel', new THREE.CylinderGeometry(R, R, .005, seg(30)), x, 1.62, z, { rx: E, c: ST }); for (let k = 0; k < 18 && !light$wrightrooms(); k++) { const a = k / 18 * TAU; b.box('steel', x + Math.cos(a) * R, 1.617 + Math.sin(a) * R, z, .006, .006, .005, { c: ST }); } ball(b, 'brass', .008, x, 1.62, z + .005); } for (let i = 0; i < 3; i++) { ring(b, 'brass', .07 + i * .012, .009, 1.2 + (i - 1) * .3 - 1.35, 1.24, z, { n: 30 }); } });
+      for (let i = 0; i < 7; i++) { const x = -.8 + i * .2, R = .035 + i * .007; b.geo('brass', new THREE.CylinderGeometry(R, R, .006, seg(30)), x, 1.62, z); b.geo('steel', new THREE.CylinderGeometry(R, R, .005, seg(30)), x, 1.62, z, { rx: E, c: ST }); for (let k = 0; k < 18 && !light(); k++) { const a = k / 18 * TAU; b.box('steel', x + Math.cos(a) * R, 1.617 + Math.sin(a) * R, z, .006, .006, .005, { c: ST }); } ball(b, 'brass', .008, x, 1.62, z + .005); } for (let i = 0; i < 3; i++) { ring(b, 'brass', .07 + i * .012, .009, 1.2 + (i - 1) * .3 - 1.35, 1.24, z, { n: 30 }); } });
     // the glass case with the fine things
     counter(b, .45, -1.62, 2.9, .72, [.42, .29, .2], { h: .9 }); { const y = .925, z = -1.6; W2$wrightrooms(b, 'soft', 1.5, .008, .42, .1, y, z, { c: [.10, .11, .22], r: .003 }); for (let i = 0; i < 9; i++) { const x = -.52 + i * .1; ball(b, 'oak', .014, x, y + .016, z + .13, { s: [1, 1, 1.2], c: [.9, .6, .38] }); rod$wrightrooms(b, 'steel', [[x, y + .013, z + .12], [x + .005, y + .01, z + .02]], .0026, { n: 1, k: 5, c: ST }); } Room.calipers(b, .52, y + .01, z + .02, .4); ring(b, 'brass', .05, .006, .68, y + .012, z - .08, { rx: E, n: 28 }); for (const s of [-1, 1]) { W2$wrightrooms(b, 'brass', .014, .2, .014, .1 + s * .77, y + .1, z + .22, { r: .002 }); W2$wrightrooms(b, 'brass', .014, .2, .014, .1 + s * .77, y + .1, z - .22, { r: .002 }); W2$wrightrooms(b, 'glass', .005, .19, .43, .1 + s * .77, y + .1, z, { r: .001 }); W2$wrightrooms(b, 'brass', 1.55, .012, .012, .1, y + .2, z + s * .22, { r: .002 }); W2$wrightrooms(b, 'brass', .012, .012, .45, .1 + s * .77, y + .2, z, { r: .002 }); } W2$wrightrooms(b, 'glass', 1.53, .005, .43, .1, y + .203, z, { r: .001 }); W2$wrightrooms(b, 'glass', 1.53, .19, .005, .1, y + .1, z + .22, { r: .001 }); W2$wrightrooms(b, 'steel', .5, .018, .05, 1.45, y + .01, z + .1, { c: ST, ry: .1, r: .002 }); Room.paper(b, 1.45, y, z - .12, .26, .18, .06); }
     // anvils, the way they come out of the sand, the way they leave, and the master's
@@ -2260,7 +2848,7 @@ const TOO = {
   people(I) { I.who('dorothea', .45, -2.42, 0, 'clasp', { r: 2.9, lim: 1 }); },
   // the shaft and the great stone turn with the mill
   live(I) {
-    if (I.mill9) return; const W = TOO.w / 2, G = new THREE.Group(), g = new THREE.Group(), pu = new THREE.Group(), B = new Builder(), cy = (r, l, n = 32) => new THREE.CylinderGeometry(r, r, l, light$wrightrooms() ? 16 : n), X0 = -W + 1.35;
+    if (I.mill9) return; const W = TOO.w / 2, G = new THREE.Group(), g = new THREE.Group(), pu = new THREE.Group(), B = new Builder(), cy = (r, l, n = 32) => new THREE.CylinderGeometry(r, r, l, light() ? 16 : n), X0 = -W + 1.35;
     B.geo('oak', cy(.11, 1.95, 12), -W + 1.05, 0, 0, { rz: E, c: [.62, .5, .38], uvs: [1, 2] }); for (const x of [.4, 1.7]) B.geo('iron', cy(.125, .06, 20), -W + x, 0, 0, { rz: E, c: [.6, .6, .62] }); for (const [x, R] of [[X0, .42], [X0 + .31, .43]]) { ring(B, 'oak', R - .045, .045, x, 0, 0, { ry: E, n: 40, c: [.80, .66, .50] }); B.geo('oak', cy(R - .01, .085, 40), x, 0, 0, { rz: E, c: [.52, .42, .32] }); } for (let i = 0; i < 6; i++) { const q = i / 6 * TAU; for (const s of [-1, 1]) W2$wrightrooms(B, 'oak', .02, .3, .075, X0 + s * .055, Math.cos(q) * .25, Math.sin(q) * .25, { rx: q, c: [.86, .72, .54], r: .004 }); B.geo('iron', new THREE.SphereGeometry(.014, 10, 8), X0 + .37, Math.cos(q) * .3, Math.sin(q) * .3); }
     B.build(g); g.position.set(0, 1.55, -1.5); G.add(g); { const Q = new Builder(); Q.geo('iron', cy(.115, .1, 24), 0, 0, 0, { rz: E, c: [.55, .55, .58] }); for (let i = 0; i < 4; i++) W2$wrightrooms(Q, 'iron', .012, .19, .03, .055, 0, 0, { rx: i * PI / 4, c: [.8, .8, .82], r: .002 }); Q.build(pu); pu.position.set(-W + 1.66, .78, .2); G.add(pu); }    const st = wheelMesh(); st.traverse(o => { if (o.isMesh) o.geometry.userData.keep = 1; }); st.scale.setScalar(1.35); st.position.set(-W + 1.35, .78, .2); st.rotation.y = 0; G.add(st);
     const L = [], n = 40, R0 = .435, R1 = .12, a = [1.55, -1.5], c = [.78, .2], dx = c[1] - a[1], dy = c[0] - a[0], th = Math.atan2(dy, dx); for (let i = 0; i <= n; i++) { const q = th + E + i / n * PI; L.push(new THREE.Vector3(0, a[0] + Math.sin(q) * R0, a[1] + Math.cos(q) * R0)); } for (let i = 0; i <= n / 2; i++) { const q = th - E + i / (n / 2) * PI; L.push(new THREE.Vector3(0, c[0] + Math.sin(q) * R1, c[1] + Math.cos(q) * R1)); } const P = [], X = []; L.push(L[0]); L.forEach((p, i) => { P.push(-W + 1.62, p.y, p.z, -W + 1.70, p.y, p.z); if (i) { const k = i * 2; X.push(k - 2, k - 1, k, k - 1, k + 1, k); } }); const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); bg.setIndex(X); bg.computeVertexNormals(); const belt = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ color: 0x1c110a, roughness: .9, side: THREE.DoubleSide })); G.add(belt);
@@ -2387,7 +2975,7 @@ function grow(b, id, at, w, h, sd = 5, o = {}) {
   });
 }
 const gc = (r, k = 1) => { const v = (.46 + r() * .24) * k, w = r(); return [v * (.9 + w * .3), v, v * (.82 + w * .2)]; };
-const claypot = (b, x, y, z, R, h, c = [.80, .50, .36]) => { b.geo('clay' in b.mats ? 'clay' : 'brick', lathe$h_herb([[0, 0], [R * .70, 0], [R * .92, h * .80], [R * 1.06, h * .80], [R * 1.10, h], [R * .96, h], [R * .90, h * .86], [0, h * .86]], light$h_herb() ? 12 : 20), x, y, z, { c, uvs: [.3, .3] }); };
+const claypot = (b, x, y, z, R, h, c = [.80, .50, .36]) => { b.geo('clay' in b.mats ? 'clay' : 'brick', lathe$h_herb([[0, 0], [R * .70, 0], [R * .92, h * .80], [R * 1.06, h * .80], [R * 1.10, h], [R * .96, h], [R * .90, h * .86], [0, h * .86]], light() ? 12 : 20), x, y, z, { c, uvs: [.3, .3] }); };
 const tub = (b, x, y, z, R) => { claypot(b, x, y, z, R, R * 1.7); };
 // Something that creeps over the floor. Every leaf lies a little higher than the last one, so that they never fight
 function creep(b, x0, x1, z0, z1, n, sd, y = 0, k = 2.3) { const r = RNG(sd); for (let i = 0; i < n; i++) Gr.card(b, r() < .5 ? 'ivy1' : 'ivy2', x0 + r() * (x1 - x0), y + .012 + i * .0035, z0 + r() * (z1 - z0), { rx: -PI / 2, ry: r() * TAU, mid: 1, s: .55 + r() * .45, flip: r() < .5, c: gc(r, k), lo: .9, n: [0, 1, 0] }); }
@@ -2459,11 +3047,11 @@ function sky(b) { const R9 = 36, m = 46, at = (a, y) => [Math.sin(a) * R9, y, 3 
 
 // ---------- the shop: jars up to the ceiling ----------
 const TINT = [[.62, .30, .06], [.30, .42, .16], [.72, .62, .32], [.36, .24, .46], [.56, .16, .10], [.24, .36, .20], [.80, .70, .48], [.18, .15, .13]];
-function vessel(b, x, y, z, i, s = 1) { const lo = light$h_herb(), k = (i * 5 + 3) % 7, c = TINT[(i * 3 + 1) % 8]; if (k < 3) { b.geo('glass', lathe$h_herb([[0, .002], [.060, .002], [.066, .012], [.066, .15], [.044, .17], [.046, .185]].map(q => q.map(v => v * s)), lo ? 9 : 13), x, y, z, { c: [.9, .95, .92] }); b.geo('page', new THREE.CylinderGeometry(.059 * s, .058 * s, (.07 + .02 * (i % 4)) * s, lo ? 9 : 13), x, y + (.042 + .01 * (i % 4)) * s, z, { c }); b.geo('oak', new THREE.CylinderGeometry(.043 * s, .040 * s, .03 * s, 10), x, y + .194 * s, z, { c: OK }); }
+function vessel(b, x, y, z, i, s = 1) { const lo = light(), k = (i * 5 + 3) % 7, c = TINT[(i * 3 + 1) % 8]; if (k < 3) { b.geo('glass', lathe$h_herb([[0, .002], [.060, .002], [.066, .012], [.066, .15], [.044, .17], [.046, .185]].map(q => q.map(v => v * s)), lo ? 9 : 13), x, y, z, { c: [.9, .95, .92] }); b.geo('page', new THREE.CylinderGeometry(.059 * s, .058 * s, (.07 + .02 * (i % 4)) * s, lo ? 9 : 13), x, y + (.042 + .01 * (i % 4)) * s, z, { c }); b.geo('oak', new THREE.CylinderGeometry(.043 * s, .040 * s, .03 * s, 10), x, y + .194 * s, z, { c: OK }); }
   else if (k < 6) { const w = [[.88, .86, .78], [.62, .70, .66], [.80, .66, .50]][k - 3]; b.geo('gloss', lathe$h_herb([[0, 0], [.050, 0], [.056, .01], [.066, .07], [.062, .13], [.046, .155], [.052, .168], [.050, .175], [.020, .192], [.012, .205], [.016, .218], [0, .224]].map(q => q.map(v => v * s)), lo ? 10 : 15), x, y, z, { c: w }); b.geo('gloss', new THREE.CylinderGeometry(.0672 * s, .0665 * s, .035 * s, lo ? 10 : 15, 1, true), x, y + .088 * s, z, { c: mul(c, .8) }); }
   else b.geo('glass', lathe$h_herb([[0, .002], [.045, .002], [.048, .01], [.046, .13], [.016, .17], [.016, .205], [.020, .21]].map(q => q.map(v => v * s)), lo ? 9 : 13), x, y, z, { c: [.62, .34, .12] }); }
 function shop(b, I) {
-  const up = own9(), za = up ? 6.42 : 5.36, zb = 8.84, L = zb - za, zm = (za + zb) / 2, G = CL.fill, lo = light$h_herb();
+  const up = own9(), za = up ? 6.42 : 5.36, zb = 8.84, L = zb - za, zm = (za + zb) / 2, G = CL.fill, lo = light();
   // a chest with small drawers all along the wall, and eight rows of jars on top of it
   inside(b, X1 - .01, 0, zm, -PI / 2, () => { b.box('oak', 0, .06, .17, L, .86, .32, { c: mul(CL.wood, .8) }); W2$h_herb(b, 'oak', L + .02, .045, .39, 0, .945, .19, { c: CL.wood, r: .01 }); W2$h_herb(b, 'oak', L, .07, .30, 0, .035, .16, { c: mul(CL.wood, .55), r: .006 }); const n = Math.round(L / .235); for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) Room.drawer(b, -L / 2 + (i + .5) * L / n, .175 + j * .205, .332, L / n - .018, .185, 0, { c: mul(CL.wood, .86 + .06 * ((i * 3 + j * 5) % 5)) });
     const m = Math.max(2, Math.round(L / .87)); for (let i = 0; i <= m; i++) W2$h_herb(b, 'oak', .035, HS - .97 - .16, .22, -L / 2 + i * L / m * .994 + .01, .97 + (HS - 1.13) / 2, .115, { c: mul(CL.wood, .92), r: .006 }); b.box('painted', 0, .96, .006, L, HS - 1.14, .012, { c: mul(G, .8) }); W2$h_herb(b, 'oak', L + .02, .13, .28, 0, HS - .24, .13, { c: mul(CL.wood, .92), r: .014 });
@@ -2496,7 +3084,7 @@ function passage(b, I, pn, cl) {
   const bad = pn ? 0 : .62; plane(b, 'brick', [X1, ZB], [X1, ZS], 0, 2.82, [], { c: [1.0, .84, .70] }); glazed(b, [GX1, ZW], [GX1, ZG], 2.38, 4, { bad, sd: 5 }); glazed(b, [GX0, ZG], [GX1, ZG], 2.38, 4, { bad, sd: 9, door: 1, open: has('court') }); glassRoofs(b, !pn); I.lantern(b, 3.65, 2.02, 3.62, 2.30, 7, { day: .5 }); I.lantern(b, 1.62, 1.98, .42, 2.50, 7, { day: .5 }); I.lantern(b, -2.85, 1.98, .42, 2.50, 6, { day: .5 });
   if (!pn) { const r = RNG(41); inside(b, X1 - .02, 0, 3.2, -PI / 2, () => { Gr.ivy(b, -1.9, 2.0, 0, 2.5, 0, { seed: 43, k: 2.6, no: [{ x: -.15, y: .1, w: 1.4, h: 1.9 }] }); }); // the ivy has come in through the roof, and hangs down again
     for (const [x, z, y, s] of [[3.0, 2.0, 1.55, 1.0], [4.1, 2.9, 1.65, .9], [3.1, 4.4, 1.5, 1.1], [4.3, 1.3, 1.6, .9], [-3.6, .7, 1.55, 1], [-.5, .75, 1.6, .9], [1.3, .8, 1.6, .9]]) for (const a of [0, PI / 2]) Gr.card(b, 'hang', x, y, z, { s: s * .95, ry: a + .3, flip: a > 0, c: gc(r, 2.7), n: [.2, .6, .6] });
-    creep(b, 2.8, 4.5, 1.2, 4.9, light$h_herb() ? 9 : 16, 45); creep(b, -3.4, 2.4, .1, 1.0, light$h_herb() ? 8 : 14, 47); Gr.weeds(b, -1.95, 2.5, 0, .72, r, 1.4); sprouts(b, [[2.85, 1.6, .9], [4.4, 4.5, .8], [2.8, 3.4, .7, 'dandy'], [4.45, 2.6, .6], [2.95, .3, .5, 'celan'], [-1.4, .5, .6], [.7, .3, .5, 'dandy'], [-3.7, .85, .8]], 49); Gr.bush(b, 2.86, .1, 4.75, .42, .8, r, 2.6); Gr.bush(b, 2.35, .0, .85, .36, .7, r, 2.6); b.geo('bark' in b.mats ? 'bark' : 'oak', Gr.limbs([{ pts: [[1.7, 1.5, 3.1], [2.5, 1.95, 3.0], [3.2, 2.05, 2.7], [3.7, 1.95, 2.5]].map(q => new THREE.Vector3(...q)), r0: .05, r1: .014, k: 6 }]), 0, 0, 0, { c: [.7, .6, .5] }); Gr.bush(b, 3.45, 1.70, 2.6, .34, .5, r, 2.8); return; }
+    creep(b, 2.8, 4.5, 1.2, 4.9, light() ? 9 : 16, 45); creep(b, -3.4, 2.4, .1, 1.0, light() ? 8 : 14, 47); Gr.weeds(b, -1.95, 2.5, 0, .72, r, 1.4); sprouts(b, [[2.85, 1.6, .9], [4.4, 4.5, .8], [2.8, 3.4, .7, 'dandy'], [4.45, 2.6, .6], [2.95, .3, .5, 'celan'], [-1.4, .5, .6], [.7, .3, .5, 'dandy'], [-3.7, .85, .8]], 49); Gr.bush(b, 2.86, .1, 4.75, .42, .8, r, 2.6); Gr.bush(b, 2.35, .0, .85, .36, .7, r, 2.6); b.geo('bark' in b.mats ? 'bark' : 'oak', Gr.limbs([{ pts: [[1.7, 1.5, 3.1], [2.5, 1.95, 3.0], [3.2, 2.05, 2.7], [3.7, 1.95, 2.5]].map(q => new THREE.Vector3(...q)), r0: .05, r1: .014, k: 6 }]), 0, 0, 0, { c: [.7, .6, .5] }); Gr.bush(b, 3.45, 1.70, 2.6, .34, .5, r, 2.8); return; }
   // tidy: what may stay, on both sides
   grow(b, 'pane', [X1 - .02, 0, 4.62, -PI / 2], .95, 2.2, 51, { sh: 1.5 }); if (has('bed')) grow(b, 'pane', [X1 - .02, 0, 1.78, -PI / 2], 1.15, 2.2, 53, { sh: 1.3 }); { const r = RNG(55); for (const [z, k] of [[1.55, 2], [2.5, 1], [4.75, 3]]) Gr.pot(b, 2.82, 0, z, k, .72, r); } Room.rug(b, 3.62, 3.1, .92, 2.6, { look: 'straw' }); void cl;
 }
@@ -2510,16 +3098,16 @@ function lab(b, I, pn, bd) {
   // the money comes through the cool cellar
   cellar(b, I); // the stairs: oak steps between two strings, and a cupboard of boards under them
   { const n = 15, run = (SA - SB) / n, h = F1 / n, xm = (X0 + XS) / 2, w = XS - X0; for (let i = 0; i < n; i++) { W2$h_herb(b, 'oak', w - .06, .045, run + .045, xm, (i + 1) * h - .023, SA - (i + .5) * run, { c: mul(OK, .9 + .08 * (i % 3)), r: .008 }); W2$h_herb(b, 'oak', w - .08, h, .02, xm, (i + .5) * h, SA - i * run - .02, { c: mul(OK, .62), r: .003 }); } for (const x of [XS - .02, X0 + .04]) timberZ(b, x, -.05, SA + .06, x, F1 - .07, SB, .11, DK); { const T = [[SB, 0], [SA, 0], [SB, F1 - .1]].map(([z, y]) => [XS + .035, y, z]); b.smooth('wood', [T[1], T[0], T[2], T[2]], Array(4).fill([1, 0, 0]), [[2, 0], [0, 0], [0, 1.4], [0, 1.4]], { c: [.72, .58, .42] }); }
-    const k = light$h_herb() ? 7 : 13; for (let i = 0; i <= k; i++) { const z = SA - .06 - i * (SA - SB - .1) / k; W2$h_herb(b, 'oak', .030, .92, .030, XS + .03, ramp(z) + .48, z, { c: OK, r: .005 }); } rod$h_herb(b, 'oak', [[XS + .03, .96, SA - .02], [XS + .03, F1 + .94, SB]], .030, { c: mul(OK, .85), n: 1, k: 8 }); W2$h_herb(b, 'oak', .10, 1.08, .10, XS + .03, .54, SA + .02, { c: mul(OK, .8), r: .012 }); b.geo('oak', new THREE.SphereGeometry(.058, 16, 12), XS + .03, 1.12, SA + .02, { c: OK }); }
+    const k = light() ? 7 : 13; for (let i = 0; i <= k; i++) { const z = SA - .06 - i * (SA - SB - .1) / k; W2$h_herb(b, 'oak', .030, .92, .030, XS + .03, ramp(z) + .48, z, { c: OK, r: .005 }); } rod$h_herb(b, 'oak', [[XS + .03, .96, SA - .02], [XS + .03, F1 + .94, SB]], .030, { c: mul(OK, .85), n: 1, k: 8 }); W2$h_herb(b, 'oak', .10, 1.08, .10, XS + .03, .54, SA + .02, { c: mul(OK, .8), r: .012 }); b.geo('oak', new THREE.SphereGeometry(.058, 16, 12), XS + .03, 1.12, SA + .02, { c: OK }); }
   if (!bd) { const r = RNG(67); b.solid(-4.47, -.9, 1.1, 2.2); // a stem as thick as an arm has gone up here
     b.geo('bark' in b.mats ? 'bark' : 'oak', Gr.limbs([{ pts: [[-4.85, 0, .55], [-4.5, .5, .1], [-4.62, 1.2, -.8], [-4.3, 1.75, -1.4], [-4.5, 2.7, -2.4]].map(q => new THREE.Vector3(...q)), r0: .075, r1: .04, k: 8 }, { pts: [[-4.5, .5, .1], [-4.15, .95, -.35], [-4.0, 1.6, -.7], [-4.1, 2.3, -1.0]].map(q => new THREE.Vector3(...q)), r0: .045, r1: .02, k: 6 }]), 0, 0, 0, { c: [.72, .62, .52] }); for (let i = 0; i < 6; i++) { const z = .05 - i * .48; Gr.bush(b, -4.45 + (i % 2) * .1, ramp(z) + .05, z, .44, .72, r, 2.5); } inside(b, X0 + .03, .2, -.9, PI / 2, () => Gr.ivy(b, -1.0, 1.3, 0, 2.5, 0, { seed: 69, k: 2.4 })); creep(b, -4.8, -3.5, .3, .95, 6, 71); }
-  I.who?.('matthias', 1.80, .66, PI + .35, 'idle', { r: 2.6, when: () => !!hooks.old?.(K) }); I.lantern(b, -4.72, 1.92, .72, 2.46, 5, { day: .5 }); if (has('court')) { inside(b, X0, 0, .68, PI / 2, () => doorIn(b, 0, .76, 1.96, { c: GRN })); I.spot('yard9', X0 + .1, 1.2, .68, 'Go out to the beds', 1.9); } else { inside(b, X0, 0, .68, PI / 2, () => doorIn(b, 0, .76, 1.96, { c: mul(GRN, .8) })); inside(b, X0 + .04, 0, .55, PI / 2, () => Gr.ivy(b, -.55, .75, 0, 2.2, 0, { seed: 73, k: 2.3 })); }
+  I.who?.('matthias', 1.80, .66, PI + .35, 'idle', { r: 2.6, when: () => !!hooks$h_herb.old?.(K) }); I.lantern(b, -4.72, 1.92, .72, 2.46, 5, { day: .5 }); if (has('court')) { inside(b, X0, 0, .68, PI / 2, () => doorIn(b, 0, .76, 1.96, { c: GRN })); I.spot('yard9', X0 + .1, 1.2, .68, 'Go out to the beds', 1.9); } else { inside(b, X0, 0, .68, PI / 2, () => doorIn(b, 0, .76, 1.96, { c: mul(GRN, .8) })); inside(b, X0 + .04, 0, .55, PI / 2, () => Gr.ivy(b, -.55, .75, 0, 2.2, 0, { seed: 73, k: 2.3 })); }
   if (!pn) { inside(b, 2.53, .3, -2.1, -PI / 2, () => Gr.ivy(b, -.7, .9, .4, 2.1, 0, { seed: 75, k: 2.2 })); sprouts(b, [[-3.4, -1.6, .5], [2.2, -1.5, .6], [-1.2, -.6, .45, 'dandy']], 77); }
 }
 // ---------- the cool cellar ----------
 const CX = 3.65, CR = 1.0, CY = 1.75, CV = .80, CW = .42, CH = .45, CELL = [0, 1, 2, 3].flatMap(k => [0, 1, 2, 3, 4, 5].map(c => [c, k]));
 function cellar(b, I) {
-  const cl = has('cool'), m = cl ? 'plaster' : 'rubble', c = cl ? [.92, .95, .92] : [.62, .62, .56], z0 = ZB, z1 = -1.3, n = light$h_herb() ? 12 : 20, V = a => [CX - Math.cos(a) * CR, CY + Math.sin(a) * CV]; plane(b, 'rubble', [CX - CR, z1], [CX - CR, z0], 0, CY + .02, [], { c: cl ? [.92, .90, .82] : c }); plane(b, 'rubble', [CX + CR, z0], [CX + CR, z1], 0, CY + .02, [], { c: cl ? [.92, .90, .82] : c }); plane(b, 'rubble', [CX - CR, z0], [CX + CR, z0], 0, 2.62, [[XM - .74 - CX + CR, XM + .74 - CX + CR, 0, 2.2]], { c: cl ? [.92, .90, .82] : c });
+  const cl = has('cool'), m = cl ? 'plaster' : 'rubble', c = cl ? [.92, .95, .92] : [.62, .62, .56], z0 = ZB, z1 = -1.3, n = light() ? 12 : 20, V = a => [CX - Math.cos(a) * CR, CY + Math.sin(a) * CV]; plane(b, 'rubble', [CX - CR, z1], [CX - CR, z0], 0, CY + .02, [], { c: cl ? [.92, .90, .82] : c }); plane(b, 'rubble', [CX + CR, z0], [CX + CR, z1], 0, CY + .02, [], { c: cl ? [.92, .90, .82] : c }); plane(b, 'rubble', [CX - CR, z0], [CX + CR, z0], 0, 2.62, [[XM - .74 - CX + CR, XM + .74 - CX + CR, 0, 2.2]], { c: cl ? [.92, .90, .82] : c });
   for (let i = 0; i < n; i++) { const a = i / n * PI, e = (i + 1) / n * PI, A = V(a), E = V(e), N = q => [Math.cos(q) * CV, -Math.sin(q) * CR, 0]; for (let j = 0; j < 3; j++) { const p = z0 + (z1 - z0) * j / 3, q = z0 + (z1 - z0) * (j + 1) / 3; b.smooth(m, [[A[0], A[1], q], [A[0], A[1], p], [E[0], E[1], p], [E[0], E[1], q]], [N(a), N(a), N(e), N(e)], [[q * .6, a * .6], [p * .6, a * .6], [p * .6, e * .6], [q * .6, e * .6]], { c }); } }
   { const T = [[2.55, 0], [CX - CR + .08, 0], [CX - CR + .08, CY]]; for (let i = 1; i < 16; i++) { const [x, y] = V(i / 16 * PI); T.push([CX + (x - CX) * .92, CY + (y - CY) * .92]); } T.push([CX + CR - .08, CY], [CX + CR - .08, 0], [X1, 0], [X1, F1 - SL + .02], [2.55, F1 - SL + .02]); gable(b, 'plaster', T, 0, 0, z1, 0, [], { c: WH }); for (let i = 0; i < 13; i++) { const a = (i + .5) / 13 * PI, R = .10; W2$h_herb(b, 'dress', .235, .20, .16, CX - Math.cos(a) * (CR * .92 + R), CY + Math.sin(a) * (CV * .92 + R), z1 + .01, { rz: PI / 2 - Math.atan2(Math.sin(a) * CV, -Math.cos(a) * CR) * 1 - PI, c: mul(ST, .92 + .05 * (i % 3)), r: .014 }); } for (const s of [-1, 1]) for (let i = 0; i < 4; i++) W2$h_herb(b, 'dress', i % 2 ? .20 : .26, .43, .17, CX + s * (CR * .92 + .11), .22 + i * .44, z1 + .01, { c: mul(ST, .92 + .05 * (i % 3)), r: .014 }); }
   // on the other side: crocks, butter, eggs, everything that likes to be cold
@@ -2542,7 +3130,7 @@ function upper(b, I, bd, lf) {
   loft(b, I, lf); bedroom(b, I);
 }
 function bedroom(b, I) {
-  const y = F1, CB = { frame: () => { W2$h_herb(b, 'oak', 1.10, .20, 2.06, 0, .24, 0, { c: CL.wood, r: .012 }); W2$h_herb(b, 'oak', 1.10, .86, .06, 0, .62, 1.02, { c: CL.wood, r: .02 }); W2$h_herb(b, 'oak', 1.10, .46, .05, 0, .42, -1.01, { c: CL.wood, r: .02 }); W2$h_herb(b, 'painted', .92, .46, .02, 0, .72, .985, { c: CL.fill, r: .02 }); for (const s of [-1, 1]) for (const q of [-1.02, 1.02]) b.geo('oak', lathe$h_herb([[.030, 0], [.040, .04], [.030, .30], [.044, .38], [.030, .50], [.030, q > 0 ? 1.0 : .62], [.046, q > 0 ? 1.06 : .68], [0, q > 0 ? 1.10 : .72]], light$h_herb() ? 9 : 16), s * .54, 0, q, { c: CL.wood }); }, quilt: [.86, 1.0, .78], wool: [[.36, .46, .28], [.86, .82, .66]], tim: CL.wood };
+  const y = F1, CB = { frame: () => { W2$h_herb(b, 'oak', 1.10, .20, 2.06, 0, .24, 0, { c: CL.wood, r: .012 }); W2$h_herb(b, 'oak', 1.10, .86, .06, 0, .62, 1.02, { c: CL.wood, r: .02 }); W2$h_herb(b, 'oak', 1.10, .46, .05, 0, .42, -1.01, { c: CL.wood, r: .02 }); W2$h_herb(b, 'painted', .92, .46, .02, 0, .72, .985, { c: CL.fill, r: .02 }); for (const s of [-1, 1]) for (const q of [-1.02, 1.02]) b.geo('oak', lathe$h_herb([[.030, 0], [.040, .04], [.030, .30], [.044, .38], [.030, .50], [.030, q > 0 ? 1.0 : .62], [.046, q > 0 ? 1.06 : .68], [0, q > 0 ? 1.10 : .72]], light() ? 9 : 16), s * .54, 0, q, { c: CL.wood }); }, quilt: [.86, 1.0, .78], wool: [[.36, .46, .28], [.86, .82, .66]], tim: CL.wood };
   inside(b, X1 - 1.12, y, -3.32, PI / 2, () => Props.bed(b, CB)); b.solid(X1 - 1.12, -3.32, 2.16, 1.14, { y0: y - .1, y1: y + 1 }); I.spot('bed', X1 - 1.4, y + .7, -3.2, 'Sleep until morning', 2.2);
   { const x = 2.08, z = -3.58; W2$h_herb(b, 'oak', .42, .04, .40, x, y + .60, z, { c: CL.wood, r: .008 }); for (const s of [-1, 1]) for (const q of [-1, 1]) W2$h_herb(b, 'oak', .04, .58, .04, x + s * .17, y + .29, z + q * .16, { c: mul(CL.wood, .85), r: .005 }); Props.candle(b, x, y + .62, z, .09); I.lamp(x, y + .78, z, 4, { f: 0, r: 5, day: .6 }); b.solid(x, z, .42, .40, { y0: y - .1, y1: y + .8 }); }
   // a seat in the window, over the garden, with cushions and pots
@@ -2554,13 +3142,13 @@ function loft(b, I, lf) {
   const y = F1, r = RNG(97); if (!lf) { // forty years of what nobody wanted to throw away, and swallows
     for (const [x, z, s, a] of [[-2.9, -3.5, .8, .2], [-1.4, -3.45, .9, -.2], [-.2, -3.5, .75, .4], [-1.9, -.8, .8, .1]]) { Props.put(b, 'crate', x, y, z, { s, ry: a, alt: () => W2$h_herb(b, 'wood', .6, .5, .5, x, y + .25, z, { c: OK }) }); b.solid(x, z, .7, .6, { y0: y - .1, y1: y + 1 }); } inside(b, -1.8, y, ZB + .03, 0, () => Gr.ivy(b, -2.0, 2.2, 0, 1.5, 0, { seed: 99, k: 2.0 })); for (let i = 0; i < 30; i++) W2$h_herb(b, 'wood', .10 + r() * .2, .008, .012, -3.5 + r() * 3.8, y + .008, -3.4 + r() * 2.8, { ry: r() * 6, c: [.80, .70, .46], r: .002 }); b.geo('clay' in b.mats ? 'clay' : 'soil', new THREE.SphereGeometry(.10, 14, 9, 0, TAU, PI * .45, PI * .55), -.6, y + RR - .20, ZT + .14, { c: [.56, .46, .36] }); I.lantern(b, -1.8, y + 1.9, -2.0, y + RR - .16, 5, { day: .6 }); return; }
   // racks over your head with bundles, and trays for flowers under the slope
-  const HC = [[.36, .44, .22], [.56, .44, .66], [.68, .50, .18], [.28, .40, .18], [.62, .24, .16], [.44, .50, .30], [.72, .62, .36], [.86, .80, .56]]; for (const [z, h] of [[-3.45, 1.80], [-.64, 2.04]]) { rod$h_herb(b, 'oak', [[-3.6, y + h, z], [.50, y + h, z]], .016, { c: OK, n: 1, k: 8 }); for (const x of [-3.3, -1.55, .2]) rod$h_herb(b, 'rope', [[x, y + h, z], [x, y + RR - .3 - Math.abs(z - ZT) * .5, z]], .006, { n: 1, k: 5 }); const n = light$h_herb() ? 6 : 9; for (let i = 0; i < n; i++) Room.herbs(b, -3.35 + (i + r() * .3) * 3.7 / n, y + h - .02, z, HC[Math.floor(r() * 8)], { seed: 101 + i + Math.round(z * 10), len: .20 + r() * .08 }); }
-  for (const x of [-2.75, -.95]) { W2$h_herb(b, 'oak', 1.62, .04, .56, x, y + .72, -3.66, { c: OK, r: .006 }); W2$h_herb(b, 'oak', 1.62, .04, .56, x, y + .34, -3.66, { c: mul(OK, .9), r: .006 }); for (const s of [-1, 1]) for (const q of [-.24, .24]) W2$h_herb(b, 'oak', .05, .72, .05, x + s * .77, y + .36, -3.66 + q, { c: mul(OK, .8), r: .006 }); b.solid(x, -3.66, 1.64, .58, { y0: y - .1, y1: y + 1 }); for (const h of [.36, .74]) for (let i = 0; i < 3; i++) { const X = x - .52 + i * .52; W2$h_herb(b, 'cloth', .46, .012, .46, X, y + h + .01, -3.66, { c: [.86, .82, .70], r: .004 }); const C = HC[(i * 3 + Math.round(h * 9) + Math.round(x)) & 7], lo = light$h_herb(); for (let q = 0; q < (lo ? 10 : 22); q++) b.geo('page', new THREE.CircleGeometry(.018 + r() * .02, 5), X + (r() - .5) * .38, y + h + .020 + q * .0012, -3.66 + (r() - .5) * .38, { rx: -PI / 2 + (r() - .5) * .6, rz: r() * 6, c: mul(C, .8 + r() * .5), ds: 1 }); } }
+  const HC = [[.36, .44, .22], [.56, .44, .66], [.68, .50, .18], [.28, .40, .18], [.62, .24, .16], [.44, .50, .30], [.72, .62, .36], [.86, .80, .56]]; for (const [z, h] of [[-3.45, 1.80], [-.64, 2.04]]) { rod$h_herb(b, 'oak', [[-3.6, y + h, z], [.50, y + h, z]], .016, { c: OK, n: 1, k: 8 }); for (const x of [-3.3, -1.55, .2]) rod$h_herb(b, 'rope', [[x, y + h, z], [x, y + RR - .3 - Math.abs(z - ZT) * .5, z]], .006, { n: 1, k: 5 }); const n = light() ? 6 : 9; for (let i = 0; i < n; i++) Room.herbs(b, -3.35 + (i + r() * .3) * 3.7 / n, y + h - .02, z, HC[Math.floor(r() * 8)], { seed: 101 + i + Math.round(z * 10), len: .20 + r() * .08 }); }
+  for (const x of [-2.75, -.95]) { W2$h_herb(b, 'oak', 1.62, .04, .56, x, y + .72, -3.66, { c: OK, r: .006 }); W2$h_herb(b, 'oak', 1.62, .04, .56, x, y + .34, -3.66, { c: mul(OK, .9), r: .006 }); for (const s of [-1, 1]) for (const q of [-.24, .24]) W2$h_herb(b, 'oak', .05, .72, .05, x + s * .77, y + .36, -3.66 + q, { c: mul(OK, .8), r: .006 }); b.solid(x, -3.66, 1.64, .58, { y0: y - .1, y1: y + 1 }); for (const h of [.36, .74]) for (let i = 0; i < 3; i++) { const X = x - .52 + i * .52; W2$h_herb(b, 'cloth', .46, .012, .46, X, y + h + .01, -3.66, { c: [.86, .82, .70], r: .004 }); const C = HC[(i * 3 + Math.round(h * 9) + Math.round(x)) & 7], lo = light(); for (let q = 0; q < (lo ? 10 : 22); q++) b.geo('page', new THREE.CircleGeometry(.018 + r() * .02, 5), X + (r() - .5) * .38, y + h + .020 + q * .0012, -3.66 + (r() - .5) * .38, { rx: -PI / 2 + (r() - .5) * .6, rz: r() * 6, c: mul(C, .8 + r() * .5), ds: 1 }); } }
   grow(b, 'loft', [-.62, y, ZR - .02, PI], 1.05, 1.9, 103, { sh: 1.05, up: 1 }); inside(b, -1.75, y, -2.02, 0, () => { Room.table(b, 0, 0, 1.35, .62, .74, { c: [.74, .58, .42] }); const q = RNG(107); for (let i = 0; i < 6; i++) Gr.card(b, ['leaf1', 'leaf2', 'fern'][i % 3], -.42 + i * .17, .752 + i * .003, -.06 + (i % 2) * .16, { rx: -PI / 2, ry: q() * TAU, mid: 1, s: .22 + q() * .08, c: gc(q, 2.2), n: [0, 1, 0] }); b.geo('rope' in b.mats ? 'rope' : 'oak', new THREE.CylinderGeometry(.035, .035, .08, 14), .52, .782, -.14, { c: [.80, .66, .42] }); Props.put(b, 'stool', .1, 0, -.56, { alt: () => { } }); }); b.solid(-1.75, -2.02, 1.35, .62, { y0: y - .1, y1: y + 1 }); b.solid(-1.65, -2.58, .36, .36, { y0: y - .1, y1: y + .6 }); Props.put(b, 'basket', -3.25, y, -.72, { s: 1.0, alt: () => { } }); Props.put(b, 'basket', -2.85, y, -.66, { s: .8, alt: () => { } }); I.lantern(b, -1.8, y + 1.86, -1.75, y + RR - .3, 7, { day: .7 });
 }
 // ---------- the garden in the middle ----------
 function garden(b, I, ct, pn) {
-  const r = RNG(111), [tx, tz] = TREE, lo = light$h_herb(); slab(b, 'grass', [GX0, ZG, GX1, ZW], .004, [], { c: ct ? [1.7, 1.9, 1.3] : [1.35, 1.55, 1.0] });
+  const r = RNG(111), [tx, tz] = TREE, lo = light(); slab(b, 'grass', [GX0, ZG, GX1, ZW], .004, [], { c: ct ? [1.7, 1.9, 1.3] : [1.35, 1.55, 1.0] });
   { const T = Gr.broadleaf(9, { trunk: 2.15, n: 7, R: 1.75, mix: 2 }); T.leaf.applyMatrix4(new THREE.Matrix4().makeScale(.82, .82, .82)); T.wood.applyMatrix4(new THREE.Matrix4().makeScale(.82, .92, .82)); { const c = T.leaf.attributes.color; for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * 1.9, c.getY(i) * 1.9, c.getZ(i) * 1.7); } T.leaf.translate(0, .28, 0); b.geo('bark' in b.mats ? 'bark' : 'oak', T.wood, tx, 0, tz, { c: [.92, .84, .74] }); b.geo('bough', T.leaf, tx, 0, tz); }
   if (!ct) { b.solid(tx, tz, 4.4, 3.8, { y0: -1, y1: 2 }); for (const [x, z, R9, H] of [[-1.5, 1.7, .6, 1.1], [-1.4, 3.0, .7, 1.4], [-1.4, 4.4, .65, 1.2], [-.4, 1.8, .55, .9], [-.3, 4.5, .6, 1.1], [1.5, 1.7, .55, 1.0], [2.0, 2.8, .55, 1.2], [1.9, 4.3, .65, 1.4], [.8, 4.6, .5, .9], [.5, 1.6, .45, .8]]) Gr.bush(b, x, 0, z, R9, H, r, 1.6, { rose: x > 1.4 && z > 4 }); for (let i = 0; i < (lo ? 16 : 34); i++) Gr.tuft(b, GX0 + .2 + r() * 4.2, 0, ZG + .2 + r() * 3.7, r, .9 + r() * .4, r() < .3 ? 'nettle' : r() < .3 ? 'celan' : null, 1.8); inside(b, .2, 0, ZW - .02, PI, () => Gr.ivy(b, -2.0, 2.2, 0, 3.9, 0, { seed: 113, k: 1.6, no: [{ x: -.75, y: 1.0, w: 1.0, h: 1.1 }, { x: 1.45, y: 1.0, w: 1.0, h: 1.1 }] })); return; }
   // paths of old brick, a bench round the tree, beds along the walls, a stone basin
@@ -2644,8 +3232,8 @@ HOMES9[K] = {
   live(I, dt) { const F = I.fount9, B = I.bees9; if (F && Math.random() < dt * 1.1) I.dust.add(F[0] + (Math.random() - .5) * .1, F[1] + .02, F[2] + (Math.random() - .5) * .1, 0, .12, 0, { life: .5, size: .010, c: [.9, 1, 1], a: .4 }); if (B && (I.night ?? 0) < .5 && Math.random() < dt * 2.0) { const a = Math.random() * TAU; I.dust.add(B[0], B[1], B[2], Math.cos(a) * .35, .12 + Math.random() * .3, .25 + Math.sin(a) * .3, { life: 2.2, size: .012, c: [.9, .62, .10], a: 1 }); } },
 };
 // In the morning: dried herbs from the loft, fresh ones from the garden, and a few crowns from whoever slept in one of the beds
-const GROWS = Object.keys(PLANT).filter(k => PLANT[k].t === 1), old = hooks.dawn;
-hooks.dawn = L => {
+const GROWS = Object.keys(PLANT).filter(k => PLANT[k].t === 1), old = hooks$h_herb.dawn;
+hooks$h_herb.dawn = L => {
   old?.(L); const q = S.hs?.[K]; if (S.hm !== K || S.hb || !q) return; const st = id => !!q.st?.[id] || id === 'court' && !!q.y || id === 'loft' && !!q.y, G = GROWS, n = (st('loft') ? 1 : 0) + (st('court') ? 2 : 0), got = {}; for (let i = 0; i < n && G.length; i++) { const k = G[(S.day * 7 + i * 3) % G.length]; R.put(k, 1); got[k] = (got[k] || 0) + 1; }
   const T = Object.entries(got).map(([k, m]) => `${m > 1 ? m + ' ' : ''}${R.nameOf(k).toLowerCase()}`); if (T.length) L.push(`${st('court') ? 'From your garden, by the door' : 'From your loft'}: ${T.join(', ')}.`); if (st('sick') && S.day % 2 === 0) { earn(45); L.push('Somebody slept in your sickroom, and left 45 crowns on the table.'); }
 };
@@ -2747,7 +3335,7 @@ function kitchen(b, I, rm, yd, ov) {
   // seed drawers under the window
   inside(b, 2.75, 0, Z1 - .02, PI, () => { const w = 1.1, h = .84, d = .38; b.box('oak', 0, .06, d / 2, w, h - .06, d, { c: mul(OK, .72) }); W2$h_farm(b, 'oak', w + .06, .04, d + .04, 0, h + .01, d / 2, { c: OK, r: .01 }); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { Room.drawer(b, -w / 2 + .145 + i * .27, .155 + j * .18, d + .002, .245, .155, 0, { c: mul(OK, .86 + .07 * ((i * 3 + j * 5) % 4)) }); W2$h_farm(b, 'painted', .08, .034, .004, -w / 2 + .145 + i * .27, .215 + j * .18, d + .02, { c: [.90, .84, .68] }); } }); b.solid(2.75, Z1 - .22, 1.14, .42, { y0: -1, y1: 1 }); I.spot('seeds', 2.75, .95, Z1 - .3, 'Look into the seed drawers', 1.8); for (let i = 0; i < 2; i++) Gr.pot(b, 2.45 + i * .58, .87, Z1 - .24, 1 + i, .55, r, [.72, .42, .28]);
   // over the hearth and the bench: a shelf with plates
-  if (!ov) Room.shelf(b, 1.08, 1.52, ZB + .01, 1.9, .20, 0, { c: OK }); if (!ov) for (let i = 0; i < 6; i++) b.geo('gloss', lathe$h_farm([[0, 0], [.055, 0], [.112, .018], [.115, .023], [.055, .009], [0, .007]], light$h_farm() ? 16 : 28), .30 + i * .29, 1.655, ZB + .05, { rx: PI / 2 - .16, c: i % 2 ? [.86, .84, .76] : [.42, .56, .62] }); if (!ov) rod$h_farm(b, 'oak', [[.16, 1.60, ZB + .14], [2.0, 1.60, ZB + .14]], .008, { c: OK, n: 1, k: 6 });
+  if (!ov) Room.shelf(b, 1.08, 1.52, ZB + .01, 1.9, .20, 0, { c: OK }); if (!ov) for (let i = 0; i < 6; i++) b.geo('gloss', lathe$h_farm([[0, 0], [.055, 0], [.112, .018], [.115, .023], [.055, .009], [0, .007]], light() ? 16 : 28), .30 + i * .29, 1.655, ZB + .05, { rx: PI / 2 - .16, c: i % 2 ? [.86, .84, .76] : [.42, .56, .62] }); if (!ov) rod$h_farm(b, 'oak', [[.16, 1.60, ZB + .14], [2.0, 1.60, ZB + .14]], .008, { c: OK, n: 1, k: 6 });
   // coats and a hat by the door, a broom, wood for the fire
   Props.put(b, 'basket', -2.24, 0, ZB + 1.0, { s: 1.0, alt: () => { } }); for (let i = 0; i < 4; i++) Room.log(b, -2.24 + (i % 2) * .09 - .05, .20 + Math.floor(i / 2) * .08, ZB + 1.0, .045, .34, { ry: 1.4 + i * .12 }); b.solid(-2.24, ZB + 1.0, .44, .44, { y0: -1, y1: .6 }); Props.put(b, 'broom', XS + .10, 0, 3.98, { ry: 2.2 }); Room.rug(b, .1, -1.75, 1.7, 1.05, { look: 'blue' });
   halfdoor(b, I); if (!rm) looking(b, I, [3.78, 0, Z1 - .02, PI]);
@@ -2762,7 +3350,7 @@ function halfdoor(b, I) {
 function looking(b, I, [x, y, z, a]) { inside(b, x, y, z, a, () => W2$h_farm(b, 'oak', .34, .46, .02, 0, 1.56, .012, { c: CL.wood, r: .006 })); const s = Math.sin(a), c = Math.cos(a); I.mirrors9.push(mirror(x + s * .03, y + 1.56, z + c * .03, a, .24)); I.spot('mirror', x + s * .2, y + 1.45, z + c * .2, 'Look in the mirror', 1.7); }
 // the baking oven: field stones, a round back, and a fire that never quite goes out
 function oven(b, I) {
-  const x = 1.12, z = ZB + .60, W = 1.72, D = 1.18, lo = light$h_farm(), ST = [.86, .80, .70]; b.box('rubble', x, 0, z, W, .78, D, { c: ST }); W2$h_farm(b, 'dress', W + .10, .07, D + .10, x, .815, z, { c: [.84, .76, .64], r: .016 }); // the place for the wood
+  const x = 1.12, z = ZB + .60, W = 1.72, D = 1.18, lo = light(), ST = [.86, .80, .70]; b.box('rubble', x, 0, z, W, .78, D, { c: ST }); W2$h_farm(b, 'dress', W + .10, .07, D + .10, x, .815, z, { c: [.84, .76, .64], r: .016 }); // the place for the wood
   b.box('dark', x, .10, z + D / 2 + .002, .74, .46, .01, { c: [.07, .05, .04] }); W2$h_farm(b, 'dress', .98, .10, .06, x, .62, z + D / 2 + .01, { c: [.84, .76, .64], r: .012 }); for (const s of [-1, 1]) W2$h_farm(b, 'dress', .11, .52, .06, x + s * .43, .30, z + D / 2 + .01, { c: [.80, .72, .60], r: .012 }); for (let i = 0; i < 7; i++) Room.log(b, x - .27 + (i % 4) * .18 + (i > 3 ? .09 : 0), .15 + (i > 3 ? .10 : 0), z + D / 2 - .06, .050, .30, { ry: PI / 2 + .05 * i });
   { const g = new THREE.SphereGeometry(1, lo ? 22 : 40, lo ? 10 : 18, 0, TAU, 0, PI / 2); b.geo('plaster', g, x, .85, z - .20, { s: [.80, .92, .41], c: [1.0, .92, .78], uvs: [4, 2] }); } // the front with its mouth
   { const sh = new THREE.Shape(), w = .62; sh.moveTo(-w, 0); sh.lineTo(w, 0); sh.lineTo(w, .42); sh.absarc(0, .42, w, 0, PI, false); sh.lineTo(-w, 0); const o = new THREE.Path(); o.moveTo(-.30, .03); o.lineTo(-.30, .24); o.absarc(0, .24, .30, PI, 0, true); o.lineTo(.30, .03); o.lineTo(-.30, .03); sh.holes.push(o); b.geo('plaster', new THREE.ExtrudeGeometry(sh, { depth: .30, bevelEnabled: true, bevelSize: .02, bevelThickness: .02, bevelSegments: 2, curveSegments: lo ? 12 : 24 }), x, .85, z + .20, { c: [1.0, .92, .78], uvs: [.6, .6] }); for (let i = 0; i <= 8; i++) { const a = PI * i / 8; W2$h_farm(b, 'brick', .10, .085, .05, x + Math.cos(a) * .355, .85 + .24 + Math.sin(a) * .355, z + .535, { rz: a, c: [.92, .60, .46], r: .010 }); } b.geo('dark', new THREE.PlaneGeometry(.62, .56), x, 1.12, z + .215, { c: [.16, .07, .03] }); W2$h_farm(b, 'brick', .60, .02, .62, x, .872, z + .24, { c: [.60, .40, .32], r: .004 }); }
@@ -2832,7 +3420,7 @@ const bedOf = b => ({ frame: () => { const c = CL.wood; W2$h_farm(b, 'oak', 1.08
 
 // ---------- what you see outside ----------
 function land(b, bn) {
-  const r = RNG(91), lo = light$h_farm(), g = { c: [1.10, 1.22, .74] }; b.quad('grass', [-48, -.10, 48], [48, -.10, 48], [48, -.10, Z1 + .2], [-48, -.10, Z1 + .2], g); b.quad('grass', [-48, -.10, Z1 + .2], [X0 - .3, -.10, Z1 + .2], [X0 - .3, -.10, -48], [-48, -.10, -48], g); b.quad('grass', [X1 + .3, -.10, Z1 + .2], [48, -.10, Z1 + .2], [48, -.10, -48], [X1 + .3, -.10, -48], g); b.quad('soil', [-9.5, -.07, 11.6], [7.5, -.07, 11.6], [6.4, -.07, Z1 + .2], [-8.6, -.07, Z1 + .2], { c: [1.0, .86, .66] }); b.quad('soil', [-19, -.07, 1.7], [X0 - .2, -.07, 1.5], [X0 - .2, -.07, -1.5], [-19, -.07, -1.9], { c: [1.0, .86, .66] });
+  const r = RNG(91), lo = light(), g = { c: [1.10, 1.22, .74] }; b.quad('grass', [-48, -.10, 48], [48, -.10, 48], [48, -.10, Z1 + .2], [-48, -.10, Z1 + .2], g); b.quad('grass', [-48, -.10, Z1 + .2], [X0 - .3, -.10, Z1 + .2], [X0 - .3, -.10, -48], [-48, -.10, -48], g); b.quad('grass', [X1 + .3, -.10, Z1 + .2], [48, -.10, Z1 + .2], [48, -.10, -48], [X1 + .3, -.10, -48], g); b.quad('soil', [-9.5, -.07, 11.6], [7.5, -.07, 11.6], [6.4, -.07, Z1 + .2], [-8.6, -.07, Z1 + .2], { c: [1.0, .86, .66] }); b.quad('soil', [-19, -.07, 1.7], [X0 - .2, -.07, 1.5], [X0 - .2, -.07, -1.5], [-19, -.07, -1.9], { c: [1.0, .86, .66] });
   // the four strips, a fence, a hedge, trees, and hills at the back
   for (let i = 0; i < 4; i++) { const x = -5.4 + i * 4, z = 17.5; b.quad('soil', [x - 1.6, -.05, z + 4], [x + 1.6, -.05, z + 4], [x + 1.6, -.05, z - 4], [x - 1.6, -.05, z - 4], { c: [.70, .54, .40] }); for (let j = 0; j < (lo ? 18 : 40); j++) Gr.card(b, ['leaf1', 'grass', 'leaf2', 'grass2'][i], x - 1.3 + (j % 4) * .86, -.06, z - 3.6 + Math.floor(j / 4) * (lo ? 1.6 : .78), { s: .5 + r() * .25, ry: r() * PI, c: [[1.3, 1.4, .8], [1.9, 1.6, .7], [1.2, 1.4, .9], [1.7, 1.5, .7]][i], n: [0, .8, .4] }); }
   for (let i = 0; i < 15; i++) { const x = -15 + i * 2.2; W2$h_farm(b, 'oak', .10, 1.15, .10, x, .5, 12.6, { rz: (r() - .5) * .08, c: [.60, .52, .42], r: .01 }); for (const y of [.42, .86]) W2$h_farm(b, 'oak', 2.24, .08, .04, x + 1.1, y, 12.6, { rz: (r() - .5) * .03, c: [.66, .57, .45], r: .006 }); }
@@ -2847,10 +3435,10 @@ const GRAIN = ['wheat', 'lark', 'rye', 'oats', 'barley'], HANG = ['onion', 'garl
 const NOT = new Set(['hay', 'straw', 'dung', 'wool', 'down', 'beeswax', 'flax', 'milk', 'goatmilk', 'cream', 'flour', 'larkf', 'honey', 'butter', 'saffron', 'hops', 'mustard', 'sunflower', ...GRAIN, ...HANG]), box9 = () => Object.keys(S.fm?.st || {}).filter(k => !NOT.has(k) && ING[k] && st9(k) > 5).sort((a, c) => st9(c) - st9(a));
 const look9 = () => [Math.round(10 * Math.min(1, (st9('hay') + st9('straw')) / 2600)), Math.min(7, Math.ceil(GRAIN.reduce((a, k) => a + st9(k), 0) / 320)), ...HANG.map(k => Math.min(4, Math.ceil(st9(k) / 60))), ...box9().slice(0, 6).map(k => k + Math.min(3, Math.ceil(st9(k) / 240)))].join();
 // a full sack, tied up at the top
-function full(b, x, y, z, c, s = 1, a = 0) { const lo = light$h_farm(), q = x * 7 + z * 3, g = new THREE.LatheGeometry([[0, 0], [.16, 0], [.205, .05], [.226, .17], [.218, .31], [.18, .42], [.10, .485], [.046, .505], [.044, .525], [.075, .575], [.098, .625], [.088, .632], [.06, .60], [.02, .575]].map(p => new THREE.Vector2(...p)), lo ? 16 : 30), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), t = Math.atan2(X, Z), k = 1 + .10 * (noise3(X * 5 + q, Y * 4, Z * 5) - .5) + (Y > .38 ? .10 * Math.sin(t * 9 + q) : .015 * Math.sin(t * 5 + q)); p.setXYZ(i, X * k, Y - (Y > .3 ? .03 * Math.sin(t + q) : 0), Z * k * .90); } g.computeVertexNormals(); b.geo('cloth', g, x, y, z, { s, ry: a, c: [.46, .35, .21], ds: 1, uvs: [2, 2] }); b.geo('rope', new THREE.TorusGeometry(.050, .011, 6, 18), x, y + .512 * s, z, { rx: PI / 2, s, c: mul(c, .9) }); inside(b, x, y, z, a, () => W2$h_farm(b, 'cloth', .17 * s, .10 * s, .006, 0, .21 * s, .204 * s, { c: mul(c, 1.15), r: .002 })); }
-function garlic(b, x, y, z, k = 0) { const r = RNG(k + 3), lo = light$h_farm(); rod$h_farm(b, 'rope', [[x, y, z], [x, y - .5, z]], .008, { c: [.46, .38, .24], n: 3, k: 5 }); for (let i = 0; i < 9; i++) { const a = i * 2.3, q = .032; b.geo('cloth', new THREE.SphereGeometry(.031, lo ? 9 : 13, lo ? 7 : 10), x + Math.cos(a) * q, y - .12 - i * .042, z + Math.sin(a) * q, { s: [1, .86, 1], c: r() < .4 ? [.66, .52, .46] : [.72, .62, .46] }); } }
-function sausages(b, x, y, z, k = 0) { for (let i = 0; i < 3; i++) { const u = x - .05 + i * .05, c = [[.52, .17, .11], [.58, .22, .13], [.46, .14, .10]][(i + k) % 3], n = 3; for (let j = 0; j < n; j++) { const y1 = y - .04 - j * .135; rod$h_farm(b, 'gloss', [[u, y1, z], [u + .010 * (j % 2 ? 1 : -1), y1 - .06, z + .012], [u, y1 - .118, z]], .0165, { c, n: 5, k: light$h_farm() ? 6 : 9 }); } rod$h_farm(b, 'rope', [[u, y + .01, z], [u, y - .05, z]], .004, { n: 1, k: 4, c: [.5, .4, .26] }); } }
-function corn(b, x, y, z) { rod$h_farm(b, 'rope', [[x, y, z], [x, y - .16, z]], .006, { n: 1, k: 5, c: [.5, .4, .26] }); for (let i = 0; i < 4; i++) { const a = i * TAU / 4; b.geo('kfood', new THREE.CapsuleGeometry(.021, .12, 4, light$h_farm() ? 7 : 11), x + Math.cos(a) * .034, y - .26, z + Math.sin(a) * .034, { rz: Math.cos(a) * .16, rx: -Math.sin(a) * .16, c: [.74, .40, .05] }); for (const s of [-1, 1]) rod$h_farm(b, 'thatch', [[x + Math.cos(a) * .02, y - .17, z + Math.sin(a) * .02], [x + Math.cos(a + s) * .06, y - .10, z + Math.sin(a + s) * .06]], .006, { c: [.9, .8, .5], n: 1, k: 4 }); } }
+function full(b, x, y, z, c, s = 1, a = 0) { const lo = light(), q = x * 7 + z * 3, g = new THREE.LatheGeometry([[0, 0], [.16, 0], [.205, .05], [.226, .17], [.218, .31], [.18, .42], [.10, .485], [.046, .505], [.044, .525], [.075, .575], [.098, .625], [.088, .632], [.06, .60], [.02, .575]].map(p => new THREE.Vector2(...p)), lo ? 16 : 30), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), t = Math.atan2(X, Z), k = 1 + .10 * (noise3(X * 5 + q, Y * 4, Z * 5) - .5) + (Y > .38 ? .10 * Math.sin(t * 9 + q) : .015 * Math.sin(t * 5 + q)); p.setXYZ(i, X * k, Y - (Y > .3 ? .03 * Math.sin(t + q) : 0), Z * k * .90); } g.computeVertexNormals(); b.geo('cloth', g, x, y, z, { s, ry: a, c: [.46, .35, .21], ds: 1, uvs: [2, 2] }); b.geo('rope', new THREE.TorusGeometry(.050, .011, 6, 18), x, y + .512 * s, z, { rx: PI / 2, s, c: mul(c, .9) }); inside(b, x, y, z, a, () => W2$h_farm(b, 'cloth', .17 * s, .10 * s, .006, 0, .21 * s, .204 * s, { c: mul(c, 1.15), r: .002 })); }
+function garlic(b, x, y, z, k = 0) { const r = RNG(k + 3), lo = light(); rod$h_farm(b, 'rope', [[x, y, z], [x, y - .5, z]], .008, { c: [.46, .38, .24], n: 3, k: 5 }); for (let i = 0; i < 9; i++) { const a = i * 2.3, q = .032; b.geo('cloth', new THREE.SphereGeometry(.031, lo ? 9 : 13, lo ? 7 : 10), x + Math.cos(a) * q, y - .12 - i * .042, z + Math.sin(a) * q, { s: [1, .86, 1], c: r() < .4 ? [.66, .52, .46] : [.72, .62, .46] }); } }
+function sausages(b, x, y, z, k = 0) { for (let i = 0; i < 3; i++) { const u = x - .05 + i * .05, c = [[.52, .17, .11], [.58, .22, .13], [.46, .14, .10]][(i + k) % 3], n = 3; for (let j = 0; j < n; j++) { const y1 = y - .04 - j * .135; rod$h_farm(b, 'gloss', [[u, y1, z], [u + .010 * (j % 2 ? 1 : -1), y1 - .06, z + .012], [u, y1 - .118, z]], .0165, { c, n: 5, k: light() ? 6 : 9 }); } rod$h_farm(b, 'rope', [[u, y + .01, z], [u, y - .05, z]], .004, { n: 1, k: 4, c: [.5, .4, .26] }); } }
+function corn(b, x, y, z) { rod$h_farm(b, 'rope', [[x, y, z], [x, y - .16, z]], .006, { n: 1, k: 5, c: [.5, .4, .26] }); for (let i = 0; i < 4; i++) { const a = i * TAU / 4; b.geo('kfood', new THREE.CapsuleGeometry(.021, .12, 4, light() ? 7 : 11), x + Math.cos(a) * .034, y - .26, z + Math.sin(a) * .034, { rz: Math.cos(a) * .16, rx: -Math.sin(a) * .16, c: [.74, .40, .05] }); for (const s of [-1, 1]) rod$h_farm(b, 'thatch', [[x + Math.cos(a) * .02, y - .17, z + Math.sin(a) * .02], [x + Math.cos(a + s) * .06, y - .10, z + Math.sin(a + s) * .06]], .006, { c: [.9, .8, .5], n: 1, k: 4 }); } }
 function goods(g, b, I) {
   const rm = has('room'); I.lk9 = look9(); I.hearth9(g, b, [-1.33, 0, ZB + .64, 0]); I.cook9(b, Est(-.95, 0, .34), Est(.05, 0, .22), { H: HG });
   { const p = Est(DZ); inside(b, ...p, () => Fu.desk(b, CL)); I.sol(p, 0, .32, 1.14, .62); I.spot('desk9', p[0] - .5, .95, p[2], 'Sit down at your desk', 1.9); I.spot('ledger', p[0] - .4, .85, p[2] - .36, 'Open the ledger', 1.7); const th = thingOf(); if (th) I.spot('thing9', p[0] - .1, 1.1, p[2] + .74, th.t, 1.8); }
@@ -2860,7 +3448,7 @@ function goods(g, b, I) {
   // the loft: hay, straw, and the grain in sacks at the front
   { const h = clamp((st9('hay') + st9('straw')) / 2600), n = Math.min(7, Math.ceil(GRAIN.reduce((a, k) => a + st9(k), 0) / 320)), L = GRAIN.filter(k => st9(k) > 5).sort((a, c) => st9(c) - st9(a)); heap(b, -5.25, F1, -2.72, 5.1, 2.5, .16 + 1.75 * h, { seed: 41, side: 5, c: st9('hay') > st9('straw') ? [1.05, 1.02, .52] : [1.30, 1.10, .58], lid: (x, z) => F1 + roofAt(z) - .16 }); [-7.0, -6.48, -3.55, -5.98, -3.05, -5.50, -5.02].slice(0, L.length ? n : 0).forEach((x, i) => full(b, x, F1, -1.40 - (i % 3) * .06, GC[L[i % L.length]], 1.12, (i % 5 - 2) * .16)); if (rm && L.length) for (let i = 0; i < Math.min(3, n - 2); i++) full(b, -2.26, F1, -.62 + i * .48, GC[L[i % L.length]], 1.05, PI / 2 + (i - 1) * .2); }
   // the cellar
-  { const B = box9(), Q = B.flatMap(k => Array(Math.min(3, Math.ceil(st9(k) / 240))).fill(k)).slice(0, 6); Q.forEach((k, i) => crate(b, k, X1 - .29, .17 + (i % 3) * .52, -2.87 + Math.floor(i / 3) * .70, -PI / 2, { tilt: .10, seed: i + 3, w: .62, d: .44, h: .17 })); const p = clamp(st9('potato') / 900), r = RNG(12), N = Math.round(p * (light$h_farm() ? 60 : 120)); for (let i = 0; i < N; i++) { const l = Math.floor(i / 40), a = r() - .5, c = r() - .5; food(b, 'potato', 5.12 + a * 1.18, .10 + .36 * p + l * .05, ZB + .31 + c * .42, 1.05, r() * TAU, { rx: r() * 3 }); } if (N) b.box('soft', 5.12, .02, ZB + .31, 1.26, .08 + .34 * p, .52, { c: [.36, .27, .18] }); }
+  { const B = box9(), Q = B.flatMap(k => Array(Math.min(3, Math.ceil(st9(k) / 240))).fill(k)).slice(0, 6); Q.forEach((k, i) => crate(b, k, X1 - .29, .17 + (i % 3) * .52, -2.87 + Math.floor(i / 3) * .70, -PI / 2, { tilt: .10, seed: i + 3, w: .62, d: .44, h: .17 })); const p = clamp(st9('potato') / 900), r = RNG(12), N = Math.round(p * (light() ? 60 : 120)); for (let i = 0; i < N; i++) { const l = Math.floor(i / 40), a = r() - .5, c = r() - .5; food(b, 'potato', 5.12 + a * 1.18, .10 + .36 * p + l * .05, ZB + .31 + c * .42, 1.05, r() * TAU, { rx: r() * 3 }); } if (N) b.box('soft', 5.12, .02, ZB + .31, 1.26, .08 + .34 * p, .52, { c: [.36, .27, .18] }); }
   // over the hearth
   { const y = 2.22, z = -1.95, x0 = -.55, x1 = 2.25, L = []; rod$h_farm(b, 'oak', [[x0, y, z], [(x0 + x1) / 2, y - .012, z], [x1, y, z]], .017, { c: PALE, n: 4, k: 7 }); for (const x of [x0 + .1, x1 - .1]) rod$h_farm(b, 'iron', [[x, y, z], [x, HG, z]], .006, { c: IR, n: 1, k: 5 }); for (const [k, per, f, w, mx] of [['sausage', 40, sausages, .21, 3], ['garlic', 120, garlic, .13, 2], ['onion', 160, (b, x, y, z) => Room.onions(b, x, y, z, 9), .15, 2], ['ham', 20, (b, x, y, z) => ham(b, x, y, z, .95), .27, 2], ['bacon', 30, (b, x, y, z, i) => { rod$h_farm(b, 'rope', [[x, y, z], [x, y - .10, z]], .004, { n: 1, k: 4, c: [.5, .4, .26] }); W2$h_farm(b, 'leather', .15, .30, .045, x, y - .25, z, { rz: (i % 3 - 1) * .05, c: [.62, .30, .22], r: .016 }); W2$h_farm(b, 'cloth', .05, .29, .047, x + .035, y - .25, z, { rz: (i % 3 - 1) * .05, c: [.66, .52, .42], r: .012 }); }, .20, 2], ['corn', 120, corn, .17, 2]]) for (let i = 0; i < Math.min(mx, Math.max(k === 'garlic' || k === 'onion' || k === 'sausage' ? 1 : 0, Math.ceil(st9(k) / per))); i++) L.push([f, w]); const W = L.reduce((a, q) => a + q[1], 0), gp = Math.min(.12, (x1 - x0 - .40 - W) / Math.max(1, L.length)); let x = x0 + .20; L.forEach(([f, w], i) => { f(b, x + (w + gp) / 2, y, z, i); x += w + gp; }); }
 }
@@ -2926,8 +3514,8 @@ HOMES9[K] = {
   },
 };
 // In the morning: what the animals gave
-const old = hooks.dawn;
-hooks.dawn = L => { old?.(L); if (S.hm !== K || S.hb || !has('stable') || !S.fm) return; const m = F$h_farm.store('milk', 10, .72), e = F$h_farm.store('egg', 6, .72); if (m || e) L.push(`The cow and the hens have been busy: ${m} jugs of milk and ${e} eggs. They’re with the rest of your harvest.`); else L.push('The cow and the hens have been busy, but your stores are full. The neighbours got the milk and the eggs today.'); };
+const old = hooks$h_farm.dawn;
+hooks$h_farm.dawn = L => { old?.(L); if (S.hm !== K || S.hb || !has('stable') || !S.fm) return; const m = F$h_farm.store('milk', 10, .72), e = F$h_farm.store('egg', 6, .72); if (m || e) L.push(`The cow and the hens have been busy: ${m} jugs of milk and ${e} eggs. They’re with the rest of your harvest.`); else L.push('The cow and the hens have been busy, but your stores are full. The neighbours got the milk and the eggs today.'); };
 void chair; void lathe$h_farm;
 return {  };
 })();
@@ -3124,7 +3712,7 @@ function sunRoof(I) { // the same panes once more, for the sun: a coloured pictu
 // A pane, with nothing but sky behind it: the picture of the sky has a town at the bottom
 const sky9 = (b, L, u, c) => b.smooth('daysky', L, L.map(() => [0, -1, 0]), [[u, .66], [u + .16, .66], [u + .16, .96], [u, .96]], { c });
 function roofGlass(b, I) {
-  const lo = light$h_glass(), r = RNG(5); for (let i = 0; i < 24; i++) {
+  const lo = light(), r = RNG(5); for (let i = 0; i < 24; i++) {
     const q = state9(i), L = paneAt(i), mixN = (u, v) => { const p = L[0].map((k, n) => k + (L[1][n] - k) * u), e = L[3].map((k, n) => k + (L[2][n] - k) * u); return p.map((k, n) => k + (e[n] - k) * v); }, nu = i < 12 ? 4 : 3, nv = 3;
     if (q === -1) { sky9(b, L, i * .29 % 1, [1.35, 1.38, 1.42]); for (let k = 0; k < 6; k++) { const u = r(), v = k % 2, e = .10 + r() * .16, A = mixN(clamp(u - e * .6), v), B = mixN(clamp(u + e * .6), v), C = mixN(clamp(u + (r() - .5) * .1), v ? 1 - e : e); const T = v ? [B, A, C, C] : [A, B, C, C]; sky9(b, T.map(p => p.map((n, w) => n + (at(i * 30, -.02)[w] - at(0, 0)[w]) * (w === 1 ? 0 : 1) - (w === 1 ? .02 : 0))), .4, [.62, .82, .72]); } }
     else { const c = q === -2 ? [.62, .80, .66] : PANES[q][1]; for (let x = 0; x < nu; x++) for (let y = 0; y < nv; y++) sky9(b, [mixN(x / nu, y / nv), mixN((x + 1) / nu, y / nv), mixN((x + 1) / nu, (y + 1) / nv), mixN(x / nu, (y + 1) / nv)], r(), mul(c, .86 + r() * .28)); }
@@ -3134,15 +3722,15 @@ function roofGlass(b, I) {
 }
 
 // ---------- the building ----------
-const box = (b, m, w, h, d, x, y, z, o) => light$h_glass() ? b.box(m, x, y - h / 2, z, w, h, d, o) : W2$h_glass(b, m, w, h, d, x, y, z, { r: .012, ...o });
+const box = (b, m, w, h, d, x, y, z, o) => light() ? b.box(m, x, y - h / 2, z, w, h, d, o) : W2$h_glass(b, m, w, h, d, x, y, z, { r: .012, ...o });
 function arcade(b, r) {
-  const R = RA * Math.sin(HO * R9), step = light$h_glass() ? 3 : 2, y9 = t => SPR + Math.sqrt(Math.max(0, R * R - (RA * Math.sin(t * R9)) ** 2)), T = 1.7, U = (d, y) => [d * R9 * RA / T, y / T], N = (d, s) => [s * Math.sin(d * R9), 0, s * Math.cos(d * R9)]; const foot = [.62, .60, .60];
+  const R = RA * Math.sin(HO * R9), step = light() ? 3 : 2, y9 = t => SPR + Math.sqrt(Math.max(0, R * R - (RA * Math.sin(t * R9)) ** 2)), T = 1.7, U = (d, y) => [d * R9 * RA / T, y / T], N = (d, s) => [s * Math.sin(d * R9), 0, s * Math.cos(d * R9)]; const foot = [.62, .60, .60];
   for (let k = 0; k < 12; k++) {
     const c = k * 30, sh = shut(c); // the pillar to the right of this arch, on both sides
     for (const [Q, s] of [[RA, -1], [RB, 1]]) { const e = [c + HO, c + 15, c + 30 - HO]; for (let i = 0; i < 2; i++) for (const [y0, y1, k0] of [[0, .5, .68], [.5, F1, 1]]) { const [p, q] = s < 0 ? [e[i + 1], e[i]] : [e[i], e[i + 1]], col = mul(BK, 1); b.smooth('brick', [at(p, Q, y0), at(q, Q, y0), at(q, Q, y1), at(p, Q, y1)], [N(p, s), N(q, s), N(q, s), N(p, s)], [U(p, y0), U(q, y0), U(q, y1), U(p, y1)], { cs: [mul(col, k0), mul(col, k0), col, col] }); } if (s > 0 && sh) continue; for (let t = -HO; t < HO - .01; t += step) { const [p, q] = s < 0 ? [t + step, t] : [t, t + step], A = y9(p), B = y9(q); b.smooth('brick', [at(c + p, Q, A), at(c + q, Q, B), at(c + q, Q, F1), at(c + p, Q, F1)], [N(c + p, s), N(c + q, s), N(c + q, s), N(c + p, s)], [U(c + p, A), U(c + q, B), U(c + q, F1), U(c + p, F1)], { c: BK }); } }
     // the inside of the arch
     for (const s of [-1, 1]) { const e = c + s * HO, A = at(e, RA), B = at(e, RB), L = s > 0 ? [A, B] : [B, A]; b.quad('brick', [L[0][0], 0, L[0][2]], [L[1][0], 0, L[1][2]], [L[1][0], SPR, L[1][2]], [L[0][0], SPR, L[0][2]], { c: mul(BK, .86), ao: .7 }); } for (let t = -HO; t < HO - .01; t += step) { const A = y9(t), B = y9(t + step); b.quad('brick', at(c + t, RA, A), at(c + t + step, RA, B), at(c + t + step, RB, B), at(c + t, RB, A), { c: mul(BK, .74) }); }
-    { const n = light$h_glass() ? 9 : 13; for (let i = 0; i < n; i++) { const w = PI * (i + .5) / n, x = -Math.cos(w) * (R + .085), y = SPR + Math.sin(w) * (R + .085), e = Math.asin(clamp(x / RA, -1, 1)) / R9; inside(b, ...at(c + e, RA - .015, y), (c + e + 180) * R9, () => W2$h_glass(b, 'dress', PI * (R + .08) / n - .012, .19, .07, 0, 0, 0, { rz: w - PI / 2, c: mul(i === (n - 1) / 2 ? [.98, .92, .80] : [.92, .62, .46], .86 + r() * .24), r: .010 })); } for (const s of [-1, 1]) inside(b, ...at(c + s * (HO + 1.35), RA - .01, SPR - .05), (c + s * (HO + 1.35) + 180) * R9, () => W2$h_glass(b, 'dress', .24, .10, .10, 0, 0, 0, { c: [.88, .82, .72], r: .012 })); }
+    { const n = light() ? 9 : 13; for (let i = 0; i < n; i++) { const w = PI * (i + .5) / n, x = -Math.cos(w) * (R + .085), y = SPR + Math.sin(w) * (R + .085), e = Math.asin(clamp(x / RA, -1, 1)) / R9; inside(b, ...at(c + e, RA - .015, y), (c + e + 180) * R9, () => W2$h_glass(b, 'dress', PI * (R + .08) / n - .012, .19, .07, 0, 0, 0, { rz: w - PI / 2, c: mul(i === (n - 1) / 2 ? [.98, .92, .80] : [.92, .62, .46], .86 + r() * .24), r: .010 })); } for (const s of [-1, 1]) inside(b, ...at(c + s * (HO + 1.35), RA - .01, SPR - .05), (c + s * (HO + 1.35) + 180) * R9, () => W2$h_glass(b, 'dress', .24, .10, .10, 0, 0, 0, { c: [.88, .82, .72], r: .012 })); }
     if (sh) { drum(b, 'brick', RA + .13, 0, SPR, { a0: c - HO, a1: c + HO, c: [.66, .54, .48], sh: y => y < .1 ? .7 : 1 }); for (let t = -HO; t < HO - .01; t += step) { const p = t + step, q = t; b.smooth('brick', [at(c + p, RA + .13, SPR), at(c + q, RA + .13, SPR), at(c + q, RA + .13, y9(q)), at(c + p, RA + .13, y9(p))], [N(c + p, -1), N(c + q, -1), N(c + q, -1), N(c + p, -1)], [U(c + p, SPR), U(c + q, SPR), U(c + q, y9(q)), U(c + p, y9(p))], { c: [.66, .54, .48] }); } for (let i = 0; i < 9; i++) { const e = (r() - .5) * 18, y = .2 + r() * 1.6; inside(b, ...at(c + e, RA + .12, y), (c + e + 180) * R9, () => W2$h_glass(b, 'dress', .22, .075, .05, 0, 0, 0, { rz: (r() - .5) * .12, c: mul([.80, .56, .44], .8 + r() * .4), r: .010 })); } }
     // the walls between the arches
     const e = c + 15; if (gal() && e === 345) { W2$h_glass(b, 'oak', .14, F1 - .2, .14, ...at(345, RW - .16, (F1 - .2) / 2), { ry: 345 * R9, c: DK, r: .016 }); continue; }
@@ -3151,7 +3739,7 @@ function arcade(b, r) {
   void foot;
 }
 function build(b, I) {
-  const r = RNG(29), lo = light$h_glass(), g = gal(), dry = has('panes'); I.size = { w: 15, d: 15, h: 11 }; I.far9 = 1; Room.roomMats?.(); Sh.mats?.(); Fi();
+  const r = RNG(29), lo = light(), g = gal(), dry = has('panes'); I.size = { w: 15, d: 15, h: 11 }; I.far9 = 1; Room.roomMats?.(); Sh.mats?.(); Fi();
   // the floor: brick, worn in a ring round the furnace
   disc(b, 'flag', 0, RB, 0, { c: [.80, .72, .64] }); for (let k = 0; k < 12; k++) if (!shut(k * 30)) disc(b, k === 10 || k === 2 ? 'wood' : 'brick', RB - .01, RW, .001, { a0: k * 30 - 15, a1: k * 30 + 15, c: k === 10 || k === 2 ? [.86, .70, .54] : [.62, .52, .46] }); for (let k = 0; k < 12; k++) inside(b, ...at(k * 30, (RA + RB) / 2, 0), k * 30 * R9, () => W2$h_glass(b, 'dress', 1.72, .03, .36, 0, .006, 0, { c: [.82, .76, .68], r: .008 }));
   arcade(b, r);
@@ -3216,7 +3804,7 @@ function wet(b, I, r) {
   for (const [a, q, s] of [[75, 3.3, .40], [130, 2.6, .36], [320, 3.7, .34], [195, 3.4, .30]]) { const [x, , z] = at(a, q); shards(b, x, z, s, a); }
 }
 // Broken panes on the floor
-function shards(b, x, z, R, seed) { const r = RNG(seed * 7 + 3), n = light$h_glass() ? 26 : 52; for (let i = 0; i < n; i++) { const a = r() * TAU, d = Math.sqrt(r()) * R * (i % 6 ? 1 : 1.5), s = .03 + r() * r() * .15, q = new THREE.Shape([[0, s], [-s * (.4 + r() * .5), -s * .4 * r()], [s * (.3 + r() * .6), -s * (.3 + r() * .5)]].map(e => new THREE.Vector2(...e))), g = new THREE.ExtrudeGeometry(q, { depth: .005, bevelEnabled: false }); b.geo('gloss', g, x + Math.cos(a) * d, .006 + (R - Math.min(d, R)) * .10 * r(), z + Math.sin(a) * d, { rx: -PI / 2 + (r() - .5) * .35, rz: r() * 6, ry: 0, c: mul([[.62, .80, .72], [.56, .72, .74], [.80, .88, .84]][i % 3], .8 + r() * .35) }); } }
+function shards(b, x, z, R, seed) { const r = RNG(seed * 7 + 3), n = light() ? 26 : 52; for (let i = 0; i < n; i++) { const a = r() * TAU, d = Math.sqrt(r()) * R * (i % 6 ? 1 : 1.5), s = .03 + r() * r() * .15, q = new THREE.Shape([[0, s], [-s * (.4 + r() * .5), -s * .4 * r()], [s * (.3 + r() * .6), -s * (.3 + r() * .5)]].map(e => new THREE.Vector2(...e))), g = new THREE.ExtrudeGeometry(q, { depth: .005, bevelEnabled: false }); b.geo('gloss', g, x + Math.cos(a) * d, .006 + (R - Math.min(d, R)) * .10 * r(), z + Math.sin(a) * d, { rx: -PI / 2 + (r() - .5) * .35, rz: r() * 6, ry: 0, c: mul([[.62, .80, .72], [.56, .72, .74], [.80, .88, .84]][i % 3], .8 + r() * .35) }); } }
 const Mk = (k, m) => { MATS[k] = m; m.vertexColors = false; m.userData.T ??= 1; };
 function junk(b, r) { // the arch in which the stair will stand one day
   inside(b, ...at(330, 5.35), 330 * R9 + PI, () => { for (let i = 0; i < 5; i++) W2$h_glass(b, 'glass', .72 - i * .05, .92 - (i % 3) * .1, .006, -.42 + i * .02, .48, -.52 + i * .045, { rx: -.16 - i * .02, ry: .2, c: [.80, .95, .88] }); for (const [x, z, h] of [[.55, -.35, .5], [.78, .08, .42]]) { W2$h_glass(b, 'wood', .48, h, .40, x, h / 2, z, { ry: x, c: [.70, .56, .42], r: .010 }); for (const y of [.06, h - .06]) W2$h_glass(b, 'wood', .50, .06, .42, x, y, z, { ry: x, c: [.60, .46, .34], r: .006 }); } for (const s of [-.2, .2]) rod$h_glass(b, 'oak', [[-.95 + s, .02, .16], [-1.02 + s, 2.55, -.52]], .026, { c: DK, n: 1, k: 7 }); for (let i = 0; i < 7; i++) if (i !== 2 && i !== 5) W2$h_glass(b, 'oak', .42, .035, .035, -.965 - i * .010, .32 + i * .33, .08 - i * .088, { c: DK, rz: i === 4 ? .22 : 0 }); }); b.solid(...pick(at(330, 5.55)), 2.4, .9, { ry: 330 * R9, y0: -.1, y1: 2.6 }); for (const e of [100, 162, 236, 300]) inside(b, ...at(e, 5.1, F1), e, () => LOOKS.litter(b, 0, 4, r));
@@ -3231,17 +3819,17 @@ function bedroom(b, I) {
 }
 const HUE = [[.62, .10, .08], [.80, .30, .08], [.85, .56, .12], [.86, .78, .24], [.46, .62, .18], [.14, .48, .26], [.10, .48, .46], [.10, .36, .60], [.12, .16, .58], [.34, .16, .56], [.60, .16, .46], [.82, .42, .52], [.88, .86, .80], [.34, .34, .36]];
 function colours(b, I, r) {
-  const lo = light$h_glass(); inside(b, ...wall(240, .03), () => { W2$h_glass(b, 'oak', 1.7, .05, .56, 0, .86, .32, { c: [.78, .58, .42], r: .012 }); for (const x of [-.78, .78]) for (const z of [.08, .54]) W2$h_glass(b, 'oak', .06, .84, .06, x, .42, z, { c: OK }); Room.scales(b, -.42, .885, .34, .2, .9); Room.openBook(b, .38, .885, .36, .125, .19, 0); for (let i = 0; i < 5; i++) Room.jar(b, -.02 + (i % 3) * .07 - .06, .885, .16 + Math.floor(i / 3) * .07, .026, .09, HUE[i * 3], { fill: .7 }); b.solid(0, .32, 1.7, .6, { y0: -.1, y1: 1 }); });
+  const lo = light(); inside(b, ...wall(240, .03), () => { W2$h_glass(b, 'oak', 1.7, .05, .56, 0, .86, .32, { c: [.78, .58, .42], r: .012 }); for (const x of [-.78, .78]) for (const z of [.08, .54]) W2$h_glass(b, 'oak', .06, .84, .06, x, .42, z, { c: OK }); Room.scales(b, -.42, .885, .34, .2, .9); Room.openBook(b, .38, .885, .36, .125, .19, 0); for (let i = 0; i < 5; i++) Room.jar(b, -.02 + (i % 3) * .07 - .06, .885, .16 + Math.floor(i / 3) * .07, .026, .09, HUE[i * 3], { fill: .7 }); b.solid(0, .32, 1.7, .6, { y0: -.1, y1: 1 }); });
   for (const [e, s] of [[225, 1], [255, -1]]) inside(b, ...div(e, s, 5.32), () => { const w = 1.42; for (const x of [-1, 1]) W2$h_glass(b, 'oak', .035, 2.05, .24, x * w / 2, 1.05, .125, { c: OK, r: .006 }); for (let k = 0; k < 6; k++) { const y = .12 + k * .38; W2$h_glass(b, 'oak', w, .028, .24, 0, y, .125, { c: OK, r: .005 }); if (k === 5) continue; const n = lo ? 7 : 10; for (let i = 0; i < n; i++) { const c = HUE[(i + k * 3 + (s > 0 ? 0 : 7)) % 14], x = -w / 2 + .09 + i * (w - .18) / (n - 1), R = .038 + (i * 7 + k) % 3 * .005, h = .16 + ((i * 5 + k * 3) % 4) * .025; b.geo('gloss', lathe$h_glass([[0, .004], [R, .004], [R + .003, .02], [R + .003, h - .03], [R * .72, h], [0, h]], lo ? 10 : 16), x, y + .014, .13, { c: mul(c, .9 + r() * .3) }); b.geo('wood', new THREE.CylinderGeometry(R * .70, R * .62, .03, 12), x, y + h + .026, .13, { c: [.74, .58, .40] }); } } b.solid(0, .14, w + .04, .28, { y0: -.1, y1: 2.2 }); });
   I.lantern(b, ...at(240, 4.95, 2.16), HA, 8, { day: .5 }); I.spot('colour', ...at(236, 5.80, 1.0), 'Look at your colours', 1.9); I.spot('mix', ...at(246, 5.75, 1.0), 'Weigh out a mixture', 1.9);
 }
 // The gallery on top of the arches: a rail with glass in it, a place to sit, and light from everywhere
 function upstairs(b, I, r) {
-  SP.build(b, { W2: W2$h_glass, rod: rod$h_glass, inside }, { c: OK, steps: 14 }); const n = 48, R = RA + .10; for (let i = 0; i < n; i++) { const a = i * 360 / n; const p = at(a, R, F1); if (i % 2 === 0) { rod$h_glass(b, 'iron', [p, [p[0], F1 + .92, p[2]]], .012, { c: IR, n: 1, k: 6 }); b.geo('gloss', new THREE.SphereGeometry(.028, 12, 9), p[0], F1 + 1.0, p[2], { c: HUE[(i / 2 * 3) % 13] }); } if (i % 2 === 0) { const q = i / 2 % 5; inside(b, ...at(a + 3.75, R, F1 + .46), (a + 3.75 + 180) * R9, () => { W2$h_glass(b, 'glass', .36, .62, .008, 0, 0, 0, { c: [[.70, .95, .90], [.72, .84, 1.0], [1.0, .90, .70], [.92, 1.0, .96], [.84, 1.0, .82]][q], r: .003 }); }); } } for (const [y, w] of [[F1 + .92, .026], [F1 + .10, .012]]) b.geo(y > F1 + .5 ? 'oak' : 'iron', new THREE.TorusGeometry(R, w, 8, light$h_glass() ? 60 : 96), CX, y, CZ, { rx: PI / 2, c: y > F1 + .5 ? OK : IR });
+  SP.build(b, { W2: W2$h_glass, rod: rod$h_glass, inside }, { c: OK, steps: 14 }); const n = 48, R = RA + .10; for (let i = 0; i < n; i++) { const a = i * 360 / n; const p = at(a, R, F1); if (i % 2 === 0) { rod$h_glass(b, 'iron', [p, [p[0], F1 + .92, p[2]]], .012, { c: IR, n: 1, k: 6 }); b.geo('gloss', new THREE.SphereGeometry(.028, 12, 9), p[0], F1 + 1.0, p[2], { c: HUE[(i / 2 * 3) % 13] }); } if (i % 2 === 0) { const q = i / 2 % 5; inside(b, ...at(a + 3.75, R, F1 + .46), (a + 3.75 + 180) * R9, () => { W2$h_glass(b, 'glass', .36, .62, .008, 0, 0, 0, { c: [[.70, .95, .90], [.72, .84, 1.0], [1.0, .90, .70], [.92, 1.0, .96], [.84, 1.0, .82]][q], r: .003 }); }); } } for (const [y, w] of [[F1 + .92, .026], [F1 + .10, .012]]) b.geo(y > F1 + .5 ? 'oak' : 'iron', new THREE.TorusGeometry(R, w, 8, light() ? 60 : 96), CX, y, CZ, { rx: PI / 2, c: y > F1 + .5 ? OK : IR });
   inside(b, ...at(182, 5.55, F1), 182 * R9 + PI, () => Fu.armchair(b, CL, { c: [.16, .34, .36] })); b.solid(...pick(at(182, 5.55)), .8, .75, { ry: 182 * R9, y0: F1 - .1, y1: F1 + 1 }); inside(b, ...at(170, 5.62, F1), 170 * R9, () => { b.geo('oak', lathe$h_glass([[0, 0], [.13, 0], [.14, .02], [.03, .05], [.022, .10], [.026, .40], [.03, .50], [.20, .52], [.22, .53], [.22, .55], [0, .55]], 30), 0, 0, 0, { c: OK }); Props.mug(b, .06, .55, .04, [.86, .84, .76]); W2$h_glass(b, 'leather', .16, .03, .22, -.07, .566, -.02, { ry: .4, c: [.40, .16, .12], r: .004 }); }); Room.rug(b, ...pick(at(180, 5.1)), 1.9, 1.0, { look: 'herb', y: F1, ry: 0 });
   for (const a of [120, 240, 20]) I.lantern(b, ...at(a, 5.15, F1 + 2.0), HW + .8, 7, { day: .3 });
   // your own glass on the wall, just for looking at
-  for (const a of [208, 226, 278]) inside(b, ...wall(a, .02, F1 + .02), () => { W2$h_glass(b, 'oak', 1.5, .035, .26, 0, 1.02, .14, { c: OK, r: .006 }); for (const s of [-.6, .6]) Room.bracket(b, s, 1.0, .01, 0, .20); for (let i = 0; i < 7; i++) { const c = HUE[(i * 3 + a) % 14], x = -.62 + i * .205, h = .16 + (i * 5 % 4) * .05, q = .035 + (i % 3) * .012, P9 = i % 3 === 0 ? [[0, 0], [q, 0], [q * 1.2, h * .3], [q * .5, h * .7], [q * .45, h], [q * .3, h], [0, h * .98]] : i % 3 === 1 ? [[0, 0], [q * .9, 0], [q * .3, .02], [q * .25, h * .5], [q * 1.2, h * .62], [q * 1.3, h], [q * 1.15, h], [0, h * .6]] : [[0, 0], [q * 1.3, .01], [q * 1.6, h * .35], [q * 1.1, h * .62], [q * .6, h * .7], [q * .9, h * .78], [0, h * .78]]; b.geo('gloss', lathe$h_glass(P9, light$h_glass() ? 14 : 24), x, 1.04, .15, { c }); } });
+  for (const a of [208, 226, 278]) inside(b, ...wall(a, .02, F1 + .02), () => { W2$h_glass(b, 'oak', 1.5, .035, .26, 0, 1.02, .14, { c: OK, r: .006 }); for (const s of [-.6, .6]) Room.bracket(b, s, 1.0, .01, 0, .20); for (let i = 0; i < 7; i++) { const c = HUE[(i * 3 + a) % 14], x = -.62 + i * .205, h = .16 + (i * 5 % 4) * .05, q = .035 + (i % 3) * .012, P9 = i % 3 === 0 ? [[0, 0], [q, 0], [q * 1.2, h * .3], [q * .5, h * .7], [q * .45, h], [q * .3, h], [0, h * .98]] : i % 3 === 1 ? [[0, 0], [q * .9, 0], [q * .3, .02], [q * .25, h * .5], [q * 1.2, h * .62], [q * 1.3, h], [q * 1.15, h], [0, h * .6]] : [[0, 0], [q * 1.3, .01], [q * 1.6, h * .35], [q * 1.1, h * .62], [q * .6, h * .7], [q * .9, h * .78], [0, h * .78]]; b.geo('gloss', lathe$h_glass(P9, light() ? 14 : 24), x, 1.04, .15, { c }); } });
   // a long seat along the wall, with cushions on it
   for (let i = 0; i < 6; i++) { const a = 44 + i * 6; inside(b, ...at(a, 5.90, F1), (a + 180) * R9, () => { W2$h_glass(b, 'oak', .66, .05, .46, 0, .42, 0, { c: OK, r: .008 }); W2$h_glass(b, 'painted', .655, .38, .03, 0, .20, .20, { c: [.20, .42, .42], r: .004 }); W2$h_glass(b, 'cloth', .60, .10, .42, 0, .49, .01, { c: [[.16, .36, .38], [.80, .72, .58]][i % 2], r: .045 }); if (i % 2 === 0) W2$h_glass(b, 'cloth', .40, .34, .13, .05, .68, -.13, { rx: -.22, rz: (r() - .5) * .3, c: [[.78, .46, .16], [.52, .16, .14], [.22, .30, .56]][i / 2], r: .06 }); }); } b.solid(...pick(at(59, 5.86)), 3.3, .5, { ry: 59 * R9, y0: F1 - .1, y1: F1 + .9 });
 }
@@ -3376,7 +3964,7 @@ function hid(c, p) {
 }
 
 // ---------- round walls and floors ----------
-const tile = m => (MATS[m] || mat(m)).userData.T || 1, SEG = () => light$h_delve() ? 7.5 : 5;
+const tile = m => (MATS[m] || mat(m)).userData.T || 1, SEG = () => light() ? 7.5 : 5;
 // A round wall from y0 to y1, seen from inside or from outside. holes: [{ deg, half, y0, y1 }]
 function drum(b, m, R, y0, y1, o = {}) {
   const from = o.a0 ?? 0, to = o.a1 ?? 360, H9 = o.holes || [], cut = new Set([from, to]); for (let a = from; a < to; a += SEG()) cut.add(+a.toFixed(3)); for (const h of H9) for (const e of [h.deg - h.half, h.deg + h.half]) for (const q of [e - 360, e, e + 360]) if (q > from && q < to) cut.add(+q.toFixed(3)); const L = [...cut].sort((a, c) => a - c), T = tile(m), sg = o.out ? 1 : -1, col = o.c || ST, sh = o.sh || (() => 1);
@@ -3421,7 +4009,7 @@ function build(b, I) {
   { const gap = O ? [T0, T0 + 24] : null, HP = .82, a0 = O ? T0 + 24 : 0, a1 = O ? 360 + T0 : 360; drum(b, 'rubble', RP, Y, Y + HP, { a0, a1, out: 1, c: [.84, .80, .73], sh: y => y < Y + .1 ? .74 : 1 }); drum(b, 'rubble', RS, Y, Y + HP, { a0, a1, c: [.80, .76, .70] }); const n = O ? 26 : 28, st = (a1 - a0) / n; for (let i = 0; i < n; i++) { const a = a0 + (i + .5) * st, w = st * R9 * 2.55 - .014; inside(b, ...at(a, 2.55, Y + HP), a * R9, () => W2$h_delve(b, 'stone', w, .10 + r() * .025, .40 + r() * .03, 0, .045, 0, { c: mul(ST, .92 + r() * .24), r: .025, ry: (r() - .5) * .03 })); } if (gap) for (const a of gap) inside(b, ...at(a, 2.55, Y), a * R9, () => W2$h_delve(b, 'stone', .16, 1.0, .42, 0, .5, 0, { c: mul(ST, 1.05), r: .025 })); }
   // the bed in its niche
   { const w = 2.2, h = 1.9, d = 1.2, c = [.82, .77, .69]; frame(b, 180, RW, Y, w, h, .12); inside(b, ...at(180, RW * Math.cos(half(w) * R9), Y), 0, () => { const q = (p, e, y0, y1, k = 1) => b.quad('rubble', [p[0], y0, p[1]], [e[0], y0, e[1]], [e[0], y1, e[1]], [p[0], y1, p[1]], { c: mul(c, k), ao: .7 }), W = w / 2; q([-W, -d], [W, -d], 0, h); q([-W, 0], [-W, -d], 0, h, .9); q([W, -d], [W, 0], 0, h, .9); b.quad('wood', [-W, h, -d], [W, h, -d], [W, h, .1], [-W, h, .1], { c: [.46, .35, .25] }); b.quad('flag', [-W, .002, .3], [W, .002, .3], [W, .002, -d], [-W, .002, -d], { c: [.6, .57, .53] });
-      const C = { wood: [.58, .42, .30], metal: IR }; inside(b, 0, 0, -.62, PI / 2, () => Props.bed(b, { frame: lit ? () => Fu.FRAME.panel?.(b, C) : null, quilt: lit ? [.34, .30, .46] : [.52, .46, .38], wool: lit ? [[.20, .16, .30], [.74, .62, .44]] : [[.40, .36, .30], [.5, .46, .4]], tim: [.7, .5, .38] })); W2$h_delve(b, 'oak', 1.5, .03, .20, .1, 1.28, -d + .11, { c: OK, r: .006 }); for (const x of [-.5, .7]) Room.bracket(b, x, 1.262, -d + .01, 0, .16); Props.candle(b, .62, 1.295, -d + .12, .08); for (let i = 0; i < 4; i++) W2$h_delve(b, 'leather', .035, .17 + (i % 2) * .03, .12, -.42 + i * .042, 1.38, -d + .10, { c: [[.40, .16, .12], [.20, .26, .20], [.44, .34, .18], [.18, .18, .30]][i], r: .003 }); });
+      const C = { wood: [.58, .42, .30], metal: IR }; inside(b, 0, 0, -.62, PI / 2, () => Props.bed(b, { frame: lit ? () => Fu.FRAME.panel?.(b, C) : null, quilt: lit ? [.34, .30, .46] : [.52, .46, .38], wool: lit ? [[.20, .16, .30], [.74, .62, .44]] : [[.40, .36, .30], [.5, .46, .4]], tim: [.7, .5, .38] })); /* your books hang over it: libwing.js shelf */ });
     if (lit) for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const [x, , z] = at(180, RW * Math.cos(half(w) * R9)); W2$h_delve(b, 'cloth', .075, 1.80, .045, x + s * (1.06 - i * .058), Y + .95, z + .10 + (i % 2) * .035, { c: mul([.115, .040, .062], .9 + .16 * (i % 2)), r: .018 }); } if (lit) rod$h_delve(b, 'iron', [[CX - 1.2, Y + 1.88, CZ - RW * Math.cos(half(w) * R9) + .12], [CX + 1.2, Y + 1.88, CZ - RW * Math.cos(half(w) * R9) + .12]], .014, { c: IR, n: 1 }); }
   I.spot('bed', CX, Y + .75, CZ - RW + .1, 'Sleep until morning', 2.3);
   // along the wall: pegs, the board (abode.js), the desk and what hangs over it, wardrobe, wash stand and mirror
@@ -3583,262 +4171,237 @@ HOMES9[K] = {
 };
 return {  };
 })();
-// ---- plotprops.js
-const $plotprops = (() => {
-// What the story of your trade (plot.js) leaves behind in the town. Only the things of your own trade are ever built, and only once the chapter they belong to is over.
+// ---- homecoming.js
+const $homecoming = (() => {
+// What people have to say about the forest, the two old places in it and Hollin House, what they ask you for because of it, and the evening when everybody comes to see the house.
+// Most of it uses the favours in errands.js. The old stag of the Heartwood is here as well.
 
 
 
 
 
 
- const { canvas, tex, put } = Props;
 
 
 
 
 
 
-  
 
-const IR = [.40, .40, .43], OAK = [.72, .52, .34], NEW = [1.05, .80, .52], WALL = 4.0; // WALL: how far the front of a house is from its middle
-const HOUSE = { smith: [97, -76.4, -PI / 2], glass: [95.5, -104.5, -PI / 2], herb: [57, -10.7, 0], trade: [41.6, 13, PI], inn: [62.8, 13, PI], brew: [66.5, -73.2, PI / 2], delve: [66.5, -89.1, PI / 2] };
-const BENCH = [55.42, -6.38, 0]; // where Cecily sits
-const done = () => S?.pl?.c || 0, dark = () => S.hour >= 18 || S.hour < 7;
-let wicks = [], burn = [], hands = [], aura = [], sways = [];
 
-// ---------- small helpers: in front of a house x goes to the right, y up and z out into the street ----------
-const ico = (b, m, x, y, z, r, c, o = {}) => b.geo(m, new THREE.IcosahedronGeometry(r, 1), x, y, z, { s: o.s || [1.15, .8, 1], ry: o.ry || 0, c });
-// a painted board or a sheet with writing on it
-function sheet(g, w, h, x, y, z, draw, o = {}) {
-  const W = o.px || 512, [c, q] = canvas(W, Math.round(W * h / w)); draw(q, c.width, c.height); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex(c, 1), roughness: .85 })); m.position.set(x, y, z); if (o.ry) m.rotation.y = o.ry; if (o.rx) m.rotation.x = o.rx; g.add(m); return m;
+
+
+
+
+
+
+// ---- feast.js
+const $feast = (() => {
+// The long table in the hall of Hollin House, for the evening when everybody comes (homecoming.js): the cloth, the soup, the bread and the candles.
+
+
+
+
+
+const LINEN = [.6, .57, .5], CRUST = [.72, .44, .2], POT = [.62, .4, .28];
+// A round loaf with a cross cut into it, or a long one with slashes. It is darker where the oven was hotter.
+function loaf(b, x, y, z, r, ry, long, sd) {
+  const L = long ? 2.1 : 1, H = r * (long ? .78 : .72); b.geo('soft', grid$homecoming(long ? 40 : 34, 20, (u, v) => {
+    const a = u * TAU, t = v * PI / 2, R = Math.cos(t), X = Math.cos(a) * R, Z = Math.sin(a) * R, n = noise3(X * 3 + sd, Z * 3, sd) * .05; let cut = 0; if (long) for (const q of [-.55, -.18, .18, .55]) cut = Math.max(cut, smooth(.12, .02, Math.abs(X - q - Z * .25)) * smooth(.9, .4, Math.abs(Z))); else cut = Math.max(smooth(.13, .02, Math.abs(X)), smooth(.13, .02, Math.abs(Z))) * smooth(.85, .5, Math.hypot(X, Z));
+    const h = Math.pow(Math.sin(t), .8), c = lerp(.62, 1.12, h) + n * 3, w = cut * .9; return [X * r * L * (1 + n), h * H * (1 - cut * .16) + .004, Z * r * (1 + n), u * 2, v, [CRUST[0] * c + w * .22, CRUST[1] * c + w * .3, CRUST[2] * c + w * .32]]; }, { loop: 1, flip: 1 }), x, y, z, { ry });
 }
-const write = (q, t, x, y, s, c = '#2c211a', f = 'Georgia, serif', st = '') => { q.fillStyle = c; q.font = `${st} ${s}px ${f}`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(t, x, y); };
-const fill = (q, w, h, c, e) => { q.fillStyle = c; q.fillRect(0, 0, w, h); if (e) { q.strokeStyle = e; q.lineWidth = w * .022; q.strokeRect(w * .03, w * .03, w - w * .06, h - w * .06); } };
-// the flame of a lamp. It only glows when it's dark, unless it is one that never goes out
-function wick(g, x, y, z, o = {}) { const m = new THREE.Mesh(new THREE.SphereGeometry(.016 * (o.s || 1), 10, 8), new THREE.MeshBasicMaterial({ color: 0x6b4a2a })); m.scale.y = 1.9; m.position.set(x, y, z); m.userData.lit = 1; g.add(m); const h = shine([1.5, .82, .34], .62 * (o.s || 1) * (o.h || 1)); h.position.set(x, y, z + .02); g.add(h); wicks.push({ m, h, on: o.on || 0 }); }
-const wood9 = (b, w, h, d, x, y, z, o = {}) => W2(b, o.m || 'oak', w, h, d, x, y, z, { r: .008, c: OAK, ...o });
+const bowl = (b, x, y, z, k, soup) => { b.geo('clay', lathe$homecoming([[0, .003], [.036, .003], [.04, .01], [.068, .03], [.082, .056], [.084, .058], [.08, .059], [.066, .036], [0, .02]].map(p => [p[0] * k, p[1] * k]), 28), x, y, z, { c: POT }); if (soup) b.geo('clay', new THREE.CircleGeometry(.073 * k, 24), x, y + .046 * k, z, { rx: -PI / 2, c: [.78, .5, .2] }); };
+const spoon = (b, x, y, z, ry) => { b.geo('wood', new THREE.SphereGeometry(.02, 12, 8), x, y + .008, z, { s: [1, .3, 1.35], ry, c: [.8, .6, .4] }); W2$homecoming(b, 'wood', .009, .006, .13, x + Math.sin(ry) * .085, y + .008, z + Math.cos(ry) * .085, { ry, r: .003, c: [.8, .6, .4] }); };
 
-// ---------- the miner ----------
-function post1(b) { wood9(b, .21, 1.36, .20, 0, .58, 0, { c: [.62, .47, .33], rz: .025, r: .014 }); wood9(b, .215, .24, .205, -.012, 1.0, 0, { c: [.98, .72, .46], rz: .025, r: .02 }); W2(b, 'dark', .018, .13, .004, .004, .37, .101, { c: [.05, .04, .03], r: .001 }); W2(b, 'dark', .018, .05, .004, -.013, .418, .101, { c: [.05, .04, .03], r: .001, rz: -.8 }); const r = RNG(3); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + r() * .4, d = .20 + r() * .08; ico(b, 'rubble', Math.cos(a) * d, .02, Math.sin(a) * d, .075 + r() * .045, [.80, .76, .70], { ry: r() * 6 }); } }
-function dig(b, g) {
-  b.geo('black', new THREE.CircleGeometry(.66, 26), 0, .035, 0, { rx: -PI / 2 }); const r = RNG(8); for (let i = 0; i < 26; i++) { const a = i / 26 * TAU, d = .64 + r() * .10; ico(b, 'rubble', Math.cos(a) * d, .02, Math.sin(a) * d, .07 + r() * .06, [.70 + r() * .12, .64 + r() * .1, .56 + r() * .08], { ry: r() * 6 }); }
-  for (const x of [-.92, .92]) for (const z of [-.92, .92]) wood9(b, .09, 1.0, .09, x, .40, z, { c: [.66, .50, .35] }); for (const [y, k] of [[.42, 0], [.76, 1]]) for (const s of [-1, 1]) { wood9(b, 1.98, .15, .03, 0, y, s * .98, { m: 'wood', c: k ? NEW : [.78, .60, .42], rz: s * .012 }); wood9(b, .03, .15, 1.98, s * .98, y, 0, { m: 'wood', c: k ? [.92, .70, .47] : [.80, .62, .43], rx: s * .010 }); }
-  for (const s of [-1, 1]) rod(b, 'wood', [[s * .17, -.3, -.32], [s * .17, 1.25, -.66]], .024, { c: [.80, .62, .42] }); for (let i = 0; i < 4; i++) rod(b, 'wood', [[-.17, .16 + i * .30, -.42 - i * .066], [.17, .16 + i * .30, -.42 - i * .066]], .016, { c: [.86, .66, .45] });
-  for (let i = 0; i < 22; i++) { const a = r() * TAU, d = Math.sqrt(r()) * .55, h = .52 * (1 - d / .62); ico(b, 'rubble', 1.75 + Math.cos(a) * d, h * r() + .04, -.1 + Math.sin(a) * d, .10 + r() * .07, [.70 + r() * .14, .65 + r() * .1, .57 + r() * .1], { ry: r() * 6 }); }
-  rod(b, 'iron', [[-.92, .90, .92], [-.92, 1.36, .92], [-.80, 1.42, 1.02], [-.76, 1.36, 1.10]], .009, { c: IR }); lantern(b, -.76, 1.14, 1.10, 1.34); wick(g, -.76, 1.14, 1.10, {});
+function feast() {
+  const b = new Builder(), r = RNG(80), G = new THREE.Group(), L = 3.0, D = .92, T = .76, flames = [];
+  for (const s of [-1, 1]) for (const x of [-1.2, 0, 1.2]) { W2$homecoming(b, 'wood', .08, T - .06, .08, x, (T - .06) / 2, s * .3, { c: DARK, r: .008 }); } W2$homecoming(b, 'wood', L - .1, .05, D - .1, 0, T - .03, 0, { c: DARK, r: .01 });
+  // the cloth: flat on top, and in folds all the way round
+  b.geo('soft', grid$homecoming(30, 10, (u, v) => [(u - .5) * L, T + .002 + noise3(u * 9, v * 4, 2) * .0025, (v - .5) * D, u * 6, v * 2]), 0, 0, 0, { c: LINEN }); const P = 2 * (L + D), at = d => { d = (d % P + P) % P; if (d < L) return [d - L / 2, D / 2, 0, 1]; d -= L; if (d < D) return [L / 2, D / 2 - d, 1, 0]; d -= D; if (d < L) return [L / 2 - d, -D / 2, 0, -1]; return [-L / 2, d - L - D / 2, -1, 0]; };
+  b.geo('soft', grid$homecoming(210, 9, (u, v) => { const d = u * P, [x, z, nx, nz] = at(d), k = smooth(0, .5, v), w = k * (.018 + .022 * Math.sin(d * 13 + noise3(d, 0, 4) * 3) + .012 * Math.sin(d * 29)), corner = k * .03; return [x + nx * (w + corner), T + .002 - v * (.27 + .02 * noise3(d * 2, 1, 7)), z + nz * (w + corner), d * 2, v * .6, .86 + w * 5]; }, { exact: 1 }), 0, 0, 0, { c: LINEN });
+  const y = T + .005;
+  // two pots of soup, one at each end, and a ladle in each
+  for (const s of [-1, 1]) { const x = s * .92; b.geo('iron', lathe$homecoming([[0, .012], [.1, .01], [.15, .05], [.165, .12], [.155, .18], [.165, .186], [.158, .192], [.146, .18], [.15, .12], [0, .1]], 34), x, y, 0, { c: [.5, .48, .46] }); b.geo('clay', new THREE.CircleGeometry(.149, 34), x, y + .158, 0, { rx: -PI / 2, c: [.8, .5, .2] }); for (let i = 0; i < 9; i++) { const a = r() * TAU, q = r() * .11; b.geo('soft', new THREE.SphereGeometry(.011 + r() * .008, 8, 6), x + Math.cos(a) * q, y + .158, Math.sin(a) * q, { s: [1, .5, 1], c: i % 3 ? [.85, .45, .16] : [.4, .56, .22] }); } W2$homecoming(b, 'wood', .016, .3, .012, x + s * .075, y + .29, .03, { rz: -s * .5, r: .005, c: [.7, .5, .32] }); for (const q of [-1, 1]) b.geo('iron', new THREE.TorusGeometry(.03, .006, 8, 16, PI), x, y + .15, q * .162, { rx: q * PI / 2, c: [.45, .43, .42] }); }
+  // bread
+  for (const [x, z, R, a, lg] of [[-.42, -.2, .105, .4, 0], [-.2, -.24, .098, 1.1, 0], [-.31, -.03, .1, 0, 0], [.42, .22, .07, .5, 1], [.38, .06, .068, .32, 1], [.62, -.27, .1, 2, 0]]) loaf(b, x, y, z, R, a, lg, x * 9 + 3); b.geo('wood', new THREE.BoxGeometry(.44, .02, .26), -.02, y + .01, .27, { ry: .14, c: [.72, .52, .34] });
+  { const x = -.1, z = .26; loaf(b, x, y + .02, z, .085, .3, 0, 5); for (let i = 0; i < 4; i++) b.geo('soft', new THREE.CylinderGeometry(.062, .066, .014, 20), x + .13 + i * .021, y + .035 + i * .002, z - .01 + i * .006, { rz: PI / 2 - .55, ry: .2, s: [1, 1, .82], c: [.95, .84, .62] }); }
+  // cheese with a wedge gone, apples in a dish
+  b.geo('wax', new THREE.CylinderGeometry(.11, .112, .07, 40, 1, false, .6, TAU - .8), .16, y + .037, -.26, { c: [.95, .76, .36] }); for (const a of [.6, .6 + TAU - .8]) b.geo('soft', new THREE.PlaneGeometry(.11, .07), .16 + Math.sin(a) * .055, y + .037, -.26 + Math.cos(a) * .055, { ry: a - PI / 2 + (a > 3 ? PI : 0), c: [1, .88, .56] });
+  b.geo('clay', lathe$homecoming([[0, .004], [.07, .004], [.13, .035], [.16, .05], [.162, .056], [.13, .044], [.07, .014], [0, .012]], 34), -.62, y, .17, { c: [.7, .74, .72] }); for (let i = 0; i < 8; i++) { const a = i / 7 * TAU, q = i < 7 ? .075 : 0; b.geo('wax', lathe$homecoming([[0, .006], [.018, .001], [.034, .016], [.037, .034], [.028, .055], [.012, .062], [0, .052]], 16), -.62 + Math.cos(a) * q, y + (i < 7 ? .018 : .058), .17 + Math.sin(a) * q, { ry: a, rz: (r() - .5) * .5, c: i % 3 ? [.78, .16, .1] : [.7, .62, .2] }); }
+  // bowls, spoons and mugs along both sides
+  for (const s of [-1, 1]) for (const [i, x] of [-1.3, -.66, -.18, .3, .72, 1.28].entries()) { if (s > 0 && (i === 2 || i === 3)) continue; const X = x + (r() - .5) * .08, Z = s * (.36 + r() * .03); bowl(b, X, y, Z, .92, (i + s) % 3 > 0); spoon(b, X + .1, y, Z - .03, s * .4 + r()); if (i % 2) Props.mug(b, X - .13, y, Z - s * .05, [[.55, .4, .3], [.4, .5, .52], [.78, .7, .56]][i % 3], { ry: r() * 6 }); }
+  // candles down the middle, and a jug with holly in it
+  for (const [i, x] of [-1.28, -.05, 1.28].entries()) { const h = .1 + .03 * (i % 2); Props.candle(b, x, y, -.02, h, { seed: i + 2, ry: i }); flames.push([x, y + .022 + h, -.02]); }
+  b.geo('clay', lathe$homecoming([[0, .003], [.045, .003], [.06, .04], [.055, .1], [.036, .14], [.042, .17], [.037, .172], [.031, .14], [0, .13]], 30), .16, y, .02, { c: [.36, .46, .56] }); for (let i = 0; i < 26; i++) { const a = r() * TAU, e = .25 + r() * .9, l = .1 + r() * .11, X = .16 + Math.cos(a) * Math.sin(e) * l, Y = y + .16 + Math.cos(e) * l, Z = .02 + Math.sin(a) * Math.sin(e) * l; b.geo('soft', grid$homecoming(6, 2, (u, v) => { const w = (v - .5) * .034 * Math.sin(PI * clamp(u * .94 + .03)) * (1 + .45 * Math.sin(u * 22)); return [w, u * .075, .012 * Math.sin(u * 3) + Math.abs(v - .5) * .012, u, v]; }), X, Y - .03, Z, { ry: -a + PI / 2, rx: -e * .8, c: mul([.12, .3, .13], .8 + r() * .6), ds: 1 }); if (i % 3 === 0) b.geo('wax', new THREE.SphereGeometry(.0085, 10, 8), X, Y, Z, { c: [.8, .08, .06] }); }
+  b.build(G, {}); G.userData.fl = flames.map(([x, Y, z]) => { const f = Props.FLAME(); f.position.set(x, Y, z); f.scale.setScalar(1.5); G.add(f); return f; }); G.userData.box = [L, D]; void lerp; return G;
 }
-function way(b, g) { // cut into the rock: two walls of rough stone, a lintel with the number, and a door without a lock
-  const r = RNG(5); for (const s of [-1, 1]) { b.box('rubble', s * .92, -.4, -.55, .52, 2.62, 1.9, { c: [.84, .80, .74] }); b.box('stone', s * .92, -.3, .42, .56, .42, .14, { c: [.76, .72, .66] }); wood9(b, .20, 2.05, .20, s * .60, 1.02, .38, { c: [.70, .52, .36], r: .012 }); }
-  b.box('rubble', 0, 2.10, -.55, 2.36, .50, 1.9, { c: [.84, .80, .74] }); wood9(b, 1.70, .27, .24, 0, 2.16, .40, { c: [.72, .54, .38], r: .014 }); for (let i = 0; i < 13; i++) ico(b, 'rubble', -1.15 + i * .19 + r() * .05, 2.66 + r() * .10, -.15 + r() * .35, .15 + r() * .07, [.78 + r() * .12, .74 + r() * .1, .67 + r() * .1], { ry: r() * 6 });
-  sheet(g, .42, .20, 0, 2.17, .5235, (q, w, h) => { fill(q, w, h, '#7d5b3c'); q.fillStyle = 'rgba(40,24,12,.10)'; for (let i = 0; i < 30; i++) q.fillRect(0, (i * 37 % h), w, 1 + i % 3); write(q, '115', w / 2, h * .54, h * .74, '#20140b', 'Georgia, serif', 'bold'); });
-  for (let i = 0; i < 5; i++) wood9(b, .196, 1.92, .055, -.40 + i * .20, .98, .335, { m: 'wood', c: [.60 + (i * 7 % 3) * .05, .44 + (i * 7 % 3) * .035, .30], r: .006 }); for (const y of [.42, 1.56]) { W2(b, 'iron', .80, .07, .010, -.10, y, .368, { c: IR, r: .003 }); for (const x of [-.42, -.16, .10]) b.geo('iron', new THREE.SphereGeometry(.012, 8, 6), x, y, .374, { c: IR }); } b.geo('iron', new THREE.TorusGeometry(.062, .010, 8, 22), .34, .98, .378, { c: IR });
-  W2(b, 'stone', 1.35, .14, .60, 0, .02, .74, { c: [.72, .69, .63], r: .02 }); rod(b, 'iron', [[.92, 1.98, .40], [.92, 2.06, .60], [.92, 2.00, .74]], .011, { c: IR }); lantern(b, .92, 1.80, .74, 2.0); wick(g, .92, 1.80, .74, { on: 1, s: 1.2 });
-}
-
-// ---------- the clockmaker ----------
-const TRIM = [[.34, .10, .08], [.10, .22, .34], [.12, .28, .18], [.52, .38, .12], [.30, .14, .30], [.20, .20, .22]];
-function face(b, g, x, y, z, r, o = {}) { // a dial, twelve marks and two hands that show what time it is
-  b.geo('painted', new THREE.CylinderGeometry(r, r, .010, 36), x, y, z, { rx: PI / 2, c: [.92, .88, .76] }); b.geo(o.rim ? 'painted' : 'brass', new THREE.TorusGeometry(r * 1.03, r * .075, 10, 40), x, y, z + .004, { c: o.rim || [.88, .68, .38] }); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, l = i % 3 ? .10 : .17; W2(b, 'painted', r * (i % 3 ? .030 : .050), r * l, .002, x + Math.sin(a) * r * .83, y + Math.cos(a) * r * .83, z + .0062, { rz: -a, c: [.10, .09, .08], r: .0005 }); }
-  const mk = (l, w, dz) => { const s = new THREE.Shape(); s.moveTo(-w * .5, -l * .16); s.lineTo(w * .5, -l * .16); s.lineTo(w * .62, l * .55); s.lineTo(0, l); s.lineTo(-w * .62, l * .55); s.closePath(); const m = new THREE.Mesh(new THREE.ShapeGeometry(s), HM ||= new THREE.MeshStandardMaterial({ color: 0x0c0b0d, roughness: .5 })); m.position.set(x, y, z + dz); g.add(m); return m; }; hands.push([mk(r * .56, r * .085, .009), mk(r * .82, r * .055, .012), o.off || 0]); b.geo('brass', new THREE.SphereGeometry(r * .055, 12, 8), x, y, z + .011, { c: [.9, .7, .4] });
-}
-let HM = null;
-function market(b, g) { // the same clock that hung over the desk, with a small roof against the rain
-  W2(b, 'oak', .52, .92, .18, 0, 0, .095, { c: [.56, .38, .25], r: .014 }); W2(b, 'oak', .62, .06, .24, 0, .48, .115, { c: [.48, .32, .21], r: .012 }); W2(b, 'oak', .57, .05, .21, 0, -.48, .105, { c: [.48, .32, .21], r: .012 }); for (const s of [-1, 1]) W2(b, 'painted', .335, .024, .40, s * .155, .528, .20, { c: [.17, .24, .26], rz: -s * .20, r: .004 });
-  face(b, g, 0, .17, .19, .195); W2(b, 'dark', .25, .30, .004, 0, -.265, .187, { c: [.05, .045, .04], r: .002 }); const p = new THREE.Group(); p.position.set(0, -.13, .196); g.add(p); const q = new Builder(); W2(q, 'brass', .008, .20, .004, 0, -.10, 0, { c: [.8, .62, .34], r: .001 }); q.geo('brass', new THREE.CylinderGeometry(.044, .044, .008, 28), 0, -.21, .002, { rx: PI / 2, c: [.94, .74, .42] }); q.build(p, {}); hands.push([p]);
-}
-// over nine front doors, on the wall above the lintel
-const DOORS = [[-47.22, 40.55, 0], [70.25, -63.27, PI / 2], [70.25, -78.2, PI / 2], [89.95, -62.15, 0], [-15.2, 47.45, PI], [-49.66, 6.45, PI], [26.25, -23.6, -PI / 2], [6.58, 24.25, PI], [-39.62, -6.45, 0]];
-const kitchen = i => (b, g) => { const r = .135 + (i % 3) * .012, c = TRIM[i % 6]; b.geo('painted', new THREE.CylinderGeometry(r * 1.10, r * 1.16, .07, 32), 0, 0, .036, { rx: PI / 2, c }); if (i % 2) W2(b, 'painted', r * 1.5, .05, .06, 0, -r * 1.14, .032, { c, r: .01 }); face(b, g, 0, 0, .072, r, { rim: c }); };
-
-// ---------- the glassblower ----------
-// sixty-two windows all over the town: x, sill, z, where it looks, width, height. A pane that you can walk up to fills one field of the window, the ones upstairs fill all of it
-const PANES = [[70.37, 1, -70.8, 1.57, .95, 1.28], [70.37, 1, -89.1, 1.57, .95, 1.28], [60.27, 1, 9.13, 3.14, .95, 1.28], [-58.67, 4.03, 47.34, 3.14, .86, 1.18], [-26.14, 4.03, -23.51, 1.57, .86, 1.18], [-21.72, 4.03, 24.14, 3.14, .86, 1.18], [-58.85, 6.68, 5.64, 3.14, .86, 1.18], [40.63, 4, -25.02, 3.14, .8, 1.1], [38.37, 7, -98.48, 0, .8, 1.1], [48.85, 7.05, -56.03, 0, .8, 1.1], [91.64, 4.03, -107.17, -1.57, .86, 1.18], [-13.13, 7, -45.5, 1.57, .95, 1.28], [-31.73, 4.03, 47.34, 3.14, .86, 1.18], [6.58, 4.03, 23.76, 3.14, .86, 1.18], [92.76, 4.03, -79.07, -1.57, .86, 1.18], [-36.78, 4.03, 6.34, 3.14, .86, 1.18], [53.53, 7.05, -83.13, 0, .8, 1.1], [43.6, 6.65, 17.98, 3.14, .8, 1.1], [84.95, 6.68, -61.34, 0, .86, 1.18], [-29.48, 7, -50.75, 1.57, .8, 1.1], [-26.14, 6.68, -7.81, 1.57, .86, 1.18], [-4.96, 4.03, 34.8, 1.57, .86, 1.18], [60.67, 1.05, -12.7, 1.57, .8, 1.1], [64.34, 1.05, -108.47, 3.14, .8, 1.1], [26.13, 1, -15.89, -1.57, .95, 1.28], [55.33, 1, 26.52, 0, .8, 1.1], [-49.98, 1, -6.33, 0, .95, 1.28], [26.87, 1.05, 52.19, 1.57, .8, 1.1], [19.52, 1, 35, 1.57, .8, 1.1], [-55.52, 1, -24.67, -1.57, .8, 1.1], [-44.11, 1, 40.67, 0, .95, 1.28], [-20, 1, 40.02, 0, .8, 1.1], [26.53, 1, 13.75, -1.57, .95, 1.28], [-55.75, 1, 15.98, 3.14, .8, 1.1], [-40.12, 1, -27.02, 3.14, .8, 1.1], [38.33, 1.05, -8.7, -1.57, .8, 1.1], [41.2, 1, 26.02, 0, .8, 1.1], [-58.02, 1, 32.67, -1.57, .8, 1.1], [11.04, 1.05, 53.87, 0, .8, 1.1], [-36.98, 1, 18.63, 1.57, .8, 1.1], [7.09, 1.05, 40.67, 0, .8, 1.1], [91.07, 1.05, -64.15, 1.57, .8, 1.1], [-32.69, 1.05, -6.73, 0, .8, 1.1], [-16.87, 1.05, 52.49, -1.57, .8, 1.1], [-26.13, 1, 9.86, 1.57, .95, 1.28], [48.52, 1, -16.25, 1.57, .8, 1.1], [34.6, 1.1, 3.63, 3.14, .86, 1.15], [81.28, 4.05, -68.76, -1.57, .78, 1.1], [81.28, 6.70, -63.96, -1.57, .78, 1.1], [82.45, 4.03, -61.66, 0, .86, 1.18], [87.45, 4.03, -61.66, 0, .86, 1.18], [89.95, 6.68, -61.34, 0, .86, 1.18], [66.5, 6.00, -61.99, 0, .75, 1.05], [91.64, 4.03, -104.5, -1.57, .86, 1.18], [93.34, 4.05, -100.63, 0, .78, 1.1], [53.53, 7.05, -56.03, 0, .8, 1.1], [51.17, 10.05, -50.08, 1.57, .78, 1.1], [39.35, 7.00, -43.73, 0, .95, 1.28], [34.35, 10.03, -43.74, 0, .86, 1.18], [45.67, 10.03, -43.74, 0, .86, 1.18], [-13.14, 10.03, -47.7, 1.57, .86, 1.18], [65.33, 4.03, 8.76, 3.14, .86, 1.18]];
-const LAST = [91.63, 1, -101.83, -1.57, .95, 1.28]; // the window next to your own door
-const TINTS = { sea: [[.05, .16, .55], [.06, .30, .50]], canal: [[.05, .34, .14], [.16, .40, .10], [.04, .34, .26], [.30, .42, .08]], square: [[.80, .42, .05], [.88, .30, .05]], rest: [[.50, .05, .05], [.30, .08, .42], [.70, .26, .06], [.06, .20, .46]] };
-const tintAt = (x, z, i) => { const L = z > 34 ? TINTS.sea : x > 48 && z < -44 ? TINTS.canal : Math.hypot(x, z) < 42 || Math.hypot(x - 53, z - 1) < 22 ? TINTS.square : TINTS.rest; return L[i % L.length]; }; // blue by the water, green along the canal, gold round the squares
-// old glass: it is never quite even, there are small bubbles in it, and at night the lamp stands low behind it
-function rippled() { const [c, x] = canvas(256, 256), r = RNG(8), im = x.createImageData(256, 256); for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) { const u = i / 255 - .5, v = j / 255 - .62, l = .34 + .62 * Math.exp(-(u * u * 5 + v * v * 4.2)), w = 1 + .10 * Math.sin(j * .11 + 3.1 * Math.sin(i * .021)) + .05 * Math.sin(i * .19 + j * .05) + (r() - .5) * .03, e = Math.min(i, j, 255 - i, 255 - j) < 5 ? .12 : 1, k = Math.max(0, Math.min(255, 255 * l * w * e)); im.data.set([k, k, k, 255], (j * 256 + i) * 4); } x.putImageData(im, 0, 0); for (let i = 0; i < 26; i++) { x.fillStyle = `rgba(255,255,255,${.14 + r() * .2})`; x.beginPath(); x.ellipse(r() * 256, r() * 256, 1 + r() * 2, 1.4 + r() * 3, 0, 0, TAU); x.fill(); } return tex(c, 1); }
-let PM = null; const paneM = () => PM ||= (() => { const m = new THREE.MeshStandardMaterial({ map: rippled(), color: 0xffffff, roughness: .16, transparent: true, opacity: .84, depthWrite: false }); m.userData.k = { value: 0 }; m.onBeforeCompile = s => { s.uniforms.uK9 = m.userData.k; s.fragmentShader = 'uniform float uK9;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uK9;'); }; m.customProgramCacheKey = () => 'pane9'; return m; })();
-function putPanes(g, L, col) {
-  const q = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), paneM(), L.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = V3(0, 1, 0), c = new THREE.Color();
-  L.forEach(([x, y, z, a, w, h], i) => { const low = y < 3, k = i % 2 ? 1 : -1, W = low ? w / 2 - .055 : w - .08, H = low ? h * .68 - .06 : h - .08, X = low ? k * w / 4 : 0, Yc = low ? y + .035 + H / 2 : y + h / 2, C = Math.cos(a), Si = Math.sin(a), d = .012; Q.setFromAxisAngle(Y, a); M.compose(V3(x + X * C + d * Si, Yc, z - X * Si + d * C), Q, V3(W, H, 1)); q.setMatrixAt(i, M); q.setColorAt(i, c.setRGB(...col(x, z, i))); }); q.computeBoundingSphere(); q.renderOrder = 3; g.add(q); /* the light of the lamps behind them */ const P = [], K = []; L.forEach(([x, y, z, a, , h], i) => { P.push(x + Math.sin(a) * .22, y + h * (y < 3 ? .36 : .5), z + Math.cos(a) * .22); K.push(...col(x, z, i)); }); const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); pg.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); const pm = new THREE.PointsMaterial({ map: shine([1, 1, 1], 1).material.map, size: 2.6, vertexColors: true, transparent: true, opacity: .3, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }), pp = new THREE.Points(pg, pm); pp.renderOrder = 4; pp.visible = false; g.add(pp); aura.push(pp);
-}
-
-// ---------- the blacksmith ----------
-function rail(b) { // under the window: the pots that people carried embers home in
-  for (const s of [-1, 1]) W2(b, 'iron', .05, .10, .012, s * .78, .82, WALL + .075, { c: IR, r: .003 }); rod(b, 'iron', [[-.84, .83, WALL + .13], [.84, .83, WALL + .13]], .013, { c: IR }); for (const s of [-1, 1]) rod(b, 'iron', [[s * .78, .83, WALL + .07], [s * .78, .83, WALL + .13]], .011, { c: IR });
-  const K = [[-.62, 1, 0], [-.31, .86, 1], [.02, 1.08, 0], [.34, .90, 2], [.64, .98, 1]]; for (const [x, s, k] of K) { rod(b, 'iron', [[x, .845, WALL + .13], [x, .835, WALL + .16], [x, .78, WALL + .165], [x, .765, WALL + .15]], .006, { c: IR }); const R = .085 * s, y = .54, z = WALL + .16, c = [[.62, .62, .66], [.78, .46, .32], [.60, .66, .62]][k]; b.geo('cast', new THREE.LatheGeometry([[0, 0], [R * .72, .002], [R * .96, R * .45], [R, R * 1.05], [R * .86, R * 1.62], [R * .95, R * 1.72], [R * .84, R * 1.70], [R * .76, R * 1.55], [0, R * 1.2]].map(p => new THREE.Vector2(...p)), 22), x, y, z, { c }); b.geo('iron', new THREE.TorusGeometry(R * .92, .0045, 6, 26, PI), x, y + R * 1.66, z, { c: IR, s: [1, (.775 - y - R * 1.66) / (R * .92), 1] }); }
-}
-const FIRE = [3.72, 5.02]; // where the basket hangs: x along the front, z out into the street
-function basket(b, g) {
-  const [X, Z] = FIRE, y = 2.42; W2(b, 'iron', .11, .52, .016, X, y - .10, WALL + .105, { c: IR, r: .004 }); for (const v of [.10, -.30]) b.geo('iron', new THREE.SphereGeometry(.013, 8, 6), X, y + v, WALL + .116, { c: IR });
-  const n = 108, z0 = WALL + .11, L = Z + .06 - z0; for (let i = 0; i < n; i++) W2(b, 'iron', .036, .036, L / n + .002, X, y, z0 + (i + .5) * L / n, { rz: i / n * PI * 9, c: i < n / 2 ? [.40, .40, .43] : [.50, .50, .53], r: .003 }); b.geo('iron', new THREE.SphereGeometry(.036, 14, 10), X, y, z0 + L + .02, { c: IR }); rod(b, 'iron', [[X, y - .32, WALL + .11], [X, y - .28, WALL + .34], [X, y - .10, WALL + .52], [X, y - .015, WALL + .62]], .013, { c: IR });
-  for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + .3; rod(b, 'iron', [[X, y - .02, Z], [X + Math.sin(a) * .27, 1.52, Z + Math.cos(a) * .27]], .0065, { c: IR }); } b.geo('iron', new THREE.TorusGeometry(.036, .007, 8, 18), X, y - .045, Z, { c: IR });
-  for (const [R, h] of [[.27, 1.50], [.255, 1.30], [.205, 1.12]]) b.geo('iron', new THREE.TorusGeometry(R, .013, 8, 34), X, h, Z, { rx: PI / 2, c: IR }); b.geo('iron', new THREE.CylinderGeometry(.15, .13, .014, 24), X, 1.03, Z, { c: IR }); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, s = Math.sin(a), c = Math.cos(a); rod(b, 'iron', [[X + s * .275, 1.55, Z + c * .275], [X + s * .262, 1.32, Z + c * .262], [X + s * .205, 1.12, Z + c * .205], [X + s * .135, 1.03, Z + c * .135]], .0075, { c: IR }); }
-  b.geo('iron', new THREE.CylinderGeometry(.285, .285, .010, 30), X, 1.80, Z - .255, { rx: PI / 2 - .18, c: [.34, .34, .37] }); for (const s of [-1, 1]) W2(b, 'iron', .030, .10, .012, X + s * .12, 1.535, Z - .272, { c: IR, r: .003 }); /* the lid, open */ const r = RNG(6); for (let i = 0; i < 24; i++) { const a = r() * TAU, d = Math.sqrt(r()) * .20; ico(b, 'coal', X + Math.cos(a) * d, 1.10 + r() * .24 - d * .2, Z + Math.sin(a) * d, .045 + r() * .025, [.5, .5, .5], { ry: r() * 6 }); }
-  const cm = new THREE.MeshBasicMaterial({ color: 0x401004 }), F = flames(), fl = []; for (let i = 0; i < 11; i++) { const a = i * 2.4, d = .035 + i * .013, m = new THREE.Mesh(new THREE.IcosahedronGeometry(.042, 1), cm); m.position.set(X + Math.cos(a) * d, 1.31 - d * .15, Z + Math.sin(a) * d); m.userData.lit = 1; g.add(m); } for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(F.g, F.m); m.position.set(X + (i - 2) * .075, 1.26, Z + (i % 2 ? .05 : -.05)); m.renderOrder = 4; m.userData.lit = 1; g.add(m); fl.push(m); }
-  const h1 = shine([1.9, .86, .28], 2.1), h2 = shine([.62, .26, .08], 5.2); h1.position.set(X, 1.46, Z); h2.position.set(X, 1.4, Z - .2); g.add(h1, h2); burn.push({ cm, fl, h: [h1, h2] });
-  sheet(g, .60, .50, X + .66, 1.42, Z - .02, (q, w, h) => { fill(q, w, h, '#d9cba6', '#4a2f1c'); write(q, 'There is a fire here', w / 2, h * .20, h * .115); write(q, 'every night.', w / 2, h * .35, h * .115); write(q, 'Take what you need.', w / 2, h * .54, h * .098, '#7a2415', 'Georgia, serif', 'bold'); write(q, 'By order of the Commons', w / 2, h * .78, h * .082, '#4a3a2c', 'Georgia, serif', 'italic'); }); W2(b, 'oak', .66, .56, .03, X + .66, 1.42, Z - .04, { c: [.50, .35, .24], r: .006 }); W2(b, 'oak', .08, 1.74, .07, X + .66, .85, Z - .09, { c: [.46, .33, .23], r: .008 });
-  inside$plotprops(b, X - .42, 0, WALL + .20, 0, () => { rod(b, 'wood', [[0, .02, .10], [0, .86, 0]], .012, { c: [.72, .52, .34] }); W2(b, 'iron', .15, .20, .008, 0, .11, .10, { c: IR, rx: -.12, r: .004 }); }); // the shovel
-}
-
-// ---------- the carpenter: a new railing on both sides of the footbridge ----------
-const BRIDGE = [78.759, -76.5];
-const initials = () => { const n = `${S.me?.n || ''} ${S.me?.s || S.me?.l || ''}`.trim().split(/\s+/), a = n[0]?.[0] || 'Y', c = n.length > 1 ? n[n.length - 1][0] : ''; return `${a.toUpperCase()}.${c ? ` ${c.toUpperCase()}.` : ''}`; };
-function railing(b, g) {
-  const [X0, Z0] = BRIDGE, N = 18, y = u => (hump(X0 + u, Z0) || 0) + .02; for (const s of [-1, 1]) { const Z = Z0 + s * 1.125;
-    for (let i = 0; i < N; i++) { const a = -4.12 + i * 8.24 / N, c = a + 8.24 / N, ya = y(a) + 1.10, yc = y(c) + 1.10, rz = Math.atan2(yc - ya, c - a); W2(b, 'oak', Math.hypot(c - a, yc - ya) + .012, .085, .19, X0 + (a + c) / 2, (ya + yc) / 2, Z, { rz, c: [1.0 + (i % 3) * .04, .76 + (i % 3) * .03, .50], r: .014 }); for (const t of [.25, .75]) { const u = lerp(a, c, t); b.geo('wood', new THREE.CylinderGeometry(.013, .013, .012, 10), X0 + u, y(u) + 1.147, Z, { rz: -PI / 2 * 0 + rz, c: [.42, .28, .17] }); } }
-    for (const u of [-4.12, -2.06, 0, 2.06, 4.12]) { const h = 1.02, Y = y(Math.max(-4.1, Math.min(4.1, u))); W2(b, 'oak', .135, h, .06, X0 + u, Y + h / 2 + .04, Z - s * .095, { c: NEW, r: .010 }); for (const q of [.22, .46, .70, .94]) for (const e of [-1, 1]) b.geo('wood', new THREE.CylinderGeometry(.012, .012, .010, 10), X0 + u + e * .034, Y + q, Z - s * .128, { rx: PI / 2, c: [.42, .28, .17] }); } }
-  const Y = y(0) + 1.1; W2(b, 'oak', 1.10, .24, .045, X0, Y - .17, Z0 - 1.125 + .13, { c: NEW, r: .010 }); const burnt = (q, w, h) => { fill(q, w, h, '#c79a62'); q.fillStyle = 'rgba(90,52,20,.13)'; for (let i = 0; i < 46; i++) q.fillRect(0, (i * 53) % h, w, 1 + i % 3); write(q, 'K. R.', w * .27, h * .54, h * .62, '#2a160a', 'Georgia, serif', 'bold'); write(q, initials(), w * .72, h * .54, h * .62, '#2a160a', 'Georgia, serif', 'bold'); }; sheet(g, 1.04, .19, X0, Y - .17, Z0 - 1.125 + .154, burnt, { px: 1024 });
-  sheet(g, .40, .085, X0 - 1.45, y(-1.45) + 1.1, Z0 - 1.125 + .0965, (q, w, h) => { fill(q, w, h, '#b98a56'); write(q, 'Left side checked.', w / 2, h * .54, h * .56, '#f3eee2', '"Segoe Print", cursive'); });
-}
-
-// ---------- the herbalist ----------
-function flowers(b, x, y, z, n, sd, s = .34) { const r = RNG(sd); for (let i = 0; i < n; i++) { const X = x + (i / Math.max(1, n - 1) - .5) * (n > 3 ? .92 : .5) + (r() - .5) * .05, Z = z + (r() - .5) * .10, h = s * (.55 + r() * .5); for (let k = 0; k < 4; k++) { const a = r() * TAU, l = .10 + r() * .06; b.geo('leaf9', LEAF ||= leaf9(), X, y, Z, { ry: a, s: [l, l, l], c: [.24 + r() * .08, .44 + r() * .10, .18] }); } rod(b, 'soft', [[X, y, Z], [X + (r() - .5) * .03, y + h * .6, Z + .01], [X + (r() - .5) * .07, y + h, Z + (r() - .5) * .06]], .0028, { c: [.30, .48, .22], n: 4, k: 5 }); for (let k = 0; k < 6; k++) { const a = r() * TAU, d = .012 + r() * .024; b.geo('petal9', STAR ||= star9(), X + Math.cos(a) * d, y + h + (r() - .35) * .045, Z + Math.sin(a) * d, { rx: -PI / 2 + (r() - .5) * 1.1, rz: r() * 6, s: [.022, .022, .022], c: [.98, .98, .95] }); } } }
-let LEAF = null, STAR = null;
-const leaf9 = () => { const P = [], N = [], U = [], I = []; for (let i = 0; i <= 5; i++) { const t = i / 5, w = Math.sin(t * PI * .92 + .12) * .34, y = Math.sin(t * 1.9) * .55, z = t * 1.05; for (const s of [-1, 0, 1]) { P.push(s * w, y + Math.abs(s) * .07, z); N.push(0, .8, -.3); U.push(s * .5 + .5, t); } if (i < 5) { const a = i * 3; I.push(a, a + 3, a + 1, a + 1, a + 3, a + 4, a + 1, a + 4, a + 2, a + 2, a + 4, a + 5); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g; };
-const star9 = () => { const s = new THREE.Shape(), n = 5; for (let i = 0; i <= n * 8; i++) { const a = i / (n * 8) * TAU, r = .62 + .38 * Math.cos(a * n); i ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(r, 0); } return new THREE.ShapeGeometry(s); };
-function herbs(b, g) {
-  // the tub to the right of the door, one on the sill, and the bench between the barrels and the step
-  const T = 1.62, z = WALL + .36; W2(b, 'wood', 1.02, .30, .34, T, .15, z, { c: [.50, .60, .42], r: .012 }); W2(b, 'wood', 1.08, .035, .40, T, .31, z, { c: [.44, .54, .37], r: .008 }); W2(b, 'soil', .96, .03, .30, T, .322, z, { c: [.55, .45, .36], r: .004 }); flowers(b, T, .33, z, 9, 4); flowers(b, T, .33, z - .06, 7, 9, .42); flowers(b, T, .33, z + .07, 6, 13, .24);
-  put(b, 'bench', BENCH[0] - HOUSE.herb[0], 0, BENCH[1] - HOUSE.herb[1], { s: [.80, 1, 1], c: [.92, .84, .74], alt: () => b.box('wood', BENCH[0] - HOUSE.herb[0], .42, BENCH[1] - HOUSE.herb[1], 1, .05, .4) });
-  W2(b, 'wood', .018, .34, .008, T + .30, .46, z + .13, { c: [.86, .70, .50], r: .002 }); sheet(g, .30, .17, T + .30, .62, z + .142, (q, w, h) => { fill(q, w, h, '#efe6cd'); write(q, 'Do not water.', w / 2, h * .32, h * .23, '#2a211a', 'Georgia, serif', 'bold'); write(q, 'This means you, Bettany.', w / 2, h * .70, h * .125); }); W2(b, 'wood', .31, .18, .006, T + .30, .62, z + .137, { c: [.86, .70, .50], r: .002 });
-}
-
-// ---------- the merchant ----------
-function ames(b, g) {
-  sheet(g, 1.46, .34, 0, 2.94, WALL + .152, (q, w, h) => { fill(q, w, h, '#3a1512', '#caa15a'); write(q, 'W. Ames', w / 2, h * .54, h * .62, '#e3bd74', 'Georgia, serif', 'bold'); }, { px: 1024 }); W2(b, 'painted', 1.54, .42, .05, 0, 2.94, WALL + .123, { c: [.12, .05, .04], r: .008 });
-  // a light for each of the thirty-one crates, in small jars on the sill
-  const r = RNG(31); for (let i = 0; i < 31; i++) { const w = i < 16 ? 0 : 1, k = w ? i - 16 : i, n = w ? 15 : 16, x = (w ? 1.50 : -2.98) + (k + .5) * 1.48 / n + (r() - .5) * .03, z = WALL + .12 + (k % 2) * .075, h = .05 + r() * .045; b.geo('glass', new THREE.CylinderGeometry(.030, .026, .085, 12, 1, true), x, .884, z, { c: [.92, .96, 1] }); b.geo('wax', new THREE.CylinderGeometry(.015, .016, h, 10), x, .842 + h / 2, z, { c: [.95, .90, .78] }); wick(g, x, .857 + h, z, { s: .52, h: 1.15 }); }
-  inside$plotprops(b, -1.13, 0, WALL + .16, 0, () => { // the sledge, leaning on the wall
-    const RD = [.62, .06, .045]; for (const s of [-1, 1]) { rod(b, 'painted', [[s * .16, .02, .20], [s * .16, .55, .10], [s * .16, .92, .035], [s * .16, 1.04, .075], [s * .16, 1.07, .15]], .017, { c: RD }); for (const y of [.22, .52, .82]) W2(b, 'painted', .026, .024, .10, s * .16, y, .20 - y * .19 + .055, { c: RD, r: .004 }); } for (let i = 0; i < 4; i++) W2(b, 'painted', .082, .74, .016, -.135 + i * .09, .50, .222, { rx: -.185, c: [.68, .08, .06], r: .004 }); for (const y of [.22, .82]) W2(b, 'painted', .40, .05, .02, 0, y, .20 - y * .19 + .095, { rx: -.185, c: RD, r: .004 }); rod(b, 'soft', [[-.16, 1.05, .13], [-.08, .92, .20], [.08, .92, .20], [.16, 1.05, .13]], .006, { c: [.80, .72, .54] }); });
-  sheet(g, .15, .10, -1.07, .80, WALL + .395, (q, w, h) => { fill(q, w, h, '#eadfc2'); write(q, 'Take me with you.', w / 2, h * .33, h * .17); write(q, 'Bring me back.', w / 2, h * .68, h * .17); }, { rx: -.2, px: 384 });
-}
-
-// ---------- the brewer: two long tables made of staves, down by the water ----------
-const TABLE = [[74.28, -70.35], [74.28, -73.25]];
-function staves(b, L, o = {}) { // along z
-  const r = RNG(o.seed || 5); for (let i = 0; i < 5; i++) W2(b, 'oak', .148, .040, L, -.30 + i * .15, .74, (r() - .5) * .04, { c: [.72 + r() * .22, .52 + r() * .14, .34 + r() * .08], r: .012 }); for (const z of [-L * .36, L * .36]) { W2(b, 'iron', .76, .010, .045, 0, .764, z, { c: IR, r: .002 }); for (const s of [-1, 1]) W2(b, 'oak', .06, .78, .09, s * .20, .37, z, { c: [.60, .44, .30], rz: s * .34, r: .008 }); W2(b, 'oak', .60, .07, .07, 0, .68, z, { c: [.60, .44, .30], r: .008 }); }
-  for (const s of [-1, 1]) { for (let i = 0; i < 2; i++) W2(b, 'oak', .135, .036, L * .96, s * .60 + (i - .5) * .14, .44, 0, { c: [.68 + r() * .2, .50 + r() * .12, .33], r: .010 }); for (const z of [-L * .36, L * .36]) for (const e of [-1, 1]) W2(b, 'oak', .05, .44, .06, s * .60 + e * .09, .21, z, { c: [.58, .42, .29], rz: e * .16, r: .006 }); }
-}
-function tables(b, g) {
-  TABLE.forEach(([x, z], i) => { inside$plotprops(b, x, 0, z, 0, () => staves(b, 2.3, { seed: 5 + i })); for (const [dx, dz, k] of i ? [[-.14, -.6, 0], [.12, .3, 1]] : [[.10, -.2, 1], [-.12, .7, 0]]) b.geo(k ? 'clay' : 'tin', new THREE.LatheGeometry([[0, .002], [.040, .002], [.043, .012], [.038, .08], [.041, .135], [.036, .135], [.033, .08], [0, .014]].map(p => new THREE.Vector2(...p)), 20), x + dx, .762, z + dz, { c: k ? [.66, .52, .38] : [.86, .86, .84] }); lantern(b, x + .02, .925, z + .02, .925); wick(g, x + .02, .92, z + .02, {}); });
-  const X = 74.62, Z = -71.8; W2(b, 'oak', .09, 1.92, .09, X, .94, Z, { c: [.62, .46, .31], r: .01 }); for (const s of [-1, 1]) sheet(g, .92, .52, X + (s > 0 ? .052 : -.052), 1.60, Z, (q, w, h) => { fill(q, w, h, '#2b3a2a', '#d3b06a'); write(q, 'Edda and Duncan’s', w / 2, h * .36, h * .155, '#ecd9a8', 'Georgia, serif', 'italic bold'); q.strokeStyle = '#d3b06a'; q.lineWidth = 2; for (let i = 0; i < 5; i++) { q.beginPath(); q.moveTo(w * .14, h * (.60 + i * .05)); q.lineTo(w * .86, h * (.60 + i * .05)); q.stroke(); } q.fillStyle = '#ecd9a8'; [[.22, .78], [.31, .73], [.40, .68], [.50, .63], [.60, .70], [.70, .68], [.79, .78]].forEach(([u, v]) => { q.beginPath(); q.ellipse(w * u, h * v, 9, 6.5, -.4, 0, TAU); q.fill(); q.fillRect(w * u + 7, h * v - 42, 2.6, 42); }); }, { ry: s * PI / 2 }); W2(b, 'oak', .07, .60, 1.0, X, 1.60, Z, { c: [.52, .37, .25], r: .008 });
-}
-
-// ---------- the innkeeper ----------
-function reserved(b, g) {
-  const X = -2.42, Z = WALL + .98; b.geo('oak', new THREE.CylinderGeometry(.36, .36, .034, 36), X, .74, Z, { c: [.80, .56, .36] }); b.geo('oak', new THREE.LatheGeometry([[.0, .72], [.05, .72], [.034, .60], [.055, .42], [.036, .22], [.06, .12], [.05, .08], [0, .08]].map(p => new THREE.Vector2(...p)).reverse(), 20), X, 0, Z, { c: [.62, .42, .28] }); for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + .5; rod(b, 'oak', [[X, .16, Z], [X + Math.sin(a) * .16, .11, Z + Math.cos(a) * .16], [X + Math.sin(a) * .29, .018, Z + Math.cos(a) * .29]], .021, { c: [.62, .42, .28] }); }
-  b.geo('cloth', new THREE.CircleGeometry(.30, 40), X, .7585, Z, { rx: -PI / 2, c: [.92, .90, .84] }); b.geo('cloth', new THREE.RingGeometry(.262, .278, 48), X, .7592, Z, { rx: -PI / 2, c: [.52, .16, .13] });
-  for (const s of [-1, 1]) inside$plotprops(b, X + s * .60, 0, Z, -s * PI / 2, () => { W2(b, 'oak', .40, .034, .38, 0, .45, 0, { c: [.72, .50, .32], r: .012 }); for (const x of [-.16, .16]) { rod(b, 'oak', [[x * 1.15, .01, .17], [x, .45, .15]], .016, { c: [.62, .42, .28] }); rod(b, 'oak', [[x * 1.15, .01, -.19], [x, .45, -.16], [x * 1.05, .92, -.235]], .016, { c: [.62, .42, .28] }); } for (const y of [.64, .76, .89]) W2(b, 'oak', .36, .055, .014, 0, y, -.16 - (y - .45) * .155, { c: [.72, .50, .32], rx: .16, r: .004 }); });
-  lantern(b, X - .08, .915, Z - .06, .915); wick(g, X - .08, .91, Z - .06, { s: 1.1 }); for (const s of [-1, 1]) sheet(g, .20, .115, X + .09, .815, Z + .12 + (s > 0 ? .019 : -.019), (q, w, h) => { fill(q, w, h, '#f0e6ca', '#8a6a3a'); write(q, 'Reserved', w / 2, h * .40, h * .32, '#33241a', 'Georgia, serif', 'italic'); write(q, 'for whoever is cold', w / 2, h * .74, h * .14, '#33241a', 'Georgia, serif', 'italic'); }, { ry: s > 0 ? 0 : PI, rx: 0, px: 384 }).rotation.x = s > 0 ? -.30 : .30; b.geo('brass', new THREE.SphereGeometry(.006, 8, 6), X + .09, .872, Z + .12, { c: [.9, .7, .4] });
-}
-
-// ---------- the delver ----------
-function stones(b, g) { // three rows along the wall, a lamp between them, and one that is newer than the others
-  const r = RNG(42); for (let i = 0; i < 43; i++) { const row = i < 42 ? i % 3 : 1, k = i < 42 ? Math.floor(i / 3) : 14.15, x = -.95 + k * .305 + (row - 1) * .04, z = WALL + .24 + row * .25, n = i === 42, v = r() * .12, c = n ? [.70, .69, .64] : [.30 + v, .29 + v, .265 + v]; W2(b, n ? 'stone' : 'flag', n ? .27 : .22 + r() * .03, .055, n ? .20 : .165 + r() * .02, x, .035, z, { c, ry: (r() - .5) * .16, rx: .10, r: .014 }); for (let q = 0; q < 2; q++) W2(b, 'dark', .10 - q * .03, .001, .009, x, .0655, z - .025 + q * .045, { c: [.15, .14, .12], ry: 0, rx: .10, r: .0004 }); }
-  for (let i = 0; i < 9; i++) { const x = -.80 + i * .53, z = WALL + .24 + (i % 2) * .25 + .125; b.geo('clay', new THREE.LatheGeometry([[0, .001], [.022, .001], [.040, .012], [.036, .028], [.016, .032], [0, .030]].map(p => new THREE.Vector2(...p)), 16), x, .012, z, { c: [.62, .40, .26] }); wick(g, x + .012, .056, z, { s: .5, h: 1.2 }); }
-  const w = 4.72; for (const [z, d] of [[WALL + .985, .06]]) W2(b, 'stone', w, .07, d, 1.24, .03, z, { c: [.70, .68, .62], r: .014 });
-}
-function lamps(b, g) { // on a rail over the door, one next to the other
-  const y = 3.02; rod(b, 'iron', [[-4.02, y, WALL + .20], [-2.32, y, WALL + .20]], .014, { c: IR }); for (const x of [-3.95, -3.17, -2.39]) { W2(b, 'iron', .04, .14, .012, x, y, WALL + .008, { c: IR, r: .003 }); rod(b, 'iron', [[x, y - .05, WALL + .01], [x, y, WALL + .20]], .010, { c: IR }); } for (let i = 0; i < 9; i++) { const x = -3.94 + i * .193, d = .10 * (i % 2); lantern(b, x, y - .28 - d, WALL + .20, y - .01); wick(g, x, y - .28 - d, WALL + .20, { h: .9 }); W2(b, 'brass', .055, .018, .002, x, y - .455 - d, WALL + .258, { c: [.92, .72, .4], r: .001 }); }
-}
-
-// ---------- the clothmaker ----------
-// A post by the bridge with a little roof, and a cloak on a hook for whoever has to cross at night. It's the one that you have made
-function peg(b, g) {
-  wood9(b, .13, 2.3, .13, 0, .95, 0, { c: [.60, .45, .32], r: .012 }); for (const s of [-1, 1]) wood9(b, .44, .032, .52, s * .18, 2.10, .08, { c: [.50, .38, .28], rz: -s * .50 }); wood9(b, .30, .07, .07, 0, 1.90, .06, { c: [.60, .45, .32] }); rod(b, 'iron', [[0, 1.74, .06], [0, 1.745, .17], [0, 1.79, .185]], .009, { c: IR });
-  { const m = onRail([S.pl?.g9 || CUT.clcloak.g], .4, { a: PI, loop: 1 }); if (m) { m.position.set(0, 1.86, .165); g.add(m); } } // the real one, hung up by its loop: you see its back
-  for (const y of [1.22, 1.46]) rod(b, 'iron', [[.06, y, 0], [.24, y, 0]], .008, { c: IR }); wood9(b, .56, .36, .028, .50, 1.34, 0, { c: [.52, .40, .29], r: .006 }); sheet(g, .52, .32, .50, 1.34, .0155, (q, w, h) => { fill(q, w, h, '#d8c9a2', '#7a5a38'); ['Take it if you’re cold.', 'Bring it back', 'when you aren’t.'].forEach((t, i) => write(q, t, w / 2, h * (.27 + i * .24), h * .155, '#1d120a', '"Segoe Print", Georgia, cursive', 'bold')); });
-}
-// The signs of the forty-one: lines in a square, each of them sewn with short stitches
-const ring9 = (x, y, r, n = 18, a = 0, e = TAU) => [...Array(n + 1)].map((_, i) => [x + Math.cos(a + e * i / n) * r, y + Math.sin(a + e * i / n) * r]), DRAWN = [
-  [[[.14, .55], [.30, .42], [.50, .46], [.68, .36], [.86, .42], [.74, .50], [.62, .68], [.40, .74], [.14, .55]], [[.46, .46], [.30, .18], [.62, .42]]], [[[.14, .66], [.86, .66], [.72, .84], [.28, .84], [.14, .66]], [[.50, .66], [.50, .14], [.80, .56], [.50, .56]], [[.44, .24], [.22, .56], [.44, .56]]], [[[.10, .80], [.84, .80], [.90, .62], [.84, .44]], [[.90, .62], [.95, .46]], [...Array(26)].map((_, i) => [.46 + Math.cos(i * .5) * (.28 - i * .0102), .54 + Math.sin(i * .5) * (.28 - i * .0102)])], [ring9(.30, .50, .15), [[.45, .50], [.88, .50]], [[.74, .50], [.74, .66]], [[.86, .50], [.86, .64]]],
-  [[[.28, .86], [.28, .42], [.50, .68], [.72, .42], [.72, .86]], [[.34, .32], [.31, .14], [.42, .23], [.50, .09], [.58, .23], [.69, .14], [.66, .32], [.34, .32]]], [[0, 1, 2, 3, 4, 5].map(i => [.5 + Math.cos(-PI / 2 + i * TAU * .4) * .38, .52 + Math.sin(-PI / 2 + i * TAU * .4) * .38])], [[...ring9(.50, .50, .34, 16, .7, 4.9), ...ring9(.62, .44, .25, 12, 5.1, -4.0), [.76, .72]]], [[[.12, .50], [.30, .34], [.56, .36], [.72, .50], [.90, .34], [.88, .66], [.72, .50], [.56, .64], [.30, .66], [.12, .50]], ring9(.28, .47, .025, 6)],
-  [[[.20, .48], [.50, .18], [.80, .48]], [[.26, .44], [.26, .82], [.74, .82], [.74, .44]], [[.44, .82], [.44, .60], [.56, .60], [.56, .82]]], [[[.50, .84], [.18, .50], [.20, .28], [.36, .22], [.50, .36], [.64, .22], [.80, .28], [.82, .50], [.50, .84]]], [ring9(.50, .50, .19), ...[...Array(8)].map((_, i) => [[.5 + Math.cos(i * PI / 4) * .27, .5 + Math.sin(i * PI / 4) * .27], [.5 + Math.cos(i * PI / 4) * .40, .5 + Math.sin(i * PI / 4) * .40]])], [ring9(.50, .22, .08, 12), [[.50, .30], [.50, .84]], [[.34, .42], [.66, .42]], [[.20, .62], [.28, .78], [.50, .84], [.72, .78], [.80, .62]]],
-  [[[.24, .30], [.24, .66], [.34, .80], [.58, .80], [.68, .66], [.68, .30], [.24, .30]], ring9(.72, .50, .12, 12, -1.4, 2.8)], [[[.24, .84], [.24, .34], [.30, .14], [.42, .30], [.58, .30], [.70, .14], [.76, .34], [.76, .84], [.24, .84]], ring9(.40, .48, .03, 6), ring9(.60, .48, .03, 6), [[.46, .62], [.54, .62]]], [[[.50, .88], [.50, .50]], [[.50, .70], [.30, .60]], ...[0, 1, 2, 3, 4, 5].map(i => ring9(.5 + Math.cos(i * TAU / 6) * .15, .32 + Math.sin(i * TAU / 6) * .15, .07, 9))], [[[.50, .90], [.50, .62]], [[.50, .10], [.24, .42], [.38, .42], [.18, .66], [.82, .66], [.62, .42], [.76, .42], [.50, .10]]],
-  [[[.16, .84], [.50, .16], [.84, .84]], [[.30, .58], [.70, .58]], [[.50, .16], [.50, .30]]], [[[.28, .20], [.66, .70]], [[.72, .20], [.34, .70]], ring9(.28, .78, .09, 12), ring9(.72, .78, .09, 12)], [ring9(.50, .50, .32, 22), ring9(.42, .42, .035, 7), ring9(.58, .42, .035, 7), ring9(.42, .58, .035, 7), ring9(.58, .58, .035, 7)], [[[.36, .86], [.36, .44], [.62, .44], [.62, .86], [.36, .86]], [[.49, .44], [.49, .34]], [[.49, .34], [.41, .24], [.49, .08], [.57, .24], [.49, .34]]]], PAIR = 'AK LB T. JM R. HV EW N. OS CP G. IF B. MD Y. SR V. TA EL PH J. W.'.split(' ');
-function banner(b, g) { // five across and eight down, and one more in the middle below them. Yours is in the middle
-  const s = .58, W = s * 5, z = 5.5 + 1.60, top = 14.25, P = 190, c = document.createElement('canvas'); c.width = P * 5; c.height = P * 9; const q = c.getContext('2d'), r = RNG(41), n = [S.me?.n, S.me?.s].filter(Boolean).join(' ').split(/\s+/), two = ((n[0] || 'A')[0] + (n.length > 1 ? n.at(-1)[0] : (n[0] || 'AB')[1] || 'B')).toUpperCase(); let d = 0, p = 0;
-  for (let i = 0; i < 41; i++) { const col = i < 40 ? i % 5 : 2, row = i < 40 ? Math.floor(i / 5) : 8, x = col * P, y = row * P, v = 128 + r() * 30, w = r() * 8 - 4, mine = i === 17, pic = !mine && (i * 7 % 41 < 20 && d < DRAWN.length || p >= PAIR.length); q.fillStyle = `rgb(${v + w | 0},${v | 0},${v - w | 0})`; q.fillRect(x, y, P, P); for (let e = 2; e < P; e += 4) { q.fillStyle = `rgba(20,20,24,${.05 + r() * .06})`; q.fillRect(x + e, y, 1.5, P); q.fillRect(x, y + e, P, 1.5); } q.setLineDash([12, 7]); q.lineCap = 'round'; q.strokeStyle = 'rgba(40,40,44,.65)'; q.lineWidth = 3; q.strokeRect(x + 7, y + 7, P - 14, P - 14);
-    for (const [o, col9] of [[2.5, 'rgba(30,30,34,.55)'], [0, mine ? '#f4f2ea' : '#dddbd4']]) { q.strokeStyle = q.fillStyle = col9; q.lineWidth = 6; q.setLineDash([13, 8]); if (pic) for (const L of DRAWN[d]) { q.beginPath(); L.forEach(([u, t], k) => q[k ? 'lineTo' : 'moveTo'](x + P * (.14 + u * .72), y + P * (.14 + t * .72) + o)); q.stroke(); } else { q.font = `600 ${P * .46}px Georgia, serif`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(mine ? two : PAIR[p], x + P / 2, y + P * .53 + o); } } if (!mine) pic ? d++ : p++; }
-  q.setLineDash([]); const grid9 = (w, h, x0, y0, u0, v0, du, dv) => { const e = new THREE.PlaneGeometry(w, h, Math.round(w / .145), Math.round(h / .145)), A = e.attributes.position, U = e.attributes.uv; for (let i = 0; i < A.count; i++) { const x = A.getX(i) + x0, y = A.getY(i) + y0; A.setXYZ(i, x, y, .07 * Math.sin(y * 1.5 + x * .8) * Math.min(1, -y) + .035 * Math.sin(x * 4.2 + y * .5)); U.setXY(i, u0 + U.getX(i) * du, v0 + U.getY(i) * dv); } e.computeVertexNormals(); return e; };
-  const M = new THREE.MeshStandardMaterial({ map: tex(c, 1), roughness: .95, side: THREE.DoubleSide }), G = new THREE.Group(); G.position.set(0, top, z); G.add(new THREE.Mesh(grid9(W, s * 8, 0, -s * 4, 0, 1 / 9, 1, 8 / 9), M), new THREE.Mesh(grid9(s, s, 0, -s * 8.5, .4, 0, .2, 1 / 9), M)); g.add(G); sways.push(G); rod(b, 'wood', [[-W / 2 - .16, top + .02, z], [W / 2 + .16, top + .02, z]], .032, { c: [.72, .56, .38] }); for (const e of [-1, 1]) rod(b, 'soft', [[e * W * .46, top + .03, z], [0, top + .55, z]], .014, { c: [.8, .68, .48] });
-}
-
-// ---------- the farmer: the table on the land ----------
-function harvest(b, g) {
-  const L = 3.5; for (let i = 0; i < 5; i++) W2(b, 'oak', L, .045, .176, 0, .76, -.36 + i * .18, { c: [.80 + (i * 3 % 4) * .05, .60 + (i * 3 % 4) * .035, .40], r: .008 }); for (const x of [-1.35, 1.35]) { for (const s of [-1, 1]) W2(b, 'oak', .09, .80, .09, x, .38, s * .30, { rx: -s * .22, c: [.66, .50, .35], r: .01 }); W2(b, 'oak', .08, .08, .72, x, .70, 0, { c: [.66, .50, .35], r: .01 }); } W2(b, 'oak', 2.7, .08, .06, 0, .32, 0, { c: [.66, .50, .35], r: .01 });
-  for (const s of [-1, 1]) { W2(b, 'oak', L * .94, .042, .27, 0, .45, s * .74, { c: [.86, .65, .44], r: .008 }); for (const x of [-1.3, 0, 1.3]) W2(b, 'oak', .07, .44, .22, x, .22, s * .74, { c: [.64, .48, .33], r: .008 }); }
-  sheet(g, 1.9, .17, -.25, .7835, 0, (q, w, h) => { fill(q, w, h, '#a87c50'); q.fillStyle = 'rgba(70,40,16,.12)'; for (let i = 0; i < 30; i++) q.fillRect(0, (i * 31) % h, w, 1 + i % 2); ['Jonas', 'Elsbeth', 'Till', 'Bean'].forEach((n, i) => write(q, n, w * (.13 + i * .20), h * .54, h * .52, '#2b180b', '"Segoe Print", cursive')); write(q, '★', w * .815, h * .50, h * .34, '#2b180b'); }, { rx: -PI / 2, px: 1024 });
-  b.geo('clay', new THREE.LatheGeometry([[0, .002], [.05, .002], [.075, .05], [.07, .12], [.035, .17], [.045, .20], [.036, .20], [.028, .17], [0, .12]].map(p => new THREE.Vector2(...p)), 22), 1.15, .783, .12, { c: [.62, .46, .32] }); const r = RNG(3); for (let i = 0; i < 9; i++) { const a = r() * TAU, l = .03 + r() * .05; rod(b, 'soft', [[1.15, .96, .12], [1.15 + Math.cos(a) * l, 1.10, .12 + Math.sin(a) * l], [1.15 + Math.cos(a) * l * 1.7, 1.18 + r() * .05, .12 + Math.sin(a) * l * 1.7]], .003, { c: [.80, .66, .34], n: 3, k: 4 }); }
-}
-
-// ---------- where and when: at: after which chapter it is there. till: gone after that one. p: [x, z, yaw]. s: [x, z, half width, half depth] of what you can't walk through, r: how near you have to be. sp: where you look at it
-const front = k => HOUSE[k], PART = {
-  mine: [{ id: 'a', at: 2, p: [-106.9, -4.6, .15], y: 1, f: post1, s: [[0, 0, .14, .14]], sp: [0, .8, 0] }, { id: 'b', at: 4, till: 5, p: [-105.5, -7.7, 0], y: 1, f: dig, s: [[0, 0, 1.02, 1.02], [1.75, -.1, .5, .5]], sp: [0, .7, .9] }, { id: 'c', at: 5, p: [-105.35, -16.3, 0], y: 1, f: way, s: [[-.92, -.5, .3, 1], [.92, -.5, .3, 1], [0, -.4, .7, .74]], sp: [0, 1.3, .4], r: 2.4 }],
-  clock: [...DOORS.map(([x, z, a], i) => ({ id: 'a', n: i, at: 4, p: [x + Math.sin(a) * .254, z + Math.cos(a) * .254, a], h: 2.97, f: kitchen(i), sp: [0, -1.0, .4], r: 2.0 })), { id: 'c', at: 5, p: [-10.02, 24.0, PI], h: 3.54, k: .85, f: market, sp: [0, -1.7, 1.3], r: 3.0 }],
-  glass: [{ id: 'a', at: 3, p: [0, 0, 0], g: g => putPanes(g, PANES, tintAt), spots: PANES.map((q, i) => [q, i]).filter(([q]) => q[1] < 3).slice(0, 27).map(([q, i]) => [q[0] + Math.sin(q[3]) * .3, 1.5, q[2] + Math.cos(q[3]) * .3, i]), r: 1.7 }, { id: 'c', at: 5, p: [0, 0, 0], g: g => putPanes(g, [LAST], () => S.pl.gc || [.10, .42, .20]), spots: [[LAST[0] - .3, 1.5, LAST[2], 0]], r: 1.8 }],
-  smith: [{ id: 'a', at: 2, p: front('smith'), f: rail, s: [[0, WALL + .1, .84, .14]], sp: [0, .8, WALL + .2], r: 1.9 }, { id: 'c', at: 5, p: front('smith'), f: basket, s: [[FIRE[0], FIRE[1], .30, .30], [FIRE[0] + .66, FIRE[1] - .06, .30, .08]], sp: [FIRE[0] + .2, 1.5, FIRE[1]], r: 2.2 }],
-  wood: [{ id: 'c', at: 5, p: [0, 0, 0], f: railing, sp: [BRIDGE[0], 1.6, BRIDGE[1] - 1.0], r: 2.0 }],
-  herb: [{ id: 'c', at: 5, p: front('herb'), f: herbs, s: [[1.62, WALL + .36, .54, .22], [BENCH[0] - 57, BENCH[1] + 10.7, .54, .26]], sp: [1.62, .6, WALL + .36], r: 1.9 }],
-  cloth: [{ id: 'a', at: 2, p: [88.45, -96.7, .55], y: 1, f: peg, s: [[0, 0, .14, .14]], sp: [0, 1.3, .3], r: 1.9 }, { id: 'c', at: 5, p: [97.5, -89, -PI / 2], f: banner, sp: [-3.4, 1.6, 5.9], r: 2.4 }],
-  trade: [{ id: 'c', at: 5, p: front('trade'), f: ames, s: [[-1.13, WALL + .26, .22, .16]], sp: [-1.1, 1.0, WALL + .3], r: 2.2 }],
-  brew: [{ id: 'c', at: 5, p: [0, 0, 0], f: tables, s: TABLE.map(([x, z]) => [x, z, .74, 1.18]).concat([[74.62, -71.8, .07, .5]]), sp: [74.4, 1.4, -71.8], r: 2.4 }],
-  inn: [{ id: 'c', at: 5, p: front('inn'), f: reserved, s: [[-2.42, WALL + .98, .84, .38]], sp: [-2.42, .9, WALL + .98], r: 2.1 }],
-  delve: [{ id: 'c', at: 5, p: front('delve'), f: stones, s: [[1.24, WALL + .52, 2.4, .48]], sp: [1.2, .5, WALL + .7], r: 2.6 }, { id: 'd', at: 5, p: front('delve'), f: lamps, sp: [-3.0, 2.3, WALL + .2], r: 2.3 }],
-};
-// ---------- into the town with them ----------
-let C = null, K = '', L9 = [], n9 = -1, fig = null, moved = null; const there = q => done() >= q.at && !(q.till && done() >= q.till);
-function make(q) {
-  const [x, z, a] = q.p, g = new THREE.Group(), y = q.y ? ground(x, z) : 0; roomMats(); const from = [wicks.length, burn.length, hands.length]; if (q.g) q.g(g); else { const b = new Builder(); q.f(b, g); b.build(g, { noCast: ['petal9'] }); } g.position.set(x, y + (q.h || 0), z); g.rotation.y = a; g.scale.setScalar(q.k || 1); g.updateMatrixWorld(true); C.scene.add(g); g.traverse(o => { if (o.isMesh && !o.userData.lit && !o.isInstancedMesh) o.castShadow = o.receiveShadow = true; }); void from;
-  const c = Math.cos(a), s = Math.sin(a), at = (u, v) => [x + u * c + v * s, z - u * s + v * c]; q.G = g; q.S = (q.s || []).map(([u, v, hx, hz]) => { const [X, Z] = at(u, v); return C.solids.add({ x: X, z: Z, hx, hz, a, y0: -99, y1: 99 }); }); q.P = (q.spots || (q.sp ? [[q.sp[0], q.sp[1], q.sp[2], q.n || 0]] : [])).map(([u, v, w, n]) => { if (q.spots) return [`pl9:${q.id}:${n}`, V3(u, v, w)]; const [X, Z] = at(u, w); return [`pl9:${q.id}:${n}`, V3(X, y + (q.h || 0) + v, Z)]; });
-}
-function fit(c) { // called before you go out, so that nothing has to be built while you're already there
-  if (!c?.scene || !S?.q) return; const k = cameAs(S); if (c !== C || k !== K) { for (const q of L9) drop(q); C = c; K = k; wicks = []; burn = []; hands = []; aura = []; sways = []; L9 = (PART[k] || []).map(q => ({ ...q })); n9 = -1; } if (n9 === done()) return; n9 = done(); w9 = -1; let any = 0;
-  for (const q of L9) { const on = there(q); if (on && !q.G) make(q); if (!q.G || q.on === on) continue; q.on = on; any = 1; q.G.visible = on; for (const s of q.S) s.off = !on; for (const [id, p] of q.P) if (on) C.spot(id, p, q.r || 2, PW[k].look[q.id][0]); else C.unspot(id); } if (any) C.sunmap?.redraw?.();
-}
-const parts9 = () => L9.filter(q => q.G && q.on);
-function drop(q) { if (!q.G || !C) return; q.G.removeFromParent(); q.G.traverse(o => { if (o.isMesh && !o.userData.keep && o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); }); for (const s of q.S) s.off = true; for (const [id] of q.P) C.unspot(id); }
-let t9 = 0, w9 = -1;
-function tick(c, dt) {
-  if (!S?.q) return; if (c !== C || K !== cameAs(S) || n9 !== done()) fit(c); t9 += dt; const d = dark(), P = c.w?.pos; if (w9 !== +d || t9 % 2 < dt) { w9 = +d; for (const w of wicks) { const on = d || w.on; w.m.material.color.setHex(on ? 0xffd08a : 0x4a3524); w.h.visible = on; } const eve = d && S.pl?.c > 4 && S.pl.d === S.day; PM && (PM.userData.k.value = d ? eve ? 2.6 : 1.5 : .03); for (const p of aura) { p.visible = d; p.material.opacity = eve ? .85 : .3; } }
-  sways.forEach(m => { m.rotation.x = .022 * Math.sin(t9 * .9) + .010 * Math.sin(t9 * 2.3); m.rotation.y = .03 * Math.sin(t9 * .55); });
-  for (const [h, m] of hands) if (m) { h.rotation.z = -(S.hour % 12) / 12 * TAU; m.rotation.z = -(S.hour % 1) * TAU; } else h.rotation.z = Math.sin(t9 * 3.4) * .10;
-  for (const f of burn) { const on = S.hour >= 17 || S.hour < 8; f.cm.color.setRGB(...(on ? [2.6 + .5 * Math.sin(t9 * 2.1), .72, .10] : [.10, .035, .02])); for (const h of f.h) { h.visible = on; h.material.opacity = .82 + .10 * Math.sin(t9 * 9) + .08 * Math.sin(t9 * 5.3); } f.fl.forEach((m, i) => { m.visible = on; if (!on) return; const v = .75 + .25 * Math.sin(t9 * (6 + i) + i * 2.1) * Math.sin(t9 * 3.1 + i); m.scale.set(.17, .34 * v * (i === 2 ? 1.35 : 1), .17); const p = m.getWorldPosition(TMP); m.rotation.y = Math.atan2(c.camera.position.x - p.x, c.camera.position.z - p.z) + PI / 2 * 0 - (m.parent?.rotation.y || 0); }); }
-  folk(c, dt); void P;
-}
-const TMP = V3();
-extras.push({ make(c) { this.C = c; }, tick });
-
-// ---------- people ----------
-// Cecily, on her bench in front of the herb shop by day
-let cec = null;
-function folk(c, dt) {
-  const w = K === 'herb' && (done() >= 5 || S.pl?.c === 4 && S.pl.st > 0), P = c.w.pos; if (cec && cec.c !== c) cec = null; if (w || cec) { const d = Math.hypot(P.x - BENCH[0], P.z - BENCH[1]), on = w && d < 70 && S.hour >= 8 && S.hour < 19.5; if (!cec && on) { const p = new Person(CAST.cecily, c.scene); p.place(BENCH[0], done() >= 5 ? 0 : ground(BENCH[0], BENCH[1]), BENCH[1] + .02, BENCH[2]); p.act = 'sit'; p.perch = SEAT; cec = { c, p, on: 0 }; if (done() < 5) bench(c); } if (cec) { if (cec.on !== on) { cec.on = on; cec.p.root.visible = on; if (on) { const p = cec.p; c.spot('npc:cecily', () => p.headPos(), 2.7, 'Talk to Cecily Marsh', 1); c.hot.at(-1).who = p; } else c.unspot('npc:cecily'); } if (on && d < 45) cec.p.update(dt); } }
-  if (moved) { const m = moved, d = Math.hypot(P.x - m.at[0], P.z - m.at[1]); if (d < 12) m.near = 1; if (m.c !== c || m.near && d > 38) release(); else if (!m.hold) { m.p.look = d < 6 ? c.camera.position : null; m.p.update(dt); } }
-}
-const SEAT = -.05; let bn = null;
-function bench(c) { if (bn?.c === c) return; const g = new THREE.Group(), b = new Builder(); put(b, 'bench', BENCH[0], 0, BENCH[1], { s: [.80, 1, 1], c: [.92, .84, .74], alt: () => b.box('wood', BENCH[0], .42, BENCH[1], 1, .05, .4) }); b.build(g, {}); c.scene.add(g); bn = { c, g }; } // she sits there before the flowers are planted
-// Somebody who comes along to look at it with you: they stand there until you walk away
-function release() { if (!moved) return; if (moved.hold) moved.c.hold9 = null; else { moved.c.unspot(moved.id); moved.p.root.removeFromParent(); } moved = null; }
-function guest(c, k, [x, z], v) {
-  release(); const at = [x, z, Math.atan2(v[0] - x, v[1] - z)]; /* they look at you */ if (c.npc?.[k]) { c.hold9 = { k, at }; moved = { c, at, hold: 1 }; return; } if (!CAST[k]) return;
-  const p = new Person(CAST[k], c.scene), id = 'npc:' + k; p.place(x, ground(x, z), z, at[2]); p.act = CAST[k].act || 'idle'; c.spot(id, () => p.headPos(), 2.7, 'Talk to ' + CAST[k].n, 1); c.hot.at(-1).who = p; moved = { c, p, id, at };
-}// Where you stand when the story is over, at what time it is, and where the other one stands
-const VIEW = {
-  mine: { p: [-105.6, -9.8, 0], who: [-104.75, -13.5] }, clock: { p: [-9.4, 18.6, PI], h: [8, 18], who: [-7.7, 20.8] }, glass: { p: [58.9, -35.6, -.52], h: [20.3, 23], late: 1, who: [59.9, -38.2] }, smith: { p: [90.2, -75.5, -PI / 2], h: [19.2, 23], late: 1, who: [91.9, -74.3] },
-  wood: { p: [74.4, -76.3, -PI / 2], h: [8, 18.5], who: [77.0, -76.0] }, trade: { p: [42.4, 4.4, PI], h: [18.3, 23], late: 1, who: [42.7, 7.0] }, brew: { p: [71.9, -66.8, -.42], h: [18.4, 23], late: 1, who: [72.6, -69.4] }, inn: { p: [64.9, 4.2, PI], h: [18.6, 23], late: 1, who: [66.6, 7.7] }, delve: { p: [74.4, -89.6, PI / 2], h: [7.4, 18], who: [72.2, -88.4] }, herb: { p: [56.6, -3.0, .1], h: [8, 18.5] }, cloth: { p: [75.1, -87.9, -1.5], h: [17.1, 18.2], who: [77.1, -87.0], up: .24, stay: 3400 }, farm: { farm: [1.5, -.6, 0], h: [9, 18] },
-};
-
-// ---------- the farm is a place of its own ----------
-const FARMT = [1.2, -5.4, .10], fest = { on: 0 }; // on: Gudrun has come along to the table
-folk9.push(I => { if (!S?.q || cameAs(S) !== 'farm' || done() < 5) return; const [x, z, a] = FARMT, y = I.floor(x, z), g = new THREE.Group(), b = new Builder(); roomMats(); harvest(b, g); b.build(g, {}); g.position.set(x, y, z); g.rotation.y = a; I.scene.add(g); g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); I.solids.add({ x, z, hx: 1.72, hz: .86, a, y0: -99, y1: 99 }); if (fest.on) { fest.on = 0; if (I.ppl?.gudrun) delete I.ppl.gudrun; I.who('gudrun', 3.5, -3.7, -.62, 'hips', { r: 3.2 }); } I.spot('pl9:c:0', x, y + .9, z, 2.8, PW.farm.look.c[0]); });
-void Gr;
-return { BENCH, BRIDGE, fit, parts9, guest, VIEW, FARMT, fest };
+return { feast };
 })();
-const Pp = $plotprops;
+const { feast } = $feast;
+
+let G = null;
+const f = () => S.fo || {}, mn = () => S.mn || {}, h = () => S.hl || {}, sq = id => S.sq?.[id], kind = it => DESIGNS[it.design]?.kind, is = (d, q = 0) => it => it.design === d && it.q >= q - .004 && !it.by;
+const point = (n = 1) => { S.tw ||= {}; S.tw.sp = (S.tw.sp || 0) + n; }, knows = k => S.joins?.includes(k), home = r => !!mn().done?.[r];
+const present = o => { const L = []; for (const k in o) { S.trin[k] = (S.trin[k] || 0) + o[k]; L.push(k); } return L; };
+
+// ---------- favours ----------
+Object.assign(SIDE, {
+  wstool: { who: 'dorcas', t: 'A stool for the bakery stall', ok: () => S.own.wood && (S.stat.wood || 0) >= 3, opt: 'Ask why she keeps shifting her feet', ask: ['Is it that obvious? I\u2019ve been standing since four this morning, and the stones here are uneven. By noon my back hurts so much that I have to hold on to the table.', 'I\u2019ve heard that you work with wood now. Could you make me a stool? It only has to stand firmly, and I\u2019d like it to be smooth, because of my skirts.'],
+    steps: [{ at: 'dorcas', s: 'Make a three-legged stool for Dorcas Finch, in any wood, judged 50 or better.', opt: 'Give her the stool', need: 'You need a three-legged stool, judged 50 or better', take: ['piece', is('wdstool', .5)], pay: 1.3, plus: 15, back: ['With three legs! Of course, then it can\u2019t wobble on these stones. Let me try it.', 'Oh, that\u2019s much better. I can serve people from here and still reach the shelf. Thank you, I should have asked somebody years ago.'] }], warm: { dorcas: 26 }, rep: { commons: 2, renown: 1 } },
+  wcane: { who: 'josse', t: 'A walking stick for Josse', ok: () => S.own.wood && knows('wdstaff'), opt: 'Ask how his knees are', ask: ['Not good, to be honest. It\u2019s all right on the flat, but the steps up to Guild Row have got very long this year.', 'I\u2019ve been using the pole for the lamps to lean on. It\u2019s far too thin, and last week it bent. If you could make me a proper stick, I\u2019d be very glad of it.'],
+    steps: [{ at: 'josse', s: 'Make a walking stick for Josse, judged 60 or better.', opt: 'Give him the walking stick', need: 'You need a walking stick, judged 60 or better', take: ['piece', is('wdstaff', .6)], pay: .6, back: ['That\u2019s far too beautiful for somebody like me. But it fits my hand exactly, how did you know?', 'I walked up to Guild Row with it and didn\u2019t stop once. I know this isn\u2019t what it\u2019s worth, but please take it. I\u2019d feel bad otherwise.'] }], warm: { josse: 34 }, rep: { commons: 3 } },
+  wfox: { who: 'wick', t: 'A fox for Pip', ok: () => S.own.wood && knows('wdfox') && (S.stat.wood || 0) >= 5, opt: 'Ask what he is looking for', ask: ['I saw a fox! A real one, up by the wall, really early. It looked at me and I looked at it, and then it just walked off.', 'I told the others and nobody believes me. Can you make one out of wood? Then I can show them what it looked like. I\u2019ve got a whole bag of boiled sweets, and you can have it.'],
+    steps: [{ at: 'wick', s: 'Carve a fox for Pip Wick.', opt: 'Give him the fox', need: 'You need a carved fox', take: ['piece', is('wdfox')], back: ['That\u2019s it! That\u2019s exactly how it sat! It even has the thing with its ears!', 'I showed it to everybody, and now they all want to get up early tomorrow and look for it. Here are the sweets. I only ate one of them.'], then: () => { present({ sweets: 2 }); toast('Boiled sweets, for passing on.', 'good', 5000); } }], warm: { wick: 34 }, rep: { commons: 2 } },
+  wcradle: { who: 'agathe', t: 'A cradle for the infirmary', ok: () => S.own.wood && knows('wdcradle'), opt: 'Ask about the drawer next to the stove', ask: ['There\u2019s a baby in it. Please don\u2019t look so shocked, it\u2019s a clean drawer. We had twins last night, and we only own one cradle.', 'The other one is forty years old, and it squeaks so loudly that it wakes the whole ward. If you can build furniture now, a good cradle would help us more than anything else.'],
+    steps: [{ at: 'agathe', s: 'Make a cradle for the infirmary, judged 65 or better.', opt: 'Give her the cradle', need: 'You need a cradle, judged 65 or better', take: ['piece', is('wdcradle', .65)], pay: .7, back: ['It doesn\u2019t make a sound. Look, she\u2019s asleep already, and her brother has stopped crying as well.', 'We\u2019ll use this for the next forty years, you know. There will be hundreds of children in it. I\u2019ll write your name on the bottom, so that people know who made it.'] }], warm: { agathe: 36 }, rep: { commons: 8, renown: 4 } },
+  wfiddle: { who: 'roz', t: 'A fiddle for the Drowned Lantern', ok: () => S.own.wood && knows('wdfiddle'), opt: 'Ask about the nail above the bar', ask: ['There used to be a fiddle on it. My brother played it, every Saturday, and people danced between the tables.', 'In the Hunger Winter he put it into the stove, because we had eleven people in here and nothing else left to burn. He\u2019s never talked about it. He won\u2019t even look at that nail.', 'I\u2019ve been putting money aside for years. If you could build one, a good one, I\u2019d like to hang it up there and see what he does.'],
+    steps: [{ at: 'roz', s: 'Build a fiddle for Rosamund Tarry, judged 70 or better.', opt: 'Give her the fiddle', need: 'You need a fiddle, judged 70 or better', take: ['piece', is('wdfiddle', .7)], pay: 1.1, back: ['I hung it up yesterday before he came in. He stood in front of it for a long time. Then he took it down and tuned it, and then he played until two in the morning.', 'I had to throw people out. That hasn\u2019t happened since the winter. Here, this is what I\u2019ve saved, and you\u2019ve earned every crown of it.'] }], warm: { roz: 40 }, rep: { commons: 6, renown: 8 } },
+  // the two men who didn't come back
+  wmothers: { first: 1, who: 'wilm', t: 'Two figures for two families', ok: () => f().wilm && S.day - f().wilm >= 3 && S.own.wood, opt: 'Ask where he is going on Sunday', ask: ['To see Ivo\u2019s mother, and after that the Lunds. That\u2019s where Harald grew up. I\u2019ve been to see them once, and I said I\u2019d come again. I don\u2019t want to arrive with empty hands.', 'Ivo could call like an owl. He did it so well that the real ones answered. When it was so cold that we couldn\u2019t sleep, he did it for hours.', 'I\u2019ve tried to carve an owl for her, but I can only do spoons. Would you make one for me?'],
+    steps: [{ at: 'wilm', s: 'Carve an owl for Ivo\u2019s mother, judged 60 or better, and give it to Wilm Holt.', opt: 'Give him the owl', need: 'You need a carved owl, judged 60 or better', take: ['piece', is('wdowl', .6)], back: ['Yes. That\u2019s a real one. She\u2019ll know straight away what it\u2019s for.', 'There\u2019s one more, if you don\u2019t mind. Harald wanted to see a bear. He talked about it the whole way out. His sister has a little boy who\u2019s named after him, and I think he should have a bear.'] },
+      { at: 'wilm', s: 'Carve a bear for little Harald Lund, judged 60 or better, and give it to Wilm Holt.', opt: 'Give him the bear', need: 'You need a carved bear, judged 60 or better', take: ['piece', is('wdbear', .6)], back: ['I went on Sunday, and I stayed the whole afternoon. Ivo\u2019s mother has put the owl on the shelf over her stove. She asked me to do the call for her. I\u2019m not as good as he was, but she smiled.', 'The boy took the bear to bed with him. And Harald\u2019s father shook my hand. I hadn\u2019t expected that.', 'I\u2019d like you to have this. I cut it out there years ago and never burned it, because it was too beautiful. Now I know what it was for.'], then: () => { addBoards('crown', 8, .96, 0); toast('Wilm Holt gives you eight boards of crownwood. They are in the joinery.', 'good', 7000); } }], warm: { wilm: 44, gerda: 14 }, rep: { commons: 5, renown: 3 } },
+  // the Drowned Mill
+  wgrain: { first: 1, who: 'gerda', t: 'The miller\u2019s grain', ok: () => !!h().won?.miller, opt: 'Tell her what was in the mill', ask: ['Eleven hundred sacks, and all of it still down there. So that\u2019s what I\u2019ve been hearing at night.', 'My grandmother was a girl when it happened. People were starving, and the miller said that he had no flour. One night somebody opened the sluice. She never wanted to tell us who it was, and we never asked her twice.', 'Did you bring some of that grain with you? It\u2019s grey, but it isn\u2019t rotten. Take it to my friend Bettany Reeve, on the market. If anybody can still get that to grow, she can.'],
+    steps: [{ at: 'bettany', s: 'Take the grey grain from the mill to Bettany Reeve, in Market Square.', opt: 'Give her the grey grain', back: ['How old is this? A hundred years? Oh dear. Most of it will be dead, but you never know with barley.', 'I\u2019ll soak it overnight and put all of it into the ground, the whole bag. Come back in three days, and we\u2019ll see whether anything has come up.'], then: () => { S.fo.gr = S.day + 3; } },
+      { at: 'bettany', s: () => S.day < (f().gr || 0) ? 'Bettany Reeve has sown the grain from the mill. It needs a few days.' : 'Ask Bettany Reeve whether the grain from the mill has come up.', opt: 'Ask about the grain', need: 'It needs a few days', wait: () => S.day < (f().gr || 0), back: ['Come and look at this! Eleven of them have come up! They\u2019re quite dark, almost black. My grandfather told me about black barley, but I\u2019ve never seen any. I thought it was gone.', 'I\u2019m keeping most of it for seed. Next year it will be a whole bed, and the year after that a field. This handful is for Dorcas. She should know what it tastes like.'] },
+      { at: 'dorcas', s: 'Take a handful of black barley to Dorcas Finch, in Market Square.', opt: 'Give her the black barley', back: ['That\u2019s enough for one bun. Wait here, the oven\u2019s still hot.', 'There. I\u2019ve cut it into quarters, one for you, one for me, and one for Bettany. The last one goes on the windowsill for that child who wrote the letter. I know that\u2019s silly. I\u2019m doing it anyway.', 'It\u2019s good, you know. A bit bitter, and it keeps you full. As soon as Bettany has enough of it, I\u2019ll bake it every Sunday. Take these with you, they\u2019re from this morning.'], then: () => { present({ cake: 3 }); toast('Three honey cakes, for passing on.', 'good', 5000); } }], warm: { gerda: 18, bettany: 24, dorcas: 18 }, rep: { commons: 7, renown: 3 } },
+  // the Hollow Oak
+  wowed: { first: 1, who: 'gerda', t: 'Three hundred trees', ok: () => !!h().won?.warden, opt: 'Tell her about the last wall in the oak', ask: ['So there really are rooms in there. My father always took his hat off when he walked past that tree. He never told me why, and I never asked him.', 'And they still owed the forest three hundred trees when they stopped. I\u2019ve got a loft full of acorns. If the ground is soft, I can plant ten or twelve in a day.', 'But you say that they carved a figure for each one. I can plant, but I can\u2019t carve. Would you make the first figure? It doesn\u2019t have to be big, but it should be well made.'],
+    steps: [{ at: 'gerda', s: 'Give Gerda Holt a wooden figure that you have carved, judged 60 or better.', opt: 'Give her a figure', need: 'You need a carved figure, judged 60 or better', take: ['piece', i => kind(i) === 'Carving' && i.design !== 'wdsteed' && i.q >= .596 && !i.by], back: ['Thank you. I\u2019ll put it on the stump next to the gate, where people can see it when they come in.', 'I planted twelve oaks this morning. I won\u2019t be here when they\u2019re big, but I like knowing where they are.', 'You should tell Anselm about this. His father carved little figures all his life, and took them out into the forest. I used to see him walk past here with a bag.'] },
+      { at: 'anselm', s: 'Tell Anselm Birk what the figures in the forest are for.', opt: 'Tell him about the figures in the oak', back: ['One for every tree? So that\u2019s what he was doing. He told me that he was paying a debt, and I thought it was about money.', 'There\u2019s a drawer full of them in here. He couldn\u2019t walk that far any more, in the last few years, but he went on carving. I counted them when he died. A hundred and six.', 'I\u2019ll take them out to Gerda tomorrow. And when they\u2019re all out there, I\u2019ll carve the next ones myself. I\u2019ve got the time in the evenings.'] },
+      { at: 'gerda', s: 'Go back to Gerda Holt, and see whether Anselm Birk has been there.', opt: 'Ask whether Anselm was here', back: ['He came with a wheelbarrow. We put them out along the path together, one next to each young oak. It was dark when we had finished, and he stayed for supper.', 'That makes a hundred and seven. We\u2019ll manage the rest as well, it only takes a few years.', 'The forest feels different to me since then. I\u2019ve been round to look at the old trees again, and there are more that I can spare than I thought. I\u2019ll mark them for you.'], then: () => { S.fo.owed = 1; point(); toast('Gerda Holt marks more trees for you on every trip, and you have one more skill point.', 'good', 8000); } }], warm: { gerda: 34, anselm: 24 }, rep: { renown: 6 } },
+  // the stag of the Heartwood
+  wpoint: { first: 1, who: 'sunniva', t: 'An old spear point', ok: () => !!f().tip && S.own.smithy, opt: 'Show her the spear point', ask: ['Where did you find that? ... That\u2019s my mark on it, the S and the G.', 'In the Hunger Winter six men came to me and asked for spears. They wanted to go after the big stag, and the meat would have fed the whole of Tinker\u2019s Lane for a fortnight. I made the points in one night, and I wasn\u2019t careful enough. This one broke.', 'So it has walked around with that in its shoulder for nine years. I don\u2019t like that at all. Would you do something for me? Forge a good spear, and bring it here. I\u2019d like to put this point into it, and do it properly this time.'],
+    steps: [{ at: 'sunniva', s: 'Forge a spear, judged 75 or better, and bring it to Sunniva Garrow.', opt: 'Give her the spear', need: 'You need a spear, judged 75 or better', take: ['piece', i => i.design === 'spear' && !i.heir && i.q >= .746 && !i.by], back: ['That\u2019s a good one. Sit down for a moment, this won\u2019t take long. I\u2019ve had it in my head for days.', 'There. The old point is in the middle, and your steel is all round it. It won\u2019t break again. If you ever have to use it on an animal, it will be over quickly. That\u2019s what I should have made for them in the first place.'], then: () => setTimeout(() => Old.give('mended'), 700) }], warm: { sunniva: 34 }, rep: { renown: 4 } },
+  // the four who built the house
+  wfour: { first: 1, who: 'sunniva', t: 'The summer of the four', ok: () => home('mattic') || home('mstudy'), opt: 'Ask her about the four names', ask: ['You\u2019ve found our names. I wondered whether anybody ever would.', 'It took three years to build that house, and in the last summer all four of us lived in it. Joren had a wife and six men working for him, and he still slept in the attic with us. Matthias was late for everything. Osric had never made anything bigger than a spoon. I was the youngest.', 'I haven\u2019t talked about it since Osric was arrested. There was nobody left who remembered it with me.', 'On the last evening a painter came by, and he drew us in front of the door in exchange for his supper. We couldn\u2019t agree who should have the picture, so Joren cut it into four pieces. I\u2019ve got mine here. I\u2019d like to see all of it once more. Would you ask the others for theirs?'],
+    steps: [{ at: 'henrike', s: 'Ask Henrike Tack, in the clock workshop, for her father\u2019s piece of the drawing.', opt: 'Ask about a quarter of a drawing', back: ['A piece of paper with half of a young man on it? Yes, I know the one. It\u2019s in the lid of his tool box. I always thought that somebody had torn it.', 'He\u2019s laughing in it. He was a serious man, and I never knew who had made him laugh like that. Please take it to her, and tell me when it\u2019s finished. I\u2019d like to see it.'] },
+      { at: 'anselm', s: 'Ask Anselm Birk for his father\u2019s piece of the drawing.', opt: 'Ask about a quarter of a drawing', back: ['It\u2019s on the inside of the kitchen door. I\u2019ve seen it every day of my life. A big man on a box, and a bit of the porch.', 'He said they would put it together again when all four of them met. Then Mr Tack died, and then there was the trial, and my father didn\u2019t live much longer than that. Take it. It\u2019s about time.'] },
+      { at: 'josse', s: 'Ask Josse whether Osric Thale had a piece of the drawing.', opt: 'Ask about a quarter of a drawing', back: ['I know what you mean. It\u2019s in the frame with his guild papers, behind them. I took that frame home with me after the trial, so that the bailiffs wouldn\u2019t get it.', 'He showed it to me once. He said that those three had taught him how to work, and that none of them knew anything about gold. Here it is. I\u2019m glad it\u2019s going back to her.'] },
+      { at: 'sunniva', s: 'Take the three pieces of the drawing to Sunniva Garrow.', opt: 'Give her the pieces of the drawing', back: ['Put them on the bench, next to each other. That one goes on the left. Yes, like that.', 'That\u2019s Osric, in that hat. I told him to take it off. That\u2019s Matthias, and that\u2019s Joren, who is looking at the house and not at the painter. And that\u2019s me. I\u2019d forgotten how young we were.', 'Don\u2019t leave it here, it will only get dirty. Hang it up in the house, where it was drawn. And thank you. I haven\u2019t said all their names on one day for a very long time.'], then: () => { S.mn.pic = S.day; point(); rebuild(); toast('The drawing hangs in the hall of Hollin House now, next to the fireplace. You have one more skill point.', 'good', 8000); } }], warm: { sunniva: 40, henrike: 18, anselm: 18, josse: 12 }, rep: { renown: 6 } },
+  // the eighty who slept in it
+  weighty: { first: 1, who: 'tamsin', t: 'The eighty names', ok: () => home('mhall') && home('mkitchen'), opt: 'Tell her about the names on the wall', ask: ['Eighty names, on the wall of the hall? Read them out to me, please, and slowly. I\u2019d like to write them down.', 'Oake. Lund, five of them. Sorrel. Pell. I know these people. I knew that a few of them had slept up there, but nobody ever told me that it was eighty.', 'And this one, near the stove: \u201cNell Wick, with her boy, two years old.\u201d Wick. That must be Pip. I don\u2019t think he knows about it.', 'Would you tell him? I think it should be somebody he likes. I\u2019ll go through the register in the meantime, and find out who still lives here.'],
+    steps: [{ at: 'wick', s: 'Tell Pip Wick that his name is on the wall at Hollin House.', opt: 'Tell him about the names', back: ['I was in there? In the big house? I thought it was haunted! I\u2019ve thrown stones at it!', 'And Nell, that\u2019s my mum. I didn\u2019t know that anybody had written her name down. What was she like? No, you can\u2019t know that.', 'Sister Agathe went up there every night that winter, everybody says so. Can you ask her? I don\u2019t want to do it myself, in case it\u2019s something sad.'] },
+      { at: 'agathe', s: 'Ask Sister Agathe, in the infirmary, about Nell Wick.', opt: 'Ask her about Nell Wick', back: ['Nell. Yes, I remember her very well. She was twenty-two, and you could hear her laugh two floors away. She had a cough when she came, and she knew what it was.', 'She sang in the evenings, for all the children, until they were asleep. She did that nearly every night, as long as she had the breath for it.', 'She died at the beginning of March. After that the Countess kept the boy in her own room. When she became ill herself, she asked me who would look after him, and I promised her that we all would. You can tell him that.'] },
+      { at: 'wick', s: 'Tell Pip Wick what Sister Agathe remembers about his mother.', opt: 'Tell him about his mother', back: ['She sang? For all of them? Nobody ever told me that.', 'I can\u2019t sing at all, I\u2019ve tried. ... No, I\u2019m all right. I\u2019m glad you asked her.', 'Can I come up to the house one day and look at the wall? I won\u2019t touch anything. And I\u2019m sorry about the stones. I think two of the windows were me.'], then: () => { S.mn.tam = S.day + 2; } },
+      { at: 'tamsin', s: () => S.day < (mn().tam || 0) ? 'Tamsin Reeve is looking for the people whose names are on the wall. Give her two days.' : 'Ask Tamsin Reeve whom she has found.', opt: 'Ask whom she has found', need: 'She needs a day or two', wait: () => S.day < (mn().tam || 0), back: ['Sixty-one of them are still alive, and most of them live in the city. I\u2019ve been to see nearly all of them, and I\u2019ve never drunk so much tea.', 'I found something else as well. The city borrowed money from the Countess twice, before that winter, and then there\u2019s the wood and the silver and nine weeks of soup. Nobody ever paid any of it back. I read that out in the council, and it was very quiet.', 'So they\u2019ve voted. They can\u2019t pay her any more, so they\u2019re paying the house, and that\u2019s you. A hundred and twenty thousand crowns. Nobody voted against it.', 'When everything up there is finished, would you open the doors for an evening? They\u2019d all like to come.'], then: () => { earn(120000); sfx('coins', 14); toast(`The city has paid its debt to Hollin House: ${crowns(120000)}.`, 'coin', 9000); (S.log ||= []).push(`Day ${S.day}. The city paid what it owed to Hollin House.`); } }], warm: { tamsin: 34, wick: 40, agathe: 20 }, rep: { commons: 14, renown: 10 } },
+});
+
+// ---------- what else you can ask them ----------
+const ASK = {
+  gerda: () => [
+    f().reg >= 2 && !h().op?.mill && ['Ask about the roof in the Mere', 'That was a mill. It went under in a single night, when my grandmother was a girl. You can still get to the door, but I\u2019ve never been inside. Something is turning down there, and there\u2019s no stream that could do that.'],
+    f().reg >= 4 && !h().op?.oak && ['Ask about the great oak', 'It\u2019s in the Old Dark, and it\u2019s as wide as this house. There\u2019s an opening between the roots, but it\u2019s overgrown. People used to leave little carved figures in front of it. If you want to get in, I\u2019d bring one, and a good one.'],
+    f().reg >= 5 && !f().stags && ['Ask about the tracks in the Heartwood', 'They\u2019re from a stag, a very old one. My father saw it once, and he wasn\u2019t somebody who made things up. It limps on one side. I think it\u2019s in pain, and that makes it dangerous. If it runs at you, step aside.'],
+    f().stags && ['Ask about the old stag', 'I saw it yesterday, at the edge of the clearing. It doesn\u2019t limp any more. It still doesn\u2019t like people, and I can\u2019t blame it, so don\u2019t get too close if you meet it.'],
+    f().reg >= 6 && ['Ask who put the bolts into the cliff', 'My great-grandmother and her two brothers. They let each other down on a rope that they had made themselves. One of the brothers couldn\u2019t swim, and he was the one who always went first. I still have her hammer.'],
+    f().reg >= 7 && ['Ask who built the bridges in the High Walks', 'The seed people. They lived up there in the summer, forty of them at one time, and picked cones for every forest between here and the mountains. Their children learned to walk on those decks with a rope round the middle. The last of them came down when I was nine.'],
+    f().reg >= 8 && ['Ask why everything in the Fern Valley grows so fast', 'The ground is warm there. It never freezes, and it\u2019s always wet, so nothing ever has to stop growing. My father drove a post into the earth to mark a path, and when he came back two weeks later it had leaves on it.'],
+    f().reg >= 9 && ['Ask why it is always winter up there', 'My father said that the mountain had missed a spring once, and that it was still waiting for it. That\u2019s no explanation, I know. But the snow at the very bottom of the lake is blue, and you can see that nobody has walked on it for a very long time.'],
+    f().reg >= 9 && ['Ask who hung up the bells', 'The people who rode the wood sledges. There was a bell for every bend, so that the ones at the bottom could hear how far you\u2019d got. If they heard three bells and then nothing, they took the blankets and walked up.'],
+    f().reg >= 10 && ['Ask how a wood can turn to stone', 'My father thought that it wasn\u2019t the trees that had changed, but the time. It ran past them somehow. He never took the wagon in there on a Sunday, because he said that you couldn\u2019t be sure of coming out on a Monday.'],
+    f().reg >= 11 && !f().end && ['Ask why it is so quiet in the Still Wood', 'A forest makes a noise because everything in it wants something. The birds do, and the beetles, and the wind wants to get through. In there, only one thing wants something, and it can wait.'],
+    f().end === 'belt' && ['Ask how the ring is doing', 'I go up there every other Sunday and pull at the young trees. Not one of them gives. Last time there was a wren sitting in Berit\u2019s holly. It didn\u2019t sing, but it stayed.'],
+    f().end === 'fell' && ['Ask what it is like up there now', 'Windy. You wouldn\u2019t believe how loud it is. The beeches creak, and the leaves come down, and I stood in the middle of it and laughed like a child. And then I went and looked at the stump, and I stopped.'],
+  ],
+  anselm: () => [
+    f().reg >= 2 && !h().op?.mill && ['Ask about the board on the mill door', '\u201cBring your own measure.\u201d People used to do that. If you brought your own bucket, then the miller couldn\u2019t cheat you with his. Take something that holds grain, and make it properly. They looked at those very carefully.'],
+    f().reg >= 4 && !h().op?.oak && ['Ask about little wooden figures', 'My father carved them all his life, animals mostly. He put them in a bag and went out into the forest with them, and he came back without them. I asked him about it once, and he said he was paying a debt.'],
+    f().reg >= 7 && ['Ask about the seed people', 'They came down for the market twice a year, and they walked as if the street might swing. My father made them a cradle once. They wanted no runners on it, only four rings, because they were going to hang it from a branch.'],
+    f().reg >= 8 && ['Ask whether he has ever worked kingwood', 'Once, and it was a piece as long as my hand. I made a small box for my wife from it. It was violet when I started, and in the sun it slowly went dark, like a plum. She keeps it in a drawer now, so that it stays the way it was.'],
+    f().reg >= 10 && ['Ask whether a saw can cut stone', 'My father\u2019s could, if you were patient enough, and he was. Water on the blade, and no pushing. He used to say that a tree which has waited for ten thousand years can wait until lunch.'],
+    f().reg >= 11 && ['Ask whether he has ever sawn still beech', 'No. But my grandfather had a bench made of it, in front of the mill. In forty years it never got a scratch, and it never got warm, not even when somebody had been sitting on it all afternoon. ... Nobody ever sat on it twice.'],
+  ],
+  wilm: () => [f().reg >= 4 && !h().won?.warden && ['Ask about the great oak', 'I slept next to it once, in the second year. Something was knocking inside it all night, very slowly, as if somebody was counting. I got up at first light and never went back there.'],
+    f().reg >= 6 && ['Ask whether he was ever at the cliffs', 'In the first autumn, yes. There was nobody to talk to, so I shouted at the sea. It was loud enough that I didn\u2019t have to hear myself. Then a pine tree went over the edge right next to me, and I moved my camp further back.'],
+    f().reg >= 8 && ['Ask about the hot springs', 'You found them! I sat in one of those for most of a winter. If it hadn\u2019t been for the creepers I would have stayed there. You put your shoes down in the evening, and in the morning you need a knife to get them back.'],
+    f().reg >= 10 && ['Ask about the lizards in the Stone Wood', 'Never look one in the eye. I did, and I stood there like a gatepost until it lost interest in me. Look at its feet. If you can\u2019t see its feet, look at your own.'],
+    f().reg >= 11 && !f().end && ['Ask how he makes sure that there are only seven rings', 'I tie a knot in a string for every ring I paint. When I\u2019m done, I walk back to the gate and count the rings. If there are more rings than knots, I go home, and I don\u2019t turn round.']],
+  sunniva: () => [f().reg >= 11 && ['Ask whether anything is harder than heartiron', 'Heartiron that\u2019s been folded. You lay it on top of another hard metal, and you fold the two together until you can\u2019t count the layers any more. One of them holds the edge, and the other one stops it from chipping. Make an axe head like that, and I don\u2019t know of a tree that could stand up to it.'], Manor.own() && !home('mattic') && !home('mstudy') && ['Ask about Hollin House', 'I know it, yes. It has good hinges. ... Do the attic when you get round to it. The roof up there needs somebody who works properly.'], home('mattic') && !S.sq?.wfour && !h().x && null],
+  henrike: () => [mn().fx?.clock && ['Ask about the clock on the turret', 'My father built it when he was still young. I went up there with my lamp after you had repaired it. He scratched his initials into the back of the big wheel, and right next to them there\u2019s an S and a G. I\u2019ve never asked her about it.']],
+  bettany: () => [home('mgarden') && ['Ask about the pale flower at Hollin House', 'I went up to have a look at it, I hope you don\u2019t mind. It\u2019s a bell of the woods. They only grow where the ground hasn\u2019t been dug for a hundred years, so the Countess must have carried it home with half a bucket of earth. Don\u2019t water it too much.'],
+    (f().reg ?? 0) >= 8 && ['Ask about the creepers in the Fern Valley', 'They climb because they want the light, and they hold on to a tree because it\u2019s the quickest way up. If you cut one, the root doesn\u2019t even notice. I had a cutting of it in a pot here once. I was away for one weekend, and I had to cut my way back in to the counter.'],
+    (f().reg ?? 0) >= 11 && ['Ask about hush lilies', 'I had one in the window for a day. Somebody rang the bell over the door, and I could see it swing, but I didn\u2019t hear a thing. It\u2019s in the cellar now, right next to the wall. My neighbour is learning to play the trumpet.']],
+  philo: () => [home('mattic') && ['Ask what he thinks of the hoist', 'The one in the attic? It\u2019s excellent! One person can lift a wardrobe with it. I stood in the yard and pulled a chair up and down until your neighbours came to look.']],
+};
+
+// ---------- the old stag ----------
+const STAG = [['The stag goes down on its knees, and then it lies on its side. It\u2019s breathing hard. It looks at you, but it doesn\u2019t try to get up.', 'Something is sticking out of its shoulder, and the skin has grown round it. It\u2019s the point of a spear, made of iron, and it\u2019s very old. You get hold of it with both hands and pull.', 'For a while the animal doesn\u2019t move. Then it gets up, shakes itself, and stands there on all four legs. It looks back at you once and walks off between the trees.', 'You wipe the iron clean. Two letters are stamped into it, S and G.'],
+  ['The stag has caught its antlers in a tangle of old wire. That\u2019s why it was so angry. You cut it loose, and keep your hands well away from its hooves.', 'It gets up, shakes its head, and trots away. It has lost a piece of its antler, and you pick it up.'], ['This time you only had to stand your ground. The stag gives up, lies down for a moment to get its breath back, and then walks away as if nothing had happened.', 'There is a piece of antler lying in the moss where it lay.']];
+finds.stag = reg => reg === 5 && S.day >= (f().sn || 0);
+finds.stagDown = (F, b) => {
+  const n = f().stags || 0; S.fo.stags = n + 1; S.fo.sn = S.day + 6 + n % 3; addReag('horn', 2); gain$homecoming(XP$homecoming.rank * (n ? .3 : 1)); if (!n) S.fo.tip = S.day; changed('own'); G.save();
+  setTimeout(() => { if (G.mode !== 'forest') return; P.note('The old stag', STAG[n ? 1 + n % 2 : 0], () => { b.gone = 1; if (b.v?.g) b.v.g.visible = false; if (!n) toast('You keep the spear point. Somebody might know the mark on it.', 'good', 8000); G.save(); }); }, 2600);
+};
+
+// ---------- the long table ----------
+const VOSS = () => !!S.q?.f?.voss, GUESTS = {
+  sunniva: [-.95, -2.45, .35, () => 'I\u2019m fine here by the fire, you don\u2019t have to look after me. I\u2019ve been looking at the drawing. I think the others would have liked this evening, all three of them. Osric would have complained about the noise.'],
+  anselm: [.75, -2.35, -.2, () => 'I\u2019ve been up and down the stairs three times now. There isn\u2019t a single step that creaks. My father built them when I was five years old, and I couldn\u2019t do it any better today.'],
+  henrike: [2.5, -1.9, -.7, () => 'The clock on the turret is eleven seconds slow. I\u2019ll come back tomorrow and see to it. Tonight I\u2019m going to sit down and eat something, like everybody else.'],
+  philo: [2.9, -.5, -1.4, () => 'I\u2019ve counted nine fireplaces in this house! You could heat all of it with one good boiler in the cellar. I\u2019ve made a small drawing on a napkin, but I promised Sunniva that I wouldn\u2019t show it to you before tomorrow.'],
+  gerda: [-3.6, -.6, 1.3, () => 'For nine years I\u2019ve walked past this house in the dark. Tonight I came out of my door, and every window was lit. I had to stop at the gate for a moment and look at it.'],
+  wilm: [-2.9, -1.35, .9, () => 'I brought the wood for the fire. It\u2019s the first time I\u2019ve carried wood into this house since that winter. There are more people here than I\u2019ve seen in years, so I\u2019m going outside for a bit in a minute. But I\u2019ll come back in.'],
+  josse: [-1.55, -.55, .6, () => 'I\u2019ve lit all the lamps along the lane and at the gate, so that everybody finds the way home again. Osric told me about this house so often. I\u2019m glad that I\u2019ve seen it like this.'],
+  dorcas: [1.5, -.35, -.9, () => 'I\u2019ve brought forty loaves, and they\u2019ll all be gone by ten, you\u2019ll see. My two youngest were up here for the last week, because it was warmer. I\u2019ve never been able to walk through that gate since. I\u2019m glad I did it today.'],
+  nettie: [1.95, 1.35, -1.6, () => 'Everybody wanted to bring you something, love, and they all came to me to have it wrapped. I\u2019ve run out of ribbon! It\u2019s all on the table in the kitchen. Don\u2019t open it before tomorrow, or it isn\u2019t a surprise.'],
+  tamsin: [-2.1, 1.25, 1.3, () => 'All sixty-one of them have come, with their children and grandchildren. Old Mrs Oake is here as well, over there by the stairs, and she\u2019s ninety-one. I think she wants to say something later.'],
+  bettany: [-3.0, 2.35, 2.2, () => 'I\u2019ve put flowers into everything that holds water. I hope you didn\u2019t need the bucket on the stairs. Doesn\u2019t it smell wonderful in here? Bread and woodsmoke and lilac.'],
+  wick: [.55, 2.05, 3.0, () => 'I\u2019ve been in every single room! There\u2019s a flower in the winter garden with a little fence round it. I sat next to it for a while. Can I come up here sometimes? I could sweep up the leaves.'],
+  agathe: [-3.75, .95, 1.6, () => 'I counted the beds just now. I always do that, I can\u2019t help it. And then I remembered that nobody has to sleep on the floor tonight, because they\u2019re all going home to a bed of their own.'],
+  roz: [2.75, 2.45, -2.2, () => 'I\u2019ve closed the Lantern for tonight. There was nobody in it anyway, they\u2019re all up here. I\u2019ve brought two barrels, and you\u2019re not paying for them.'],
+  voss: [1.35, 3.25, -2.8, () => 'I wasn\u2019t sure whether I should come. A woman at the door put a bowl of soup into my hands before I could say anything. I don\u2019t think she knew who I was. I\u2019ve been standing here with it ever since.', VOSS],
+};
+const POSE = { sunniva: 'fold', anselm: 'hips', henrike: 'behind', philo: 'clasp', gerda: 'fold', voss: 'clasp', tamsin: 'clasp', roz: 'hips', josse: 'behind', agathe: 'clasp', wilm: 'behind', dorcas: 'clasp' };
+// The long table is set up where your own table stands, and what was there is carried out for the evening
+function laid(I) {
+  if (I.fst) { I.scene.remove(I.fst); I.fst = null; if (I.fsS) I.fsS.off = 1; } if (!partyOn() && !hall.on?.()) return; const g = I.fst = feast(), X = -.1, Z = .75; g.position.set(X, 0, Z); I.scene.add(g); I.fsS = I.solids.add({ x: X, z: Z, hx: 1.5, hz: .46, a: 0, y0: 0, y1: .8 });
+  for (const c of I.mnG?.children || []) if (c.position.y < .1 && Math.abs(c.position.x - X) < 2.1 && Math.abs(c.position.z - Z) < 1.15) c.visible = false; for (const s of I.mnS || []) if (Math.abs(s.x - X) < 2.1 && Math.abs(s.z - Z) < 1.15) s.off = 1;
+}
+const hall = {}; // hall.on(): the table is also laid for a wedding (wedding.js)
+const partyOn = () => S.mn?.eve === S.day && !S.mn.fin && !S.mn.eveEnd, invited = k => GUESTS[k] && (!GUESTS[k][4] || GUESTS[k][4]()) && (k !== 'wilm' || f().wilm) && (S.folk?.[k]?.met || ['sunniva', 'gerda', 'anselm'].includes(k));
+const miss = () => { // what is still missing before you can invite them
+  const L = []; if (!Manor.allDone()) { L.push('The whole house has to be finished first.'); return L; } if (sq('weighty') !== 'done') L.push('Talk to Tamsin Reeve about the names on the wall.'); if (sq('wfour') !== 'done') L.push('Talk to Sunniva Garrow about the four who built the house.'); if (!S.mn.put?.din1) L.push('Put a table into the dining room.'); return L;
+};
+const canOpen = () => S.mn?.fin && S.day >= (S.mn.open || 0);
+function begin() {
+  close(true); if (G.busy) return; if (S.hour < 15 || S.hour >= 21) return toast('Send the invitations in the afternoon, after three. Then they can all be here by seven.', '', 5000);
+  G.busy = true; fade(true).then(async () => { G.clock?.(Math.max(0, 19.2 - S.hour)); S.mn.eve = S.day; delete S.mn.eveEnd; S.mn.tk = {}; G.busy = false; await G.toRoom('mhall', 'hollin'); G.save(); setTimeout(() => P.note('The long table', ['By seven o\u2019clock you can see lanterns all the way down the lane. They come in through the gate in twos and threes, and most of them stop on the steps and look up before they go in.', 'Somebody has carried all the tables of the house into the hall, and there is bread and soup on them, and everything else that people had at home.', 'Go round and talk to them. When you are ready, stand at the table in the middle and say something.']), 900); });
+}
+function speech() {
+  const n = Object.keys(S.mn.tk || {}).length, all = Object.keys(GUESTS).filter(invited).length, go = () => P.sheet('Everybody is looking at you', 'Whom do you want to drink to?', () => [P.rows(...[['To Aveline Hollin', 'She opened this door when nobody else did.', 0], ['To the four who built the house', 'Osric Thale, Matthias Tack, Joren Birk and Sunniva Garrow.', 1], ['To the eighty', 'And to those of them who can\u2019t be here.', 2]].map(([t, s, i]) => P.row(t, s, null, btn('Raise your glass', () => { close(true); setTimeout(() => toasted(i), 250); }, { pri: 1 }))))], { size: 'mid' });
+  if (n < Math.min(5, all)) return P.sheet('It isn\u2019t late yet', '', () => [el('p', 'note', `You have only talked to ${n === 0 ? 'nobody' : n === 1 ? 'one person' : n + ' people'} so far. The evening is over when you have spoken.`), el('div', 'acts', btn('Talk to a few more people first', () => close(true), { pri: 1 }), btn('Speak now', () => { close(true); setTimeout(go, 200); }))], { size: 'small' }); go();
+}
+const AFTER = [['\u201cTo Aveline,\u201d they all say. Some of them say it very quietly. Nobody has said her name aloud in this house for nine years.'], ['\u201cTo the four,\u201d they say. Sunniva Garrow looks into her glass. Then she looks up at the beams for a while, and she smiles.'], ['\u201cTo the eighty.\u201d It is quiet for a moment, and somewhere at the back a man starts to say the names. Others help him when he can\u2019t remember one.']];
+function toasted(i) {
+  sfx('bell', 392); P.note('The long table', [...AFTER[i], 'Then an old woman next to the stairs gets up. She has to hold on to the table. \u201cI\u2019m Martha Oake,\u201d she says. \u201cWe had the place by the fire, the children and I. We never thanked her. We were ashamed, because we had eaten, and she had given us her own share.\u201d', 'She puts a key on the table in front of you. \u201cThat\u2019s for the front door. She gave it to me, so that I could let people in at night. It belongs to you now.\u201d'], () => setTimeout(() => P.note('The long table', ['After that everybody talks at the same time. Somebody starts to sing, and it turns out that they all still know the words.', 'Pip doesn\u2019t. He stands next to Sister Agathe and listens, and she bends down and tells him something. After that he sings along as well as he can.', 'It is long past midnight when the last lantern goes down the lane. You sit on the stairs for a while. The house is quiet, and it is warm in all the rooms.'], () => finish(), 'Good night'), 200), 'Go on');
+}
+async function finish() {
+  G.busy = true; await fade(true); S.mn.fin = S.day; S.mn.eveEnd = 1; S.mn.open = S.day + 7; G.clock?.(Math.max(0, 23.5 - S.hour)); for (const k in GUESTS) if (invited(k)) warm$homecoming(k, 14); point(3); S.rep.renown += 60; S.rep.commons += 20; gain$homecoming(XP$homecoming.rank * 4); (S.log ||= []).push(`Day ${S.day}. Everybody came to Hollin House, and there was light in all the windows.`); changed('own'); G.busy = false; await G.toRoom('mhall', 'bed'); G.save(); G.story?.check?.();
+  setTimeout(() => P.note('Hollin House', ['The key is on the mantelpiece now, where Mrs Oake put it.', 'You have three more skill points, and there is nobody left in Caldmere who hasn\u2019t heard of you.', 'From now on you can open the house for an evening once a week. The book in the hall has a page for it. Everybody you know will know you a little better afterwards.']), 1200);
+}
+async function openHouse() { if (!canOpen()) return; if (S.hour < 15 || S.hour >= 21) return toast('Open the house in the afternoon, after three. Then they can all be here by seven.', '', 5000); close(true); G.busy = true; await fade(true); G.clock?.(Math.max(0, 19 - S.hour) + 3); S.mn.open = S.day + 7; const L = met(); for (const k of L) warm$homecoming(k, 4); S.rep.renown += 5; changed('own'); G.busy = false; await fade(false); P.note('An open evening', [['The hall was full until ten. People brought their children, and two of them fell asleep in the armchair by the fire.', 'Somebody brought a fiddle this time, and somebody else knew how to play it.', 'It rained, and they came all the same. There were thirty wet coats over the banisters.', 'Most of them came for the soup, some for the company, and one man only wanted to look at the stairs.'][S.day % 4], `You know ${L.length} people a little better now.`]); G.save(); }
+
+// the hall is built again when something in it has changed for good
+function rebuild() { const m = G.rooms?.get('mhall'); if (m && G.cur !== m) { m.free?.(); G.rooms.delete('mhall'); } }
+const row = () => { // one more line in the book of the house
+  if (!S.mn?.own) return null; if (S.mn.fin) return P.rows(P.row('An open evening', 'The doors are open, and whoever wants to can come. Everybody you know will know you a little better.', null, btn('Open the house', openHouse, { pri: 1, off: !canOpen(), note: canOpen() ? '' : S.mn.open - S.day > 1 ? `Again in ${S.mn.open - S.day} days` : 'Again tomorrow' })));
+  const L = miss(); if (!Manor.allDone() && sq('weighty') === undefined) return null; return P.rows(P.row('The long table', L.length ? L.join(' ') : 'The house is finished. Everybody whose name is on the wall would like to come and see it, and so would your friends.', null, btn('Invite them all', begin, { pri: 1, off: L.length > 0 || partyOn() })));
+};
+const active = () => { if (!Manor.own() || !Manor.allDone() || S.mn.fin) return []; const L = miss(); return [{ t: 'The long table', s: L.length ? L.join(' ') : 'Hollin House is finished. Open the book in the hall, in the afternoon, and invite everybody.', at: 'manor' }]; };
+
+function bind(g) {
+  G = g; for (const k in ASK) { const was = more[k]; more[k] = () => [...(was?.() || []), ...ASK[k]().filter(Boolean).map(([q, a]) => topic(k, q, a, () => G.talkTo(k)))]; }
+  manners.push(k => { if (!partyOn() || !(G.mode === 'indoors' && G.cur?.def?.id === 'mhall') || !GUESTS[k]) return false; (S.mn.tk ||= {})[k] = 1; G.say(k, GUESTS[k][3](), [{ t: 'Goodbye', fn: () => G.close() }]); return true; });
+  const was = inside$homecoming.people; inside$homecoming.people = I => { was?.(I); if (I.def.id === 'mhall') for (const k in GUESTS) if (FOLK[k]) I.who(k, GUESTS[k][0], GUESTS[k][1], GUESTS[k][2], POSE[k] || 'idle', { when: () => partyOn() && invited(k) }); };
+  const ent = inside$homecoming.enter, tik = inside$homecoming.tick; inside$homecoming.tick = (I, dt) => { tik?.(I, dt); if (I.fst) for (const [i, q] of I.fst.userData.fl.entries()) q.scale.set(1.5, 1.5 * (1 + .1 * Math.sin(I.t * 9 + i * 2) + .06 * Math.sin(I.t * 23 + i)), 1.5); };
+  inside$homecoming.enter = I => { ent?.(I); if (I.def.id === 'mhall') laid(I); if (I.def.id === 'mhall') I.spot('speech', -.1, 1.0, .75, () => partyOn() ? 'Say something to everybody' : '', 2.0); };
+  Manor.later.row = row; Manor.later.active = active; Manor.later.use = { ...Manor.later.use,  speech, four: () => P.note('The four at the door', [Object.assign(new Image(), { src: 'art/four.webp', alt: '', style: 'display:block;width:100%;border-radius:3px' }), 'Four young people in front of this house, drawn in brown ink. You can still see where the paper was cut, and somebody has written their names under it: S. Garrow, O. Thale, M. Tack, J. Birk.', 'Osric Thale has a very tall hat on. Matthias Tack stands next to him and is laughing at something. Joren Birk isn\u2019t looking at the painter at all, but up at the roof. Sunniva Garrow sits on a box in front of the others, in her apron.']) }; void el;
+}
+return { hall, miss, row, active, bind };
+})();
+const Home = $homecoming;
+const { hall } = $homecoming;
 // ---- h_mine.js
 const $h_mine = (() => {
 // The miner's home: a long, low hut for a crew that has gone. The front is boards and tin, and the back wall is the mountain.
@@ -3887,7 +4450,7 @@ function rock(b, nu, nv, f, cut, o = {}) {
 const near = (v, L, e) => { for (const q of L) if (Math.abs(v - q) < e) return q; return v; };
 // a cave with a flat floor. holes: [side, from, to, how high]
 function cavern(b, [x0, x1, z0, z1], h, sp, holes = [], o = {}) {
-  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, a = (x1 - x0) / 2, d = (z1 - z0) / 2, N = o.n || 6, st = light$h_mine() ? .32 : .19, pow = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e), at = t => [a * pow(Math.cos(t), 2 / N), d * pow(Math.sin(t), 2 / N)], T = [0], M = 900; for (let i = 1, p = at(0); i <= M; i++) { const q = at(i / M * TAU); T.push(T[i - 1] + Math.hypot(q[0] - p[0], q[1] - p[1])); p = q; } const per = T[M], nu = Math.round(per / st), wall = Math.round(sp / st), arc = Math.round(Math.hypot(h - sp, Math.min(a, d)) / st), nv = wall + arc, th = s => { let i = 0, j = M; while (j - i > 1) { const m = (i + j) >> 1; T[m] < s ? i = m : j = m; } return (i + (s - T[i]) / Math.max(1e-6, T[j] - T[i])) / M * TAU; }, side = (x, z) => x > a - .22 ? 'e' : x < -a + .22 ? 'w' : z > d - .22 ? 's' : z < -d + .22 ? 'n' : '';
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, a = (x1 - x0) / 2, d = (z1 - z0) / 2, N = o.n || 6, st = light() ? .32 : .19, pow = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e), at = t => [a * pow(Math.cos(t), 2 / N), d * pow(Math.sin(t), 2 / N)], T = [0], M = 900; for (let i = 1, p = at(0); i <= M; i++) { const q = at(i / M * TAU); T.push(T[i - 1] + Math.hypot(q[0] - p[0], q[1] - p[1])); p = q; } const per = T[M], nu = Math.round(per / st), wall = Math.round(sp / st), arc = Math.round(Math.hypot(h - sp, Math.min(a, d)) / st), nv = wall + arc, th = s => { let i = 0, j = M; while (j - i > 1) { const m = (i + j) >> 1; T[m] < s ? i = m : j = m; } return (i + (s - T[i]) / Math.max(1e-6, T[j] - T[i])) / M * TAU; }, side = (x, z) => x > a - .22 ? 'e' : x < -a + .22 ? 'w' : z > d - .22 ? 's' : z < -d + .22 ? 'n' : '';
   const inHole = m => holes.some(([s, u0, u1, y1]) => { const q = side(m[0] - cx, m[2] - cz), u = s === 'e' || s === 'w' ? m[2] : m[0]; return s === q && u > u0 && u < u1 && m[1] < y1; });
   return rock(b, nu, nv, (u, v) => {
     const t = th(u * per), j = Math.round(v * nv), [px, pz] = at(t), k = j <= wall ? 1 : Math.cos((j - wall) / arc * PI / 2), y0 = j <= wall ? j / wall * sp : sp + (h - sp) * Math.sin((j - wall) / arc * PI / 2); let x = px * k, z = pz * k, y = y0, fix = 0; if (j <= wall + 2) for (const [s, u0, u1, y1] of holes) if (side(x, z) === s) { const A = s === 'e' || s === 'w', w = (A ? z + cz : x + cx); if (w > u0 - st && w < u1 + st && y < y1 + st) { const n = near(w, [u0, u1], st * .55); if (A) z = n - cz; else x = n - cx; y = near(y, [y1], st * .55); fix = 1; } }
@@ -3896,12 +4459,12 @@ function cavern(b, [x0, x1, z0, z1], h, sp, holes = [], o = {}) {
 }
 // the tunnel: straight walls and a round roof, open at both ends
 function bore(b, x0, x1, z0, z1, sp, h, holes, o = {}) {
-  const st = light$h_mine() ? .32 : .19, w = x1 - x0, xm = (x0 + x1) / 2, arc = Math.PI / 2 * Math.sqrt((w * w / 4 + (h - sp) ** 2) / 2) * 2, L = sp * 2 + arc, nw = Math.round(sp / st), na = Math.round(arc / st), nu = nw * 2 + na, nv = Math.round((z1 - z0) / st);
+  const st = light() ? .32 : .19, w = x1 - x0, xm = (x0 + x1) / 2, arc = Math.PI / 2 * Math.sqrt((w * w / 4 + (h - sp) ** 2) / 2) * 2, L = sp * 2 + arc, nw = Math.round(sp / st), na = Math.round(arc / st), nu = nw * 2 + na, nv = Math.round((z1 - z0) / st);
   rock(b, nu, nv, (u, v) => { const i = Math.round(u * nu); let z = z0 + (z1 - z0) * v, x, y, nx, ny, fix = v < .001 || v > .999 ? 1 : 0; if (i <= nw) { x = x0; y = i / nw * sp; nx = -1; ny = 0; } else if (i >= nw + na) { x = x1; y = (nu - i) / nw * sp; nx = 1; ny = 0; } else { const a = (i - nw) / na * PI; x = xm - Math.cos(a) * w / 2; y = sp + Math.sin(a) * (h - sp); nx = -Math.cos(a); ny = Math.sin(a); } for (const [s, u0, u1, y1] of holes) if ((s === 'w' ? nx < -.9 : nx > .9) && z > u0 - st && z < u1 + st && y < y1 + st) { z = near(z, [u0, u1], st * .55); y = near(y, [y1], st * .55); fix = 1; } return [x, y, z, nx, ny, 0, fix, z, u * L]; }, m => holes.some(([s, u0, u1, y1]) => (s === 'w' ? m[0] < xm - w / 2 + .1 : m[0] > xm + w / 2 - .1) && m[2] > u0 && m[2] < u1 && m[1] < y1), o);
 }
 // a flat piece of the mountain. p, q: [x, z], seen with p on the left
 function face(b, p, q, y1, holes, o = {}) {
-  const st = light$h_mine() ? .32 : .19, dx = q[0] - p[0], dz = q[1] - p[1], L = Math.hypot(dx, dz), nu = Math.round(L / st), nv = Math.round(y1 / st), ux = dx / L, uz = dz / L; rock(b, nu, nv, (u, v) => { let s = u * L, y = v * y1, fix = 0; for (const [a, e, y2] of holes) if (s > a - st && s < e + st && y < y2 + st) { s = near(s, [a, e], st * .55); y = near(y, [y2], st * .55); fix = 1; } return [p[0] + ux * s, y, p[1] + uz * s, uz, 0, -ux, fix, s, y]; }, m => { const s = (m[0] - p[0]) * ux + (m[2] - p[1]) * uz; return holes.some(([a, e, y2]) => s > a && s < e && m[1] < y2); }, o);
+  const st = light() ? .32 : .19, dx = q[0] - p[0], dz = q[1] - p[1], L = Math.hypot(dx, dz), nu = Math.round(L / st), nv = Math.round(y1 / st), ux = dx / L, uz = dz / L; rock(b, nu, nv, (u, v) => { let s = u * L, y = v * y1, fix = 0; for (const [a, e, y2] of holes) if (s > a - st && s < e + st && y < y2 + st) { s = near(s, [a, e], st * .55); y = near(y, [y2], st * .55); fix = 1; } return [p[0] + ux * s, y, p[1] + uz * s, uz, 0, -ux, fix, s, y]; }, m => { const s = (m[0] - p[0]) * ux + (m[2] - p[1]) * uz; return holes.some(([a, e, y2]) => s > a && s < e && m[1] < y2); }, o);
 }
 // a short way through the rock, from x = a to x = c, and two posts with a beam at each end of it
 function through(b, a, c, z0, z1, h, seed) {
@@ -3967,7 +4530,7 @@ function shed(b, I, rf, rl) {
 function bunk(b, x, z, w, own) {
   inside(b, x, 0, z, 0, () => { const D = .82, c = CL.wood; for (const s of [-1, 1]) for (const q of [-1, 1]) W2$h_mine(b, 'beam', .09, 1.96, .09, s * (w / 2 - .045), .98, q * (D / 2 - .045), { c: mul(c, .9), r: .01 }); for (const y of [.34, 1.36]) { for (const q of [-1, 1]) W2$h_mine(b, 'oak', w - .1, .14, .035, 0, y, q * (D / 2 - .03), { c, r: .008 }); for (let i = 0; i < 9; i++) W2$h_mine(b, 'wood', .11, .022, D - .08, -w / 2 + .14 + i * (w - .28) / 8, y + .05, 0, { c: mul(OK, .9 + .1 * (i % 2)), r: .004 }); } for (const s of [-1, 1]) W2$h_mine(b, 'oak', .035, .24, D - .1, s * (w / 2 - .03), .56, 0, { c, r: .008 }); for (const y of [.62, .90, 1.16]) rod$h_mine(b, 'oak', [[w / 2 - .50, y, D / 2 - .01], [w / 2 - .09, y, D / 2 - .01]], .018, { c: OK, n: 1, k: 7 }); W2$h_mine(b, 'oak', .04, 1.0, .05, w / 2 - .50, .88, D / 2 - .01, { c, r: .006 });
     if (own) { const was = b.m; b.m = b.m.clone().multiply(new THREE.Matrix4().makeTranslation(-.02, .03, 0)).multiply(new THREE.Matrix4().makeRotationY(PI / 2)).multiply(new THREE.Matrix4().makeScale(.70, .94, .86)); Props.bed(b, { frame: () => { }, quilt: [1.10, .98, .80], wool: [[.34, .15, .10], [.60, .52, .38]], tim: c }); b.m = was; } else { W2$h_mine(b, 'cloth', w - .16, .09, D - .12, 0, .43, 0, { c: [.42, .37, .27], r: .035 }); }
-    const y = 1.42, L = []; for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU * 2.6, R = .05 + i / 40 * .11; L.push([R * Math.cos(a), R * Math.sin(a)]); } for (const k of own ? [1] : [1, .6]) inside(b, k === 1 ? -w / 2 + .32 : w / 2 - .4, y + .16, 0, 0, () => { b.geo('cloth', new THREE.CylinderGeometry(.16, .16, D - .16, light$h_mine() ? 16 : 30), 0, 0, 0, { rx: PI / 2, c: [.42, .37, .27] }); for (const s of [-1, 1]) { rod$h_mine(b, 'cloth', L.map(([u, v]) => [u, v, s * (D / 2 - .078)]), .012, { c: [.30, .26, .19], n: 40, k: 5 }); b.geo('soft', new THREE.TorusGeometry(.163, .010, 6, 26), 0, 0, s * .17, { c: OK }); } }); });
+    const y = 1.42, L = []; for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU * 2.6, R = .05 + i / 40 * .11; L.push([R * Math.cos(a), R * Math.sin(a)]); } for (const k of own ? [1] : [1, .6]) inside(b, k === 1 ? -w / 2 + .32 : w / 2 - .4, y + .16, 0, 0, () => { b.geo('cloth', new THREE.CylinderGeometry(.16, .16, D - .16, light() ? 16 : 30), 0, 0, 0, { rx: PI / 2, c: [.42, .37, .27] }); for (const s of [-1, 1]) { rod$h_mine(b, 'cloth', L.map(([u, v]) => [u, v, s * (D / 2 - .078)]), .012, { c: [.30, .26, .19], n: 40, k: 5 }); b.geo('soft', new THREE.TorusGeometry(.163, .010, 6, 26), 0, 0, s * .17, { c: OK }); } }); });
   b.solid(x, z, w, .82, { y0: -.1, y1: 1.9 });
 }
 // ---------- before you've dug: boards over a hole in the rock, and a bunk in front of it ----------
@@ -3998,7 +4561,7 @@ function chamber(b, I) {
 const CARTS = [[6.62, -3.02], [8.12, -3.02], [6.62, -.80], [8.12, -.80]];
 function hall(b, I) {
   through(b, T1, C0[0], -2.5, -1.3, 2.1, 140); cavern(b, C0, 2.85, 1.4, [['w', -2.5, -1.3, 2.1], ['e', -2.45, -1.35, 2.1]], { sd: 77, c: [.64, .59, .54] }); slab(b, 'soil', [T1 - .2, C0[2] - .3, C0[1] + 6.5, C0[3] + .3], -.002, [], { c: [.66, .58, .48] });
-  rails(b, [[5.80, -3.02], [9.0, -3.02]]); rails(b, [[5.80, -.80], [9.0, -.80]]); b.geo('iron', new THREE.CylinderGeometry(.66, .66, .03, light$h_mine() ? 24 : 44), 7.37, .012, -1.9, { c: [.50, .46, .43] }); for (const R of [.64, .10]) b.geo('iron', new THREE.TorusGeometry(R, .018, 6, 44), 7.37, .030, -1.9, { rx: PI / 2, c: IR }); for (const s of [-1, 1]) W2$h_mine(b, 'iron', 1.26, .035, .040, 7.37, .044, -1.9 + s * .33, { c: [.62, .60, .58], r: .008 });
+  rails(b, [[5.80, -3.02], [9.0, -3.02]]); rails(b, [[5.80, -.80], [9.0, -.80]]); b.geo('iron', new THREE.CylinderGeometry(.66, .66, .03, light() ? 24 : 44), 7.37, .012, -1.9, { c: [.50, .46, .43] }); for (const R of [.64, .10]) b.geo('iron', new THREE.TorusGeometry(R, .018, 6, 44), 7.37, .030, -1.9, { rx: PI / 2, c: IR }); for (const s of [-1, 1]) W2$h_mine(b, 'iron', 1.26, .035, .040, 7.37, .044, -1.9 + s * .33, { c: [.62, .60, .58], r: .008 });
   for (const [i, [x, z]] of CARTS.entries()) { inside(b, x, .066, z, PI / 2, () => Pit.cart(b, { seed: 6 + i * 5 })); b.solid(x, z, 1.42, .92, { y0: -.1, y1: 1.1 }); }
   I.lantern(b, 6.3, 1.98, -1.9, 2.75, 8, { day: 1 }); I.lantern(b, 8.4, 2.05, -1.9, 2.75, 7, { day: .8 });
   // a hollow in the mountain, open to the sky: that's where the garden is
@@ -4006,12 +4569,12 @@ function hall(b, I) {
 }
 // ---------- the cave behind the wall that sounded hollow ----------
 function cave(b, I) {
-  through(b, G0[1], X0, 2.0, 3.0, 2.05, 180); const wall = new THREE.Mesh(cavern(b, G0, 3.15, 1.0, [['e', 2.0, 3.0, 2.05]], { sd: 111, n: 4, amp: .22, c: [.46, .42, .52] }), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), ray = new THREE.Raycaster(), grow = (o, d, n, s, seed) => { const D = new THREE.Vector3(...d).normalize(); ray.set(new THREE.Vector3(...o), D); const h = ray.intersectObject(wall)[0]; if (h) druse(b, h.point.addScaledVector(D, .03).toArray(), h.face.normal.clone().multiplyScalar(h.face.normal.dot(D) > 0 ? -1 : 1).lerp(D.clone().negate(), .4).toArray(), light$h_mine() ? Math.round(n * .7) : n, s, seed); }; slab(b, 'flag', [G0[0] - .3, G0[2] - .4, X0 - .05, G0[3] + .4], .002, [], { c: [.60, .56, .60] });
-  druse(b, [-6.05, -.02, 3.05], [.35, 1, -.3], light$h_mine() ? 20 : 30, 1.15, 200); druse(b, [-6.45, -.02, 1.75], [.5, 1, 0], light$h_mine() ? 14 : 22, .80, 201); druse(b, [-3.10, -.02, -.20], [-.4, 1, .4], light$h_mine() ? 10 : 16, .50, 202); { const o = [-4.65, 1.4, 1.5]; [[[-1, .25, .35], 22, .95], [[-.6, .1, 1], 20, .9], [[.1, 1, .05], 26, 1.0], [[-.75, .85, -.45], 18, .75], [[.5, .9, .8], 16, .7], [[.1, .35, 1], 18, .8], [[-1, .35, -.45], 14, .6], [[.75, .75, -.8], 14, .6], [[-.2, .8, -1], 14, .6], [[-.45, 1, .75], 16, .7]].forEach(([d, n, s], i) => grow(o, d, n, s, 210 + i)); } b.solid(-6.0, 2.95, 1.1, 1.1, { y0: -.1, y1: 1.4 }); b.solid(-6.4, 1.6, .7, .8, { y0: -.1, y1: 1.2 });
+  through(b, G0[1], X0, 2.0, 3.0, 2.05, 180); const wall = new THREE.Mesh(cavern(b, G0, 3.15, 1.0, [['e', 2.0, 3.0, 2.05]], { sd: 111, n: 4, amp: .22, c: [.46, .42, .52] }), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), ray = new THREE.Raycaster(), grow = (o, d, n, s, seed) => { const D = new THREE.Vector3(...d).normalize(); ray.set(new THREE.Vector3(...o), D); const h = ray.intersectObject(wall)[0]; if (h) druse(b, h.point.addScaledVector(D, .03).toArray(), h.face.normal.clone().multiplyScalar(h.face.normal.dot(D) > 0 ? -1 : 1).lerp(D.clone().negate(), .4).toArray(), light() ? Math.round(n * .7) : n, s, seed); }; slab(b, 'flag', [G0[0] - .3, G0[2] - .4, X0 - .05, G0[3] + .4], .002, [], { c: [.60, .56, .60] });
+  druse(b, [-6.05, -.02, 3.05], [.35, 1, -.3], light() ? 20 : 30, 1.15, 200); druse(b, [-6.45, -.02, 1.75], [.5, 1, 0], light() ? 14 : 22, .80, 201); druse(b, [-3.10, -.02, -.20], [-.4, 1, .4], light() ? 10 : 16, .50, 202); { const o = [-4.65, 1.4, 1.5]; [[[-1, .25, .35], 22, .95], [[-.6, .1, 1], 20, .9], [[.1, 1, .05], 26, 1.0], [[-.75, .85, -.45], 18, .75], [[.5, .9, .8], 16, .7], [[.1, .35, 1], 18, .8], [[-1, .35, -.45], 14, .6], [[.75, .75, -.8], 14, .6], [[-.2, .8, -1], 14, .6], [[-.45, 1, .75], 16, .7]].forEach(([d, n, s], i) => grow(o, d, n, s, 210 + i)); } b.solid(-6.0, 2.95, 1.1, 1.1, { y0: -.1, y1: 1.4 }); b.solid(-6.4, 1.6, .7, .8, { y0: -.1, y1: 1.2 });
   // a pool, so clear that you only see it when a drop falls into it
   { const x = -5.75, z = .45; b.geo('dark', new THREE.CircleGeometry(.74, 32), x, .006, z, { rx: -PI / 2, c: [.05, .08, .10] }); b.geo('water', new THREE.CircleGeometry(.76, 36), x, .035, z, { rx: -PI / 2, c: [.45, .60, .75] }); const r = RNG(7); for (let i = 0; i < 17; i++) { const a = i / 17 * TAU, s = .11 + r() * .05; b.geo('rock', new THREE.IcosahedronGeometry(s, 1), x + Math.cos(a) * .82, .03, z + Math.sin(a) * .82, { s: [1.1, .6, 1.1], ry: r() * 6, c: [.62, .56, .64] }); } b.solid(x, z, 1.5, 1.5, { y0: -.1, y1: .4 }); I.pond9 = [x, .04, z, 2.6]; I.lamp(x, .7, z, 6, { f: 0, r: 5, c: [.66, .58, 1], day: 1 }); I.lamp(-5.2, 1.7, 2.5, 8, { f: 0, r: 5, c: [.86, .62, 1], day: 1 }); }
   // a niche with a lamp behind it, for your stones
-  { const x = -4.35, z = G0[2] + .10; for (let i = 0; i < 13; i++) { const a = i / 12 * PI, X = x - Math.cos(a) * 1.10, Y = .92 + Math.sin(a) * .86; grow([X, Y, z + .8], [-Math.cos(a) * .12, .02 + Math.sin(a) * .1, -1], light$h_mine() ? 7 : 11, .46, 300 + i); } I.lamp(x, 1.45, z + .62, 5, { f: 0, r: 6, c: [1, .72, .50], day: 1.1 }); for (const s of [-1, 1]) { Props.candle(b, x + s * .98, .845, z + .28, .10); I.lamp(x + s * .98, 1.0, z + .30, 2, { f: 0, r: 3, day: 1 }); W2$h_mine(b, 'rock', .26, .84, .40, x + s * .98, .42, z + .24, { c: mul(RK, .8), r: .05 }); } }
+  { const x = -4.35, z = G0[2] + .10; for (let i = 0; i < 13; i++) { const a = i / 12 * PI, X = x - Math.cos(a) * 1.10, Y = .92 + Math.sin(a) * .86; grow([X, Y, z + .8], [-Math.cos(a) * .12, .02 + Math.sin(a) * .1, -1], light() ? 7 : 11, .46, 300 + i); } I.lamp(x, 1.45, z + .62, 5, { f: 0, r: 6, c: [1, .72, .50], day: 1.1 }); for (const s of [-1, 1]) { Props.candle(b, x + s * .98, .845, z + .28, .10); I.lamp(x + s * .98, 1.0, z + .30, 2, { f: 0, r: 3, day: 1 }); W2$h_mine(b, 'rock', .26, .84, .40, x + s * .98, .42, z + .24, { c: mul(RK, .8), r: .05 }); } }
   // somewhere to sit
   W2$h_mine(b, 'oak', 1.3, .06, .36, -4.4, .45, 3.05, { c: OK, r: .014 }); for (const s of [-1, 1]) W2$h_mine(b, 'rock', .24, .42, .32, -4.4 + s * .46, .21, 3.05, { c: mul(RK, .8), r: .05 }); W2$h_mine(b, 'cloth', .9, .05, .34, -4.5, .505, 3.05, { c: CL.fill, r: .02 }); b.solid(-4.4, 3.05, 1.3, .4, { y0: -.1, y1: .6 }); I.lantern(b, -3.4, 1.9, 1.9, 2.55, 6, { day: 1 });
 }
@@ -4073,7 +4636,7 @@ HOMES9[K] = {
   },
 };
 // The cart that the others fill for you: a little ore every morning, as long as there's room for it
-hooks.dawn = L => { if (S.hm !== K || S.hb || !(S.hs?.[K]?.st?.rails || S.hs?.[K]?.y)) return; let n = 0; for (const [k, q] of [['cu', 80], ['ag', 20], ['au', 5]]) { const m = Math.min(q, Math.floor(room('ore'))); if (m > 0) { S.ore[k] = (S.ore[k] || 0) + m; n += m; } } if (n) L.push(`The others from your shift filled a cart for you last night: ${n} grams of ore.`); };
+hooks$h_mine.dawn = L => { if (S.hm !== K || S.hb || !(S.hs?.[K]?.st?.rails || S.hs?.[K]?.y)) return; let n = 0; for (const [k, q] of [['cu', 80], ['ag', 20], ['au', 5]]) { const m = Math.min(q, Math.floor(room('ore'))); if (m > 0) { S.ore[k] = (S.ore[k] || 0) + m; n += m; } } if (n) L.push(`The others from your shift filled a cart for you last night: ${n} grams of ore.`); };
 void VAULT;
 return {  };
 })();
@@ -4115,7 +4678,7 @@ function keep(p, I) {
   if (I.vault && Math.abs(p.x - XM) < .62 && p.z < Z0 + .29) p.x = clamp(p.x, XM - .47, XM + .47); else p.z = Math.max(p.z, Z0 + .28);
 }
 const hid = (c, p) => (c.y - 1.5 > 1.7) !== (p.y > F1 - .06) && (p.z < LZ || p.y > F1 - .06); // the loft is in between
-const chain = (b, x, y0, y1, z, k = 1) => { if (light$h_smith()) { rod$h_smith(b, 'iron', [[x, y0, z], [x, y1, z]], .010 * k, { c: IR, n: 1, k: 5 }); return; } const h = .046 * k; for (let y = y0 + h / 2, i = 0; y < y1; y += h, i++) b.geo('iron', new THREE.TorusGeometry(.017 * k, .0052 * k, 5, 11), x, y, z, { ry: i % 2 ? PI / 2 : 0, s: [1, 1.5, 1], c: IR }); };
+const chain = (b, x, y0, y1, z, k = 1) => { if (light()) { rod$h_smith(b, 'iron', [[x, y0, z], [x, y1, z]], .010 * k, { c: IR, n: 1, k: 5 }); return; } const h = .046 * k; for (let y = y0 + h / 2, i = 0; y < y1; y += h, i++) b.geo('iron', new THREE.TorusGeometry(.017 * k, .0052 * k, 5, 11), x, y, z, { ry: i % 2 ? PI / 2 : 0, s: [1, 1.5, 1], c: IR }); };
 
 // ---------- the building ----------
 function build(b, I) {
@@ -4141,14 +4704,14 @@ function build(b, I) {
   loftRoom(b, I, lf);
   // ---------- the fire in the middle ----------
   b.cyl('ashlar', HX, 0, HZ, 1.04, .98, .70, 8, { c: [.62, .56, .50], flat: 1, nocap: 1 }); b.cyl('dress', HX, 0, HZ, 1.16, 1.14, .12, 8, { c: mul(ST, .8), flat: 1 }); b.geo('dress', lathe$h_smith([[1.08, .68], [1.10, .72], [1.08, .80], [.98, .845], [.80, .845], [.76, .80], [.74, .74]], 8), HX, 0, HZ, { ry: PI / 8, c: mul(ST, .85) }); b.geo('black', new THREE.CircleGeometry(.80, 24), HX, .775, HZ, { rx: -PI / 2 }); for (let i = 0; i < 6; i++) b.solid(HX, HZ, 2.06, .58, { ry: i * PI / 6, y0: -.1, y1: 1 }); for (const y of [.22, .52]) for (let i = 0; i < 8; i++) { const a = (i + .5) * PI / 4; void a; void y; }
-  b.geo('copper', lathe$h_smith([[1.10, 1.98], [1.13, 2.02], [1.10, 2.10], [.92, 2.30], [.52, 2.94], [.34, 3.22], [.31, 3.36]], light$h_smith() ? 28 : 56), HX, 0, HZ, { c: CO }); b.geo('black', lathe$h_smith([[.30, 3.36], [.33, 3.20], [.50, 2.92], [.90, 2.28], [1.08, 2.08], [1.10, 1.98]], light$h_smith() ? 24 : 40), HX, 0, HZ, { c: [.9, .8, .7] }); b.geo('iron', new THREE.TorusGeometry(1.115, .022, 8, 56), HX, 2.0, HZ, { rx: PI / 2, c: IR }); for (let i = 0; i < 16; i++) { const a = i * PI / 8; b.geo('copper', new THREE.SphereGeometry(.016, 8, 6), HX + Math.sin(a) * 1.115, 2.055, HZ + Math.cos(a) * 1.115, { c: mul(CO, 1.2) }); }
-  { const T = roofAt(HX) + .3; b.cyl('iron', HX, 3.34, HZ, .30, .28, T - 3.34, light$h_smith() ? 14 : 26, { c: [.30, .29, .30], nocap: 1 }); for (const y of [3.40, 4.7, 6.0, 7.3]) b.geo('iron', new THREE.TorusGeometry(.305, .020, 7, 34), HX, y, HZ, { rx: PI / 2, c: IR }); for (let i = 0; i < 4; i++) { const a = PI / 4 + i * PI / 2; rod$h_smith(b, 'iron', [[HX + Math.sin(a) * 1.10, 2.03, HZ + Math.cos(a) * 1.10], [HX + Math.sin(a) * .31, 4.70, HZ + Math.cos(a) * .31]], .013, { c: IR, n: 1, k: 6 }); } }
+  b.geo('copper', lathe$h_smith([[1.10, 1.98], [1.13, 2.02], [1.10, 2.10], [.92, 2.30], [.52, 2.94], [.34, 3.22], [.31, 3.36]], light() ? 28 : 56), HX, 0, HZ, { c: CO }); b.geo('black', lathe$h_smith([[.30, 3.36], [.33, 3.20], [.50, 2.92], [.90, 2.28], [1.08, 2.08], [1.10, 1.98]], light() ? 24 : 40), HX, 0, HZ, { c: [.9, .8, .7] }); b.geo('iron', new THREE.TorusGeometry(1.115, .022, 8, 56), HX, 2.0, HZ, { rx: PI / 2, c: IR }); for (let i = 0; i < 16; i++) { const a = i * PI / 8; b.geo('copper', new THREE.SphereGeometry(.016, 8, 6), HX + Math.sin(a) * 1.115, 2.055, HZ + Math.cos(a) * 1.115, { c: mul(CO, 1.2) }); }
+  { const T = roofAt(HX) + .3; b.cyl('iron', HX, 3.34, HZ, .30, .28, T - 3.34, light() ? 14 : 26, { c: [.30, .29, .30], nocap: 1 }); for (const y of [3.40, 4.7, 6.0, 7.3]) b.geo('iron', new THREE.TorusGeometry(.305, .020, 7, 34), HX, y, HZ, { rx: PI / 2, c: IR }); for (let i = 0; i < 4; i++) { const a = PI / 4 + i * PI / 2; rod$h_smith(b, 'iron', [[HX + Math.sin(a) * 1.10, 2.03, HZ + Math.cos(a) * 1.10], [HX + Math.sin(a) * .31, 4.70, HZ + Math.cos(a) * .31]], .013, { c: IR, n: 1, k: 6 }); } }
   [-50, -28, -8, 14, 36].forEach((d, i) => { const a = d * PI / 180, x = HX + Math.sin(a) * 1.13, z = HZ + Math.cos(a) * 1.13; rod$h_smith(b, 'iron', [[x, 2.02, z], [x + Math.sin(a) * .04, 1.95, z + Math.cos(a) * .04], [x + Math.sin(a) * .02, 1.92, z + Math.cos(a) * .02]], .006, { c: IR }); i < 4 ? Room.tongs(b, x + Math.sin(a) * .03, 1.93, z + Math.cos(a) * .03, a, { len: .50 + (i % 3) * .05, rz: PI }) : Room.poker(b, x + Math.sin(a) * .03, 1.30, z + Math.cos(a) * .03, a, { len: .62, shovel: 1 }); });
   I.fir9 = I.lamp(HX, 1.05, HZ + .2, 22, { f: 0, r: 13, c: [1, .56, .26], day: .9, fire: 1 }); I.spot('forge2', HX, 1.0, HZ + .4, 'Work at the forge', 2.0);
   // the bellows, the anvil, the tub, the grindstone, the coal
   Room.bellows(b, 5.72, .74, HZ, 0, 1.75, { c: [.84, .62, .46] }); inside(b, 5.72, 0, HZ, 0, () => { for (const s of [-1, 1]) for (const z of [-.2, .2]) W2$h_smith(b, 'oak', .07, .74, .07, s * .3, .37, z, { c: OK }); W2$h_smith(b, 'oak', .72, .05, .5, 0, .72, 0, { c: OK }); W2$h_smith(b, 'oak', .66, .05, .05, 0, .2, .2, { c: DK }); for (let i = 0; i < 7; i++) rod$h_smith(b, 'iron', [[-.44 + (i * 7 % 5) * .02, .03 + (i > 4 ? .045 : 0), -.13 + (i > 4 ? i - 4.5 : i) * .055], [.46 - (i * 3 % 4) * .025, .03 + (i > 4 ? .045 : 0), -.12 + (i > 4 ? i - 4.5 : i) * .056]], .021, { c: i % 3 ? IR : [.38, .27, .21], n: 1, k: 4 }); }); rod$h_smith(b, 'iron', [[5.12, .82, HZ], [4.52, .82, HZ]], .028, { n: 1, k: 10, c: IR }); b.solid(5.74, HZ, 1.1, .6, { y0: -.1, y1: 1.1 });
   Room.stump(b, 3.6, 2.45, .29, .56, { band: 1 }); Room.anvil(b, 3.6, .56, 2.45, 0, 1.5); b.solid(3.6, 2.45, .66, .5, { y0: -.1, y1: .95 }); for (const [x, a] of [[-.34, .4], [.34, -.3]]) { rod$h_smith(b, 'iron', [[3.6 + x * .86, .46, 2.57], [3.6 + x * .98, .46, 2.61]], .02, { n: 1, c: IR }); Props.put(b, 'hammer', 3.6 + x, .06, 2.59, { s: 1.25, ry: a }); } I.spot('forge', 3.6, 1.0, 2.45, 'Work at the forge', 2.2);
-  { const x = 2.35, z = 1.95; b.geo('oak', lathe$h_smith([[0, 0], [.32, 0], [.34, .02], [.385, .33], [.36, .66], [.333, .66], [.352, .33], [.31, .05], [0, .05]], light$h_smith() ? 20 : 32), x, 0, z, { c: OK, uvs: [3, 1] }); for (const y of [.12, .54]) b.geo('iron', new THREE.TorusGeometry(.372, .011, 6, 34), x, y, z, { rx: PI / 2, c: IR }); b.geo('gloss', new THREE.CircleGeometry(.342, 28), x, .58, z, { rx: -PI / 2, c: [.05, .07, .08] }); b.solid(x, z, .76, .76, { y0: -.1, y1: .7 }); }
+  { const x = 2.35, z = 1.95; b.geo('oak', lathe$h_smith([[0, 0], [.32, 0], [.34, .02], [.385, .33], [.36, .66], [.333, .66], [.352, .33], [.31, .05], [0, .05]], light() ? 20 : 32), x, 0, z, { c: OK, uvs: [3, 1] }); for (const y of [.12, .54]) b.geo('iron', new THREE.TorusGeometry(.372, .011, 6, 34), x, y, z, { rx: PI / 2, c: IR }); b.geo('gloss', new THREE.CircleGeometry(.342, 28), x, .58, z, { rx: -PI / 2, c: [.05, .07, .08] }); b.solid(x, z, .76, .76, { y0: -.1, y1: .7 }); }
   Sy.grindstone(b, 1.25, 3.3); { const w = Sy.wheelMesh(); w.position.set(1.25, Sy.TOP.wheel, 3.3); I.scene.add(w); I.gs9 = w; }
   { const x = 1.62, z = -.42; for (const [px, pz, w, d] of [[x, z + .40, 1.06, .05], [x - .52, z, .05, .84], [x + .52, z, .05, .84]]) for (const y of [.10, .29]) W2$h_smith(b, 'oak', w, .17, d, px, y, pz, { c: mul(OK, .7), r: .008 }); Room.coalHeap(b, x, z, .42, .40, { core: 1, seed: 6 }); b.solid(x, z, 1.1, .86, { y0: -.1, y1: .9 }); Room.poker(b, x + .44, .30, z + .30, .5, { len: .7, shovel: 1, rz: .2 }); }
   // the drawings hang from the loft
@@ -4166,7 +4729,7 @@ function build(b, I) {
 }
 // The railing that you forge for the loft: every second bar is twisted, with a curl in between
 function railing(b) {
-  const z = LZ - .06, x0 = X0 + SW, L = X1 - .04 - x0, n = light$h_smith() ? 34 : 58; for (const y of [.10, .94]) rod$h_smith(b, 'iron', [[x0, F1 + y, z], [X1 - .04, F1 + y, z]], y > .5 ? .022 : .012, { c: IR, n: 1, k: 9 });
+  const z = LZ - .06, x0 = X0 + SW, L = X1 - .04 - x0, n = light() ? 34 : 58; for (const y of [.10, .94]) rod$h_smith(b, 'iron', [[x0, F1 + y, z], [X1 - .04, F1 + y, z]], y > .5 ? .022 : .012, { c: IR, n: 1, k: 9 });
   for (let i = 0; i <= n; i++) { const x = x0 + i * L / n; rod$h_smith(b, 'iron', [[x, F1, z], [x, F1 + .94, z]], .0085, { c: IR, n: 1, k: 5 }); if (i % 2) b.geo('iron', new THREE.SphereGeometry(.020, 8, 6), x, F1 + .52, z, { s: [1, 2.1, 1], c: IR }); if (i % 6 === 3 && i < n) for (const s of [-1, 1]) b.geo('iron', new THREE.TorusGeometry(.055, .007, 6, 20, PI * 1.5), x + s * .057, F1 + .74, z, { rz: s > 0 ? PI * .75 : -PI * .25, c: IR }); }
 }
 function loftRoom(b, I, lf) {
@@ -4202,7 +4765,7 @@ function wheel(b, I, wh) {
   for (const z of [.95, 3.45]) W2$h_smith(b, 'beam', .30, 2.45, .16, X1 + .06, 1.775, z, { c: DK, r: .014 }); W2$h_smith(b, 'beam', .34, .20, 2.8, X1 + .06, 3.06, WZ, { c: DK, r: .014 }); W2$h_smith(b, 'dress', .44, .12, 2.7, X1 + .04, .52, WZ, { c: mul(ST, .85), r: .02 }); for (const y of [.95, 1.28]) rod$h_smith(b, 'iron', [[X1 + .02, y, 1.0], [X1 + .02, y, 1.92]], .014, { c: IR, n: 1, k: 7 }), rod$h_smith(b, 'iron', [[X1 + .02, y, 2.48], [X1 + .02, y, 3.4]], .014, { c: IR, n: 1, k: 7 });
   W2$h_smith(b, 'beam', .22, WY - .10, .30, 8.28, (WY - .10) / 2, WZ, { c: DK, r: .016 }); W2$h_smith(b, 'iron', .24, .14, .26, 8.28, WY - .04, WZ, { c: IR, r: .02 }); b.solid(8.20, WZ, .8, .55, { y0: -.1, y1: 1.7 });
   const mk = f => { const g = new THREE.Group(), q = new b.constructor(); f(q); q.build(g, {}); I.scene.add(g); return g; }, n = 14, R = 1.34; // the wheel turns round the x axis
-  const w = mk(q => { for (const x of [-.34, .34]) { q.geo('oak', new THREE.TorusGeometry(R - .12, .055, 6, light$h_smith() ? 28 : 48), x, 0, 0, { ry: PI / 2, c: mul(OK, .62), uvs: [9, .5] }); for (let i = 0; i < 6; i++) { const a = i * PI / 3; timberZ(q, x, 0, 0, x, Math.cos(a) * (R - .12), Math.sin(a) * (R - .12), .09, mul(OK, .58), 'oak'); } } for (let i = 0; i < n; i++) { if (!wh && [1, 2, 5, 9, 10, 12].includes(i)) continue; const a = i * TAU / n, bent = !wh && i % 3 === 0 ? .35 : 0; W2$h_smith(q, 'oak', .74, .30, .035, 0, Math.cos(a) * (R - .02), Math.sin(a) * (R - .02), { rx: a + bent, c: wh ? mul(OK, .85) : mul(OK, .5), r: .006 }); } rod$h_smith(q, 'iron', [[-1.62, 0, 0], [.6, 0, 0]], .055, { c: IR, n: 1, k: 14 }); q.geo('oak', new THREE.CylinderGeometry(.17, .17, .84, 20), 0, 0, 0, { rz: PI / 2, c: mul(OK, .6) }); if (wh) { q.geo('iron', new THREE.CylinderGeometry(.21, .21, .035, 32), E1[0] - WX + .08, 0, 0, { rz: PI / 2, c: IR }); rod$h_smith(q, 'iron', [[E1[0] - WX + .07, AM, 0], [E1[0] - WX - .03, AM, 0]], .022, { c: IR, n: 1, k: 10 }); } }); w.position.set(WX, WY, WZ); w.rotation.x = wh ? 0 : .22; I.wh9 = { w, a: 0 };
+  const w = mk(q => { for (const x of [-.34, .34]) { q.geo('oak', new THREE.TorusGeometry(R - .12, .055, 6, light() ? 28 : 48), x, 0, 0, { ry: PI / 2, c: mul(OK, .62), uvs: [9, .5] }); for (let i = 0; i < 6; i++) { const a = i * PI / 3; timberZ(q, x, 0, 0, x, Math.cos(a) * (R - .12), Math.sin(a) * (R - .12), .09, mul(OK, .58), 'oak'); } } for (let i = 0; i < n; i++) { if (!wh && [1, 2, 5, 9, 10, 12].includes(i)) continue; const a = i * TAU / n, bent = !wh && i % 3 === 0 ? .35 : 0; W2$h_smith(q, 'oak', .74, .30, .035, 0, Math.cos(a) * (R - .02), Math.sin(a) * (R - .02), { rx: a + bent, c: wh ? mul(OK, .85) : mul(OK, .5), r: .006 }); } rod$h_smith(q, 'iron', [[-1.62, 0, 0], [.6, 0, 0]], .055, { c: IR, n: 1, k: 14 }); q.geo('oak', new THREE.CylinderGeometry(.17, .17, .84, 20), 0, 0, 0, { rz: PI / 2, c: mul(OK, .6) }); if (wh) { q.geo('iron', new THREE.CylinderGeometry(.21, .21, .035, 32), E1[0] - WX + .08, 0, 0, { rz: PI / 2, c: IR }); rod$h_smith(q, 'iron', [[E1[0] - WX + .07, AM, 0], [E1[0] - WX - .03, AM, 0]], .022, { c: IR, n: 1, k: 10 }); } }); w.position.set(WX, WY, WZ); w.rotation.x = wh ? 0 : .22; I.wh9 = { w, a: 0 };
   if (!wh) return; const dx = E1[0] - E2[0], dz = E1[1] - E2[1], L = Math.hypot(dx, dz), m = [(E1[0] + E2[0]) / 2, (E1[1] + E2[1]) / 2]; const beam = mk(q => { W2$h_smith(q, 'beam', L + .16, .11, .09, 0, 0, 0, { c: mul(DK, 1.3), r: .012 }); for (const s of [-1, 0, 1]) W2$h_smith(q, 'iron', .07, .13, .11, s * L / 2, 0, 0, { c: IR, r: .008 }); }); beam.position.set(m[0], BY, m[1]); beam.rotation.set(0, Math.atan2(-dz, dx), 0, 'YXZ');
   const r1 = mk(q => { rod$h_smith(q, 'iron', [[0, WY, 0], [0, BY, 0]], .016, { c: IR, n: 1, k: 8 }); q.geo('iron', new THREE.TorusGeometry(.034, .012, 7, 18), 0, WY, 0, { ry: PI / 2, c: IR }); }), r2 = mk(q => rod$h_smith(q, 'iron', [[0, 1.02, 0], [0, BY, 0]], .014, { c: IR, n: 1, k: 8 })); r1.position.set(E1[0], 0, E1[1]); r2.position.set(E2[0], 0, E2[1]); Object.assign(I.wh9, { beam, r1, r2, L }); for (const s of [-1, 1]) rod$h_smith(b, 'iron', [[m[0] + s * .06, BY, m[1]], [m[0] + s * .02, WH - .1, TR[1]]], .013, { c: IR, n: 1, k: 6 });
 }
@@ -4223,7 +4786,7 @@ function bigLamp(b, I) {
 // The bins under the stair: the higher the stair, the more of them there are. [how far to the north, height], the lowest row first
 const CW = .42, CH = .45, COLS = [...Array(9)].map((_, i) => { const z = LZ + .24 + i * CW; return [z, Math.max(0, Math.floor((ramp(z + CW / 2) - .16) / CH))]; }), CELL = [0, 1, 2, 3, 4].flatMap(k => COLS.filter(c => c[1] > k).map(c => [c[0], k]));
 function goods(g, b, I) {
-  const hot = lit(); I.hot9 = hot; I.fir9.on = hot ? 1 : 0; if (hot) { Sy.embers(b, HX, .80, HZ, .58, .58, 7); if (!light$h_smith()) Sy.embers(b, HX, .83, HZ, .30, .30, 12); } else { const r = RNG(8); for (let i = 0; i < 60; i++) { const a = r() * TAU, q = Math.sqrt(r()) * .62; b.geo('black', new THREE.IcosahedronGeometry(1, 0), HX + Math.cos(a) * q, .79 + .03 * (1 - q) + r() * .02, HZ + Math.sin(a) * q, { s: .02 + r() * .03, rx: r() * 6, ry: r() * 6, c: mul([.62, .60, .58], .5 + r() * .8) }); } }
+  const hot = lit(); I.hot9 = hot; I.fir9.on = hot ? 1 : 0; if (hot) { Sy.embers(b, HX, .80, HZ, .58, .58, 7); if (!light()) Sy.embers(b, HX, .83, HZ, .30, .30, 12); } else { const r = RNG(8); for (let i = 0; i < 60; i++) { const a = r() * TAU, q = Math.sqrt(r()) * .62; b.geo('black', new THREE.IcosahedronGeometry(1, 0), HX + Math.cos(a) * q, .79 + .03 * (1 - q) + r() * .02, HZ + Math.sin(a) * q, { s: .02 + r() * .03, rx: r() * 6, ry: r() * 6, c: mul([.62, .60, .58], .5 + r() * .8) }); } }
   I.hearth9(g, b, Nth(6.1, 0, .64)); I.cook9(b, Est(-2.15, 0, .34), Est(-3.15, 0, .22), { H: F1 - SL });
   { const p = Wst(-2.3, 0, 0); inside(b, ...p, () => Fu.desk(b, CL)); I.sol(p, 0, .32, 1.14, .62); I.spot('desk9', X0 + .5, .95, -2.3, 'Sit down at your desk', 1.9); I.spot('ledger', X0 + .4, .85, -1.95, 'Open the ledger', 1.7); const th = thingOf(); if (th) I.spot('thing9', X0 + .1, 1.75, -2.3, th.t, 2.0); }
   if (S.st.ore > 0 || Object.values(S.ore).some(q => q > 0)) { const x = X0 + SW - .27, D = .44; for (const [z, n] of COLS) { if (!n) continue; for (const s of [-1, 1]) W2$h_smith(b, 'oak', D, n * CH + .04, .028, x, (n * CH + .04) / 2, z + s * CW / 2, { c: DK, r: .005 }); for (let i = 0; i <= n; i++) W2$h_smith(b, 'oak', D, .026, CW, x, i * CH + .013, z, { c: OK, r: .005 }); } }
@@ -4414,7 +4977,7 @@ function bedroom(b, I) {
 }
 // The wall of drawers: next to the stair, on two floors and a piece of the third
 function drawers(b, r) { b.solid(X0 + .19, 1.2, .38, 2.16); /* some of them stand open a little */
-  const z0 = .16, z1 = 2.24, n = light$h_clock() ? 12 : 16, dz = (z1 - z0) / n; for (const [y0, y1] of [[.10, F1 - SL - .12], [F1 + .10, F2 - SL - .12], [F2 + .06, F2 + KNEE - .02]]) { W2$h_clock(b, 'oak', .30, y1 - y0 + .10, z1 - z0 + .08, X0 + .15, (y0 + y1) / 2, (z0 + z1) / 2, { c: DK, r: .012 }); const m = Math.round((y1 - y0) / .125), dy = (y1 - y0) / m; for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) { const out = r() < .05 ? .06 + r() * .06 : 0, c = mul([[.66, .46, .31], [.60, .42, .28], [.70, .50, .34]][Math.floor(r() * 3)], .9 + r() * .2), z = z0 + (i + .5) * dz, y = y0 + k * dy; b.box('oak', X0 + .305 + out / 2, y + .008, z, .014 + out, dy - .016, dz - .016, { c }); b.geo('brass', new THREE.OctahedronGeometry(.0095, 1), X0 + .322 + out, y + dy * .42, z, { c: BR }); if ((i + k) % 3 === 0) b.box('painted', X0 + .3135 + out, y + dy * .62, z, .002, .022, .05, { c: CREAM }); } }
+  const z0 = .16, z1 = 2.24, n = light() ? 12 : 16, dz = (z1 - z0) / n; for (const [y0, y1] of [[.10, F1 - SL - .12], [F1 + .10, F2 - SL - .12], [F2 + .06, F2 + KNEE - .02]]) { W2$h_clock(b, 'oak', .30, y1 - y0 + .10, z1 - z0 + .08, X0 + .15, (y0 + y1) / 2, (z0 + z1) / 2, { c: DK, r: .012 }); const m = Math.round((y1 - y0) / .125), dy = (y1 - y0) / m; for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) { const out = r() < .05 ? .06 + r() * .06 : 0, c = mul([[.66, .46, .31], [.60, .42, .28], [.70, .50, .34]][Math.floor(r() * 3)], .9 + r() * .2), z = z0 + (i + .5) * dz, y = y0 + k * dy; b.box('oak', X0 + .305 + out / 2, y + .008, z, .014 + out, dy - .016, dz - .016, { c }); b.geo('brass', new THREE.OctahedronGeometry(.0095, 1), X0 + .322 + out, y + dy * .42, z, { c: BR }); if ((i + k) % 3 === 0) b.box('painted', X0 + .3135 + out, y + dy * .62, z, .002, .022, .05, { c: CREAM }); } }
 }
 // ---------- the big clock ----------
 function dialBig(b, I, x, y, z, R) {
@@ -4542,27 +5105,27 @@ function keep(p, I) {
 // ---------- brick arches ----------
 // one bay: two barrel vaults that cross each other. The higher one counts, so that the edges run along the diagonals
 function vault(b, [cx, cz], c) {
-  const n = light$h_brew() ? 7 : 12, m = light$h_brew() ? 10 : 18, h = BW / 2, k = RI / h, P0 = [], N = [], U = [], I = [], C = []; for (let s = 0; s < 4; s++) for (let j = 0; j <= n; j++) for (let i = 0; i <= m; i++) { const ft = j / n * PI / 2, fu = (i / m * 2 - 1) * ft, t = Math.sin(ft), u = Math.sin(fu), y = SP + RI * Math.cos(fu), d = s % 2 ? -1 : 1, q = [u, t * d], w = [-k * Math.sin(fu), -Math.cos(fu)], L = Math.hypot(...w), al = s < 2; P0.push(cx + (al ? q[0] : q[1]) * h, y, cz + (al ? q[1] : q[0]) * h); N.push(al ? w[0] / L : 0, w[1] / L, al ? 0 : w[0] / L); U.push(fu * 1.15 * (h / 1.35), t * d * h / 1.35); const g = .52 + .48 * Math.cos(fu) * (.7 + .3 * t); C.push(c[0] * g, c[1] * g, c[2] * g); if (i < m && j < n) { const o = s * (n + 1) * (m + 1) + j * (m + 1) + i, F = [o, o + 1, o + m + 2, o + m + 1], f = al === d > 0; I.push(...(f ? [F[0], F[1], F[2], F[0], F[2], F[3]] : [F[0], F[2], F[1], F[0], F[3], F[2]])); } }
+  const n = light() ? 7 : 12, m = light() ? 10 : 18, h = BW / 2, k = RI / h, P0 = [], N = [], U = [], I = [], C = []; for (let s = 0; s < 4; s++) for (let j = 0; j <= n; j++) for (let i = 0; i <= m; i++) { const ft = j / n * PI / 2, fu = (i / m * 2 - 1) * ft, t = Math.sin(ft), u = Math.sin(fu), y = SP + RI * Math.cos(fu), d = s % 2 ? -1 : 1, q = [u, t * d], w = [-k * Math.sin(fu), -Math.cos(fu)], L = Math.hypot(...w), al = s < 2; P0.push(cx + (al ? q[0] : q[1]) * h, y, cz + (al ? q[1] : q[0]) * h); N.push(al ? w[0] / L : 0, w[1] / L, al ? 0 : w[0] / L); U.push(fu * 1.15 * (h / 1.35), t * d * h / 1.35); const g = .52 + .48 * Math.cos(fu) * (.7 + .3 * t); C.push(c[0] * g, c[1] * g, c[2] * g); if (i < m && j < n) { const o = s * (n + 1) * (m + 1) + j * (m + 1) + i, F = [o, o + 1, o + m + 2, o + m + 1], f = al === d > 0; I.push(...(f ? [F[0], F[1], F[2], F[0], F[2], F[3]] : [F[0], F[2], F[1], F[0], F[3], F[2]])); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P0, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); b.geo('brick', g, 0, 0, 0, { c: [1, 1, 1] });
 }
 // a rib of cut stone from pillar to pillar. along: 1 it runs along x, 0 along z. w: how wide, at (x, z) = its middle
 function rib(b, x, z, along, w = .46, c = CR) {
-  const n = light$h_brew() ? 11 : 19, a0 = BW / 2, r = RNG(Math.round(x * 31 + z * 17) + 90), pt = (f, k) => [Math.sin(f) * (a0 - k), SP + Math.cos(f) * (RI - k * .8)]; inside(b, x, 0, z, along ? 0 : PI / 2, () => { for (let i = 0; i < n; i++) { const f0 = (i / n - .5) * PI, f1 = ((i + 1) / n - .5) * PI, A = pt(f0, .30), D = pt(f1, .30), E = pt(f0, -.05), F = pt(f1, -.05), q = mul(c, .82 + r() * .24), nm = f => { const v = [-Math.sin(f) / a0, -Math.cos(f) / RI], l = Math.hypot(...v); return [v[0] / l, v[1] / l, 0]; }, g = .012; void g; b.smooth('dress', [[A[0], A[1], -w / 2], [D[0], D[1], -w / 2], [D[0], D[1], w / 2], [A[0], A[1], w / 2]], [nm(f0), nm(f1), nm(f1), nm(f0)], [[i * .4, 0], [i * .4 + .38, 0], [i * .4 + .38, .4], [i * .4, .4]], { c: q }); for (const s of [-1, 1]) { const L = [[A[0], A[1], s * w / 2], [D[0], D[1], s * w / 2], [F[0], F[1], s * w / 2], [E[0], E[1], s * w / 2]]; b.smooth('dress', s > 0 ? L : L.reverse(), Array(4).fill([0, 0, s]), [[i * .4, 0], [i * .4 + .38, 0], [i * .4 + .38, .3], [i * .4, .3]], { c: mul(q, .92) }); } } });
+  const n = light() ? 11 : 19, a0 = BW / 2, r = RNG(Math.round(x * 31 + z * 17) + 90), pt = (f, k) => [Math.sin(f) * (a0 - k), SP + Math.cos(f) * (RI - k * .8)]; inside(b, x, 0, z, along ? 0 : PI / 2, () => { for (let i = 0; i < n; i++) { const f0 = (i / n - .5) * PI, f1 = ((i + 1) / n - .5) * PI, A = pt(f0, .30), D = pt(f1, .30), E = pt(f0, -.05), F = pt(f1, -.05), q = mul(c, .82 + r() * .24), nm = f => { const v = [-Math.sin(f) / a0, -Math.cos(f) / RI], l = Math.hypot(...v); return [v[0] / l, v[1] / l, 0]; }, g = .012; void g; b.smooth('dress', [[A[0], A[1], -w / 2], [D[0], D[1], -w / 2], [D[0], D[1], w / 2], [A[0], A[1], w / 2]], [nm(f0), nm(f1), nm(f1), nm(f0)], [[i * .4, 0], [i * .4 + .38, 0], [i * .4 + .38, .4], [i * .4, .4]], { c: q }); for (const s of [-1, 1]) { const L = [[A[0], A[1], s * w / 2], [D[0], D[1], s * w / 2], [F[0], F[1], s * w / 2], [E[0], E[1], s * w / 2]]; b.smooth('dress', s > 0 ? L : L.reverse(), Array(4).fill([0, 0, s]), [[i * .4, 0], [i * .4 + .38, 0], [i * .4 + .38, .3], [i * .4, .3]], { c: mul(q, .92) }); } } });
 }
 const pillar = (b, x, z, w = .62, d = .62) => { W2$h_brew(b, 'dress', w + .14, .24, d + .14, x, .12, z, { c: mul(CR, .86), r: .02 }); for (let i = 0; i < 4; i++) W2$h_brew(b, 'dress', w - .006 * (i % 2), .28, d - .006 * (i % 2), x, .24 + (i + .5) * .285, z, { c: mul(CR, .88 + .07 * ((i * 3) % 4)), r: .014 }); W2$h_brew(b, 'dress', w + .12, .20, d + .12, x, SP - .11, z, { c: mul(CR, .98), r: .03 }); b.solid(x, z, w + .04, d + .04); };
 // the front of a barrel that is taller than you: it lies in the wall and looks to +z. ow: half as wide as its opening, y0..y1: how high that is
 const BR = 1.34, BY = 1.30, open9 = (X, ow, y1) => y1 - ow + Math.sqrt(Math.max(0, ow * ow - X * X));
 function barrel(b, ow, y0, y1, c = OK) {
-  const n = 17, w = BR * 2 / n; { const s = new THREE.Shape(), h = new THREE.Path(), y = y0 - BY, e = y1 - ow - BY; s.absarc(0, 0, BR + .03, 0, TAU); if (y > -1.2) { h.moveTo(-ow, y); h.lineTo(ow, y); h.lineTo(ow, e); h.absarc(0, e, ow, 0, PI); h.lineTo(-ow, y); s.holes.push(h); b.geo('oak', new THREE.ShapeGeometry(s, light$h_brew() ? 24 : 40), 0, BY, .165, { ds: 1, c: mul(c, .72) }); } else {  const m = 40, P = [], q = Math.asin(ow / (BR + .03)); for (let i = 0; i <= m; i++) { const a = -PI / 2 + q + (TAU - 2 * q) * i / m; P.push(new THREE.Vector2(Math.cos(a) * (BR + .03), Math.sin(a) * (BR + .03))); } for (let i = 0; i <= 16; i++) { const a = PI - PI * i / 16; P.push(new THREE.Vector2(Math.cos(a) * ow, e + Math.sin(a) * ow)); } b.geo('oak', new THREE.ShapeGeometry(new THREE.Shape(P)), 0, BY, .165, { ds: 1, c: mul(c, .72) }); } } for (let i = 0; i < n; i++) { const X = -BR + (i + .5) * w, h = Math.sqrt(Math.max(0, BR * BR - Math.pow(Math.abs(X) + w * .3, 2))), q = mul(c, .82 + .12 * ((i * 5) % 4)), a = Math.max(.01, BY - h), e = BY + h, put = (p, s) => { if (s - p > .03) W2$h_brew(b, 'oak', w - .006, s - p, .07, X, (p + s) / 2, .17, { c: q, r: .008 }); }; if (Math.abs(X) < ow) { put(a, y0); put(open9(X, ow, y1), e); } else put(a, e); }
-  b.geo('oak', lathe$h_brew([[BR + .01, -.06], [BR + .10, -.06], [BR + .115, .12], [BR + .10, .30], [BR + .01, .30]], light$h_brew() ? 32 : 60), 0, BY, .02, { rx: PI / 2, ds: 1, c: mul(c, 1.05), uvs: [14, 1] }); for (const z of [.06, .27]) b.geo('iron', new THREE.TorusGeometry(BR + .115, .018, 7, light$h_brew() ? 36 : 64), 0, BY, z, { c: IR }); for (const y of [.62, 2.02]) for (const s of [-1, 1]) { const l = Math.sqrt(BR * BR - (y - BY) ** 2) - .08; W2$h_brew(b, 'oak', l - ow, .15, .05, s * (l + ow) / 2, y, .222, { c: mul(c, .72), r: .01 }); for (const e of [.15, .85]) b.geo('iron', new THREE.SphereGeometry(.022, 9, 6), s * (ow + (l - ow) * e), y, .25, { s: [1, 1, .5], c: mul(IR, 1.4) }); }
-  { const m = 20, L = [[-ow, y0, .215], [-ow, y1 - ow, .215], ...[...Array(m + 1)].map((_, i) => [-Math.cos(i / m * PI) * ow, y1 - ow + Math.sin(i / m * PI) * ow, .215]), [ow, y1 - ow, .215], [ow, y0, .215]]; rod$h_brew(b, 'iron', L, .020, { c: IR, n: light$h_brew() ? 40 : 90, k: 7 }); } // iron round the opening
+  const n = 17, w = BR * 2 / n; { const s = new THREE.Shape(), h = new THREE.Path(), y = y0 - BY, e = y1 - ow - BY; s.absarc(0, 0, BR + .03, 0, TAU); if (y > -1.2) { h.moveTo(-ow, y); h.lineTo(ow, y); h.lineTo(ow, e); h.absarc(0, e, ow, 0, PI); h.lineTo(-ow, y); s.holes.push(h); b.geo('oak', new THREE.ShapeGeometry(s, light() ? 24 : 40), 0, BY, .165, { ds: 1, c: mul(c, .72) }); } else {  const m = 40, P = [], q = Math.asin(ow / (BR + .03)); for (let i = 0; i <= m; i++) { const a = -PI / 2 + q + (TAU - 2 * q) * i / m; P.push(new THREE.Vector2(Math.cos(a) * (BR + .03), Math.sin(a) * (BR + .03))); } for (let i = 0; i <= 16; i++) { const a = PI - PI * i / 16; P.push(new THREE.Vector2(Math.cos(a) * ow, e + Math.sin(a) * ow)); } b.geo('oak', new THREE.ShapeGeometry(new THREE.Shape(P)), 0, BY, .165, { ds: 1, c: mul(c, .72) }); } } for (let i = 0; i < n; i++) { const X = -BR + (i + .5) * w, h = Math.sqrt(Math.max(0, BR * BR - Math.pow(Math.abs(X) + w * .3, 2))), q = mul(c, .82 + .12 * ((i * 5) % 4)), a = Math.max(.01, BY - h), e = BY + h, put = (p, s) => { if (s - p > .03) W2$h_brew(b, 'oak', w - .006, s - p, .07, X, (p + s) / 2, .17, { c: q, r: .008 }); }; if (Math.abs(X) < ow) { put(a, y0); put(open9(X, ow, y1), e); } else put(a, e); }
+  b.geo('oak', lathe$h_brew([[BR + .01, -.06], [BR + .10, -.06], [BR + .115, .12], [BR + .10, .30], [BR + .01, .30]], light() ? 32 : 60), 0, BY, .02, { rx: PI / 2, ds: 1, c: mul(c, 1.05), uvs: [14, 1] }); for (const z of [.06, .27]) b.geo('iron', new THREE.TorusGeometry(BR + .115, .018, 7, light() ? 36 : 64), 0, BY, z, { c: IR }); for (const y of [.62, 2.02]) for (const s of [-1, 1]) { const l = Math.sqrt(BR * BR - (y - BY) ** 2) - .08; W2$h_brew(b, 'oak', l - ow, .15, .05, s * (l + ow) / 2, y, .222, { c: mul(c, .72), r: .01 }); for (const e of [.15, .85]) b.geo('iron', new THREE.SphereGeometry(.022, 9, 6), s * (ow + (l - ow) * e), y, .25, { s: [1, 1, .5], c: mul(IR, 1.4) }); }
+  { const m = 20, L = [[-ow, y0, .215], [-ow, y1 - ow, .215], ...[...Array(m + 1)].map((_, i) => [-Math.cos(i / m * PI) * ow, y1 - ow + Math.sin(i / m * PI) * ow, .215]), [ow, y1 - ow, .215], [ow, y0, .215]]; rod$h_brew(b, 'iron', L, .020, { c: IR, n: light() ? 40 : 90, k: 7 }); } // iron round the opening
 }
 const sack = (b, x, z, k, c = [.50, .40, .26]) => { const g = lathe$h_brew([[0, 0], [.26, 0], [.31, .06], [.33, .26], [.29, .46], [.17, .58], [.12, .64], [.17, .72], [0, .70]], 22); b.geo('cloth', g, x, 0, z, { s: [k, k, k * .86], c, uvs: [2, 1.4] }); b.geo('wood', new THREE.TorusGeometry(.125 * k, .014 * k, 6, 20), x, .635 * k, z, { rx: PI / 2, c: [.62, .50, .34] }); b.solid(x, z, .6 * k, .54 * k, { y0: -.1, y1: .7 * k }); };
 const bags = (b, x, z, ry, L, rows, seed = 3) => { const r = RNG(seed); inside(b, x, 0, z, ry, () => { for (let j = 0; j < rows; j++) { const n = Math.round(L / .52); for (let i = 0; i < n + (j % 2 ? -1 : 0); i++) W2$h_brew(b, 'cloth', .54, .19, .34, -L / 2 + (i + (j % 2 ? 1 : .5)) * L / n, .09 + j * .165, (r() - .5) * .05, { ry: (r() - .5) * .16, rz: (r() - .5) * .08, c: mul([.52, .43, .29], .75 + r() * .4), r: .08 }); } }); };
 
 // ---------- the building ----------
 function build(b, I) {
-  const r = RNG(31), dry = has('drip'), bk = has('bunk'), ch = has('channel'), yd = has('yard'), wl = has('wall'), cs = has('cask'), lo = light$h_brew(); I.size = { w: 26, d: 24, h: 9 }; I.far9 = 1; Br.place9(1); Br.mats9(); I.bw = {}; const C = [.66, .60, .53], H = TOP + .08;
+  const r = RNG(31), dry = has('drip'), bk = has('bunk'), ch = has('channel'), yd = has('yard'), wl = has('wall'), cs = has('cask'), lo = light(); I.size = { w: 26, d: 24, h: 9 }; I.far9 = 1; Br.place9(1); Br.mats9(); I.bw = {}; const C = [.66, .60, .53], H = TOP + .08;
   slab(b, 'flag', [X0, Z0, X1, Z1], 0, [], { c: [.56, .53, .49] });
   // the walls. They go up behind the arches
   const win = x => [x - .72, x + .72, SY + .02, SY + .92], S1 = [WINX[1], WINX[0]].map(win).map(([p, q, e, f]) => [XP[1] - q, XP[1] - p, e, f]); S1.push([XP[1] - ST[0] - ST[1], XP[1] - ST[0] + ST[1], 0, 2.42]); if (bk) S1.push([XP[1] - 2.27, XP[1] - 1.43, 0, 2.0]);
@@ -4583,7 +5146,7 @@ function build(b, I) {
   Br.copper9(b, I, r, TOP - .08); Br.mash9(b, I, r, TOP - .08); Br.tun9(b, I, r, 0); Br.mix9(b, I, r); Br.desk9(b, I); I.lamp(-1.0, .5, -.95, 5, { f: 0, r: 5, day: 1, c: [1, .48, .19] });
   I.who?.('hamish', 1.2, 4.5, -.9, 'clasp', { r: 2.6, when: () => I.tb9 ??= !!(Hk.taught?.('brew') || Hk.meet?.('brew')) }); I.who?.('matthias', 1.2, 4.5, -.9, 'idle', { r: 2.6, when: () => !!Hk.old?.('brew') });
   // ---------- the barrel that you sleep in ----------
-  inside(b, X0, 0, BZ, PI / 2, () => barrel(b, .80, .34, 2.16, OK)); { const L = 2.5, xc = X0 - L / 2 + .02; b.geo('oak', new THREE.CylinderGeometry(BR - .04, BR - .04, L, light$h_brew() ? 24 : 40, 1, true), xc, BY, BZ, { rz: PI / 2, ds: 1, c: mul(OK, .72), uvs: [12, 1.4] }); for (const k of [.55, 1.3, 2.05]) b.geo('iron', new THREE.TorusGeometry(BR - .05, .012, 6, 44), X0 - k, BY, BZ, { ry: PI / 2, c: mul(IR, .8) }); inside(b, X0 - L + .04, 0, BZ, PI / 2, () => { for (let i = 0; i < 15; i++) { const w = (BR - .03) * 2 / 15, X = -(BR - .03) + (i + .5) * w, h = Math.sqrt(Math.max(.01, (BR - .03) ** 2 - X * X)); W2$h_brew(b, 'oak', w - .004, h * 2, .05, X, BY, 0, { c: mul(OK, .62 + .08 * (i % 3)), r: .006 }); } }); b.box('oak', xc, .30, BZ, L, .05, 1.9, { c: mul(OK, .7) });
+  inside(b, X0, 0, BZ, PI / 2, () => barrel(b, .80, .34, 2.16, OK)); { const L = 2.5, xc = X0 - L / 2 + .02; b.geo('oak', new THREE.CylinderGeometry(BR - .04, BR - .04, L, light() ? 24 : 40, 1, true), xc, BY, BZ, { rz: PI / 2, ds: 1, c: mul(OK, .72), uvs: [12, 1.4] }); for (const k of [.55, 1.3, 2.05]) b.geo('iron', new THREE.TorusGeometry(BR - .05, .012, 6, 44), X0 - k, BY, BZ, { ry: PI / 2, c: mul(IR, .8) }); inside(b, X0 - L + .04, 0, BZ, PI / 2, () => { for (let i = 0; i < 15; i++) { const w = (BR - .03) * 2 / 15, X = -(BR - .03) + (i + .5) * w, h = Math.sqrt(Math.max(.01, (BR - .03) ** 2 - X * X)); W2$h_brew(b, 'oak', w - .004, h * 2, .05, X, BY, 0, { c: mul(OK, .62 + .08 * (i % 3)), r: .006 }); } }); b.box('oak', xc, .30, BZ, L, .05, 1.9, { c: mul(OK, .7) });
     if (bk) { inside(b, X0 - 1.32, .345, BZ, PI / 2, () => Props.bed(b, { frame: () => { for (const s of [-1, 1]) W2$h_brew(b, 'oak', .06, .34, 2.0, s * .49, .17, 0, { c: CL.wood, r: .012 }); W2$h_brew(b, 'oak', 1.02, .62, .06, 0, .31, -.99, { c: CL.wood, r: .02 }); W2$h_brew(b, 'oak', 1.02, .36, .06, 0, .18, .99, { c: CL.wood, r: .02 }); }, quilt: [.80, .84, .62], wool: [[.20, .30, .16], [.70, .52, .22]], tim: CL.wood })); W2$h_brew(b, 'oak', .24, .03, 1.5, X0 - 2.30, 1.55, BZ, { c: CL.wood, r: .006 }); for (const [z, h, c] of [[-.5, .16, [.36, .13, .10]], [-.44, .19, [.16, .24, .30]], [-.38, .15, [.44, .34, .16]]]) W2$h_brew(b, 'cloth', .13, h, .045, X0 - 2.28, 1.565 + h / 2, BZ + z, { c, r: .004 }); I.lantern(b, X0 - 1.5, 1.92, BZ + .55, BY + 1.13, 5, { day: .8, r: 4 });
       // its round door stands open, and next to it there's a step
       inside(b, X0 + .30, 0, BZ + .84, -.18, () => { const D = .80, n = 9, w = D * 2 / n; for (let i = 0; i < n; i++) { const Z = -D + (i + .5) * w, y1 = open9(Z, D + .001, 2.14); W2$h_brew(b, 'oak', .045, y1 - .36, w - .005, D * 0, (y1 + .36) / 2, D + Z, { c: mul(OK, .95 + .1 * (i % 3)), r: .008 }); } for (const y of [.70, 1.55]) W2$h_brew(b, 'iron', .018, .07, 1.3, .030, y, D - .08, { c: IR, r: .004 }); b.geo('glass' in b.mats ? 'daysky' : 'gloss', new THREE.CircleGeometry(.17, 26), .030, 1.62, D, { ry: PI / 2, c: [.5, .5, .4] }); b.geo('iron', new THREE.TorusGeometry(.175, .020, 7, 30), .030, 1.62, D, { ry: PI / 2, c: IR }); }); W2$h_brew(b, 'oak', .34, .17, 1.1, X0 + .56, .085, BZ, { c: mul(OK, .9), r: .012 }); b.solid(X0 + .38, BZ + 1.22, .26, 1.0, { y0: -.1, y1: 2.2 }); }
@@ -4598,7 +5161,7 @@ function build(b, I) {
   if (!dry) { const up = (x, z) => SP + RI * Math.sqrt(Math.max(0, 1 - (Math.min(Math.abs(x - BAY.E[0]), Math.abs(z - BAY.E[1])) / (BW / 2)) ** 2)); I.wet9 = { up, pools: [[3.2, 3.0, 1.25], [4.6, 4.7, .95], [2.2, 5.0, .8], [4.9, 2.3, .6]], drops: [[3.2, 3.0, .225, 0, .95], [4.55, 4.75, .225, 0, .80], [2.35, 5.05, .013, 0, .78], [4.85, 2.45, .013, 0, .72], [3.62, 3.22, .013, 0, 0], [4.72, 4.45, .013, 0, 0]] }; for (let i = 0; i < 4; i++) W2$h_brew(b, 'wood', .22, .04, 2.3, 1.75 + i * .24, .07, 4.0, { ry: .03 * (i % 2), c: mul([.46, .39, .31], .85 + .1 * (i % 3)), r: .008 }); for (const z of [3.1, 4.9]) W2$h_brew(b, 'wood', 1.0, .05, .10, 2.1, .025, z, { c: [.34, .28, .22], r: .006 }); for (const [x, z] of [[3.2, 3.0], [4.55, 4.75]]) { b.geo('oak', lathe$h_brew([[0, 0], [.15, 0], [.19, .28], [.172, .28], [.135, .02], [0, .02]], 20), x, 0, z, { c: mul(OK, .8) }); b.geo('gloss', new THREE.CircleGeometry(.165, 20), x, .22, z, { rx: -PI / 2, c: [.06, .08, .08] }); b.solid(x, z, .36, .36, { y0: -.1, y1: .3 }); } }
   // ---------- the third arch: under water, and later your barrels, the hops, and the channel ----------
   if (!ch || !dry) I.leak9 = new Leaks(I, { ...(I.wet9 || {}), flood: ch ? null : { x0: XP[1] + .2, z0: Z0, x1: X1, z1: ZP, y: .46 } });
-  if (!ch) { if (light$h_brew()) b.quad('stillwater', [XP[1] + .2, .46, ZP], [X1, .46, ZP], [X1, .46, Z0], [XP[1] + .2, .46, Z0], { c: [1, 1, 1] }); bags(b, XP[1] - .06, -1.3, PI / 2, 4.9, 4, 7); b.solid(XP[1], -1.3, .5, 5.4, { y0: -.1, y1: 2 }); inside(b, 8.7, .42, -2.2, .7, () => Br.cask(b, 0, .1, 0, .30, .8, mul(OK, .6))); inside(b, 10.2, .36, -.4, -.5, () => Br.cask(b, 0, .1, 0, .26, .7, mul(OK, .5))); for (const [x, z, a] of [[7.6, -.6, .4], [9.6, -3.0, -.9], [10.6, -1.9, 1.3]]) W2$h_brew(b, 'wood', 1.3, .035, .17, x, .47, z, { ry: a, c: [.36, .31, .25], r: .008 }); I.lamp(8.8, 2.2, -1.2, 3, { f: 0, r: 7, day: .8, c: [.55, .75, .85] }); }
+  if (!ch) { if (light()) b.quad('stillwater', [XP[1] + .2, .46, ZP], [X1, .46, ZP], [X1, .46, Z0], [XP[1] + .2, .46, Z0], { c: [1, 1, 1] }); bags(b, XP[1] - .06, -1.3, PI / 2, 4.9, 4, 7); b.solid(XP[1], -1.3, .5, 5.4, { y0: -.1, y1: 2 }); inside(b, 8.7, .42, -2.2, .7, () => Br.cask(b, 0, .1, 0, .30, .8, mul(OK, .6))); inside(b, 10.2, .36, -.4, -.5, () => Br.cask(b, 0, .1, 0, .26, .7, mul(OK, .5))); for (const [x, z, a] of [[7.6, -.6, .4], [9.6, -3.0, -.9], [10.6, -1.9, 1.3]]) W2$h_brew(b, 'wood', 1.3, .035, .17, x, .47, z, { ry: a, c: [.36, .31, .25], r: .008 }); I.lamp(8.8, 2.2, -1.2, 3, { f: 0, r: 7, day: .8, c: [.55, .75, .85] }); }
   else { const c = mul(CR, .84), W = (x0, z0, x1, z1) => { b.quad('gloss', [x0, .012, z1], [x1, .012, z1], [x1, .012, z0], [x0, .012, z0], { c: [.06, .13, .13] }); }; W(6.92, .02, X1, .40); W(6.92, Z0, 7.30, .40); for (const [x, z, w, d] of [[(6.75 + X1) / 2 + .0, .49, X1 - 6.75, .17], [(7.38 + X1) / 2, -.07, X1 - 7.38, .17], [6.83, (Z0 + .57) / 2, .17, .57 - Z0], [7.39, (Z0 + .0) / 2, .17, -Z0]]) W2$h_brew(b, 'dress', w, .09, d, x, .045, z, { c, r: .012 }); for (const z of [-1.75, -1.3, -.85]) W2$h_brew(b, 'dress', .82, .06, .43, 7.11, .11, z, { c: mul(CR, .95), r: .012 }); W2$h_brew(b, 'dress', .43, .06, .82, 9.0, .11, .21, { c: mul(CR, .95), r: .012 }); inside(b, X1, 0, .21, -PI / 2, () => { b.geo('dress', new THREE.TorusGeometry(.24, .06, 8, 22, PI), 0, .10, .02, { c }); b.geo('black', new THREE.CircleGeometry(.23, 20, 0, PI), 0, .10, .012, { c: [.1, .1, .1] }); }); inside(b, 7.11, 0, Z0, 0, () => { b.geo('dress', new THREE.TorusGeometry(.24, .06, 8, 22, PI), 0, .10, .02, { c }); b.geo('black', new THREE.CircleGeometry(.23, 20, 0, PI), 0, .10, .012, { c: [.1, .1, .1] }); }); hops(b, 8.2, -2.5, 6, 41); hops(b, 10.6, -1.1, 5, 42); I.lantern(b, 9.0, 2.35, -1.1, TOP, 9, { day: .8 }); for (const [x, z, k] of [[11.25, -3.45, 1.1], [11.2, -2.85, .95], [10.75, 1.0, 1.0], [11.25, .95, 1.12]]) sack(b, x, z, k); }
   rack(b, I, ch);
   if (yd) { inside(b, X1, 0, -1.9, -PI / 2, () => doorIn(b, 0, .86, 2.0, { c: [.30, .22, .14] })); I.spot('yard9', X1 - .05, 1.2, -1.9, 'Go out to the yard', 1.9); }
@@ -4607,11 +5170,11 @@ function build(b, I) {
   if (wl) last(b, I, r); if (cs) for (const s of [-1, 1]) { rod$h_brew(b, 'iron', [[XM + s * 1.62, 1.75, Z0], [XM + s * 1.62, 1.80, Z0 + .22]], .012, { c: IR, n: 4 }); I.lantern(b, XM + s * 1.62, 1.52, Z0 + .24, 1.80, 4, { day: .7, r: 5 }); }
 }
 // hops, hung up by their stalks
-function hops(b, x, z, n, seed) { const r = RNG(seed); for (let i = 0; i < n; i++) { const a = r() * TAU, q = .15 + r() * .45, X = x + Math.cos(a) * q, Z = z + Math.sin(a) * q, y = 2.55 + r() * .35; rod$h_brew(b, 'wood', [[X, TOP - .05, Z], [X, y + .1, Z]], .005, { c: [.46, .40, .26], n: 1, k: 4 }); const m = light$h_brew() ? 10 : 22; for (let j = 0; j < m; j++) { const t = j / m, w = .10 * Math.sin((t * .8 + .15) * PI), e = r() * TAU; b.geo('leaf' in b.mats ? 'cloth' : 'cloth', new THREE.SphereGeometry(1, 7, 6), X + Math.cos(e) * w, y + .08 - t * .52, Z + Math.sin(e) * w, { s: [.026, .040, .026], rx: r() - .5, rz: r() - .5, c: mul([.20, .24, .09], .75 + r() * .5) }); } } }
+function hops(b, x, z, n, seed) { const r = RNG(seed); for (let i = 0; i < n; i++) { const a = r() * TAU, q = .15 + r() * .45, X = x + Math.cos(a) * q, Z = z + Math.sin(a) * q, y = 2.55 + r() * .35; rod$h_brew(b, 'wood', [[X, TOP - .05, Z], [X, y + .1, Z]], .005, { c: [.46, .40, .26], n: 1, k: 4 }); const m = light() ? 10 : 22; for (let j = 0; j < m; j++) { const t = j / m, w = .10 * Math.sin((t * .8 + .15) * PI), e = r() * TAU; b.geo('leaf' in b.mats ? 'cloth' : 'cloth', new THREE.SphereGeometry(1, 7, 6), X + Math.cos(e) * w, y + .08 - t * .52, Z + Math.sin(e) * w, { s: [.026, .040, .026], rx: r() - .5, rz: r() - .5, c: mul([.20, .24, .09], .75 + r() * .5) }); } } }
 // where your own barrels lie: at first in front of the sandbags, later along the wall in the third arch
 function rack(b, I, ch) { const L = ch ? 2.7 : 1.7, x = ch ? 9.35 : XP[1] - .32, z = ch ? Z0 : -1.28, ry = ch ? 0 : -PI / 2; inside(b, x, 0, z, ry, () => { for (const s of [-1, 0, 1]) for (const d of [.10, .74]) W2$h_brew(b, 'oak', .09, 1.5, .09, s * (L / 2 + .03), .75, d, { c: OK, r: .01 }); for (const y of [.05, .73]) for (const d of [.18, .66]) W2$h_brew(b, 'oak', L + .2, .09, .1, 0, y, d, { c: mul(OK, .85), r: .01 }); b.solid(0, .42, L + .2, .86); }); I.shelf9 = { x, z, ry, L }; I.spot('keep', x + Math.sin(ry) * .8, 1.0, z + Math.cos(ry) * .8, 'Your barrels', 2.1); }
 function last(b, I, r) {
-  { const x = 9.0, w = 3.9, n = light$h_brew() ? 13 : 19, c = mul(OK, .95); inside(b, x, 0, Z1, PI, () => { for (let j = 0; j <= 7; j++) W2$h_brew(b, 'oak', w, .035, .34, 0, .10 + j * .37, .18, { c, r: .005 }); for (const s of [-1, -.34, .34, 1]) W2$h_brew(b, 'oak', .05, 2.72, .34, s * w / 2, 1.36, .18, { c: DK, r: .008 }); const G = [[.10, .20, .12], [.16, .09, .04], [.07, .14, .10], [.24, .16, .06]]; for (let j = 0; j < 7; j++) for (let i = 0; i < n; i++) { if (r() < .16) continue; const X = -w / 2 + .12 + (i + .5) * (w - .24) / n; if (j % 2) { b.geo('gloss', lathe$h_brew([[0, 0], [.040, 0], [.044, .02], [.044, .17], [.016, .22], [.014, .28], [0, .28]], 10), X, .118 + j * .37, .19, { c: G[(i * 3 + j) % 4] }); } else { b.geo('gloss', new THREE.CylinderGeometry(.044, .044, .02, 12), X, .17 + j * .37, .34, { rx: PI / 2, c: G[(i + j) % 4] }); b.geo('gloss', new THREE.CylinderGeometry(.015, .040, .10, 10), X, .17 + j * .37, .30, { rx: PI / 2, c: G[(i + j) % 4] }); } } b.solid(0, .18, w, .38); }); I.lamp(x, 2.2, 5.2, 6, { f: 0, r: 6, day: .7 }); }
+  { const x = 9.0, w = 3.9, n = light() ? 13 : 19, c = mul(OK, .95); inside(b, x, 0, Z1, PI, () => { for (let j = 0; j <= 7; j++) W2$h_brew(b, 'oak', w, .035, .34, 0, .10 + j * .37, .18, { c, r: .005 }); for (const s of [-1, -.34, .34, 1]) W2$h_brew(b, 'oak', .05, 2.72, .34, s * w / 2, 1.36, .18, { c: DK, r: .008 }); const G = [[.10, .20, .12], [.16, .09, .04], [.07, .14, .10], [.24, .16, .06]]; for (let j = 0; j < 7; j++) for (let i = 0; i < n; i++) { if (r() < .16) continue; const X = -w / 2 + .12 + (i + .5) * (w - .24) / n; if (j % 2) { b.geo('gloss', lathe$h_brew([[0, 0], [.040, 0], [.044, .02], [.044, .17], [.016, .22], [.014, .28], [0, .28]], 10), X, .118 + j * .37, .19, { c: G[(i * 3 + j) % 4] }); } else { b.geo('gloss', new THREE.CylinderGeometry(.044, .044, .02, 12), X, .17 + j * .37, .34, { rx: PI / 2, c: G[(i + j) % 4] }); b.geo('gloss', new THREE.CylinderGeometry(.015, .040, .10, 10), X, .17 + j * .37, .30, { rx: PI / 2, c: G[(i + j) % 4] }); } } b.solid(0, .18, w, .38); }); I.lamp(x, 2.2, 5.2, 6, { f: 0, r: 6, day: .7 }); }
   for (const [z, k] of [[2.55, 0], [4.0, 1]]) { inside(b, X1 - .75, 0, z, -PI / 2, () => { for (const s of [-1, 1]) { W2$h_brew(b, 'oak', .12, .42, 1.1, s * .42, .21, 0, { c: DK, r: .012 }); } Br.cask(b, 0, 1.02, 0, .62, 1.25, mul(OK, 1 + .1 * k)); b.geo('brass', new THREE.CylinderGeometry(.022, .022, .16, 12), 0, .62, .70, { rx: PI / 2, c: [1, .8, .45] }); b.geo('brass', new THREE.SphereGeometry(.026, 10, 8), 0, .68, .74, { c: [1, .8, .45] }); }); b.solid(X1 - .75, z, 1.3, 1.3); }
   inside(b, 8.7, 0, ZP + .10, 0, () => { const T = lathe$h_brew([[0, 0], [.052, 0], [.054, .14], [.044, .14], [.042, .02], [0, .02]], 16), one = (x, y, k) => { b.geo(k % 3 ? 'oak' : 'iron', T, x, y, .15, { c: k % 3 ? mul(OK, .8 + .15 * (k % 4)) : [.62, .62, .64] }); b.geo('iron', new THREE.TorusGeometry(.054, .005, 6, 22), x, y + .04, .15, { rx: PI / 2, c: IR }); b.geo(k % 3 ? 'oak' : 'iron', new THREE.TorusGeometry(.036, .009, 6, 16, PI), x + .054, y + .07, .15, { rz: -PI / 2, c: k % 3 ? mul(OK, .8) : [.62, .62, .64] }); }; for (const [j, y] of [1.45, 1.85].entries()) { W2$h_brew(b, 'oak', 2.6, .04, .28, 0, y, .15, { c: OK, r: .006 }); for (const s of [-1, 1]) Room.bracket(b, s * 1.05, y - .02, .01, 0, .2); for (let i = 0; i < 9; i++) if ((i + j * 2) % 5 !== 3) one(-1.14 + i * .285, y + .02, i + j); } });
   { const x = 8.55, z = 3.35; W2$h_brew(b, 'oak', 2.1, .06, .78, x, .76, z, { c: mul(OK, 1.1), r: .012 }); for (const s of [-1, 1]) { W2$h_brew(b, 'oak', .10, .73, .60, x + s * .82, .365, z, { c: DK, r: .012 }); W2$h_brew(b, 'oak', 2.0, .05, .28, x, .45, z + s * .74, { c: OK, r: .010 }); for (const q of [-1, 1]) W2$h_brew(b, 'oak', .06, .43, .24, x + q * .78, .215, z + s * .74, { c: DK, r: .008 }); } b.solid(x, z, 2.1, 1.75, { y0: -.1, y1: .9 }); for (const [u, v] of [[-.6, .15], [.1, -.18], [.66, .1]]) { b.geo('oak', lathe$h_brew([[0, 0], [.050, 0], [.052, .13], [.042, .13], [.040, .02], [0, .02]], 16), x + u, .79, z + v, { c: mul(OK, .9) }); b.geo('iron', new THREE.TorusGeometry(.052, .005, 6, 22), x + u, .83, z + v, { rx: PI / 2, c: IR }); b.geo('oak', new THREE.TorusGeometry(.034, .009, 6, 16, PI), x + u + .052, .855, z + v, { rz: -PI / 2, c: mul(OK, .85) }); } Props.candle(b, x - .15, .79, z + .05, .12); I.lantern(b, x, 2.25, z, TOP, 9, { day: .8 }); }
@@ -4725,14 +5288,14 @@ const hid = (c, p) => (c.y - 1.5 > 1.7) !== (p.y > F1 - .06) && (p.z < GZ || p.y
 // ---------- cloth that hangs ----------
 // A length of cloth with folds in it. w: how wide it hangs, h: how long, n: how many folds, a: how deep they are. It hangs down from y 0
 function fall(m, w, h, n, a, o = {}) {
-  const lo = light$h_cloth(), nu = n * (lo ? 5 : 9), nv = lo ? 4 : 10, full = o.full || 1.7, g = grid$h_cloth(nu, nv, (u, v) => { const q = Math.sin(u * n * TAU + Math.sin(u * 7 + (o.s || 0)) * .6), d = a * (.55 + .45 * smooth(0, .5, v)) * (1 + .25 * Math.sin(u * 11 + (o.s || 0) * 3)), x = (u - .5) * w * (1 + (o.flare || 0) * v); return [x, -v * h, q * d + (o.bow || 0) * v * (1 - v), u, v]; }), A = g.attributes.uv;
+  const lo = light(), nu = n * (lo ? 5 : 9), nv = lo ? 4 : 10, full = o.full || 1.7, g = grid$h_cloth(nu, nv, (u, v) => { const q = Math.sin(u * n * TAU + Math.sin(u * 7 + (o.s || 0)) * .6), d = a * (.55 + .45 * smooth(0, .5, v)) * (1 + .25 * Math.sin(u * 11 + (o.s || 0) * 3)), x = (u - .5) * w * (1 + (o.flare || 0) * v); return [x, -v * h, q * d + (o.bow || 0) * v * (1 - v), u, v]; }), A = g.attributes.uv;
   const uv = [...Array(A.count)].map((_, i) => [A.getX(i) * w * full * 1000, A.getY(i) * h * 1000]); return weave(g, m, { uv: i => uv[i], ao: i => .80 + .20 * (Math.sin(A.getX(i) * n * TAU) * .5 + .5) });
 }
 const hang = (L, g, x, y, z, ry = 0) => { g.rotateY(ry); g.translate(x, y, z); L.push(g); return g; };
 
 // ---------- the building ----------
 function build(b, I) {
-  const lo = light$h_cloth(), L = [], pn = has('panes'), rm = has('room'), ln = has('lines'), yd = has('yard'), lf = has('loft'), mr = has('mirror'); I.size = { w: 22, d: 30, h: 13 }; I.far9 = 1;
+  const lo = light(), L = [], pn = has('panes'), rm = has('room'), ln = has('lines'), yd = has('yard'), lf = has('loft'), mr = has('mirror'); I.size = { w: 22, d: 30, h: 13 }; I.far9 = 1;
   slab(b, 'wood', [X0, Z0, X1, Z1], 0, [], { c: [.92, .80, .66] }); slab(b, 'wood', [X0, Z0, X1, Z1], H, [], { dn: 1, c: [.62, .50, .38] });
   // the walls, with a belt of painted boards round the lower part
   { const gate = [X1 - XM - 1.3, X1 - XM + 1.3, 0, 3.2], top = [X1 - XM - .85, X1 - XM + .85, 4.32, 6.92], W = WX.flatMap(x => [[X1 - x - .875, X1 - x + .875, .95, 3.70], [X1 - x - .875, X1 - x + .875, 4.75, 7.20]]);
@@ -4755,7 +5318,7 @@ function build(b, I) {
 
 // ---------- the gallery, where you live ----------
 function gallery(b, I, L, { rm, lf }) {
-  const lo = light$h_cloth(), e = X0 + SW, y = F1;
+  const lo = light(), e = X0 + SW, y = F1;
   slab(b, 'wood', [X0, Z0, lf ? X1 : XB + .55, GZ], y, [], { c: [.98, .84, .68] }); slab(b, 'wood', [X0, Z0, X1, GZ], y - .10, [], { dn: 1, c: [.74, .60, .46] }); for (let x = X0 + .5; x < X1; x += .94) W2$h_cloth(b, 'oak', .10, .15, GZ - Z0, x, y - .175, (Z0 + GZ) / 2, { c: mul(DK, 1.1), r: .01 }); W2$h_cloth(b, 'oak', X1 - X0, .24, .14, XM, y - .126, GZ + .05, { c: DK, r: .014 }); if (!lf) { /* half of the floor is missing at the far end */ for (let i = 0; i < 9; i++) W2$h_cloth(b, 'oak', .09, .12, GZ - Z0, XB + .9 + i * .52, y - .05, (Z0 + GZ) / 2, { c: mul(DK, 1.25), r: .01 }); for (const [x, z, a] of [[4.5, -2.0, .12], [5.3, -3.0, -.06], [6.9, -2.4, .3], [7.8, -1.6, -.1]]) W2$h_cloth(b, 'wood', .19, .03, 1.7, x, y + .030, z, { ry: a + PI / 2, c: [.80, .66, .50], r: .004 }); }
   // the stair along the west wall
   { const n = 17, run = (SA - GZ) / n, h = y / n; for (let i = 0; i < n; i++) { const z = SA - (i + .5) * run; W2$h_cloth(b, 'oak', SW - .04, .045, run + .05, X0 + SW / 2, (i + 1) * h - .023, z, { c: mul(OK, 1.3), r: .008 }); W2$h_cloth(b, 'oak', SW - .06, h, .022, X0 + SW / 2, (i + .5) * h - .02, z + run / 2, { c: mul(OK, .95), r: .003 }); }
@@ -4785,7 +5348,7 @@ function gallery(b, I, L, { rm, lf }) {
 
 // ---------- the hall ----------
 function ground(b, I, L, { yd, mr, ln }) {
-  const lo = light$h_cloth(); I.L9 = L; cuttable(b, I, L, TABLE[0], TABLE[1], { f: 'cotton', c: 0x38639a }, H - .34); I.spot('tl:table', TABLE[0], .98, TABLE[1] + .2, 'Work at the cutting table', 2.5); shelfwall(b, SHELF, SX, 4); I.spot('tl:cloth', X1 - .4, 1.45, SHELF[1] + .55, 'Look at the cloth', 2.2);
+  const lo = light(); I.L9 = L; cuttable(b, I, L, TABLE[0], TABLE[1], { f: 'cotton', c: 0x38639a }, H - .34); I.spot('tl:table', TABLE[0], .98, TABLE[1] + .2, 'Work at the cutting table', 2.5); shelfwall(b, SHELF, SX, 4); I.spot('tl:cloth', X1 - .4, 1.45, SHELF[1] + .55, 'Look at the cloth', 2.2);
   Room.rug(b, XM, 3.95, 2.3, 1.3, { look: 'stripe' });
   // the tall mirror. Later on a platform, a curtain and a seat belong to it
   tallframe(b, GLASS); I.mirrors9.push({ ...GLASS }); I.spot('tl:mirror', X0 + .25, 1.5, GLASS.p.z, 'Look in the mirror', 2.4);
@@ -4883,8 +5446,8 @@ function rails9(I, R, f) {
   const lv = Math.min(R.length, S.up?.crail || 0), L = railed(R.length, f), key = lv + '|' + L.map(i => i.id).join(); if (key === I.rk9) return; I.rk9 = key; I.rs9 ||= R.map(([x, z, a, w]) => I.solids.add({ x, z, hx: w / 2 + .04, hz: .25, a, y0: -.1, y1: 1.7, off: true })); for (const o of I.ro9 || []) { I.scene.remove(o); o.traverse(q => q.geometry?.dispose?.()); }
   I.ro9 = R.slice(0, lv).map(([x, z, a, w], i) => { const g = frame9(w), m = onRail(L.slice(i * 9, i * 9 + 9).map(q => q.wear), w); if (m) { m.position.y = 1.64; g.add(m); } g.position.set(x, 0, z); g.rotation.y = a; I.scene.add(g); return g; }); I.rs9.forEach((s, i) => { s.off = i >= lv; });
 }
-HOMES9[K].mineIf = i => !onForms(3).includes(i) && !railed(RAILS.length, 3).includes(i); hooks.only.cloth = i => !onForms(2).includes(i) && !railed(1, 2).includes(i);
-hooks.tick.cloth = I => { if (!I.cw9) return; fill9(I, I.cw9, I.fp9 || []); rails9(I, RAIL1, 2); gear(I, { loom: [-1.20, 2.10, PI / 2], vat: [-3.45, -1.45], print: [1.12, .925, -.75, .1], mach: [1.25, -3.10, 0], wheel: [3.15, 1.62, -PI / 2], hoop: [-.20, .928, -.10, .25], mend: [2.42, 3.06, .3] }); };
+HOMES9[K].mineIf = i => !onForms(3).includes(i) && !railed(RAILS.length, 3).includes(i); hooks$h_cloth.only.cloth = i => !onForms(2).includes(i) && !railed(1, 2).includes(i);
+hooks$h_cloth.tick.cloth = I => { if (!I.cw9) return; fill9(I, I.cw9, I.fp9 || []); rails9(I, RAIL1, 2); gear(I, { loom: [-1.20, 2.10, PI / 2], vat: [-3.45, -1.45], print: [1.12, .925, -.75, .1], mach: [1.25, -3.10, 0], wheel: [3.15, 1.62, -PI / 2], hoop: [-.20, .928, -.10, .25], mend: [2.42, 3.06, .3] }); };
 return {  };
 })();
 // ---- h_wood.js
@@ -4937,7 +5500,7 @@ const hid = (c, p) => has('gallery') && (c.y - 1.5 > 1.7) !== (p.y > F1 - .06) &
 // ---------- the building ----------
 const HOLES = [[.40, .8, 2.1], [.63, -.9, .2], [.27, 3.2, 4.3], [.72, 4.9, 6.0], [.55, 2.7, 3.4]]; // [where round the hull, from z, to z]
 function build(b, I) {
-  const r = RNG(41), hl = has('hull'), bk = has('bunk'), rp = has('ropes'), sd = has('side'), gl = has('gallery'), dk = has('deck'), lo = light$h_wood(), EA = PI / 2; I.size = { w: 22, d: 30, h: 13 }; I.far9 = 1; Jo.mats(); W9 = {}; const mesh = m => { m.userData.keep = 1; I.scene.add(m); return m; };
+  const r = RNG(41), hl = has('hull'), bk = has('bunk'), rp = has('ropes'), sd = has('side'), gl = has('gallery'), dk = has('deck'), lo = light(), EA = PI / 2; I.size = { w: 22, d: 30, h: 13 }; I.far9 = 1; Jo.mats(); W9 = {}; const mesh = m => { m.userData.keep = 1; I.scene.add(m); return m; };
   slab(b, 'wood', [X0, Z0, X1, Z1], 0, [], { c: [1.02, .98, .86] });
   // the low walls, made of ship's planks and painted white once
   { const S1 = [[X1 - 5.5, X1 - 4.5, 1.0, 2.05], [X1 - 4.12, X1 - 3.08, 0, 2.12], [X1 - 2.0, X1 - 1.0, 1.0, 2.05]], W1 = []; if (bk) W1.push([Z1 - 7.77, Z1 - 6.93, 0, 2.0]); if (sd) W1.push([Z1 + .32, Z1 + 1.18, 0, 2.0]); strakes(b, [X0, Z0], [X1, Z0], WH, [[XM - .74 - X0, XM + .74 - X0, 0, 2.25]], r); strakes(b, [X1, Z0], [X1, Z1], WH, [], r); strakes(b, [X1, Z1], [X0, Z1], WH, S1, r); strakes(b, [X0, Z1], [X0, Z0], WH, W1, r);
@@ -4967,7 +5530,7 @@ function build(b, I) {
 }
 // The stern: a row of windows, as on an old ship
 function stern(b, I, dk, gl) {
-  const n = light$h_wood() ? 24 : 44, O = [...Array(n + 1)].map((_, i) => { const p = hull(Z1, FI(1 - i / n)); return [p[0] - XM, p[1] - WH]; }), y0 = .78, y1 = 2.05, R = (x, w, a = y0, e = y1) => [[x - w / 2, a], [x + w / 2, a], [x + w / 2, e], [x - w / 2, e]], X = [-2.42, -1.22, 1.22, 2.42], H = X.map(x => R(x, .98)); H.push(dk ? R(0, .96, F1 - WH, F1 - WH + 2.0) : R(0, .98)); gable(b, 'wood', O, XM, WH, Z1, PI, H, { c: [1.0, .86, .68] });
+  const n = light() ? 24 : 44, O = [...Array(n + 1)].map((_, i) => { const p = hull(Z1, FI(1 - i / n)); return [p[0] - XM, p[1] - WH]; }), y0 = .78, y1 = 2.05, R = (x, w, a = y0, e = y1) => [[x - w / 2, a], [x + w / 2, a], [x + w / 2, e], [x - w / 2, e]], X = [-2.42, -1.22, 1.22, 2.42], H = X.map(x => R(x, .98)); H.push(dk ? R(0, .96, F1 - WH, F1 - WH + 2.0) : R(0, .98)); gable(b, 'wood', O, XM, WH, Z1, PI, H, { c: [1.0, .86, .68] });
   inside(b, XM, WH, Z1, PI, () => { for (const x of dk ? X : [...X, 0]) { for (const s of [-1, 1]) W2$h_wood(b, 'oak', .05, y1 - y0 + .1, .24, x + s * .515, (y0 + y1) / 2, -.12, { c: DK, r: .006 }); W2$h_wood(b, 'oak', 1.08, .05, .24, x, y1 + .025, -.12, { c: DK, r: .006 }); } for (const x of dk ? X : [...X, 0]) win(b, x, y0, .98, y1 - y0, { d: .20, c: mul(CL.wood, .8), lat: 1 }); W2$h_wood(b, 'oak', 6.2, .10, .10, 0, y1 + .12, .03, { c: DK, r: .012 }); if (!dk) W2$h_wood(b, 'oak', 6.2, .10, .16, 0, y0 - .08, .06, { c: DK, r: .012 }); else for (const s of [-1, 1]) W2$h_wood(b, 'oak', 2.5, .10, .16, s * 1.84, y0 - .08, .06, { c: DK, r: .012 }); for (const s of [-1, 1]) { W2$h_wood(b, 'oak', .10, 1.5, .09, s * .62, 1.4, .03, { c: DK, r: .012 }); b.geo('oak', new THREE.TorusGeometry(.20, .035, 8, 30, PI * 1.5), s * 3.15, 1.98, .05, { rz: s > 0 ? PI * .5 : 0, c: mul(DK, 1.2) }); } });
   square(b, XM, Z1); void I; void gl;
 }
@@ -4976,7 +5539,7 @@ function portholes(b) {
 }
 // ---------- the stair and the gallery ----------
 const CW = .42, CH = .45, COLS = [...Array(9)].map((_, i) => { const z = SB - .24 - i * CW; return [z, Math.max(0, Math.floor((ramp(z - CW / 2) - .16) / CH))]; }), CELL = [0, 1, 2, 3, 4, 5].flatMap(k => COLS.filter(c => c[1] > k).map(c => [c[0], k]));
-const baluster = (b, x, y, z, h, id) => wg(b, id, lathe$h_wood([[0, 0], [.030, 0], [.030, .10], [.018, .13], [.026, .22], [.030, .34], [.020, .50], [.016, .62], [.024, .68], [.030, .72], [.030, .80], [0, .80]].map(([u, v]) => [u, v / .8 * h]), light$h_wood() ? 8 : 14), x, y, z);
+const baluster = (b, x, y, z, h, id) => wg(b, id, lathe$h_wood([[0, 0], [.030, 0], [.030, .10], [.018, .13], [.026, .22], [.030, .34], [.020, .50], [.016, .62], [.024, .68], [.030, .72], [.030, .80], [0, .80]].map(([u, v]) => [u, v / .8 * h]), light() ? 8 : 14), x, y, z);
 function stair(b, I, mesh) {
   const g = 'gallery', n = 15, run = (SB - SA) / n, h = F1 / n, e = X1 - SW; void I; void mesh; for (let i = 0; i < n; i++) wb(b, g, SW - .02, .045, run + .05, X1 - SW / 2, (i + 1) * h - .023, SA + (i + .5) * run - .02); for (const x of [e + .02, X1 - .05]) timberZ(b, x, -.02, SA - .06, x, F1 - .10, SB, .11, DK);
   for (let i = 0; i <= 12; i++) { const z = SA + .10 + i * (SB - SA - .14) / 12; baluster(b, e, ramp(z), z, .88, g); } wr(b, g, [[e, .93, SA + .06], [e, F1 + .93, SB]], .034); wb(b, g, .11, 1.12, .11, e, .56, SA + .02, { r: .014 }); wg(b, g, new THREE.SphereGeometry(.068, 16, 12), e, 1.17, SA + .02);
@@ -4985,14 +5548,14 @@ function gallery(b, I, gl, mesh) {
   const e = X1 - SW, y = F1; for (const z of [SB + .10, 6.3, Z1 - .15]) { const a = aw(z) - .06; W2$h_wood(b, 'oak', a * 2, .20, .16, XM, y - .16, z, { c: DK, r: .014 }); } for (const x of [.55, 6.65]) { W2$h_wood(b, 'oak', .18, y - .26, .18, x, (y - .26) / 2, SB + .10, { c: DK, r: .018 }); for (const s of [-1, 1]) timberZ(b, x, y - .95, SB + .10, x + s * .62, y - .24, SB + .10, .10, DK); b.solid(x, SB + .10, .24, .24, { y0: -.1, y1: 2.6 }); }
   if (!gl) { for (const [x, a] of [[1.6, .03], [2.1, -.04], [4.9, .05]]) W2$h_wood(b, 'wood', .26, .04, 3.3, x, y - .04, 6.3, { ry: a, c: mul([.62, .50, .38], .9 + a * 3), r: .006 }); return; }
   const G = 'gallery', k = kind(G), L = [], w = .27; for (let x = XM - 4.62; x < XM + 4.62; x += w) L.push([w - .006, Z1 - SB - .02, .05, x + w / 2, y - .025, (SB + Z1) / 2, PI / 2]); mesh(Jo.planks9(k, L, 8)); slab(b, 'wood', [X0 + .1, SB, X1 - .1, Z1 - .02], y - .09, [], { dn: 1, c: [.86, .72, .55] });
-  { const x0 = XM - aw(SB) + .16, N = light$h_wood() ? 16 : 28; for (let i = 0; i <= N; i++) baluster(b, x0 + (e - x0) * i / N, y, SB + .06, .88, G); wr(b, G, [[x0 - .1, y + .92, SB + .06], [e, y + .92, SB + .06]], .036); wr(b, G, [[x0 - .1, y + .05, SB + .06], [e, y + .05, SB + .06]], .022, 6); wb(b, G, .11, 1.10, .11, e, y + .55, SB + .02, { r: .014 }); wg(b, G, new THREE.SphereGeometry(.068, 16, 12), e, y + 1.15, SB + .02); }
+  { const x0 = XM - aw(SB) + .16, N = light() ? 16 : 28; for (let i = 0; i <= N; i++) baluster(b, x0 + (e - x0) * i / N, y, SB + .06, .88, G); wr(b, G, [[x0 - .1, y + .92, SB + .06], [e, y + .92, SB + .06]], .036); wr(b, G, [[x0 - .1, y + .05, SB + .06], [e, y + .05, SB + .06]], .022, 6); wb(b, G, .11, 1.10, .11, e, y + .55, SB + .02, { r: .014 }); wg(b, G, new THREE.SphereGeometry(.068, 16, 12), e, y + 1.15, SB + .02); }
   // a long seat under the windows, with drawers in it, a rug, and something to read
   for (const s of [-1, 1]) { const x = XM + s * 1.98, W = 2.5; wb(b, G, W, .40, .46, x, y + .20, Z1 - .26, { r: .012 }); for (let i = 0; i < 3; i++) { wb(b, G, W / 3 - .06, .26, .03, x + (i - 1) * W / 3, y + .20, Z1 - .495); b.geo('brass', new THREE.SphereGeometry(.018, 12, 8), x + (i - 1) * W / 3, y + .20, Z1 - .515, { c: BR }); } W2$h_wood(b, 'cloth', W - .06, .10, .42, x, y + .45, Z1 - .27, { c: [.16, .24, .28], r: .04 }); for (const q of [-1, 1]) W2$h_wood(b, 'cloth', .40, .30, .13, x + q * .9, y + .63, Z1 - .13, { rx: -.22, rz: q * .08, c: q > 0 ? [.56, .42, .20] : [.42, .16, .12], r: .055 }); b.solid(x, Z1 - .26, W, .50, { y0: y - .1, y1: y + .5 }); } Room.rug(b, XM, 6.15, 2.6, 1.6, { look: 'blue', y }); I.lantern(b, XM - 1.3, y + 1.95, 6.2, headAt(XM - 1.3, 6.2), 9, { day: .7 }); I.lantern(b, XM + 1.9, y + 2.02, 5.4, headAt(XM + 1.9, 5.4), 6, { day: .6 });
   inside(b, .15, y, 5.35, PI / 2 + .25, () => { for (const q of [.78, .42, .06]) wb(b, G, 1.1, .05, .30, 0, q, 0, { r: .01 }); for (const s of [-1, 1]) wb(b, G, .05, .84, .30, s * .55, .42, 0, { r: .01 }); const R = RNG(17); for (const q of [.085, .445]) { let x = -.50; while (x < .46) { const t = .030 + R() * .035, h = .20 + R() * .09; W2$h_wood(b, 'cloth', t, h, .20, x + t / 2, q + h / 2, .01, { c: [[.36, .14, .10], [.14, .22, .28], [.42, .34, .18], [.18, .26, .16]][Math.floor(R() * 4)], r: .004 }); x += t + .004; } } b.geo('brass', new THREE.SphereGeometry(.13, 26, 18), -.25, .99, 0, { c: [.42, .56, .60] }); b.geo('brass', new THREE.TorusGeometry(.155, .008, 7, 36), -.25, .99, 0, { ry: .5, rz: .4, c: BR }); b.geo('brass', lathe$h_wood([[0, 0], [.08, 0], [.07, .02], [.015, .04], [.015, .06]], 20), -.25, .805, 0, { c: BR }); }); b.solid(.15, 5.35, .5, 1.1, { y0: y - .1, y1: y + 1.1 });
 }
 function deck(b, I, mesh) {
   const D = 'deck', k = kind(D), y = F1, x0 = XM - DW, x1 = XM + DW, L = [], n = 15, w = DW * 2 / n; for (let i = 0; i < n; i++) L.push([w - .012, DZ - Z1, .05, x0 + (i + .5) * w, y - .025, (Z1 + DZ) / 2, PI / 2]); mesh(Jo.planks9(k, L, 21)); slab(b, 'wood', [x0, Z1, x1, DZ], y - .10, [], { dn: 1, c: [.5, .4, .3] }); for (const x of [x0 + .1, x1 - .1]) { W2$h_wood(b, 'oak', .16, y - .1, .16, x, (y - .1) / 2, DZ - .12, { c: DK, r: .014 }); W2$h_wood(b, 'oak', .12, .16, DZ - Z1, x, y - .15, (Z1 + DZ) / 2, { c: DK, r: .012 }); }
-  const side = (p, q, N) => { for (let i = 0; i <= N; i++) baluster(b, p[0] + (q[0] - p[0]) * i / N, y, p[1] + (q[1] - p[1]) * i / N, .92, D); wr(b, D, [[p[0], y + .96, p[1]], [q[0], y + .96, q[1]]], .042); }; const lo = light$h_wood(); side([x0 + .06, Z1 + .30], [x0 + .06, DZ - .06], lo ? 7 : 13); side([x1 - .06, Z1 + .30], [x1 - .06, DZ - .06], lo ? 7 : 13); side([x0 + .06, DZ - .06], [x1 - .06, DZ - .06], lo ? 12 : 22); for (const x of [x0 + .06, x1 - .06]) { wb(b, D, .13, 1.2, .13, x, y + .60, DZ - .06, { r: .016 }); b.geo('brass', new THREE.SphereGeometry(.075, 18, 14), x, y + 1.26, DZ - .06, { c: BR }); }
+  const side = (p, q, N) => { for (let i = 0; i <= N; i++) baluster(b, p[0] + (q[0] - p[0]) * i / N, y, p[1] + (q[1] - p[1]) * i / N, .92, D); wr(b, D, [[p[0], y + .96, p[1]], [q[0], y + .96, q[1]]], .042); }; const lo = light(); side([x0 + .06, Z1 + .30], [x0 + .06, DZ - .06], lo ? 7 : 13); side([x1 - .06, Z1 + .30], [x1 - .06, DZ - .06], lo ? 7 : 13); side([x0 + .06, DZ - .06], [x1 - .06, DZ - .06], lo ? 12 : 22); for (const x of [x0 + .06, x1 - .06]) { wb(b, D, .13, 1.2, .13, x, y + .60, DZ - .06, { r: .016 }); b.geo('brass', new THREE.SphereGeometry(.075, 18, 14), x, y + 1.26, DZ - .06, { c: BR }); }
   // the hull goes on a little way outside: you see its planks next to the door
   inside(b, XM, 0, Z1 + .24, 0, () => { const o = { c: [.13, .22, .26], r: true }; b.quad('painted', [-6, -.02, 0], [-.50, -.02, 0], [-.50, 9, 0], [-6, 9, 0], o); b.quad('painted', [.50, -.02, 0], [6, -.02, 0], [6, 9, 0], [.50, 9, 0], o); b.quad('painted', [-.50, y + 2.0, 0], [.50, y + 2.0, 0], [.50, 9, 0], [-.50, 9, 0], o); for (const s of [-1, 1]) for (const x of [1.22, 2.42]) { W2$h_wood(b, 'painted', 1.14, 1.42, .06, s * x, WH + 1.41, .02, { c: [.62, .45, .19], r: .012 }); b.box('gloss', s * x, WH + .78, .045, .96, 1.27, .02, { c: [.12, .15, .17] }); for (const k of [-.24, 0, .24]) W2$h_wood(b, 'painted', .03, 1.27, .03, s * x + k, WH + 1.415, .06, { c: [.62, .56, .46], r: .004 }); } });
   inside(b, x1 - .42, y, 9.4, -PI / 2, () => { wb(b, D, 1.4, .05, .42, 0, .43, 0, { r: .012 }); wb(b, D, 1.4, .36, .05, 0, .72, -.20, { rx: -.12, r: .012 }); for (const s of [-1, 1]) wb(b, D, .07, .42, .38, s * .58, .21, 0, { r: .01 }); }); b.solid(x1 - .42, 9.4, .5, 1.4, { y0: y - .1, y1: y + .8 }); inside(b, x0 + .42, y, 9.9, 0, () => { b.geo('oak', lathe$h_wood([[0, 0], [.20, 0], [.235, .18], [.22, .36], [.20, .36], [.21, .18], [.18, .30], [0, .30]], 22), 0, 0, 0, { c: OK }); const R = RNG(5); for (let i = 0; i < 40; i++) { const a = R() * TAU, q = R() * .22, h = .32 + R() * .34; b.geo('cloth', new THREE.SphereGeometry(1, 7, 5), Math.cos(a) * q, h, Math.sin(a) * q, { s: [.05, .03, .05], rx: R(), c: i % 4 ? [.12, .22, .08] : [.55, .14, .12] }); } }); b.solid(x0 + .42, 9.9, .44, .44, { y0: y - .1, y1: y + .6 });
@@ -5124,7 +5687,7 @@ class Enchant extends Macro {
   }
   // ---------- the parts ----------
   grains() {
-    const n = this.maxG = light$craft_enchant() ? 2600 : 8600, I = this.gr = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(light$craft_enchant() ? .052 : .036), new THREE.MeshStandardMaterial({ roughness: .1, metalness: .15, envMapIntensity: 2.4, emissive: 0xffffff, emissiveIntensity: .0 }), n); I.count = 0; I.frustumCulled = false; I.receiveShadow = true; this.scene.add(I); this.gp = new Float32Array(n * 4); this.am = new Float32Array(SEG); this.O = new THREE.Object3D(); this.left = 1; this.dc = this.cols;
+    const n = this.maxG = light() ? 2600 : 8600, I = this.gr = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(light() ? .052 : .036), new THREE.MeshStandardMaterial({ roughness: .1, metalness: .15, envMapIntensity: 2.4, emissive: 0xffffff, emissiveIntensity: .0 }), n); I.count = 0; I.frustumCulled = false; I.receiveShadow = true; this.scene.add(I); this.gp = new Float32Array(n * 4); this.am = new Float32Array(SEG); this.O = new THREE.Object3D(); this.left = 1; this.dc = this.cols;
     const m = new THREE.Mesh(new THREE.RingGeometry(this.R - .2, this.R + .2, 120), new THREE.MeshBasicMaterial({ color: this.col, transparent: true, opacity: .1, depthWrite: false })); m.rotation.x = -PI / 2; m.position.y = .006; this.guide = m; this.scene.add(m);
   }
   grain(a, r, c) { const I = this.gr, i = I.count; if (i >= this.maxG) return; I.count++; const x = Math.cos(a) * r, z = Math.sin(a) * r, y = .02 + Math.random() * .05, O = this.O; this.gp.set([a, r, y, Math.random() * 6], i * 4); O.position.set(x, y, z); O.rotation.set(Math.random() * 6, Math.random() * 6, 0); const k = .55 + Math.random() * .9; O.scale.setScalar(k); O.updateMatrix(); I.setMatrixAt(i, O.matrix); I.setColorAt(i, tone(c).multiplyScalar(.6 + Math.random() * .8)); I.instanceMatrix.needsUpdate = true; I.instanceColor.needsUpdate = true; }
@@ -5159,7 +5722,7 @@ class Enchant extends Macro {
   u_circle(dt) {
     const h = this.hitPlane(0), T = this.T.horn; if (!h) return; T.position.x = damp(T.position.x, h.x, 22, dt); T.position.z = damp(T.position.z, h.z, 22, dt); T.position.y = damp(T.position.y, input.down ? .32 : .75, 12, dt); const a = Math.atan2(T.position.z, T.position.x), r = Math.hypot(T.position.x, T.position.z); let pour = input.down && this.left > 0 && r < 5.1 && T.position.y < .5; if (pour) {
       this.start(); const u = dt * SEG / 8.2, w = .75, off = Math.exp(-Math.pow(Math.max(0, Math.abs(r - this.R) - .12 * this.tol) / .24, 2)); this.left -= u / (SEG * 1.62); const c = ((a / TAU * SEG) % SEG + SEG) % SEG; let s = 0; const W = []; for (let d = -4; d <= 4; d++) { const i = ((Math.round(c) + d) % SEG + SEG) % SEG, q = Math.exp(-Math.pow((Math.round(c) + d - c) / w / 1.6, 2)); W.push([i, q]); s += q; } for (const [i, q] of W) this.am[i] += u * q / s * off; this.sp = (this.sp || 0) + u * (1 - off);
-      this.gn = (this.gn || 0) + u * (light$craft_enchant() ? 16 : 54); while (this.gn > 1) { this.gn--; this.grain(a + (Math.random() + Math.random() - 1) * .055 * 3.4 / this.R, r + (Math.random() + Math.random() - 1) * .17, this.dc[Math.floor(Math.random() * this.dc.length)]); } for (let i = 0; i < 3; i++) { const k = this.dc[Math.floor(Math.random() * this.dc.length)]; this.dust.add(T.position.x + (Math.random() - .5) * .1, T.position.y, T.position.z + (Math.random() - .5) * .1, (Math.random() - .5) * .4, -1.4, (Math.random() - .5) * .4, { life: .24, size: .055, c: [k.r * 1.3, k.g * 1.3, k.b * 1.3], a: .9 }); } }
+      this.gn = (this.gn || 0) + u * (light() ? 16 : 54); while (this.gn > 1) { this.gn--; this.grain(a + (Math.random() + Math.random() - 1) * .055 * 3.4 / this.R, r + (Math.random() + Math.random() - 1) * .17, this.dc[Math.floor(Math.random() * this.dc.length)]); } for (let i = 0; i < 3; i++) { const k = this.dc[Math.floor(Math.random() * this.dc.length)]; this.dust.add(T.position.x + (Math.random() - .5) * .1, T.position.y, T.position.z + (Math.random() - .5) * .1, (Math.random() - .5) * .4, -1.4, (Math.random() - .5) * .4, { life: .24, size: .055, c: [k.r * 1.3, k.g * 1.3, k.b * 1.3], a: .9 }); } }
     loop('grind', 0); loop('torch', pour ? .55 : 0, 2.6); const done = this.am.reduce((n, v) => n + (v > .42 ? 1 : 0), 0) / SEG; ui.gauge('ring', { label: 'Circle', v: done, text: `${Math.round(done * 100)}%` }); ui.gauge('dust', { label: 'Dust left', v: Math.max(0, this.left) }); this.fill.position.y = lerp(.45, 1.36, clamp(this.left)); this.fill.scale.setScalar(lerp(.3, 1, clamp(this.left))); this.guide.material.opacity = .09 + .05 * Math.sin(this.t * 3);
     if (done >= .985 || this.left <= 0) { let e = 0; for (const v of this.am) e += v < .42 ? 1 : clamp((Math.abs(v - 1) - .28 * this.tol) / .75); this.sc.circle = clamp(1 - e / SEG - (this.sp || 0) / SEG * .9); ui.flash(this.sc.circle > .85 ? 'Closed, and even' : this.sc.circle > .6 ? 'Closed' : 'Thin in places', this.sc.circle > .6 ? 'good' : 'bad'); sfx(this.sc.circle > .6 ? 'good' : 'bad'); this.go('sign'); }
   }
@@ -5695,139 +6258,6 @@ works.use8 = id => { if (id !== 'post') return false; letter(); return true; };
 return { bind, st, ORDER, morning, active, picture };
 })();
 const Tales9 = $glasstales;
-
-// ---- startwords.js
-const $startwords = (() => {
-// What people say on your first days, depending on the trade that you came to Caldmere with. The rules are in starts.js, the letter is in trades.js.
-// key: Josse, when you have seen the house and he gives you the key to a place where you can work. note: what lies on the table there (on paper, nobody reads it out). hi: the person who gave you the key, when you meet.
-// ask, thanks: the favour that Josse asks of you. q: the goals on the screen, [title, what to do]. mark: how you make yourself known if you have nothing for a stall.
-// What Ysolde Marchetti says to people who don't come as goldsmiths. hi: before you are in any guild. join: about the guild of your own trade. hall: why it only says "Guild Hall" over the door
-const YS = {
-  hi: {
-    clock: 'You live in Thale’s house, don’t you? And you repair clocks. Henrike Tack told me about you. She doesn’t talk much, but she talked about you for quite a while.',
-    glass: 'You live in Thale’s house, don’t you? And you work with glass. Astrid Dorrit told me about you. She doesn’t often praise anybody, so I was curious.',
-    cloth: 'You live in Thale’s house, don’t you? And you make clothes. Florian Ash told me about you. He talked for an hour, and I only wanted a button sewn on.',
-    smith: 'You live in Thale’s house, don’t you? And you’re the new blacksmith on the Millstream. Sunniva Garrow says that you know how to hold a hammer. From her, that’s a lot.',
-    wood: 'You live in Thale’s house, don’t you? And you have the woodworking shop in Linden Square. Anselm Birk told me. He’s very happy that somebody’s working in there again.',
-    herb: 'You live in Thale’s house, don’t you? And you have the herb shop in Linden Square. Half of my apprentices were coughing last winter. I wish you’d been here then.',
-    trade: 'You live in Thale’s house, don’t you? And you buy and sell goods. Lucian Gaunt told me about you. He thinks that you have a good eye for a price.',
-    brew: 'You live in Thale’s house, don’t you? And you have the small brewhouse on the Millstream. When the wind is right, I can smell the malt up here. I like it.',
-    inn: 'You live in Thale’s house, don’t you? And you have the cookshop in Linden Square. Two of my apprentices had their supper there yesterday. They told everybody about it.',
-    farm: 'You live in Thale’s house, don’t you? And you have a field outside the gate. Gudrun Thwaite told me about you. We don’t see many farmers in here, and I think that’s a pity.',
-    delve: 'You live in Thale’s house, don’t you? And you go down into the old cellars. Philippa Orme told me about you. Please be careful down there. I knew people who weren’t.',
-  },
-  hall: 'This was the hall of the goldsmiths once, and every other guild had a hall of its own. They sold them in the Hunger Winter, to buy grain. We were the only ones who kept ours. So I’ve had our name taken down from over the door. If one of the others ever comes back, it’ll need a place to meet, and this one is big enough for everybody.',
-  join: {
-    clock: 'You want to be in a guild for clockmakers? There isn’t one at the moment. Henrike Tack would have to start it again, and she hasn’t decided yet. But if you go on like this, I think that she’ll come to you herself.',
-    glass: 'You want to be in a guild for glassmakers? There isn’t one at the moment. Astrid Dorrit would have to start it again, and she thinks that nobody would join. Make a few more things, and show her that she’s wrong.',
-    cloth: 'You want to be in a guild for clothmakers? There isn’t one. There has never been one. Florian’s grandmother asked for it three times, and three times somebody in this chair told her that sewing isn’t a trade. I’ve read the letters, and I was ashamed. Make a few more pieces, and then talk to Florian.',
-    smith: 'You want to be in a guild for blacksmiths? There isn’t one at the moment. Sunniva Garrow would have to start it again, and until now she had nobody to start it with. Make a few more things at your forge, and see what she says.',
-    wood: 'You want to be in a guild for joiners? There isn’t one at the moment. Anselm Birk would have to start it again, and he’s waiting for somebody he can start it with. Make a few more things at your bench, and he’ll ask you. I know him.',
-    herb: 'You want to be in a guild for apothecaries? There isn’t one at the moment. They shared one with the brewers, and Matthias Kroll was the last head of it. He’s old now, and he doesn’t go out much. But he always hears when somebody is good at it.',
-    trade: 'You want to be in a guild for merchants? There isn’t one at the moment. Lucian Gaunt would have to start it again. He’ll want to see that you can sell things, and that you’re still here next month. After that, I think that he’ll ask you.',
-    brew: 'You want to be in a guild for brewers? There isn’t one at the moment. Matthias Kroll was the last head of it. He’s old now, and he doesn’t go out much. But brew a few more barrels, and he’ll smell it. He always does.',
-    inn: 'You want to be in a guild for cooks and innkeepers? There isn’t one at the moment. Roz Tarry would have to start it again, and she says that she has no time. Cook a little longer, and then ask her. I think that she’d like to.',
-    farm: 'You want to be in a guild for farmers? There isn’t one at the moment. Gudrun Thwaite would have to start it again. Bring in a few more harvests. She wants to know that somebody means it before she does anything.',
-    delve: 'You want to be in a guild for people who go down into the dungeons? There isn’t one at the moment. Philippa Orme would have to start it again, at the museum. Go down a few more times, and come back up again. That’s what she wants to see.',
-  },
-  debt: 'I’m afraid that no guild may take you in while there’s a debt on the house. It’s an old rule, and it’s the same for everybody. Settle it with Miss Quill at the Assay House, and then come and see me.',
-  after: 'Good morning. I walked past your banner just now, and I stopped for a moment. It’s good to see another one on that wall.',
-};
-const HOUSE = 'So, that’s the house. There’s a bed in it, and the roof doesn’t leak. It’ll be warmer once somebody lives in it.';
-const LATER = 'Come and see me when you’ve settled in. I’m always here in the lane.';
-const SW = {
-  gold: {
-    key: ['Your things came with the carter yesterday. I let him in, I hope that’s all right. He’s put the furnace by the chimney, and your bench is under the window, where Osric’s used to be.', 'It’s good to see a bench in there again. I stood in the door for a while, after he’d gone.'],
-  },
-  clock: {
-    key: ['Henrike Tack looks after the big clock in the tower. She has a little shop in Linden Square, the house with the clock over the door, and she’s got no time for it.', 'I told her that you once sat up all night with somebody else’s watch, and didn’t want any money for it. She said that was foolish of you. And then she went and got the key.'],
-    note: ['“The lamp by the bench smokes if you turn it up too far. There’s some brass on the shelf, that will do for the beginning.”', '“Build something small first, so that you get to know the tools. And wipe your feet. Dust is worse than rust. Henrike Tack”'],
-    hi: ['So it’s you. Josse told me about that watch. Did it run afterwards? Yes? Good. That’s the only thing I wanted to know.', 'The shop’s yours, I won’t come and look over your shoulder. But if a wheel sticks and you can’t find out why, come up here. It’s nearly always the third one.'],
-    ask: ['I walked past your shop last night, and it was ticking. I stood there for a bit. It’s nice when something else is awake.', 'We used to have a clock in the kitchen, Annis and I. When it said a quarter to six, she handed me my coat. In the Hunger Winter we sold it for flour, and since then I’ve been looking out of the window to see how dark it is.', 'Would you make me one? A small one will do. I only need to know when it’s a quarter to six.'],
-    thanks: ['Listen to that! I’d forgotten that you can hear them from the next room.', 'A quarter to six. I’ll have to get my coat myself, but I’ll be on time. Here, this is for you. I’ve been saving up for it.'],
-    q: { first: ['The first clock', 'Build a small clock at the bench in your shop. There’s brass underneath it.'], sale: ['Clocks from other people', 'Look at the clocks in your window that want mending, and take one of them on.'], fav: ['A clock for Josse', 'Build a small clock for Josse’s kitchen, and take it to him.'] },
-  },
-  glass: {
-    key: ['Astrid Dorrit has a house on the Millstream, with a glass over the door. There’s a small furnace in it, but she works out on the shore, because she needs the space.', 'I told her about the lamp glass that you carried into the mine. She only asked whether it was still warm. And then she gave me the key.'],
-    note: ['“The furnace draws well when the wind comes from the west. When it doesn’t, open the door at the back.”', '“Rods are in the box, and the lamp’s full. Make a bead. If the first one falls off, that’s normal. Astrid Dorrit”'],
-    hi: ['You’re the one with the lamp glass. I wanted to see your hands. Yes, I thought so. You’ve got the same scars there as I have.', 'Coal costs more than sand, that’s all you need to know about this trade. Never let the fire burn for nothing. And come out here when you want to try something bigger.'],
-    ask: ['There’s been a blue light in your window for a few evenings now. I noticed it straight away. I always notice lights.', 'My Annis had a string of glass beads. In the Hunger Winter she gave them away, one after the other, for milk. It was for the children next door. At the end she only had the string.', 'I’d like to put a bead on it again. Would you make me one? The colour doesn’t matter.'],
-    thanks: ['Look, you can see the whole lane in it, upside down.', 'I’ll put it on the string, and then I’ll take it to her. She’s in the yard at St Orrin’s. Here, please, take this. I’ve been saving up for it.'],
-    q: { first: ['The first bead', 'Make a glass bead at the lamp in your workshop.'], sale: ['What people would like', 'Somebody has written on your slate what they’d like to have. Make it, and hand it over.'], fav: ['A bead for Josse', 'Make a glass bead for Josse, and take it to him.'] },
-  },
-  smith: {
-    key: ['Sunniva Garrow has the smithy next door. She’s also got a small forge on the Millstream, the house with the anvil over the door. Her uncle worked there, and it’s been cold since he died.', 'I told her how you came running up the hill with a hot iron bar. She didn’t say much. She went inside, and then she came back with the key.'],
-    note: ['“There’s coal in the bin and some iron under the bench. The bellows squeak. They’ve always done that, so leave them.”', '“Start with a hook. Everybody can use a hook. Sunniva Garrow”'],
-    hi: ['You’re the one with the iron bar. Did you burn yourself? Of course you did. Show me. ... That’s healed well.', 'My uncle’s forge is small, but the anvil’s better than mine. Don’t tell anybody. If you need iron, buy it before you run out, and not after.'],
-    ask: ['I saw sparks coming out of your chimney last night, and I nearly rang the fire bell. And then I heard the hammer.', 'When Annis was alive, there was always a lantern hanging next to our door, so that I’d see it from far away when I came home. Then the hook broke off, and I never had it mended. There was nobody there any more to light the lantern.', 'But I’d like to have it there again. Would you make me a hook?'],
-    thanks: ['That’s a good hook. That would hold the lantern, and the door as well.', 'I’ll put it up now, before my round. Then there’s a light on when I come home. Here, this is for you, I’ve put it aside.'],
-    q: { first: ['The first hook', 'Forge a hook at the anvil. There’s some iron in your store.'], sale: ['What people need', 'Somebody has written on your slate what they need. Make it, and hand it over.'], fav: ['A hook for Josse', 'Forge a hook for the lantern next to Josse’s door, and take it to him.'] }, mark: 'There’s always something on the slate by your door.',
-  },
-  cloth: {
-    ask: ['There’s a light in the big house again. You can see the windows from the bridge, all of them at once. I’ve stopped there twice already, just to look.', 'My Annis used to make my shirts. This is the last one. I’ve turned the collar twice, and now there’s no side left that I could turn it to.', 'I’ve never bought a shirt. I wouldn’t know how you do that. Would you make me one? You can choose the colour. She always chose it, too.'],
-    thanks: ['It fits. And I never told you my size.', 'I’ll keep the old one. She sewed a little J into the collar, so that it wouldn’t get mixed up with my brother’s. You have to know where it is, or you don’t find it.', 'I’m going to put this on for my round tonight. Here, please, take it. I’ve been saving up for it.'],
-    q: { first: ['The first piece that isn’t grey', 'Make an apron at the cutting table in your workshop. Or make something else. It can be any colour, as long as it isn’t grey.'], sale: ['What people would like', 'The order book is lying on the small desk next to the door. Make what somebody has asked for, and take it to them.'], fav: ['A shirt for Josse', 'Make a shirt for Josse, and take it to him.'] }, mark: 'There’s always something in the order book, and what you make sells at your stall as well.',
-  },
-  wood: {
-    key: ['But you can’t saw planks in there. You’d be through the window with the first one. So I’ve asked around. Anselm Birk has a workshop in Linden Square, the house with the plane over the door, and he doesn’t use it any more.', 'He says that somebody who builds a sledge for a stranger can have the key. Here it is. And he’s left some wood there for you.'],
-    note: ['“The bench is level, I checked it yesterday. The saw pulls to the left a little. There are boards in the rack, birch and pine, and they’re yours.”', '“Make a spoon first. Everybody needs one. Anselm Birk”'],
-    hi: ['So you’re the one with the sledge! Josse told me. Two boards and a cord, in the dark, in the snow. And it held all the way down?', 'I built that workshop when I was twenty. I’m glad that somebody’s in it again. If you need wood, go to Gerda Holt. She’ll show you which trees you can have.'],
-    ask: ['I went past your workshop last night. There was still a light on, and there were shavings all the way to the door.', 'My Annis had a wooden spoon from her mother. In the Hunger Winter we burned it, and the chairs too. It didn’t even make the kettle warm.', 'I’ve been eating with a tin one since then, and I don’t like it. Would you make me a wooden one?'],
-    thanks: ['Oh, that’s smooth. And it’s so light! Hers was a bit flat on one side, because she always stirred the same way round.', 'I’ll have soup tonight. Here, take this. I’ve put it aside for you.'],
-    q: { first: ['The first spoon', 'Make a wooden spoon at the bench in your workshop. The boards in the rack are yours.'], sale: ['Names on the slate', 'Somebody has written on your slate what they’d like to have. Make it, and hand it over.'], fav: ['A spoon for Josse', 'Make a wooden spoon for Josse, and take it to him.'] },
-  },
-  herb: {
-    key: ['Bettany Reeve has a shop in Linden Square, the house with the mortar over the door. But she’d rather be outside with her flower cart, so it’s nearly always shut.', 'I told her that you sat with a stranger for three nights, and changed his bandages. She had to sit down for a moment. And then she gave me the key.'],
-    note: ['“There’s thyme in the third drawer from the left, and honey on the shelf. Everything else has a label, and most of the labels are right.”', '“Half the town’s got a cough at the moment, so that’s where I’d start. Bettany Reeve”'],
-    hi: ['It’s you! Josse told me about the three nights. Did you sleep at all? No, you didn’t, I can imagine.', 'I know a lot about plants, but not much about people. You’re better at that. So if you need something that grows, come to me. And I’ll send you everybody who’s got a sore throat.'],
-    ask: ['You can always hear me coming, can’t you? It’s this cough. I’ve been breathing lamp smoke for fifty years.', 'Annis used to make me a syrup for it. There was thyme in it, and honey, and one more thing that she wouldn’t tell me. She thought it was funny that I couldn’t guess it.', 'Would you make me two bottles of something? It doesn’t have to be hers. I’d just like to sleep through the night again.'],
-    thanks: ['Thyme. And honey. And what’s that, at the end? No, don’t tell me. She never did either.', 'Thank you. I think I’ll go to bed early tonight. Here, this is for you.'],
-    q: { first: ['Something for a cough', 'Make two bottles of cough syrup at the bench in your shop.'], sale: ['The first bottles', 'Sell something that you’ve made. The slate in your shop says who needs what.'], fav: ['Syrup for Josse', 'Make two bottles of cough syrup for Josse, and take them to him.'] }, mark: 'The slate in your shop says who needs what.',
-  },
-  trade: {
-    key: ['Lucian Gaunt from the auction house has a storehouse in Linden Square, the house with the scales over the door. There’s a cart in it, and a carter who hasn’t got enough to do.', 'I told him that you threw half your goods in the ditch, because somebody needed the space. He went quite pale. And then he said that he’d like to see what you do with the other half. Here’s the key.'],
-    note: ['“You’ll find four sacks of salt and three boxes of candles. They belonged to somebody who couldn’t pay his rent, and now they belong to you.”', '“Read the prices before you sell anything, and then sell to somebody who needs it. Lucian Gaunt”'],
-    hi: ['Ah, the pedlar with the empty cart! I’ve told that story at three dinners, and nobody believes me.', 'I’ll be honest with you. I don’t give keys away because I’m kind. I think that somebody who’ll be trusted by strangers can get rich in this town. Prove me right, would you?'],
-    ask: ['I’ve heard that you’ve got a cart and a carter now! I’ve got a ladder.', 'That’s what I wanted to talk to you about. Annis spliced the rope on it for me, the year before she died. It’s thirty feet long, and about six feet of it are still any good. I should have changed it a long time ago, I know.', 'Would you get me a new one? A whole coil. I never know what things like that should cost.'],
-    thanks: ['That’s proper rope. It smells of ships!', 'I’ll keep the good end of the old one, for the handle. Six feet are enough to hold on to. Here, this is for you.'],
-    q: { first: ['The first deal', 'Look at the prices of the day in your storehouse, and sell the salt or the candles to somebody who needs them.'], sale: ['Buying and selling', 'Buy something that’s cheap here today, and sell it for more.'], fav: ['A rope for Josse', 'Buy a coil of rope for Josse’s ladder, and take it to him.'] }, mark: 'Buy what’s cheap here, and sell it where they’re short of it.',
-  },
-  brew: {
-    key: ['Hamish Staveley makes barrels on the Millstream. He’s got a little brewhouse there as well, the one with the tankard over the door. But he says that he’s better at drinking it than at making it.', 'I told him how you put a malt sack round a stranger’s shoulders, so that he wouldn’t freeze. He laughed, and then he was quiet for a bit, and then he gave me the key.'],
-    note: ['“The copper’s clean, I scrubbed it. There’s malt for one brew, and some hops. The tap on the left drips.”', '“Small ale’s the easiest, and everybody drinks it. You have to wait for it, though, that’s the hard part. Hamish Staveley”'],
-    hi: ['It’s the one with the malt sack! Come here, let me look at you. I’d have thought you’d be bigger.', 'I make barrels, and you fill them. That suits me very well. And if you ever have one that’s turned out wrong, don’t pour it away. Bring it here, and we’ll decide together how wrong it is.'],
-    ask: ['It smells of warm bread all along the Millstream when you’ve got the kettle on. I’ve changed my round, so that I come past there twice.', 'The lamplighters have a supper together, once a year. There used to be eleven of us, and now there are four. Annis always got us the barrel. Since she died we’ve been drinking water, and telling each other how healthy it is.', 'Would you brew us some small ale? Nothing strong. We all have to go up ladders afterwards.'],
-    thanks: ['Can I try it? Only a mouthful. ... Oh, yes. That’s what it used to taste like.', 'I’ll roll it over there this evening. Come along, if you don’t mind four old men and their stories. Here, we’ve all put something in.'],
-    q: { first: ['The first barrel', 'Brew a small ale, give it time to work, and fill it into barrels.'], sale: ['Somebody who’s thirsty', 'Sell a barrel. The book in your brewhouse says who would like one.'], fav: ['A barrel for Josse', 'Brew a barrel of small ale for the lamplighters’ supper, and tell Josse when it’s ready.'] }, mark: 'The book in your brewhouse says who would like a barrel.',
-  },
-  inn: {
-    key: ['Roz Tarry has the Drowned Lantern, down at the harbour. And she’s got a little cookshop in Linden Square, the house with the bed over the door. Two tables and a range. But she can’t be in two places.', 'I told her that you took somebody in who couldn’t pay, and left his page in the book empty. She said that’s how you lose an inn. And then she wiped her eyes and gave me the key.'],
-    note: ['“There’s a sack of vegetables in the cupboard, and the casks are full. The left ring gets hotter than the right one.”', '“Cook soup. Then open the door, so that they can smell it. They’ll come in by themselves, from eleven in the morning until eleven at night. Roz”'],
-    hi: ['So you’re the one with the empty page! Come here, love. No, closer, I can’t hug you from there.', 'Two things, and then I’ll leave you alone. Be friendly to the ones who complain, they’re the ones who come back. And eat something yourself before you open, or you’ll be horrible by three o’clock.'],
-    ask: ['I looked in at your window yesterday. There were people sitting in there, eating. I didn’t want to disturb you, so I just stood there and smelled it.', 'On Fridays, Annis made soup for everybody in the lane who was on their own. A big pot, and the door was open. After she died I tried it myself once. Nobody said anything. But nobody came the next week either.', 'Would you make it for us? Three bowls are enough. There aren’t so many of us left.'],
-    thanks: ['It’s still hot! Wait, I’ll put a cloth round it. The two ladies from number nine have been sitting there with their spoons since four.', 'I’ll leave the door open, like she did. Here, take this, please. I know what vegetables cost.'],
-    q: { first: ['The first pot of soup', 'Cook some vegetable soup in your cookshop. What you need is in the cupboard.'], sale: ['The first guests', 'People come in between eleven in the morning and eleven at night. Ask them what they’d like, and bring it to them.'], fav: ['Soup for Josse', 'Cook three bowls of vegetable soup for Josse and his neighbours, and tell him when it’s ready.'] }, mark: 'Your guests come between eleven in the morning and eleven at night.',
-  },
-  farm: {
-    key: ['Gudrun Thwaite has got land behind the gate of the old Larkin farm, more than she can manage. She’s giving you four strips of it. Her store’s in Linden Square, the house with the wheat over the door, and the cart at the back takes you out there.', 'One of the strips is ripe, she says. I told her about the night in your barn, and she said that somebody who’s good to strangers will be good to her potatoes too. Here’s the key.'],
-    note: ['“The potatoes have to come out of the ground this week. The other three strips are ploughed. Seeds are in the chest, pay me when you can.”', '“The mare knows the way. Don’t let her tell you that she’s hungry. Gudrun Thwaite”'],
-    hi: ['Ah, the warm barn. Josse told me. Did he snore? They always snore when they’ve been cold.', 'You know what you’re doing, so I won’t tell you how to hold a hoe. But the soil here’s heavier than where you come from. Give it time to dry after the rain. That’s all.'],
-    ask: ['You’ve got soil on your boots. No, leave it, I like that! It’s a long time since anybody brought a bit of field into this lane.', 'Every autumn Annis put potatoes in the ashes, down at the harbour, under the last lamp. And the children came running from everywhere. I’ve still got the pan that she used. I just never had any potatoes that were good enough.', 'Could I have a dozen of yours? The ones in the shops taste of cellar.'],
-    thanks: ['Look at them, they’ve still got the field on them! You just rub it off with your thumb.', 'I’ll light the fire tonight, under the last lamp. If you hear children shouting, that’s us. Here, this is for you.'],
-    q: { first: ['The first harvest', 'One of your four strips is ripe. The cart at the back of your store takes you there.'], sale: ['Off to market', 'Sell some of what you’ve brought in.'], fav: ['A dozen potatoes', 'Take Josse twelve of your potatoes.'] }, mark: 'Plant all four strips, and sell what you bring in.',
-  },
-  delve: {
-    key: ['Philippa Orme from the museum has a house on the Millstream, with a lantern over the door. It’s got a hole in the floor. She says that’s the best thing about it.', 'I told her that you came through a wall with a rope, because somebody was knocking. She wants to meet you as soon as possible. And she’s sent you the key.'],
-    note: ['“The shaft goes down to the old cellars. The first floor is mostly rats, and the second one mostly isn’t.”', '“There’s a sword on the rack, it’s from the museum, so please bring it back in one piece. Yourself as well. Come up while you still can. That’s the whole secret. Philippa Orme”'],
-    hi: ['You’re the one who came through the wall! I’ve got a hundred questions. What was it made of? Was there any plaster on it? Did you keep a piece?', 'No? Next time, please. Everything that you find down there tells us something. I’ll pay you for whatever’s old, and even more if you can tell me where it was lying.'],
-    ask: ['They tell me that you go down into the cellars on purpose. I’ve never understood that. I put lights up, and you go where there aren’t any.', 'But there used to be some. When I was a boy, my father looked after the lamps down there. He told me that there’s a bracket on the second floor, next to the stairs, with his letters scratched into it. I’ve never dared to go and look.', 'When you’re on the second floor one day, would you see whether it’s still there? You don’t have to bring it up. I’d just like to know.'],
-    thanks: ['It’s still there? And the letters as well? He always said that he’d scratched them in for both of us.', 'Sixty years, and you could still hang a lamp on it. Here, take this. No, take it, I’ve wanted to ask somebody that since I was nine.'],
-    q: { first: ['Down the shaft', 'Climb down the shaft in your house, look around on the first floor, and come back up on your own feet with something in your purse.'], sale: ['What it’s worth', 'Bring up something that somebody will pay for. The table with the maps says who’s looking for what.'], fav: ['Where the lamp used to hang', 'Find the iron arm on the second floor of the old cellars, next to the stairs down, and look at the letters on it. Your compass and your map show you where it is.'] }, mark: 'Whatever you bring up from the cellars counts, and so do the jobs on the table with the maps.',
-  },
-};
-return { YS, HOUSE, LATER, SW };
-})();
-const { SW, HOUSE, LATER: LATER$starts, YS } = $startwords;
 // ---- craft_filigree.js
 const $craft_filigree = (() => {
 // Filigree at the bench: draw the wire, twist it, lay it into the pattern, set the grains, and solder it all in one go.
@@ -5972,6 +6402,171 @@ class Filigree extends Macro {
 return { Filigree };
 })();
 const { Filigree } = $craft_filigree;
+// ---- wedding.js
+const $wedding = (() => {
+// Asking somebody to marry you, the wedding in the chapel, and the evening after it in the hall of Hollin House. What people say is in wedlines.js.
+// S.love.eng: { k, r: [their ring, yours], w: { d: day, f: flowers, m: music, b: who stands next to you } }. S.love.wed: { k, d: day, v: what you promised, pic, eve: 1 while the evening lasts, ann }
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+let G = null, W = null; const wait = ms => new Promise(r => setTimeout(r, ms)), anyOf = L => L[Math.floor(Math.random() * L.length)], rk = L => L[Math.min(L.length - 1, rankAny())];
+const eng = () => S?.love?.eng, wed = () => S?.love?.wed; const married = k => wed() && wed().k === (k || partner());
+const feastOn = () => wed()?.eve === S.day && !wed().end;
+
+// ---------- asking ----------
+const ringsOf = () => (S.items || []).filter(i => DESIGNS[i.design]?.kind === 'Ring' && !i.by && i.q >= .85 && !onYou(i));
+homeMore.push(k => {
+  if (wed()) return []; const q = by(k), e = eng(); if (e) return [{ t: 'Talk about the wedding', fn: () => G.say(k, !e.w ? 'I\u2019m ready whenever you are. Brother Osmund knows about it, I think. I told him twice, but he may have heard something else.' : e.w.d > S.day ? `${e.w.d - S.day > 1 ? `Only ${e.w.d - S.day} more days!` : 'Tomorrow!'} I\u2019m not nervous. I\u2019ve only been awake since three.` : 'It\u2019s today! You shouldn\u2019t even see me yet! Go on, go to the chapel, I\u2019ll be there.', [{ t: 'Goodbye', fn: () => close() }]) }];
+  if (!q?.in || S.day - q.in < 3) return []; const n = ringsOf().length; return [{ t: fill('Ask {him} to marry you', k), note: n < 2 ? 'You need two rings for this, both judged 85 or better' : 'You have the rings for it', fn: () => propose(k) }];
+});
+function propose(k) {
+  if (ringsOf().length < 2) return P.note('Two rings', ['There have to be two of them, one for each of you. Of course you want to make them yourself.', `They should both be judged 85 or better, and they have to be in your store, not on your finger or in the shop window. ${ringsOf().length ? 'You have one so far.' : ''}`], null, 'All right');
+  G.choose(fill('The ring for {n}', k), ringsOf(), a => setTimeout(() => G.choose('And the one for you', ringsOf().filter(i => i !== a), async b => {
+    G.take(a); G.take(b); love().eng = { k, r: [a, b] }; sfx('ring'); G.save(); const y = VOWS[k].yes;
+    G.say(k, y[0], [{ t: fill('\u201cWill you marry me?\u201d', k), fn: () => G.say(k, y[1], [{ t: fill('Kiss {him}', k), fn: () => { close(true); (S.log ||= []).push(`Day ${S.day}. You asked ${CAST[k].n} to marry you, and the answer was yes.`); sfx('quest'); toast(fill('You and {n} are engaged.', k), 'good', 8000); setTimeout(() => P.note('Engaged', [fill('You sit on the edge of the bed together for a long time, and {n} keeps looking at the rings.', k), 'Weddings are held in the chapel in St Orrin\u2019s Yard. Brother Osmund will help you to choose a day.'], null, 'Good'), 900); G.save(); } }]) }]);
+  }), 200));
+}
+
+// ---------- the plans ----------
+const FL = [['Meadow flowers', 'Marigolds, chamomile and mint. The children from the lane want to pick them.', 0, ['marigold', 'chamomile', 'mint']], ['White lilies', 'Lilies and lavender, with white ribbons from Nettie Fairweather.', 1, ['lily', 'lavender', 'lily']], ['Irises and moonflowers', 'From Bettany Reeve\u2019s own beds. The moonflowers shine a little.', 2.4, ['iris', 'moonflower', 'skybell']]];
+const MU = [['Four strings', 'Slow and warm.', 'wedding'], ['The orchestra of the playhouse', 'It begins quietly, and then the sun comes up.', 'wedding2'], ['Just a piano', 'They can carry one over from the library.', 'wedding3']], DAYS = [[1, 'Tomorrow'], [3, 'In three days'], [7, 'In a week']];
+const price = f => Math.round(FL[f][2] * rk([25, 60, 180, 450, 900, 1500])), friends = n => Object.keys(FOLK).filter(k => S.folk?.[k]?.met && lvOf(k) >= n && k !== eng()?.k && k !== 'osmund' && CAST[k]).sort((a, b) => lvOf(b) - lvOf(a));
+function plan() {
+  const e = eng(), F = friends(2).slice(0, 8), c = { d: 1, f: 0, m: 0, b: F[0] || null, ...(e.w ? { ...e.w, d: 1 } : {}) }, was = e.w ? price(e.w.f) : 0;
+  P.sheet('Your wedding', fill('You and {n}, in the chapel. The feast is in the evening, at Hollin House', e.k), () => {
+    const box = el('div'), row = (T, L, key, note) => [P.h4(T), el('div', 'acts wrap', ...L.map(([v, t]) => btn(t, () => { c[key] = v; draw(); }, { pri: c[key] === v }))), note ? el('p', 'note', note) : null];
+    const draw = () => { const m = Math.max(0, price(c.f) - was); box.replaceChildren(...[...row('When', DAYS, 'd'), ...row('Flowers', FL.map((f, i) => [i, `${f[0]}${price(i) ? `, ${crowns(price(i))}` : ''}`]), 'f', FL[c.f][1]), ...row('Music', MU.map((q, i) => [i, q[0]]), 'm', MU[c.m][1]), ...(F.length ? row('Who stands next to you', F.map(k => [k, CAST[k].n]), 'b') : []), el('div', 'acts', btn(m ? `That is how we want it, ${crowns(m)}` : 'That is how we want it', () => { if (m && !pay(m)) return; e.w = { ...c, d: S.day + c.d }; close(true); sfx('quest'); G.save(); say('osmund', `${c.d > 1 ? 'Good, good! I\u2019ll write it on the door.' : 'Tomorrow? So soon? All right, all right! I\u2019ll sweep again.'} Two o\u2019clock in the afternoon. If you come in the morning, you\u2019ll have to wait, so come when you\u2019re ready. I\u2019ll tell everybody.`, [bye()]); toast(`Your wedding is ${c.d > 1 ? `in ${c.d} days` : 'tomorrow'}. Be at the chapel before five in the afternoon.`, 'good', 9000); }, { pri: 1, off: S.money < m }), btn('Think about it a little longer', () => close()))].filter(Boolean)); };
+    draw(); return box;
+  }, { size: 'mid' });
+}
+const today = () => eng()?.w && eng().w.d <= S.day, early = () => S.hour < 17.2;
+function morning(L) {
+  const e = eng(), w = wed(); if (e?.w) { if (e.w.d < S.day) { e.w.d = S.day; L.push('Everybody was at the chapel yesterday, only you weren\u2019t. Brother Osmund has told them all to come again today. Nobody is angry, but they are a little hungry.'); } else if (e.w.d === S.day) L.push('This is the day of your wedding. Be at the chapel in St Orrin\u2019s Yard before five in the afternoon.'); else if (e.w.d === S.day + 1) L.push('Your wedding is tomorrow.'); }
+  if (w) { if (w.eve && w.eve < S.day && !w.end) L.push(`Your guests stayed until midnight. ${gifts()}`); const n = S.day - w.d; if (n > 0 && n % 28 === 0 && w.ann !== S.day) { w.ann = S.day; delete w.said; const c = rk([40, 100, 260, 600, 1200, 2000]); w.gift = c; S.trin.wine = (S.trin.wine || 0) + 1; earn(c); S.trin.posy = (S.trin.posy || 0) + 1; L.push(fill(`You and {n} were married on this day. There are flowers next to your cup, a bottle of wine, and an envelope from the neighbours with ${crowns(c)} in it.`, w.k)); } }
+}
+
+function active() {
+  const e = eng(); if (!e) return []; if (!e.w) return [{ t: 'Your wedding', s: 'Talk to Brother Osmund in the chapel in St Orrin\u2019s Yard, and choose a day.', at: 'chapel' }]; const n = e.w.d - S.day; return [{ t: 'Your wedding', s: n > 1 ? `It is in ${n} days, in the chapel.` : n === 1 ? 'It is tomorrow afternoon, in the chapel.' : 'It is today! Go to the chapel in St Orrin\u2019s Yard before five in the afternoon.', at: 'chapel' }];
+}
+
+// ---------- in the chapel ----------
+const put = (name, role, text, opts, pitch, k) => new Promise(r => { talk(name, role, text, opts.map((t, i) => ({ t, fn: () => r(i) })), { pitch, quiet: !pitch, onClose: () => { if (W) W.who = null; r(-1); } }); if (W) W.who = k; });
+const osm = (t, o = ['Go on']) => put(CAST.osmund.n, '', fill(t, W.k), o, CAST.osmund.pitch, 'osmund'), they = (t, o = ['Go on']) => put(CAST[W.k].n, '', fill(t, W.k), o, CAST[W.k].pitch || 1, W.k), tells = (t, o = ['Go on']) => put('Your wedding', '', fill(t, W.k), o.map(q => fill(q, W.k)), 0, null);
+// What they wear on the day
+const DR = {}, dressed = k => { const s = CAST[k], f = s.f; return DR[k] ||= { ...s, id: 'wed-' + k, hat: undefined, shawl: undefined, apron: undefined, out: f ? 'dress' : 'coat', c1: f ? 0xe9e0cc : 0x2e3a50, c2: f ? 0xf0e9da : 0x2a2c34, c3: 0xf4eee0, rich: 1, smile: Math.max(.5, s.smile || 0) }; };
+const glow = (p, k) => { for (const q of p.own || []) if (q.emissive) q.emissive.setHex(SKIN[p.s.skin ?? 0]).multiplyScalar(k); };
+const flower = (k, s) => { const m = new THREE.Mesh(bunchGeo(k), floraMat()); m.scale.setScalar(s); m.castShadow = m.receiveShadow = true; return m; };
+function set(I) {
+  const lo = quality.id === 'phone' || quality.level === 'low', e = eng(), g = W.g = new THREE.Group(), N = lo ? 11 : 22, add = (spec, x, y, z, yaw, act, o = {}) => { const p = new Person(spec, I.scene); p.place(x, y, z, yaw); p.act = act; p.update(.5); W.ps.push({ p, x, y, z, yaw, act, ...o }); return p; }; I.scene.add(g); W.ps = []; W.I = I;
+  W.p = add(dressed(W.k), -.5, 0, -4.72, .5, CAST[W.k].f ? 'clasp' : 'idle', { me: 1, k: W.k }); glow(W.p, .05); W.o = add(CAST.osmund, .42, 0, -5.28, -.15, 'clasp', { k: 'osmund' }); glow(W.o, .045); if (e.w.b) add(CAST[e.w.b], 1.55, 0, -3.75, -2.4, 'clasp', { k: e.w.b, by: 1 });
+  // the children sit in front, then your friends, and then people from the street
+  const K = kids().filter(c => stageOf(c) > 0).map(c => [specOf(c), 1]), F = friends(1).filter(k => k !== e.w.b).map(k => [CAST[k], 0, k]), L = [...K, ...F]; for (let i = 0; L.length < (lo ? 9 : 16) && i < CROWD.length; i++) L.push([CROWD[(i * 5 + 1) % CROWD.length], 0]); const X = [-1.5, 1.5, -2.45, 2.45, -3.3, 3.3], rows = [...PEWS].reverse();
+  L.slice(0, N).forEach(([s, kid, k], i) => { const x = X[i % 6] + ((i * 7) % 5 - 2) * .05, z = rows[Math.floor(i / 6)]; add(s, x, kid ? .16 : 0, z, PI + (x > 0 ? .06 : -.06), 'sit', { kid, k, seat: 1, ph: i * 1.7 }); });
+  // flowers at the end of every pew, two jugs in front of the altar, and some in their hand
+  const f = FL[e.w.f][3]; rows.forEach((z, r) => { for (const s of [-1, 1]) { const m = flower(f[(r + (s > 0)) % 3], .62); m.position.set(s * .9, .5, z + .1); m.rotation.set(0, r * 1.3, -s * .12); g.add(m); } }); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const m = flower(f[i], .95); m.position.set(s * (1.42 + (i % 2) * .16), .0, -5.42 + (i - 1) * .16); m.rotation.y = i * 2 + s; g.add(m); } for (const s of [-1, 1]) { const m = flower(f[1], .5); m.position.set(s * .42, .975, -6.0); g.add(m); }
+  W.fl = new Particles(I.scene, lo ? 160 : 420, false, 0); W.t = 0; W.step = 'walk'; I.w.pos.set(0, 0, 5.9); I.w.yaw = 0; I.w.pitch = -.02; W.hot = I.hot; I.hot = []; setArea(MU[e.w.m][2]);
+}
+function clear(I) { if (!W) return; for (const q of W.ps) { glow(q.p, 0); q.p.dispose(); } I.scene.remove(W.g); if (W.fl) { I.scene.remove(W.fl.o); W.fl.g.dispose(); W.fl.m.dispose(); } if (W.hot) I.hot = W.hot; I.view = null; W = null; CHAPEL.wed = null; }
+CHAPEL.enter = I => { if (W && !W.ps) set(I); }; CHAPEL.leave = I => clear(I);
+CHAPEL.more = (I, dt) => {
+  if (!W || W.I !== I) return; const w = I.w, C = I.camera; W.t += dt;
+  if (W.step === 'walk') { /* you may look round on the way, but your feet know where to go */ const T = 11.5, u = clamp(W.t / T), z = lerp(5.9, -3.7, u < .06 ? u * u / .12 : u > .9 ? 1 - (1 - u) * (1 - u) * 5 : u); W.v = dt ? Math.abs(z - w.pos.z) / dt : 0; w.pos.set(lerp(0, .3, smooth(.8, 1, u)), 0, z); w.vel.set(0, 0, 0); w.yaw += Math.atan2(Math.sin(-w.yaw), Math.cos(-w.yaw)) * Math.min(1, dt * .5); W.b = (W.b || 0) + dt * W.v; if (W.b > .72) { W.b = 0; sfx('step', 'stone'); } if (u >= 1) W.step = 'there'; }
+  for (const q of W.ps) {
+    const p = q.p; if (W.who && W.who === q.k) p.talk = .3; const eye = q.seat ? W.step === 'walk' || W.step === 'out' : 1; p.look = eye ? C.position : q.seat ? W.who === 'osmund' ? W.o.headPos() : W.p.headPos() : null;
+    if (W.step === 'out' && q.seat) { if (p.act === 'sit') { p.act = 'raise'; p.place(q.x, q.kid ? 0 : 0, q.z - .32, PI + (q.x > 0 ? .5 : -.5)); } p.hold = .9 + .25 * Math.sin(W.t * (5 + (q.ph % 2)) + q.ph); }
+    p.update(dt);
+  }
+  if (W.petal > 0) { W.petal -= dt; const n = quality.level === 'low' ? 1 : 3; for (let i = 0; i < n; i++) if (Math.random() < dt * 40) { const s = Math.random() < .5 ? -1 : 1, c = [[.8, .7, .62], [.75, .26, .32], [.8, .42, .5], [.85, .55, .16]][Math.floor(Math.random() * 4)]; W.fl.add(s * (.5 + Math.random() * 2.2), 1.7 + Math.random() * 1.5, -3.5 + Math.random() * 4.6, -s * (.2 + Math.random() * .5), .5 + Math.random() * .6, (Math.random() - .3) * .4, { life: 5, size: .02 + Math.random() * .014, c, grav: .9, drag: 1.1, floor: .012, bounce: 0 }); } }
+  W.fl.update(dt); if (W.bell > 0) { W.bell -= dt; W.bt = (W.bt || 0) - dt; if (W.bt < 0) { W.bt = .78; W.bn = (W.bn || 0) + 1; sfx('bell', [294, 262, 330][W.bn % 3]); } }
+};
+// A picture of the moment, small enough to be kept with the game
+function paint(I) {
+  try { const C = I.camera, p = C.position.clone(), q = C.quaternion.clone(), f = C.fov, a = W.p.look; C.position.set(-.1, 1.5, -2.7); C.lookAt(-.08, 1.6, -6); C.fov = 44; C.updateProjectionMatrix(); C.updateMatrixWorld(); const o = W.p.root.rotation.y; W.p.root.rotation.y = .12; for (let i = 0; i < 12; i++) { W.p.look = C.position; W.p.update(.05); W.o.look = C.position; W.o.update(.05); } const ox = W.o.root.position.x, you = Me.made() ? new Person({ ...You.spec(), hat: undefined, rich: 1, smile: Math.max(.45, Me.look().smile ?? .22) }, I.scene) : null; if (you) { you.place(.24, 0, -4.66, -.30); you.act = 'idle'; for (let i = 0; i < 12; i++) { you.look = C.position; you.update(.05); } W.o.root.position.x = -.13; W.o.root.updateMatrixWorld(true); } renderFrame(I.t); if (you) { you.dispose(); W.o.root.position.x = ox; }
+    const c = document.createElement('canvas'); c.width = 308; c.height = 224; const x = c.getContext('2d'), s = Math.max(c.width / canvas$wedding.width, c.height / canvas$wedding.height), w = canvas$wedding.width * s, h = canvas$wedding.height * s; x.drawImage(canvas$wedding, (c.width - w) / 2, (c.height - h) / 2, w, h); x.globalCompositeOperation = 'color-dodge'; x.fillStyle = 'rgb(74,66,56)'; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'soft-light'; x.fillStyle = 'rgba(255,220,165,.4)'; x.fillRect(0, 0, c.width, c.height); const u = c.toDataURL('image/jpeg', .74); W.p.root.rotation.y = o; W.p.look = a; C.position.copy(p); C.quaternion.copy(q); C.fov = f; C.updateProjectionMatrix(); return u.length > 400 ? u : null;
+  } catch (e) { console.error(e); return null; }
+}
+const VOW = [['\u201cI\u2019ll always come home to you.\u201d', 'trip'], ['\u201cThe best of everything that I make will be for you.\u201d', 'touch'], ['\u201cWhatever goes wrong, we\u2019ll put it right together.\u201d', 'steady']];
+async function start() {
+  const e = eng(); if (!e?.w || G.busy || W) return; close(true); if (S.hour < 14) G.clock(14 - S.hour); W = CHAPEL.wed = { k: e.k }; prepare(dressed(e.k));
+  try {
+    await G.toRoom('chapel', 'wed'); const I = G.cur; if (!W.ps) set(I); while (modal()) await wait(120); toast('Everybody turns round. You walk up between the pews.', '', 6000); while (W.step === 'walk') await wait(60);
+    I.view = { p: V3(.34, 1.6, -3.62), at: V3(-.12, 1.44, -4.85), fov: 56 }; W.p.root.rotation.y = .55; await wait(900);
+    await osm('Are we all here? Good. Sit down, please, sit down. ... They tell me that I always talk too loudly in here. That\u2019s because I can\u2019t hear myself, so you\u2019ll just have to put up with it.');
+    await osm('I\u2019ve been ringing this bell for forty years. I\u2019ve rung it for fires, and for floods, and there was one winter when I rang it every single day. So you can\u2019t imagine how glad I am that I can ring it for this.');
+    await osm('You two have lived together for a while now. You\u2019ve seen each other tired, and dirty, and in a bad mood. That\u2019s good. Now tell each other what you want to promise. And please speak up!'); const v = VOWS[W.k].vow; await they(v[0]); await they(v[1]);
+    await osm('What did {he} say? ... Oh, that\u2019s lovely. That\u2019s really lovely. And now you.', ['Take a deep breath']); const i = Math.max(0, await tells('{n} looks at you. It is very quiet in the chapel.', VOW.map(q => q[0]))); await tells(['{n} nods, and doesn\u2019t let go of your hand. Somebody in the second row blows their nose.', '{n} laughs, and has to look up at the window for a moment. Somebody in the second row blows their nose.', '\u201cYes,\u201d says {n}, very quietly. Somebody in the second row blows their nose.'][i]);
+    await osm('And the rings. Who\u2019s got the rings? ... You have. Well, of course you have, you made them!', ['Take out the rings']); sfx('ring'); await tells('You put the ring on {his} finger. You have made a great many rings, but you have never seen one put on like this. Then {n} takes the other one, and puts it on yours.');
+    await osm('That\u2019s it, then. You\u2019re married! Go on, kiss each other. I\u2019ve got to get to my bell.', ['Kiss {him}'.replace('{him}', fill('{him}', W.k))]); close(true);
+    I.view = { p: V3(-.02, 1.56, -4.12), at: V3(-.48, 1.56 * (CAST[W.k].f ? .97 : 1.03), -4.74), fov: 46 }; W.p.root.rotation.y = .72; await wait(650); G.busy = true; await fade(true); const pic = paint(I); done(i, pic); setArea('feast'); W.step = 'out'; W.t = 0; W.petal = 11; W.bell = 11; W.o.root.visible = false;
+    W.p.root.position.set(-.62, 0, -3.9); W.p.root.rotation.y = .55; for (const q of W.ps) if (q.me) { q.p.act = 'idle'; } I.view = { p: V3(.62, 1.72, -5.15), at: V3(-.25, 1.25, 0), fov: 62, k: 1 }; await wait(350); await fade(false); G.busy = false; sfx('quest'); await wait(6500);
+    const K = kids().filter(c => stageOf(c) > 0), c = K.length ? anyOf(K).n : null; await new Promise(r => P.note('Married', ['The bell is ringing so loudly that nobody can hear anything. Everybody is on their feet, and there are petals in your hair, in your collar and in your shoes.', c ? `${c} had been given a basket full of them to throw nicely, one after the other. ${c} has thrown all of them at once.` : 'Pip Wick was given a basket full of them, to throw nicely, one after the other. He has thrown all of them at once.', 'Outside the door half of the Commons is waiting. They walk with you, all the way through the city and out to Hollin House, and somebody has a fiddle.'], r, 'To Hollin House'));
+    G.clock(Math.max(0, 18.6 - S.hour)); await G.toRoom('mhall', 'hollin'); G.save(); setTimeout(() => P.note('The feast', ['The tables have been pushed together in the hall, and there is hardly any room left between the bowls.', fill('Go round and talk to your guests. When you feel like it, ask {n} to dance.', wed().k)], null, 'Good'), 900);
+  } catch (er) { console.error(er); G.busy = false; close(true); if (!wed()) { clear(G.cur); await G.toCity(CHAPEL.exit); toast('Something went wrong. Everybody is still waiting for you in the chapel.', 'bad', 7000); } }
+}
+// From here on you are married, whatever happens next
+function done(v, pic) {
+  const l = love(), e = l.eng, k = e.k, own = e.r[1]; own.nm = 'Your wedding ring'; S.items.push(own); l.wed = { k, d: S.day, v, pic, eve: S.day, r: [e.r[0].q, own.q], b: e.w.b }; delete l.eng; (l.nw ||= {}).wed = S.day; l.wed.g = [...new Set([...W.ps.map(q => q.k).filter(q => q && q !== k && FOLK[q])])];
+  (S.log ||= []).push(`Day ${S.day}. You and ${CAST[k].n} were married in the chapel in St Orrin\u2019s Yard.`); changed('wear'); changed('stock'); G.save();
+}
+
+// ---------- the evening ----------
+// Where people stand in the hall: the space in front of the fire is for dancing
+const AT = [[-3.6, -.6, 1.3], [2.5, -1.0, -1.1], [-3.75, .95, 1.6], [1.95, 1.75, -2.4], [-2.35, 1.3, 1.3], [2.9, .2, -1.5], [-3.0, 2.35, 2.2], [.55, 2.15, 3.0], [2.75, 2.45, -2.2], [-3.1, -2.0, 1.1], [-1.2, 2.3, 2.7], [3.0, -2.2, -.9], [-2.3, 3.1, 2.6], [1.45, 3.25, -2.8]], PO = ['clasp', 'hips', 'fold', 'behind', 'clasp', 'idle'], DC = [0, -1.95];
+function guests(I) {
+  const w = wed(), k = w.k, L = ['osmund', ...w.g.filter(q => q !== 'osmund')].slice(0, quality.level === 'low' ? 9 : AT.length); I.wdOld = {}; const set1 = (q, x, z, yaw, act, o) => { const was = I.ppl[q]; I.wdOld[q] = was || null; if (was?.p) was.p.root.visible = false; I.who(q, x, z, yaw, act, { when: feastOn, ...o }); };
+  L.forEach((q, i) => set1(q, ...AT[i], PO[(i * 5 + 1) % 6], {})); set1(k, .1, -2.3, .1, 'clasp', { spec: dressed(k), busy: 0 }); I.folk(); for (const q in I.wdOld) I.ppl[q].p?.update(.5); if (I.ppl[k].p) glow(I.ppl[k].p, .05); setArea('feast'); I.wdF = 1;
+}
+const gone = I => { for (const q in I.wdOld || {}) { const n = I.ppl[q]; if (n?.p) { glow(n.p, 0); n.p.dispose(); } if (I.wdOld[q]) I.ppl[q] = I.wdOld[q]; else delete I.ppl[q]; I.hot = I.hot.filter(h => h.id !== 'npc:' + q); } I.wdOld = null; I.wdF = 0; };
+hall.on = () => feastOn();
+function dance() {
+  const I = G.cur, w = wed(), q = I.ppl[w.k]; if (!q?.p) return; close(true); w.dn = (w.dn || 0) + 1; q.busy = 1; q.turn = 0; I.wdD = { t: 0, p: q.p, f: I.camera.fov }; I.sit = { p: V3(0, 1.6, -1.5), out: [.15, -1.2], label: 'Stop dancing', end: () => { const f = I.wdD.f; I.wdD = null; I.camera.fov = f; I.camera.updateProjectionMatrix(); q.busy = 0; q.turn = undefined; q.p.sp = 0; q.p.act = 'clasp'; q.p.place(q.x, 0, q.z, q.yaw); I.w.yaw = 0; I.w.pitch = 0; G.save(); } };
+}
+function turn(I, dt) { // round and round, slowly
+  const D = I.wdD; D.t += dt; const a = D.t * .5, k = smooth(0, 1.4, D.t), R = .5, cx = DC[0] + Math.sin(D.t * .21) * .35, cz = DC[1] + Math.sin(D.t * .33) * .16, C = I.camera, p = D.p, bob = Math.abs(Math.sin(D.t * 2.35)) * .018; const x = cx + Math.sin(a) * R, z = cz + Math.cos(a) * R, X = cx - Math.sin(a) * R, Z = cz - Math.cos(a) * R; void k;
+  p.root.position.set(X, 0, Z); p.root.rotation.y = Math.atan2(x - X, z - Z); p.act = 'raise'; p.hold = .62; p.sp = .3; p.look = C.position; const h = p.headPos(); C.position.set(x, 1.6 + bob, z); C.up.set(0, 1, 0); C.lookAt(h.x, h.y - .1, h.z); if (Math.abs(C.fov - 62) > .1) { C.fov = 62; C.updateProjectionMatrix(); } I.sit.p.copy(C.position); if (D.t > 40) I.up();
+}
+function feastTalk(k) {
+  const w = wed(); G.say(k, w.dn ? anyOf(['You dance very well. I\u2019m sorry about your foot.', 'I don\u2019t want this evening to end. But I also can\u2019t feel my legs any more.']) : VOWS[k].eve, [{ t: w.dn ? 'Dance once more' : `Ask ${fill('{him}', k)} to dance`, fn: () => dance() }, { t: 'Say goodnight to everybody', note: 'The evening ends', fn: () => finish() }, { t: 'Go back to the guests', fn: () => close() }]);
+}
+function gifts() {
+  const w = wed(), c = rk([120, 300, 800, 2000, 4200, 7000]), n = w.g.length; w.end = 1; delete w.dn; earn(c); for (const q of w.g) warm$wedding(q, 8); for (const t of ['wine', 'cake', 'candle', n > 5 ? 'music' : 'tea']) S.trin[t] = (S.trin[t] || 0) + 1; S.rep.renown += 25; S.rep.commons = Math.min(100, (S.rep.commons || 0) + 5); gain$wedding(XP$wedding.rank);
+  return `There are ${crowns(c)} in envelopes, a bottle of wine, a honey cake, a box of candles and ${n > 5 ? 'a music box that plays a waltz' : 'a tin of tea'}.`;
+}
+async function finish() {
+  const w = wed(), k = w.k; close(true); G.busy = true; await fade(true); const got = gifts(); G.clock(Math.max(0, 23.4 - S.hour)); changed('own'); changed('wear'); G.busy = false; await G.toRoom('msuite', 'mgallery'); G.save();
+  setTimeout(() => P.note('The presents', [fill(`At midnight the last guests go home. You and {n} sit on the floor and open the presents. ${got}`, k), w.pic ? 'And there is a picture. Somebody in the third row has painted it from memory, and it is even still a bit wet. You hang it over the fireplace.' : 'Your ring is a little warm. You keep turning it round.', 'Your own wedding ring is in your store, if you want to wear it.'], null, 'Goodnight'), 1100);
+}
+// The picture hangs over the fireplace in the large bedroom
+function hang(I) { const s = wed()?.pic; if (!s || I.wdP === s) return; I.wdP = s; const im = new Image(); im.onload = () => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .8), new THREE.MeshStandardMaterial({ map: t, roughness: .55 })); m.position.set(.9, 2.3, 2.85 - .046); m.rotation.y = PI; I.scene.add(m); const g = new THREE.MeshStandardMaterial({ color: 0xc79a4a, metalness: .85, roughness: .38 }); for (const [x, y, a, e] of [[0, .43, 1.22, .07], [0, -.43, 1.22, .07], [.58, 0, .07, .8], [-.58, 0, .07, .8]]) { const q = new THREE.Mesh(new THREE.BoxGeometry(a, e, .06), g); q.position.set(.9 + x, 2.3 + y, 2.85 - .034); I.scene.add(q); } }; im.src = s; }
+
+function bind(g) {
+  G = g; const Kt = more.osmund; more.osmund = () => [...(Kt?.() || []), ...(eng() && !today() ? [{ t: eng().w ? 'Change something about the wedding' : 'Talk to him about your wedding', fn: () => plan() }] : []), ...(eng() && today() ? [{ t: 'Begin with the wedding', note: early() ? '' : 'It is too late for today', off: !early(), fn: () => start() }] : [])];
+  Town.annex.chapel.name = () => today() && early() ? 'Go in. They are all waiting for you' : ''; Town.annex.chapel.door = () => { if (!today() || !early()) return false; P.sheet('Your wedding', '', () => [el('p', 'note', fill('The doors are open, and you can hear a lot of people trying to be quiet. {n} is already inside.', eng().k)), el('div', 'acts', btn('Go in', start, { pri: 1, key: 'E', code: 'KeyE' }), btn('Give me another minute', () => close()))], { size: 'small' }); return true; };
+  manners.unshift(k => { if (!feastOn() || G.mode !== 'indoors' || G.cur?.def?.id !== 'mhall' || !G.cur.wdF) return false; if (k === wed().k) { feastTalk(k); return true; } if (!G.cur.wdOld || !(k in G.cur.wdOld)) return false; G.say(k, TOAST[k] || TOAST.any[(k.length * 7 + k.charCodeAt(0)) % TOAST.any.length], [{ t: 'Thank you for coming', fn: () => close() }]); return true; });
+  const ent = inside$wedding.enter, tik = inside$wedding.tick, lv = inside$wedding.leave; inside$wedding.enter = I => { ent?.(I); if (I.def.id === 'mhall' && feastOn()) guests(I); if (I.def.id === 'msuite') hang(I); }; inside$wedding.tick = (I, dt) => { tik?.(I, dt); if (I.wdD) turn(I, dt); }; inside$wedding.leave = I => { lv?.(I); if (I.wdF) gone(I); };
+  Town.extra.push(['Your promise', { gives: () => wed() && partner() === wed().k ? [[VOW[wed().v || 0][1], .8]] : [] }]);
+}
+void TAU;
+return { married, feastOn, morning, active, bind };
+})();
+const Wedding = $wedding;
 // ---- firsts.js
 const $firsts = (() => {
 // Josse's sheet: everything that somebody new in town should have done once, in an order that makes sense. It is the guided part of the game, and nobody has to follow it.
@@ -6506,130 +7101,6 @@ class EnamelBench extends Cold {
 return { EnamelBench };
 })();
 const { EnamelBench } = $craft_enamel;
-// ---- streetlife.js
-const $streetlife = (() => {
-// What moves in the streets besides the people who walk through: the carrier's wagon on the quay, dogs, hens, ducks on the water, children round the fountain,
-// people who sit down for a while; and what the town hangs up from week to week, and on its two feast days along the canal.
-
-
-
-
-  
- 
-    
-
-const E = PI / 2, W = -PI / 2, mul = (c, k) => c.map(v => v * k), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), far = (p, q) => Math.hypot(p.x - q.x, p.z - q.z), rnd = Math.random;
-const own = (g, f, o = {}) => { const b = new Builder(500); f(b); b.build(g, { noCast: ['leaf', 'bloom', ...(o.no || [])] }); g.traverse(m => { if (m.isMesh) m.userData.w9 = 1; }); return g; };
-
-// ---------- the carrier's wagon ----------
-// round and round: along the quay, round by the tavern, back past the crane, round by the net maker
-const WAY = [[-22, 70.3], [-8, 70.3], [4, 70.3], [16, 70.3], [26, 70.3], [31, 70.3], [35, 70.9], [38, 73.2], [38.2, 76.2], [35.6, 78], [32.8, 76.8], [31.4, 74.2], [28.4, 72.3], [23, 71.8], [14, 71.8], [4, 71.8], [-8, 71.8], [-20, 71.8], [-29, 71.9], [-33, 73], [-36.4, 74.6], [-39.8, 74.8], [-42.6, 73], [-43.2, 70.4], [-41.4, 68.3], [-38, 67.8], [-34, 69], [-29, 70.1]];
-const STOPS = [[18, 70.3, 15], [-12, 71.8, 18], [-37, 74.7, 11]], TOW = 2.2, HALF = .82; // where he stops, and for how long; from the horse to the front axle, which turns with the shafts, and from there to the middle of the wagon
-class Wagon {
-  constructor(C) {
-    this.C = C; const g = this.g = new THREE.Group(), lo = LO(), r = RNG(77), c = [.72, .54, .38], pt = [.10, .22, .20], re = [.46, .10, .07]; C.scene.add(g); this.cv = new THREE.CatmullRomCurve3(WAY.map(([x, z]) => V3(x, 0, z)), true, 'catmullrom', .5); this.L = this.cv.getLength(); this.cv.arcLengthDivisions = 600; this.s = .02; this.sp = 0; this.wait = 0; this.done = -1;
-    this.stops = STOPS.map(([x, z, t]) => { let b = 0, bd = 1e9; for (let i = 0; i < 400; i++) { const p = this.cv.getPointAt(i / 400), d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; b = i / 400; } } return [b, t]; });
-    this.B = new Beast('horse', 'flaxen', { v: .3, size: 1.02 }); g.add(this.B.o); const body = this.body = new THREE.Group(), fr = this.fr = new THREE.Group(); g.add(body, fr);
-    own(body, b => { // the box, open at the top, what is in it, and the seat
-      for (let i = 0; i < 6; i++) b.box('wood', -.5 + i * .2, .62, 0, .19, .05, 2.5, { c: mul(c, .85 + (i % 3) * .1) }); for (const s of [-1, 1]) { for (const [y, h] of [[.68, .17], [.88, .15]]) b.box('painted', s * .62, y, 0, .035, h, 2.5, { c: pt }); for (const z of [-1.15, 0, 1.15]) b.box('oak', s * .65, .6, z, .05, .48, .06, { c }); b.box('painted', s * .645, 1.05, 0, .06, .035, 2.56, { c: re }); }
-      for (const z of [-1.27, 1.27]) for (const y of [.68, .88]) b.box('painted', 0, y, z, 1.26, .16, .035, { c: pt }); b.box('oak', 0, .43, -.82, 1.0, .09, .1, { c }); for (const z of [-.82, .82]) for (const s of [-1, 1]) b.box('oak', s * .36, .5, z, .07, .14, .1, { c }); b.box('oak', 0, .5, 0, .1, .1, 2.0, { c });
-      b.box('wood', 0, 1.18, 1.02, 1.24, .05, .36, { c }); for (const s of [-1, 1]) b.box('oak', s * .5, 1.05, 1.02, .06, .14, .3, { c }); b.box('wood', 0, .62, 1.47, 1.1, .045, .34, { c }); for (const s of [-1, 1]) b.box('oak', s * .4, .58, 1.4, .06, .05, .46, { c });
-      for (const [x, z] of [[-.3, -.85], [.3, -.82], [-.3, -.15]]) Sr.barrel(b, x, z, .78, r() * 6, [1, .95, .9], .67); Sr.crate(b, .28, .67, -.1, .95, .1); Sr.crate(b, .3, 1.0, -.06, .8, -.2, [.92, .86, .78]); for (const [x, z, q] of [[-.3, .5, 1], [.2, .52, 1.05], [-.04, .62, .9]]) Sr.sack(b, x, .67 + (q === .9 ? .34 : 0), z, q, r); });
-    own(fr, b => { // the front axle with its turntable, and the two shafts that the horse goes in
-      b.cyl('iron', 0, .47, 0, .3, .3, .03, lo ? 12 : 22, { under: 1 }); b.box('oak', 0, .26, 0, 1.0, .09, .1, { c }); b.box('oak', 0, .35, 0, .5, .12, .12, { c }); b.box('oak', 0, .33, .36, .74, .07, .07, { c }); for (const s of [-1, 1]) { b.box('oak', s * .3, .33, .18, .06, .06, .4, { c }); rod(b, 'oak', [[s * .34, .36, .3], [s * .4, .66, .82], [s * .43, .94, 1.5], [s * .42, 1.02, 2.56]], .035, { n: lo ? 6 : 12, k: 7, c }); } });
-    const wheel = R => own(new THREE.Group(), b => { for (const s of [-1, 1]) Sr.wheel(b, s * .7, 0, 0, R, E, mul(re, 1.5)); }); this.ax = [[body, -.82, .47], [fr, 0, .3]].map(([q, z, R]) => { const w = wheel(R); w.position.set(0, R, z); q.add(w); w.userData.R = R; return w; });
-    const h = this.har = new THREE.Group(); this.B.b.body.add(h); const r0 = this.B.rest.body; h.position.set(-r0[0], -r0[1], -r0[2]); own(h, b => { const le = [.30, .17, .10], T2 = (x, y, z, R, t, o) => b.geo('leather', new THREE.TorusGeometry(R, t, lo ? 6 : 9, lo ? 14 : 26), x, y, z, { c: le, uvs: [5, .5], ...o }); T2(0, 1.30, .60, .285, .055, { rx: -.42, s: [.86, 1.24, 1] }); T2(0, 1.20, .12, .312, .02, { s: [.93, 1.14, 1] }); T2(0, 1.20, -.30, .315, .016, { s: [.95, 1.12, 1] });
-      for (const s of [-1, 1]) { rod(b, 'leather', [[s * .27, 1.2, .56], [s * .335, 1.12, .1], [s * .36, 1.05, -.45], [s * .4, .98, -1.0]], .018, { n: 8, k: 5, c: le }); b.geo('gilt', new THREE.SphereGeometry(.03, 8, 6), s * .16, 1.62, .5); } rod(b, 'leather', [[0, 1.555, .1], [0, 1.56, -.35], [0, 1.52, -.72]], .016, { n: 6, k: 5, c: le }); });
-    this.man = new Person({ ...CROWD[0], id: 0 }, g); this.man.act = 'sit'; this.man.perch = 1.205 - .515; this.k = 0; this.place(0); this.hits = [];
-  }
-  place(dt) {
-    const p = this.cv.getPointAt(this.s % 1), t = this.cv.getTangentAt(this.s % 1), y = Math.atan2(t.x, t.z), o = this.B.o; o.position.set(p.x, ground(p.x, p.z), p.z); o.rotation.y = this.yaw = y; const fx = p.x - Math.sin(y) * TOW, fz = p.z - Math.cos(y) * TOW; // the front axle goes where the horse goes, and the back axle follows it
-    if (this.w === undefined) { this.w = y; } else this.w = Math.atan2(fx - this.ax0.x, fz - this.ax0.z); const sx = Math.sin(this.w), sz = Math.cos(this.w); this.ax0 = { x: fx - sx * HALF * 2, z: fz - sz * HALF * 2 }; const b = this.body; b.position.set(fx - sx * HALF, ground(fx, fz), fz - sz * HALF); b.rotation.y = this.w; this.fr.position.set(fx, b.position.y, fz); this.fr.rotation.y = y; for (const a of this.ax) a.rotation.x += this.sp * dt / a.userData.R;
-    this.man.place(b.position.x + Math.sin(this.w) * 1.0, b.position.y, b.position.z + Math.cos(this.w) * 1.0, this.w); this.man.root.rotation.y = this.w;
-  }
-  // what is in the way: circles along the horse and the wagon
-  round() { const h = this.B.o.position, b = this.body.position, f = (p, y, d, r) => [p.x + Math.sin(y) * d, p.z + Math.cos(y) * d, r]; return [f(h, this.yaw, .75, .55), f(h, this.yaw, -.2, .62), f(h, this.yaw, -.9, .55), f(b, this.w, 1.5, .5), f(b, this.w, .75, .92), f(b, this.w, -.65, .95)]; }
-  tick(C, dt, day) {
-    const P = C.w.pos, d = far(this.body.position, P), on = day || (this.g.visible && d < 48); if (this.g.visible !== on) this.g.visible = on; if (!on) return; const show = d < 95; this.g.visible = true; if (!show && d > 130) { this.g.visible = false; return; }
-    const hy = this.yaw, hp = this.B.o.position, ahead = (q, L, w) => { const x = q.x - hp.x, z = q.z - hp.z, u = x * Math.sin(hy) + z * Math.cos(hy), v = x * Math.cos(hy) - z * Math.sin(hy); return u > .2 && u < L && Math.abs(v) < w ? v || .01 : 0; }; let v = 1.05;
-    if (ahead(P, 3.6, 1.15)) v = 0; for (const p of C.crowd || []) { if (p.abed) continue; const s = ahead(p.root.position, 5, 1.25); if (s) { p.root.position.x += Math.cos(hy) * Math.sign(s) * dt * 1.1; p.root.position.z -= Math.sin(hy) * Math.sign(s) * dt * 1.1; } }
-    if (this.wait > 0) { this.wait -= dt; v = 0; } else for (const [i, [s, t]] of this.stops.entries()) if (this.done !== i && Math.abs(((this.s % 1) - s + 1.5) % 1 - .5) * this.L < .4) { this.wait = t; this.done = i; v = 0; }
-    this.sp = damp(this.sp, v, v ? 1.2 : 3, dt); if (this.sp > .004) { this.s = (this.s + this.sp * dt / this.L) % 1; this.place(dt); } const near = d < 60; if (near) { this.nib = this.wait > 3 ? Math.sin(this.wait * .8) > .2 ? .32 : 0 : 0; this.B.lod(d); this.B.update(dt, { sp: this.sp, dn: this.nib, hy: v ? 0 : Math.sin(this.wait * .5) * .4 }); this.man.look = d < 6 ? C.camera.position : null; if (d < 45) this.man.update(dt); }
-    if (this.sp > .3 && d < 22 && (this.cl = (this.cl || 0) - dt) < 0) { this.cl = .27 + rnd() * .05; sfx('tick', .16 * (1 - d / 22)); } // the hooves
-    if (d < 7) for (const [x, z, r] of this.round()) { const q = Math.hypot(P.x - x, P.z - z), R = r + .3; if (q < R && q > .001) { P.x = x + (P.x - x) / q * R; P.z = z + (P.z - z) / q * R; } }
-  }
-}
-
-// ---------- animals that go where they like ----------
-// spot: [x, z, how far they go]; ok: is the way there clear?
-class Roamer {
-  constructor(C, kind, breed, spot, o = {}) { this.C = C; this.k = kind; this.o = o; this.c = spot; this.B = new Beast(kind, breed, { v: o.v ?? rnd(), size: o.size || 1 }); C.scene.add(this.B.o); const a = rnd() * TAU, d = rnd() * spot[2] * .7, x = spot[0] + Math.cos(a) * d, z = spot[1] + Math.sin(a) * d; this.B.o.position.set(x, this.y(x, z), z); this.yaw = rnd() * TAU; this.t = rnd() * 4; this.w = {}; this.sp = 0; }
-  y(x, z) { return this.o.y ? this.o.y(x, z) : ground(x, z); }
-  aim(x, z, v) { const p = this.B.o.position; if (!this.o.free && !this.C.clear(p.x, p.z, x, z, .16)) return false; this.to = [x, z]; this.v = v; return true; }
-  tick(dt, day) {
-    const o = this.B.o, p = o.position, P = this.C.w.pos, d = far(p, P), bird = this.B.K.bird, K = this.B.K; const on = day || o.visible && d < 26; if (!on || d > (bird ? 46 : 70)) { o.visible = false; return; } o.visible = true; let want = 0;
-    if (bird && !this.o.water && d < 1.7 && !this.run) { const a = Math.atan2(p.x - P.x, p.z - P.z) + (rnd() - .5); this.run = 1.1; for (const k of [0, .8, -.8, 1.6, -1.6]) if (this.aim(p.x + Math.sin(a + k) * 2.4, p.z + Math.cos(a + k) * 2.4, 1.9)) break; sfx('cluck', .5); } if (this.run) { this.run = Math.max(0, this.run - dt); if (!this.run) this.run = 0; }
-    if (this.k === 'dog' && d < 3.2 && d > .9 && !this.run) { this.to = null; this.t = Math.max(this.t, .8); this.face = Math.atan2(P.x - p.x, P.z - p.z); this.w = { hp: .3, pet: d < 1.8 ? 1 : .4 }; }
-    if (this.to) { const dx = this.to[0] - p.x, dz = this.to[1] - p.z, q = Math.hypot(dx, dz); this.face = Math.atan2(dx, dz); want = this.v * (.15 + .85 * smooth(-.1, .8, Math.cos(wrap(this.face - this.yaw)))); if (q < Math.max(.12, this.v * .12)) { this.to = null; this.rest(); } }
-    else if ((this.t -= dt) < 0) { const [X, Z, R] = this.c, a = rnd() * TAU, r = Math.sqrt(rnd()) * R; if (this.o.next ? !this.o.next(this) : !this.aim(X + Math.cos(a) * r, Z + Math.sin(a) * r * (this.o.rz || 1), K.spd * (.8 + rnd() * .5) * (this.o.fast || 1))) this.t = .4; else this.w = {}; }
-    this.sp = damp(this.sp, want, 5, dt); if (this.face !== undefined) this.yaw += clamp(wrap(this.face - this.yaw), -1, 1) * Math.min(1, dt * (bird ? 4.5 : 4)); p.x += Math.sin(this.yaw) * this.sp * dt; p.z += Math.cos(this.yaw) * this.sp * dt; p.y = this.y(p.x, p.z) + (this.o.water ? Math.sin(this.B.t * 1.7) * .008 : 0); o.rotation.y = this.yaw; this.B.lod(d); if (d < 34) this.B.update(dt, { ...this.w, sp: this.o.water ? Math.min(.12, this.sp) : this.sp, flap: this.run > .3 ? 1 : 0 });
-  }
-  rest() { const q = rnd(); if (this.k === 'dog') { this.t = 3 + rnd() * 9; this.w = q < .4 ? { dn: .9 } : q < .7 ? { lie: 1 } : { hy: rnd() - .5 }; if (this.w.lie) this.t += 14; } else if (this.o.water) { this.t = rnd() * 5; this.w = q < .3 ? { dn: .8 } : q < .4 ? { flap: 1 } : { hy: rnd() - .5 }; if (this.w.flap) this.t = .8; } else { this.t = 1 + rnd() * 4; this.w = q < .75 ? { dn: 1, chew: 1 } : { hy: rnd() * 1.2 - .6 }; } }
-}
-// dogs trot from corner to corner along the ways that people take
-const DOGWAY = { market: [[-18.4, 18], [0, 19], [-20.6, -4], [-9.4, -20.5], [-7.7, -12], [-8, 5], [7, 4], [12, -24], [21, -20], [20, 18], [0, 32]], quay: [[0, 70], [-26, 73.4], [-10, 78.6], [6, 79], [24, 73.6], [0, 58], [-46, 71]], mill: [[69, -44], [72.5, -57.5], [83.6, -57.5], [72.7, -70], [73.3, -76.5], [83.4, -76.5], [88.6, -83], [90.5, -99], [79.8, -99]] };
-const trot = L => q => { const p = q.B.o.position, c = L.filter(([x, z]) => { const d = Math.hypot(x - p.x, z - p.z); return d > 2 && d < 26; }); for (let i = 0; i < 5 && c.length; i++) { const [x, z] = c[Math.floor(rnd() * c.length)]; if (q.aim(x + (rnd() - .5) * 1.6, z + (rnd() - .5) * 1.6, 1.25 + rnd() * .7)) return true; } return false; };
-
-// ---------- children, round and round the fountain ----------
-class Kids {
-  constructor(C) { this.C = C; this.L = []; this.t = 0; this.it = 0; }
-  add(s, x, z) { const p = new Person(s, this.C.scene); p.place(x, ground(x, z), z, 0); p.v = 2.1; p.rest = rnd() * 2; this.L.push(p); }
-  tick(dt, day) {
-    const C = this.C, P = C.w.pos, on = day && S.hour > 9 && S.hour < 18.6; for (const [i, p] of this.L.entries()) { const q = p.root.position, d = far(q, P); if (p.off9 === undefined ? !on : p.off9 !== !on && d > 30) p.off9 = !on; if (p.off9 || d > 70) { p.root.visible = false; continue; } p.root.visible = true;
-      if (p.goto) { if (mv(p, dt, p.goto[0], p.goto[1], p.v) || (p.lim -= dt) < 0) { p.goto = null; p.rest = this.it === i ? .3 + rnd() : rnd() * 3.2; p.act = rnd() < .4 ? 'hips' : 'idle'; if (this.it === i && rnd() < .5) this.it = (i + 1) % this.L.length; } } else { p.sp = damp(p.sp, 0, 8, dt); if ((p.rest -= dt) < 0) { const o = this.L[(i + 1) % this.L.length].root.position, a0 = Math.atan2(q.z + 4, q.x), a = this.it === i ? Math.atan2(o.z + 4, o.x) : a0 + (rnd() < .5 ? -1 : 1) * (.5 + rnd()), r = 5.6 + rnd() * 3.4, x = Math.cos(a) * r, z = -4 + Math.sin(a) * r; if (Math.abs(wrap(a - a0)) < 1.6 && C.clear(q.x, q.z, x, z, .3)) { p.goto = [x, z]; p.lim = 6; p.v = 1.7 + rnd() * .8; p.act = 'idle'; } else p.rest = .15; } }
-      const near = Math.hypot(P.x - q.x, P.z - q.z); if (near < .6 && near > .01) { q.x += (q.x - P.x) / near * dt * 2; q.z += (q.z - P.z) / near * dt * 2; } if (d < 50) { p.look = !p.goto && d < 5 ? C.camera.position : null; p.update(dt); } }
-  }
-}
-
-// ---------- what hangs on the lamp posts ----------
-const POSTS = [[-20, 16], [20, 21], [-24, -9], [23, -20], [-13, -27], [13, -27], [-6.8, 3], [6.8, 3], [-6.8, -11], [6.8, -11], [-8, 64], [9, 64], [-40, 66], [36, 66], [-4.4, 28], [4.4, 38], [-4.4, 50], [-11.4, -50], [11.4, -50], [-11.4, -66], [11.4, -66], [-11.4, -84], [11.4, -84], [-11.4, -100], [11.4, -100], [38.6, -5.2], [38.6, 7], [60.4, -5], [58.6, 6.9]];
-const week = () => Math.floor(((S.day || 1) - 1) / 7) % 4;
-function wreaths(g, q) { // 0 blossom, 1 summer ribbons and roses, 2 the harvest, 3 fir and red bows
-  const r = RNG(900 + q), lo = LO(); own(g, b => { for (const [x, z] of POSTS) { const y = ground(x, z); b.at(x, y, z, r() * TAU); const n = lo ? 6 : 11, Y = 2.02; for (let i = 0; i < n; i++) { const a = i / n * TAU, c = Math.cos(a), s = Math.sin(a), k = q === 0 ? (i % 2 ? 'rose' : 'leaf1') : q === 1 ? (i % 3 ? 'leaf2' : 'rose') : q === 2 ? 'grass' : 'leaf1', col = q === 0 ? [1.5, 1.25, 1.35] : q === 1 ? [1.1, 1.1, 1] : q === 2 ? [2.3, 1.55, .6] : [.42, .62, .46]; Gr.card(b, k, c * .1, Y + s * .015 - (q === 2 ? .3 : 0), s * .1, { mid: q === 2 ? 0 : 1, s: q === 2 ? .85 : .36, ry: Math.atan2(c, s), rx: q === 2 ? -.18 : -.2, rz: q === 2 ? 0 : r() * TAU, c: mul(col, .85 + r() * .3), lo: .8, n: [c * .7, .7, s * .7] }); }
-      if (q !== 2) { const bow = [[.95, .62, .72], [.24, .42, .68], 0, [.62, .05, .06]][q]; for (const s of [-1, 1]) { b.geo('soft', new THREE.TorusGeometry(.062, .02, 5, 10), s * .068, Y - .02, .17, { c: bow, s: [1, .72, .8], rz: s * .3 }); b.geo('soft', new THREE.BoxGeometry(.04, .26, .008), s * .045, Y - .19, .165, { c: mul(bow, .9), rz: s * .16 }); } b.geo('soft', new THREE.SphereGeometry(.028, 8, 6), 0, Y - .02, .185, { c: bow }); }
-      else { b.geo('soft', new THREE.TorusGeometry(.1, .018, 5, 14), 0, Y + .02, 0, { rx: E, c: [.55, .12, .06] }); for (let i = 0; i < 3; i++) { const a = i * 1.9 + r(), R = .15 + r() * .07; b.geo('soft', new THREE.SphereGeometry(1, lo ? 9 : 16, lo ? 6 : 10), Math.cos(a) * .36, R * .72, Math.sin(a) * .36, { s: [R, R * .76, R], c: mul([.92, .36, .07], .8 + r() * .35) }); b.cyl('wood', Math.cos(a) * .36, R * 1.4, Math.sin(a) * .36, .02, .014, .07, 6, { c: [.4, .42, .2] }); } } } }); return g;
-}
-// lanterns that people have set on the water, on Lantern Night
-class Floats {
-  constructor(C) { const n = this.n = LO() ? 26 : 54, g = this.g = new THREE.Group(); g.visible = false; C.scene.add(g); this.m = new THREE.InstancedMesh(new THREE.CylinderGeometry(.12, .1, .2, 6), new THREE.MeshBasicMaterial(), n); this.f = new THREE.InstancedMesh(new THREE.CylinderGeometry(.19, .15, .04, 8), new THREE.MeshStandardMaterial({ color: 0x5a4028, roughness: .8 }), n); this.L = [...Array(n)].map((_, i) => ({ z: lerp(-32.6, -122, i / n), o: (rnd() - .5) * 3, a: rnd() * TAU })); const c = new THREE.Color(); for (let i = 0; i < n; i++) { const h = [[2.4, 1.2, .42], [2.4, .86, .4], [2.4, 1.6, .7]][i % 3]; this.m.setColorAt(i, c.setRGB(h[0] * .62, h[1] * .62, h[2] * .62)); } this.m.frustumCulled = this.f.frustumCulled = false; g.add(this.m, this.f); this.O = new THREE.Object3D(); }
-  tick(C, dt) { const O = this.O; this.L.forEach((q, i) => { q.z += dt * .16; if (q.z > -32.4) q.z = -122; const t = C.t + q.a, x = cx(q.z) + q.o + Math.sin(t * .3) * .16, k = smooth(-32.4, -34, q.z) * smooth(-122, -119, q.z); O.position.set(x, WY + .13 + Math.sin(t * 1.3) * .012, q.z); O.rotation.set(Math.sin(t) * .05, t * .2, Math.cos(t * .8) * .05); O.scale.setScalar(Math.max(.001, k)); O.updateMatrix(); this.m.setMatrixAt(i, O.matrix); O.position.y -= .11; O.updateMatrix(); this.f.setMatrixAt(i, O.matrix); }); this.m.instanceMatrix.needsUpdate = this.f.instanceMatrix.needsUpdate = true; }
-}
-
-// ---------- small things far away ----------
-// What lies in a shop window or on a stall is made of dozens of pieces. From across the town nobody can tell, so it isn't drawn there. This goes by layers, because others switch the same things on and off by `visible`
-const SEEN = new WeakMap(), BX = new THREE.Box3(), SP = new THREE.Sphere();
-function trifles(C) { const P = C.w.pos; let k = 4; for (const g of C.scene.children) { if (!g.isGroup || g.userData.live || !g.visible) continue; let q = SEEN.get(g); if (!q || q.kids !== g.children.length) { if (k-- < 0) continue; let n = 0; g.traverse(m => { if (m.isMesh) n++; }); BX.setFromObject(g); q = { kids: g.children.length, n, r: 99, off: V3(), far: q?.far || false }; if (!BX.isEmpty()) { BX.getBoundingSphere(SP); q.r = SP.radius; q.off.copy(SP.center).sub(g.position); } SEEN.set(g, q); if (q.far) q.far = null; } if (q.n < 5 || q.r > 6.5) continue; const d = Math.hypot(g.position.x + q.off.x - P.x, g.position.z + q.off.z - P.z), f = d > (q.far ? 54 : 60); if (f !== q.far) { q.far = f; g.traverse(m => { if (m.isMesh) m.layers.set(f ? 31 : 0); }); } } }
-
-// ---------- all of it ----------
-const SIT = [[-20, 83.8, 0, 4], [-1, 0, 0, 1]]; void SIT;
-const Life = {};
-extras.push({
-  make(C) {
-    this.C = C; Life.C = C; const lo = LO(); this.wag = Life.wag = new Wagon(C); this.R = Life.R = []; const add = (...a) => { const q = new Roamer(C, ...a); this.R.push(q); return q; };
-    add('dog', 'collie', [-8, 5, 3], { v: .2, next: trot(DOGWAY.market) }); add('dog', 'collie', [0, 72, 3], { v: .8, size: .9, next: trot(DOGWAY.quay) }); if (!lo) add('dog', 'collie', [72, -60, 2], { v: .5, size: 1.05, next: trot(DOGWAY.mill) });
-    for (const [i, k] of (lo ? ['red', 'white', 'cock'] : ['red', 'white', 'barred', 'buff', 'cock']).entries()) add('hen', k, [87.6, -72.6, 3.4], { v: i * .2, rz: .7 }); for (const [i, k] of (lo ? ['buff', 'red'] : ['buff', 'red', 'white', 'barred']).entries()) add('hen', k, [-55.6, 44.2, 2.6], { v: i * .25 });
-    const wet = { free: 1, water: 1, y: () => WY - .115, fast: 1.1 }; for (const [i, k] of (lo ? ['drake', 'brown', 'white'] : ['drake', 'brown', 'white', 'brown', 'white', 'drake']).entries()) add('duck', k, [POND.x, POND.z + 1.5, 6.4], { ...wet, v: i * .16, rz: .7 }); for (const [i, k] of ['drake', 'brown'].entries()) add('duck', k, [cx(-68), -68, 4], { ...wet, v: i * .3, next: q => { const z = clamp(q.B.o.position.z + (rnd() - .5) * 9, -84, -61); return q.aim(cx(z) + (rnd() - .5) * 2.6, z, .3); } });
-    this.kids = Life.kids = new Kids(C); const boy = { skin: 1, age: 0, w: .84, out: 'waist', c3: 0xd4c8a8, smile: .6, crowd: 1 }, girl = { f: 1, skin: 1, age: 0, w: .86, out: 'dress', c3: 0xf0e2c8, smile: .6, crowd: 1 }; this.kq = [{ ...boy, h: .69, hs: 'messy', c1: 0x3f5a3a, c2: 0x5a4632, hair: 0x8a4a22, seed: 12 }, { ...girl, h: .66, hs: 'braid', hair: 0x9a6a34, c1: 0x4a6a8a, c2: 0x5a7c9c, seed: 11 }, ...(lo ? [] : [{ ...boy, skin: 3, h: .62, hs: 'short', c1: 0x8a4a2a, c2: 0x3a3c44, hair: 0x1c1410, seed: 31 }])]; this.wr = null; this.wk = -1; this.fl = new Floats(C); this.T = 0;
-    /* somebody on the seat by the sea, somebody under the lime tree, a pair on the terrace */ const seat = (i, x, z, a, o = {}) => { const p = new Person(CROWD[i], C.scene); p.act = o.act || 'sit'; if (!o.act) p.perch = .455 - .515; p.place(x, ground(x, z), z, a); C.keep.push(p); }; const s = C.pretty?.seats?.[1]; if (s) seat(4, s[0] + .1, s[1] + .06, 0); seat(3, 53 + 1.42, 1.5, E); (C.pretty?.stalls || []).forEach(([x, z, a], i) => seat(i ? 8 : 5, x, z, a, { act: i ? 'clasp' : 'hips' })); if (!lo) { seat(1, 41.3, -32.55, 0); seat(2, 40.7, -32.55, 0); }
-  },
-  tick(C, dt) {
-    dt = Math.min(dt, .1); const day = S.hour > 6.4 && S.hour < 19.7; if ((this.T -= dt) < 0) { this.T = .7; trifles(C); const w = week(); if (w !== this.wk && (!C.live || this.wk < 0 || !this.wr)) { this.wr?.traverse(m => m.geometry?.dispose()); this.wr?.removeFromParent(); this.wr = wreaths(new THREE.Group(), w); C.scene.add(this.wr); this.wk = w; } this.fl.g.visible = !!today('lantern') && (S.hour >= 17.5 || S.hour < 2) && C.w.pos.x > 40 && C.w.pos.z < -20; if (this.kq.length) { const s = this.kq[0]; if (!ready(s)) prepare(s); else { this.kq.shift(); const a = this.kq.length * 2.1 + .5; this.kids.add(s, Math.cos(a) * 7.2, -4 + Math.sin(a) * 7.2); } } }
-    this.wag.tick(C, dt, day); for (const q of this.R) q.tick(dt, day || q.o.water); this.kids.tick(dt, day); if (this.fl.g.visible) this.fl.tick(C, dt);
-  }
-});
-void To; void MATS; void W; void clamp;
-return { week, Life };
-})();
 // ---- foodhands.js
 const $foodhands = (() => {
 // The staff of the brewhouse, the potion room, the farm and the inn's kitchen, as you see them: what you can tell them (their page in the staff window), where they stand, how they move, and what the three new golems look like. The rules are in foodcrew.js.
@@ -6751,6 +7222,109 @@ function bind() { Book.extra.crew = use; }
 return { bind };
 })();
 const Hand9 = $foodhands;
+// ---- glasslinks.js
+const $glasslinks = (() => {
+// What your own glass is good for in all the other crafts. You find it on the page of each piece, under "Use it yourself".
+// S.gk: { w: the lens at the gem wheel, h: the hourglass in the workshop (hd: the day it last ran), l: the glass on your lamp, b: the glass ball (bk: the spell in it, bd: day, bn: how often today), be: { plot: a bell }, fl: bottles (bottles.js), cs: glass cases, 0 to 3, s: the storm glass by the door }. S.gd.pn: your own panes in the glasshouse
+
+
+ 
+
+
+
+
+
+
+  
+
+
+
+
+
+let G = null; const gk = () => S.gk ||= {}, eff = it => clamp(((it?.q || 0) - .35) / .6), pct = v => Math.round(v * 100), css = it => patch(it.gt || { a: [.05, .045, .05] }, 1.4), up1 = t => t[0].toUpperCase() + t.slice(1), judged = it => `Judged ${pct(it.q)}`;
+const swap = (k, it) => { const g = gk(), was = g[k]; G.take(it); g[k] = it; if (was) S.items.push(was); changed('stock'); changed('wear'); changed('own'); G.save(); return was; }, give = k => { const g = gk(), it = g[k]; if (!it) return; delete g[k]; S.items.push(it); changed('stock'); changed('wear'); changed('own'); G.save(); };
+
+// ---------- the numbers that others ask for ----------
+const lens = () => S.gk?.w ? (S.gk.w.design === 'glmag' ? .5 : 1) * (.008 + .022 * eff(S.gk.w)) : 0; // how much better a stone is judged
+const lamp = () => S.gk?.l ? 1 + .06 + .14 * eff(S.gk.l) : 1;
+const caseK = () => .012 * (S.gk?.cs || 0); // how much more people pay at your stall and in your shop
+const bellK = i => S.gk?.be?.[i] ? 1 + .12 + .18 * eff(S.gk.be[i]) : 1;
+// The first piece of the day takes no time, as long as the sand is running
+const hour = () => { const g = S.gk; if (!g?.h || g.hd === S.day) return 1; g.hd = S.day; setTimeout(() => toast('The sand in your hourglass has only just run out. That hardly took any time at all.', 'good', 4200), 900); return .001; };
+const ball = { ok: k => { const g = S.gk; return !!g?.b && g.bk === k && (g.bd !== S.day ? 0 : g.bn || 0) < (g.b.q >= .8 ? 2 : 1); }, use() { const g = S.gk; if (g.bd !== S.day) { g.bd = S.day; g.bn = 0; } g.bn++; toast('The spell came out of the glass ball. It didn’t cost you anything.', 'good', 2600); } };
+
+// ---------- what you could do with a piece ----------
+const say = { w: 'It lies next to your gem wheel', h: 'It stands in your workshop', l: 'It’s on your lamp', b: 'It’s in your coat pocket', s: 'It hangs by the door of your workshop' };
+const slot9 = (k, it, t, label, d, then) => ({ t, d, now: S.gk?.[k], act: [btn(label, () => { const was = swap(k, it); sfx('set'); close(true); toast(`${say[k]} now.${was ? ` The old one is back on the shelf.` : ''}`, 'good', 3200); then?.(); }, { pri: 1 })] });
+const USE = {
+  glloupe: it => S.up?.wheel !== undefined ? slot9('w', it, 'At the gem wheel', 'Keep it at the wheel', `You see every scratch in time. Each stone that you cut yourself is judged up to ${Math.max(1, Math.round((.008 + .022 * eff(it)) * 100))} points better.`) : null,
+  glmag: it => slot9('w', it, 'At the gem wheel', 'Keep it at the wheel', 'You see scratches a little earlier, so the stones that you cut yourself are judged about a point better. A loupe would do twice as much.'),
+  glhour: it => slot9('h', it, 'In your workshop', 'Put it on the bench', 'As long as the sand is running, you don’t look up. The first thing that you make every day takes no time.'),
+  glstorm: it => S.fo?.st ? slot9('s', it, 'By your own door', 'Hang it up', `Before you go into the forest, you know what the weather will be like tomorrow${it.q >= .8 ? ' and the day after' : ''}. You find it in Hollin End, where you choose the part of the forest. Wind decides where a tree falls, and after rain there are mushrooms everywhere.`) : null,
+  gllamp: it => slot9('l', it, 'On your own lamp', 'Put its glass on your lamp', `The glass is clearer than the one that came with it. In the mine, in the dungeons and in the forest, your lamp shines ${pct(.06 + .14 * eff(it))}% further.`),
+  glfloat: it => S.mg?.key && Sp.list().length ? { t: 'For a spell', d: `Glass can keep a spell. Choose one of yours, and you can cast it ${it.q >= .8 ? 'twice' : 'once'} every day without using any mana.`, now: S.gk?.b, act: [btn('Put a spell into it', () => pickSpell(it), { pri: 1 })] } : null,
+  glcloche: it => gd().beds > 0 && S.own.garden !== false ? { t: 'In your garden', d: `If you put it over a plant, the plant grows ${pct(.12 + .18 * eff(it))}% faster.`, note: `You can do that in the garden: look at a plant, and choose the bell. ${bells() ? `${bells() === 1 ? 'One bell stands' : `${bells()} bells stand`} there already.` : ''}`, act: [] } : null,
+  glflask: it => S.nt ? { t: 'On your belt', d: `It holds ${it.q >= .85 ? 'five' : it.q >= .65 ? 'four' : 'three'} sips. You fill it with plants from your garden, for the dungeons. It doesn’t break, and you can always fill it again.`, note: `You have ${Bt.have()} of the ${Bt.MAXF} that you can carry.`, act: [btn('Hang it on your belt', () => { const r = Bt.hang(it, css(it)); if (!r) return toast('The three bottles that you have are better than this one.', '', 3000); G.take(it); if (r.back) S.items.push(r.back); changed('stock'); sfx('set'); G.save(); close(true); toast('It hangs on your belt now. You fill it at the door of a dungeon.', 'good', 4200); }, { pri: 1 })] } : null,
+  gldome: it => S.own.clocks ? { t: 'Over a clock', d: 'A clock under glass doesn’t get dusty, and it’s worth more.', act: [btn('Choose a clock', () => pickClock(it, 0), { pri: 1, off: !clocks(0).length, note: clocks(0).length ? '' : 'You have no clock here that would fit' })] } : null,
+  gleyes: it => (S.pets || []).length || S.go?.L?.length ? { t: 'For somebody who needs eyes', d: 'Your animals and your golems can see much better with real glass eyes. An animal does everything a little better then, and a golem works faster.', act: [btn('Choose who gets them', () => pickEyes(it), { pri: 1 })] } : null,
+};
+const watch = it => S.own.clocks && ['glloupe', 'glmag'].includes(it.design) && clocks(1).length ? { t: 'In a watch', d: 'You could put the lens into one of your watches instead of the flat glass. The hands look twice as large, and the watch is worth more.', act: [btn('Choose a watch', () => pickClock(it, 1))] } : null;
+function box(it) {
+  const L = [USE[it.design]?.(it), watch(it)].filter(Boolean); if (!L.length || !S.items.includes(it)) return null;
+  return el('div', '', ...L.map(q => el('div', 'wbox', el('b', '', q.t), el('span', '', q.d), q.now ? el('span', '', `The one that you use now is judged ${pct(q.now.q)}.`) : null, q.note ? el('span', '', q.note) : null, q.act.length ? el('div', 'acts', ...q.act) : null)), used().length ? el('div', 'acts', btn('Your own glass in use', () => usedSheet())) : null);
+}
+
+// ---------- everything that is in use ----------
+const NAMES = { w: 'At the gem wheel', h: 'On the bench in your workshop', l: 'On your lamp', b: 'In your coat pocket', s: 'By the door of your workshop' }, bells = () => Object.keys(S.gk?.be || {}).length, used = () => Object.keys(NAMES).filter(k => S.gk?.[k]);
+function usedSheet() {
+  P.sheet('Your own glass', 'What you use yourself', draw => [used().length ? P.rows(...used().map(k => P.row(up1(itemName(S.gk[k])), `${NAMES[k]}. ${judged(S.gk[k])}.${k === 'b' && S.gk.bk ? ` There is a spell in it: ${Sp.SP[S.gk.bk]?.n || ''}.` : ''}`, P.pic.item(S.gk[k]), el('div', 'acts', k === 'b' ? btn('Another spell', () => pickSpell(null)) : null, btn('Take it back', () => { give(k); sfx('set'); draw(); }))))) : P.empty('Nothing at the moment.'), bells() ? el('p', 'note', `${bells() === 1 ? 'A glass bell stands' : `${bells()} glass bells stand`} in your garden.`) : null, Bt.have() ? el('p', 'note', `${Bt.have() === 1 ? 'One bottle hangs' : `${Bt.have()} bottles hang`} on your belt.`) : null], { size: 'mid' });
+}
+function pickSpell(it) { P.sheet('Which spell goes into the glass?', 'It has to be one that you know', () => P.rows(...Sp.list().map(k => P.row(Sp.SP[k].n, `${Sp.SP[k].b} It costs ${Sp.SP[k].cost} mana.`, null, btn('This one', () => { if (it) swap('b', it); const g = gk(); g.bk = k; g.bd = 0; sfx('glint'); G.save(); close(true); toast(`There’s a small light in the glass ball now, and it doesn’t go out. ${Sp.SP[k].n} costs you nothing ${g.b.q >= .8 ? 'twice' : 'once'} a day.`, 'good', 5000); }, { pri: 1 })))), { size: 'mid' }); }
+const clocks = w => S.items.filter(i => DESIGNS$glasslinks[i.design] && isClock(i.design) && !DESIGNS$glasslinks[i.design].pet && !i.wg && (DESIGNS$glasslinks[i.design].kind === 'Watch') === !!w && i.design !== 'longcase');
+function pickClock(it, w) { P.sheet(w ? 'Which watch gets the lens?' : 'Which clock goes under the glass?', '', () => P.grid(...clocks(w).map(i => { const n = { ...i, wg: { q: it.q, w, v: priceParts(it).total } }; return P.kit.cell(P.pic.item(n), itemName(i), judged(i), `${fmt(priceParts(i).total)} → ${fmt(priceParts(n).total)}`, () => { G.take(it); i.wg = n.wg; changed('stock'); sfx('set'); G.save(); close(true); toast(`${up1(itemName(i))} is worth ${crowns(priceParts(i).total)} now.`, 'good', 4500); }); })), { size: 'mid' }); }
+function pickEyes(it) {
+  const L = [...(S.pets || []).filter(p => !p.ey && !(p.gems || []).some(Boolean)).map(p => ({ n: p.nm || itemName(p), t: `Your ${DESIGNS$glasslinks[p.design].name.toLowerCase()}. ${judged(p)}.`, pic: P.pic.item(p), f() { p.ey = { q: it.q, c: css(it) }; p.q = Math.min(1, Math.round((p.q + .015 + .025 * eff(it)) * 1000) / 1000); } })), ...(S.go?.L || []).filter(p => !p.ey).map(p => ({ n: p.nm || p.n || 'Your golem', t: 'One of your golems.', pic: null, f() { p.ey = { q: eff(it), c: css(it) }; changed('golem'); } }))];
+  P.sheet('Who gets the new eyes?', 'They stay in for good', () => L.length ? P.rows(...L.map(q => P.row(q.n, q.t, q.pic, btn('Put them in', () => { G.take(it); q.f(); changed('stock'); changed('wear'); sfx('glint'); G.save(); close(true); toast(`${q.n} blinks, looks at you, and then looks at everything else in the room, one thing after another.`, 'good', 5000); }, { pri: 1 })))) : P.empty('They all have glass eyes already.'), { size: 'mid' });
+}
+
+// ---------- the garden ----------
+const bellRow = (i, draw) => { const b = S.gk?.be?.[i], L = S.items.filter(q => q.design === 'glcloche').sort((a, c) => c.q - a.q); if (!b && !L.length) return null; const then = () => { changed('stock'); changed('garden'); sfx('set'); G.garden?.rebuild(); G.garden?.sync?.(true); G.save(); draw(); }; return el('div', 'wbox', el('b', '', b ? 'Under a glass bell' : 'A glass bell would fit over it'), el('span', '', b ? `It grows ${pct(bellK(i) - 1)}% faster.` : `It would grow ${pct(.12 + .18 * eff(L[0]))}% faster.`), el('div', 'acts', b ? btn('Take the bell off', () => { delete gk().be[i]; S.items.push(b); then(); }) : btn('Put the bell over it', () => { const it = L[0]; G.take(it); (gk().be ||= {})[i] = it; then(); }, { pri: 1 }))); };
+let BM = null; const bellGeo = () => BM ||= { g: new THREE.LatheGeometry([[.30, 0], [.315, .012], [.30, .03], [.295, .30], [.27, .42], [.20, .52], [.10, .575], [.03, .59], [.03, .615], [.052, .64], [.05, .67], [.02, .69], [0, .692]].map(p => new THREE.Vector2(...p)), light() ? 28 : 48), m: new Map() };
+const bigOf = i => { const t = plot(i)?.k; return t && (PLANT[t].t || 1) > 2 ? 1.3 : 1.1; };
+function fitIn(m, i) { if (!S.gk?.be?.[i]) return; const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox(); const B = g.boundingBox, k = bigOf(i), r = Math.max(-B.min.x, B.max.x, -B.min.z, B.max.z); m.scale.setScalar(Math.min(1, .53 * 1.15 * k / Math.max(.01, B.max.y), .275 * k / Math.max(.01, r))); } // a plant under glass doesn't get bigger than the glass
+// at(i): where plot i is. The bells are made anew whenever the beds are
+function bellsIn(g, at, y) { const B = S.gk?.be; if (!B) return; const { g: geo, m } = bellGeo(); for (const i in B) { if (+i >= plots()) continue; const c = css(B[i]); if (!m.has(c)) m.set(c, new THREE.MeshPhysicalMaterial({ color: new THREE.Color(c), transparent: true, opacity: .13, roughness: .08, specularIntensity: .8, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: .55 })); const [X, Z] = at(+i), q = new THREE.Mesh(geo.clone(), m.get(c)); q.position.set(X, y, Z); const big = bigOf(+i); q.scale.set(big, big * 1.15, big); q.renderOrder = 4; g.add(q); } }
+
+// ---------- glass cases for your stall and your shop ----------
+const CASE = [[12, 3000], [20, 12000], [32, 45000]];
+function usePanes(k, clear) { const pn = Wr.st().pn, out = [], v = id => clear ? Wr.tone(id).v : 0; for (const id of Object.keys(pn).sort((a, b) => v(a) - v(b) || pn[b].n - pn[a].n)) { const e = Math.min(k, pn[id].n); if (!e) continue; out.push([id, e]); pn[id].n -= e; k -= e; if (!pn[id].n) delete pn[id]; if (!k) break; } return out; }
+// Your own panes in the glasshouse: on the list of work that Bettany's nephews do
+const HOUSE = [24, 9000];
+function houseRow(draw) {
+  if (!Wr.paneCount) return null; const G0 = gd(), have = Wr.paneCount(); if (G0.pn) return P.row('Your own panes in the glasshouse', 'Everything in the garden grows 10% faster. The band of colour along the top is yours as well.', null, el('span', 'v ok', '✓')); if (!have) return null;
+  return P.row('Your own panes in the glasshouse', `Half of the old ones are cracked or green with moss. It takes ${HOUSE[0]} panes of your own, and you have ${have}. More light gets in, so everything grows 10% faster.`, null, btn(`Have them put in, ${crowns(HOUSE[1])}`, () => { if (S.money < HOUSE[1]) return toast('You don’t have enough money for that.', 'bad'); S.money -= HOUSE[1]; const K = Object.keys(Wr.st().pn), C = K.filter(k => Wr.tone(k).h !== 'clear' && k !== 'w'), L = (C.length ? C : K).map(k => patch(Wr.tone(k), 1.4)); usePanes(HOUSE[0]); G0.pn = { c: L.slice(0, 6), d: S.day }; changed('money'); changed('garden'); sfx('quest'); G.garden?.rebuild(); G.save(); toast('The two of them carry out the old panes, and they don’t break a single one of yours.', 'good', 5000); draw(); }, { off: have < HOUSE[0] || S.money < HOUSE[1] }));
+}
+// The coloured band under the eaves of the glasshouse. T: its middle
+const HM = new Map(); function housePanes(g, T) {
+  const q = S.gd?.pn; if (!q?.c?.length) return; const w = 4.1, d = 3.5, by = new Map(), at = new THREE.Object3D(), geo = new THREE.PlaneGeometry(.215, .215), add = (x, y, z, ry, i) => { const c = q.c[i % q.c.length]; at.position.set(T.x + x, T.y + y, T.z + z); at.rotation.set(0, ry, 0); at.updateMatrix(); by.has(c) || by.set(c, []); by.get(c).push(at.matrix.clone()); };
+  let n = 0; for (const s of [-1, 1]) for (let i = 0; i < 15; i++) { const z = -d / 2 + (i + .5) * d / 15; if ([0, 5, 10].some(k => Math.abs(z - (-d / 2 + k * d / 15)) < .05)) continue; add(s * (w / 2 + .012), 1.99, z, s * PI / 2, n++); } for (let i = 0; i < 17; i++) { const x = -w / 2 + (i + .5) * w / 17; add(x, 1.99, -d / 2 - .012, PI, n++); if (Math.abs(x) > w / 4) add(x, 1.99, d / 2 + .012, 0, n++); } /* nothing over the way in */
+  for (const [c, L] of by) { if (!HM.has(c)) HM.set(c, new THREE.MeshPhysicalMaterial({ color: c, transparent: true, opacity: .62, roughness: .08, envMapIntensity: 1.2, side: THREE.DoubleSide, depthWrite: false, emissive: c, emissiveIntensity: .10 })); const m = new THREE.InstancedMesh(geo.clone(), HM.get(c), L.length); L.forEach((M, i) => m.setMatrixAt(i, M)); m.instanceMatrix.needsUpdate = true; m.renderOrder = 5; g.add(m); }
+}
+function caseRow(w, draw) {
+  if (!['stall', 'shop'].includes(w) || !Wr.paneCount) return null; const n = S.gk?.cs || 0, C = CASE[n], have = Wr.paneCount(); if (!n && !have) return null; const t = `Nobody can touch what’s inside, and the light falls on it from all sides. People pay ${(caseK() * 100).toFixed(1).replace('.0', '')}% more at the moment.`;
+  if (!C) return P.row('Glass cases', `Over every piece at your stall and in your shop. People pay ${(caseK() * 100).toFixed(1)}% more.`, null, el('span', 'v ok', '✓')); return P.row(n ? 'Better glass cases' : 'Glass cases', `${n ? t : 'Glass over every piece, at your stall and in your shop. Things look more expensive behind glass, so people pay more for them.'} It takes ${C[0]} panes of your own, and you have ${have}.`, null, btn(`Have them made, ${crowns(C[1])}`, () => { if (S.money < C[1]) return toast('You don’t have enough money for that.', 'bad'); S.money -= C[1]; usePanes(C[0]); gk().cs = n + 1; changed('money'); changed('stock'); changed('own'); sfx('quest'); G.city?.refresh?.(); G.save(); toast(`The glazier brings them on ${S.day % 2 ? 'a cart full of straw' : 'his back'}. Everything looks twice as expensive now.`, 'good', 5000); draw(); }, { off: have < C[0] || S.money < C[1] }));
+}
+const EM = {}; const edge = n => EM[n] ||= new THREE.MeshStandardMaterial({ color: [0x3a3632, 0xb08a46, 0xe0b45a][n - 1], metalness: 1, roughness: .3 }); let CG = null; const caseGlass = () => CG ||= new THREE.MeshPhysicalMaterial({ color: 0xeaf4f2, transparent: true, opacity: .13, roughness: .03, clearcoat: 1, clearcoatRoughness: .02, depthWrite: false, envMapIntensity: 1.8 });
+// p: a stand with a piece on it, already in its place. Puts the case round it
+function caseOver(p, out) { const n = S.gk?.cs || 0; if (!n || p.userData.wide) return; const B = new THREE.Box3().setFromObject(p); if (B.isEmpty()) return; const s = B.getSize(new THREE.Vector3()).addScalar(.05), c = B.getCenter(new THREE.Vector3()); if (s.x > .75 || s.z > .75 || s.y > 1.0) return; const g = new THREE.Group(); g.position.set(c.x, B.min.y + s.y / 2, c.z); const G9 = new THREE.Mesh(new THREE.BoxGeometry(s.x, s.y, s.z), caseGlass()); G9.renderOrder = 5; g.add(G9); const E = [], w = .006 + .002 * n, bar = (x, y, z, X, Y, Z) => E.push([x, y, z, X, Y, Z]); for (const a of [-1, 1]) for (const b of [-1, 1]) { bar(a * s.x / 2, 0, b * s.z / 2, w, s.y, w); bar(0, a * s.y / 2, b * s.z / 2, s.x + w, w, w); bar(a * s.x / 2, b * s.y / 2, 0, w, w, s.z + w); } const I = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), edge(n), E.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion(); E.forEach(([x, y, z, X, Y, Z], i) => I.setMatrixAt(i, M.compose(new THREE.Vector3(x, y, z), Q, new THREE.Vector3(X, Y, Z)))); I.instanceMatrix.needsUpdate = true; g.add(I); out.add(g); } // two draws for a case, and not thirteen
+
+// A glass dome over a clock. g: the finished clock, with its feet wherever they are
+let DM = null; function domeOver(g) { const B = new THREE.Box3().setFromObject(g); if (B.isEmpty()) return; const s = B.getSize(new THREE.Vector3()), c = B.getCenter(new THREE.Vector3()), r = Math.hypot(s.x, s.z) / 2 * 1.04, h = s.y * 1.07, cap = Math.min(r, h * .5); DM ||= new THREE.MeshPhysicalMaterial({ color: 0xf2faf8, transparent: true, opacity: .09, roughness: .05, specularIntensity: 1, depthWrite: false, envMapIntensity: 1.6 }); const L = [new THREE.Vector2(r, 0), new THREE.Vector2(r, h - cap)]; for (let i = 1; i <= 14; i++) { const a = i / 14 * PI / 2; L.push(new THREE.Vector2(r * Math.cos(a), h - cap + cap * Math.sin(a))); } const m = new THREE.Mesh(new THREE.LatheGeometry(L, 56), DM); m.position.set(c.x, B.min.y, c.z); m.renderOrder = 6; m.userData.dome = 1; const f = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.10, r * 1.16, h * .05, 56), new THREE.MeshStandardMaterial({ color: 0x2a1610, roughness: .35 })); f.position.set(c.x, B.min.y - h * .024, c.z); f.castShadow = f.receiveShadow = true; g.add(m, f); }
+
+function bind(g) { G = g; wearHooks.glass = box; g.glassy = { lens, lamp, hour }; Sp.hooks.ball = ball; extra.cases = caseK; over.dome = domeOver; over.eyes = glassEyes; inGarden$glasslinks.bells = bellsIn; inGarden$glasslinks.fit = fitIn; bell.k = bellK; g.bellRow = bellRow; g.caseRow = caseRow; g.houseRow = houseRow; inGarden$glasslinks.panes = housePanes; covers.case = caseOver; }
+return { lens, lamp, caseK, bellK, hour, ball, box, usedSheet, bellRow, fitIn, bellsIn, houseRow, caseRow, caseOver, domeOver, bind };
+})();
+const Gk = $glasslinks;
 // ---- foodlinks.js
 const $foodlinks = (() => {
 // Where cooking touches the rest of the game: the stove in the workshop, the windows that open there, and what the food does for you every day. Only game.js brings this in.
@@ -6906,122 +7480,6 @@ void G;
 return { moss, rock, lid, bind, room, use, city, tick, morning };
 })();
 const Food9 = $foodlinks;
-// ---- starts.js
-const $starts = (() => {
-// How a new game begins, depending on the trade that you choose in the character creator. The words are in startwords.js, the trades themselves in trades.js.
-// Everybody gets Josse's letter and the house in Tinker's Lane with its debt. The miner's way is the one that the game has always had (story.js). The goldsmith brings a bench.
-// All the others get the key to a small workshop (small.js, learn.js), and do their first work there: key9 > own9 > first9 > sale9 > ask9 > fav9, and then the debt like everybody else.
-// Flags in S.q.f: key9 Josse has given you the key, own9 you have been in, e0 what you had earned before that, ask9 / fav9 Josse's favour, hi9 you have met whoever gave you the key, e1 what you had earned when the debt was paid.
-// S.cm9 = { d, r }: a piece of jewellery that somebody at the Guild makes for you, and the day when it is ready
-
-
- 
-
-
-
-
-
-
-
-
-
-
-   
-
-
-let G = null;
-SW.mine = { ask: OW.mine.ask, thanks: OW.mine.thanks, mark: OW.mine.mark, q: { fav: OW.mine.fav } }; /* only for games that began with a hut by the mine (opening.js) */ const ask = () => W()?.ask;
-const f = () => S.q.f, tr = () => cameAs(S), W = () => SW[tr()], own = () => (tr() !== 'mine' || !!S.nb9) && tr() !== 'gold', earned = () => (S.stat.earned || 0) - (f().e0 || 0);
-// Whoever makes things for a stall goes to the market after the debt. The others have customers of their own, and make themselves known that way
-const STALL = ['gold', 'mine', 'clock', 'glass', 'wood', 'cloth'], MARK = 400, FIRST = { wood: 'wdspoon', clock: 'drum', smith: 'iwhook', glass: 'glbead', herb: 'cough', brew: 'ale', inn: 'vegsoup', farm: 'potato', delve: 'first', cloth: 'clapron' }, FAV = { ...FIRST, delve: 'deep', cloth: 'clshirt' }, PAY = 45;
-const MONEY = { gold: 60, mine: 24, clock: 40, glass: 50, smith: 40, wood: 24, herb: 30, trade: 60, brew: 40, inn: 60, farm: 30, delve: 24, cloth: 40 };
-
-// ---------- the first morning ----------
-const KIT = {
-  // what people bring on the first day is small. The gold clock and the striped beads come later
-  clock() { const c = S.clk || S.clocks9 || {}, L = c.jobs || []; for (const j of L) { Object.assign(j.it, { comp: { cu: .7, sn: .3 }, trim: { cu: .7, sn: .3 } }); delete j.it.ar; j.pay = Math.min(j.pay, 46); } for (const b of S.ingots) b.mass = 230; },
-  herb() { Pot.kit('cough'); },
-  glass() { const L = S.gl?.ord || []; for (const o of L) if (o.d !== 'glbead') Object.assign(o, { d: 'glbead', q: Math.min(o.q, .5), pay: 24, who: 'Nettie Marsh', say: 'One for my necklace. A child pulled it apart, and I never found the last one.' }); },
-  trade() { S.mw.st.salt.n = 3; S.mw.st.candle.n = 2; },
-  gold() { S.own.furnace = S.own.bench = true; S.ore.ag += 40; },
-  inn() { S.inn.c = []; Tv.kit('vegsoup'); S.inn.c = []; },
-  farm() { const q = Fm.fm(); Object.assign(q.f[0], { s: 3, k: 'potato', g: 1, w: .5, x: .05, wa: .82, xa: .1, sq: .72, pq: .72, dq: .72, n: .74 }); },
-  cloth() { Ta.kit9(); },
-};
-function begin(k) { // called once, when the character is finished
-  if (!TRADE[k]) k = 'mine'; S.me.tr = k; S.money = MONEY[k] ?? 24; S.nb9 = 1; if (k !== 'gold') { S.hm = k; S.hq = 'h_' + k; S.own.stove = true; S.up.stove ||= 1; S.q.id = 'meet9'; } if (k !== 'mine' && k !== 'gold') { S.ore = Object.fromEntries(Object.keys(S.ore).map(q => [q, 0])); S.rough = []; given(k); } KIT[k]?.(); changed('money'); changed('own'); changed('stock');
-}
-
-// ---------- the goals ----------
-const silver = b => { const c = b.comp || {}, t = Object.values(c).reduce((a, x) => a + x, 0) || 1; return b.mass >= 15 && (c.ag || 0) / t > .97; };
-const have = k => k === 'mine' ? S.ingots.filter(silver).sort((a, b) => a.mass - b.mass) : k === 'trade' ? (S.mw?.st?.rope?.n || 0) > 0 ? [{ k: 'rope' }] : [] : k === 'inn' ? (S.inn?.c || []).filter(c => c.r === 'vegsoup' && !c.nm).reduce((a, c) => a + c.n, 0) >= 3 ? [{ r: 1 }] : [] : k === 'farm' ? (S.fm?.st?.potato?.n || 0) >= 12 ? [{ k: 'potato' }] : [] : k === 'brew' ? (S.bw?.c || []).filter(c => c.k === 'ale' && c.n > 0) : k === 'delve' ? S.q.f.brk9 ? [{ k: 'brk9' }] : [] : fits9(k, FAV[k], .2);
-const take = (k, it) => { if (k === 'mine') { if (it.mass > 24) it.mass -= 15; /* he only needs the end of a big bar */ else S.ingots = S.ingots.filter(b => b !== it); } else if (k === 'trade') S.mw.st.rope.n--; else if (k === 'farm') S.fm.st.potato.n -= 12; else if (k === 'brew') { it.n--; if (it.n <= 0) S.bw.c = S.bw.c.filter(c => c !== it); } else if (k === 'inn') { let n = 3; for (const c of S.inn.c.filter(c => c.r === 'vegsoup' && !c.nm)) { const m = Math.min(n, c.n); c.n -= m; n -= m; } S.inn.c = S.inn.c.filter(c => c.n > 0); } else if (k !== 'delve') { hand9(k, it); if (k === 'cloth') Co.wear9('josse', it); } changed('stock'); };
-const did = k => earned() > 0 || (k === 'trade' ? (S.mw?.sold9 || 0) > 0 : k === 'farm' ? Object.values(S.fm?.st || {}).some(q => q.n > 0) : k === 'delve' ? fits9(k, 'first').length > 0 : k === 'cloth' ? Ta.colour9() : have(k).length > 0);
-const T = (k, i) => () => W()?.q?.[k]?.[i] || '';
-Object.assign(QUEST, {
-  key9: { t: 'A place to work', s: 'You have seen the house. Now talk to Josse again.', at: 'josse', when: () => f().key9, next: () => own() ? 'own9' : 'furnace' },
-  own9: { t: 'Your own door', s: () => `${TRADE[tr()].n === 'Delver' ? 'The house' : 'The place'} that Josse gave you the key for is ${/^(smith|glass|brew|delve|cloth)$/.test(tr()) ? 'on the Millstream' : 'in Linden Square'}. Look for the sign over the door.`, at: () => RID9(tr()), when: () => f().own9, next: 'first9' },
-  first9: { t: T('first', 0), s: () => tr() === 'brew' && Bw7.next9() || T('first', 1)(), at: () => RID9(tr()), when: () => did(tr()), next: 'sale9' },
-  sale9: { t: T('sale', 0), s: T('sale', 1), at: () => RID9(tr()), when: () => earned() >= 12, next: 'ask9' },
-  ask9: { t: 'Josse needs a favour', s: 'Josse wants to ask you for something. Go and talk to him.', at: 'josse', when: () => f().ask9, next: 'fav9' },
-  fav9: { t: T('fav', 0), s: () => tr() !== 'delve' && tr() !== 'brew' && have(tr()).length ? `You’ve got it. Go to Josse and ${TELL[tr()][0].toLowerCase() + TELL[tr()].slice(1)}.` : tr() === 'delve' && have('delve').length ? 'You’ve found the iron arm, and the letters are still on it. Go and tell Josse.' : tr() !== 'brew' ? T('fav', 1)() : have('brew').length ? 'A barrel of small ale is lying on your rack. Tell Josse that it’s ready.' : Bw7.next9('ale') || T('fav', 1)(), at: () => have(tr()).length ? 'josse' : tr() === 'mine' ? 'home' : RID9(tr()), when: () => f().fav9, next: 'debt' },
-  mark9: { ch: 'A Place in the Town', t: 'Making yourself known', s: () => `Earn ${MARK} crowns with your work, so that people get to know you. ${W()?.mark || ''} You have earned ${Math.max(0, Math.min(MARK, Math.round((S.stat.earned || 0) - (f().e1 || 0))))} of ${MARK}.`, at: () => RID9(tr()), when: () => (S.stat.earned || 0) - (f().e1 || 0) >= MARK || S.stat.sold - (f().sold0 || 0) >= 3 && S.own.stall, next: 'askpendant' },
-});
-QUEST.inside.next = () => tr() === 'mine' ? 'dig' : 'key9'; QUEST.debt.next = () => { if (STALL.includes(tr())) return 'stall'; f().e1 = S.stat.earned || 0; return 'mark9'; };
-QUEST.band.next = () => { if (tr() === 'gold' && !f().ord9) { f().ord9 = 1; S.orders.push({ id: S.id++, who: 'Lettice Crowe', design: 'band', metal: 'silver', gem: null, q: .45, pay: 58, due: S.day + 8, sent: 1 }); toast('Lettice Crowe has seen the ring that you made for Josse, and she would like one like it. The order is on your board.', 'good', 9000); } return 'debt'; }; // the one order that the card promises
-QUEST.furnace.skip = QUEST.bench.skip = 1; // a goldsmith has brought both, so nobody hears about them
-{ // what a goldsmith makes, and the others have made
-  const p = QUEST.pendant, h = QUEST.cutheart, c = QUEST.crown, a = QUEST.appr, ps = p.s, pa = p.at, hs = h.s, ha = h.at, cs = c.s, ca = c.at, as = a.s, aa = a.at, can = () => S.own.bench, W1 = 'Ysolde Marchetti at the Guild Hall';
-  const cm = (d, txt) => S.cm9?.d === d ? S.day >= S.cm9.r ? `It’s finished. You can get it from ${W1}.` : `The Guild’s workshop is working on it. It will be finished tomorrow.` : txt, v = q => typeof q === 'function' ? q() : q;
-  p.s = () => can() ? v(ps) : S.items.some(i => i.design === 'teardrop') ? 'Take the pendant to Dame Perpetua, in the pale house on Guild Row.' : cm('teardrop', `Dame Perpetua would like a teardrop pendant in yellow gold with an amethyst. ${W1} can have it made for you. If you’d rather learn to do it yourself, Corwin Ashe sells a furnace and a goldsmith’s bench, and there’s room for both in Thale’s workshop.`); p.at = () => can() || S.items.some(i => i.design === 'teardrop') ? v(pa) : 'ysolde';
-  h.s = () => can() ? v(hs) : cm('heart', `Somebody has to cut the Heart, and there is only one. ${W1} knows who can do it.`); h.at = () => can() ? v(ha) : 'ysolde'; c.s = () => can() ? v(cs) : cm('crown', `A crown has to be made, with the Heart in it. ${W1} can have it made in the Guild’s workshop.`); c.at = () => can() ? v(ca) : 'ysolde';
-  const smiths = () => tr() === 'gold' || tr() === 'mine' && !S.nb9; a.s = () => smiths() ? v(as) : `Join a guild. It doesn’t matter which one. ${GUILD[tr()] ? `The one for your own trade is the ${GUILD[tr()]}. ` : ''}The rolls in the Guild Hall say what each of them would like to see.`; a.at = () => smiths() ? v(aa) : 'guildhall';
-}
-const GUILD = { mine: 'Guild of Miners', clock: 'Guild of Clockmakers', smith: 'Guild of Smiths', glass: 'Guild of Glassmakers', wood: 'Guild of Joiners', herb: 'Guild of Brewers and Apothecaries', brew: 'Guild of Brewers and Apothecaries', inn: 'Guild of Cooks and Innkeepers', farm: 'Guild of Farmers', trade: 'Guild of Merchants', delve: 'Guild of Delvers', cloth: 'Guild of Clothmakers' };
-// In the Guild Hall. Whoever came as something else isn't spoken to as a goldsmith, until they are one
-void HI; const other9 = () => YS.hi[tr()] && !(S.rank > 0); start9.hall = () => !other9() ? '' : S.debt > 0 ? YS.debt : rankAny() > 0 ? YS.after : YS.hi[tr()];
-start9.guilds = back => !YS.hi[tr()] ? [] : [{ t: 'Ask why it only says “Guild Hall” over the door', fn: () => say('ysolde', YS.hall, [{ t: 'Something else', fn: back }, bye()]) }, ...(rankAny() > 0 ? [] : [{ t: 'Ask about a guild for your own trade', fn: () => say('ysolde', YS.join[tr()], [{ t: 'Something else', fn: back }, bye()]) }])];
-
-// Whoever joins the brewers and apothecaries first gets to Dame Perpetua before the main story does
-start9.dame = () => { const st = S.gu?.brew?.st || 0, o = st === 4 ? thirdOpts('perpetua') : []; return o.length ? ['Is that the one with the old book? Come in, my dear. Matthias said that you’d come.', [...o, bye()]] : st > 4 ? ['Is that my colleague? Come in, my dear, and sit down. As you can hear, I’ve bought a hat. It has a bell on it.', [bye()]] : null; };
-
-// ---------- Josse, and whoever gave you the key ----------
-const TELL = { mine: 'Give him the bar', inn: 'Tell him that the soup is ready', brew: 'Tell him that his barrel is ready', delve: 'Tell him what you found on the second floor', trade: 'Give him the coil of rope', farm: 'Give him a dozen potatoes', herb: 'Give him two bottles of syrup', wood: 'Give him the spoon', clock: 'Give him the clock', smith: 'Give him the hook', glass: 'Give him the bead', cloth: 'Give him the shirt' };
-const give = (k, it) => { take(k, it); f().fav9 = 1; earn(PAY); S.rep.commons += 8; S.rep.renown += 3; warm$starts('josse', 10); sfx('coins'); chain('josse', W().thanks, () => { check(); G.save(); }); };
-const wants = k => { const q = S.q.id; return k === 'josse' && (q === 'key9' || q === 'ask9' || q === 'fav9' && have(tr()).length > 0); };
-start9.scene = wants; start9.miner = () => tr() === 'mine'; start9.find = () => TRADE[tr()].letter.find; start9.favour = () => !!f().fav9;
-const LASTPAGE = PAGES[4][1]; { const last = LASTPAGE; Object.defineProperty(PAGES[4], 1, { configurable: true, get: () => !S || tr() === 'mine' ? last : last.replace(/On my way up the roof fell in\.[^]*$/, TRADE[tr()].letter.page) }); } // what Thale wrote about you
-manners.push(k => {
-  if (!S?.me?.tr || tr() === 'mine' && !S.nb9) return false; const q = S.q.id, w = W();
-  if (k === 'josse' && q === 'key9') { chain('josse', [...(own() ? [HOUSE] : []), ...w.key, ...(own() ? [LATER$starts] : [])], () => { f().key9 = 1; f().e0 = S.stat.earned || 0; if (own()) toast('You have the key to a workshop of your own.', 'good', 6000); check(); G.save(); }); return true; }
-  if (!own()) return false;
-  if (k === 'josse' && q === 'ask9') { chain('josse', w.ask, () => { f().ask9 = 1; check(); G.save(); }); return true; }
-  if (k === 'josse' && q === 'fav9') { const L = have(tr()); if (L.length) { say('josse', 'Hello! Is that for me?', [{ t: TELL[tr()], fn: () => tr() === 'clock' || tr() === 'smith' || tr() === 'glass' || tr() === 'wood' || tr() === 'cloth' ? G.choose('Which one?', L, it => give(tr(), it)) : give(tr(), L[0]) }, bye('Not yet')]); return true; } }
-  if (k === TRADE[tr()].who && f().key9 && !f().hi9 && w.hi) { f().hi9 = 1; warm$starts(k, 8); chain(k, w.hi, () => G.save()); return true; }
-  return false;
-});
-function entered(id) { if (!S?.me?.tr || !own() || S.nb9 || f().own9 || id !== RID9(tr()) || !f().key9) return; f().own9 = 1; setTimeout(() => { P.note('A piece of paper on the table', W().note, () => { check(); G.save(); }, 'Put it away'); }, 900); }
-
-// ---------- jewellery that the Guild makes for you ----------
-// The main story needs three pieces that only a goldsmith can make. Whoever has no bench can have them made: it costs money, and it takes a day
-const gold = { au: .75, ag: .125, cu: .125 }, gem = (g, ct, cut, i) => ({ gem: g, cut, ct, clarity: .88, col: 0, quality: .74, seed: 40 + i }), piece = (design, gems, q) => { const x = { id: S.id++, design, comp: { ...gold }, pat: 0, gems, melee: null, skip: [], sc: { forge: q, shape: q, solder: q, file: q, engrave: q, set: q, polish: q, ingot: q }, by: 'the Guild’s workshop' }; x.q = judge(x).q; return x; };
-const MAKE = {
-  teardrop: { on: () => S.q.id === 'pendant' && !S.items.some(i => i.design === 'teardrop'), t: 'Ask who could make a pendant for Dame Perpetua', cost: 220, n: 'the pendant', say: 'For Dame Perpetua? In yellow gold, with an amethyst? We can do that. The apprentices will be glad to have something that isn’t a practice piece.', got: () => S.items.push(piece('teardrop', [gem('amethyst', 1.6, 'oval', 1)], .7)) },
-  heart: { on: () => S.q.id === 'cutheart' && (S.rough || []).some(r => r.heart), t: 'Ask who could cut the Heart', cost: 6000, n: 'the Heart', say: 'Put it on the table, please. No, wait, let me lock the door first. ... There’s one person in the Guild who can cut this, and it’s me. I haven’t slept badly for years, but I will tonight.', got: () => { const r = S.rough.find(r => r.heart); S.rough = S.rough.filter(q => q !== r); S.stones.push({ id: S.id++, gem: r.gem, cut: 'oval', ct: Math.round(r.ct * .48 * 100) / 100, clarity: r.clarity, seed: r.seed, col: r.col, quality: .86, heart: 1 }); } },
-  crown: { on: () => S.q.id === 'crown' && S.stones.some(x => x.heart) && !S.items.some(isCrown), t: 'Ask who could make the crown', cost: 24000, n: 'the crown', say: 'Our last crown nearly finished the Guild. So this one will be weighed, tested and written down, by three people, every evening. It’ll be the most honest crown in the world.', got: () => { const h = S.stones.find(x => x.heart); S.stones = S.stones.filter(x => x !== h); S.items.push(piece('crown', [h, ...[0, 1, 2, 3].map(i => gem('sapphire', 1.4, 'oval', i))], .84)); } },
-};
-const makes = () => Object.keys(MAKE);
-ASKERS.push(k => {
-  if (k !== 'ysolde' || !S || S.own.bench && !S.cm9) return []; const c = S.cm9; if (c) return [S.day >= c.r ? { t: `Fetch ${MAKE[c.d].n}`, fn: () => { S.cm9 = null; MAKE[c.d].got(); changed('stock'); sfx('done'); chain('ysolde', ['Here it is. I’ve looked at it myself, twice. Everybody will want to know who made it, and you can tell them.'], () => { check(); G.save(); }); } } : { t: `Ask about ${MAKE[c.d].n}`, fn: () => say('ysolde', 'It’s on the bench at the back. It’ll be finished tomorrow morning.', [bye()]) }];
-  const d = Object.keys(MAKE).find(q => MAKE[q].on()); if (!d) return []; const m = MAKE[d]; return [{ t: m.t, fn: () => say('ysolde', m.say, [{ t: `Have it made for ${crowns(m.cost)}`, off: S.money < m.cost, fn: () => { if (!pay(m.cost)) return toast('You don’t have enough money for that.'); S.cm9 = { d, r: S.day + 1 }; close(true); sfx('coins'); toast('It will be finished tomorrow. You can get it at the Guild Hall.', 'good', 7000); G.hud?.(); G.save(); } }, bye('Not now')]) }];
-});
-
-// ---------- the letter ----------
-const letterFor = (L, name) => { const q = TRADE[tr()].letter, to = q.to.replace(/,$/, ''), who = to.split(' who ')[1]; return L.map((p, i) => i === 0 ? name ? `To ${name}, ${who ? 'who ' + who : to.slice(3)},` : q.to : i === 1 ? q.did : p); };
-function bind(g) { G = g; }
-return { ask, begin, wants, LASTPAGE, entered, makes, letterFor, bind };
-})();
-const Starts = $starts;
 // ---- herdbook.js
 const $herdbook = (() => {
 // The pages of the animals: who lives in a house, what one of them is like, who is for sale, the feed, and the dairy, the smokehouse and the mill. And what happens when you go up to them.
@@ -7197,224 +7655,6 @@ void cyl;
 return { Brass };
 })();
 const { Brass } = $craft_brass;
-// ---- plot.js
-const $plot = (() => {
-// The story of the trade you came with, in five chapters. The words are in plotwords.js, what is left of it in town is in plotprops.js. The goldsmith's story is Osric Thale's (story.js).
-// S.pl = { c: chapters done, st: 0 nothing / 1 somebody wants to see you / 2 you have been asked for something / 3 something lies on your desk, d: day of the last step, b: how often you had been down when you were asked, pre: an older game has got the thing over the desk, gc: the colour of the last pane }
-// The chapters go along with your home: the third one needs a bedroom and a storeroom (that's where it was hidden), the fourth one a yard or a workroom.
-
-
-
-
-  
-
-
-
-
-
-
-
-
-
-    
-
-let G = null; const pick = (...L) => L[Math.floor(Math.random() * L.length)];
-const k9 = () => cameAs(S), W = () => PW[k9()], pl = () => S.pl ||= { c: 0, st: 0, d: S.day }, live = () => !!(G && S?.q && PW[k9()]), ch = () => W().c[pl().c], e9 = () => S.stat?.earned || 0;
-const rank = () => S.gu?.[TRADE[k9()].g]?.r || 0, down = () => (S.dv?.n || 0) + (S.dl9?.fl || 0), H = () => Object.values(S.hs || {}), wait = ms => new Promise(r => setTimeout(r, ms));
-const grand = () => Dw.big() || Dw.isHome('manor') || !!S.mn?.own && !Dw.home(), roomy = () => grand() || H().some(h => h.r) || !Dw.home() && e9() >= 5000;
-const GATE = [() => S.debt <= 0 && (!Dw.newWay() || S.q.done.includes('debt')), () => rank() > 0 || e9() >= 1200, roomy, () => grand() || H().some(h => h.y || h.w?.length) || e9() >= 9000, () => rank() > 1 || e9() >= 18000];
-const ready = () => { const o = pl(); return o.c < 5 && !o.st && S.day >= o.d + (o.c ? 2 : 1) && GATE[o.c](); };
-
-// ---------- what they ask you for ----------
-function have(q = ch()?.need) { // everything of it that you have, or null as long as it isn't enough
-  if (!q) return null; if (q.go) return [q];
-  if (q.d) { const L = fits9(k9(), q.d, .35).filter(i => !i.wear || (!q.f || q.f.includes(i.wear.m.f)) && (!q.pk || (i.wear.p || 0) >= q.pk) && (!q.hue || !/grey/.test(toneOf(i.wear.m.c)))), n = q.n || 1; return L.length >= n ? L.slice(0, n) : null; }
-  if (q.glass) { const L = S.items.filter(i => i.gc && !i.l9 && !i.rent); return L.length ? L : null; }
-  if (q.ore) return (S.ore[q.ore] || 0) + (S.bag?.ore?.[q.ore] || 0) >= q.n ? [q] : null;
-  if (q.w) return (S.mw?.st?.[q.w]?.n || 0) >= q.n ? [q] : null;
-  if (q.crop) return (S.fm?.st?.[q.crop]?.n || 0) >= q.n ? [q] : null;
-  if (q.ale) { const c = (S.bw?.c || []).find(c => c.k === 'ale' && c.n >= q.ale); return c ? [c] : null; }
-  if (q.soup) return (S.inn?.c || []).filter(c => c.r === 'vegsoup' && !c.nm).reduce((a, c) => a + c.n, 0) >= q.soup ? [q] : null;
-  if (q.trip) return (pl().see || 0) > pl().c || down() > (pl().b ?? down()) + 3 ? [q] : null; // you have to have seen it (cellarrooms.js). Whoever has been down four times without finding it may talk about it all the same
-  return null;
-}
-function hand(q, L) {
-  if (q.d || q.glass) for (const it of L) { hand9(k9(), it); if (it.wear && q.f) pl().g9 = structuredClone(it.wear); /* the cloak on the peg (plotprops.js) */ if (it.wear && pl().c === 4) Co.wear9(ch().by, it); }
-  else if (q.ore) { let n = q.n; const a = Math.min(n, S.ore[q.ore] || 0); S.ore[q.ore] -= a; n -= a; if (n > 0) S.bag.ore[q.ore] -= n; } else if (q.w) S.mw.st[q.w].n -= q.n; else if (q.crop) Fm.take(q.crop, q.n);
-  else if (q.ale) { L[0].n -= q.ale; if (L[0].n <= 0) S.bw.c = S.bw.c.filter(c => c !== L[0]); } else if (q.soup) { let n = q.soup; for (const c of S.inn.c.filter(c => c.r === 'vegsoup' && !c.nm)) { const m = Math.min(n, c.n); c.n -= m; n -= m; } S.inn.c = S.inn.c.filter(c => c.n > 0); }
-  changed('stock');
-}
-const where = q => q.ore ? 'mine' : q.crop ? 'farm9' : S.sm?.[k9()] ? RID9(k9()) : 'home'; // where you would go for it
-
-// ---------- in the morning, and on your desk ----------
-function morning(L) {
-  if (!live() || !ready()) return; const o = pl(); o.d = S.day;
-  if (!o.c && !Dw.newWay() && !o.pre) { o.st = 3; L.push(Dw.home() ? 'There’s something new on your desk.' : 'Somebody has left something for you. It’s lying under the order board.'); return; }
-  o.st = ch().find ? 3 : 1; L.push(ch().call);
-}
-const old = p => Dw.home() ? p : p.replace('It’s hanging on the wall over your desk now.', 'You’ve wrapped it in a cloth and put it away in your chest.'); // the house in Tinker's Lane has no desk
-function onDesk(then) { // true: something was lying there, and you're reading it
-  if (!live() || pl().st !== 3) return false; const o = pl(), pre = !o.c && !o.pre, n = pre ? W().pre : ch().find; sfx('page');
-  P.note(n[0], pre ? n[1].map(old) : n[1], () => { if (pre) o.pre = 1; o.st = 1; changed('own'); G.dirty = true; G.save(); if (then) then(); else toast(pre ? ch().call : `${CAST[ch().by].n} should see this.`, '', 6000); }); return true;
-}
-// Whatever you have found stays in the drawer
-const deskRows = () => !live() ? [] : W().c.filter((c, i) => c.find && (i < pl().c || i === pl().c && (pl().st === 1 || pl().st === 2))).map(c => P.row(c.find[0], 'In the drawer', null, btn('Read', () => P.note(c.find[0], c.find[1]))));
-// The goal in the corner of the screen and in the ledger
-const active = () => {
-  if (!live()) return []; const o = pl(), c = ch(), t = W().t; if (!c) return [];
-  if (o.st === 3) return [{ t, s: Dw.home() ? 'There’s something new on your desk at home. Have a look at it.' : 'Something for you is lying under the order board in your workshop.', at: 'home' }];
-  if (o.st === 1) return [{ t, s: c.by === 'cecily' && (S.hour < 8 || S.hour > 19.4) ? 'Cecily Marsh will be back on the bench in front of the herb shop at eight in the morning.' : `Talk to ${CAST[c.by].n}.`, at: c.by }]; if (o.st === 2) return [{ t, s: c.seen && have() ? c.seen : c.task, got: !have() || c.seen || c.need?.go ? 0 : c.need?.d ? have() : 'all', at: have() ? c.to || c.by : where(c.need) }];
-  return o.c === 2 && S.day >= o.d + 2 && !roomy() ? [{ t, s: MORE9, at: 'gideon' }] : [];
-};
-
-// ---------- the people ----------
-async function pass(h, then) { // some time goes by
-  close(true); G.busy = true; await fade(true); if (h > 0) G.clock(h); G.cur?.light?.(true); await wait(420); G.busy = false; then(); await fade(false);
-}
-async function out(v, who, then) { // both of you go out to look at it
-  close(true); const [a, b] = v.h || [0, 30]; if (S.hour < a) G.clock(a - S.hour); else if (S.hour > b) G.clock(a + 24 - S.hour); Pp.fit(G.city); if (v.who && who) Pp.guest(G.city, who, v.who, v.p); if (v.farm) { Pp.fest.on = 1; await G.toFarm(v.farm); } else await G.toCity([v.p[0], v.p[1], v.p[2] + Math.PI]); /* the town counts it from the other side */ const m = v.farm ? 'farm' : 'city'; for (let i = 0; i < 60 && (G.busy || G.mode !== m); i++) await wait(150); if (v.up && G.city) G.city.w.pitch = v.up; /* something is hanging up there: have a look at it first */ await wait(v.stay || 1400); then();
-}
-function finish() {
-  const o = pl(), c = ch(), i = o.c, w = c.thanks && Object.keys(c.thanks)[0] || c.by, v = i === 4 ? Pp.VIEW[k9()] : null, got = []; o.c++; o.st = 0; o.d = S.day; delete o.b;
-  if (c.pay) { earn(c.pay); got.push(crowns(c.pay)); } warm$plot(w, 10); S.rep.commons += 3 + i; S.rep.renown += i * 2; if (i === 2 || i === 4) { (S.tw ||= {}).sp = (S.tw.sp || 0) + 1; got.push('a skill point'); } changed('own'); G.dirty = true; G.save();
-  const end = () => { sfx('quest'); if (got.length) toast(`You’ve earned ${got.join(' and ')}.`, 'good', 6000); if (i === 4) toast(`That was the last chapter of “${W().t}”.`, 'good', 8000); }, talk = () => c.thanks ? chain(w, c.thanks[w], end) : end(), next = () => v ? out(v, w, talk) : talk();
-  if (c.scene) pass(v ? 0 : Math.max(0, Math.min(2, 19 - S.hour)), () => P.note(c.scene[0], c.scene[1], next)); else next();
-}
-manners.push(k => { // they begin with it themselves
-  if (!live()) return false; const o = pl(), c = ch(); if (!c || o.st !== 1 && o.st !== 3 || !c.say[k]) return false;
-  const go = () => chain(k, c.say[k], () => { if (!c.need) return finish(); if (c.know && Ta.learn(c.know)) toast('Florian Ash has given you the pattern for it.', 'good', 6000); o.st = 2; o.d = S.day; o.b = down(); sfx('quest'); changed('own'); G.save(); }); if (o.st === 3) onDesk(go); else go(); return true;
-});
-manners.push(k => { if (!G || !S?.q || S.debt > 0) return false; const t = more(k); if (!t) return false; warm$plot(k, 3); chain(k, [t], () => {}); return true; }); // what they say once you have learned several trades
-ASKERS.push(k => {
-  if (!live() || pl().st !== 2) return []; const c = ch(), q = c.need; if (k !== (c.to || c.by)) return []; const L = have(); if (!L) return []; const give = (t, l) => ({ t, note: 'New', fn: () => { if (q.glass) { const a = tintOf(l[0]).abs; pl().gc = a.map(x => +(.02 + .9 * Math.exp(-x * 2.1)).toFixed(3)); } hand(q, l); sfx('done'); finish(); } });
-  return q.glass ? L.slice(-5).reverse().map(it => give(`Give her this for the last pane: ${itemName(it).toLowerCase()}, ${tintOf(it).n.toLowerCase()}`, [it])) : [give(c.give, L)];
-});
-
-// Cecily, who sits on her bench in front of the herb shop by day
-PLACES.cecily ||= [Pp.BENCH[0], Pp.BENCH[1] + 1.2, Math.PI];
-TALK2.cecily = () => { const back = TALK2.cecily; say('cecily', pick('Good morning. Sit down for a moment, if you like. The sun’s just come round the corner.', 'Is that you? I can’t see much any more, but I know how you walk.', 'I can smell the flowers from here. They’re doing well.'), [
-  topic('cecily', 'Ask how she is', 'I’ve slept on straw since the autumn, so I’m not going to complain about a bench. I can see light and dark. That’s enough to find the door.', back),
-  topic('cecily', 'Ask how she knows the herbs', 'I smell them, and I rub a leaf between my fingers. Sage is like a cat’s tongue, and mint is cold. I learned all the names when I could still read them. As it turns out, I never needed the labels.', back),
-  topic('cecily', 'Ask about Liv', 'She’s quick, and she’s careful, and she argues with me. I’ve only ever had two pupils who did all three. She writes every week, and Bettany reads it out to me.', back),
-  topic('cecily', 'Ask about Bettany', 'She’s the best friend I’ve got, and she drowns everything that has roots. I’ve told her that sage likes it dry. She said that it looked thirsty.', back), bye()]); };
-
-// ---------- in town ----------
-function use(id) { if (!/^pl9:/.test(id)) return false; const n = PW[k9()]?.look?.[id.split(':')[1]]; if (n) P.note(n[0], n[1]); return true; }
-extra$plot.use['pl9:c:0'] = () => use('pl9:c:0'); // the table on the farm
-const fit = () => Pp.fit(G?.city);
-function bind(g) { G = g; }
-return { have, morning, onDesk, deskRows, active, use, fit, bind };
-})();
-const { onDesk, deskRows } = $plot;
-const Pl9 = $plot;
-// ---- opening.js
-const $opening = (() => {
-// The first morning of everybody who isn't a goldsmith: your own letter, your own door, somebody who waits for you there, your own rooms, and a debt that is yours. The words are in openwords.js, where you live is in dwell.js.
-// The goldsmith still begins with Osric Thale's house (story.js). For everybody else that house stands empty in Tinker's Lane, until they buy it from Hesper, and Thale's own story begins with that.
-// meet9 > home9 > first9 > sale9 > ask9 > fav9 (starts.js; the miner: ore > sell > furnace > melt > ask9 > fav9) > debt > stall or mark9 > appr > journey > shop > standing > free
-// Flags in S.q.f: meet9 you have met whoever waits for you, home9 you have seen your rooms, jo9 you know Josse, th1 you have stood in front of Thale's house, th2 you have been in it. S.nb9: a game that begins like this
-
-
-
- 
-
-  
-
-
-
-
-
-
-
-
- 
-
-let G = null; const PRICE = 900;
-const f = () => S.q.f, k9 = () => cameAs(S), nw = () => Dw.newWay(), W = () => OW[k9()], owe = () => nw() && S.debt > 0 && S.debt9 !== 'th' ? W().owe : null;
-const v = q => typeof q === 'function' ? q() : q, own = (q, key, mine) => { const was = q[key]; q[key] = () => nw() ? mine(() => v(was)) : v(was); };
-
-// ---------- the goals ----------
-Object.assign(QUEST, {
-  meet9: { t: () => W()?.where[0], s: () => W()?.where[1], at: () => k9() === 'mine' ? 'bram' : Dw.door(), when: () => f().meet9, next: 'home9' },
-  home9: { t: () => k9() === 'mine' ? 'Your hut' : k9() === 'farm' ? 'Your house' : here9(k9()) ? 'Your new home' : 'Your rooms', s: () => k9() === 'mine' ? 'Your hut stands in the yard of the mine, not far from the gate. Go in and have a look around.' : k9() === 'farm' ? 'Go into your house and have a look around.' : here9(k9()) ? 'This is where you live and work from now on. Have a look around.' : 'You live behind your workshop. Go through the door at the back and have a look around.', at: 'home', when: () => f().home9, next: () => k9() === 'mine' ? 'ore' : 'first9' },
-});
-own(QUEST.first9, 's', was => k9() === 'farm' ? 'One of your four strips is ripe. They’re across the yard from the house. Dig up the potatoes.' : was()); own(QUEST.first9, 's', was => k9() === 'delve' && !f().sw9 ? 'Take the old sword from the rack in your shaft house, and put it on. Then climb down the shaft and look around on the first floor.' : was()); own(QUEST.first9, 'at', was => k9() === 'farm' ? 'farm9' : was());
-own(QUEST.sale9, 's', was => k9() === 'farm' ? 'Sell some of what you’ve brought in. You can do that in Gudrun’s store on Linden Square. It’s the house with the wheat over the door.' : was());
-own(QUEST.furnace, 's', () => 'Buy a clay furnace from Corwin Ashe in Tinker’s Lane. It costs 30 crowns, and there’s room for it on the hearth in your hut.');
-own(QUEST.melt, 's', () => 'Melt some ore into a bar on the hearth in your hut. Silver on its own is a good start.');
-{ const was = QUEST.melt.next; QUEST.melt.next = () => nw() ? 'ask9' : was; }
-own(QUEST.ask9, 't', was => f().jo9 ? was() : 'The lamplighter'); own(QUEST.ask9, 's', was => f().jo9 ? was() : 'An old man was at your door and asked for you. His name is Josse, and he lights the street lamps. You’ll find him in Tinker’s Lane.');
-own(QUEST.debt, 't', () => W().owe[0]); own(QUEST.debt, 's', () => `${W().owe[1]}. Pay ${crowns(S.debt)} to Hesper Quill at the Assay House, on the east side of the square.`);
-{ const was = QUEST.debt.next; QUEST.debt.next = () => nw() && k9() === 'mine' ? (f().e1 = S.stat.earned || 0, 'mark9') : was(); }
-own(QUEST.mark9, 'at', was => k9() === 'mine' ? 'mine' : was());
-// Without Thale's house there is no Thale either. His part of the story comes in as soon as the house is yours
-const thale = (id, then) => { const was = QUEST[id].next; QUEST[id].next = () => nw() && !(Dw.thale() && !f().pendant) ? then : v(was); };
-const later = () => !f().pendant && Dw.thale() ? 'askpendant' : f().page0 && f().page1 ? 'pages' : 'free';
-thale('sell3', 'appr'); thale('mark9', 'appr'); { const was = QUEST.standing.next; QUEST.standing.next = () => nw() ? later() : v(was); }
-{ const was = QUEST.grave.next; QUEST.grave.next = () => { if (!nw()) return v(was); for (const id of ['appr', 'journey', 'shop', 'standing']) if (!QUEST[id].when()) return id; return 'pages'; }; }
-own(QUEST.free, 't', was => S.q.f.end ? was() : `${TRADE[k9()].one[0].toUpperCase() + TRADE[k9()].one.slice(1)} in Caldmere`); // halls.js finds something to do afterwards
-
-// ---------- the people ----------
-
-const meeting = k => nw() && k9() === k && !f().meet9; hooks.meet = meeting; hooks.meets = k => TRADE[k].who;
-manners.push(k => {
-  if (!G || !S?.q || !nw()) return false; const q = S.q.id, t = k9();
-  if (k === TRADE[t].who && !f().meet9) { chain(k, t === 'mine' ? [...W().meet, SAY9.dig] : W().meet, () => { f().meet9 = 1; if (t === 'mine') f().bram = 1; warm$opening(k, 8); sfx('key'); check(); G.save(); }); return true; }
-  if (k === 'josse' && !f().jo9) { f().jo9 = 1; const w = q === 'ask9' ? Starts.ask() : null; chain('josse', [JO, ...(w || [])], () => { if (w) { f().ask9 = 1; check(); } G.save(); }); return true; }
-  if (k === 'bram' && !f().bram && pit9(S)) { chain('bram', SAY9.bram, () => { f().bram = 1; check(); G.save(); }); return true; }
-  return false;
-});
-manners.unshift(manners.pop()); // before starts.js, because it would let Josse ask without telling you who he is
-folk9.push(I => { if (meeting('farm')) I.who('gudrun', 3.4, -4.6, 0, 'hips', { r: 3.4 }); });
-
-// What other files say differently to somebody who came like this
-Object.assign(start9, { nw: () => nw() && !Dw.thale(), here: () => !nw() || Dw.thale(), new: nw, owe, say: k => nw() ? SAY9[k] || '' : '', thale: () => !nw() || Dw.thale() || !!f().th1 });
-{ const was = start9.miner; start9.miner = () => !nw() && was(); }
-{ const was = start9.find; start9.find = () => nw() ? 'wrapped in an old glove, the kind that miners wear.' : was(); }
-{ const last = Object.getOwnPropertyDescriptor(PAGES[4], 1), plain = PAGES[4][1]; void plain; if (last?.get) Object.defineProperty(PAGES[4], 1, { configurable: true, get: () => nw() ? Starts.LASTPAGE : last.get() }); }
-{ const was = start9.hall, other = () => !(S.rank > 0); start9.hall = () => !nw() ? was() : !other() ? '' : S.debt > 0 ? NODEBT : rankAny() > 0 ? '' || was() : HI[k9()]; }
-{ const was = start9.guilds; start9.guilds = back => nw() && k9() === 'mine' ? rankAny() > 0 ? [] : [{ t: 'Ask about a guild for your own trade', fn: () => say('ysolde', JOINM, [{ t: 'Something else', fn: back }, bye()]) }] : was(back); }
-
-// ---------- the empty house in Tinker's Lane ----------
-function locked() { if (S.gd?.own && f().th1 && !S.hs?.[S.hm]?.y) return G.toGarden(); f().th1 = 1; G.save(); P.note('The house in Tinker’s Lane', TH.door); }
-const buy = () => { if (!pay(PRICE)) return toast('You don’t have enough money for that.', 'bad'); S.th9 = 1; sfx('coins', 8); changed('own'); chain('hesper', [TH.yes, GOLD9], () => { f().page0 = 1; G.city?.refresh?.(); G.page(0, () => { if (S.q.id === 'free') go('askpendant'); check(); G.save(); }); }); };
-ASKERS.push(k => {
-  if (k !== 'hesper' || !S || !nw() || Dw.thale() || !f().th1) return []; if (S.debt > 0) return [{ t: TH.ask, fn: () => say('hesper', TH.busy, [bye()]) }];
-  const end = () => say('hesper', TH.tell[2], [{ t: `Buy the house for ${crowns(PRICE)}`, off: S.money < PRICE, fn: buy }, bye('Not now')]), two = () => say('hesper', TH.tell[1], [{ t: 'Go on', fn: end }]); return [{ t: TH.ask, fn: () => say('hesper', TH.tell[0], [{ t: 'Go on', fn: two }]) }];
-});
-const active = () => {
-  if (!S?.q || !nw()) return []; const L = [];
-  if (!Dw.thale() && f().th1 && S.debt <= 0) L.push({ t: 'The empty house', s: `You could learn to be a goldsmith in the empty house in Tinker’s Lane. Hesper Quill sells it for ${crowns(PRICE)}.`, at: 'hesper' });
-  if (Dw.thale() && (!S.own.furnace && !S.own.bench || !S.own.bench)) L.push({ t: 'A goldsmith’s bench', s: 'Osric Thale’s workshop is yours, and it’s empty. Corwin Ashe, across the lane, sells a bench for 65 crowns.', at: 'corwin' });
-  return L;
-};
-
-// ---------- your own rooms ----------
-const seen = () => { f().inside = 1; };
-function firstIn(k) { // true: the rooms have said something themselves
-  if (!Dw.home()) return false; if (k && k9() !== 'mine' && k9() !== 'farm' && here9(k9()) && S.q.id === 'meet9') return true; /* you live and work in the same room here: first you talk to whoever is waiting for you */
-  if (!k) { if (!nw() || f().th2) return !!f().inside; f().th2 = 1; seen(); setTimeout(() => P.note('Thale’s workshop', TH.first, () => G.save()), 700); return true; }
-  if (f().home9 || !nw()) { const was = f().inside; seen(); return !!was || !nw(); } f().home9 = 1; seen(); setTimeout(() => P.note(k9() === 'mine' ? 'Your hut' : k9() === 'farm' ? 'Your house' : here9(k9()) ? 'Your new home' : 'Your rooms', W().rooms, () => { check(); G.save(); }), 900); return true;
-}
-function leave() { if (Gro.leave()) return; if (here9('mine')) return G.toCity('hut9'); if (here9('farm')) return G.toFarm('house'); if (here9(Dw.home())) return G.toCity(ROOMS[RID9(Dw.home())]?.exit || 'room:' + RID9(Dw.home())); const k = Dw.tradeOf(G.cur.o.k); return k === 'mine' ? G.toCity('hut9') : k === 'farm' ? G.toFarm('house') : G.toRoom(RID9(k), 'home9'); }
-const fire = () => P.note('The hearth', FIRE);
-function hut() { return Dw.isHome('mine') ? G.toShop('door') : Gro.tenants('mine') ? Gro.tenantNote('mine') : P.note('The hut by the mine', ['The shutters are closed, and there’s a padlock on the door. Somebody has chalked a number on it: 111.']); }
-hooks.home = k => Dw.isHome(k) ? G.toShop('door') : P.note('The door at the back', ['Somebody else lives behind here. You can hear plates, and a chair that needs oiling.']);
-function desk() {
-  const k = Dw.home(), th = thingOf(); if (!k) return P.orders(); if (onDesk()) return;
-  P.sheet('Your desk', 'Letters, orders, and the book with everything that you own', () => [P.rows(
-    P.row('Your orders', S.orders.length ? `${S.orders.length} ${S.orders.length === 1 ? 'order' : 'orders'} on the board` : 'Nothing on the board at the moment', null, btn('Read', () => { close(true); P.orders(); })),
-    ...Gro.deskRow(),
-    P.row('The ledger', 'Your quests, your money and your town', null, btn('Open', () => { close(true); P.ledger(); })),
-    th ? P.row(th.t, th.k === 'farm' ? 'Next to the desk' : 'Over the desk', null, btn('Look at it', () => P.note(th.t, th.p))) : null, ...deskRows(),
-    nw() ? P.row('The letter', 'It’s how you got here', null, btn('Read', () => P.note('A letter', letter(Me.full())))) : null), el('div', 'acts', btn('Close', () => close()))], { size: 'mid' });
-}
-const letter = full => { if (!nw()) return Starts.letterFor(LETTER, full); const L = W().letter; return full ? [`To ${full},`, ...L] : L; };
-function moved() { setTimeout(() => { P.note(here9(Dw.home()) ? 'A home of your own' : 'Rooms of your own', here9(Dw.home()) ? MOVED9 : MOVED); G.save(); }, 2600); }
-function bind(g) { G = g; }
-return { PRICE, meeting, locked, active, firstIn, leave, fire, hut, desk, letter, moved, bind };
-})();
-const Op = $opening;
 // ---- clothguild.js
 const $clothguild = (() => {
 // What the Guild of Clothmakers needs from Florian Ash's shop (texts and ranks are in guilds3.js, the trial in craft_trial5.js):
@@ -7737,6 +7977,64 @@ void THREE; void L;
 return { bind, gudrunIn, posyIn };
 })();
 const Folk9 = $farmfolk;
+// ---- deed.js
+const $deed = (() => {
+// What you owe when you come to Caldmere, and what it brings you to have paid it. Every trade owes a different amount, for a reason of its own (openwords.js), and you can bring the money bit by bit.
+// After the first part Tamsin lets you have a stall, and Ysolde deals with you (part9 in state.js). When the last crown is paid, the house is yours: a deed, better terms in your own trade for good (guildAdj, deal and houseCut in state.js), and a present from somebody in town.
+// S.dt: { n: what it was at the beginning, paid: the day on which it was paid, g: whose terms got better }
+
+
+
+
+   
+
+
+
+
+let G = null; const key = () => cameAs(S) === 'mine' && !S.nb9 ? 'gold' : cameAs(S), up = () => () => S.up;
+
+// [what the paper says, the present: where it is kept, its name there, what it costs elsewhere, what you read]
+const DEED = {
+  gold: ['It says that Osric Thale’s workshop belongs to you, with everything that’s in it.', [up(), 'hammer', 850, 'When you get home, Corwin Ashe is waiting at your door. He’s brought you a set of good hand tools, rolled up in leather. “He’d have wanted you to have proper ones,” he says, and then he’s gone again.']],
+  mine: ['It says that your father’s claim is yours now, and so is the hut that goes with it.', [up(), 'chis', 1200, 'When you get home, a new chisel is lying on your doorstep, one with teeth on it, wrapped in a page of the Gazette. Bram Tolliver says that he knows nothing about it. He’s a very bad liar.']],
+  clock: ['There has never been an owner in the books. So the council has voted on it, and from now on your name stands there. The shop is yours.', [up(), 'lathe', 1400, 'When you get home, there’s a treadle lathe in your workshop. Henrike Tack had it carried in while you were out, with a note on it: “It was only standing in my way. H. T.”']],
+  glass: ['It says that the workshop is yours, and Lorenz’s account is closed.', [up(), 'gtools', 1300, 'When you get home, new wooden blocks are lying next to your furnace. They’re made of cherry wood, and they’re still wet. Astrid Dorrit has soaked them overnight for you. She says that the old ones were a disgrace.']],
+  smith: ['It says that the forge is yours, with the yard and everything in it.', [up(), 'fbellow', 1300, 'When you get home, Sunniva Garrow is there with a big roll of leather under her arm. She doesn’t leave until there’s new leather on your bellows, and she won’t take any money for it.']],
+  cloth: ['It says that the clothmaker’s house is yours, from the cellar to the roof.', [up(), 'cmach', 1200, 'When you get home, something large is standing in your workroom, with a cloth over it and a bow on top. It’s a sewing machine with a treadle. “For you, darling,” says the card. “Every clothmaker should have one. F. A.”']],
+  wood: ['It says that the workshop is yours, and so are all the tools in it.', [up(), 'wplane', 1100, 'When you get home, three planes are lying on your bench, and they’re sharp enough to shave with. They’re from Anselm Birk. He says that you’ve earned something better than what was hanging there.']],
+  herb: ['It says that Cecily’s shop is yours now, with the garden and every drawer in it.', [() => po().up, 'rack', 1100, 'When you get home, Bettany and a carter are carrying a big cabinet with doors into your shop. It used to stand in her grandmother’s kitchen. “You’ve got far more bottles than I’ve got plates,” she says.']],
+  trade: ['It says that lot forty-one has been paid for, and that the house is yours.', [up(), 'mcart', 900, 'When you get home, a new cart is standing at your door, and the green paint on it is still wet. “With the best wishes of the auction house,” says the label. Mister Gaunt says that it was left over.']],
+  brew: ['It says that the brewhouse is yours. The council has counted your rent as the price.', [() => bw().up, 'front', 1200, 'When you get home, somebody has painted the front of your house and hung up a sign. Hamish Staveley says that he has no idea who it was. He still has some of the paint on his sleeve.']],
+  inn: ['It says that the cookshop is yours, and the licence will never run out again.', [() => inn().up, 'tray', 1200, 'When you get home, Roz Tarry is there with a present, a larger tray. “Four plates at once,” she says. “You’ll thank me on Saturday.”']],
+  farm: ['It says that the farm is yours, with the house and all the land that goes with it.', [() => fm().up, 'plough', 1100, 'When you get home, an iron plough is standing in your yard, with a ribbon round the handle. Gudrun Thwaite says that it did good work for her father, and that it’s no use to anybody in a shed.']],
+  delve: ['It says that the lantern house is yours, from the top of the tower to the bottom of the shaft.', [up(), 'dflask', 1400, 'When you get home, Philippa Orme is waiting for you with a new flask. It holds one sip more than the old one. “I can’t come down there with you,” she says. “But this can.”']],
+};
+const text = () => DEED[S.nb9 ? key() : 'gold'][0];
+const paper = () => [`It’s a sheet of heavy paper with the seal of the town on it. ${text()}`, `You paid the last of it on day ${S.dt.paid}.`];
+
+function paid(then) { // the last crown is on the counter
+  if (S.dt?.paid) return then?.(); const k = key(), [, [where, id, c, t]] = DEED[k], u = where(), had = (u[id] || 0) > 0; S.dt = { ...(S.dt || {}), paid: S.day, g: k === 'gold' ? 'gold' : TRADE[k].g }; if (had) earn(c); else u[id] = 1;
+  G.dirty = true; changed('own'); G.save(); sfx('done');
+  P.note('The house is yours', [`Hesper Quill has given you a sheet of heavy paper with the seal of the town on it. ${text()} Nobody can take it away from you any more.`, 'Word gets round in Caldmere. People know now that you pay what you owe, so they’ll give you better terms in your own trade from now on. That’s worth about 8 in every 100 crowns. And when a guild takes people in, or a house is for sale, nobody can turn you away because of a debt.', had ? `Some people in town had put money together for a present. You already have everything that they could think of, so they gave you the ${crowns(c)}.` : t], () => then?.());
+}
+const read = back => P.note('The deed', paper(), () => back?.());
+function late() { // a game from before there was a deed, and nothing is owing in it
+  if (!S || S.debt > 0 || S.dt?.paid || !(S.stat?.earned > 0)) return; const t = setInterval(() => { if (!S || S.dt?.paid) return clearInterval(t); if (G.busy || modal() || G.mode !== 'shop' && G.mode !== 'city') return; clearInterval(t); paid(); }, 1700);
+}
+
+// ---------- the goals ----------
+const v = q => typeof q === 'function' ? q() : q, why = () => start9.owe()?.[1] || 'There’s still money owing on Osric Thale’s workshop', desk = 'Hesper Quill at the Assay House, on the east side of the square';
+QUEST.debt.when = () => part9();
+QUEST.debt.s = () => { const F = first9(); return F < S.debt ? `${why()}. It’s ${crowns(S.debt)} in all. Pay the first part of it, ${crowns(F)}, to ${desk}. You can bring it to her bit by bit.` : `${why()}. Pay ${crowns(S.debt)} to ${desk}.`; };
+const was = { sell3: QUEST.sell3.next, mark9: QUEST.mark9.next }; for (const id in was) QUEST[id].next = () => S.debt > 0 ? 'rest9' : v(was[id]);
+const rest = () => !(S.debt > 0) ? 'You’ve paid all of it.' : `You still owe ${crowns(S.debt)}. Pay it to ${desk}, bit by bit if you like. When all of it is paid, the house belongs to you, and the guilds will take you in.`;
+QUEST.rest9 = { t: 'The rest of the debt', s: rest, at: 'hesper', when: () => !(S.debt > 0), next: () => v(was[S.q.done.includes('mark9') ? 'mark9' : 'sell3']) };
+const active = () => S?.q && S.debt > 0 && S.q.id !== 'debt' && S.q.id !== 'rest9' && S.q.done.includes('debt') ? [{ id: 'rest9', t: 'The rest of the debt', s: rest(), at: 'hesper' }] : [];
+
+const bind = g => { G = g; start9.paid = paid; G.deed = read; };
+return { paid, read, late, active, bind };
+})();
+const Deed = $deed;
 // ---- clothcrew.js
 const $clothcrew = (() => {
 // Somebody who sews for you at your own cutting table. The place and the job add themselves to staff.js, like those of the glassworks do (glasscrew.js).
@@ -8110,7 +8408,7 @@ void F$farmlinks; void Herd;
 return { bind, morning, room };
 })();
 const Farm9 = $farmlinks;
- voices(); import * as Me from './me.js'; import { Create } from './create.js'; import * as You from './you.js'; import { figure as stand9 } from './smithy.js'; import './millplan.js'; import './millstream.js'; import './streets.js';  import * as Stor9 from './store.js'; import * as Wr9 from './wrights.js';   import * as Small9 from './small.js';  import * as Ij9 from './ironjobs.js';   import * as Dw from './dwell.js'; import { Dwelling, thing as thing9 } from './dwelling.js';      import * as Ab from './abode.js'; import * as Steps9 from './steps9.js';        import './h_trade.js';     
+ voices(); import * as Me from './me.js'; import { Create } from './create.js'; import * as You from './you.js'; import { figure as stand9 } from './smithy.js'; import './millplan.js'; import './millstream.js'; import './streets.js'; import './streetlife.js'; import * as Stor9 from './store.js'; import * as Wr9 from './wrights.js';   import * as Small9 from './small.js'; import * as Learn9 from './learn.js'; import * as Ij9 from './ironjobs.js';    import * as Dw from './dwell.js'; import { Dwelling, thing as thing9 } from './dwelling.js';  import './minehut.js';    import * as Ab from './abode.js'; import * as Steps9 from './steps9.js';        import './h_trade.js';     
 
 export const G = { mode: 'none', cur: null, city: null, shop: null, busy: false, dirty: false, story: Story, set: {} };
 G.devices = b => Dev.devices(b); bindTree(G); bindDress(G); Crew.bind(G); const over9 = (it, fine) => { const x = it.q + fine - 1; if (x > .0005) it.xq = Math.round(x * 1000) / 1000; }; /* better than perfect */ extra.bk = Bk; extra.kind = Bk.kindUp; G.staff = () => Crew.home(); G.hiring = () => Crew.board(); Yard.bindYard(G); Guards.bind(G); Mate.bind(G); G.shut9 = Tally.shut; for (const q of [Story, P, Folk, Events, Errands, Guild, Town, Nether, Tally, Smith, Works, Clk, Lane, Dn, Fil, Enm, Gk, Stl]) q.bind(G); G.goTo = (...a) => to(...a); G.furnace = () => P.furnace(); G.hallMap = m => Old.map(m); const F = () => S.q.f, WALK = { city: 1, shop: 1, store: 1, mine: 1, garden: 1, indoors: 1, hollin: 1, alder: 1, forest: 1, dun: 1, shore: 1, farm: 1 };
@@ -8193,10 +8491,10 @@ const gain = X.gain, XP = X.XP, NEWS = [ // for games that were begun before the
   () => P.note('You can learn how to sew', ['Florian Ash has a shop of his own now, on Guild Row, and he would like to show somebody how to make clothes. Talk to him. The cloth for your first two pieces is a present.', 'You draw what you want to make, and you see it on yourself straight away. Then you lay out the pieces, cut them, sew them together, press the seams and try it on. There are nine kinds of clothes and eight kinds of cloth, in any colour and with any pattern. Nobody is ever going to tell you that your colours don\u2019t go together.', 'You can wear what you have made. And if you sell it, you\u2019ll meet somebody in the street who has it on.', 'After a while, people are going to ask you for something special. Their wishes are written down in Florian\u2019s order book. Take it to them when it\u2019s finished, and they\u2019ll put it on.']),
   () => P.note('The clothmaker’s house', ['You can begin as a clothmaker now. There’s an empty house on the Millstream with a loading door and the tallest windows in town, and a letter from somebody who doesn’t want to say who they are. The story that goes with it has five chapters, and you sew your way through every one of them.', 'There’s a Guild of Clothmakers, too, or there will be, because there never was one. Florian Ash has found something in his grandmother’s sewing box. He’ll want to talk to you about it when you’ve made a few pieces.', 'If you already have a trade, you can rent a small workroom on the Millstream once Florian has shown you everything. He’ll tell you when it’s time. It has a cutting table, and somebody who sews for you can work there as well. They make what you’ve drawn, out of the cloth on your shelf.', 'Your clothes hang on a rail now. Jasper Sedge, Ulrike Harth and Dorothea Whetstone have rails, irons, scissors and needles for you, and there are new skills in the tree for everybody who has sewn something.', 'If you have golems: for a few days nobody could see them, although they went on working. They’re visible again.']), () => P.note('Cloth of your own', ['You can make your own cloth now, as soon as you have a workshop for clothes. Jasper Sedge builds a loom, or mends the one that you already have. Hamish Staveley has a vat, and Dorothea Whetstone sells blocks to cut and a tray for the ink.', 'At the loom you weave stripes and checks that you have thought up yourself. For the printing table you draw whatever you like, and decide how it repeats. In the vat you mix a colour out of roots, leaves, walnut shells and a few stranger things, and dip the cloth until it’s dark enough.', 'You do the drawing where you draw your clothes, and you see it straight away on somebody in front of the mirror. Everything that you like can be kept and used again.', 'Nobody else has your cloth, so whatever you sew out of it sells for more. And people wear it in the street.', 'The balls of yarn in the house on the Millstream lie in their basket now. They used to float above it.']), () => P.note('Embroidery', ['You can embroider your clothes now. Jasper Sedge makes a hoop for it, and once you have one, there’s a page for embroidery where you draw your clothes.', 'Flowers, a swallow, a star, a few borders and some more are ready for you. Or you draw something yourself, or write a name, and choose the stitch for it. It can sit on the chest, the back or the sleeves, or run all the way round the hem.', 'Before you sew the piece together, you stitch the drawing into the cloth by hand. The threads lie the way you moved the needle, so no two of them ever come out quite the same.', 'With a better hoop you get gold and silver thread as well.', 'Embroidered clothes sell for more. And now and then somebody asks for a flower, a border or their initials.', 'If Jasper Sedge, Hamish Staveley or Dorothea Whetstone wouldn’t sell you anything: that was a mistake in the game, and it’s put right.']), () => P.note('A sewing machine, a spinning wheel and a basket of mending', ['If you make clothes: Dorothea Whetstone sells a sewing machine now. You guide the cloth under the needle, and the seams take half as long. Jasper Sedge builds a spinning wheel, and on it you make your own thread out of wool, flax, cotton or silk. Cloth that you’ve woven from your own thread costs you less and sells for more.', 'People also bring you things to mend: a tear, a button that’s gone, a hole in the knee. You can put a patch on it in any cloth you like, and it can be a heart or a star. It doesn’t take long, and you earn something with it from the very beginning. The jobs are in the order book, and in a basket next to it.', 'And there’s fashion now. If enough people in town are wearing the same kind of thing from you, everybody else wants it, too. For a while they pay more for it, and you’ll see it on people who didn’t buy it from you. The order book tells you how close you are.']), () => P.note('What else is new', ['Red blows can’t be stopped with a shield, you have to step aside. You’re shown how the first time something attacks you in a dungeon, and the keys are next to your life. On a phone it’s the Step button. Under “How to play” in the menu there’s a page about fighting, and the skills for it are in the tree from your first dungeon on. While a window is open, nothing down there moves.', 'In the brewery you’re told where your brew goes, and a slate on the tun says when it’s done. You can see where the roof leaks, and the puddles mirror the room.', 'Your own door lets you in at any hour of the night. And if something in your workshop is broken, the rest of it opens all the same. You’ll find what went wrong in the settings, at the very end, under “Faults”.']),
   () => P.note('Down in the dungeons', ['Under your coins you can see now what you’ve collected on your trip. It’s yours as soon as you’re out again. But be careful: if you’re knocked out, you lose most of it, and at least half is gone for good. The money that you had before, and whatever was in your bag already, is safe.', 'Every enemy has its own bar above its head when you fight, the compass works, and the map shows which rooms you’ve been in. You always pick up the thing that you’re looking at. On a computer, the right mouse button lifts your shield.', 'The map in town takes you to your own front door now, whatever your trade is. The desk at home lists everything that’s left to do in your house. And if you press M again, the map closes.']),
-  () => P.note('The armoury in the lantern house', ['If you live in the lantern house, your armoury now shows what you really own: every weapon and every piece of armour, and the heirlooms that nobody is wearing. The stand with your own armour is down there too. As long as you haven’t built the armoury, your things stand on the rack upstairs.', 'There’s only so much room in it. Whatever doesn’t fit stays in your bag and takes up space there. Nothing gets lost, and heirlooms don’t count.', 'You can make the armoury bigger, and sell what you’ve found, at the racks.']), () => P.note('Everything within reach', ['In the dungeons and in the mine, whatever you can use is now in a row at the bottom of the screen, with a picture and with how many you have left: your weapons or your tools, the flask, the salves, and everything that hangs on your belt. On a computer each of them has its own key. On a phone you tap it, and if you hold your finger on it, you can read what it does.', 'Your potions hang themselves on your belt when there’s room for them. You can change what hangs where in your bag, even while you’re down there. And if you know any spells: in the mine and in the dungeons, hold X and press a number to choose one.', 'There’s a small map in the corner as well when you’re in a dungeon. It fills in as you walk, and it shows you who is after you. If you’d rather do without it, you can turn it off in the settings.']), () => P.note('New things at the museum', ['Miss Orme no longer collects only stones and jewellery. There’s a long glass case in the middle of the museum now, with a place for every trade in town: a clock, a drinking glass, a coat, a bottle of ale or a sword, as long as it’s good work. Ask her what she would like from you.', 'There’s also a new wing for the heirlooms from the dungeons. The museum pays you for each one that you give it, and it stands behind glass where everybody can see it. While it’s there you can’t wear it. If you miss it, you can buy it back, and that costs more than what you were paid.', 'The door to the new wing is on the right-hand side of the museum. It opens as soon as you’ve found your first heirloom.']),
+  () => P.note('The armoury in the lantern house', ['If you live in the lantern house, your armoury now shows what you really own: every weapon and every piece of armour, and the heirlooms that nobody is wearing. The stand with your own armour is down there too. As long as you haven’t built the armoury, your things stand on the rack upstairs.', 'There’s only so much room in it. Whatever doesn’t fit stays in your bag and takes up space there. Nothing gets lost, and heirlooms don’t count.', 'You can make the armoury bigger, and sell what you’ve found, at the racks.']), () => P.note('Everything within reach', ['In the dungeons and in the mine, whatever you can use is now in a row at the bottom of the screen, with a picture and with how many you have left: your weapons or your tools, the flask, the salves, and everything that hangs on your belt. On a computer each of them has its own key. On a phone you tap it, and if you hold your finger on it, you can read what it does.', 'Your potions hang themselves on your belt when there’s room for them. You can change what hangs where in your bag, even while you’re down there. And if you know any spells: in the mine and in the dungeons, hold X and press a number to choose one.', 'There’s a small map in the corner as well when you’re in a dungeon. It fills in as you walk, and it shows you who is after you. If you’d rather do without it, you can turn it off in the settings.']), () => P.note('New things at the museum', ['Miss Orme no longer collects only stones and jewellery. There’s a long glass case in the middle of the museum now, with a place for every trade in town: a clock, a drinking glass, a coat, a bottle of ale or a sword, as long as it’s good work. Ask her what she would like from you.', 'There’s also a new wing for the heirlooms from the dungeons. The museum pays you for each one that you give it, and it stands behind glass where everybody can see it. While it’s there you can’t wear it. If you miss it, you can buy it back, and that costs more than what you were paid.', 'The door to the new wing is on the right-hand side of the museum. It opens as soon as you’ve found your first heirloom.']), () => P.note('Your books and your debt', ['Every home and every workshop now has a bookshelf on the wall, and the books on it are your own. Anselm Birk can add more boards when it gets full.', 'A book that you find goes into your bag first and takes up a bit of room there. At home it moves to the shelf, if there’s still space for it. You keep all the books you already have, and your shelf is big enough for them.', 'If you start a new game, you owe a lot more than before, and how much depends on your trade. Once you’ve paid the first part, you can have a stall. When you’ve paid everything, the house belongs to you, you get better terms in your own trade, and there’s a present. If you paid your debt off long ago, you’ve just been given all that.']),
 ];
 X.bonus.again = k => { const n = { tongue: 1, slow: sk('slow'), best: sk('w:best'), sign: sk('sign'), twice: sk('twice'), 'h:spark': heir('spark') }[k], t = Date.now(); if (!n || t - (X.bonus.at || 0) < 3000) return; X.bonus.at = t; setTimeout(() => toast('Your watch jumps back a little. What you can only do once a day, you can do once more.', 'good', 5000), 1600); };
-const news = () => { if (S.pback) { const n = S.pback; delete S.pback; const c = permitCost(2); earn(c); G.save(); setTimeout(() => toast(`Your permit for ${LEVELS[n].name.replace('The', 'the')} is valid again. The Regent should never have replaced it. He has had the ${crowns(c)} for your old permit for the Deep paid back to you.`, 'good', 14000), 2500); } Pb9.payback(); mendHeirs(); Golem.wake(); Old.settle(); Eng.remember(); Gro.refund(); if (S.due9) setTimeout(() => Errands.owed(), 3000); if (!S.skd.news) { /* never more than four pages at once: whoever has been away for long only gets the latest, and what came with two of the old ones */ const k9 = S.nw || 0; if (k9 < NEWS.length - 4) { if (k9 < 2 && !S.seen.packet) { S.seen.packet = 1; Herbs.addSeed('marigold'); } if (k9 < 7 && (X.spent('sale') || sk('both7'))) S.skd.free = 1; S.nw = NEWS.length - 4; } if ((S.nw || 0) < NEWS.length) { const i = S.nw || 0; S.nw = i + 1; if (S.stat.made > 2) { NEWS[i](); if (S.nw < NEWS.length) { const t = setInterval(() => { if (!S || G.busy || modal() || (G.mode !== 'shop' && G.mode !== 'city')) return; clearInterval(t); news(); }, 1500); } } else news(); } return; } delete S.skd.news; const p = X.points(), l = X.level(); if (l > 1) P.note('You have been learning all along', [`Everything you do from now on teaches you something, whether you\u2019re digging, melting, cutting, making or selling. What you\u2019ve done already counts as well, all ${G.played()} of it.`, `You are at level ${l}, and you have ${p} points to spend on whatever you like doing best. ${input.touch ? 'Tap Skills at the top of the screen' : 'Press K'} at any time to see the tree.`], () => setTimeout(() => tree(null), 30), 'Show me'); };
+const news = () => { if (S.pback) { const n = S.pback; delete S.pback; const c = permitCost(2); earn(c); G.save(); setTimeout(() => toast(`Your permit for ${LEVELS[n].name.replace('The', 'the')} is valid again. The Regent should never have replaced it. He has had the ${crowns(c)} for your old permit for the Deep paid back to you.`, 'good', 14000), 2500); } Pb9.payback(); mendHeirs(); Golem.wake(); Old.settle(); Eng.remember(); Gro.refund(); Deed.late(); if (S.due9) setTimeout(() => Errands.owed(), 3000); if (!S.skd.news) { /* never more than four pages at once: whoever has been away for long only gets the latest, and what came with two of the old ones */ const k9 = S.nw || 0; if (k9 < NEWS.length - 4) { if (k9 < 2 && !S.seen.packet) { S.seen.packet = 1; Herbs.addSeed('marigold'); } if (k9 < 7 && (X.spent('sale') || sk('both7'))) S.skd.free = 1; S.nw = NEWS.length - 4; } if ((S.nw || 0) < NEWS.length) { const i = S.nw || 0; S.nw = i + 1; if (S.stat.made > 2) { NEWS[i](); if (S.nw < NEWS.length) { const t = setInterval(() => { if (!S || G.busy || modal() || (G.mode !== 'shop' && G.mode !== 'city')) return; clearInterval(t); news(); }, 1500); } } else news(); } return; } delete S.skd.news; const p = X.points(), l = X.level(); if (l > 1) P.note('You have been learning all along', [`Everything you do from now on teaches you something, whether you\u2019re digging, melting, cutting, making or selling. What you\u2019ve done already counts as well, all ${G.played()} of it.`, `You are at level ${l}, and you have ${p} points to spend on whatever you like doing best. ${input.touch ? 'Tap Skills at the top of the screen' : 'Press K'} at any time to see the tree.`], () => setTimeout(() => tree(null), 30), 'Show me'); };
 
 // ---------- changing places ----------
 // to.at: says more exactly where it goes, for the picture on the way (loadscreen.js)
@@ -8205,7 +8503,7 @@ async function to(mode, make, ...args) {
   view.hold = 1; /* nothing is drawn until the new place is ready, or it would be made ready piece by piece */ const into = () => { input.lift = 0; G.mode = mode; G.cur = m; view.scene = m.scene; view.camera = m.camera; m.camera.aspect = innerWidth / innerHeight; m.camera.updateProjectionMatrix(); if (!WALK[mode]) { input.wantLock = false; releaseLock(); } m.enter?.(...args); }; try { into(); } catch (e) { if (m === G.city) fault('In the street', e); else { bail(e); input.wantLock = true; try { into(); } catch (e) { fault('In the street', e); } } } for (const [n, f] of [['your visitor', () => Court.arrived(m)], ['your animals', () => WALK[mode] ? Pets.place(m, mode) : Pets.leave()], ['your guards', () => Guards.place(m, mode)], ['your partner', () => Mate.place(m, mode)]]) try { f(); } catch (e) { fault(n, e, mode); } if (WALK[mode]) { const g = ready(lookOf(12)) ? quality.level !== 'low' && GUESTS.find(s => !ready(s)) : lookOf(12); /* the boy first: he stops you in the street */ if (g) prepare(g); } hud.show(!!WALK[mode]); hud.compass(0, []); hud.bag(null); hud.find(null); if (mode === 'city') { cityBag(); pace(); const n = Ship.shipIn(); if (n && S.seen.mag !== n && F().bram) { S.seen.mag = n; setTimeout(() => { if (G.mode === 'city') toast('A trading ship called the Magpie has tied up in the harbour. You can recognise her by the black and white hull.', 'good', 9000); }, 2500); } } hud.keys(mode === 'mine' || mode === 'forest' ? [] : [...(mode === 'city' && bagUsed() >= 1 ? [['B', 'Bag']] : []), ['K', 'Skills'], ['I', 'Worn'], ['M', 'Map'], ['Tab', 'Ledger'], ['Esc', 'Menu']]); hud.money(S.money, true); lvl(); G.gt = 0; await new Promise(r => setTimeout(r, 60)); try { await warm(m.scene, m.camera, mode === 'city'); m.photo?.(); fit(mode); } catch (e) { fault('The first picture of ' + mode, e); } view.hold = 0; await arrive(); G.busy = false; return m;
 }
 const bagCap = () => Math.round(upv('bag') * (repOf('yard', 2) ? 1.06 : 1) * (1 + sk('w:bag')) * (lvOf('bram') > 2 ? 1.15 : 1) * (tre('net') ? 7 / 6 : 1) * Pets.bagK()) - armsBag(); /* less what your spare gear takes up */
-const bagLines = () => [...MK.filter(k => S.bag.ore[k] >= .5).map(k => `${METALS[k].name}, ${Math.round(S.bag.ore[k])} g`), ...(znBag() >= .5 ? [`Calamine (zinc ore), ${Math.round(znBag())} g`] : []), ...(S.bag.gems.length ? [`${S.bag.gems.length} rough ${S.bag.gems.length > 1 ? 'stones' : 'stone'}`] : []), ...(G.mode === 'mine' && S.eng?.dug >= .5 ? [`Coal for the boiler, ${Math.round(S.eng.dug)}`] : []), ...(armsOver() ? [`${armsOver() === 1 ? 'One weapon or piece of armour' : `${armsOver()} weapons and pieces of armour`} with no place at home`] : [])];
+const bagLines = () => [...MK.filter(k => S.bag.ore[k] >= .5).map(k => `${METALS[k].name}, ${Math.round(S.bag.ore[k])} g`), ...(znBag() >= .5 ? [`Calamine (zinc ore), ${Math.round(znBag())} g`] : []), ...(S.bag.gems.length ? [`${S.bag.gems.length} rough ${S.bag.gems.length > 1 ? 'stones' : 'stone'}`] : []), ...(G.mode === 'mine' && S.eng?.dug >= .5 ? [`Coal for the boiler, ${Math.round(S.eng.dug)}`] : []), ...(armsOver() ? [`${armsOver() === 1 ? 'One weapon or piece of armour' : `${armsOver()} weapons and pieces of armour`} with no place at home`] : []), ...(booksOut() ? [`${booksOut() === 1 ? 'One book' : `${booksOut()} books`} for your shelf at home`] : [])];
 const spare9 = () => armsOver() > 0 && S.seen.aov9 !== S.day && !!(S.seen.aov9 = S.day); /* once a day is enough */ const cityBag = () => { const a9 = armsBag(), U = bagUsed() + a9, c = bagCap() + a9; hud.bag(U >= 1 ? { fill: U / c, lines: bagLines(), label: `Bag ${Math.round(U)} of ${c}. Unpacks at your workshop`, say: 1 } : null); }; G.bagNow = () => { if (G.mode === 'forest') return Wood.bagNow(); const L = G.mode === 'mine' && G.cur?.o?.bagLines?.() || bagLines(); return { U: bagUsed() + armsBag(), c: bagCap() + armsBag(), more: L.slice(MK.filter(k => S.bag.ore[k] >= .5).length + (znBag() >= .5 ? 1 : 0) + (S.bag.gems.length ? 1 : 0)) }; }; /* more: whatever else is in there, coal for one */ // what you came up with stays in sight until it is put away or sold
 G.toMode = to; G.toCity = at => { if (S) { Pets.morning(); Jobs.fresh(); Jobs.pins(G.city); Pl9.fit(); } return to('city', () => G.city, at); };
 G.toHollin = (from = 'start') => to('hollin', () => Wood.hollin(), from).then(() => { if (G.mode === 'hollin') Wood.arrive(); }); G.toForest = reg => { to.at = { wood: reg }; return to('forest', () => Wood.trip(reg)); }; G.chips = Eng.addChips; G.moreTasks = () => [...Wood.active(), ...Vil.active(), ...Joiner.active(), ...Gw.active(), ...Ta.active(), ...Gu.active(), ...Contest.active(), ...Quarrel.active(), ...Tale9.active(), ...Tales9.active(), ...Big9.active(), ...Tl9.active(), ...Manor.active(), ...Court.active(), ...Wedding.active(), ...Family.active(), ...Learn9.active(), ...Tally.active(), ...Op.active(), ...Pl9.active()]; G.clock = h => clock(h); G.woodMap = Wood.map; G.leaveWood = Wood.leave; G.wearAxe = it => { const was = Wear.put(it, 'axe'); sfx('set'); toast(`You are carrying the ${itemName(it).toLowerCase()} now${was ? `, and ${itemName(was).toLowerCase()} is back on the shelf` : ''}.`, 'good', 3600); G.save(); };
@@ -8217,7 +8515,7 @@ const k9 = q => { const C = G.city; if (!C?.solids) return 1.5; const y = ground
 // ---------- rooms in the city ----------
 // The last few rooms are kept, so that going in and out is quick; a phone only keeps one.
 G.toTable = () => S.mg?.tab ? G.toRoom('round2', 'table') : G.toGarden('table'); // the enchanting table can move into the round house (upstairs.js)
-G.rooms = new Map(); G.toRoom = (id, from) => (to.at = id, to)('indoors', () => { let m = G.rooms.get(id); G.rooms.delete(id); if (m && m.gs9 !== gearSig(id)) { m.free(); m = null; } m ||= new Indoors(ROOMS[id], { id, use: useRoom, talking: () => G.city.talking }); m.gs9 = gearSig(id); G.rooms.set(id, m); while (G.rooms.size > (quality.level === 'high' ? 3 : 1)) { const k = G.rooms.keys().next().value; G.rooms.get(k).free(); G.rooms.delete(k); } return m; }, from).then(() => { if (G.mode === 'indoors') { if ((S.own[id] || id === 'joinery' && S.own.wood || id === 'glassworks' && S.own.glass || id === 'sawshed') && bagUsed() >= 1 && ['clocks', 'smithy', 'engine', 'cellar', 'joinery', 'glassworks', 'sawshed'].includes(id) || (id.startsWith('sm_') || ['whouse', 'cohouse', 'lhall'].includes(id)) && bagUsed() >= 1) { /* your own rooms share one store, so the bag unpacks in any of them */ const got = G.unpack(); if (got.first) { G.dirty = true; rareMetal(got); } if (bagUsed() > 1 || spare9()) for (const t of leftIn()) toast(t, 'bad', 10000); } Town.arrive(id); G.save(); } });
+G.rooms = new Map(); G.toRoom = (id, from) => (to.at = id, to)('indoors', () => { let m = G.rooms.get(id); G.rooms.delete(id); if (m && m.gs9 !== gearSig(id)) { m.free(); m = null; } m ||= new Indoors(ROOMS[id], { id, use: useRoom, talking: () => G.city.talking }); m.gs9 = gearSig(id); G.rooms.set(id, m); while (G.rooms.size > (quality.level === 'high' ? 3 : 1)) { const k = G.rooms.keys().next().value; G.rooms.get(k).free(); G.rooms.delete(k); } return m; }, from).then(() => { if (G.mode === 'indoors') { if ((S.own[id] || id === 'joinery' && S.own.wood || id === 'glassworks' && S.own.glass || id === 'sawshed') && bagUsed() >= 1 && ['clocks', 'smithy', 'engine', 'cellar', 'joinery', 'glassworks', 'sawshed'].includes(id) || (id.startsWith('sm_') || ['whouse', 'cohouse', 'lhall'].includes(id)) && bagUsed() >= 1) { /* your own rooms share one store, so the bag unpacks in any of them */ const got = G.unpack(); if (got.first) { G.dirty = true; rareMetal(got); } if (bagUsed() > 1 || spare9()) for (const t of leftIn()) toast(t, 'bad', 10000); } inRoom9(G.cur); Town.arrive(id); G.save(); } });
 { /* work that was started in a small place goes back there (small.js) */ const go = G.toRoom; G.toRoom = (id, from) => { const q = Small9.back(id, from) || [id, from], h = Dw.home(); /* whoever lives and works in one room comes back there */ return q[0] === 'sm_' + h && Ab.here9(h) && !Ab.HOMES9[h].alone ? G.toShop('w:' + (typeof q[1] === 'string' ? q[1] : 'door')) : go(...q); }; }
 G.map = () => P.map(); G.waitFor = async h => { if (G.busy) return; G.busy = true; await fade(true); clock(h); G.city.time(S.hour, true); G.city.folk(true); await fade(false); G.busy = false; }; G.choose2 = (t, L, cb, back) => P.sheet(t, '', () => [L.length ? P.grid(...L.map(i => P.itemCell(i, () => { close(true); cb(i); }))) : el('p', 'note', 'Nothing fits.'), el('div', 'acts', btn('Back', () => { close(true); back(); }))], { size: 'mid' });
 function useRoom(id, room) { if (id === 'mirror') return You.open(); if (id === 'wing9') return Gro.wingDoor(); if (Gd9.use(id, room)) return; if (Learn9.room(id, room, () => useRoom(id, room))) return; if (Stor9.use(id, room)) return; if (Food9.room(id, room) || Farm9.room(id, room) || Brew9.room(id, room) || Po9.room(id, room) || FG9.room(id) || CG9.room(id) || Mach9.room(id) || Tl9.room(id)) return; if (Big9.use(id)) return; if (Book2.use(id, room.def.id) || Magic.use(id, room.def.id)) return; if (id.startsWith('q:')) return Errands.look(id.slice(2)); if (id.startsWith('crew:')) return Crew.use(id); if (room.def.manor && !id.startsWith('npc:')) return Manor.use(id, room); if (room.def.dun && id !== 'out' && G.dunUse?.(id, room)) return; if (id === 'out' && room.def.dun?.startsWith('shore:')) return G.toShore(room.def.dun.slice(6)); if (id === 'out' && room.def.dun) return room.def.dun.startsWith('room:') ? G.toRoom(room.def.dun.slice(5), room.def.id) : G.toDun(room.def.dun); if (id === 'out' && Gro.out(room)) return; if (id === 'out' && room.def.id === 'joinery') return G.toHollin('joinery'); if (id === 'out' && room.def.id === 'glassworks') return G.toShore('glassworks_in'); if (id === 'out' && room.def.id === 'dryboot') return G.toAlder('inn'); if (id === 'out' && !['smithy', 'engine', 'cellar', 'sawshed'].includes(room.def.id)) return G.toCity(room.def.exit || room.def.id); /* the smithy opens into the workshop, the engine room into the smithy and the cellar into the engine room: those know the way themselves */ if (id.startsWith('npc:')) return Story.talkTo(id.slice(4)); Town.use(id, room); }
@@ -8266,7 +8564,7 @@ dig.L = LEVELS; const wanted = () => { const W = new Map(), add = (g, n, who) =>
 // Through the loupe: what a gem in the rock is exactly, and the cut that would get most out of it.
 function loupe(G) { const k = G.ct + G.gem; if (G.lk !== k) { G.lk = k; let b = null, bv = 0; for (const c of S.cuts) { if (!CUTS[c]) continue; const v = gemValue({ gem: G.gem, cut: c, ct: Math.max(.1, G.ct * fitCut(G.gem, G.seed, c, G.ch).keep), clarity: G.clarity, col: G.col, quality: .85, seed: G.seed, cr: G.cr }); if (v > bv) { bv = v; b = c; } } G.lt = `${G.ct.toFixed(1)} carats, ${clarityGrade(G.clarity).toLowerCase()}${b ? `. Best cut: ${CUTS[b].name.toLowerCase()}` : ''}`; } return G.lt; }
 const an = g => { const n = GEMS[g].name.toLowerCase(); return (/^[aeiou]/.test(n) ? 'an ' : 'a ') + n; };
-G.lidLabel = () => Nether.label(); Old.bind(G, { trip, to, wood: Wood, left: () => leftMine(G.cur.o.level, G.cur.o.loot, G.cur.seenPart()) }); Hw9.setup(Old.HALL); Wood.bind(G); Joiner.bind(G); Gw.bind(G); Ta.bind(G); Rp.bind(G); Gu.bind(G); Contest.bind(G); Quarrel.bind(G); Tale9.bind(G, { made: () => S.stat.glass || 0 }); Tales9.bind(G); Big9.bind(G); Food9.bind(G); Farm9.bind(G); Brew9.bind(G); Po9.bind(G); FG9.bind(G); FG9.install(); CG9.bind(G); CG9.install(); Mach9.bind(G); Tool9.bind(G); Cel9.bind(G); Din9.bind(G); Pic9.bind(G); Mgf9.bind(G); Hand9.bind(); Tl9.bind(G); Lamp9.spell.c = () => Big9.inLamp()?.c; Vil.bind(G, Joiner, Town); Manor.bind(G); Mates.bind(G); Home.bind(G); Court.bind(G); G.dating = Court.inside; Family.bind(G); Chapel.bind(G); Wedding.bind(G); Rooms3.bind(G); Tales.bind(G); Cases.bind(G); Bk.bind({ G, P, LIB: Read9.BOOK, libRead: Read9.libRead, libAdd: Read9.libAdd, puzzle: o => Read9.puzzle(-1, null, o), HALL: Old.HALL, hallOpen: h => Object.keys(S.hl?.op || {}).includes(h), kind: Bk.kindOf, bench: () => G.cur?.def?.id === 'mlibrary' && !!S.mn?.fx?.ltable, built: () => !!S.mn?.fx?.ltable, house: () => !!S.mn?.own, wing: () => !!S.mn?.done?.mlibrary }); Book2.bind(G); Magic.bind(G); Cast.bind(G); G.loved = Court.present; G.loveLine = k => [Court.line(k), k === Court.partner() ? Family.ledger() : null]; G.goMine = i => goMine(i); G.kitRow = () => Kit.row(null); G.kitRows = d => Kit.bagRows(G.cur, d); Camp.bind(G, { P, Kit, LEVELS }); Field.bind(G, { P, LEVELS }); Jobs.bind(G, { P, Kit, LEVELS }); Mb.bind(P); G.fieldRow = () => Field.row(); G.fightRow = () => Mb.row(); Nether.wire({ kit: b => [G.dunRow(b), Kit.row(b), Jobs.row('lid', b), Field.row(b), Mb.row(b)], slain: b => Jobs.slain(b, G.cur), held: Still.isHeld, go: i => goMine(i), wanted: () => wanted(), an, deep: i => deepText(i) });
+G.lidLabel = () => Nether.label(); Old.bind(G, { trip, to, wood: Wood, left: () => leftMine(G.cur.o.level, G.cur.o.loot, G.cur.seenPart()) }); Hw9.setup(Old.HALL); Wood.bind(G); Joiner.bind(G); Gw.bind(G); Ta.bind(G); Rp.bind(G); Gu.bind(G); Contest.bind(G); Quarrel.bind(G); Tale9.bind(G, { made: () => S.stat.glass || 0 }); Tales9.bind(G); Big9.bind(G); Food9.bind(G); Farm9.bind(G); Brew9.bind(G); Po9.bind(G); FG9.bind(G); FG9.install(); CG9.bind(G); CG9.install(); Mach9.bind(G); Tool9.bind(G); Cel9.bind(G); Din9.bind(G); Pic9.bind(G); Mgf9.bind(G); Hand9.bind(); Tl9.bind(G); Lamp9.spell.c = () => Big9.inLamp()?.c; Vil.bind(G, Joiner, Town); Manor.bind(G); Mates.bind(G); Home.bind(G); Court.bind(G); G.dating = Court.inside; Family.bind(G); Chapel.bind(G); Wedding.bind(G); Rooms3.bind(G); Tales.bind(G); Cases.bind(G); Bk.bind({ G, P, LIB: Read9.BOOK, libRead: Read9.libRead, libAdd: Read9.libAdd, puzzle: o => Read9.puzzle(-1, null, o), HALL: Old.HALL, hallOpen: h => Object.keys(S.hl?.op || {}).includes(h), home: () => G.mode === 'shop', shown: () => G.mode === 'shop' ? G.shop?.refresh?.() : inRoom9(G.cur), kind: Bk.kindOf, bench: () => G.cur?.def?.id === 'mlibrary' && !!S.mn?.fx?.ltable, built: () => !!S.mn?.fx?.ltable, house: () => !!S.mn?.own, wing: () => !!S.mn?.done?.mlibrary }); Book2.bind(G); Magic.bind(G); Cast.bind(G); G.loved = Court.present; G.loveLine = k => [Court.line(k), k === Court.partner() ? Family.ledger() : null]; G.goMine = i => goMine(i); G.kitRow = () => Kit.row(null); G.kitRows = d => Kit.bagRows(G.cur, d); Camp.bind(G, { P, Kit, LEVELS }); Field.bind(G, { P, LEVELS }); Jobs.bind(G, { P, Kit, LEVELS }); Mb.bind(P); G.fieldRow = () => Field.row(); G.fightRow = () => Mb.row(); Nether.wire({ kit: b => [G.dunRow(b), Kit.row(b), Jobs.row('lid', b), Field.row(b), Mb.row(b)], slain: b => Jobs.slain(b, G.cur), held: Still.isHeld, go: i => goMine(i), wanted: () => wanted(), an, deep: i => deepText(i) });
 function mineSheet() { const want = wanted(); P.sheet('The mine', 'The rock moves every time you go up, and it gets richer the further in you walk', () => el('div', 'rows', G.dunRow(mineSheet), Kit.row(mineSheet), Jobs.row('up', mineSheet), Field.row(mineSheet), Beside.sorted(0).map(i => { const l = LEVELS[i]; if (l.by === undefined && i > S.permit + 2) return null; const ok = l.by === undefined ? S.permit >= i : opened(i), pk = S.up.pick >= l.pick; return el('div', 'row', el('div', '', el('b', '', l.name), el('small', '', l.sub + '.'), el('small', '', `Metal: ${metalsOf(l)}`), el('small', '', `Gems: ${l.gems.map(g => GEMS[g[0]].name.toLowerCase()).join(', ')}`), alsoIn() ? el('small', '', alsoIn()) : null, ...want.filter(([g]) => l.gems.some(q => q[0] === g)).slice(0, 3).map(([g, who]) => el('small', 'want', `${who} is waiting for ${an(g)}. There is some here on every floor.`)), ok && pk ? el('small', 'has', deepText(i)) : null, Still.isHeld(i) ? el('small', 'has', 'Your keystone is holding this level. It\u2019s just as you left it.') : null, !ok ? el('small', 'warn', l.by === undefined ? 'Bram sells the permit.' : Beside.shut(i)) : !pk ? el('small', 'warn', 'The rock is too hard for your pick. Bram sells better ones.') : null), el('span'), btn('Go down', () => goMine(i), { pri: 1, off: !ok || !pk })); })), { size: 'mid' }); }
 // Something is scratched on the wall, a long way down the Drowned Stair.
 let mt = 0; function mineTick(dt) { if ((mt -= dt) > 0 || G.cur.o?.level !== 3 || S.cuts.includes('penta')) return; mt = 1; if (G.cur.camera.position.distanceTo(G.cur.exit) < 30) return; S.cuts.push('penta'); sfx('quest'); P.note('Scratches on the wall', ['You put your hand on the rock to steady yourself, and you can feel lines in it.', 'Somebody has scratched a drawing of a cut stone into the wall: a star with five points, and all the angles written next to it. You copy it on to the back of your hand.'], () => toast('You have learned a new cut: Five-sided star.', 'good', 9000), 'Copy it down'); }
@@ -8294,7 +8592,7 @@ export function stuck() { const mine = G.mode === 'mine'; if (G.mode === 'dun') 
 G.stuck = stuck; G.leaveMine = async wat => { const deepw = G.mode === 'mine' && G.cur.hall && Old.inWood(), cist = G.mode === 'mine' && G.cur.hall && Old.inCist(), dun = wat === 'dun' && G.mode === 'mine' && !G.cur.hall, at = G.mode === 'mine' && under(G.cur.o.level) ? 'lid' : 'mine', out = G.mode === 'mine' && G.cur.hall && Old.wayOut(wat); close(true); if (G.mode === 'mine' && !G.busy) { if (G.cur.hall) Old.left(); else { leftMine(G.cur.o.level, G.cur.o.loot, G.cur.seenPart()); Still.pack(G.cur, 1); G.cur.dug = null; } } G.save(); await (dun ? G.toDun('drop') : out ? out() : deepw ? G.toHollin(typeof wat === 'string' ? wat : 'forest') : cist ? G.toRoom('cistern', 'well') : G.toCity(at)); if (bagUsed() >= 1) { const n = S.seen.bag = (S.seen.bag || 0) + 1; toast(n < 4 ? 'Your bag is not empty yet. It unpacks by itself when you walk into your workshop, or into any other room of your own. You can also sell straight from it to Hesper Quill at the Assay House.' : 'Your bag unpacks when you walk into your workshop.', '', n < 4 ? 10000 : 5000); } }; // straight back up, from anywhere, with everything you are carrying
 
 // ---------- the workshop ----------
-You.bind(G); stand9.on = You.stand; Stor9.bind(G, useShop); Wr9.bind(G); WrR9.bind(sfx); Learn9.bind(G); Starts.bind(G); Op.bind(G); G.remake = () => { G.remk = 1; if (G.mode === 'shop' && !G.busy && G.shop?.on) G.toShop('door'); }; Gro.bind(G); Hgl.bind(G); Hsm.bind(G); Gd9.bind(G); Pl9.bind(G); Firsts.bind(G); G.shelf9 = k => Stor9.shelf(k); G.need9 = r => r === 'home' ? { furnace: 'furnace', mould: 'furnace' } : {}; Town.extra.push(['What you brought with you', { gives: Me.gives }]); const HOME9 = new Set(['bed', 'mirror', 'orders', 'ledger', 'desk9', 'wardrobe9', 'thing9', 'furnace', 'stove', 'larder', 'coin', 'bars', 'ore', 'gems', 'pieces', 'keeps', 'cat', 'dress', 'guest', 'yard9', 'books']); /* in a home where you live and work (abode.js), everything else is the work */ function useHome(id) { const I = G.shop; if (id === 'out' && Gro.leave()) return; if (Steps9.use(id, I) || I.H.use?.(id, I)) return; if (HOME9.has(id) || /^(v\d?|wr|q|crew):/.test(id)) return useShop(id); Small9.at.k = I.H.big9 ? null : I.k; useRoom(id, I); } function useShop(id) { id = id.replace(/^v\d?:/, ''); if (Gro.use(id)) return; if (id === 'mirror') return You.open(); if (Food9.use(id)) return; if (id === 'nextout' || id === 'nextout2') return G.toCity(id === 'nextout' ? 'next' : 'next2'); if (Book2.use(id, 'shop') || Magic.use(id, 'shop')) return; if (id.startsWith('q:')) return Errands.look(id.slice(2)); if (id.startsWith('crew:')) return Crew.use(id); if (id === 'keeps') return P.keeps(); if (id === 'books') return Bk.shelf(null, 'shelf'); if (id === 'dress') return dress(); if (id === 'smithy') return Smith.door(); if (id === 'garden') return S.gd?.own ? G.toGarden() : P.note('An empty hook', ['There\u2019s a hook by the door with a green ribbon on it. A long key must have hung there for years, because the wall behind it is paler.', S.stat.made > 0 || S.day > 2 ? 'Josse Bellwether says that there is a garden behind this house. The council let it to Bettany Reeve, who sells flowers from a green cart on Market Square.' : 'It wasn\u2019t the key to the front door, that one is much smaller.']); if (id === 'cat') return P.note('The ship\u2019s cat', ['She opens one eye, looks at you, and goes back to sleep.', 'She purrs when you scratch her behind the ears.']);
+You.bind(G); stand9.on = You.stand; Stor9.bind(G, useShop); Wr9.bind(G); WrR9.bind(sfx); Learn9.bind(G); Starts.bind(G); Op.bind(G); Deed.bind(G); G.remake = () => { G.remk = 1; if (G.mode === 'shop' && !G.busy && G.shop?.on) G.toShop('door'); }; Gro.bind(G); Hgl.bind(G); Hsm.bind(G); Gd9.bind(G); Pl9.bind(G); Firsts.bind(G); G.shelf9 = k => Stor9.shelf(k); G.need9 = r => r === 'home' ? { furnace: 'furnace', mould: 'furnace' } : {}; Town.extra.push(['What you brought with you', { gives: Me.gives }]); const HOME9 = new Set(['bed', 'mirror', 'orders', 'ledger', 'desk9', 'wardrobe9', 'thing9', 'furnace', 'stove', 'larder', 'coin', 'bars', 'ore', 'gems', 'pieces', 'keeps', 'cat', 'dress', 'guest', 'yard9', 'books']); /* in a home where you live and work (abode.js), everything else is the work */ function useHome(id) { const I = G.shop; if (id === 'out' && Gro.leave()) return; if (Steps9.use(id, I) || I.H.use?.(id, I)) return; if (HOME9.has(id) || /^(v\d?|wr|q|crew):/.test(id)) return useShop(id); Small9.at.k = I.H.big9 ? null : I.k; useRoom(id, I); } function useShop(id) { id = id.replace(/^v\d?:/, ''); if (Gro.use(id)) return; if (id === 'mirror') return You.open(); if (Food9.use(id)) return; if (id === 'nextout' || id === 'nextout2') return G.toCity(id === 'nextout' ? 'next' : 'next2'); if (Book2.use(id, 'shop') || Magic.use(id, 'shop')) return; if (id.startsWith('q:')) return Errands.look(id.slice(2)); if (id.startsWith('crew:')) return Crew.use(id); if (id === 'keeps') return P.keeps(); if (id === 'books') return Bk.shelf(null, 'shelf'); if (id === 'dress') return dress(); if (id === 'smithy') return Smith.door(); if (id === 'garden') return S.gd?.own ? G.toGarden() : P.note('An empty hook', ['There\u2019s a hook by the door with a green ribbon on it. A long key must have hung there for years, because the wall behind it is paler.', S.stat.made > 0 || S.day > 2 ? 'Josse Bellwether says that there is a garden behind this house. The council let it to Bettany Reeve, who sells flowers from a green cart on Market Square.' : 'It wasn\u2019t the key to the front door, that one is much smaller.']); if (id === 'cat') return P.note('The ship\u2019s cat', ['She opens one eye, looks at you, and goes back to sleep.', 'She purrs when you scratch her behind the ears.']);
   const o = S.own, need = (k, t) => P.note(t, [{ furnace: 'The hearth is swept and the chimney is cold. A clay furnace would fit here. Corwin Ashe, across the lane, sells them for 30 crowns.', bench: 'There are four dents in the floorboards where a heavy bench used to stand. Corwin can sell you one for 65 crowns.', lap: 'There\u2019s good light from the north here, and a hook in the beam for a water can. This is where Thale cut his stones. Corwin sells lapidary wheels.' }[k]]);
   ({ door: () => G.cur.o.k ? Op.leave() : G.toCity('door'), wardrobe9: () => dress(), desk9: () => Op.desk(), thing9: () => thing9(), bed: sleepAsk, orders: () => Dw.home() || !Pl9.onDesk() ? P.orders() : 0, furnace: () => o.furnace ? P.furnace() : G.cur.o.k ? Op.fire() : need('furnace', 'The cold hearth'), bench: () => o.bench ? P.bench() : need('bench', 'An empty space'), mill: () => P.mill(), lap: () => o.lap ? P.lap() : need('lap', 'Under the window'), ledger: () => P.ledger(), bars: () => P.storage('ingot'), ore: () => P.storage('ore'), gems: () => P.storage('gem'), pieces: () => P.storage('piece'), coin: () => P.storage('coin'), guest: guestTalk })[id]?.() ?? (['portrait', 'bricked'].includes(id) && Story.look(id));
 }
@@ -8445,7 +8743,7 @@ function goAuction(lots) {
 
 // ---------- where to go ----------
 const BELOW = { hild: 'Hild Karr', brokk: 'Brokk Andvar', ragna: 'Ragna Toll', egil: 'Egil Moss', yrsa: 'Yrsa' }, OUTSIDE = { gerda: 'Gerda Holt', wilm: 'Wilm Holt', anselm: 'Anselm Birk', manor: 'Hollin House' }; // they live outside the city wall, so the way there leads through the gate
-Follow.bind(G, [['firsts', Firsts.active], ['wright', Wr9.active], ['wood', Wood.active], ['joiner', Joiner.active], ['glass', Gw.active], ['tailor', Ta.active], ['guild', Gu.active], ['contest', Contest.active], ['quarrel', Quarrel.active], ['flue', Tale9.active], ['gtales', Tales9.active], ['table', Big9.active], ['manor', Manor.active], ['court', Court.active], ['wed', Wedding.active], ['family', Family.active], ['smith', Smith.active], ['clocks', Clk.active], ['works', Works.active], ['learn', Learn9.active], ['house', Op.active], ['step', Steps9.active], ['favour', Errands.active], ['jobs', Jobs.active]]); G.hud = () => hudTick();
+Follow.bind(G, [['debt', Deed.active], ['firsts', Firsts.active], ['wright', Wr9.active], ['wood', Wood.active], ['joiner', Joiner.active], ['glass', Gw.active], ['tailor', Ta.active], ['guild', Gu.active], ['contest', Contest.active], ['quarrel', Quarrel.active], ['flue', Tale9.active], ['gtales', Tales9.active], ['table', Big9.active], ['manor', Manor.active], ['court', Court.active], ['wed', Wedding.active], ['family', Family.active], ['smith', Smith.active], ['clocks', Clk.active], ['works', Works.active], ['learn', Learn9.active], ['house', Op.active], ['step', Steps9.active], ['favour', Errands.active], ['jobs', Jobs.active]]); G.hud = () => hudTick();
 G.goalPos = () => { const to9 = Follow.goal().at, to = to9 === 'home' ? Dw.door() : to9 === 'lane9' ? 'home' : to9, at = to === 'farm9' ? 'hollin' : to === 'astrid' ? 'shore' : OUTSIDE[to] ? 'hollin' : BELOW[to] ? 'mine' : to, h = G.city?.hot; if (!at || !h) return null; const q = h.find(k => k.id === at) || h.find(k => k.id === 'npc:' + at) || h.find(k => k.id === Follow.door(at)) || h.find(k => k.id === { 'room:brewhouse': 'nx:brew', 'room:myinn': 'nx:inn' }[Follow.door(at)]) || h.find(k => k.id === { 'm6:pots': 'm6:pot2', verena: 'm6:door', farm: 'hollin', glassworks: 'shore', ludo: 'shore', 'hall:salt9': 'mine', 'hall:stacks9': 'room:library', garden: Dw.door() }[at]), p = q ? (typeof q.p === 'function' ? q.p() : q.p) : null; return p && p.x < -300 ? G.city.usual(at) : p; };
 Object.assign(G, { soldIt, sold: soldIt, woodLook: (d, o) => Joiner.look(d, o), workTime: (h = .6) => clock((tre('watch') ? .5 : 1) * h * (1 - sk('w:time')) * (S.hour >= 5 && S.hour < 12 ? 1 - sk('w:morn') : 1) * Wear.pace()), power: () => (1 + .22 * (S.up.wchisel || 0)) * (1 + sk('w:swift') + sk('w:haste')) * (tre('silk') ? 1.1 : 1), present: P.present, pick: P.pick, sheet: P.sheet, fetchAsk: P.fetchAsk, fetched: P.fetched, clock, talkTo: Story.talkTo, fashText: Events.fashText, richName: () => LEVELS[Events.richLevel()].name });
 const GOALN = { get home() { return Dw.short(); }, lane9: 'Thale’s workshop', mine: 'The mine', stall: 'Your stall', shop: 'The shop', auction: 'Auction house', grave: "Thale's grave", lighthouse: 'Lighthouse', sundial: 'Palace garden', cairn: 'The cairn' };
