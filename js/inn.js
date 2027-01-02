@@ -6,7 +6,7 @@ import { el, btn, crowns, toast, close, panel } from './ui.js';
 import { sfx } from './audio.js';
 import { STAT, say as sayStat, soft } from './wear.js';
 import { gain, XP } from './skills.js';
-import { say, bye, chain, topic, start9 } from './story.js';
+import { say, bye, chain, topic, start9 } from './story.js'; import { trades$cameAs as cameAs } from './core.js';
 import { TALK2, FOLK, warm, nm } from './folk.js';
 import { fashText, birthday, dom } from './events.js';
 import { shipIn } from './ship.js';
@@ -53,7 +53,8 @@ TALK2.thorne = () => {
 // ---------- Roz ----------
 TALK2.roz = () => {
   const back = TALK2.roz, met = T().met; T().met = 1; const late = S.hour >= 18, rd = T().rd === S.day;
-  say('roz', !met ? 'Come in, love, and shut the door, it\u2019s foggy out there! I\u2019m Roz, and this is the Drowned Lantern. Sit anywhere you like. That\u2019s old Isaac over there in the corner. He\u2019s a bit grumpy, but he doesn\u2019t mean it.' : ['Evening, love. What can I get you?', 'Sit down, sit down! I\u2019ll be with you in a minute.', 'You look worn out. Have you been down the mine again? You need something hot.', 'Hello again! It\u2019s been busy tonight, but I\u2019ve kept some supper for you.'][S.day % 4], [
+  const mine = !met && start9.nw?.() && cameAs(S) === 'inn'; /* an innkeeper already knows her */
+  say('roz', mine ? 'Come in, love, and shut the door, it’s foggy out there! So, this is the Drowned Lantern. Sit anywhere you like. That’s old Isaac over there in the corner. He’s a bit grumpy, but he doesn’t mean it.' : !met ? 'Come in, love, and shut the door, it\u2019s foggy out there! I\u2019m Roz, and this is the Drowned Lantern. Sit anywhere you like. That\u2019s old Isaac over there in the corner. He\u2019s a bit grumpy, but he doesn\u2019t mean it.' : ['Evening, love. What can I get you?', 'Sit down, sit down! I\u2019ll be with you in a minute.', 'You look worn out, love. Sit down by the stove, you need something hot.', 'Hello again! It\u2019s been busy tonight, but I\u2019ve kept some supper for you.'][S.day % 4], [
     { t: 'What is there to eat?', note: T().free ? 'The next one is free' : '', fn: supper }, { t: 'Buy a round for everybody', note: rd ? 'You have already bought a round today' : !late ? 'After six, when there are more people here' : `${crowns(roundCost())}. People tell you things when you buy them a drink`, off: rd || !late || S.money < roundCost(), fn: drinks },
     topic('roz', 'Ask about the green lantern', lvOf('roz') > 2 ? 'You know as much about it as I do, love. Sometimes it gets a bit brighter just before a ship goes down. I don\u2019t tell the captains that, it would only scare them.' : ['That? My granny won it in a card game.', 'A mermaid left it here, love. She couldn\u2019t pay her bill.', 'It fell out of the sky one night and landed in the soup.', 'An old captain gave it to my mother. He was in love with her.'][S.day % 4], back), bye()]);
 };
