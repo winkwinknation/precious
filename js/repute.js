@@ -29,12 +29,12 @@ export const homeOf = k => Object.keys(OF).find(p => OF[p].split(' ').includes(k
 const pals = p => OF[p].split(' ').reduce((a, k) => a + (S.folk?.[k]?.lv || 0), 0), n9 = k => S.cn?.[k] || 0;
 // What you have done there, added up. 60 is a good start, 100 is a lot
 const SUM = {
-  row: () => n9('orders') * 1.2 + n9('shop') * .35 + n9('big') * .5 + (S.stat.cups || 0) * 4 + (S.rank || 0) * 4 + pals('row') * 2.2,
+  row: () => n9('orders') * 1.2 + n9('shop') * .35 + n9('big') * .5 + (S.stat.cups || 0) * 4 + Math.max(S.rank || 0, ...Object.values(S.gu || {}).map(q => q?.r || 0)) * 4 + pals('row') * 2.2,
   harbour: () => (S.mg?.abr?.n || 0) * 3 + n9('ship') * .8 + (S.gl?.dn || 0) * .9 + (S.civic?.lens ? 6 : 0) + (S.own.glass ? 6 : 0) + pals('harbour') * 4,
   yard: () => (S.dm?.jb?.n || 0) * 1.6 + (S.permit || 0) * 3 + below() * 2.5 + (S.own.smithy ? 4 : 0) + Math.min(14, (S.stat.mined || 0) / 40000) + pals('yard') * 5,
   forest: () => (S.wd?.dn || 0) * .8 + (S.fo?.sprout || 0) * .5 + Object.keys(S.fo?.grove?.t || {}).length * .8 + Object.keys(S.mn?.done || {}).length * 3 + (S.fo?.hi ? 4 : 0) + (S.own.wood ? 6 : 0) + pals('forest') * 3.4,
 };
-export const knows = p => p === 'commons' || p === 'row' ? !!(S.own.stall || S.own.shop) : p === 'harbour' ? S.day > 4 : p === 'yard' ? S.day > 2 : !!S.fo?.st;
+export const knows = p => p === 'commons' || p === 'row' ? !!(S.own.stall || S.own.shop) || S.day > 1 && (p === 'commons' || (S.stat.earned || 0) > 0) : p === 'harbour' ? S.day > 4 : p === 'yard' ? S.day > 2 : !!S.fo?.st;
 export const opinion = p => clamp((p === 'commons' ? Math.min(100, S.rep.commons || 0) : 100 * (1 - Math.exp(-SUM[p]() * (1 + .1 * sk('rnames')) / 60))) + (op().adj[p] || 0), 0, 100);
 export const level = p => { const v = opinion(p); let i = 0; while (i < 4 && v >= AT[i + 1]) i++; return i; };
 // Somebody is pleased or annoyed. It fades by a point a day
@@ -158,6 +158,6 @@ export function page(K9) {
   const f = fame(), nx = NAMES[f + 1], o = op(), bar = v => { const i = el('i'); i.style.width = clamp(v) * 100 + '%'; return el('div', 'meter', i); }, out = [], low = t => t.charAt(0).toLowerCase() + t.slice(1);
   out.push(K9.h4('How far your name has travelled'), el('div', 'repbox', el('div', 'hrow', el('b', '', NAMES[f][1]), el('span', 'v', nx ? `Renown ${Math.round(S.rep.renown)} of ${nx[0]}` : `Renown ${Math.round(S.rep.renown)}`)), bar(nx ? (S.rep.renown - NAMES[f][0]) / (nx[0] - NAMES[f][0]) : 1), el('small', '', `Renown brings richer customers and better orders, and makes people bid higher for your work.${[5, 6, 7].filter(i => i <= f).map(i => ' ' + FAME[i]).join('')}`)));
   out.push(K9.h4('What people say about you'), o.k.length ? el('div', 'repgrid', o.k.map(k => el('div', 'repbox' + (TRAIT[k].bad ? ' bad' : ''), el('b', '', TRAIT[k].n), el('small', '', TRAIT[k].d + '.')))) : el('p', 'note', 'Nothing in particular yet. They notice how you work: whether your prices are fair, whether you finish things on time, and what you’re best at.'));
-  out.push(K9.h4('What each part of town thinks of you'), el('div', 'repgrid', Object.keys(PLACE).filter(knows).map(p => { const q = PLACE[p], v = opinion(p), best = o.m[p] || 0; return el('div', 'repbox', el('div', 'hrow', el('b', '', q.n), el('span', 'v', LV[level(p)])), bar(v / 100), el('small', '', `${q.d}. What counts: ${low(q.how)}${q.more?.() || ''}.`), ...q.p.slice(0, best).map(t => el('small', 'has', t + '.')), best < 4 ? el('small', 'nxt', `As ${['', 'somebody they know', 'a welcome guest', 'a friend', 'one of them'][best + 1]}: ${low(q.p[best])}.`) : null); })));
+  out.push(K9.h4('What each part of town thinks of you'), el('div', 'repgrid', Object.keys(PLACE).filter(knows).map(p => { const q = PLACE[p], v = opinion(p), best = o.m[p] || 0; return el('div', 'repbox', el('div', 'hrow', el('b', '', q.n), el('span', 'v', LV[level(p)])), bar(v / 100), el('small', '', `${q.d}. What counts: ${low(q.how)}${q.more?.() || ''}.`), ...q.p.slice(0, best).map(t => el('small', 'has', t + '.')), best < 4 ? el('small', 'nxt', `As ${['', 'somebody they know', 'a welcome guest', 'a friend', 'one of them'][best + 1]}: ${low(q.p[best])}.`) : null); })), Object.keys(PLACE).some(p => !knows(p)) ? el('p', 'note', Object.keys(PLACE).some(knows) ? 'You haven’t met the people from the other parts yet. Once you have, you’ll read here what they think of you as well.' : 'You’re new here, and nobody in town knows you yet. Once they do, you’ll read here what they think of you.') : null);
   return out;
 }

@@ -43,13 +43,13 @@ function cafe(b, x, y, z, a, r, c1, c2, shade = 1) {
 }
 // a line with paper lanterns from A to B
 const HUE = [[1, .56, .2], [1, .36, .18], [1, .76, .36], [.98, .46, .34]];
-function lanterns(b, A, B, sag, n, i0 = 0) {
+function lanterns(b, A, B, sag, n, i0 = 0, e = 0) { // e: how much further from the ends the first and the last one hang
   const at = t => [lerp(A[0], B[0], t), lerp(A[1], B[1], t) - Math.sin(t * PI) * sag, lerp(A[2], B[2], t)], lo = LO(); rod(b, 'soft', [...Array(9)].map((_, i) => at(i / 8)), .007, { n: lo ? 8 : 16, k: 4, c: [.34, .28, .22] });
-  for (let i = 0; i < n; i++) { const [x, y, z] = at((i + 1) / (n + 1)), s = .85 + ((i * 7 + i0) % 3) * .14; b.geo('plamp', new THREE.SphereGeometry(.15, lo ? 10 : 16, lo ? 7 : 11), x, y - .24 * s, z, { s: [s, s * 1.14, s], c: HUE[(i + i0) % 4], uvs: [1, 1] }); for (const q of [-.075, -.405]) b.cyl('wood', x, y + q * s - .012, z, .055 * s, .055 * s, .024, 8, { c: [.24, .18, .13], under: 1 }); }
+  for (let i = 0; i < n; i++) { const [x, y, z] = at((i + 1 + e) / (n + 1 + 2 * e)), s = .85 + ((i * 7 + i0) % 3) * .14; b.geo('plamp', new THREE.SphereGeometry(.15, lo ? 10 : 16, lo ? 7 : 11), x, y - .24 * s, z, { s: [s, s * 1.14, s], c: HUE[(i + i0) % 4], uvs: [1, 1] }); for (const q of [-.075, -.405]) b.cyl('wood', x, y + q * s - .012, z, .055 * s, .055 * s, .024, 8, { c: [.24, .18, .13], under: 1 }); }
 }
 // a post with the signs of two trades
 function signPost(b, x, y, z, a, i) {
-  b.at(x, y, z, a); b.cyl('dress', 0, 0, 0, .24, .2, .3, 8, { c: CR, flat: 1 }); b.cyl('iron', 0, .3, 0, .05, .04, 3.3, LO() ? 7 : 12); b.geo('gilt', new THREE.SphereGeometry(.085, 12, 8), 0, 3.67, 0); b.cyl('iron', 0, .62, 0, .075, .075, .06, 10, { under: 1 }); for (const s of [0, 1]) inside(b, 0, 0, 0, s ? W : E, () => To.hangSign(b, 0, 2.5, .03, i + s, .8, { m: 'guilds', rows: 4 })); b.solid(0, 0, .4, .4); b.at(0, 0, 0);
+  b.at(x, y, z, a); b.cyl('dress', 0, 0, 0, .24, .2, .3, 8, { c: CR, flat: 1 }); b.cyl('iron', 0, .3, 0, .05, .04, 3.3, LO() ? 7 : 12); b.geo('gilt', new THREE.SphereGeometry(.085, 12, 8), 0, 3.67, 0); b.cyl('iron', 0, .62, 0, .075, .075, .06, 10, { under: 1 }); for (const s of [0, 1]) inside(b, 0, 0, 0, s ? W : E, () => To.hangSign(b, 0, 2.5, .03, i + s, .8, { m: 'guilds', rows: 6 })); b.solid(0, 0, .4, .4); b.at(0, 0, 0);
 }
 
 // ---------- signposts ----------
@@ -98,5 +98,5 @@ late.push(C => {
   P.ways = [one([[20.4, 3.6], [21.6, 5], [19.4, 4.6], [23, 6]], [['Linden Square', 'l'], ['The Millstream', 's'], ['The Quay', 'q'], ['Guild Row', 'g']]), one([[-22, 2.6], [-22.6, 4], [-23.4, 5], [-19.4, 1]], [['Miners’ Road', 'r'], ['Guild Row', 'g'], ['Tinker’s Lane', 't'], ['The Quay', 'q']]), one([[66.4, -5.4], [66.2, 4.2], [65.4, 8.4], [66.6, -8]], [['The Millstream', 's'], ['The Overlook', 'o'], ['Market Square', 'm']]), one([[70.4, -62.6], [70.6, -64.8], [70.2, -60], [71, -67]], [['Millstream Park', 'p'], ['Linden Square', 'l'], ['The Overlook', 'o']]),
     one([[8.4, -47.8], [9.4, -48.6], [10.2, -47.4], [11.4, -49]], [['The Overlook', 'o'], ['The Millstream', 's'], ['The Palace', 'c'], ['Market Square', 'm']]), one([[3.6, 66.8], [-3.6, 66.8], [4.6, 67.4], [6.8, 66.8]], [['Market Square', 'm'], ['Tinker’s Lane', 't'], ['The Lighthouse', 'h']]), one([[4.4, -108.4], [-4.4, -108.4], [6.4, -107.6]], [['The Palace', 'c'], ['The Museum', 'u'], ['Market Square', 'm']])];
   // lanterns over the lanes
-  let i = 0; for (const x of [-9.4, -20.6, -26, -32, -38.4, -51]) lanterns(b, [x - .5, 4.9, 41.15], [x + .6, 5.1, 46.85], .5, 4, i++); for (const z of [25.6, 32.8, 43.6, 55.4, 59.6]) lanterns(b, [-4.9, 5.2, z], [4.9, 5.3, z + .3], .75, 7, i++); for (const x of [28.6, 33.6]) lanterns(b, [x, 4.3, -1.6], [x + .3, 4.4, 3.8], .4, 4, i++); for (const z of [-60.5, -67.5, -92.7]) lanterns(b, [-5.3, 9.55, z], [5.3, 9.55, z], .5, 8, i++); for (const x of [9.6, 14.4]) lanterns(b, [x, 4.9, 41.2], [x + .4, 5, 46.8], .5, 4, i++);
+  let i = 0; for (const x of [-9.4, -20.6, -26, -32, -38.4, -51]) lanterns(b, [x - .5, 4.9, 41.15], [x + .6, 5.1, 46.85], .5, 4, i++); for (const z of [25.6, 32.8, 43.6, 55.4, 59.6]) lanterns(b, [-4.9, 5.2, z], [4.9, 5.3, z + .3], .75, 7, i++); for (const x of [28.6, 33.6]) lanterns(b, [x, 4.3, -1.6], [x + .3, 4.4, 3.8], .4, 4, i++); for (const z of [-60.5, -67.5, -92.7]) lanterns(b, [-5.3, 9.62, z + .07], [5.3, 9.62, z + .07], .5, 8, i++, .7); /* beside the signs on these posts, not through them */ for (const x of [9.6, 14.4]) lanterns(b, [x, 4.9, 41.2], [x + .4, 5, 46.8], .5, 4, i++);
 });

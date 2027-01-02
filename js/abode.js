@@ -28,6 +28,7 @@ import { itemGroup } from './designs.js';
 export const ores9 = () => MK.filter(k => !UNDER.includes(k) && !DEEP.includes(k) || S.seen['m_' + k] || S.ore[k] > 0);
 export const rid9 = k => (HOMES9[k]?.alone ? 'h9_' : 'sm_') + k; // the farmer has a store on the square (sm_farm) and a house of their own
 export const BIG9 = {}; // the rooms behind the big workshops (h_big.js), in the same way as HOMES9
+import * as Larder from './larder.js';
 export const HOMES9 = {}; // k: { build(b, I), floor, keep(p, I), store, at, from, sun, lamps, steps, ... }
 const W9 = Workshop.prototype, rb = (x, y, z) => Props.rbox(x, y, z, Math.min(.007, x * .3, y * .3, z * .3), 1);
 const OAKM = () => mat('oak', { vc: false, rep: [1.1, 1.1], color: 0xd6d8d4 }), DARKM = () => mat('oak', { vc: false, rep: [1.1, 1.1], color: 0x8a8c88 }), SKID = () => mat('wood', { vc: false, rep: [.56, .56], color: 0xeeeae2 });
@@ -94,7 +95,7 @@ export class Abode extends Indoors {
     ledge(1.86); wall(880, 1.86, 1000); if (st.coin >= MINT) { ledge(2.42); wall(860, 2.42, 5000); } sol(4.75, this.Z1, 7.2, .6);
   }
   // the stand with your armour or your clothes
-  form() { const p = this.H.form, was = this.formK; if (!p) return; W9.form.call(this); if (was === this.formK) return; const g = this.formG; g.position.set(p[0], p[1], p[2]); g.rotation.y = p[3]; this.spot('dress', p[0], p[1] + 1.25, p[2], 2.2, 'Choose what to wear'); }
+  form() { const p = this.H.form, was = this.formK; if (!p) return; W9.form.call(this); if (was === this.formK) return; const g = this.formG; g.position.set(p[0], p[1], p[2]); g.rotation.y = p[3]; this.spot('dress', p[0], p[1] + 1.25, p[2], 2.2, 'Choose what to wear'); /* you walk round it and its little table, not through them */ for (const s of this.fmS || []) s.off = 1; const tx = this.formTx ?? .4 * (p[4] || 1), [u, v] = turnY(tx, .08, p[3]); this.fmS = [[p[0], p[2], .17], [p[0] + u, p[2] + v, .15]].map(([x, z, h]) => ({ x, z, hx: h, hz: h, a: p[3], y0: p[1] - .1, y1: p[1] + 1.75 })); for (const s of this.fmS) this.solids.add(s); }
   fillGoods() { this.form(); this.H.fill?.(this); this.own9(); }
   // What you have made in your own trade (glass, clocks, weapons), where everybody can see it. H.mine: [[x, y, z, the way it faces, length, how many, how high, 1: it hangs from there, how deep, how far from the wall]]
   own9() {
@@ -116,7 +117,7 @@ export class Abode extends Indoors {
   lamp(x, y, z, k = 6, o = {}) { const q = { x, y: y + .06, z, k, r: o.r || 9, c: Array.isArray(o.c) ? o.c : [1, .79, .55], day: o.day ?? .45, fire: o.fire || 0, on: 1, i: (this.lam9 ||= []).length }; this.lam9.push(q); if (o.f !== 0) this.flame(x, y, z, o.f || 1.7); return q; }
   lantern(b, x, y, z, top, k = 6, o = {}) { Room.lantern(b, x, y, z, top); return this.lamp(x, y, z, k, o); }
   shine(dt) {
-    const L = this.lam9 || [], c = this.w.pos, n = light() ? 5 : 7; if (!this.pool9) { this.pool9 = [...Array(n)].map(() => { const l = new THREE.PointLight(0xffffff, 0, 9, 1.6); l.position.set(0, -50, 0); this.scene.add(l); return { l, q: null, w: 0 }; }); }
+    const L = this.lam9 || [], c = this.w.pos, n = light() ? 6 : 12; if (!this.pool9) { this.pool9 = [...Array(n)].map(() => { const l = new THREE.PointLight(0xffffff, 0, 9, 1.6); l.position.set(0, -50, 0); this.scene.add(l); return { l, q: null, w: 0 }; }); }
     const nk = this.night ?? 0; for (const q of L) { const dy = q.y - c.y - 1.4, d = (q.x - c.x) ** 2 + dy * dy * 1.7 + (q.z - c.z) ** 2; q.v = q.on ? q.k * lerp(q.day, 1, nk) / (3 + d) * (this.pool9.some(p => p.q === q && !p.out) ? 1.25 : 1) : 0; } const want = [...L].filter(q => q.v > 0).sort((a, b) => b.v - a.v).slice(0, this.pool9.length);
     for (const p of this.pool9) { p.out = !p.q || !want.includes(p.q); if (p.out) { p.w = dt < 0 ? 0 : Math.max(0, p.w - dt * 2.6); if (p.w === 0) { const q = want.find(e => !this.pool9.some(o => o.q === e)); p.q = q || null; if (q) { p.out = false; p.l.position.set(q.x, q.y, q.z); p.l.distance = q.r; p.l.color.setRGB(...q.c); } } } if (!p.out && p.q) p.w = dt < 0 ? 1 : Math.min(1, p.w + dt * 2.6); const q = p.q; p.l.intensity = q ? q.k * lerp(q.day, 1, nk) * p.w * (q.fire ? .82 + .3 * noise3(this.t * 4.4, q.i * 7, 2) : .93 + .1 * noise3(this.t * 5, q.i * 9, 0)) : 0; }
   }
@@ -131,7 +132,7 @@ export class Abode extends Indoors {
   // The stove and the larder. H: how high the pipe goes
   cook9(b, at, lat, o = {}) {
     this.hot = this.hot.filter(h => h.id !== 'stove' && h.id !== 'larder'); const p = (q, d, h) => { const [u, v] = turnY(0, d, q[3]); return [q[0] + u, q[1] + h, q[2] + v]; }; if (!S.own.stove) { inside(b, ...at, () => Props.put(b, 'barrel', 0, 0, 0, { ry: .7, s: .92 })); this.sol(at, 0, 0, .7, .7); return; }
-    const lv = S.up.stove || 1, w = Hearth.WIDE[lv]; const ws = b.solid; b.solid = null; /* the solids are added below, and they end at the height of the thing */ Hearth.stove(b, at[0], at[2], at[3], lv, { y: at[1], H: o.H || 2.9, pipe: o.pipe ?? -1 }); this.sol(at, 0, 0, w + .06, .6, 1); this.spot('stove', ...p(at, .2, .95), 1.8, 'Cook'); if (lat && lv < 3) { Hearth.larder(b, lat[0], lat[2], lat[3], { y: lat[1], w: o.lw || .6 }); this.sol(lat, 0, 0, o.lw || .6, .42, 1.6); this.spot('larder', ...p(lat, .26, 1.0), 1.7, 'Your larder'); } b.solid = ws;
+    const lv = S.up.stove || 1, w = Hearth.WIDE[lv]; const ws = b.solid; b.solid = null; /* the solids are added below, and they end at the height of the thing */ Hearth.stove(b, at[0], at[2], at[3], lv, { y: at[1], H: o.H || 2.9, pipe: o.pipe ?? -1 }); this.sol(at, 0, 0, w + .06, .6, 1); this.spot('stove', ...p(at, .2, .95), 1.8, 'Cook'); Larder.none(this); if (lat && lv < 3) { Larder.put(this, b, lat, { w: o.lw || .6 }); this.sol(lat, 0, 0, o.lw || .6, .42, 1.6); this.spot('larder', ...p(lat, .26, 1.0), 1.7, 'Your larder'); } b.solid = ws;
   }
   // The bed, or anything else that is made facing +z, together with what it blocks: [w, d, offset to the front]
   stand(b, at, f, w, d, o = {}) { inside(b, at[0], at[1], at[2], at[3], () => f(b)); if (w) this.sol(at, 0, o.dz || 0, w, d, o.h || 1.2); }
@@ -156,7 +157,7 @@ export class Abode extends Indoors {
     for (const h of near) { const v = at(h).clone().sub(c.position), l = v.length(); if (l > h.r + .3) continue; const s = v.dot(d) / l - l * .03 + (h.who ? .04 : 0); if (s > bs) { bs = s; best = h; } } return best || upClose(near, c, d);
   }
   walk9(dt) { if (this.sea?.on) this.sea.play(dt); else { const p = this.w.pos, c = this.H.curl?.(p, this), a = c ? Math.atan2(p.x - c[0], p.z - c[1]) : 0; this.w.update(dt, this); if (c && this.H.curl(p, this)) { /* on a winding stair the view turns along with you: you only have to walk on */ let d = Math.atan2(p.x - c[0], p.z - c[1]) - a; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) < .3) this.w.yaw += d; } this.w.apply(this.camera); } this.sea?.update(dt); }
-  update(dt) { W9.pour.call(this, dt); this.shine(dt); this.glow(dt); super.update(dt); this.H.live?.(this, dt); this.tickGuest?.(dt); if (this.H.mine && (this.ow9t = (this.ow9t || 0) - dt) < 0) { this.ow9t = 1.5; this.own9(); } if (this.vHeap) { this.camera.updateMatrixWorld(); veil(this.vHeap, this.camera); } }
+  update(dt) { Larder.tick(this, dt); W9.pour.call(this, dt); this.shine(dt); this.glow(dt); super.update(dt); this.H.live?.(this, dt); this.tickGuest?.(dt); if (this.H.mine && (this.ow9t = (this.ow9t || 0) - dt) < 0) { this.ow9t = 1.5; this.own9(); } if (this.vHeap) { this.camera.updateMatrixWorld(); veil(this.vHeap, this.camera); } }
   leave() { if (this.sea?.on) this.sea.end(this.w); this.on = 0; if ((S.hq || '') === this.o.k) S.seen.coin = Math.round(this.shown); super.leave(); }
   dispose() { if (this.gone9) return; this.gone9 = 1; this.sea?.dispose?.(); this.leak9?.dispose(); super.dispose(); super.free(); }
 }

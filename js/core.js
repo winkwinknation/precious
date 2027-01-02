@@ -46,7 +46,7 @@ vec3 pBlack(float T){ // black-body style glow, T in Celsius
 // And what no light reaches is not worked out at all: a lamp that is off, too far away, or behind the wall.
 THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); { float face = smoothstep( 0., .14, dot( nonPerturbedNormal, directLight.direction ) ); directLight.color *= face; directLight.visible = face > 0.; }').replaceAll('RE_Direct( directLight, geometryPosition', 'if ( directLight.visible ) RE_Direct( directLight, geometryPosition');
 // Lamps without shadows go through one loop. Written out one after another, as Three.js does it, every surface takes half as long again to get ready.
-for (const [N, v] of [['POINT', 'point'], ['SPOT', 'spot']]) { const V = v[0].toUpperCase() + v.slice(1), s = THREE.ShaderChunk.lights_fragment_begin, a = s.indexOf(`i < NUM_${N}_LIGHTS; i ++`), E = '#pragma unroll_loop_end', e = s.indexOf(E, a) + E.length; if (a > 0) THREE.ShaderChunk.lights_fragment_begin = s.slice(0, a) + s.slice(a, e).replace(`NUM_${N}_LIGHTS`, `NUM_${N}_LIGHT_SHADOWS`) + `\n\tfor ( int k = NUM_${N}_LIGHT_SHADOWS; k < NUM_${N}_LIGHTS; k ++ ) { ${v}Light = ${v}Lights[ k ]; get${V}LightInfo( ${v}Light, geometryPosition, directLight ); if ( directLight.visible ) RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight ); }` + s.slice(e); }
+for (const [N, v] of [['POINT', 'point'], ['SPOT', 'spot']]) { const V = v[0].toUpperCase() + v.slice(1), s = THREE.ShaderChunk.lights_fragment_begin, a = s.indexOf(`i < NUM_${N}_LIGHTS; i ++`), E = '#pragma unroll_loop_end', e = s.indexOf(E, a) + E.length; if (a > 0) THREE.ShaderChunk.lights_fragment_begin = s.slice(0, a) + s.slice(a, e).replace(`NUM_${N}_LIGHTS`, `NUM_${N}_LIGHT_SHADOWS`) + `\n\tfor ( int k = NUM_${N}_LIGHT_SHADOWS; k < NUM_${N}_LIGHTS; k ++ ) { ${v}Light = ${v}Lights[ k ]; vec3 toL = ${v}Light.position - geometryPosition; if ( ${v}Light.distance > 0. && dot( toL, toL ) > ${v}Light.distance * ${v}Light.distance ) continue; get${V}LightInfo( ${v}Light, geometryPosition, directLight ); if ( directLight.visible ) RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight ); }` + s.slice(e); }
 
 export const uTime = { value: 0 }; // seconds, shared by every shader that moves
 
@@ -73,7 +73,7 @@ const U = v => ({ value: v });
 const aoMat = fsMat(/*glsl*/`
 uniform sampler2D tD;uniform mat4 iP;uniform vec2 px;uniform float p11,rad,inten;
 vec3 pos(vec2 uv){uv=(floor(uv/px)+.5)*px;float d=texture2D(tD,uv).r;vec4 p=iP*vec4(vec3(uv,d)*2.-1.,1.);return p.xyz/p.w;}
-void main(){vec2 w=v+px*.5;float d=texture2D(tD,w).r;if(d>=.99999){gl_FragColor=vec4(1.);return;}
+void main(){vec2 w=(floor(gl_FragCoord.xy)*2.+1.5)*px;/* counted, not measured: with an odd width the middle of the picture lies between two dots, and rounding made a dark line there */float d=texture2D(tD,w).r;if(d>=.99999){gl_FragColor=vec4(1.);return;}
  vec3 p=pos(w),l=pos(w-vec2(px.x,0)),r=pos(w+vec2(px.x,0)),b=pos(w-vec2(0,px.y)),t=pos(w+vec2(0,px.y));
  vec3 dx=abs(l.z-p.z)<abs(r.z-p.z)?p-l:r-p,dy=abs(b.z-p.z)<abs(t.z-p.z)?p-b:t-p;
  vec3 n=normalize(cross(dx,dy));
@@ -278,6 +278,19 @@ export function envFromScene(s, size = 256, at) {
 let blank = null; export const bare = s => { s.environment = (blank ||= envFromScene(new THREE.Scene(), 128)).pmrem; s.environmentIntensity = 0; };
 // Places with the same number of lamps share what has been made ready, so the ones with fewer get some that are never lit.
 // It is counted again before every entrance, as some lamps only come later, and a lamp that is put up in play takes the place of a spare one.
+export const lampsMax = () => quality.level === 'low' ? 8 : quality.id === 'phone' ? 12 : quality.level === 'high' ? 20 : 14;
+export function lampPool(s, n, far, decay, col = 0xffa04e) { return [...Array(n)].map(() => { const l = new THREE.PointLight(col, 0, far, decay); l.position.set(0, -99, 0); s.add(l); return l; }); }
+// However many lamps there are, only the nearest of them can be real lights. Where their circle ends they have faded to nothing, so nobody ever sees one coming on. put(l, lamp, i) gives the light its colour and says how bright it is.
+export function nearLamps(P, L, c, dt, R, put) {
+  // candles that stand close together are one light; whatever moves about (a lamp in somebody's hand) stays by itself
+  if ((P.gt9 = (P.gt9 || 0) - dt) < 0 || P.gn9 !== L.length) { P.gt9 = .7; P.gn9 = L.length; const H = []; for (const p of L) { const o = p.o9; if (o && (Math.abs(o[0] - p.x) + Math.abs(o[1] - p.y) + Math.abs(o[2] - p.z) > .03)) p.mv9 = 1; p.o9 = [p.x, p.y, p.z]; p.g9 = null; if (!(p.k > 0) || p.beat || p.mv9) { H.push(p); continue; } const q = H.find(q => q.k > 0 && !q.beat && !q.mv9 && q.col === p.col && Math.abs(q.y - p.y) < .6 && Math.hypot(q.x - p.x, q.z - p.z) < 1.3); if (q) p.g9 = q; else H.push(p); } P.H9 = H; }
+  for (const p of P.H9) p.s9 = p.k; for (const p of L) if (p.g9) p.g9.s9 += p.k;
+  const n = P.length, a = P.at9, jump = !a || Math.hypot(a[0] - c.x, a[1] - c.y, a[2] - c.z) > 6, far = P.pref?.(c); if (far) for (const p of P.H9) { const t = far(p); p.r9 = jump || p.r9 === undefined ? t : damp(p.r9, t, 1.4, dt); } P.at9 = [c.x, c.y, c.z];
+  const N = P.H9.map(p => [p, (p.r9 || 1) * Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z) / (p.k === undefined ? 1 : clamp(Math.sqrt(p.s9), .55, 1.35))]).sort( /* a weak one drops out sooner */(a, b) => a[1] - b[1]), cut = Math.min(R, N[n] ? N[n][1] : R), W = new Map(); P.cut9 = cut;
+  for (let i = 0; i < n && N[i] && N[i][1] < cut; i++) W.set(N[i][0], smooth(cut, cut * .68, N[i][1]));
+  for (const l of P) { const u = l.userData; if (!u.q9) continue; if (W.has(u.q9)) { u.f9 = W.get(u.q9); W.delete(u.q9); u.w9 = Math.min(1, u.w9 + dt * 3); } else { u.w9 -= dt * 3; if (jump || u.w9 <= 0) u.q9 = null; } }
+  const F = W.entries(); P.forEach((l, i) => { const u = l.userData; if (!u.q9) { const e = F.next().value; if (e) { u.q9 = e[0]; u.f9 = e[1]; u.w9 = jump ? 1 : 0; } } if (!u.q9) { l.intensity = 0; return; } l.position.copy(u.q9); l.intensity = put(l, u.q9, i) * (u.q9.k > 0 ? u.q9.s9 / u.q9.k : 1) * u.f9 * u.w9; });
+}
 export function pad(scene, n = scene.userData.pad || 0) { if (!n) return; scene.userData.pad = n; const L = scene.userData.spare ||= []; let k = 0; scene.traverse(o => { if (o.isPointLight && !L.includes(o)) k++; }); while (L.length > Math.max(0, n - k)) scene.remove(L.pop()); while (L.length < n - k) { const l = new THREE.PointLight(0, 0, .01); L.push(l); scene.add(l); } }
 // Studio boxes: {p:[x,y,z], s:[w,h], c:[r,g,b], i:intensity}
 export function studioEnv(top, mid, bot, boxes, size = 256) {

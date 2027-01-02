@@ -10,7 +10,7 @@ import { served } from './dishkit.js';
 const mats = () => { if (!MATS.kfire) { defMat('kfire', new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, 1.0, .18) })); defMat('kfood', new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, side: THREE.DoubleSide })); defMat('kwet', new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .24, side: THREE.DoubleSide })); defMat('kglass', new THREE.MeshStandardMaterial({ color: 0xbfd0cc, transparent: true, opacity: .22, roughness: .06, metalness: .1, depthWrite: false })); } };
 const mul = (c, k) => c.map(v => v * k), IR = [.06, .062, .068];
 // everything stands at x, z and looks along +z when ry is 0
-const at = (b, x, y, z, ry, f) => { const m = b.m.clone(), n = b.nm.clone(); b.m.multiply(new THREE.Matrix4().makeTranslation(x, y, z)).multiply(new THREE.Matrix4().makeRotationY(ry)); b.nm.setFromMatrix4(b.m); f(); b.m.copy(m); b.nm.copy(n); };
+export const at = (b, x, y, z, ry, f) => { const m = b.m.clone(), n = b.nm.clone(); b.m.multiply(new THREE.Matrix4().makeTranslation(x, y, z)).multiply(new THREE.Matrix4().makeRotationY(ry)); b.nm.setFromMatrix4(b.m); f(); b.m.copy(m); b.nm.copy(n); };
 const bx = (b, m, w, h, d, x, y, z, c, r = .008, o = {}) => b.geo(m, rbox(w, h, d, Math.min(r, w * .3, h * .3, d * .3), 1), x, y, z, { c, uvs: o.uvs || [.8, .8], ...o });
 const cy = (b, m, r0, r1, h, x, y, z, c, o = {}) => b.geo(m, new THREE.CylinderGeometry(r0, r1, h, o.n || 18), x, y, z, { c, uvs: [.6, .4], ...o });
 

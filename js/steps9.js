@@ -13,6 +13,7 @@ import { dial } from './clockroom.js';
 import * as Room from './room.js';
 import { el, btn, toast, close, fmt } from './ui.js';
 import * as P from './panels.js';
+import * as Follow from './follow.js';
 import { sfx } from './audio.js';
 
 export const PRICE = [260, 260, 230, 230, 600, 900]; // the first two and the next two cost what a bedroom and a yard have always cost
@@ -33,7 +34,18 @@ export function finish(k, id) { const q = rec(k), i = idx(k, id); if (q.r && !q.
 // Where the cross of a job is on the floor
 const spotOf = j => { const c = j.cross || [0, .012, .72], a = j.at[3] || 0; return [j.at[0] + c[0] * Math.cos(a) + c[2] * Math.sin(a), j.at[1] + c[1], j.at[2] - c[0] * Math.sin(a) + c[2] * Math.cos(a)]; };
 // For the list of quests: what you're doing to the house at the moment
-export const active = () => { const k = home(), on = k && here9(k) && !busy(k) ? doing(k) : null, q = on && next(k); if (!q || on.id !== q.id) return []; const n = {}; q.jobs.forEach((j, i) => { if ((on.j[i] || 0) < j.n) n[j.t] = (n[j.t] || 0) + 1; }); const L = Object.entries(n).map(([t, c]) => t[0].toLowerCase() + t.slice(1) + (c > 1 ? ` (${c} times)` : '')); return L.length ? [{ id: 'step9', t: q.n, s: `At home you still have to: ${L.join(', ')}. There’s a chalk cross wherever something has to be done.`, at: 'home' }] : []; };
+export const active = () => { const k = home(), ok9 = k && here9(k) && !busy(k), on = ok9 ? doing(k) : null, q = ok9 && next(k); if (!q) return []; if (!on || on.id !== q.id) { const N = q.need, h = N ? N.have() : 0; return [{ id: 'step9', t: q.n, s: `This is the next thing you can do to your home. ${!N ? '' : h >= N.n ? `You have ${things(N.n, N)} for it. ` : `For this you need ${things(N.n, N)}, and you have ${h}. ${N.how} `}${!N || h >= N.n ? 'You can begin it at home.' : ''}`.trim(), at: 'home' }]; } const n = {}; q.jobs.forEach((j, i) => { if ((on.j[i] || 0) < j.n) n[j.t] = (n[j.t] || 0) + 1; }); const L = Object.entries(n).map(([t, c]) => t[0].toLowerCase() + t.slice(1) + (c > 1 ? ` (${c} times)` : '')); return L.length ? [{ id: 'step9', t: q.n, s: `At home you still have to: ${L.join(', ')}. There’s a chalk cross wherever something has to be done.`, at: 'home' }] : []; };
+
+// For the compass at home: what's still to do, the nearest first. Or the place where the next step begins
+export const marks = p => {
+  const k = home(), q = here9(k) && !busy(k) && next(k), on = doing(k); if (!q) return []; const say = (t, y) => (t.length > 30 ? 'The next cross' : t) + (y - p.y > 1.3 ? ', further up' : y - p.y < -1.3 ? ', further down' : '');
+  if (!on || on.id !== q.id) { const [x, y, z] = q.at, N = q.need; return [{ x, y: y - 1.2, z, t: say(q.n, y - 1.2), miss: !!N && N.have() < N.n }]; }
+  return q.jobs.filter((j, i) => (on.j[i] || 0) < j.n).map(j => { const [x, y, z] = spotOf(j); return { x, y, z, t: say(j.t, y), d: Math.hypot(x - p.x, z - p.z) + Math.abs(y - p.y) * 3 }; }).sort((a, b) => a.d - b.d);
+};
+const follow = (q, t) => btn('Follow', () => { Follow.pick({ src: 'step', id: 'step9', t: q.n, at: 'home' }); G.hud?.(); close(true); toast(t, '', 6000); });
+// In words: where in the house that is. In the lantern house you live at the top, and everything else is further down
+const LV9 = { delve: y => y > 5.5 ? 'In your round room' : y > 3.2 ? 'Down the shaft, at the first arch' : y > 1 ? 'Down the shaft, at the second arch' : 'Right at the bottom of the shaft', clock: y => y > 4.7 ? 'Under the roof' : y > 1.7 ? 'Up the stairs, over the workshop' : 'On the ground floor' };
+const where9 = (k, y) => LV9[k]?.(y) || (y > 1.7 ? 'Up the stairs' : 'On the ground floor');
 
 // ---------- what you read about it ----------
 const things = (n, q) => `${n} ${n === 1 ? q.one : q.many}`;
@@ -41,14 +53,14 @@ export function sheet(k = home()) {
   const q = next(k), o = busy(k), on = doing(k); if (!q) return;
   if (o) return P.note(q.n, [`Gideon’s people are working on it. They’ll be finished ${o.day - S.day <= 1 ? 'tomorrow morning' : 'the morning after next'}.`]);
   if (on) { // every job with where it is, what's left to do first
-    const y0 = HOMES9[k].at?.[1] ?? 0, L = q.jobs.map((j, i) => ({ t: j.t, y: spotOf(j)[1] - y0, n: j.n, d: on.j[i] || 0 })), left = L.filter(j => j.d < j.n), fl = y => y < -6 ? 'Right at the bottom' : y < -3.6 ? 'Two floors down' : y < -1 ? 'One floor down' : y < 1.7 ? 'On the ground floor' : y < 4.7 ? 'One floor up' : 'Two floors up', many = new Set(L.map(j => fl(j.y))).size > 1;
-    return P.sheet(q.n, left.length === 1 ? 'One thing left to do' : `${left.length} things left to do`, () => [el('p', '', 'There’s a chalk cross on everything that still has to be done.'), P.rows(...left.map(j => P.row(j.t, [many || fl(j.y) !== 'On the ground floor' ? fl(j.y) + '.' : '', j.d ? `You’ve done ${j.d} of ${j.n}.` : ''].filter(Boolean).join(' '), null, el('span', 'has', 'To do'))), ...L.filter(j => j.d >= j.n).map(j => P.row(j.t, '', null, el('span', 'has', 'Done')))), el('div', 'acts', btn('Close', () => close(), { pri: 1 }))], { size: 'mid' });
+    const L = q.jobs.map((j, i) => ({ t: j.t, y: spotOf(j)[1], n: j.n, d: on.j[i] || 0 })), left = L.filter(j => j.d < j.n), fl = y => where9(k, y), many = k === 'delve' || new Set(L.map(j => fl(j.y))).size > 1;
+    return P.sheet(q.n, left.length === 1 ? 'One thing left to do' : `${left.length} things left to do`, () => [el('p', '', 'There’s a chalk cross on everything that still has to be done.'), P.rows(...left.map(j => P.row(j.t, [many || fl(j.y) !== 'On the ground floor' ? fl(j.y) + '.' : '', j.d ? `You’ve done ${j.d} of ${j.n}.` : ''].filter(Boolean).join(' '), null, el('span', 'has', 'To do'))), ...L.filter(j => j.d >= j.n).map(j => P.row(j.t, '', null, el('span', 'has', 'Done')))), el('div', 'acts', btn('Close', () => close(), { pri: 1 }), follow(q, 'The compass leads you to the nearest chalk cross.'))], { size: 'mid' });
   }
   const c = price(k, q.id, 1), full = price(k, q.id), N = q.need, h = N ? N.have() : 0, ok = !N || h >= N.n;
   P.sheet(q.n, `Step ${count(k) + 1} of ${list(k).length}`, () => [el('p', '', q.d), N ? el('p', 'note', ok ? `You have what you need for it: ${things(N.n, N)}.` : `For this you need ${things(N.n, N)}, and you have ${h}. ${N.how}`) : null, N?.pick ? el('div', 'acts', ...N.pick().map(w => btn(w.n, () => { w.set(); close(true); sheet(k); }, { pri: w.on }))) : null, N?.say ? el('p', 'note', N.say()) : null,
     P.rows(P.row('Do it yourself', `A few minutes of work${N ? `, ${things(N.n, N)}` : ''}, and ${fmt(c)} crowns for everything else.`, null, ok ? P.buy(c, () => { N?.take?.(N.n); rec(k).on = { id: q.id, j: q.jobs.map(() => 0) }; close(true); changed('own'); G.rebuild(); toast('There’s a chalk cross on everything that has to be done.', 'good', 6000); G.save(); }, { t: `Begin, ${fmt(c)}` }) : el('span', 'has', 'Not yet')),
       P.row('Have it done', `Gideon Plumb’s people bring everything and do it overnight, for ${fmt(full)} crowns. His office is on the Overlook.`, null, btn('Show me the way', () => { close(true); G.lead9?.(); }))),
-    el('div', 'acts', btn('Later', () => close()))], { size: 'mid' });
+    el('div', 'acts', btn('Later', () => close()), follow(q, 'It’s at the top right of the screen now, and the compass leads you to it.'))], { size: 'mid' });
 }
 
 // ---------- doing it yourself ----------

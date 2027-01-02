@@ -8,6 +8,7 @@ import { sfx } from './audio.js';
 import { gain, XP, sk } from './skills.js';
 import { say as sayStat, soft } from './wear.js';
 import { RNG, clamp } from './core.js';
+import { hook as larder9 } from './larder.js';
 import { whole } from './foodkit.js';
 import { served, freeDish } from './dishkit.js';
 
@@ -34,7 +35,7 @@ export const out9 = { wild: 0 }; // 1: you are cooking in the forest, and have w
 export const cooks = () => !!(S.own?.stove || S.mn?.done?.mkitchen || (S.up?.camp || 0) >= 3 || S.inn?.own || guest9('inn'));
 export const pocket = (k, n, q = .8) => add(inBasket() + n <= room() ? basket() : home(), k, n, q); // what you find on the way
 const wild = (st, k) => (st === S.ck || out9.wild) && FD[k] ? Math.floor((S.fd?.[FD[k][0]] || 0) * FD[k][1]) : 0;
-export const have = (st, k) => (st.l[k]?.n || 0) + wild(st, k);
+export const have = (st, k) => (st.l[k]?.n || 0) + wild(st, k); larder9.have = have;
 export const keeps = (k, st) => ING[k].k * (st === S.ck ? [1, 1.5, 2.5][ck().ice || 0] : 1) * (1 + sk('w:fresh') + .15 * sk('kkeep'));
 export const fresh = (k, d, st = S.ck) => { const K = keeps(k, st), a = S.day - d; return !K || a <= K ? 1 : Math.max(.35, 1 - .65 * (a - K) / (K * 2)); };
 export const freshOf = (st, k) => st.l[k] ? fresh(k, st.l[k].d, st) : 1;

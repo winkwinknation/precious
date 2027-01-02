@@ -6,7 +6,7 @@ import * as Room from './room.js';
 import { S } from './state.js';
 import { shell, slabs, beams, chair, mul, W2, rod, inside, framedPic } from './indoors.js';
 import { saleMats } from './saleroom.js';
-import { stove, larder, food, crate, sack } from './hearth.js';
+import { stove, food, crate, sack } from './hearth.js'; import * as Larder from './larder.js';
 import { bread9 } from './farmprops.js';
 
 // a pair of curtains, drawn back to both sides, on a brass rod. The frame of the wall: x along it, z out into the room
@@ -36,7 +36,7 @@ export const FARMHOUSE = {
     slabs(b, 'flag', -W, -D, W, D, 0, .48, [.86, .79, .68], [.62, .57, .50]); beams(b, w, d, h, { main: 1, gap: 1.05, c: [.42, .29, .20] });
     // cooking: against the back wall, on the left
     stove(b, -2.6, -D + .38, 0, fine ? 3 : 1); b.solid(-2.6, -D + .36, 1.5, .7); { const p = b.world(-2.6, 1.0, -D + .8); I.spot('fcook', p.x, p.y, p.z, 'Cook something', 1.7); } if (fine) { const x = -4.0; b.geo('brick', Props.rbox(1.2, 1.5, .9, .03), x, .75, -D + .47, { c: [.95, .80, .70] }); b.geo('brick', Props.rbox(1.2, 1.3, .7, .03), x, 2.1, -D + .37, { c: [.95, .80, .70] }); W2(b, 'cast', .62, .5, .04, x, 1.02, -D + .93, { r: .02, c: [.05, .05, .055] }); rod(b, 'brass', [[x - .2, 1.13, -D + .99], [x + .2, 1.13, -D + .99]], .012, { n: 1 }); b.solid(x, -D + .47, 1.25, .95); }
-    larder(b, -1.35, -D + .24, 0, { h: 1.7, w: .75 }); b.solid(-1.35, -D + .24, .8, .45); I.spot('flarder', -1.35, 1.2, -D + .5, 'Open the larder', 1.5);
+    Larder.put(I, b, [-1.35, 0, -D + .24, 0], { h: 1.7, w: .75 }); b.solid(-1.35, -D + .24, .8, .45); I.spot('flarder', -1.35, 1.2, -D + .5, 'Open the larder', 1.5);
     // the long table
     Room.table(b, -1.2, .55, 2.3, .95, .76, { t: .05 }); b.solid(-1.2, .55, 2.3, .95, { y1: .8 }); for (const x of [-1.9, -.6]) { chair(b, x, -.12, 0, { c: OK }); chair(b, x, 1.22, PI, { c: OK }); } bread9(b, -1.2, .76, .55, r); Room.lantern?.(b, -1.2, 1.7, .55, h); I.lamp(-1.2, 1.62, .55, 6, { r: 7 });
     // the bed

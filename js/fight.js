@@ -9,7 +9,7 @@ let veil = null; const red = k => { if (!veil) { veil = el('div', 'hurt'); docum
 // m: the mine. o: what the game says about you, see armed() in nether.js
 const ASLEEP = ['dead', 'sit', 'chest', 'tame', 'under', 'flee', 'hide', 'stand', 'roam'], turnTo = a => Math.atan2(Math.sin(a), Math.cos(a));
 const HB = { e: new THREE.Vector3(), m: new THREE.Matrix4(), i: new THREE.Matrix4(), b: new THREE.Box3(), c: new THREE.Box3() }; // how far the head of one of them is above its middle
-const tall = (b, y) => { const g = b.v?.g; if (!g) return .5; HB.b.makeEmpty(); g.updateWorldMatrix(true, true); g.traverseVisible(o => { if (!o.isMesh || !o.geometry?.attributes.position || o.material?.transparent) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); HB.b.union(HB.c.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); }); return HB.b.isEmpty() ? .5 : clamp(HB.b.max.y - y, .12, 3); };
+const AWAY = ['flee', 'stand', 'roam', 'hide', 'sit'], tall = (b, y) => { const g = b.v?.g; if (!g) return .5; HB.b.makeEmpty(); g.updateWorldMatrix(true, true); g.traverseVisible(o => { if (!o.isMesh || !o.geometry?.attributes.position || o.material?.transparent) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); HB.b.union(HB.c.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); }); return HB.b.isEmpty() ? .5 : clamp(HB.b.max.y - y, .12, 3); };
 const opera9 = () => { if (!/OPR\//.test(navigator.userAgent) || (SV9.seen ||= {}).opera9) return; SV9.seen.opera9 = 1; toast('Opera has shortcuts of its own on the right mouse button, and one of them closes the tab. To turn them off, open Opera’s Settings, then Features, then Shortcuts, and switch off “Enable mouse gestures”. You can also lift the shield with C.', '', 20000); };
 export const hooks = { rise: null }; // rise: // cast.js: getting up again in the middle of a fire
 export class Fighter {
@@ -82,10 +82,10 @@ export class Fighter {
   bars(lord) {
     const m = this.m, B = m.beasts, c = m.camera, P = m.w.pos, out = []; if (!B || this.out) return out; c.updateMatrixWorld(); const E = HB.e.setFromMatrixPosition(c.matrixWorld), pv = HB.m.multiplyMatrices(c.projectionMatrix, HB.i.copy(c.matrixWorld).invert());
     for (const b of B.L) {
-      const gone = b.st === 'dead'; if (b === lord || b.gone && !gone || b.hid || gone && !(b.t < .45 && b.hb9) || !gone && ASLEEP.includes(b.st) || lord && b.name === lord.name) continue; const d = b.p.distanceTo(P); if (d > 14) continue;
-      const h = b.hb9 ||= { t: 0, on: 0, y: 0 }, q = B.mid(b); if (m.t >= h.t) { h.t = m.t + .2 + Math.random() * .1; h.on = gone || d < 2.5 || B.see(b, E, 16); if (!gone) { const y = tall(b, q.y); h.y = h.y ? lerp(h.y, y, .25) : y; } } if (!h.on) continue;
-      q.y += h.y + .16; q.applyMatrix4(pv); if (q.z > 1 || q.z < -1 || Math.abs(q.x) > 1.06) continue; const hurt = b.hp < (h.hp ?? b.max); h.hp = b.hp;
-      out.push({ b, x: q.x * .5 + .5, y: .5 - q.y * .5, d, hurt, f: gone ? 0 : clamp(b.hp / b.max), z: b.st === 'dazed', w: gone ? 0 : Mv.tilt(b), n: b === this.foe || b === this.lock ? b.name : '', mv: gone ? null : Mv.word(B, b), a: gone ? 1 - b.t / .45 : clamp((14 - d) / 2.5) });
+      const gone = b.st === 'dead', tag = !gone && b.hp < b.max - .01; /* you have hit it: from then on its bar stays */ if (b === lord || b.gone && !gone || b.hid || gone && !(b.t < .45 && b.hb9) || !gone && ASLEEP.includes(b.st) && !(tag && AWAY.includes(b.st)) || lord && !tag && b.name === lord.name) continue; const d = b.p.distanceTo(P), far = tag ? 26 : 14; if (d > far) continue;
+      const h = b.hb9 ||= { t: 0, on: 0, y: 0 }, q = B.mid(b); if (m.t >= h.t) { h.t = m.t + .2 + Math.random() * .1; h.on = gone || d < 2.5 || B.see(b, E, far + 2) || tag && (d < 6 || B.see({ p: b.p, midY: h.y + q.y - b.p.y }, E, far + 2)); if (h.on) h.at = m.t; else if (tag && m.t - h.at < 3) h.on = true; /* somebody who runs behind a post doesn't lose it at once */ if (!gone) { const y = tall(b, q.y); h.y = h.y ? lerp(h.y, y, .25) : y; } } if (!h.on) continue;
+      q.y += h.y + .16; q.applyMatrix4(pv); if (q.z > 1 || q.z < -1 || Math.abs(q.x) > (tag && d < 5 ? 1.5 : 1.06)) continue; const hurt = b.hp < (h.hp ?? b.max); h.hp = b.hp;
+      out.push({ b, x: q.x * .5 + .5, y: .5 - q.y * .5, d, hurt, f: gone ? 0 : clamp(b.hp / b.max), z: b.st === 'dazed', w: gone ? 0 : Mv.tilt(b), n: b === this.foe || b === this.lock ? b.name : '', mv: gone ? null : Mv.word(B, b), a: gone ? 1 - b.t / .45 : clamp((far - d) / 2.5) });
     }
     return out.sort((a, b) => a.d - b.d).slice(0, 9);
   }

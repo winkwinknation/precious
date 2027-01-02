@@ -222,7 +222,7 @@ const dirOf = C => V3(0, 0, -1).applyQuaternion(C.quaternion), room = home, soli
 function ray(c, from, d, max) { const p = from.clone(); for (let t = 0; t < max; t += .15) { p.addScaledVector(d, .15); if (solid(c, p) || (room(c) && (Math.hypot(p.x, p.z) > 4.4 || p.y > 3.2 || p.y < .05))) return t; } return max; }
 const clear = (c, a, b) => { const v = b.clone().sub(a), l = v.length(); return l < .8 || ray(c, a, v.multiplyScalar(1 / l), l - .5) >= l - .65; };
 // Light for a spell is borrowed from the lamps that are furthest away, so that nothing has to be built anew while you play
-const lightOf = (c, i) => c.lamps?.[3]?.isPointLight ? c.lamps[3 + i] : c.castL || c.glim;
+const lightOf = (c, i) => c.spellL ? c.spellL[i] : c.castL || c.glim;
 
 // ---------- the three spells ----------
 export const wickNear = (c, max = 16, tight) => { const C = c.camera, d = dirOf(C); let b = null, bs = tight ?? (input.touch ? .945 : .966); for (const q of c.wicks || []) { if (q.on) continue; const v = q.p.clone().sub(C.position), l = v.length(); if (l > max) continue; const s = v.dot(d) / l + (l < 3 ? .04 : 0); if (s > bs && clear(c, C.position, q.p)) { bs = s; b = q; } } return b; };

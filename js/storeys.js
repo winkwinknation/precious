@@ -5,7 +5,7 @@ import { S } from './state.js';
 import { toast } from './ui.js';
 import { sfx, sfxAt } from './audio.js';
 import { FOES } from './foekit.js';
-import { rod, W2 } from './indoors.js';
+import { rod, W2 } from './indoors.js'; import { light, mat } from './tex.js';
 import * as Den from './den.js';
 import * as Cl from './clash.js';
 import * as Mv from './moves.js';
@@ -168,13 +168,13 @@ export const SHAPE = {
 
 // ---------- bars that two levers open ----------
 const { kind, ACT, BUILD, own } = Den;
-kind('gate9s', { rad: .1, name: 'A shut gate' }, { say: (m, f) => f.bar.open ? '' : 'Look at the gate', use(m, f) { const n = f.n9 - f.on9; toast(n > 1 ? 'The bars don’t move. Two chains run up from them into the ceiling, one to the left and one to the right. Each of them must lead to something that you can pull.' : 'One of the two chains has gone slack. The other one is still holding the bars down.', '', 7000); }, tick: (m, f, dt) => ACT.grille9.tick(m, f, dt) }, function (g, f) { BUILD.grille9.call(this, g, f); f.bars.visible = true; f.k9 = .99; });
+kind('gate9s', { rad: .1, name: 'A shut gate' }, { say: (m, f) => f.bar.open ? '' : 'Look at the gate', use(m, f) { f.seen9 = 1; const L = (f.ch9 || []).filter(c => !c.f.done), c = L[0]?.rag || RAG[0]; toast(f.n9 > 1 && !f.on9 ? 'The bars don’t move. Two chains run up from them and along the walls, one to the left and one to the right. One has red rags tied to it, the other one has white ones. Follow them: there’s a lever at the end of each.' : f.on9 ? `One of the two chains has gone slack. The one with the ${c.n} rags is still tight. Follow it to the other lever.` : 'The bars don’t move. A chain with red rags on it runs up from them and along the wall. Follow it: there’s a lever at the end.', '', 9000); }, tick: (m, f, dt) => ACT.grille9.tick(m, f, dt) }, function (g, f) { BUILD.grille9.call(this, g, f); f.bars.visible = true; f.k9 = .99; });
 kind('lever9s', { rad: .55, tall: 1.2, name: 'A lever' }, {
   say: (m, f) => f.done ? '' : 'Pull the lever',
-  use(m, f) { if (f.done) return; f.done = 1; f.k = f.k; sfx('winch'); setTimeout(() => sfx('chain'), 260); setTimeout(() => sfx('boom2'), 900); m.kick = .5; const G = f.gate; G.on9++; if (G.on9 >= G.n9) { G.bar.open = 1; toast('Somewhere behind you something heavy goes up. The gate in the big hall is open.', 'good', 6000); } else toast('The chain above it goes slack. That was one of the two.', 'good', 5000); },
+  use(m, f) { if (f.done) return; f.done = 1; f.k = f.k; sfx('winch'); setTimeout(() => sfx('chain'), 260); setTimeout(() => sfx('boom2'), 900); m.kick = .5; const G = f.gate; G.on9++; G.seen9 = 1; G.ch9?.find(c => c.f === f)?.slack(); if (G.on9 >= G.n9) { G.bar.open = 1; toast('Somewhere behind you something heavy goes up. The gate in the big hall is open.', 'good', 6000); } else toast('The chain above it goes slack. That was one of the two.', 'good', 5000); },
   tick(m, f, dt) { const to = f.done ? 1 : 0; if (f.h9 === to) return; f.h9 = damp(f.h9, to, 9, dt); if (Math.abs(f.h9 - to) < .01) f.h9 = to; f.arm9.rotation.x = -.75 + 1.5 * f.h9; },
 }, function (g, f) {
-  f.h9 = 0; own(g, b => { W2(b, 'iron', .46, .8, .07, 0, 1.1, .035, { r: .012, c: [.62, .56, .5] }); for (const x of [-1, 1]) for (const y of [-1, 1]) b.geo('iron', new THREE.SphereGeometry(.024, 8, 6), x * .18, 1.1 + y * .34, .075, { c: [.8, .74, .66] }); W2(b, 'iron', .09, .56, .09, 0, 1.1, .08, { r: .01, c: [.3, .27, .25] }); for (const s of [-1, 1]) rod(b, 'iron', [[s * .16, 1.5, .05], [s * .16, 3.3, .05]], .016, { n: 1, k: 6, c: [.55, .5, .46] }); });
+  f.h9 = 0; own(g, b => { W2(b, 'iron', .46, .8, .07, 0, 1.1, .035, { r: .012, c: [.62, .56, .5] }); for (const x of [-1, 1]) for (const y of [-1, 1]) b.geo('iron', new THREE.SphereGeometry(.024, 8, 6), x * .18, 1.1 + y * .34, .075, { c: [.8, .74, .66] }); W2(b, 'iron', .09, .56, .09, 0, 1.1, .08, { r: .01, c: [.3, .27, .25] }); b.geo('iron', new THREE.TorusGeometry(.045, .012, 7, 16), 0, 1.54, .06, { c: [.7, .64, .58] }); });
   const a = f.arm9 = new THREE.Group(); a.position.set(0, 1.1, .1); a.rotation.x = -.75; g.add(a); own(a, b => { rod(b, 'iron', [[0, 0, 0], [0, 0, .5]], .022, { n: 1, k: 9, c: [.8, .74, .68] }); b.geo('oak', new THREE.CapsuleGeometry(.036, .15, 4, 10).rotateX(PI / 2), 0, 0, .55, { c: [.62, .4, .24] }); });
 });
 
@@ -183,10 +183,44 @@ export function fill(fit) {
   const m = fit.m, P = m.hall; m.hub9 = null;
   for (const l of m.links) if (l.gate9) {
     const q = l.a, d = Den.mouth(m, q, l), bar = { x: d.x + d.dx * .3, z: d.z + d.dz * .3, hx: l.z ? 1.2 : .14, hz: l.z ? .14 : 1.2, y: q.y }, G = { bar, on9: 0, n9: 0, L: [] }; l.bar = bar; m.bars.push(bar); const g = fit.put('gate9s', bar.x, bar.z, q.y, l.z ? 0 : PI / 2, { bar, thin: 1, n9: 0, on9: 0 });
-    for (const a of m.rooms.filter(q => q.arm)) { const p = m.byWall(a, 1, .04); if (p) { G.L.push(fit.put('lever9s', p.x, p.z, a.y, p.ry, { gate: g })); g.n9++; } } if (!g.n9) bar.open = 1; else m.hub9 = g;
+    g.l9 = l; g.L9 = G.L; for (const a of m.rooms.filter(q => q.arm)) { const p = m.byWall(a, 1, .04, 90) || m.byWall(a, .6, .04, 90); if (p) { G.L.push(fit.put('lever9s', p.x, p.z, a.y, p.ry, { gate: g, q, R9: a, wl9: p.k })); g.n9++; } } if (!g.n9) bar.open = 1; else m.hub9 = g;
   }
   if (P.odd?.k === 'rich' && m.treasury) { const T = m.treasury, p = m.byWall(T, 1.1, .5); if (p) fit.put('iron', p.x, p.z, T.y, p.ry, { q: T }); }
 }
+
+// ---------- the chains between the bars and their levers ----------
+// Each one goes up beside the arch, along the walls, through the passages under the vault, and down to its lever. The rags are there to be followed
+const RAG = [{ n: 'red', c: 0xb3261a }, { n: 'white', c: 0xe6dfcc }], SD = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] }, KS = ['n', 'e', 's', 'w'], OF = .30, PT = .094;
+const wallP = (q, k, v, o = OF) => SD[k][0] ? { x: q.x + SD[k][0] * (q.hx - o), z: v } : { x: v, z: q.z + SD[k][1] * (q.hz - o) }, sideOf = (q, l) => { const d = Den.mouth({}, q, l); return KS.find(k => SD[k][0] === Math.sign(d.dx) && SD[k][1] === Math.sign(d.dz)); };
+const high = q => q.y + Math.min(3.5, (q.vault ? q.sp ?? q.h : q.h) - .22);
+function round(q, k1, v1, k2, v2) { // the corners you pass on the shorter way round the room
+  const at = i => { const k = KS[(i + 4) % 4], n = KS[(i + 3) % 4], a = SD[k], b = SD[n]; return { x: q.x + (a[0] + b[0]) * (q.hx - OF), z: q.z + (a[1] + b[1]) * (q.hz - OF) }; } /* where wall i begins, going clockwise */, i1 = KS.indexOf(k1), i2 = KS.indexOf(k2), A = wallP(q, k1, v1), B = wallP(q, k2, v2), D = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), len = L => [...L, B].reduce((s, p, i, a) => s + D(i ? a[i - 1] : A, p), 0), c0 = at(i1);
+  if (i1 === i2) return []; const cw = [], cc = []; void c0; for (let i = i1; (i + 4) % 4 !== i2; i++) cw.push(at(i + 1)); for (let i = i1; (i + 4) % 4 !== i2; i--) cc.push(at(i)); return len(cw) <= len(cc) ? cw : cc;
+}
+function way9(m, a, b, no) { const from = new Map([[a, null]]), Q = [a]; while (Q.length) { const q = Q.shift(); if (q === b) break; for (const l of m.links) { if (l === no || l.hide || l.a !== q && l.b !== q) continue; const o = l.a === q ? l.b : l.a; if (!from.has(o)) { from.set(o, { q, l }); Q.push(o); } } } if (!from.has(b)) return null; const R = []; for (let q = b; from.get(q); q = from.get(q).q) R.unshift({ l: from.get(q).l, to: q }); return R; }
+function chain9(m, G, f, n) {
+  const l = G.l9, H = l.a, R = way9(m, H, f.R9, l); if (!R) return null; const k0 = sideOf(H, l), legs = [], fx = []; let leg; const go = (x, y, z, w) => leg.push({ x, y, z, w }), open = () => legs.push(leg = []);
+  const along = (q, k1, v1, k2, v2) => { const y = high(q), A = wallP(q, k1, v1), P = [{ ...A, k: k1 }, ...round(q, k1, v1, k2, v2).map(p => ({ ...p, c: 1 })), { ...wallP(q, k2, v2), k: k2 }]; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], d = Math.hypot(b.x - a.x, b.z - a.z), c = Math.max(1, Math.round(d / 3.2)), X = Math.abs(b.x - a.x) > Math.abs(b.z - a.z), s = X ? [0, Math.sign(a.z - q.z)] : [Math.sign(a.x - q.x), 0]; for (let j = 1; j <= c; j++) { const t = j / c, p = { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }; go(p.x, y, p.z, 1); fx.push([p.x, y, p.z, p.x + s[0] * (OF + .02), y, p.z + s[1] * (OF + .02)]); } } };
+  // from the bars up the wall
+  let q = H, k = k0, v, s = 1; { const k2 = sideOf(H, R[0].l), c = round(H, k0, l.c, k2, R[0].l.c)[0] || wallP(H, k2, R[0].l.c); s = Math.sign((l.z ? c.x : c.z) - l.c) || 1; v = l.c + s * .62; } open(); { const b = G.bar, y = high(H), p = wallP(H, k0, v); go(l.z ? v : b.x - SD[k0][0] * .05, H.y + 2.1, l.z ? b.z - SD[k0][1] * .05 : v); go(p.x, H.y + 2.34, p.z, .2); go(p.x, y, p.z); fx.push([p.x, y, p.z, p.x + SD[k0][0] * OF, y, p.z + SD[k0][1] * OF, 1]); }
+  for (const { l: e, to } of R) {
+    const k2 = sideOf(q, e), c = e.c, y = high(q), A = wallP(q, k2, c), kb = sideOf(to, e), B = wallP(to, kb, c), ya = q.y + 2.84, yb = to.y + 2.84, d = Math.hypot(B.x - A.x, B.z - A.z), N = Math.max(1, Math.round(d / 2.8));
+    along(q, k, v, k2, c); go(A.x, ya, A.z, .1); open(); go(A.x, ya, A.z); for (let j = 1; j <= N; j++) { const t = j / N, u = j === N ? t : t, Y = ya + (yb - ya) * u; go(A.x + (B.x - A.x) * t, Y, A.z + (B.z - A.z) * t, 1); if (j < N) fx.push([A.x + (B.x - A.x) * t, Y, A.z + (B.z - A.z) * t, A.x + (B.x - A.x) * t, Y + .17, A.z + (B.z - A.z) * t]); }
+    open(); go(B.x, yb, B.z); go(B.x, high(to), B.z, .1); void y; q = to; k = kb; v = c;
+  }
+  { const vz = SD[f.wl9][0] ? f.p.z : f.p.x; along(q, k, v, f.wl9, vz); const d = SD[f.wl9]; go(f.p.x - d[0] * .06, f.p.y + 1.56, f.p.z - d[1] * .06, .1); }
+  // what it's made of
+  const g = new THREE.Group(), lo = light(), iron = mat('iron', { vc: false, rep: [1, 1], color: 0xb4a999, id: 'chain9' }), T = new THREE.TorusGeometry(.036, .0105, lo ? 4 : 6, lo ? 9 : 14).scale(1, 1.5, 1), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), PI / 2), UP = V3(0, 1, 0), one = V3(1, 1, 1), rag = RAG[n % 2], runs = [], cen = [];
+  const trace9 = (L, sl) => { const P = []; for (let i = 1; i < L.length; i++) { const a = L[i - 1], b = L[i], d = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z), S9 = (b.w || 0) * d * (sl ? .085 : .016); for (let j = i > 1 ? 1 : 0; j <= 14; j++) { const t = j / 14; P.push(V3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t - S9 * 4 * t * (1 - t), a.z + (b.z - a.z) * t)); } } return P; };
+  const walk = (P, st, F) => { let r = 0, n = 0; const p = V3(), t = V3(); for (let i = 1; i < P.length; i++) { t.copy(P[i]).sub(P[i - 1]); const d = t.length(); if (d < 1e-5) continue; t.multiplyScalar(1 / d); while (r <= d) { p.copy(P[i - 1]).addScaledVector(t, r); F(p, t, n++); r += st; } r -= d; } return n; };
+  const count = walk; for (const L of legs) { const c = Math.max(count(trace9(L, 0), PT, () => { }), count(trace9(L, 1), PT, () => { })), I = new THREE.InstancedMesh(T, iron, c); I.castShadow = false; I.receiveShadow = true; I.count = 0; runs.push([I, L]); g.add(I); cen.push(L[Math.floor(L.length / 2)]); }
+  const nr = runs.reduce((s, [, L]) => s + Math.max(walk(trace9(L, 0), 1.7, () => { }), walk(trace9(L, 1), 1.7, () => { })), 0), rg = new THREE.PlaneGeometry(.085, .27, 2, 5); { const a = rg.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i) - .135, x = a.getX(i); a.setXYZ(i, x * (1 - .25 * Math.sin(y * 11)), y, .016 * Math.sin(y * 17 + x * 30)); } rg.computeVertexNormals(); } const RM = new THREE.InstancedMesh(rg, new THREE.MeshStandardMaterial({ color: rag.c, roughness: .95, side: THREE.DoubleSide, emissive: rag.c, emissiveIntensity: .05 }), nr); RM.frustumCulled = false; g.add(RM);
+  const lay = sl => { let k = 0; for (const [I, L] of runs) { const P = trace9(L, sl), N = walk(P, PT, (p, t, i) => { Q.setFromUnitVectors(UP, t); if (i % 2) Q.multiply(Q2); M.compose(p, Q, one); I.setMatrixAt(i, M); }); I.count = N; I.instanceMatrix.needsUpdate = true; I.computeBoundingSphere(); walk(P, 1.7, (p, t, i) => { if (!i) return; const a = Math.atan2(t.x, t.z) + PI / 2 + Math.sin(k * 7.3) * .35; Q.setFromAxisAngle(UP, Math.hypot(t.x, t.z) < .2 ? Math.sin(k * 3.1) : a); M.compose(p, Q, one); RM.setMatrixAt(k++, M); }); } RM.count = k; RM.instanceMatrix.needsUpdate = true; }; lay(0);
+  own(g, b => { for (const [x, y, z, X, Y, Z, big] of fx) { rod(b, 'iron', [[x, y + .02, z], [X, Y + .02, Z]], .013, { n: 1, k: 6, c: [.5, .46, .42] }); b.geo('iron', new THREE.TorusGeometry(big ? .07 : .034, .012, 6, 14).rotateY(Math.abs(X - x) > Math.abs(Z - z) ? 0 : PI / 2), x, y + .01, z, { c: [.6, .55, .5] }); } });
+  m.scene.add(g); return { f, g, rag, P: legs.flat(), slack() { lay(1); } };
+}
+export function chains(m) { const G = m.hub9; if (!G || G.ch9) return; G.ch9 = G.L9.map((f, i) => chain9(m, G, f, i)).filter(Boolean); }
+Den.aims.push(m => { const G = m.hub9; return !G?.seen9 || G.bar.open ? [] : G.L9.filter(f => !f.done).map(f => ({ p: f.p, t: `Lever (${G.ch9?.find(c => c.f === f)?.rag.n || 'iron'} rags)` })); });
 
 // ---------- the way through ----------
 // For every room: which passage you come in by (q.in9), and how many rooms further on it is (q.dp9)
