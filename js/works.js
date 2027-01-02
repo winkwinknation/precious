@@ -1,5 +1,5 @@
 // Things in the city that arrive because of the player: better fittings for the stall and the shop, the later public works, and the trading ship at the quay.
-import { trades$cameAs as cameAs } from './core.js';
+import { trades$cameAs as cameAs } from './core.js'; import { S } from './state.js';
 import { THREE, V3, RNG, PI, TAU, GLSL_NOISE } from './core.js';
 import { Builder } from './world.js'; import { stoneMesh } from './gems.js';
 
