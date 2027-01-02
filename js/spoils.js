@@ -1,7 +1,7 @@
 // Armour and weapons that somebody else has worn before you: what people have left behind in the dungeons, and what Philippa Orme buys from the ones who come back up.
 // This is how you get dressed if you haven't got a smithy of your own. It does its work, but nobody pays much for it, and a good smith can always make something better.
 // S.sp9: got: how many you have found, dry: chances since the last one, shop { d: day, p: how deep you had been, L: [pieces] }
-import { S, changed, itemName, itemValue, earn } from './state.js';
+import { S, changed, itemName, itemValue, earn, armsOver, bagUsed } from './state.js';
 import { el, btn, toast, crowns, close, modal } from './ui.js';
 import { ARMS, armsSlot, metalName, blowOf, plateOf } from './arms.js';
 import { worn, put, armsLines, two } from './wear.js';
@@ -45,10 +45,12 @@ export function drop(k, m, p) {
 }
 function show(it, m) { let n = 0; const go = () => { if (!S.items.includes(it) || n++ > 400) return; if (m.w.frozen || m.beasts?.F.near > 0 || m.beasts?.F.out || modal()) return void setTimeout(go, 500); sheet(it, m); }; setTimeout(go, 1500); }
 const lines = it => armsLines(it).map(([a, b]) => `${a}: ${b[0].toLowerCase()}${b.slice(1)}`).join('. ') + '.';
+// Is there room for one more, at home or in the bag? It has already been counted
+const noRoom = m => armsOver() > 9 || armsOver() > 0 && bagUsed() > (m?.o?.bag?.cap ?? 1e9);
 function sheet(it, m) {
   const s = armsSlot(it.design), was = worn()[s]?.it, said = one(SAID[s]); sfx('set');
-  P.sheet(itemName(it), 'Somebody left it down here', () => [el('div', 'wnow', P.pic.item(it), el('div', '', el('b', '', said), ...armsLines(it).map(q => el('span', '', q.join(': '))), el('small', '', was ? `${itemName(was)}, which you${held(s) ? '’re carrying' : ' have on'} now: ${low(lines(was))}` : s === 'weapon' ? 'Your hands are empty at the moment.' : s === 'shield' ? 'You haven’t got a shield at the moment.' : 'You’re wearing nothing there at the moment.'))), el('p', 'note', two(it.design) && worn().shield?.it && !worn().weapon2?.it ? 'It needs both hands. If you take it, your shield goes back to your things.' : s === 'shield' && both() ? 'You need both hands for your weapon. If you put the shield on, the weapon goes back to your things.' : 'Nobody would pay much for it, because it’s old. But it does its work.'),
-    el('div', 'acts', btn(s === 'weapon' ? 'Take it in your hand' : 'Put it on', () => { close(true); wear(it, s, m); }, { pri: 1, key: 'E', code: 'KeyE' }), btn('Keep it for later', () => { close(true); toast('It’s with your things now. You can put it on before you go down.', '', 3600); }))], { size: 'small' });
+  P.sheet(itemName(it), 'Somebody left it down here', () => [el('div', 'wnow', P.pic.item(it), el('div', '', el('b', '', said), ...armsLines(it).map(q => el('span', '', q.join(': '))), el('small', '', was ? `${itemName(was)}, which you${held(s) ? '’re carrying' : ' have on'} now: ${low(lines(was))}` : s === 'weapon' ? 'Your hands are empty at the moment.' : s === 'shield' ? 'You haven’t got a shield at the moment.' : 'You’re wearing nothing there at the moment.'))), el('p', 'note', two(it.design) && worn().shield?.it && !worn().weapon2?.it ? 'It needs both hands. If you take it, your shield goes back to your things.' : s === 'shield' && both() ? 'You need both hands for your weapon. If you put the shield on, the weapon goes back to your things.' : 'Nobody would pay much for it, because it’s old. But it does its work.'), armsOver() ? el('p', 'note', noRoom(m) ? 'You have no place left for it at home, and your bag is full as well.' : 'You have no place left for it at home, so it will take up room in your bag.') : null,
+    el('div', 'acts', btn(s === 'weapon' ? 'Take it in your hand' : 'Put it on', () => { close(true); wear(it, s, m); }, { pri: 1, key: 'E', code: 'KeyE' }), noRoom(m) ? btn('Leave it here', () => { close(true); S.items = S.items.filter(i => i !== it); changed('stock'); sfx('dull'); }) : btn('Keep it for later', () => { close(true); toast(armsOver() ? 'It’s in your bag now, and it stays there until you have a place for it at home.' : 'It’s with your things now. You can put it on before you go down.', '', 4200); }))].filter(Boolean), { size: 'small' });
 }
 function wear(it, s, m) { const was = put(it, s); changed('wear'); sfx('clank'); try { m?.rearm?.(Kit.arms(m)); } catch (e) { void e; } toast(`You’re ${held(s) ? 'carrying' : 'wearing'} it now.${was ? ` ${itemName(was)} goes into your bag.` : ''}`, 'good', 3200); }
 
