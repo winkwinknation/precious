@@ -66,7 +66,9 @@ export class CoinHeap {
     if (snap || old <= 0 || want < 3000) { for (let i = 0; i < want; i++) this.put(i); this.cur = -1; M.clearUpdateRanges(); M.addUpdateRange(0, want * 16); M.needsUpdate = true; return; }
     if (want > a) { for (let i = a; i < want; i++) this.put(i); M.addUpdateRange(a * 16, (want - a) * 16); M.needsUpdate = true; } if (this.cur >= 0) this.again = 1; else this.cur = 0;
   }
-  land() { // a point on top of what is already there, and how high it is
+  // a point on top of what is already there, and how high it is. In the room, not inside the heap: most heaps stand in a corner that has been turned and moved (abode.js)
+  land() { const q = this.spot9(), g = this.g.parent; if (!g) return q; g.updateWorldMatrix(true, false); return LD.set(q[0], q[1], q[2]).applyMatrix4(g.matrixWorld).toArray(); }
+  spot9() {
     const s = this.s, P = this.P || {}, p = this.g.position, a = Math.random() * TAU, q = Math.sqrt(Math.random()); if (s.w) return [p.x + (Math.random() - .5) * s.w * .7, p.y + (P.lv || 0) + (P.dm || 0) * .5, p.z + (Math.random() - .5) * s.d * .7]; if (P.R > 0) { const u = q * .85; return [p.x + Math.cos(a) * u * P.R, p.y + P.h * prof(u) + CT, p.z + Math.sin(a) * u * P.R]; }
     const n = this.I.count; if (!n) return [p.x, p.y, p.z]; const c = Math.floor(Math.random() * Math.ceil(n / 10)), i = Math.min(n - 1, c * 10 + 9) * 16, M = this.I.instanceMatrix.array; return [p.x + M[i + 12], p.y + M[i + 13] + CT, p.z + M[i + 14]];
   }
@@ -74,7 +76,7 @@ export class CoinHeap {
     if (this.cur < 0) return; const n = this.I.count, e = Math.min(n, this.cur + k), M = this.I.instanceMatrix; for (let i = this.cur; i < e; i++) this.put(i); if (e > this.cur) { M.addUpdateRange(this.cur * 16, (e - this.cur) * 16); M.needsUpdate = true; } this.cur = e >= n ? (this.again ? 0 : -1) : e; if (this.cur <= 0) this.again = 0;
   }
 }
-const QT = new THREE.Quaternion(), AX = V3();// Coins raining on to a heap when money comes in.
+const QT = new THREE.Quaternion(), AX = V3(), LD = V3();// Coins raining on to a heap when money comes in.
 export class CoinRain {
   constructor(parent) { coinKit(); this.I = new THREE.InstancedMesh(cG, cM, 260); this.I.frustumCulled = false; this.I.castShadow = true; this.I.count = 0; for (let i = 0; i < 260; i++) this.I.setColorAt(i, C.setRGB(1, .66, .22)); parent.add(this.I); this.L = []; }
   drop(x, y0, z, up = 1.2) { if (this.L.length >= 260) return; this.L.push({ x, y: y0 + up + Math.random() * .5, z, vy: -.5, y0, rx: Math.random() * 6, rz: Math.random() * 6, w: 8 + Math.random() * 14, vx: 0, vz: 0, b: 0 }); }

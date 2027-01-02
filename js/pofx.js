@@ -43,7 +43,7 @@ export function drink(b, belt) {
   toast(`${D.on}${D.hr ? ` For about ${Math.round(D.hr * (.8 + .25 * p))} hours.` : ''}`, 'good', 6500); if (['frog', 'tiny', 'tall'].includes(k)) sfx('boing9', .5); if (k === 'beast') bT = 5; return true;
 }
 export function odd(o) { (R.po().od9 ||= {})[o] = 1; toast(ODD[o].on, ODD[o].sec ? 'bad' : '', 5200); if (ODD[o].sec) { start(o, 1, 1); nT = 1.2; } }
-function home() { const go = () => { flash9 = 1; sfx('charge', .8); setTimeout(() => G.travel('door'), 260); }; if (inMine() || G.mode === 'forest') { flash9 = 1; sfx('charge', .8); Promise.resolve(inMine() ? G.leaveMine() : G.leaveWood()).then(() => setTimeout(() => G.travel('door'), 200)); } else go(); }
+function home() { const go = () => { flash9 = 1; sfx('charge', .8); setTimeout(() => G.goHome(), 260); }; if (inMine() || G.mode === 'forest') { flash9 = 1; sfx('charge', .8); Promise.resolve(inMine() ? G.leaveMine() : G.leaveWood()).then(() => setTimeout(() => G.goHome(), 200)); } else go(); }
 
 // ---------- pouring it out ----------
 export const pourSay = k => k === 'green9' ? S.gd?.own ? { t: 'Pour it out in your garden', ok: 1 } : Fm.own() ? { t: 'Pour it out on your farm', ok: 1 } : { t: 'You have nothing that grows', ok: 0 } : { t: 'Three drops in every barrel', ok: (S.bw?.c || []).length > 0 };

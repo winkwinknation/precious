@@ -29,6 +29,12 @@ export const at = (f, u, v) => { const c = Math.cos(f.yaw), s = Math.sin(f.yaw);
 // sign: what lies at the fork. rooms: from the fork to the end of the wing
 const WING = { beasts: { sign: 'claw', rooms: th => [pick(Math.random, ['guard', 'store']), 'den'] }, riddle: { sign: 'chalk', rooms: () => ['study', 'puzzle'] }, folk: { sign: 'crumbs', rooms: th => [pick(Math.random, FOLKR[th] || ['camp9'])] }, work: { sign: 'oil', rooms: th => [pick(Math.random, WORKR[th] || ['store'])] } };
 export const FOLKR = {}, WORKR = {}, SIDER = {}; // which dungeon has which rooms (chambers.js)
+// early: things that a story needs down there. They get their place first, before the rooms are filled. aims: where such a thing is, for the compass and the map: m => [{ p: where, t: what it says }]
+export const early = [], aims = [], aim = m => aims.flatMap(F => F(m) || []), down9 = m => m.end?.down && { x: m.end.down.x, y: m.end.y, z: m.end.down.z };
+// A place at the wall of a room, as near as possible to its stairs (d: room.up or room.down)
+export const byStairs = (m, q, d, w, off) => { const k = d.dx ? d.dx > 0 ? 'e' : 'w' : d.dz > 0 ? 's' : 'n', a0 = m.along(q, k, d.dx ? d.z : d.x), L = m.gaps(q, k, .3).filter(g => g[1] - g[0] > w).map(g => clamp(a0, g[0] + w / 2, g[1] - w / 2)).sort((a, b) => Math.abs(a - a0) - Math.abs(b - a0)); if (!L.length) return null; const a = L[0], D = SIDE[k], x = D[0] ? q.x + D[0] * (q.hx - off) : k === 'n' ? q.x + a : q.x - a, z = D[1] ? q.z + D[1] * (q.hz - off) : k === 'e' ? q.z + a : q.z - a; m.keep(q, x, z, w / 2); return { x, y: q.y, z, ry: RY[k], k }; };
+// The rooms that you get to without a key and without finding a hollow wall
+export const open9 = m => { const on = new Set([m.first]); for (let n = -1; n !== on.size;) { n = on.size; for (const l of m.links) if (!l.lock && !l.hide && (on.has(l.a) || on.has(l.b))) { on.add(l.a); on.add(l.b); } } return [...on]; };
 export const GROWN = new Set(); // the dungeons that have been done anew
 export function plan(id, f, H, big, small) {
   const o = { wings: [], rest: 0, court: 0, secret: 0, side: [], id }; if (!GROWN.has(id)) return null; const R = Math.random;
@@ -50,7 +56,7 @@ export function hidden(m, h) { const { r, R, G, N, add, join } = h, P = m.hall.g
 // ---------- everything that has to stand somewhere, before the furniture does ----------
 export const mouth = (m, q, l) => { const a = l.a === q, u = a ? l.p0 : l.p1, s = a ? l.s : -l.s; return { x: l.z ? l.c : u, z: l.z ? u : l.c, dx: l.z ? 0 : s, dz: l.z ? s : 0 }; }; // where a passage leaves this room, and which way it goes from there
 export function fill(fit) {
-  const m = fit.m, P = m.hall, r = m.r, H = API?.hl() || {}; m.gates9 = []; if (!P.grow) return; for (const q of m.rooms) ROOM[q.kind]?.fill?.(fit, q, m, r); RULE[P.th]?.(fit, m, r); API?.place?.(fit, m, r);
+  const m = fit.m, P = m.hall, r = m.r, H = API?.hl() || {}; m.gates9 = []; if (!P.grow) return; for (const F of early) F(fit, m, r); for (const q of m.rooms) ROOM[q.kind]?.fill?.(fit, q, m, r); RULE[P.th]?.(fit, m, r); API?.place?.(fit, m, r);
   for (const l of m.links) {
     if (l.sign) { const q = l.from, d = mouth(m, q, l); fit.put('sign9', d.x - d.dx * .95, d.z - d.dz * .95, q.y, Math.atan2(-d.dx, -d.dz), { t: l.sign, q, thin: 1 }); }
     if (l.hide) { const q = l.a.kind === 'secret' ? l.b : l.a, d = mouth(m, q, l), bar = { x: d.x + d.dx * .3, z: d.z + d.dz * .3, hx: l.z ? 1.3 : .3, hz: l.z ? .3 : 1.3, y: q.y }; l.bar = bar; m.bars.push(bar); m.wall9 = fit.put('false9', d.x, d.z, q.y, Math.atan2(-d.dx, -d.dz), { bar, l, thin: 1 }); }
@@ -165,10 +171,10 @@ export function tick(m, dt) {
 export const ROOMTICK = [];
 
 // ---------- knocked out in front of a boss: you wake up on the bench ----------
-export async function again(m, lost) {
+export async function again(m, lost, what) {
   const F = m.beasts.F, w = m.w, R = m.rest9, B = m.beasts; w.frozen = true; await fade(true); const y = m.floorY(w.pos.x, w.pos.y + .4, w.pos.z), old = m.finds.L.find(f => f.k === 'purse9' && !f.gone && !f.old); if (old) { old.gone = old.done = 1; old.o.visible = false; } if (lost > 0) { const f = m.finds.put('purse9', w.pos.x, w.pos.z, y, 0, { v: lost }); m.finds.putUp(f); }
   B.renew?.(); for (const G of m.gates9) { G.shut = 0; for (const f of G.L) { f.bar.open = 1; f.k9 = 0; f.bars.visible = false; } } for (const b of B.L) if (!b.big && b.st !== 'dead' && !['stand', 'roam', 'hide', 'chest', 'sit'].includes(b.st)) { b.st = b.D?.hide ? 'hide' : 'roam'; b.hunt = 0; b.mv = null; b.p.copy(b.home); }
   const [x, z] = at(R, .4, 1.15); w.pos.set(x, R.p.y + .02, z); w.vel.set(0, 0, 0); w.yaw = R.yaw + PI; w.pitch = 0; F.out = 0; F.pain = 0; F.near = 0; F.lock = null; F.mend = null; F.drink = 0; F.safe = m.t + 2; await rest(m, 1); await new Promise(r => setTimeout(r, 700)); w.frozen = false; fade(false); sfx('breath');
-  toast(lost > 0 ? 'You wake up on the bench by the stove. Your purse is still lying where you fell.' : 'You wake up on the bench by the stove.', '', 6000);
+  toast(`You wake up on the bench by the stove. ${what ? `You’ve lost ${what}.` : ''}${lost > 0 ? ` Your purse with ${lost.toLocaleString('en-US')} ${lost === 1 ? 'crown' : 'crowns'} in it is still lying where you fell.` : ''}`, what ? 'bad' : '', what ? 11000 : 6000);
 }
 void lerp; void smooth; void damp; void inside; void grid; void defMat; void book; void input; void RY;

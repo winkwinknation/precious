@@ -143,7 +143,7 @@ function propose(k) {
 
 // ---------- for the ledger, the journal and the rest ----------
 export function active() {
-  const L = []; for (const k of sweet()) { const q = by(k); if (q.st === 'steady' && q.h > 4) { const no = lacks(); L.push({ t: fill('A home for two', k), s: no ? fill(`{n} would like to live with you. ${no}`, k) : fill('The room is ready. Make a ring that is judged 80 or better, and ask {n} to live with you.', k) }); } } return L;
+  const L = []; for (const k of sweet()) { const q = by(k); if (q.st === 'steady' && q.h > 4) { const no = lacks(); L.push({ t: fill('A home for two', k), at: !no && ringsOf().length ? k : undefined, s: no ? fill(`{n} would like to live with you. ${no}`, k) : ringsOf().length ? fill('You have a ring that’s beautiful enough. Ask {n} to live with you.', k) : fill('The room is ready. Make a ring that is judged 80 or better, and ask {n} to live with you.', k) }); } } return L;
 }
 export function line(k) { // under a name in the list of people
   const q = by(k); if (!WHOM[k]) return null; if (going(q)) return el('small', 'has love', `${heartsOf(q.h)} ${S.love.wed?.k === k ? 'Married to you.' : q.st === 'home' ? `${S.love.eng ? 'You are engaged. ' : ''}Lives with you at Hollin House.` : q.st === 'steady' ? 'You are together.' : `You are going out${q.last === S.day ? '' : '. You could do something together today'}.`} ${perkText(k)}`);

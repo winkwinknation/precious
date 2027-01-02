@@ -1,7 +1,7 @@
 // The story of Osric Thale: quests, everything people say, and everything there is to look at.
 import { outNow, opens, nextSale, inDays, josseAt } from './hours.js';
 import { rankAny, S, pay, earn, fits, itemName, itemValue, changed, CUTS, houseCut, later, permitCost } from './state.js';
-import { crowns, toast } from './ui.js';
+import { crowns, toast } from './ui.js'; import { DESIGNS } from './state.js';
 import { sfx } from './audio.js';
 import { judge, bestWorst, PRAISE } from './judge.js';
 import { CAST } from './people.js';
@@ -50,14 +50,14 @@ export const QUEST = {
   melt: { t: 'The first bar', s: 'Melt some ore into a bar at your own furnace. Silver on its own is a good start.', at: 'home', when: () => S.stat.melted > 0, next: 'bench' },
   bench: { t: 'Buy a workbench', s: "Buy the goldsmith\u2019s bench from Corwin. It costs 65 crowns.", at: 'corwin', when: () => S.own.bench, next: 'askband' },
   askband: { t: 'Josse needs a favour', s: 'Josse wants to ask you for something. Go and talk to him.', at: 'josse', when: () => f().askband, next: 'band' },
-  band: { t: 'A silver band', s: 'Make a plain silver band at the bench, then take it to Josse.', at: () => S.items.some(i => fits(JOSSE, i)) ? 'josse' : 'home', when: () => f().band, next: 'debt' },
+  band: { t: 'A silver band', s: () => S.items.some(i => fits(JOSSE, i)) ? 'Your silver band is ready. Take it to Josse.' : 'Make a plain silver band at the bench, then take it to Josse.', at: () => S.items.some(i => fits(JOSSE, i)) ? 'josse' : 'home', when: () => f().band, next: 'debt' },
   debt: { t: 'Thale\u2019s debt', s: () => `Pay the ${crowns(S.debt)} still owing to Hesper at the Assay House.`, at: 'hesper', when: () => S.debt <= 0, next: 'stall' },
   stall: { ch: 'A Place in the Market', t: 'A stall of your own', s: 'Ask Tamsin Reeve for a stall. She stands outside the Commons Hall and decides who trades in the square.', at: 'tamsin', when: () => S.own.stall, next: 'sell3' },
   sell3: { t: 'Open for business', s: () => `Put pieces on your stall and sell them. ${Math.min(3, S.stat.sold - (f().sold0 || 0))} of 3 sold.`, at: 'stall', when: () => S.stat.sold - (f().sold0 || 0) >= 3, next: 'askpendant' },
   askpendant: { t: 'A visit to Dame Perpetua', s: 'Dame Perpetua Lisle has asked to see you. She lives in the pale house on Guild Row, past the clock.', at: 'perpetua', when: () => f().askpendant, next: 'pendant' },
-  pendant: { t: 'A pendant for Dame Perpetua', s: 'Make Dame Perpetua a teardrop pendant in yellow gold with an amethyst. You can find amethyst in the Old Adit, and you will need a lapidary wheel to cut it.', at: () => S.items.some(i => fits(PERPETUA, i)) ? 'perpetua' : 'home', when: () => f().pendant, next: 'grave' },
+  pendant: { t: 'A pendant for Dame Perpetua', s: () => S.items.some(i => fits(PERPETUA, i)) ? 'The pendant is ready. Take it to Dame Perpetua, in the pale house on Guild Row.' : 'Make Dame Perpetua a teardrop pendant in yellow gold with an amethyst. You can find amethyst in the Old Adit, and you will need a lapidary wheel to cut it.', at: () => S.items.some(i => fits(PERPETUA, i)) ? 'perpetua' : 'home', when: () => f().pendant, next: 'grave' },
   grave: { t: 'Thale\u2019s grave', s: "Visit Osric Thale's grave in St Orrin's Yard, at the east end of the lane.", at: 'grave', when: () => f().page1, next: 'appr' },
-  appr: { ch: 'Guild Row', t: 'Joining the Guild', s: () => S.stat.made ? 'Show Ysolde Marchetti a ring judged 50 or better, at the Guild Hall, and join the Guild as an Apprentice.' : 'Make a ring, and show it to Ysolde Marchetti at the Guild Hall.', at: 'ysolde', when: () => rankAny() >= 1, next: 'journey' },
+  appr: { ch: 'Guild Row', t: 'Joining the Guild', s: () => S.items.some(i => DESIGNS[i.design]?.kind === 'Ring' && !i.by && i.q >= .495) ? 'You have a ring that will do. Show it to Ysolde Marchetti at the Guild Hall, and join the Guild as an Apprentice.' : S.stat.made ? 'Show Ysolde Marchetti a ring judged 50 or better, at the Guild Hall, and join the Guild as an Apprentice.' : 'Make a ring, and show it to Ysolde Marchetti at the Guild Hall.', at: 'ysolde', when: () => rankAny() >= 1, next: 'journey' },
   journey: { t: 'Journeyman', s: () => `A shop on Guild Row goes only to somebody who has reached the second rank in a guild, and it doesn\u2019t matter which one.${S.rank ? ` At the Goldsmiths: ${Guild.brief()}` : ''}`, at: () => Guild.ready() ? 'ysolde' : 'home', when: () => rankAny() >= 2, next: 'shop' },
   shop: { t: 'A shop on Guild Row', s: () => rankAny() < 2 && !S.own.shop ? `The empty shop goes only to somebody who has reached the second rank in a guild, and it doesn\u2019t matter which one. ${S.rank ? `At the Goldsmiths: ${Guild.brief()}` : 'If you don\u2019t belong to one yet, talk to Ysolde Marchetti at the Guild Hall.'}` : `Buy the empty shop on Guild Row. It costs ${crowns(SHOP_COST)}.`, at: () => rankAny() < 2 && !S.own.shop ? 'ysolde' : 'shop', when: () => S.own.shop, next: 'standing' },
   standing: { t: 'Making a name', s: () => `Reach the third rank in any guild, or pay for two public works through Tamsin Reeve. Either one is enough.${S.rank === 2 ? ' ' + Guild.brief() : ''}`, at: () => S.rank === 2 && Guild.ready() ? 'ysolde' : 'tamsin', when: () => f().master || rankAny() >= 3 || Object.keys(S.civic).length >= 2, next: 'pages' },

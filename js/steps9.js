@@ -30,12 +30,20 @@ export const doing = k => S.hs?.[k]?.on || null;
 // It's finished, whoever did it
 export function finish(k, id) { const q = rec(k), i = idx(k, id); if (q.r && !q.st) q.st = Object.fromEntries(list(k).slice(0, q.y ? 4 : 2).map(e => [e.id, q.r])); (q.st ||= {})[id] = S.day; q.on = null; if (i === 1) after(k, 'r'); if (i === 3) after(k, 'y'); step(k, id)?.gain?.(); }
 
+// Where the cross of a job is on the floor
+const spotOf = j => { const c = j.cross || [0, .012, .72], a = j.at[3] || 0; return [j.at[0] + c[0] * Math.cos(a) + c[2] * Math.sin(a), j.at[1] + c[1], j.at[2] - c[0] * Math.sin(a) + c[2] * Math.cos(a)]; };
+// For the list of quests: what you're doing to the house at the moment
+export const active = () => { const k = home(), on = k && here9(k) && !busy(k) ? doing(k) : null, q = on && next(k); if (!q || on.id !== q.id) return []; const n = {}; q.jobs.forEach((j, i) => { if ((on.j[i] || 0) < j.n) n[j.t] = (n[j.t] || 0) + 1; }); const L = Object.entries(n).map(([t, c]) => t[0].toLowerCase() + t.slice(1) + (c > 1 ? ` (${c} times)` : '')); return L.length ? [{ id: 'step9', t: q.n, s: `At home you still have to: ${L.join(', ')}. There’s a chalk cross wherever something has to be done.`, at: 'home' }] : []; };
+
 // ---------- what you read about it ----------
 const things = (n, q) => `${n} ${n === 1 ? q.one : q.many}`;
 export function sheet(k = home()) {
   const q = next(k), o = busy(k), on = doing(k); if (!q) return;
   if (o) return P.note(q.n, [`Gideon’s people are working on it. They’ll be finished ${o.day - S.day <= 1 ? 'tomorrow morning' : 'the morning after next'}.`]);
-  if (on) { const L = q.jobs.filter((j, i) => (on.j[i] || 0) < j.n); return P.note(q.n, [L.length === 1 ? `One thing is left: ${L[0].t[0].toLowerCase() + L[0].t.slice(1)}.` : `There are ${L.length} things left to do. You see a chalk cross on each of them.`]); }
+  if (on) { // every job with where it is, what's left to do first
+    const y0 = HOMES9[k].at?.[1] ?? 0, L = q.jobs.map((j, i) => ({ t: j.t, y: spotOf(j)[1] - y0, n: j.n, d: on.j[i] || 0 })), left = L.filter(j => j.d < j.n), fl = y => y < -6 ? 'Right at the bottom' : y < -3.6 ? 'Two floors down' : y < -1 ? 'One floor down' : y < 1.7 ? 'On the ground floor' : y < 4.7 ? 'One floor up' : 'Two floors up', many = new Set(L.map(j => fl(j.y))).size > 1;
+    return P.sheet(q.n, left.length === 1 ? 'One thing left to do' : `${left.length} things left to do`, () => [el('p', '', 'There’s a chalk cross on everything that still has to be done.'), P.rows(...left.map(j => P.row(j.t, [many || fl(j.y) !== 'On the ground floor' ? fl(j.y) + '.' : '', j.d ? `You’ve done ${j.d} of ${j.n}.` : ''].filter(Boolean).join(' '), null, el('span', 'has', 'To do'))), ...L.filter(j => j.d >= j.n).map(j => P.row(j.t, '', null, el('span', 'has', 'Done')))), el('div', 'acts', btn('Close', () => close(), { pri: 1 }))], { size: 'mid' });
+  }
   const c = price(k, q.id, 1), full = price(k, q.id), N = q.need, h = N ? N.have() : 0, ok = !N || h >= N.n;
   P.sheet(q.n, `Step ${count(k) + 1} of ${list(k).length}`, () => [el('p', '', q.d), N ? el('p', 'note', ok ? `You have what you need for it: ${things(N.n, N)}.` : `For this you need ${things(N.n, N)}, and you have ${h}. ${N.how}`) : null, N?.pick ? el('div', 'acts', ...N.pick().map(w => btn(w.n, () => { w.set(); close(true); sheet(k); }, { pri: w.on }))) : null, N?.say ? el('p', 'note', N.say()) : null,
     P.rows(P.row('Do it yourself', `A few minutes of work${N ? `, ${things(N.n, N)}` : ''}, and ${fmt(c)} crowns for everything else.`, null, ok ? P.buy(c, () => { N?.take?.(N.n); rec(k).on = { id: q.id, j: q.jobs.map(() => 0) }; close(true); changed('own'); G.rebuild(); toast('There’s a chalk cross on everything that has to be done.', 'good', 6000); G.save(); }, { t: `Begin, ${fmt(c)}` }) : el('span', 'has', 'Not yet')),
@@ -71,21 +79,21 @@ export const SND = { rubble: ['rubble', 'dig'], litter: ['leaf', 'swish'], stone
 const DUST = { rubble: 26, litter: 18, stones: 14, planks: 10, hang: 8, clocks: 12 };
 function draw(I, i) {
   const L = I.jobs9, J = L[i], on = doing(I.k); if (J.g) { I.scene.remove(J.g); J.g.traverse(o => { if (o.isMesh && !o.userData.keep && !o.geometry.userData.keep) o.geometry.dispose(); }); } const p = on?.j[i] || 0, b = new Builder(), g = J.g = new THREE.Group(), [x, y, z, a] = J.j.at; g.position.set(x, y, z); g.rotation.y = a || 0;
-  (LOOKS[J.j.kind] || LOOKS.rubble)(b, p, J.j.n, RNG(7 + i * 5)); if (p < J.j.n) { /* the chalk cross */ const c = J.j.cross || [0, .012, .72]; for (const s of [-1, 1]) W2(b, 'painted', .24, .002, .020, c[0], c[1], c[2], { ry: s * .8, c: [1.1, 1.1, 1.04], r: .0009 }); } b.build(g, { noCast: ['glass'] }); I.scene.add(g);
+  (LOOKS[J.j.kind] || LOOKS.rubble)(b, p, J.j.n, RNG(7 + i * 5)); if (p < J.j.n) { /* the chalk cross */ const c = J.j.cross || [0, .012, .72]; if (J.j.kind === 'lantern' && !p && c[1] < -1) Room.lantern(b, c[0] - .27, c[1] + .15, c[2] - .04, -9); /* the lantern stands next to it until it hangs */ for (const s of [-1, 1]) W2(b, 'painted', .24, .002, .020, c[0], c[1], c[2], { ry: s * .8, c: [1.1, 1.1, 1.04], r: .0009 }); } b.build(g, { noCast: ['glass'] }); I.scene.add(g);
 }
 // Called whenever the changing things of a home are drawn (abode.js)
 export function put(I) {
   for (const J of I.jobs9 || []) if (J.g) I.scene.remove(J.g); I.jobs9 = []; I.hot = I.hot.filter(h => !h.id.startsWith('s9:')); const k = I.k, q = next(k); if (!q || home() !== k || I.H?.big9) return; const on = doing(k);
   if (on && on.id !== q.id) { S.hs[k].on = null; return put(I); }
   if (!on) { const [x, y, z] = q.at; I.spot('s9:plan', x, y, z, busy(k) ? 'See how far they are' : q.look, q.r || 2.4); return; }
-  I.jobs9 = q.jobs.map(j => ({ j })); q.jobs.forEach((j, i) => { draw(I, i); if ((on.j[i] || 0) < j.n) I.spot('s9:' + i, j.at[0], j.at[1] + (j.up ?? .35), j.at[2], j.t, j.r || 2.2); });
+  I.jobs9 = q.jobs.map(j => ({ j })); q.jobs.forEach((j, i) => { draw(I, i); if ((on.j[i] || 0) < j.n) { I.spot('s9:' + i, j.at[0], j.at[1] + (j.up ?? .35), j.at[2], j.t, j.r || 2.2); if (j.cross?.[1] < -1) { /* it hangs high up: whoever looks at the cross on the floor should know what it's for */ const [x, y, z] = spotOf(j); I.spot(`s9:${i}:f`, x, y + .15, z, j.t, 1.9); } } });
 }
 let last = 0;
 export function use(id, I) {
-  if (!id.startsWith('s9:')) return false; if (id === 's9:plan') { sheet(I.k); return true; } const k = I.k, on = doing(k), q = next(k), i = +id.slice(3), j = q?.jobs[i]; if (!on || !j || performance.now() - last < 330 || G.busy) return true; last = performance.now();
+  if (!id.startsWith('s9:')) return false; if (id === 's9:plan') { sheet(I.k); return true; } const k = I.k, on = doing(k), q = next(k), i = parseInt(id.slice(3)), j = q?.jobs[i]; if (!on || !j || performance.now() - last < 330 || G.busy) return true; last = performance.now();
   on.j[i] = Math.min(j.n, (on.j[i] || 0) + 1); const end = on.j[i] >= j.n, [a, b2] = SND[j.kind] || SND.rubble; sfx(end ? b2 : a); if (end) sfx('done'); draw(I, i); const [x, y, z] = j.at;
   for (let n = DUST[j.kind] || 6; n > 0; n--) I.dust?.add(x + (Math.random() - .5) * .8, y + .1 + Math.random() * .4, z + (Math.random() - .5) * .8, (Math.random() - .5) * .5, .15 + Math.random() * .35, (Math.random() - .5) * .5, { life: 1.6, size: .02, c: [.75, .68, .56], a: .35, drag: 1.4 });
-  if (end) I.hot = I.hot.filter(h => h.id !== id); if (!q.jobs.every((e, n) => (on.j[n] || 0) >= e.n)) { G.save(); return true; }
+  if (end) I.hot = I.hot.filter(h => h.id !== 's9:' + i && h.id !== `s9:${i}:f`); if (!q.jobs.every((e, n) => (on.j[n] || 0) >= e.n)) { G.save(); return true; }
   // the last one
   G.busy = true; G.clock?.(1); setTimeout(async () => { await G.fade9?.(true); G.busy = false; const was = I.w, at = [was.pos.x, was.pos.y, was.pos.z, was.yaw, was.pitch]; finish(k, q.id); changed('own'); changed('stock'); G.shop = null; I.leave?.(); await G.toShop('w:door'); const w = G.cur?.w; if (w && q.stay !== 0) { w.pos.set(at[0], at[1], at[2]); w.yaw = at[3]; w.pitch = at[4]; } G.save(); setTimeout(() => { sfx('quest'); P.note(q.n, [].concat(q.done)); }, 500); }, 700); return true;
 }

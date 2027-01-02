@@ -305,6 +305,7 @@ addEventListener('blur', () => { input.k = {}; input.down = input.rdown = false;
 addEventListener('pointermove', e => {
   if (fingers(e)) return;
   input.x = e.clientX / innerWidth * 2 - 1; input.y = -(e.clientY / innerHeight * 2 - 1);
+  if (e.button >= 0 && e.pointerType === 'mouse') { /* a second button, while the first one is still held: for that there's no pointerdown and no pointerup */ if (e.buttons & [1, 4, 2][e.button]) { if (e.target === canvas) press9(e.button); } else let9(e.button); }
   if (input.rdown && !(e.buttons & 2)) input.rdown = false; /* some browsers never say that the right button was let go */
   if (away) { away = false; return; } input.turn = input.rdown || (!input.wantLock && (input.k.ShiftLeft || input.k.ShiftRight)); if (input.locked || input.turn || input.drag || loose() || (input.down && !input.wantLock)) { input.dx += clamp(e.movementX || 0, -200, 200); input.dy += clamp(e.movementY || 0, -200, 200); }
 });
@@ -312,9 +313,11 @@ canvas.addEventListener('pointerdown', e => {
   if (fingers(e)) return;
   input.x = e.clientX / innerWidth * 2 - 1; input.y = -(e.clientY / innerHeight * 2 - 1);
   input.px = input.x; input.py = input.y; gestureAt = performance.now(); if (input.wantLock && !input.locked && !input.paused && e.button === 0) { requestLock(true); if (!input.lockFailed && !input.everLocked) return; }
-  if (e.button === 0) { input.down = true; input.press = true; if (input.lockFailed && input.wantLock) input.drag = true; } if (e.button === 1) input.hit.KeyZ = true; if (e.button === 2) { input.rdown = true; input.rpress = true; }
+  press9(e.button);
 });
-addEventListener('pointerup', e => { if (fingers(e)) return; if (e.button === 0) { if (input.down) input.release = true; input.down = false; input.drag = false; } if (e.button === 2) input.rdown = false; });
+function press9(b) { if (b === 0) { input.down = true; input.press = true; if (input.lockFailed && input.wantLock) input.drag = true; } if (b === 1) input.hit.KeyZ = true; if (b === 2) { input.rdown = true; input.rpress = true; } }
+function let9(b) { if (b === 0) { if (input.down) input.release = true; input.down = false; input.drag = false; } if (b === 2) input.rdown = false; }
+addEventListener('pointerup', e => { if (fingers(e)) return; let9(e.button); });
 // Nothing the mouse does by accident may open the browser's own menu or leave the page, wherever the pointer is.
 addEventListener('contextmenu', e => { if (e.target?.type !== 'text') e.preventDefault(); }, true);
 for (const n of ['mousedown', 'mouseup', 'auxclick']) addEventListener(n, e => { if (e.button && !(e.button === 2 && e.target?.type === 'text')) e.preventDefault(); if (e.button === 2) { input.rAt = performance.now(); if (e.target?.type !== 'text') e.stopImmediatePropagation(); } }, true); // wheel button, right button, back and forward

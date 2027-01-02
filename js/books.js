@@ -203,7 +203,7 @@ Object.assign(STAT, {
   stam: { u: 1, cap: 100, w: 'fight', bk: 1, n: 'Long wind', t: v => `You have ${v}% more breath in a fight` },
   heavy: { u: 1, cap: 100, w: 'fight', bk: 1, n: 'From the shoulder', t: v => `Your heavy blows hit ${v}% harder` },
   poise: { u: 1, cap: 100, w: 'fight', bk: 1, n: 'Feet on the ground', t: v => `Blocking takes ${v}% less out of you` },
-  pursek: { u: 1, cap: 100, w: 'fight', bk: 1, n: 'A second pocket', t: v => `When you are knocked out in the dungeons, ${v}% of your purse comes home with you` },
+  pursek: { u: 1, cap: 100, w: 'fight', bk: 1, n: 'A second pocket', t: v => `When you are knocked out in the dungeons, ${v}% more of your money comes home with you, but never more than half of it` },
   marksk: { u: 1, cap: 100, w: 'trade', bk: 1, n: 'Known by its mark', t: v => `Old marks that you set into a piece are worth ${v}% more` },
   mendk: { u: 1, cap: 100, w: 'trade', bk: 1, n: 'Old work', t: v => `What mending adds to an old piece counts for ${v}% more` },
   jobk: { u: 1, cap: 100, w: 'trade', bk: 1, n: 'Paid work', t: v => `Paid jobs in the dungeons bring in ${v}% more` },

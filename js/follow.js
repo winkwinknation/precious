@@ -1,5 +1,5 @@
 // The quest at the top right of the screen: the main story, or whichever one was picked in the ledger (S.q.pin).
-import { S } from './state.js';
+import { S, itemName } from './state.js';
 import { CAST } from './people.js';
 import { goal as main } from './story.js';
 import { outNow, opens } from './hours.js';
@@ -7,7 +7,10 @@ import { home, door as homeDoor } from './dwell.js';
 let G = null, SRC = [], last = null, at = 0;
 export const bind = (g, src) => { G = g; SRC = src; };
 // Everything that is going on besides the main story: { t: name, s: next step, at: who or where, src: where it comes from, id }
-export const tasks = () => SRC.flatMap(([src, f]) => f().map(q => ({ ...q, src, at: q.at || 'manor' })));
+// As soon as your part of it is done, the text says so and sends you to whoever is waiting. got: a list of the pieces, stones or bars that would do, or 1 (done), 'all' (you have everything). show: you get it back. to: who that is, if it isn't at
+const some = g => Array.isArray(g) ? g.length : g, there = q => some(q.got) && q.to || q.at || 'manor';
+const turn = q => { const g = q.got, n = CAST[q.to || q.at]?.n; if (!n || !some(g)) return q.s; if (g === 1) return !/^(Make|Repair|Cut|Turn|Win|Saw|Finish|Spin|Go down|Let|Put|Light|Climb|Get|Find|Look|Open|Sell|Beat) /.test(q.s) && /(Tell|Talk to|Go and|Go back|Fetch|Ask) /.test(q.s) ? q.s : `That’s done. Go and talk to ${n}.`; if (g === 'all') return `You have everything that you need for this. Go and talk to ${n}.`; const x = g[0], V = q.show ? 'Show' : 'Take'; if (g.length > 1) return `You have ${g.length} ${x.design ? 'pieces' : x.comp ? 'bars' : 'stones'} that will do. ${V} one of them to ${n}.`; const w = x.design ? x.nm ? `“${x.nm}”` : `Your ${itemName(x).toLowerCase()}` : x.comp ? 'Your bar' : 'Your stone'; return `${w} will do. ${V} ${!x.nm && /[^s]s$/.test(w) ? 'them' : 'it'} to ${n}.`; };
+export const tasks = () => SRC.flatMap(([src, f]) => f().map(q => ({ ...q, src, s: turn(q), at: there(q) })));
 const same = (a, q) => a.src === q.src && (a.id || q.id ? a.id === q.id : a.t === q.t);
 // A row of tasks from the same person counts as one quest: when one of them is done, the next one takes its place.
 const find = (a, L) => L.find(q => same(a, q)) || (a.id ? null : L.find(q => q.src === a.src && q.at === a.at)) || null;
