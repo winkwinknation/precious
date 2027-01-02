@@ -40,7 +40,7 @@ canvas.addEventListener('pointerdown', e => {
   } else if (working()) {
     const p = pad._p, h = p && home(); if (p === 'Angle') { if (!has('dial')) f.r = 'dial'; } // the angle follows the finger: slowly for small moves
     else if (p && !has('stick') && Math.hypot(e.clientX - h.x, e.clientY - h.y) < R * 1.55) { f.r = 'stick'; f.pad = 1; f.x = h.x; f.y = h.y; stick.classList.add('held'); lean(f, e); }
-    else if (has('tool') && p) { const a = has('tool'); a.r = f.r = 'two'; input.down = false; late = 0; input.two = true; } else if (!has('tool') && !has('two')) { f.r = 'tool'; spot(e); late = .045; /* the tool needs a moment to reach the finger */ }
+    else if (has('tool') && p) { const a = has('tool'); a.r = f.r = 'two'; input.down = false; late = 0; input.two = true; } else if (!has('tool') && !has('two')) { f.r = 'tool'; spot(e); input.px = input.x; input.py = input.y; late = .045; /* the tool needs a moment to reach the finger */ }
   }
 });
 addEventListener('pointermove', e => {

@@ -30,7 +30,7 @@ export class Macro {
   backdrop() { // the bench, the window and the shelves behind it: made once, and lent to whichever scene is on
     const B = benchSet(), s = this.scene; s.add(B.g, B.table); this.table = B.table; this.table.position.y = 0; this.candles = []; B.flames.forEach((p, i) => { const f = FLAME(); f.position.set(...p); f.scale.setScalar(S20 * .62); f.userData.up = i < 2 ? B.table : null; s.add(f); const l = new THREE.PointLight(0xff9a50, 6, 15, 1.6); l.position.set(p[0], p[1] + .5, p[2] + .2); s.add(l); this.candles.push(f, l); });
   }
-  hitPlane(y = 0, out = V3()) { this.plane.set(V3(0, 1, 0), -y); this.ray.setFromCamera(input, this.camera); return this.ray.ray.intersectPlane(this.plane, out); }
+  hitPlane(y = 0, out = V3(), at = input) { this.plane.set(V3(0, 1, 0), -y); this.ray.setFromCamera(at, this.camera); return this.ray.ray.intersectPlane(this.plane, out); }
   hitZ(z = 0, out = V3()) { this.plane.set(V3(0, 0, 1), -z); this.ray.setFromCamera(input, this.camera); return this.ray.ray.intersectPlane(this.plane, out); }
   hitMesh(m) { this.ray.setFromCamera(input, this.camera); return this.ray.intersectObject(m, false)[0]; }
   cam(p, l, snap) { this.cp.set(...p); this.cl.set(...l); if (snap) { this.camera.position.copy(this.cp); this.look.copy(this.cl); } }

@@ -62,7 +62,7 @@ export const seedCost = k => k === 'lark' && S.tl9?.f?.lark === 1 && !fm().ch.la
 export const cap = () => big() ? STORE[lv('barn')] : 4000, full = () => Object.values(fm().st).reduce((a, e) => a + e.n, 0);
 export function store(k, n, q = .7) { const f = fm(); n = Math.min(Math.round(n), Math.max(0, cap() - full())); if (n <= 0) return 0; const e = f.st[k] ||= { n: 0, q, d: S.day }, t = e.n + n; e.q = (e.q * e.n + q * n) / t; e.d = Math.round((e.d * e.n + S.day * n) / t); e.n = t; return n; }
 export function take(k, n) { const e = fm().st[k], m = Math.min(n, e?.n || 0); if (m) { e.n -= m; if (e.n < 1) delete fm().st[k]; } return m; }
-export const count = k => S.fm?.st?.[k]?.n || 0;
+export const count = k => S.fm?.st?.[k]?.n || 0; export const put9 = (k, n) => { const e = (fm().st[k] ||= { n: 0, q: .7, d: S.day }); e.n += n; }; // something that you have taken out and bring back
 // how fresh: what keeps for ever in the larder also does here; the big barn is cooler
 export const freshOf = k => { const e = fm().st[k]; if (!e || !ING[k] || !ING[k].k) return 1; const old = (S.day - e.d) / (lv('barn') > 2 ? 4 : 2); return Math.max(.5, fresh(k, S.day - Math.max(0, old), home())); };
 const Q = q => .35 + .80 * q + (q >= .9 ? .22 : 0);

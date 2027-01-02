@@ -89,7 +89,7 @@ export function fancy(g) {
 // How much the cloth itself lifts what people pay for the work
 export const noble = g => { const L = need(g); let a = 0, b = 0; for (const q of L) { a += q.n * FAB[q.m.f].v; b += q.n; } return a / Math.max(.1, b); };
 // Nobody else has cloth like that, and the better it is made, the more that counts. qOf(key): how well it was made
-export const rare = (g, qOf) => { let a = 0, b = 0; for (const q of need(g)) { a += q.n * (homemade(q.m) ? 1.25 + .35 * clamp(qOf(q.k) ?? .7) : 1); b += q.n; } return Math.round(a / Math.max(.1, b) * 1000) / 1000; };
+export const rare = (g, qOf, yOf) => { let a = 0, b = 0; for (const q of need(g)) { a += q.n * (homemade(q.m) ? 1.25 + .35 * clamp(qOf(q.k) ?? .7) + (yOf?.(q.k) || 0) : 1); b += q.n; } return Math.round(a / Math.max(.1, b) * 1000) / 1000; };
 // What embroidery adds to the work: the more of it there is the better, but the second flower never counts as much as the first. q: how well it was done. it.oe keeps it
 // What embroidery adds to the work in a piece. lv: the better the hoop, the finer the thread, and the more a large piece of it is worth
 export const stitchV = (g, q, lv = 1) => { const s = sewn(g); if (!s.a) return 1; const top = [.45, .45, 1, 1.6][lv] || 1.6, x = .055 * s.a ** .45 * (1 + (.6 * s.au + .3 * s.ag) / s.a); return Math.round((1 + top * (1 - Math.exp(-x / top)) * (.4 + .75 * clamp(q ?? .7))) * 1000) / 1000; };

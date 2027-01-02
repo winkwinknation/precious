@@ -295,7 +295,7 @@ export function studioEnv(top, mid, bot, boxes, size = 256) {
 }
 
 // ---------- input ----------
-export const input = { k: {}, hit: {}, x: 0, y: 0, dx: 0, dy: 0, down: false, rdown: false, press: false, release: false, rpress: false, wheel: 0, locked: false, wantLock: false, sens: 1, invert: false, drag: false, paused: true, lostAt: -1e9, touch: false, ax: 0, ay: 0, run: false, two: false, lift: 0, slow: 1, pad: '', dial: 0 }; // ax, ay: the thumb stick. two: a drag with two fingers. lift: how far above the finger a tool is held. pad: what the stick does at the bench. dial: how far a finger has turned the angle since the last frame
+export const input = { k: {}, hit: {}, x: 0, y: 0, dx: 0, dy: 0, down: false, rdown: false, press: false, release: false, rpress: false, wheel: 0, locked: false, wantLock: false, sens: 1, invert: false, drag: false, paused: true, lostAt: -1e9, touch: false, ax: 0, ay: 0, run: false, two: false, lift: 0, slow: 1, pad: '', dial: 0, px: 0, py: 0 }; // px, py: where the last press began. ax, ay: the thumb stick. two: a drag with two fingers. lift: how far above the finger a tool is held. pad: what the stick does at the bench. dial: how far a finger has turned the angle since the last frame
 export const fingers = e => e.pointerType === 'touch' || (e.pointerType === 'pen' && input.touch); // touch.js looks after these
 const typing = e => /INPUT|TEXTAREA|SELECT/.test(e.target?.tagName || '');
 addEventListener('keydown', e => { if (typing(e)) return; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault(); if (e.code === 'F11' && full.can()) { e.preventDefault(); if (!e.repeat) full.toggle(); return; } if (e.code !== 'Escape') gestureAt = performance.now(); if (!e.repeat) input.hit[e.code] = true; input.k[e.code] = true; });
@@ -311,7 +311,7 @@ addEventListener('pointermove', e => {
 canvas.addEventListener('pointerdown', e => {
   if (fingers(e)) return;
   input.x = e.clientX / innerWidth * 2 - 1; input.y = -(e.clientY / innerHeight * 2 - 1);
-  gestureAt = performance.now(); if (input.wantLock && !input.locked && !input.paused && e.button === 0) { requestLock(true); if (!input.lockFailed && !input.everLocked) return; }
+  input.px = input.x; input.py = input.y; gestureAt = performance.now(); if (input.wantLock && !input.locked && !input.paused && e.button === 0) { requestLock(true); if (!input.lockFailed && !input.everLocked) return; }
   if (e.button === 0) { input.down = true; input.press = true; if (input.lockFailed && input.wantLock) input.drag = true; } if (e.button === 1) input.hit.KeyZ = true; if (e.button === 2) { input.rdown = true; input.rpress = true; }
 });
 addEventListener('pointerup', e => { if (fingers(e)) return; if (e.button === 0) { if (input.down) input.release = true; input.down = false; input.drag = false; } if (e.button === 2) input.rdown = false; });

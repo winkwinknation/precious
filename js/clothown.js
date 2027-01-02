@@ -5,7 +5,8 @@ import { S, changed } from './state.js';
 import { FAB, TONES, matKey, matName, homemade, metreCost, toneOf, tone9, rare, isCloth } from './cloth.js'; import { worn, sewn, sizeOf, PLACES } from './needle.js'; 
 import { ownpat$OWN as OWN, ownpat$LIB as LIB, ownpat$TRY as TRY, ownpat$WEAVES as WEAVES, ownpat$YARN as YARN, ownpat$STAMPS as STAMPS, ownpat$entry as entry, ownpat$lines as lines, ownpat$sizeT as sizeT, ownpat$swatch as swatch, ownpat$put as putTex } from './core.js';
 import { small9, GOOD9, mainC, mix, PIG } from './patroom.js';
-  
+    import { FIBRE } from './loomkit.js';
+import * as Farm from './farm.js';
 import * as P from './panels.js';
 import { el, btn, toast, close, crowns, fmt } from './ui.js';
 import { gain, sk } from './skills.js';
@@ -26,6 +27,9 @@ import { ownpat$cloth9 as cloth9 } from './core.js';
 
 import { RNG, look, ownpat$paint as paint, ownpat$N as N, ownpat$REPEAT as REPEAT } from './core.js';
 import { mat } from './tex.js';
+
+import { loop } from './audio.js';
+import { spinner, fluff, EYE } from './loomkit.js';
 
 import { ownpat$MIRROR as MIRROR } from './core.js';
 import { areas, stitches, rim, of9, home, at as at$craft_stitch, inv, GRID, NONE, TW, LT, GOLD, SILVER } from './needle.js';
@@ -191,6 +195,112 @@ void abs; void home;
 return { Hoop };
 })();
 const { Hoop } = $craft_stitch;
+// ---- craft_spin.js
+const $craft_spin = (() => {
+// Spinning. You hold the wool in your hand and pull it away from the wheel, and the thread is made behind it. How thick it gets depends on how fast you pull:
+// too slow and it gets lumps, too fast and it breaks. When the wheel runs faster, you have to pull faster too. Let go, and the thread winds itself onto the bobbin.
+
+
+
+
+
+
+
+
+
+const say = (t, m) => input.touch ? t : m, low = () => innerHeight < 520, K = 20, A = V3(5.5, .9, -1.3), D = V3(-.895, -.115, .43).normalize(), U0 = 1.35, U1 = 10.3, V0 = 5.4, STEP = .12, hash = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+// w: how wide the good speed is, br: how much it can take, v: how fast it wants to be pulled, sq and rough: what it looks like in your hand
+const KIND = { wool: { w: 1.08, br: 1.15, v: 1, sq: [1.28, .80, .86], rough: .13, curl: 1 }, linen: { w: 1, br: 1.05, v: 1.10, sq: [1.75, .56, .62], rough: .08, curl: 0 }, cotton: { w: .94, br: .92, v: .90, sq: [1.08, .88, .92], rough: .18, curl: 1.7 }, silk: { w: .88, br: 1, v: 1.15, sq: [1.65, .56, .62], rough: .06, curl: 0 } };
+// Hairs, drawn from the deepest to the topmost: how bright one is says how far out it lies. curl 0: long and straight, 1: wool, more: cotton
+function strands(curl) {
+  const o = document.createElement('canvas'), W = o.width = 512, H = o.height = 256, x = o.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.lineCap = 'round'; const n = light() ? 1500 : 3400; for (let i = 0; i < n; i++) { const g = Math.round(28 + 227 * i / n), a = curl ? hash(i * 3) * TAU : PI / 2 + (hash(i * 3) - .5) * .5, l = curl ? 15 + 24 * hash(i * 5) / curl : 50 + 70 * hash(i * 5), b = curl ? (hash(i * 7) - .5) * 3.4 * curl : (hash(i * 7) - .5) * .5, X = hash(i * 11) * W, Y = hash(i * 13) * H; x.strokeStyle = `rgb(${g},${g},${g})`; x.lineWidth = .9 + .9 * hash(i * 17); for (const s of X < 130 ? [0, W] : X > W - 130 ? [0, -W] : [0]) { x.beginPath(); x.moveTo(X + s, Y); x.quadraticCurveTo(X + s + Math.cos(a) * l, Y + Math.sin(a) * l, X + s + Math.cos(a) * l + Math.cos(a + b) * l, Y + Math.sin(a) * l + Math.sin(a + b) * l); x.stroke(); } }
+  const t = new THREE.CanvasTexture(o); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+}
+// A ball of wool: it is wound in every direction
+function ball() { const o = document.createElement('canvas'), W = o.width = o.height = 256, x = o.getContext('2d'); x.fillStyle = '#8c8c8c'; x.fillRect(0, 0, W, W); for (let i = 0; i < 46; i++) { x.save(); x.translate(hash(i * 3) * W, hash(i * 7) * W); x.rotate((hash(i * 11) - .5) * 2.6); for (let k = -5; k <= 5; k++) { x.strokeStyle = '#3c3c3c'; x.lineWidth = 7; x.beginPath(); x.moveTo(-95, k * 6.5); x.quadraticCurveTo(0, k * 6.5 - 16, 95, k * 6.5); x.stroke(); x.strokeStyle = k & 1 ? '#f4f4f4' : '#cfcfcf'; x.lineWidth = 4.4; x.stroke(); } x.restore(); } const t = new THREE.CanvasTexture(o); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; return t; }
+
+// o: { f: what is being spun, title, sub, lesson, steady 0 to 1, lv, describe(res), onDone(res), onCancel(started) }. res: { q, bars }
+class Spin extends Macro {
+  constructor(o) {
+    super({ fov: 30 }); this.o = o; this.ease = 3.2; this.dofA = .9; this.st = clamp(o.steady || 0); this.F = KIND[o.f] || KIND.wool; this.ph = 'rest'; this.q = 0; this.u = this.ut = U0; this.v = 0; this.T = []; this.made = 0; this.need = o.lesson ? 34 : 50; this.pulls = 0; this.broke = 0; this.wa = .6; this.fa = 0; this.wv = this.wt = 1; this.ov = this.sl = 0; this.hw = (.19 + .07 * this.st + .035 * ((o.lv || 1) - 1) + (input.touch ? .03 : 0)) * this.F.w; this.beat = o.lesson ? [1, 1, 1, 1.1, .94, 1.08] : [1, 1.14, .92, 1.18, .96, 1.22, .9, 1.1];
+    this.key.position.set(-9, 17, 13); this.key.intensity = 3.3; this.key.distance = 95; this.key.angle = .8; this.key.shadow.camera.far = 70; this.rim.intensity = 1.1; const f = new THREE.DirectionalLight(0xdfe6f2, .55); f.position.set(8, 10, 16); this.scene.add(f); this.fire.position.set(13, -7, 2); this.fire.distance = 40;
+    const W = this.W = spinner({ lv: o.lv || 1, f: o.f, k: .04 }), a = Math.atan2(D.x, D.z), E = V3(...EYE).multiplyScalar(K).applyAxisAngle(V3(0, 1, 0), a); W.scale.setScalar(K); W.rotation.y = a; W.position.copy(A).sub(E); this.scene.add(W); this.yarn(); this.hand(); this.draw(0);
+    ui.show(o.title, o.sub, ['Spin it', 'Take it off']); ui.step(0); this.view(1); leave({ onCancel: () => this.o.onCancel(this.made > 0 && this.ph !== 'end') }, o.lesson ? [] : [{ label: 'Skip the rest', fn: () => this.skip() }]); this.tells();
+    ui.hint(say('Put your finger on the screen and pull the wool to the left, always at the same speed. Let go when your arm is as far as it goes.', 'Hold the mouse button and pull the wool to the left, always at the same speed. Let go when your arm is as far as it goes.').replace(/the wool/, { wool: 'the wool', linen: 'the flax', cotton: 'the cotton', silk: 'the silk' }[o.f] || 'the wool'));
+  }
+  backdrop() { // a warm room: boards, a wall, and shelves full of wool in every colour
+    const s = this.scene, T = this.table = new THREE.Group(), lo = light(); this.candles = []; s.add(T); const fl = std(0x3a2618, .8), wl = std(0x4a3c2e, 1), bd = std(0x3f2817, .75); for (let i = -7; i <= 7; i++) add(T, rbox(4.1, .5, 60, .08), fl, i * 4.2, -13.2, -4); const w = add(T, new THREE.PlaneGeometry(110, 60), wl, 0, 8, -25); w.castShadow = false;
+    const C = [0x8f2d22, 0xc79a3a, 0x3a68a0, 0xd9cfb6, 0x5d7a3a, 0x24483c, 0x7a3a5c, 0xc26a35, 0x27365c, 0xe0d2b4, 0x9a4a3a, 0x4f8a8a], g = new THREE.SphereGeometry(1, lo ? 10 : 18, lo ? 8 : 14), n = 3 * 14, bt = ball(), I = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: 1, map: bt, bumpMap: bt, bumpScale: 3 }), n), m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(); let k = 0;
+    for (let r = 0; r < 3; r++) { add(T, rbox(44, .5, 4.4, .1), bd, -4, -3.9 + r * 5.2, -22.6); for (let i = 0; i < 14; i++) { const z = 1.05 + .5 * hash(i * 3 + r * 31); m.compose(V3(-24 + i * 3.05 + hash(i + r * 9) * .7, -3.65 + r * 5.2 + z * .93, -22.3 + hash(i * 7 + r) * 1.1), q.setFromEuler(new THREE.Euler(hash(i * 13 + r) * 6, hash(i * 3 + r * 5) * 6, hash(i + r * 3) * 6)), V3(z, z * .93, z)); I.setMatrixAt(k, m); I.setColorAt(k++, c.setHex(C[Math.floor(hash(i * 5 + r * 17) * C.length)]).multiplyScalar(.85)); } } I.castShadow = false; I.receiveShadow = true; T.add(I); for (const x of [-26, -4, 18]) add(T, rbox(.6, 22, 4.4, .1), bd, x, 2.4, -22.6);
+  }
+  view(snap) { const a = this.camera.aspect || innerWidth / innerHeight, L = low(), d = lerp(1.24, 1, smooth(1.25, 1.75, a)) * (L ? .93 : 1); this.cam([.2, 5.4 * d, 20.5 * d], [.9, L ? -.55 : -.9, 0], snap); }
+
+  // ---------- the thread, and the wool in your hand ----------
+  yarn() {
+    const nr = this.nr = light() ? 60 : 110, ns = this.ns = light() ? 6 : 9, g = new THREE.BufferGeometry(), N = (nr + 1) * (ns + 1), ix = []; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(N * 2), 2)); for (let i = 0; i < nr; i++) for (let k = 0; k < ns; k++) { const a = i * (ns + 1) + k, b = a + ns + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); } g.setIndex(ix);
+    const o = document.createElement('canvas'); o.width = o.height = 64; const x = o.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 64, 64); for (let i = -64; i < 64; i++) { const s = .62 + .38 * hash(i * 3 + 400); x.strokeStyle = `rgba(${Math.round(218 * s)},${Math.round(196 * s)},${Math.round(160 * s)},${(.12 + .42 * hash(i + 90)).toFixed(2)})`; x.lineWidth = .7 + 1.6 * hash(i + 7); x.beginPath(); x.moveTo(i * 2, 64); x.lineTo(i * 2 + 64, 0); x.stroke(); } const t = this.tx = new THREE.CanvasTexture(o); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const c = this.col = new THREE.Color(FIBRE[this.o.f] || FIBRE.wool), sh = this.o.f === 'silk' ? .42 : this.o.f === 'linen' ? .7 : .95; this.ym = new THREE.MeshStandardMaterial({ color: c.clone().multiplyScalar(1.15), map: t, roughness: sh, emissive: c, emissiveIntensity: .15 }); this.y = new THREE.Mesh(g, this.ym); this.y.frustumCulled = false; this.y.castShadow = true; this.y.receiveShadow = true; this.scene.add(this.y);
+    // single hairs that stick out
+    const h = this.hg = new THREE.PlaneGeometry(1, 1, 1, 4), P = h.attributes.position; for (let i = 0; i < P.count; i++) { const v = P.getY(i) + .5; P.setXYZ(i, P.getX(i) * (1 - v * .45), v, v * v * .35); } h.computeVertexNormals(); this.hm = new THREE.MeshStandardMaterial({ color: c.clone().multiplyScalar(.46), roughness: 1, side: THREE.DoubleSide }); this.nh = light() ? 36 : 80; this.hs = new THREE.InstancedMesh(h, this.hm, this.nh); this.hs.frustumCulled = false; this.hs.castShadow = false; this.scene.add(this.hs); this.n1 = V3(0, 1, 0).cross(D).normalize(); this.n2 = D.clone().cross(this.n1).normalize();
+  }
+  hand() {
+    // the handful itself is many skins over each other, and each shows only the hairs that reach that far
+    const F = this.F, G = this.H = new THREE.Group(), ro = this.o.f === 'silk' ? .45 : this.o.f === 'linen' ? .7 : 1, tx = strands(F.curl), deep = this.col.clone().multiplyScalar(.30), m = new THREE.MeshStandardMaterial({ color: this.col.clone().multiplyScalar(.52), roughness: ro, bumpMap: tx, bumpScale: 4 }), lo = light(), len = !F.curl, L = this.lump = new THREE.Group(), g9 = fluff(1, 3.3, [F.sq[1], F.sq[0], F.sq[2]], lo ? 4 : 7, F.rough), ns = lo ? 6 : 13; L.position.y = .55 + F.sq[0]; G.add(L); G.quaternion.setFromUnitVectors(V3(0, 1, 0), D); this.scene.add(G);
+    for (let i = 0; i <= ns; i++) { const k = i / ns, o = new THREE.Mesh(g9, new THREE.MeshStandardMaterial({ color: deep.clone().lerp(this.col, .16 + .56 * k), roughness: ro, ...(i ? { alphaMap: tx, alphaTest: .10 + .82 * k, side: THREE.DoubleSide } : {}) })); o.scale.setScalar(.86 + (len ? .16 : .26) * k); o.castShadow = i === 0 || i === ns >> 1; o.receiveShadow = true; L.add(o); }
+    // where the hairs run together into the thread
+    const pr = [...Array(15)].map((_, i) => { const v = i / 14; return new THREE.Vector2(lerp(.045, F.sq[1] * .62, v ** 2.1), v * 1.25); }), cn = this.cone = new THREE.Mesh(new THREE.LatheGeometry(pr, lo ? 12 : 22), m); { const P = cn.geometry.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i), a = Math.atan2(P.getZ(i), P.getX(i)), k = 1 + .22 * noise3(Math.cos(a) * 2, y * 2.2, Math.sin(a) * 2) * (y / 1.25); P.setX(i, P.getX(i) * k); P.setZ(i, P.getZ(i) * k); } cn.geometry.computeVertexNormals(); } cn.castShadow = cn.receiveShadow = true; G.add(cn);
+    const n = (lo ? 36 : 84) * (len ? 1.3 : 1) | 0, I = new THREE.InstancedMesh(this.hg, this.hm, n), M9 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V3(0, 1, 0); for (let i = 0; i < n; i++) { const z = 1 - 2 * hash(i + 11), a = hash(i * 7 + 3) * TAU, r = Math.sqrt(1 - z * z), d = V3(r * Math.cos(a), z, r * Math.sin(a)), p = V3(d.x * F.sq[1], .55 + F.sq[0] + d.y * F.sq[0], d.z * F.sq[2]).multiplyScalar(1); p.x *= .95; p.z *= .95; p.y = .55 + F.sq[0] + d.y * F.sq[0] * .90; const e = d.clone().multiplyScalar(len ? .12 : .22).add(V3((hash(i * 13) - .5) * 1.1, len ? (hash(i * 3) < .5 ? -1 : 1) * 1.2 : (hash(i * 17) - .5) * 1.5, (hash(i * 19) - .5) * 1.1)).normalize(); q.setFromUnitVectors(up, e); const l = (len ? .50 : .25) * (.5 + hash(i * 23)); M9.compose(p, q, V3(.019, l, l * 1.6)); I.setMatrixAt(i, M9); } I.castShadow = false; G.add(I);
+    const k9 = lo ? 24 : 64, J = new THREE.InstancedMesh(this.hg, this.hm, k9); for (let i = 0; i < k9; i++) { const a = hash(i * 5 + 1) * TAU, r = F.sq[1] * (.35 + .35 * hash(i * 9)), p = V3(Math.cos(a) * r, 1.05 + .25 * hash(i * 3), Math.sin(a) * r), e = V3(Math.cos(a) * .02, -.05 + .25 * hash(i * 11), Math.sin(a) * .02).sub(p); const l = e.length(); q.setFromUnitVectors(up, e.normalize()); M9.compose(p, q, V3(.016, l, l * .25)); J.setMatrixAt(i, M9); } J.castShadow = false; this.cone.add(J);
+  }
+  rad(t) { return .050 * clamp(t, .4, 3.6) ** .92; }
+  // d: how far from the eye. The thread hangs through a little, and it trembles because it turns
+  at(d, e, v = V3()) { const s = clamp(d / Math.max(.2, e)), w = 4 * s * (1 - s); v.copy(A).addScaledVector(D, d); v.y -= (.03 + .011 * e) * w; const z = Math.sin(this.t * 41 + d * 1.9) * .014 * w * this.wv; v.addScaledVector(this.n1, z); v.y += Math.cos(this.t * 37 + d * 1.6) * .012 * w; return v; }
+  thick(d, e) { const j = (e - d) / STEP, n = this.T.length, a = n - 1 - j, i = Math.floor(a); return lerp(this.T[i] ?? 1, this.T[i + 1] ?? this.T[n - 1] ?? 1, clamp(a - i)); }
+  draw() {
+    const e = this.end ?? this.u, { nr, ns, n1, n2 } = this, g = this.y.geometry, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, p = V3(), loose = this.end !== undefined; let i = 0;
+    for (let a = 0; a <= nr; a++) { const d = lerp(-.35, e, a / nr), t = this.thick(d, this.u), r = this.rad(t) * (loose && a === nr ? .2 : 1); this.at(d, e, p); if (loose) { const s = clamp(d / Math.max(.3, e)) ** 2; p.y += Math.sin(d * 3 + this.t * 30) * .25 * s; p.addScaledVector(n1, Math.cos(d * 2.6 + this.t * 34) * .25 * s); } for (let k = 0; k <= ns; k++) { const w = k / ns * TAU, c = Math.cos(w), s = Math.sin(w), x = n1.x * c + n2.x * s, y = n1.y * c + n2.y * s, z = n1.z * c + n2.z * s; P.setXYZ(i, p.x + x * r, p.y + y * r, p.z + z * r); N.setXYZ(i, x, y, z); U.setXY(i++, k / ns, (d - this.u) * 1.5); } } P.needsUpdate = N.needsUpdate = U.needsUpdate = true;
+    const M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V3(0, 1, 0), sp = U1 / this.nh, f = Math.floor(this.made / sp); for (let k = 0; k < this.nh; k++) { const c = f - k, d = this.u - (this.made - c * sp); if (d < .1 || d > e - .02 || c < -60) { M.makeScale(0, 0, 0); this.hs.setMatrixAt(k, M); continue; } const a = hash(c) * TAU + this.fa * .35, r = this.rad(this.thick(d, this.u)), v = n1.clone().multiplyScalar(Math.cos(a)).addScaledVector(n2, Math.sin(a)), l = (.07 + .11 * hash(c * 3)) * (this.o.f === 'silk' ? .5 : this.o.f === 'linen' ? .7 : 1); this.at(d, e, p).addScaledVector(v, r * .8); q.setFromUnitVectors(up, v.addScaledVector(D, (hash(c * 5) - .3) * 1.8).normalize()); M.compose(p, q, V3(.014, l, l * 1.5)); this.hs.setMatrixAt(k, M); } this.hs.instanceMatrix.needsUpdate = true;
+    const h = this.at(this.u, this.u, p), T = this.T.at(-1) ?? 1, s = lerp(1.06, .72, clamp(this.made / this.need)); this.H.position.copy(h).addScaledVector(D, -.06); this.H.position.y -= this.dn || 0; this.lump.scale.setScalar(s); this.cone.scale.set(clamp(.55 + .45 * T, .6, 1.6) * s, lerp(1, 1.16, clamp(this.v / 9)), clamp(.55 + .45 * T, .6, 1.6) * s); this.tx.offset.set(-this.fa * .03 % 1, 0);
+  }
+  tells() { const m = 2.15 * V0 * this.F.v, V = this.want(), on = this.ph === 'pull' && this.mv; ui.gauge('a', { label: 'Pull', v: clamp((on ? this.v : 0) / m), zone: [V * (1 - this.hw) / m, V * (1 + this.hw) / m], text: !on ? '' : this.v < V * (1 - this.hw) ? 'Too slow' : this.v > V * (1 + this.hw) ? 'Too fast' : 'Even' }); ui.gauge('b', { label: 'Spun', v: clamp(this.made / this.need), text: '' }); }
+  want() { return V0 * this.F.v * this.wv; }
+
+  // ---------- what you do ----------
+  update(dt) { dt = Math.min(dt, .05); if (!this.dead) this.run(dt); this.base(dt); }
+  // how far the finger has moved along the thread, in the same measure as the thread
+  drag() { const c = this.camera, a = c.aspect || 1.7, p = A.clone().addScaledVector(D, U0).project(c), q = A.clone().addScaledVector(D, U1).project(c), x = (q.x - p.x) * a, y = q.y - p.y, l = x * x + y * y, X = input.x * a, Y = input.y, r = this.lx === undefined ? 0 : ((X - this.lx) * x + (Y - this.ly) * y) / l * (U1 - U0); this.lx = X; this.ly = Y; return r; }
+  run(dt) {
+    this.q += dt; this.fire.intensity = 30 * (.8 + .3 * noise3(this.t * 5, 1, 0)); const d = this.drag(), on = input.down && !input.press;
+    this.wv = damp(this.wv, this.ph === 'end' ? .25 : this.wt, 2.4, dt); const w0 = this.wa; this.wa += 5.6 * this.wv * dt; this.fa += (this.ph === 'wind' ? 62 : 44) * this.wv * dt; this.W.userData.run(this.wa, this.fa); if (Math.floor(w0 / PI) !== Math.floor(this.wa / PI) && this.ph !== 'end') sfx('clack', Math.floor(this.wa / PI) % 2 ? 1 : .5); loop('rub', this.ph === 'end' ? 0 : this.ph === 'wind' ? .34 : .13 + .10 * clamp(this.v / 8), this.ph === 'wind' ? 1.5 : .8 + .35 * this.wv);
+    if (this.ph === 'rest') { this.v = 0; if (input.down && this.q > .12) { this.ph = 'pull'; this.q = 0; this.mv = 0; this.ut = this.u = U0; this.v = this.want(); this.P0 = this.T.length; } }
+    else if (this.ph === 'pull') {
+      if (!input.down) return this.wind(dt);
+      if (on && (d > 0 || this.mv)) { if (!this.mv && d > .004) { this.mv = 1; this.q = 0; } this.ut = Math.min(U1, this.ut + clamp(d, 0, 1.3)); } const u0 = this.u; this.u = damp(u0, this.ut, 20, dt); const du = this.u - u0, V = this.want(); if (this.mv) this.v = damp(this.v, du / dt, 10.5, dt);
+      if (du > 1e-5) { const x = V / Math.max(.25, this.v), ok = Math.abs(this.v / V - 1) < this.hw, t = clamp(ok ? 1 + (x - 1) * .35 : x ** .95, .42, 3.3) * (1 + .07 * (1 - .6 * this.st) * noise3(this.made * 1.3, 5, 2)); this.ac = (this.ac || 0) + du; while (this.ac >= STEP) { this.ac -= STEP; this.T.push(t); } this.made += du; this.W.userData.fill(this.made / this.need); }
+      if (this.mv && this.q > .25) { this.ov = this.v > V * (1 + this.hw + .30) * this.F.br * (1 + .06 * ((this.o.lv || 1) - 1)) * (1 + .09 * Math.min(5, this.broke)) ? this.ov + dt : Math.max(0, this.ov - dt * 2); this.sl = this.v < V * (1 - this.hw - .22) && du > .002 ? this.sl + dt : Math.max(0, this.sl - dt); if (this.ov > .11) return this.snap(); if (this.sl > .42 && this.t - (this.fl || -9) > 1.6) { this.fl = this.t; this.sl = 0; ui.flash('It gets lumpy', 'bad'); if (this.o.lesson) ui.hint('Pull a little faster. The thread gets thick when you’re slow.'); } }
+      if (this.u >= U1 - .05) { this.wind(dt); }
+    }
+    else if (this.ph === 'wind') { const k = clamp(this.q / this.wT), e = k * k * (3 - 2 * k); this.u = this.ut = lerp(this.w0, U0, e); this.v = 0; if (k >= 1) { if (this.made >= this.need - .5) return this.finish(); this.ph = 'rest'; this.q = 0; } }
+    else if (this.ph === 'snap') { this.end = Math.max(.25, this.end - dt * 34); this.dn = .9 * smooth(0, .3, this.q) * (1 - smooth(.55, 1.05, this.q)); this.v = 0; if (this.q > .3) { this.u = this.ut = damp(this.u, U0, 6, dt); } if (this.q > 1.1) { this.end = undefined; this.dn = 0; this.u = this.ut = U0; for (let i = 1; i <= 14; i++) if (this.T.length >= i) this.T[this.T.length - i] = 1; if (this.made >= this.need - .5) return this.finish(); this.ph = 'rest'; this.q = .2; } }
+    else this.v = 0;
+    this.draw(); if (this.gone && this.q > .35) this.H.visible = this.y.visible = this.hs.visible = false; if (this.ph !== 'end') { this.view(); this.tells(); }
+  }
+  wind(dt) { // it runs onto the bobbin
+    const l = this.u - U0, n = this.T.length - (this.P0 || 0); this.ph = 'wind'; this.q = 0; this.w0 = this.u; this.wT = .16 + .038 * l; this.mv = 0; this.ov = this.sl = 0; if (l < .4) { this.wT = .08; void dt; return; } sfx('swish', .5); this.pulls++; this.wt = this.beat[this.pulls % this.beat.length]; const L = this.T.slice(-n), m = L.reduce((a, b) => a + b, 0) / (L.length || 1), sd = Math.sqrt(L.reduce((a, b) => a + (b - m) ** 2, 0) / (L.length || 1)); if (l > 4 && m < 1.12 && m > .8 && sd < .12) ui.flash('Fine and even', 'good'); if (this.pulls === 1) ui.hint('The thread winds itself onto the bobbin. Now pull again.'); else if (this.pulls === (this.o.lesson ? 3 : 1)) ui.hint('When the wheel turns faster, pull faster too.'); else ui.hint('');
+  }
+  snap() { this.ph = 'snap'; this.q = 0; this.end = this.u - .3; this.broke++; this.mv = 0; this.ov = this.sl = 0; sfx('snap2'); ui.flash('The thread broke', 'bad'); ui.hint('You tie it on again. Pull a little more slowly.'); }
+  finish() { this.ph = 'fin'; this.q = 0; this.end9(); }
+  skip() { if (this.ph === 'end') return; this.half = 1; this.end9(); }
+  end9() {
+    if (this.ph === 'end') return; this.ph = 'end'; this.q = 0; this.end = undefined; this.dn = 0; this.u = this.ut = U0; this.W.userData.fill(1); this.made = Math.max(this.made, this.need); stopLoops(); ui.clear(); ui.hint(''); ui.step(1); ui.buttons([]); const L = this.T.length ? this.T : [1], m = L.reduce((a, b) => a + b, 0) / L.length, sd = Math.sqrt(L.reduce((a, b) => a + (b - m) ** 2, 0) / L.length), up = v => lerp(v, 1, this.st * .4), a = up(this.half ? .5 : clamp(1 - Math.max(0, m - 1.03) / .75 - Math.max(0, .82 - m) * 1.1)), b = up(this.half ? .5 : clamp(1 - Math.max(0, sd - .045) * 1.75)), c = up(this.half ? .5 : clamp(1 - .28 * this.broke)), R = [['Fineness', a], ['Evenness', b], ['Strength', c]]; this.res = { q: clamp(.46 * a + .40 * b + .14 * c - .02), bars: R }; sfx('good'); this.ease = 2; const s = low(); this.gone = 1; this.cam([A.x - (s ? 3.2 : 3.6), 4.3, s ? 8.4 : 9.2], [A.x + (s ? 3.0 : .9), s ? .4 : -.75, -1.7]);
+    this.wait = setTimeout(() => { if (this.dead) return; const r = this.o.describe?.(this.res) || { name: this.o.title, grade: String(Math.round(this.res.q * 100)), bars: R }; sfx('done'); ui.reveal({ ...r, buttons: [{ label: 'Take it', pri: 1, key: 'E', code: 'KeyE', fn: () => this.o.onDone(this.res) }] }); }, 1300);
+  }
+  auto() { if (this.ph === 'end') return; this.T = Array(400).fill(0).map((_, i) => 1 + .06 * Math.sin(i * .7)); this.end9(); }
+  dispose() { this.dead = 1; clearTimeout(this.wait); super.dispose(); }
+}
+return { Spin };
+})();
+const { Spin } = $craft_spin;
 // ---- craft_print.js
 const $craft_print = (() => {
 // Printing a pattern on cloth. Every colour has a block of its own, with that part of the drawing cut into it. You dab it into the ink, hold it over the marks and press it down, square after square.
@@ -472,6 +582,7 @@ export const MACH = {
   p: { up: 'cprint', at: 'table', n: 'The printing blocks', sub: 'Your own drawing, pressed onto the cloth by hand', neu: 'Draw a new one', none: 'You haven’t drawn anything yet. One flower is enough to begin with.', go: 'Print it', stuff: 'The cloth and the ink cost', did: 'printed', where: 'You need printing blocks for that. Dorothea Whetstone sells the tools.', lack: 'You have to print it first.' },
   d: { up: 'cvat', at: 'vat', n: 'The vat', sub: 'Any colour that you can mix', neu: 'Mix a new colour', none: 'You haven’t mixed a colour yet.', go: 'Dye it', stuff: 'The cloth and the dye cost', did: 'dyed', where: 'You need a vat for that. Hamish Staveley makes them.', lack: 'You have to dye it first.' },
   e: { up: 'choop', at: 'table', n: 'Embroidery', where: 'You need a hoop for that. Jasper Sedge makes them.' },
+  s: { up: 'cwheel', at: 'wheel', n: 'The spinning wheel', sub: 'The finer the thread, the better the cloth', where: 'You need a spinning wheel for that. Jasper Sedge builds them.' },
 };
 export const lv9 = k => S.up?.[MACH[k].up] || 0, kindOf = m => m.p === OWN ? entry(m.d)?.k || 'w' : 'd', any9 = () => ['w', 'p', 'd'].some(k => lv9(k) > 0);
 const LEN = k => lv9(k) > 1 ? [4, 8, 12, 20] : [4, 8, 12], BASE = 0xf1ece0; // plain white cloth goes into the vat
@@ -503,15 +614,17 @@ export const book = g => (on9 = g ? () => g : null, tidy(), {
 });
 
 // ---------- at the loom, the printing table and the vat ----------
-const at = { w: { f: 'wool', n: 8 }, p: { f: 'cotton', n: 8, c: BASE }, d: { f: 'linen', n: 8 } };
+const at = { s: { f: 'wool', n: 8 }, w: { f: 'wool', n: 8 }, p: { f: 'cotton', n: 8, c: BASE }, d: { f: 'linen', n: 8 } };
 // The cloth that comes out, the plain cloth that it takes, and what all of it costs
 const matOf = (k, e, A) => k === 'w' ? { f: A.f, c: mainC(e), p: OWN, d: e.id, s: 3 } : k === 'p' ? { f: A.f, c: A.c, p: OWN, d: e.id, s: 3 } : { f: A.f, c: e.c };
-function costs(k, e, A) { const p = FAB[A.f].p, n = A.n; if (k === 'w') return { c: Math.round(T.less(n * p * .6)), b: null }; const b = { f: A.f, c: k === 'p' ? A.c : BASE }, K = matKey(b), own = Math.min(n, cl().st[K] || 0), miss = r1(n - own), c = Math.round(T.less((homemade(b) ? 0 : miss * p) + n * (k === 'p' ? p * .05 + .5 : p * .03 + .4))); return { c, b, K, own, lack: homemade(b) ? miss : 0 }; }
+function costs(k, e, A) { const p = FAB[A.f].p, n = A.n; if (k === 'w') { const y = cl().ya[A.f], ya = Math.min(n, y?.n || 0); return { c: Math.round(T.less(r1(n - ya) * p * .6)), b: null, ya, yq: y?.q || 0 }; } const b = { f: A.f, c: k === 'p' ? A.c : BASE }, K = matKey(b), own = Math.min(n, cl().st[K] || 0), miss = r1(n - own), c = Math.round(T.less((homemade(b) ? 0 : miss * p) + n * (k === 'p' ? p * .05 + .5 : p * .03 + .4))); return { c, b, K, own, lack: homemade(b) ? miss : 0 }; }
 const HEART = 4, knows = k => (cl().mk9[k] || 0) >= HEART && (cl().hq9[k] || 0) >= .7, heartQ = k => Math.min(cl().hq9[k] || 0, .76 + .03 * lv9(k));
 function bring(k, e, A, q, m = matOf(k, e, A)) { // onto the shelf
-  const z = cl(), key = matKey(m), had = z.st[key] || 0, o = z.cq[key] ?? q; z.cq[key] = Math.round((o * had + q * A.n) / (had + A.n) * 1000) / 1000; z.st[key] = r1(had + A.n); z.mk9[k] = (z.mk9[k] || 0) + 1; z.hq9[k] = Math.max(z.hq9[k] || 0, q); const K = Object.keys(z.cq); if (K.length > 90) for (const x of K) if (!z.st[x]) delete z.cq[x]; if (k !== 'd') e.z = z.tk = (z.tk || 0) + 1; if (k === 'w') z.lo = key; else if (k === 'd') z.va = e.c; else z.pr = e.L.find(o => o[1] >= 0)?.[1] ?? z.pr; /* what stands on the loom, in the vat and in the tray (loomkit.js) */ gain(16 + 26 * q); G.workTime(.35 + .02 * A.n); changed('stock'); G.save(); return m;
+  const z = cl(), key = matKey(m), had = z.st[key] || 0, o = z.cq[key] ?? q; z.cq[key] = Math.round((o * had + q * A.n) / (had + A.n) * 1000) / 1000; z.st[key] = r1(had + A.n); z.mk9[k] = (z.mk9[k] || 0) + 1; z.hq9[k] = Math.max(z.hq9[k] || 0, q); if (k === 'w') { const y = (had * (z.cy[key] || 0) + A.n * yarn9(A)) / (had + A.n); if (y > .004) z.cy[key] = Math.round(y * 1000) / 1000; else delete z.cy[key]; } const K = Object.keys(z.cq); if (K.length > 90) for (const x of K) if (!z.st[x]) { delete z.cq[x]; delete z.cy[x]; } if (k !== 'd') e.z = z.tk = (z.tk || 0) + 1; if (k === 'w') z.lo = key; else if (k === 'd') z.va = e.c; else z.pr = e.L.find(o => o[1] >= 0)?.[1] ?? z.pr; /* what stands on the loom, in the vat and in the tray (loomkit.js) */ gain(16 + 26 * q); G.workTime(.35 + .02 * A.n); changed('stock'); G.save(); return m;
 }
-function pay(k, e, A) { const c = costs(k, e, A), st = cl().st; S.money -= c.c; if (c.own) { st[c.K] = r1(st[c.K] - c.own); if (st[c.K] < .1) delete st[c.K]; } return () => { S.money += c.c; if (c.own) cl().st[c.K] = r1((cl().st[c.K] || 0) + c.own); changed('stock'); G.save(); }; }
+// What your own thread adds to the cloth. y9: how much of it was your own, and how good
+const yarn9 = A => A.y9 ? A.y9[0] * (.10 + .20 * A.y9[1]) : 0;
+function pay(k, e, A) { const c = costs(k, e, A), st = cl().st, Y = cl().ya; A.y9 = c.ya ? [c.ya / A.n, c.yq] : null; if (c.ya) { S.money -= c.c; const o = Y[A.f]; o.n = r1(o.n - c.ya); if (o.n < .1) delete Y[A.f]; return () => { S.money += c.c; const q = Y[A.f] ||= { n: 0, q: c.yq }; q.q = (q.q * q.n + c.yq * c.ya) / (q.n + c.ya); q.n = r1(q.n + c.ya); changed('stock'); G.save(); }; } S.money -= c.c; if (c.own) { st[c.K] = r1(st[c.K] - c.own); if (st[c.K] < .1) delete st[c.K]; } return () => { S.money += c.c; if (c.own) cl().st[c.K] = r1((cl().st[c.K] || 0) + c.own); changed('stock'); G.save(); }; }
 // pre: { id, f, c, n, need: [how much, the cut] } what should be chosen already, and what it is for
 export function shed(k, pre = {}) {
   const M = MACH[k], A = at[k], fabs = GOOD9[k].filter(f => T.fabs().includes(f)), goal = pre.need; if (lv9(k) < 1) return toast(M.where, '', 5000); if (pre.f) A.f = pre.f; if (pre.c !== undefined && k === 'p') A.c = pre.c; if (pre.id) A.id = pre.id; if (!fabs.includes(A.f)) A.f = fabs[0]; if (goal) A.n = LEN(k).find(n => n >= goal[0]) || LEN(k).at(-1); if (!LEN(k).includes(A.n)) A.n = 8;
@@ -519,9 +632,9 @@ export function shed(k, pre = {}) {
     const L = list(k), e = L.find(q => q.id === A.id) || L[0], K = P.kit; if (!e) return [P.empty(M.none), el('div', 'acts', btn(M.neu, () => think(k), { pri: 1 }))]; A.id = e.id; const m = matOf(k, e, A), c = costs(k, e, A), poor = c.c > S.money, have = cl().st[matKey(m)] || 0, pic = k === 'd' ? pot(e.c) : swatch(e, 440, 250, e.k === 'w' ? .55 : .7, k === 'p' ? A.c : 0); pic.className = 'pw9big';
     return P.split(el('div', '', P.grid(...L.map(q => K.cell(k === 'd' ? pot(q.c) : small9(q, k === 'p' ? (q.id === A.id ? A.c : BASE) : 0), q.n || nameOf(k, q), sum(k, q), null, () => { A.id = q.id; again(); }, q.id === e.id ? 'on pw9c' : 'pw9c'))), el('div', 'acts', btn(M.neu, () => think(k)))),
       el('div', 'gside', pic, el('div', 'bigv', big(matName(m))), el('p', 'note', about(k, e)), el('div', 'pw9x', btn('Change it', () => think(k, e)), goal ? null : btn('Cross it out', () => P.sheet('Cross it out?', e.n || nameOf(k, e), () => [el('p', 'note', 'Whatever you have made of it stays as it is. It only disappears from this book.'), el('div', 'acts', btn('Cross it out', () => { cross(k, e); close(true); shed(k); }, { pri: 1 }), btn('Keep it', () => { close(true); shed(k); }))], { size: 'small' }))), P.h4('Which cloth?'), K.tabs(fabs.map(f => [f, FAB[f].n]), A.f, f => { A.f = f; again(); }), ...(k === 'p' ? [P.h4('The cloth under it'), el('div', 'cdots pw9g', [...TONES, ...list('d').map(q => q.c)].map(t => { const b = el('button', t === A.c ? 'on' : ''); b.style.background = '#' + t.toString(16).padStart(6, '0'); b.setAttribute('aria-label', `Ground ${toneOf(t)}`); b.onclick = ev => { ev.stopPropagation(); sfx('click'); A.c = t; again(); }; return b; }))] : []),
-        P.h4('How much of it?'), K.tabs(LEN(k).map(n => [n, `${n} metres`]), A.n, n => { A.n = n; again(); }), K.stat(M.stuff, crowns(c.c)), c.own ? K.stat('From your shelf', `${m1(c.own)} of plain cloth`) : null, have ? K.stat('You have', `${m1(have)}, judged ${Math.round((cl().cq[matKey(m)] ?? .7) * 100)}`) : null,
+        P.h4('How much of it?'), K.tabs(LEN(k).map(n => [n, `${n} metres`]), A.n, n => { A.n = n; again(); }), K.stat(M.stuff, crowns(c.c)), c.ya ? K.stat('Your own thread', `${c.ya < A.n ? `For ${m1(c.ya)}` : 'For all of it'}, judged ${Math.round(c.yq * 100)}`) : null, c.own ? K.stat('From your shelf', `${m1(c.own)} of plain cloth`) : null, have ? K.stat('You have', `${m1(have)}, judged ${Math.round((cl().cq[matKey(m)] ?? .7) * 100)}`) : null,
         el('div', 'acts', btn(M.go, () => work(k, e, A, goal), { pri: 1, key: 'E', code: 'KeyE', off: poor || !!c.lack }), knows(k) ? btn(`By heart: ${Math.round(heartQ(k) * 100)}`, () => { pay(k, e, A); const q = heartQ(k); bring(k, e, A, q); sfx('done'); told(m, A.n, q); if (goal) { close(true); T.plan(goal[1]); } else again(); }, { off: poor || !!c.lack }) : null),
-        poor ? el('p', 'warn', `You only have ${crowns(Math.floor(S.money))}.`) : c.lack ? el('p', 'warn', `You need ${m1(c.lack)} more of the cloth in that colour. Dye it first.`) : !knows(k) && (cl().mk9[k] || 0) > 1 ? el('p', 'note', (cl().mk9[k] || 0) < HEART ? `${HEART - cl().mk9[k]} more, and you can do it by heart.` : 'Once one of them is judged 70 or better, you can do it by heart.') : null));
+        poor ? el('p', 'warn', `You only have ${crowns(Math.floor(S.money))}.`) : c.lack ? el('p', 'warn', `You need ${m1(c.lack)} more of the cloth in that colour. Dye it first.`) : !knows(k) && (cl().mk9[k] || 0) > 1 ? el('p', 'note', (cl().mk9[k] || 0) < HEART ? `${HEART - cl().mk9[k]} more, and you can do it by heart.` : 'Once one of them is judged 70 or better, you can do it by heart.') : null, k === 'w' && !c.ya ? el('p', 'note', lv9('s') ? 'If you spin the thread yourself, the cloth is worth more.' : 'With a spinning wheel you could make the thread as well. Jasper Sedge builds one.') : null));
   });
 }
 const pot = c => { const o = document.createElement('canvas'); o.width = 220; o.height = 130; const x = o.getContext('2d'), g = x.createLinearGradient(0, 0, 220, 130), h = '#' + c.toString(16).padStart(6, '0'); x.fillStyle = h; x.fillRect(0, 0, 220, 130); g.addColorStop(0, 'rgba(255,255,255,.16)'); g.addColorStop(.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.22)'); x.fillStyle = g; x.fillRect(0, 0, 220, 130); return o; };
@@ -534,11 +647,39 @@ function think(k, e) { close(true); return T.draw(null, () => shed(k), null, { k
 function work(k, e, A, goal) {
   close(true); const B = { ...A }, m = matOf(k, e, B), n = cl().mk9[k] || 0, lv = lv9(k); let out = null; const undo = pay(k, e, B), back = () => T.home(MACH[k].at), o = { e, m, n: B.n, title: e.n || nameOf(k, e), sub: `${m1(B.n)} of ${FAB[B.f].n.toLowerCase()}`, lesson: !n, steady: Math.min(.8, .07 * Math.min(6, n) + .14 * (lv - 1) + .06 * sk('clsteady')), lv,
     onCancel: started => { const give = () => { undo(); back().then(() => shed(k)); }; if (!started) return give(); P.sheet('Stop here?', 'You take it off again and put everything back. Nothing is lost.', () => el('div', 'acts', btn('Keep working', () => close(), { pri: 1 }), btn('Stop', () => { close(true); give(); })), { size: 'small' }); },
-    describe: r => { out = clamp9(r.q + .04 * sk('w:touch')); return { name: big(matName(m)), grade: String(Math.round(out * 100)), bars: r.bars, text: `${m1(B.n)}. Whatever you sew out of it is worth ${Math.round((1.25 + .35 * out - 1) * 100)}% more.` }; },
+    describe: r => { out = clamp9(r.q + .04 * sk('w:touch')); return { name: big(matName(m)), grade: String(Math.round(out * 100)), bars: r.bars, text: `${m1(B.n)}. Whatever you sew out of it is worth ${Math.round((1.25 + .35 * out + yarn9(B) - 1) * 100)}% more.` }; },
     onDone: () => { if (out === null) return; const q = out; out = null; bring(k, e, B, q, m); back().then(() => { told(m, B.n, q); if (goal) T.plan(goal[1]); else shed(k); }); } };
   return G.stage(() => new { w: Loom, p: PrintBench, d: Vat }[k](o), T.room());
 }
 const clamp9 = v => Math.min(1, Math.max(0, Math.round(v * 1000) / 1000));
+// ---------- at the spinning wheel ----------
+// What it is called before it is thread, what the farm calls it, and how it wants to be treated
+const FIB = { wool: ['Wool', 'wool', 'It’s warm and springy, and it forgives you a lot.', 'hank of wool', 'hanks of wool'], linen: ['Flax', 'flax', 'The hairs are as long as your arm. It likes to be pulled a little faster.', 'handful of flax', 'handfuls of flax'], cotton: ['Cotton', '', 'The hairs are short, so it breaks easily. Pull it slowly.'], silk: ['Silk', '', 'The finest of them all. It wants to be pulled quickly, and it forgives you very little.'] };
+const hank = (c, w, h) => { // two strands that are twisted round each other
+  const o = document.createElement('canvas'); o.width = w; o.height = h; const x = o.getContext('2d'), C = [c >> 16 & 255, c >> 8 & 255, c & 255], tone = k => `rgb(${C.map(v => Math.min(255, Math.round(v * k))).join()})`, N = 120, M = 26, at = (t, s) => { const a = t * Math.PI * 4.5 + s * Math.PI, e = Math.sin(Math.PI * Math.min(1, Math.max(0, t))) ** .55; return [w * (.07 + .86 * t), h / 2 + Math.sin(a) * h * .135 * e, Math.cos(a), h * (.060 + .125 * e)]; }; x.fillStyle = '#2a211b'; x.fillRect(0, 0, w, h); x.lineWidth = h / 74;
+  for (let j = 0; j < N; j++) for (const s of Math.cos((j + .5) / N * Math.PI * 4.5) < 0 ? [0, 1] : [1, 0]) { const p = at(j / N, s), q = at((j + 1.35) / N, s); for (let i = 0; i <= M; i++) { const u = (i / M) * 2 - 1, lit = .40 + .62 * Math.sqrt(Math.max(0, 1 - (u + .22) ** 2 * .80)) * (.80 + .20 * p[2]), g = ((i * 7919 + s * 31) % 17) / 110; x.strokeStyle = tone(lit + g - .06); x.beginPath(); x.moveTo(p[0], p[1] + u * p[3]); x.lineTo(q[0], q[1] + u * q[3]); x.stroke(); } }
+  return o;
+};// One hank from the farm is enough for three metres. What is missing is bought
+const raw = A => { const g = FIB[A.f][1], own = g ? Math.min(Math.ceil(A.n / 3), Farm.count(g)) : 0; return { g, own, c: Math.round(T.less(Math.max(0, A.n - own * 3) * FAB[A.f].p * .32)) }; };
+function fetch9(A) { const c = raw(A); S.money -= c.c; if (c.own) Farm.take(c.g, c.own); return () => { S.money += c.c; if (c.own) Farm.put9(c.g, c.own); changed('stock'); G.save(); }; }
+function spun(A, q) { const z = cl(), y = z.ya[A.f] ||= { n: 0, q: 0 }; y.q = Math.round((y.q * y.n + q * A.n) / (y.n + A.n) * 1000) / 1000; y.n = r1(y.n + A.n); z.sp = A.f; z.mk9.s = (z.mk9.s || 0) + 1; z.hq9.s = Math.max(z.hq9.s || 0, q); gain(10 + 18 * q); G.workTime(.25 + .015 * A.n); changed('stock'); G.save(); toast(`Thread for ${m1(A.n)} of ${FAB[A.f].n.toLowerCase()}, judged ${Math.round(q * 100)}. ${lv9('w') ? 'The loom takes it first.' : 'You need a loom to make cloth out of it.'}`, 'good', 6000); }
+export function wheel(pre = {}) {
+  const M = MACH.s, A = at.s, L = GOOD9.w.filter(f => T.fabs().includes(f)); if (lv9('s') < 1) return toast(M.where, '', 5000); if (pre.f) A.f = pre.f; if (!L.includes(A.f)) A.f = L[0]; if (!LEN('s').includes(A.n)) A.n = 8;
+  P.sheet(M.n, M.sub, again => {
+    const K = P.kit, [n, , t, one, more] = FIB[A.f], c = raw(A), y = cl().ya[A.f], poor = c.c > S.money, pic = hank(FIBRE[A.f], 440, 140), N = cl().mk9.s || 0; pic.className = 'pw9big';
+    return P.split(el('div', '', P.grid(...L.map(f => K.cell(hank(FIBRE[f], 220, 130), FIB[f][0], cl().ya[f]?.n ? `Thread for ${m1(cl().ya[f].n)}` : 'No thread yet', null, () => { A.f = f; again(); }, f === A.f ? 'on pw9c' : 'pw9c')))),
+      el('div', 'gside', pic, el('div', 'bigv', n), el('p', 'note', t), P.h4('How much of it?'), K.tabs(LEN('s').map(v => [v, `For ${v} metres`]), A.n, v => { A.n = v; again(); }), c.own ? K.stat('From your farm', `${c.own} ${c.own > 1 ? more : one}`) : null, K.stat(`The ${n.toLowerCase()} costs`, crowns(c.c)), y?.n ? K.stat('You have', `Thread for ${m1(y.n)}, judged ${Math.round(y.q * 100)}`) : null,
+        el('div', 'acts', btn('Spin it', () => spin9(A), { pri: 1, key: 'E', code: 'KeyE', off: poor }), knows('s') ? btn(`By heart: ${Math.round(heartQ('s') * 100)}`, () => { fetch9(A); sfx('done'); spun(A, heartQ('s')); again(); }, { off: poor }) : null),
+        poor ? el('p', 'warn', `You only have ${crowns(Math.floor(S.money))}.`) : !knows('s') && N > 1 ? el('p', 'note', N < HEART ? `${HEART - N} more, and you can do it by heart.` : 'Once one of them is judged 70 or better, you can do it by heart.') : null));
+  });
+}
+function spin9(A) {
+  close(true); const B = { ...A }, n = cl().mk9.s || 0, lv = lv9('s'), undo = fetch9(B), back = () => T.home('wheel'); let out = null;
+  return G.stage(() => new Spin({ f: B.f, title: FIB[B.f][0], sub: `Thread for ${m1(B.n)} of ${FAB[B.f].n.toLowerCase()}`, lesson: !n, steady: Math.min(.8, .07 * Math.min(6, n) + .14 * (lv - 1) + .06 * sk('clsteady')), lv,
+    onCancel: started => { const give = () => { undo(); back().then(() => wheel()); }; if (!started) return give(); P.sheet('Stop here?', 'You take the thread off again and put everything back. Nothing is lost.', () => el('div', 'acts', btn('Keep working', () => close(), { pri: 1 }), btn('Stop', () => { close(true); give(); })), { size: 'small' }); },
+    describe: r => { out = clamp9(r.q + .04 * sk('w:touch')); return { name: { wool: 'Wool thread', linen: 'Linen thread', cotton: 'Cotton thread', silk: 'Silk thread' }[B.f], grade: String(Math.round(out * 100)), bars: r.bars, text: `Enough for ${m1(B.n)} of cloth. It will be worth about ${Math.round((.10 + .20 * out) / 1.5 * 100)}% more than cloth out of bought thread.` }; },
+    onDone: () => { if (out === null) return; const q = out; out = null; back().then(() => { spun(B, q); wheel(); }); } }), T.room());
+}
 // ---------- in the hoop ----------
 // How long it takes, in hours of the day. A better frame makes it quicker
 export const hours9 = g => { const s = sewn(g); return s.a ? (.2 + s.a / 260) * [1, 1, .67, .5][lv9('e')] : 0; };
@@ -560,5 +701,5 @@ export function hoop(g, then, back) {
 }
 // There isn't enough of your own cloth for a design: straight to the place where it is made. d: the cut that it is for
 export function lacks(q, d) { const k = kindOf(q.m); if (!T.mine() || lv9(k) < 1) return toast(`You need ${m1(q.buy)} more of ${matName(q.m)}. ${!T.mine() && lv9(k) ? 'You have to make it in your own workshop.' : MACH[k].where}`, 'bad', 6000); close(true); return shed(k, { id: k === 'd' ? q.m.c : q.m.d, f: q.m.f, c: q.m.c, need: [q.buy, d] }); }
-export const worth = g => rare(g, k => cl().cq[k]);
+export const worth = g => rare(g, k => cl().cq[k], k => cl().cy[k]);
 void tone9; void TRY; void isCloth; void metreCost;
