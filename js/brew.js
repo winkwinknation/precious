@@ -81,6 +81,14 @@ export function judge(sc, iq, y, tq = [], L = 0) {
   let w = 0, s = 0; for (const [k, q] of all) { w += WT[k]; s += WT[k] * q; } const hand = s / w; return clamp(hand * (.74 + .26 * iq) + Math.min(.05, (S.bw?.yc?.[y]?.g || 0) * .004) + (lv('ice') ? .02 : 0) + (homeStep('channel') ? .02 : 0) + .01 * sk('btaste') + sk('w:yeast') + .5 * sk('w:touch'), .08, 1);
 }
 export const ready = t => now() - t.at >= t.L, leftH = t => Math.max(0, t.L - (now() - t.at)), canTend = t => !ready(t) && t.td < S.day;
+// Where a brew is and when it is done, in words. People went looking for their beer after the last step, because nothing said that it stays in the tun
+export const dueSay = t => { const T = Math.ceil(t.at + t.L), d = Math.floor(T / 24), h = T % 24; return ready(t) ? 'now' : `${d === S.day ? 'today' : d === S.day + 1 ? 'tomorrow' : `on day ${d}`}, about ${h}:00`; };
+export const says = t => { const D = def(t.k); return [D ? D.n : 'Your own', ready(t) ? 'done!' : `done on day ${Math.floor(Math.ceil(t.at + t.L) / 24)}`]; }; // what stands on the slate
+const nm9 = q => { const D = def(q.k); return D ? 'The ' + D.n.toLowerCase() : 'Your own brew'; }, whose = () => pupil() ? 'Hamish’s tun' : tuns() > 1 ? 'its tun' : 'the tun';
+export const AT9 = { mash: 'the mash tun', boil: 'the copper', press: 'the press', mix: 'the tub', still: 'the still', yeast: 'the tun' };
+export const tunSay = t => ready(t) ? `${nm9(t)} is done. Go to ${whose()} and fill it into barrels.` : `${nm9(t)} is working in ${whose()}. It will be done ${dueSay(t)}.`;
+// what has to be done next, for the note at the top of the screen. k: only this drink
+export function next9(k) { const b = S.bw; if (!b) return ''; if (b.cur) return `${nm9(b.cur)} isn’t finished yet. Go on at ${AT9[b.cur.w[b.cur.s]]}.`; const t = b.t.filter(t => !k || t.k === k).sort((x, y) => leftH(x) - leftH(y))[0]; return !t ? '' : tunSay(t) + (canTend(t) ? ' If you look after it there once a day, it turns out better.' : ''); }
 export function tended(t, q) { t.td = S.day; t.tq.push(clamp(q)); hooks.clock?.(HOURS.tend); gain(6); changed('brew'); }
 // into the barrels
 export const used = () => (S.bw?.c || []).reduce((a, c) => a + c.n, 0), spare = () => Math.max(0, Math.min(racks(), bw().br.n) - used());
@@ -172,7 +180,7 @@ export function malted(k, n, q) { const [g] = MALT[k]; const iq = use(g, n); put
 // ---------- every morning ----------
 export function morning(L, sale) {
   if (!own()) { if (!known() && S.day >= 5 && rankAny() >= 1 && S.debt <= 0 && !S.seen.brew9) { S.seen.brew9 = S.day; bw().k = S.day; L.push('There’s a letter from the lighthouse. “The old brewhouse is for sale, the one with the tall chimney, at the end of the row. It hasn’t smelled of malt down here for eleven years, and the whole harbour misses it. The key is with me. Tobit Gull.”'); } return; }
-  tick(); const b = bw(), rd = b.t.filter(t => ready(t) && !t.tl); for (const t of rd) t.tl = 1; if (rd.length) L.push(rd.length === 1 ? `The ${def(rd[0].k)?.n.toLowerCase() || 'brew'} in one of your tuns is done. You can fill the barrels.` : `The brews in ${rd.length} of your tuns are done. You can fill the barrels.`); const o = fresh(); if (o) L.push(`${hooks.short?.(o.w) || WANT[o.w].n} would like ${o.n} ${o.n === 1 ? 'barrel' : 'barrels'} of ${def(o.k).n.toLowerCase()} from your brewhouse.`);
+  tick(); const b = bw(), rd = b.t.filter(t => ready(t) && !t.tl); for (const t of rd) t.tl = 1; if (rd.length) L.push(rd.length === 1 ? `The ${def(rd[0].k)?.n.toLowerCase() || 'brew'} in one of your tuns is done. Go to the tun and fill it into barrels.` : `The brews in ${rd.length} of your tuns are done. Go to the tuns and fill them into barrels.`); const o = fresh(); if (o) L.push(`${hooks.short?.(o.w) || WANT[o.w].n} would like ${o.n} ${o.n === 1 ? 'barrel' : 'barrels'} of ${def(o.k).n.toLowerCase()} from your brewhouse.`);
   if (sale) for (const a of auctioned()) L.push(`${a.n} bottles of your ${def(a.k).n.toLowerCase()} went under the hammer at the auction house, for ${a.p.toLocaleString('en-US')} crowns.`);
 }
 void awake; void lerp;

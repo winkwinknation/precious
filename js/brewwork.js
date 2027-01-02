@@ -8,7 +8,7 @@ import { sfx, loop, stopLoops } from './audio.js';
 import { craft as ui, toast, hud } from './ui.js';
 import * as B from './brew.js';
 import { STUFF, WORK, YEAST, MALT } from './brewstuff.js';
-import { AT, TUN, TR, TH, RIM, cask, side, hooks as room9 } from './brewroom.js';
+import { AT, TUN, TR, TH, RIM, cask, side, front9, slate9, hooks as room9 } from './brewroom.js';
 import { W2, rod, mul } from './indoors.js';
 
 const say = (m, t) => input.touch ? t : m, HOLD = () => say('Hold the mouse button', 'Hold your finger down'), ray = new THREE.Raycaster(), P2 = new THREE.Vector2(), PL = new THREE.Plane(), Q = V3(), UP = V3(0, 1, 0), O = new THREE.Object3D(), C = new THREE.Color(), rnd = (a, b) => a + Math.random() * (b - a);
@@ -275,13 +275,15 @@ export function go(I) {
 const S9 = () => B.bw().cur;
 
 // ---------- what stands around when nobody is working on it: the tuns bubble, and whatever you left stays where it is ----------
+// the slate on a tun says what is in it
+const down9 = q => { if (!q.S) return; q.S.parent?.remove(q.S); q.S.traverse(o => o.geometry?.dispose?.()); q.S = null; }, hang9 = (I, q) => { const [a, c] = B.says(q.t), k = a + '|' + c; if (q.sk === k) return; q.sk = k; down9(q); const [x, z] = TUN[q.tun], [u, v] = front9(q.tun), g = q.S = slate9(a, c); g.position.set(x + u * (TR + .045), .88, z + v * (TR + .045)); g.rotation.y = Math.atan2(u, v); I.scene.add(g); };
 export function dress(I) {
-  const bw = I.bw; if (!bw || !I.scene) return; for (const q of bw.live || []) q.P.drop(); bw.live = []; if (I.def.id !== 'brewhouse' && I.def.id !== 'sm_brew') return; const b = B.bw(); for (const t of b.t) { const p = t.p ?? 0; if (!TUN[p]) continue; const [x, z] = TUN[p], L = look(t); const P = new Pool(I.scene, x, .92, z, TR - .035, L.col, { lite: 1, fc: L.foam > .5 ? [.92, .85, .68] : L.col.map(v => Math.min(1, v * 1.5 + .16)), fh: .05 }); const q = { tun: p, t, P, foam: L.foam }; P.toFoam(act(t) * (L.foam > .5 ? 1 : .35), 60, 1); P.update(.02); bw.live.push(q); }
+  const bw = I.bw; if (!bw || !I.scene) return; for (const q of bw.live || []) { q.P.drop(); down9(q); } bw.live = []; if (I.def.id !== 'brewhouse' && I.def.id !== 'sm_brew') return; const b = B.bw(); for (const t of b.t) { const p = t.p ?? 0; if (!TUN[p]) continue; const [x, z] = TUN[p], L = look(t); const P = new Pool(I.scene, x, .92, z, TR - .035, L.col, { lite: 1, fc: L.foam > .5 ? [.92, .85, .68] : L.col.map(v => Math.min(1, v * 1.5 + .16)), fh: .05 }); const q = { tun: p, t, P, foam: L.foam }; P.toFoam(act(t) * (L.foam > .5 ? 1 : .35), 60, 1); P.update(.02); hang9(I, q); bw.live.push(q); }
   const c = b.cur; if (c && !W9) { const t = c.w[c.s], L = look(c), at = { boil: [...AT.mash, 1.1, .905], yeast: [...AT.kettle, 1.0, .955], mix: [...AT.mix, .8, .425] }[t]; if (at && c.s > 0) { const P = new Pool(I.scene, at[0], at[2], at[1], at[3], L.col, { lite: 1 }); P.toFoam(.2, 60, 1); P.update(.02); bw.live.push({ P, foam: 0 }); } }
 }
 // how busy the yeast is
 const act = t => { const p = clamp((B.now() - t.at) / Math.max(1, t.L)); return smooth(0, .12, p) * (1 - .85 * smooth(.55, 1, p)); };
-let tk = 0; export function tick(I, dt) { const L = I.bw?.live; if (!L?.length) return; const p = I.camera.position; tk += dt; for (const q of L) { const d = Math.hypot(p.x - q.P.x, p.z - q.P.z); if (d > 5 || !q.P.m.visible) continue; if (q.t) { const a = act(q.t); if (Math.random() < dt * (1 + 16 * a)) { const w = Math.random() * TAU, r = Math.sqrt(Math.random()) * q.P.R * .9; q.P.poke(Math.cos(w) * r, Math.sin(w) * r, .010, .06); if (d < 2.6 && Math.random() < .25) sfx('bubble', .10 + .10 * a); } if (tk > .5) q.P.toFoam(a * (q.foam > .5 ? 1 : .35), .8, .5); } q.P.update(dt); } if (tk > .5) tk = 0; }
+let tk = 0; export function tick(I, dt) { const L = I.bw?.live; if (!L?.length) return; const p = I.camera.position; tk += dt; for (const q of L) { if (q.t && tk > .5) hang9(I, q); const d = Math.hypot(p.x - q.P.x, p.z - q.P.z); if (d > 5 || !q.P.m.visible) continue; if (q.t) { const a = act(q.t); if (Math.random() < dt * (1 + 16 * a)) { const w = Math.random() * TAU, r = Math.sqrt(Math.random()) * q.P.R * .9; q.P.poke(Math.cos(w) * r, Math.sin(w) * r, .010, .06); if (d < 2.6 && Math.random() < .25) sfx('bubble', .10 + .10 * a); } if (tk > .5) q.P.toFoam(a * (q.foam > .5 ? 1 : .35), .8, .5); } q.P.update(dt); } if (tk > .5) tk = 0; }
 room9.enter = I => { I.keep9 = null; dress(I); }; room9.tick = tick; room9.leave = I => { if (W9) shut(I); };
 void C;
 export { grain9, Job, JOB, mt, M3, lathe, tube, wet, bx, built, Fire, Bits, Stream, fit, HOLD, say, rnd }; // the room upstairs works with the same hands (powork.js)

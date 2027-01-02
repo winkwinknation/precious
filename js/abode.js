@@ -157,7 +157,7 @@ export class Abode extends Indoors {
   walk9(dt) { if (this.sea?.on) this.sea.play(dt); else { const p = this.w.pos, c = this.H.curl?.(p, this), a = c ? Math.atan2(p.x - c[0], p.z - c[1]) : 0; this.w.update(dt, this); if (c && this.H.curl(p, this)) { /* on a winding stair the view turns along with you: you only have to walk on */ let d = Math.atan2(p.x - c[0], p.z - c[1]) - a; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) < .3) this.w.yaw += d; } this.w.apply(this.camera); } this.sea?.update(dt); }
   update(dt) { W9.pour.call(this, dt); this.shine(dt); this.glow(dt); super.update(dt); this.H.live?.(this, dt); this.tickGuest?.(dt); if (this.H.mine && (this.ow9t = (this.ow9t || 0) - dt) < 0) { this.ow9t = 1.5; this.own9(); } if (this.vHeap) { this.camera.updateMatrixWorld(); veil(this.vHeap, this.camera); } }
   leave() { if (this.sea?.on) this.sea.end(this.w); this.on = 0; if ((S.hq || '') === this.o.k) S.seen.coin = Math.round(this.shown); super.leave(); }
-  dispose() { if (this.gone9) return; this.gone9 = 1; this.sea?.dispose?.(); super.dispose(); super.free(); }
+  dispose() { if (this.gone9) return; this.gone9 = 1; this.sea?.dispose?.(); this.leak9?.dispose(); super.dispose(); super.free(); }
 }
 const push9 = (p, x, z, r) => { const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz); if (d < r && d > .01) { p.x = x + dx / d * r; p.z = z + dz / d * r; } };
 // The board for the orders, for every home that wants the usual one. The notes hang themselves on it

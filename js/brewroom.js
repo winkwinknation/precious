@@ -137,6 +137,14 @@ function stock9(b, r) {
 const CW = 13.2, CD = 6.4, CH = 2.7; let lab = {};
 // a label of chalk on the head of a cask
 export function chalkOn(text, sub) { const id = text + sub; if (lab[id]) return lab[id]; const [c, q] = canvas(256, 128); q.fillStyle = '#efe6d2'; q.textAlign = 'center'; q.textBaseline = 'middle'; let f = 46; do { q.font = `${f}px "Segoe Print", "Bradley Hand", cursive`; f -= 2; } while (q.measureText(text).width > 236 && f > 14); q.globalAlpha = .92; q.fillText(text, 128, 46); q.font = '30px "Segoe Print", "Bradley Hand", cursive'; q.fillText(sub, 128, 98); return lab[id] = new THREE.MeshStandardMaterial({ map: tex(c, 1), transparent: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false }); }
+// a slate that hangs on a tun: what is in it, and when it is done (brewwork.js puts it there)
+let SL = null; const slm = () => SL ||= { s: new THREE.MeshStandardMaterial({ color: 0x1b1f22, roughness: .9 }), w: mat('wood', { vc: false, color: 0xa07a52, rough: .8 }), i: new THREE.MeshStandardMaterial({ color: 0x3a3a3e, metalness: .7, roughness: .5 }) };
+export const front9 = i => TUN[i] === HOME9.tun9 ? [-.74, .673] : tiny ? [-.783, .622] : [side(TUN[i][0]), 0]; // the way from a tun to the place where you stand
+export function slate9(a, c) {
+  const g = new THREE.Group(), M = slm(), w = .50, h = .27, P = (q, m, x, y, z) => { const e = new THREE.Mesh(q, m); e.position.set(x, y, z); e.castShadow = e.receiveShadow = true; g.add(e); return e; };
+  P(new THREE.BoxGeometry(w, h, .012), M.s, 0, 0, 0); for (const s of [-1, 1]) { P(Props.rbox(w + .05, .032, .024, .005, 1), M.w, 0, s * (h / 2 + .006), .003); P(Props.rbox(.032, h + .044, .022, .005, 1), M.w, s * (w / 2 + .006), 0, .002); P(new THREE.CylinderGeometry(.0035, .0035, .15, 6), M.i, s * w * .36, h / 2 + .075, -.008); }
+  P(new THREE.PlaneGeometry(w - .03, (w - .03) / 2), chalkOn(a, c), 0, 0, .0075).castShadow = false; return g;
+}
 export const places = () => { const L = [], n = B.racks(), rows = n > 72 ? 3 : 2, per = Math.min(12, Math.ceil(n / rows / 2)); for (let s = 0; s < 2; s++) for (let i = 0; i < per; i++) for (let j = 0; j < rows; j++) L.push([-CW / 2 + 1.0 + i * (CW - 3.0) / 11.2, .52 + j * .72, s ? CD / 2 - .55 : -CD / 2 + .55, s]); return L.sort((a, b) => a[1] - b[1] || a[0] - b[0]); };
 const cs = () => { const b = S.bw; return b ? [B.lv('cellar'), B.lv('bottle'), B.lv('botm'), B.lv('ice'), b.br.n, b.c.map(c => c.k + c.n + Math.round(c.q * 9)).join(), Math.min(40, b.b.reduce((a, c) => a + Math.ceil(c.n / 12), 0)), Math.min(6, Math.ceil(b.gl / 24))].join('|') : ''; };
 export const BREWCELLAR = {

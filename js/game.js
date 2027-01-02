@@ -173,6 +173,7 @@ import { isCrown } from './story.js';
 import { warm as warm$starts } from './folk.js';
 import * as Tv from './tavern.js';
 import * as Wa from './wares.js';
+import * as Bw7 from './brew.js';
 import * as Pot from './potion.js';
 import { thirdOpts } from './guilds2.js';
 
@@ -315,6 +316,7 @@ import { W2 as W2$h_brew, rod as rod$h_brew, lathe as lathe$h_brew } from './ind
 import * as Hearth from './hearth.js';
 import * as Br from './brewroom.js';
 
+
 import { light as light$h_clock } from './tex.js';
 import { well, spiral } from './walls9.js';
 import { W2 as W2$h_clock, rod as rod$h_clock, lathe as lathe$h_clock } from './indoors.js';
@@ -390,6 +392,9 @@ import { tile } from './walls9.js';
 import { W2 as W2$h_big, rod as rod$h_big, lathe as lathe$h_big, dado, boards as boards$h_big, bookcase } from './indoors.js';
 import { LOOK as LOOK$h_big } from './dwelling.js';
 
+
+import { light as light$leaks } from './tex.js';
+import { Water } from './mirror.js';
 
 import { inside as inside$minehut, logs } from './room.js';
 import { put } from './props.js';
@@ -1616,6 +1621,62 @@ function look() { for (const [q, f] of show) { const v = !!f(); if (q.visible !=
 return { HUT, rails, bend };
 })();
 const { rails, bend } = $minehut;
+// ---- leaks.js
+const $leaks = (() => {
+// Places where it comes through the roof: a wet patch on the ceiling that follows the vault, a drop that grows, lets go and falls, rings where it lands, and puddles in which you can see the room.
+// Used by the brewer's vaults (h_brew.js) and the glassblower's house (h_glass.js).
+
+
+
+
+
+let M = null; const mats = () => M ||= {
+  drop: new THREE.MeshStandardMaterial({ color: 0xdfeef2, roughness: .04, metalness: .1, transparent: true, opacity: .78, envMapIntensity: 2.2 }),
+  lime: new THREE.MeshStandardMaterial({ color: 0xcfc6b2, roughness: .45 }),
+  wet: [0, 1, 2].map(patch),
+};
+// a dark wet patch with a pale edge, where the lime has stayed behind
+function patch(k) {
+  const n = 160, c = document.createElement('canvas'); c.width = c.height = n; const q = c.getContext('2d'), d = q.createImageData(n, n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const x = i / n * 2 - 1, y = j / n * 2 - 1, r = Math.hypot(x, y), s = k * 13.7, f = .66 - r + .20 * noise3(x * 1.7 + s, y * 1.7, 1) + .09 * noise3(x * 4.4, y * 4.4 + s, 2) + .035 * noise3(x * 13, y * 13, s);
+    const b = smooth(-.25, .55, noise3(x * 2.1 + s, y * 2.1, 9)), a = smooth(-.03, .17, f), e = Math.exp(-((f + .02) ** 2) / .0032) * b + .45 * Math.exp(-((f - .17) ** 2) / .0010) * (1 - b), m = .80 + .20 * noise3(x * 5, y * 5, s + 4), o = (j * n + i) * 4, w = clamp(e * .20 * (.6 + .4 * noise3(x * 19, y * 19, s))); // w: how much of it is the pale edge, which is broken and only faint
+    const L = a * (.46 + .40 * smooth(0, .42, f)) * m, A = clamp(L + w); for (const [p, v, u] of [[0, 34, 196], [1, 27, 186], [2, 21, 166]]) d.data[o + p] = A > 0 ? (v * L + u * w) / (L + w) : 120; d.data[o + 3] = A * 255 * smooth(1, .93, r);
+  }
+  q.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .62, metalness: 0, envMapIntensity: .6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+}
+// the patch, laid against the ceiling. up: how high the ceiling is at [x, z]
+function stain(x, z, R, up, k) {
+  const n = 20, P = [], U = [], X = []; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const u = i / n * 2 - 1, v = j / n * 2 - 1, a = x + u * R, c = z + v * R; P.push(a, up(a, c) - .03, c); U.push(u * .5 + .5, v * .5 + .5); }
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; X.push(a, b, c, b, d, c); } // seen from below
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(X); g.computeVertexNormals(); const m = new THREE.Mesh(g, mats().wet[k % 3]); m.receiveShadow = true; m.renderOrder = 1; return m;
+}
+class Leaks {
+  // pools: [[x, z, R], ...]. y: how high they lie. drops: [[x, z, where it lands, where it comes from, how wide the patch is], ...]. up: the ceiling, if it is one that can get wet. flood: { x0, z0, x1, z1, y }, a whole floor under water
+  constructor(I, o) {
+    this.I = I; this.o = o; this.D = []; this.t = 0; this.n = 0; const s = I.scene, G = this.g = new THREE.Group(); s.add(G); const { drop, lime } = mats(), dg = new THREE.SphereGeometry(1, 12, 9), sg = new THREE.CylinderGeometry(.006, .011, .07, 8);
+    for (const [i, [x, z, y, top, R]] of (o.drops || []).entries()) { const c = o.up ? o.up(x, z) - .03 : top; if (o.up) { if (R) G.add(stain(x, z, R, o.up, i)); const q = new THREE.Mesh(sg, lime); q.position.set(x, c - .02, z); G.add(q); } const m = new THREE.Mesh(dg, drop); m.position.set(x, c - .06, z); m.scale.setScalar(.001); G.add(m); this.D.push({ x, z, y, c: c - (o.up ? .058 : 0), m, t: -Math.random() * 2, g: 1 + Math.random() * 2, v: 0, on: 0 }); }
+    if (o.pools?.length) { const L = o.pools, e = .9, x0 = Math.min(...L.map(q => q[0] - q[2])) - e * .3, x1 = Math.max(...L.map(q => q[0] + q[2])) + e * .3, z0 = Math.min(...L.map(q => q[1] - q[2])) - e * .3, z1 = Math.max(...L.map(q => q[1] + q[2])) + e * .3; this.w = new Water(s, { p: V3((x0 + x1) / 2, o.y ?? .013, (z0 + z1) / 2), w: x1 - x0, h: z1 - z0, pools: L, far: 9 }); }
+    if (o.flood && !light$leaks()) { const f = o.flood; this.f = new Water(s, { p: V3((f.x0 + f.x1) / 2, f.y, (f.z0 + f.z1) / 2), w: f.x1 - f.x0, h: f.z1 - f.z0, far: 10, deep: [.010, .019, .017] }); }
+  }
+  update(dt) {
+    const I = this.I, C = I.camera, p = C.position; this.t += dt;
+    for (const d of this.D) {
+      d.t += dt; if (d.t < 0) continue;
+      if (!d.on) { /* it grows until it is too heavy */ const k = Math.min(1, d.t / d.g), r = .004 + .007 * k; d.m.scale.set(r, r * (1 + .5 * k), r); d.m.position.y = d.c - r * .8; if (k >= 1) { d.on = 1; d.v = 0; } continue; }
+      d.v += 9.8 * dt; d.m.position.y -= d.v * dt; const s = .0095; d.m.scale.set(s * .8, s * (1 + d.v * .55), s * .8); if (d.m.position.y > d.y) continue;
+      const far = Math.hypot(p.x - d.x, p.z - d.z); d.on = 0; d.t = -.1 - Math.random() * 1.1; d.g = .8 + Math.random() * 2.4; d.m.scale.setScalar(.0001); d.m.position.y = d.c; if (far < 6) sfx('drip', .35 * (1 - far / 8)); if (d.y < .1) this.w?.ring(d.x, d.z);
+      for (let i = 0; i < 5; i++) { const a = Math.random() * PI * 2, v = .15 + Math.random() * .4; I.dust.add(d.x, d.y + .01, d.z, Math.cos(a) * v, .7 + Math.random() * .8, Math.sin(a) * v, { life: .26, size: .007, grav: 9.8, c: [.8, .9, 1], a: .7 }); }
+    }
+    for (const w of [this.w, this.f]) w?.tick(dt); this.n++; const two = this.w && this.f; /* two of them take turns */
+    if (this.w && (!two || this.n % 2)) this.w.draw(C); if (this.f && (!two || !(this.n % 2))) this.f.draw(C);
+  }
+  dispose() { this.w?.dispose(); this.f?.dispose(); }
+}
+return { Leaks };
+})();
+const { Leaks } = $leaks;
 // ---- h_big.js
 const $h_big = (() => {
 // The rooms behind the big workshops. Whoever lives behind the brewhouse, the warehouse or the joinery has rooms that belong to it, and not the same box everywhere.
@@ -3014,6 +3075,7 @@ const $h_glass = (() => {
 
 
 
+
 const K = 'glass', RW = 6.2, RB = 4.42, RA = 4.1, RF = 1.42, CX = 3.6, CZ = -4 + RW, HA = 2.80, F1 = 3.02, HW = 4.75, HO = 12, SPR = 1.66, has = id => did(K, id);
 const { at, drum, disc } = round9(CX, CZ), rad = (deg, r) => Math.sin(deg * R9) * r;
 const BK = [.86, .66, .54], WH = [1.0, .97, .90], OK = [.68, .50, .36], DK = [.36, .27, .21], IR = [.38, .39, .42], BR = [.92, .72, .38], CL = { wood: [.70, .52, .38], fill: [.34, .46, .46], pm: 'painted', metal: IR };
@@ -3137,8 +3199,8 @@ function slate9(b, r) { W2$h_glass(b, 'oak', .40, .54, .03, 0, 0, .018, { c: OK,
 // ---------- the beginning: half the roof is missing, and your bed stands next to the furnace ----------
 function bed0(b, I) { const a = 306, r = 2.36; inside(b, ...at(a, r), a * R9 + PI / 2, () => { Props.bed(b, { quilt: [.62, .74, .72], wool: [[.24, .36, .38], [.62, .52, .36]], tim: [.66, .50, .38] }); b.solid(0, 0, 1.0, 2.0, { y0: -.1, y1: .8 }); }); I.spot('bed', ...at(a, r + .1, .7), 'Sleep until morning', 2.2); }
 function wet(b, I, r) {
-  const M = MATS.puddle9 || (Mk('puddle9', new THREE.MeshPhysicalMaterial({ color: 0x3a3a38, roughness: .04, metalness: 0, transparent: true, opacity: .55, envMapIntensity: 1.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })), MATS.puddle9); void M; I.drip9 = [];
-  for (const [a, q, s, bk] of [[20, 3.55, .42, 1], [112, 3.0, .50, 1], [205, 2.7, .62, 0], [222, 3.5, .34, 1], [150, 2.1, .36, 0], [330, 3.2, .40, 0], [172, 3.6, .30, 0]]) { const [x, , z] = at(a, q), g = new THREE.CircleGeometry(1, 40), P9 = g.attributes.position; for (let i = 1; i < P9.count; i++) { const e = Math.atan2(P9.getY(i), P9.getX(i)), k = .72 + .34 * noise3(Math.cos(e) * 1.6 + a, Math.sin(e) * 1.6, 3); P9.setXY(i, Math.cos(e) * k, Math.sin(e) * k); } b.geo('puddle9', g, x, .006, z, { rx: -PI / 2, s: [s, s, 1], ry: 0 }); if (bk) { Props.put(b, 'bucket', x, 0, z, { ry: a }); b.solid(x, z, .30, .30, { y0: -.1, y1: .4 }); } I.drip9.push([x, bk ? .28 : .02, z, 5.6 + r() * 1.5]); }
+  const pools = [], drops = [];
+  for (const [a, q, s, bk] of [[20, 3.55, .42, 1], [112, 3.0, .50, 1], [205, 2.7, .62, 0], [222, 3.5, .34, 1], [150, 2.1, .36, 0], [330, 3.2, .40, 0], [172, 3.6, .30, 0]]) { const [x, , z] = at(a, q); pools.push([x, z, s * 1.1]); if (bk) { Props.put(b, 'bucket', x, 0, z, { ry: a }); b.solid(x, z, .30, .30, { y0: -.1, y1: .4 }); } drops.push([x, z, bk ? .28 : .013, 5.6 + r() * 1.5]); } I.leak9 = new Leaks(I, { pools, drops });
   for (const [a, q, s] of [[75, 3.3, .40], [130, 2.6, .36], [320, 3.7, .34], [195, 3.4, .30]]) { const [x, , z] = at(a, q); shards(b, x, z, s, a); }
 }
 // Broken panes on the floor
@@ -3231,7 +3293,7 @@ LOOKS.shards = (b, p, n) => { if (p < n) shards(b, 0, 0, .50 * (1 - p / n * .6),
 // ---------- the home ----------
 HOMES9[K] = {
   n: 'Your round house', sub: 'The furnace in the middle, and the sky through the roof', floor, keep, hid, build, goods, store, steps, mid: [CX, 4.2, CZ], dustY: .2, get eye9() { return at(200, 3.0, 1.7); }, area: 'craft', step: 'stone', curl: p => gal() ? SP.curl(p) : null,
-  sun: [4, 10.5, 8.5], sw: 1.9, sunK: 8.5, hemi: 1.75, hemiN: .42, env: .95, mood: { exposure: 1.16, bloom: .10, vig: .45, sat: 1.06 }, noCast: ['daysky', 'glass', 'puddle9', 'cullet'], view: 0,
+  sun: [4, 10.5, 8.5], sw: 1.9, sunK: 8.5, hemi: 1.75, hemiN: .42, env: .95, mood: { exposure: 1.16, bloom: .10, vig: .45, sat: 1.06 }, noCast: ['daysky', 'glass', 'cullet'], view: 0,
   at: F(0, 4.3), from: { out: F(0, 4.3), door: F(0, 4.3), get bed() { return has('bed') ? F(300, 4.0, 120) : F(318, 3.3, 200); }, mirror: F(52, 5.05, -45), furnace: F(90, 4.0, 90, 0, -.12), stove: F(120, 4.45, 120, 0, -.30), yard9: F(150, 5.2, 330), bench: F(48, 3.3, 270, 0, -.2), lamp: F(270, 4.5, 270, 0, -.28), pot: F(240, 2.5, 60, 0, -.2), oven: F(90, 3.0, 270, 0, -.3), wr: F(210, 5.1, 30), kettle: F(0, 5.2) },
   mine: () => [[...wall(270, .06, 1.26), 1.5, 7, .34], ...(gal() ? [[...div(285, -1, 5.3, 1.38), 1.3, 6, .36]] : [])], board: [...div(15, -1, 5.15, 1.60, .115)], get keeps() { return gal() ? wall(100 + 48, .04, F1) : wall(330, .05); }, get cat() { return [...at(272, 1.86), 272 * R9 + PI / 2]; }, get form() { return gal() ? [...at(14, 5.62, F1), (14 + 180) * R9] : [...div(345, 1, 5.55, 0, .42)]; }, guest: { door: [...at(0, 5.6), PI], stand: at(341, 3.35), wait: [...at(17, 3.3), 17 * R9 - .25] },
   use(id, I) {
@@ -3240,7 +3302,7 @@ HOMES9[K] = {
   },
   live(I, dt) {
     const t = I.t || 0, f = lit() ? .92 + .14 * noise3(t * 1.7, 3, 0) : 0; Fi().color.setRGB(1.62 * f + .012, .44 * f + .009, .06 * f + .008); if (f && Math.random() < dt * 3) { const a = [0, 60, 120, 180, 240, 300][Math.floor(Math.random() * 6)], p = at(a, 1.3, 1.0); I.sparks.add(p[0], p[1], p[2], Math.sin(a * R9) * .3, .35 + Math.random() * .4, Math.cos(a * R9) * .3, { life: .7, size: .008, c: [6, 2.4, .5], drag: .8 }); } if (f) loop('fire', .20 * clamp(1.5 - Math.hypot(I.w.pos.x - CX, I.w.pos.z - CZ) / 7));
-    if (!!lit() !== !!I.hot9) I.rebuild(); const D = I.drip9; if (D && Math.random() < dt * 2.2) { const [x, y, z, top] = D[Math.floor(Math.random() * D.length)]; I.dust.add(x + (Math.random() - .5) * .1, top, z + (Math.random() - .5) * .1, 0, -4.6, 0, { life: (top - y) / 4.6, size: .014, c: [.8, .9, 1], a: .8 }); setTimeout(() => I.on && Math.hypot(I.w.pos.x - x, I.w.pos.z - z) < 5 && sfx('drip', .35), (top - y) / 4.6 * 1000); }
+    if (!!lit() !== !!I.hot9) I.rebuild(); I.leak9?.update(dt);
   },
 };
 void VAULT; void TAU;
@@ -4436,6 +4498,7 @@ const $h_brew = (() => {
 
 
 
+
 const K = 'brew', X0 = -4.5, X1 = 11.7, Z0 = -4, Z1 = 6.8, BW = 5.4, XP = [.9, 6.3], ZP = 1.4, SP = 1.6, RI = 3.0, TOP = SP + RI, ST = [-1.5, .75], BZ = -1.4, XM = 3.6, SY = 3.0, WINX = [-1.8, 3.6, 9.0], has = id => did(K, id);
 const OK = [.56, .41, .30], DK = [.35, .26, .19], IR = [.30, .30, .32], CR = [.80, .74, .64], BK = [.80, .62, .52], CL = { wood: [.58, .42, .30], fill: [.20, .26, .18], pm: 'oak', metal: IR };
 const Wst = (z, y = 0, off = .02) => [X0 + off, y, z, PI / 2], Sth = (x, y = 0, off = .02) => [x, y, Z1 - off, PI], Nth = (x, y = 0, off = .02) => [x, y, Z0 + off, 0], Mid = (z, y = 0, off = .02) => [XP[1] - .10 - off, y, z, -PI / 2]; // Mid: the wall between E and F
@@ -4505,9 +4568,10 @@ function build(b, I) {
   inside(b, ...Nth(-2.62), () => { Fu.wash(b, CL, { towel: [.56, .60, .44] }); }); I.mirrors9.push(mirror(-2.62, 1.55, Z0 + .036, 0, .22)); b.geo('oak', new THREE.TorusGeometry(1, .10, 10, 48).scale(.135, .18, .15), -2.62, 1.55, Z0 + .016, { c: DK }); I.spot('mirror', -2.62, 1.45, Z0 + .2, 'Look in the mirror', 1.7); b.solid(-2.62, Z0 + .24, .68, .48, { y0: -.1, y1: 1 });
   I.lantern(b, -1.8, 2.35, 3.2, TOP, 9, { day: .85 }); I.lantern(b, 3.6, 2.45, -.75, TOP, 8, { day: .75 }); I.lantern(b, 3.6, 2.35, 5.0, TOP, dry ? 9 : 5, { day: .8 }); I.lantern(b, -3.1, 2.35, -1.3, TOP, 5, { day: .6 });
   // ---------- the second arch: at first it drips ----------
-  if (!dry) { const q = RNG(17), D = I.drip9 = []; for (const [x, z, R] of [[3.2, 3.0, 1.25], [4.6, 4.7, .95], [2.2, 5.0, .8], [4.9, 2.3, .6]]) { const s = new THREE.Shape(), n = 30, f = q() * 6; for (let i = 0; i <= n; i++) { const a = i / n * TAU, k = R * (1 + .16 * Math.sin(a * 3 + f) + .10 * Math.sin(a * 5 + f * 2)); s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * k, Math.sin(a) * k); } b.geo('gloss', new THREE.ShapeGeometry(s), x, .008 + R * .001, z, { rx: -PI / 2, c: [.045, .055, .055] }); D.push([x, .02, z, TOP - .1], [x + .5, .02, z - .4, TOP - .5]); } for (let i = 0; i < 4; i++) W2$h_brew(b, 'wood', .22, .04, 2.3, 1.75 + i * .24, .07, 4.0, { ry: .03 * (i % 2), c: mul([.46, .39, .31], .85 + .1 * (i % 3)), r: .008 }); for (const z of [3.1, 4.9]) W2$h_brew(b, 'wood', 1.0, .05, .10, 2.1, .025, z, { c: [.34, .28, .22], r: .006 }); for (const [x, z] of [[3.2, 3.0], [4.55, 4.75]]) { b.geo('oak', lathe$h_brew([[0, 0], [.15, 0], [.19, .28], [.172, .28], [.135, .02], [0, .02]], 20), x, 0, z, { c: mul(OK, .8) }); b.geo('gloss', new THREE.CircleGeometry(.165, 20), x, .22, z, { rx: -PI / 2, c: [.06, .08, .08] }); b.solid(x, z, .36, .36, { y0: -.1, y1: .3 }); } }
+  if (!dry) { const up = (x, z) => SP + RI * Math.sqrt(Math.max(0, 1 - (Math.min(Math.abs(x - BAY.E[0]), Math.abs(z - BAY.E[1])) / (BW / 2)) ** 2)); I.wet9 = { up, pools: [[3.2, 3.0, 1.25], [4.6, 4.7, .95], [2.2, 5.0, .8], [4.9, 2.3, .6]], drops: [[3.2, 3.0, .225, 0, .95], [4.55, 4.75, .225, 0, .80], [2.35, 5.05, .013, 0, .78], [4.85, 2.45, .013, 0, .72], [3.62, 3.22, .013, 0, 0], [4.72, 4.45, .013, 0, 0]] }; for (let i = 0; i < 4; i++) W2$h_brew(b, 'wood', .22, .04, 2.3, 1.75 + i * .24, .07, 4.0, { ry: .03 * (i % 2), c: mul([.46, .39, .31], .85 + .1 * (i % 3)), r: .008 }); for (const z of [3.1, 4.9]) W2$h_brew(b, 'wood', 1.0, .05, .10, 2.1, .025, z, { c: [.34, .28, .22], r: .006 }); for (const [x, z] of [[3.2, 3.0], [4.55, 4.75]]) { b.geo('oak', lathe$h_brew([[0, 0], [.15, 0], [.19, .28], [.172, .28], [.135, .02], [0, .02]], 20), x, 0, z, { c: mul(OK, .8) }); b.geo('gloss', new THREE.CircleGeometry(.165, 20), x, .22, z, { rx: -PI / 2, c: [.06, .08, .08] }); b.solid(x, z, .36, .36, { y0: -.1, y1: .3 }); } }
   // ---------- the third arch: under water, and later your barrels, the hops, and the channel ----------
-  if (!ch) { b.quad('stillwater', [XP[1] + .2, .46, ZP], [X1, .46, ZP], [X1, .46, Z0], [XP[1] + .2, .46, Z0], { c: [1, 1, 1] }); bags(b, XP[1] - .06, -1.3, PI / 2, 4.9, 4, 7); b.solid(XP[1], -1.3, .5, 5.4, { y0: -.1, y1: 2 }); inside(b, 8.7, .42, -2.2, .7, () => Br.cask(b, 0, .1, 0, .30, .8, mul(OK, .6))); inside(b, 10.2, .36, -.4, -.5, () => Br.cask(b, 0, .1, 0, .26, .7, mul(OK, .5))); for (const [x, z, a] of [[7.6, -.6, .4], [9.6, -3.0, -.9], [10.6, -1.9, 1.3]]) W2$h_brew(b, 'wood', 1.3, .035, .17, x, .47, z, { ry: a, c: [.36, .31, .25], r: .008 }); I.lamp(8.8, 2.2, -1.2, 3, { f: 0, r: 7, day: .8, c: [.55, .75, .85] }); }
+  if (!ch || !dry) I.leak9 = new Leaks(I, { ...(I.wet9 || {}), flood: ch ? null : { x0: XP[1] + .2, z0: Z0, x1: X1, z1: ZP, y: .46 } });
+  if (!ch) { if (light$h_brew()) b.quad('stillwater', [XP[1] + .2, .46, ZP], [X1, .46, ZP], [X1, .46, Z0], [XP[1] + .2, .46, Z0], { c: [1, 1, 1] }); bags(b, XP[1] - .06, -1.3, PI / 2, 4.9, 4, 7); b.solid(XP[1], -1.3, .5, 5.4, { y0: -.1, y1: 2 }); inside(b, 8.7, .42, -2.2, .7, () => Br.cask(b, 0, .1, 0, .30, .8, mul(OK, .6))); inside(b, 10.2, .36, -.4, -.5, () => Br.cask(b, 0, .1, 0, .26, .7, mul(OK, .5))); for (const [x, z, a] of [[7.6, -.6, .4], [9.6, -3.0, -.9], [10.6, -1.9, 1.3]]) W2$h_brew(b, 'wood', 1.3, .035, .17, x, .47, z, { ry: a, c: [.36, .31, .25], r: .008 }); I.lamp(8.8, 2.2, -1.2, 3, { f: 0, r: 7, day: .8, c: [.55, .75, .85] }); }
   else { const c = mul(CR, .84), W = (x0, z0, x1, z1) => { b.quad('gloss', [x0, .012, z1], [x1, .012, z1], [x1, .012, z0], [x0, .012, z0], { c: [.06, .13, .13] }); }; W(6.92, .02, X1, .40); W(6.92, Z0, 7.30, .40); for (const [x, z, w, d] of [[(6.75 + X1) / 2 + .0, .49, X1 - 6.75, .17], [(7.38 + X1) / 2, -.07, X1 - 7.38, .17], [6.83, (Z0 + .57) / 2, .17, .57 - Z0], [7.39, (Z0 + .0) / 2, .17, -Z0]]) W2$h_brew(b, 'dress', w, .09, d, x, .045, z, { c, r: .012 }); for (const z of [-1.75, -1.3, -.85]) W2$h_brew(b, 'dress', .82, .06, .43, 7.11, .11, z, { c: mul(CR, .95), r: .012 }); W2$h_brew(b, 'dress', .43, .06, .82, 9.0, .11, .21, { c: mul(CR, .95), r: .012 }); inside(b, X1, 0, .21, -PI / 2, () => { b.geo('dress', new THREE.TorusGeometry(.24, .06, 8, 22, PI), 0, .10, .02, { c }); b.geo('black', new THREE.CircleGeometry(.23, 20, 0, PI), 0, .10, .012, { c: [.1, .1, .1] }); }); inside(b, 7.11, 0, Z0, 0, () => { b.geo('dress', new THREE.TorusGeometry(.24, .06, 8, 22, PI), 0, .10, .02, { c }); b.geo('black', new THREE.CircleGeometry(.23, 20, 0, PI), 0, .10, .012, { c: [.1, .1, .1] }); }); hops(b, 8.2, -2.5, 6, 41); hops(b, 10.6, -1.1, 5, 42); I.lantern(b, 9.0, 2.35, -1.1, TOP, 9, { day: .8 }); for (const [x, z, k] of [[11.25, -3.45, 1.1], [11.2, -2.85, .95], [10.75, 1.0, 1.0], [11.25, .95, 1.12]]) sack(b, x, z, k); }
   rack(b, I, ch);
   if (yd) { inside(b, X1, 0, -1.9, -PI / 2, () => doorIn(b, 0, .86, 2.0, { c: [.30, .22, .14] })); I.spot('yard9', X1 - .05, 1.2, -1.9, 'Go out to the yard', 1.9); }
@@ -4582,7 +4646,7 @@ HOMES9[K] = {
   board: [X0 + .012, 1.60, 6.02, PI / 2], get keeps() { return has('channel') ? [9.6, 0, ZP - .12, PI] : [XP[1] - .12, 0, 4.1, -PI / 2]; }, cat: [-2.75, 0, 3.55, 1.2], form: [2.95, 0, .95, -.5], guest: { door: [ST[0], 0, 6.4, PI], stand: [-.7, 0, 3.7], wait: [-.35, 0, 3.5, .35] },
   use(id, I) { void I; if (id === 'd9:money') { P.note('The big barrel', [has('cask') ? 'It’s the best barrel that you’ve ever built, and there’s nothing in it.' : 'It’s as big as the one that you sleep in, and somebody has nailed it shut. When you knock on it, it sounds hollow, and much deeper than it should.', 'Sidonie Voss at the bank would know what to do with it. It’s the fourth size of your coin storage.']); return true; } return false; },
   live(I, dt) {
-    stroll(I, dt); const p = I.w.pos, D = !has('drip') && I.drip9; if (D && Math.random() < dt * 3) { const [x, y, z, top] = D[Math.floor(Math.random() * D.length)]; I.dust.add(x + (Math.random() - .5) * .1, top, z + (Math.random() - .5) * .1, 0, -4.6, 0, { life: (top - y) / 4.6, size: .014, c: [.8, .9, 1], a: .8 }); setTimeout(() => I.on && Math.hypot(p.x - x, p.z - z) < 6 && sfx('drip', .35), (top - y) / 4.6 * 1000); }
+    stroll(I, dt); const p = I.w.pos; I.leak9?.update(dt);
     if (has('channel')) { loop('water', .09 * clamp(1.4 - Math.hypot(p.x - 7.6, p.z + .3) / 8)); if (Math.random() < dt * 7) { const a = Math.random(); a < .5 ? I.dust.add(X1 - .1 - Math.random() * 4, .03, .21 + (Math.random() - .5) * .25, -.5, 0, 0, { life: 1.6, size: .010, c: [.75, .9, .95], a: .6 }) : I.dust.add(7.11 + (Math.random() - .5) * .25, .03, .1 - Math.random() * 3, 0, 0, -.5, { life: 1.6, size: .010, c: [.75, .9, .95], a: .6 }); } }
   },
 };
@@ -6924,7 +6988,7 @@ const $starts = (() => {
 
 
 
-  
+   
 
 
 let G = null;
@@ -6959,10 +7023,10 @@ const T = (k, i) => () => W()?.q?.[k]?.[i] || '';
 Object.assign(QUEST, {
   key9: { t: 'A place to work', s: 'You have seen the house. Now talk to Josse again.', at: 'josse', when: () => f().key9, next: () => own() ? 'own9' : 'furnace' },
   own9: { t: 'Your own door', s: () => `${TRADE[tr()].n === 'Delver' ? 'The house' : 'The place'} that Josse gave you the key for is ${/^(smith|glass|brew|delve|cloth)$/.test(tr()) ? 'on the Millstream' : 'in Linden Square'}. Look for the sign over the door.`, at: () => RID9(tr()), when: () => f().own9, next: 'first9' },
-  first9: { t: T('first', 0), s: T('first', 1), at: () => RID9(tr()), when: () => did(tr()), next: 'sale9' },
+  first9: { t: T('first', 0), s: () => tr() === 'brew' && Bw7.next9() || T('first', 1)(), at: () => RID9(tr()), when: () => did(tr()), next: 'sale9' },
   sale9: { t: T('sale', 0), s: T('sale', 1), at: () => RID9(tr()), when: () => earned() >= 12, next: 'ask9' },
   ask9: { t: 'Josse needs a favour', s: 'Josse wants to ask you for something. Go and talk to him.', at: 'josse', when: () => f().ask9, next: 'fav9' },
-  fav9: { t: T('fav', 0), s: T('fav', 1), at: () => have(tr()).length ? 'josse' : tr() === 'mine' ? 'home' : RID9(tr()), when: () => f().fav9, next: 'debt' },
+  fav9: { t: T('fav', 0), s: () => tr() !== 'brew' ? T('fav', 1)() : have('brew').length ? 'A barrel of small ale is lying on your rack. Tell Josse that it’s ready.' : Bw7.next9('ale') || T('fav', 1)(), at: () => have(tr()).length ? 'josse' : tr() === 'mine' ? 'home' : RID9(tr()), when: () => f().fav9, next: 'debt' },
   mark9: { ch: 'A Place in the Town', t: 'Making yourself known', s: () => `Earn ${MARK} crowns with your work, so that people get to know you. ${W()?.mark || ''} You have earned ${Math.max(0, Math.min(MARK, Math.round((S.stat.earned || 0) - (f().e1 || 0))))} of ${MARK}.`, at: () => RID9(tr()), when: () => (S.stat.earned || 0) - (f().e1 || 0) >= MARK || S.stat.sold - (f().sold0 || 0) >= 3 && S.own.stall, next: 'askpendant' },
 });
 QUEST.inside.next = () => tr() === 'mine' ? 'dig' : 'key9'; QUEST.debt.next = () => { if (STALL.includes(tr())) return 'stall'; f().e1 = S.stat.earned || 0; return 'mark9'; };
@@ -7863,7 +7927,8 @@ const PG = { cache: .07, vault: .16, coffer: .1, box: .05, iron: .06, camp: .12 
 { const f0 = XP$brewlinks.find; XP$brewlinks.find = (k, l) => { if (PG[k] && S.bw?.own && S.bw.pg !== S.day && Math.random() < PG[k] && B.PAGES.some(q => !B.knows(q))) { S.bw.pg = S.day; setTimeout(() => B.page(), 3200); } return f0(k, l); }; }
 
 // ---------- all the time ----------
-let T9 = 0; function tick(dt) {
+let T9 = 0, T8 = 0; function tick(dt) {
+  if ((T8 += dt) > 1.5) { /* something is done while you are somewhere else */ T8 = 0; const L = (S?.bw?.t || []).filter(t => !t.tl && B.ready(t)); for (const t of L) t.tl = 1; if (L.length) toast(L.length > 1 ? `The brews in ${L.length} of your tuns are done. Go to the tuns and fill them into barrels.` : B.tunSay(L[0]), 'good', 8000); }
   T9 += dt; const t = S?.bw?.tip; let k = 0; if (t && t.n >= 4) { const h = B.now() - t.t; k = clamp(1 - h / 3) * clamp((t.n - 3) / 4); if (h > 6) delete S.bw.tip; } if (W.working()) k *= .4; woozy.z = Math.sin(T9 * .9) * .04 * k; woozy.x = Math.sin(T9 * .63) * .015 * k; woozy.y = Math.sin(T9 * .47) * .025 * k;
 }
 function morning(L) { const N = []; if (S.bw?.gw) { S.bw.gl += S.bw.gw; N.push(`${S.bw.gw} empty bottles have come from your glassworks, packed in straw.`); S.bw.gw = 0; } if (S.bw?.wl && S.bw.wl < S.day && !S.bw.yc?.wild) { delete S.bw.wl; S.bw.yc.wild = { g: 0 }; N.push('The bowl at the window of your brewhouse has begun to bubble by itself. Something has moved in. You have wild yeast now.'); } B.morning(N, saleDay(S.day - 1)); for (const t of N) L.push([t, 0]); if (N.length) changed('brew'); }
